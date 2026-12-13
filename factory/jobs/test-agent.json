@@ -1,0 +1,5 @@
+{
+  "role": "test-agent",
+  "task": "Pruefe die Behauptung mit node-check oder node-test. Nur nach Freigabe test-exec; ohne Freigabe not_run/blocked.",
+  "context": "Pruefung: <Datei> · Erwartung: <Exit/Ausgabe>"
+}

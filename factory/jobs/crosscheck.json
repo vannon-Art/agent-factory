@@ -1,0 +1,5 @@
+{
+  "role": "crosscheck",
+  "task": "Pruefe Annahmen und Zahlen am Baum, liefere verdict und findings mit Pfad:Zeile. Nur lesen.",
+  "context": "Pruefauftrag: <Behauptung/Material>"
+}

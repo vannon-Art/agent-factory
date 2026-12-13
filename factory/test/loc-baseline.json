@@ -1,0 +1,24 @@
+{
+  "limit": 400,
+  "note": "Bestand bei Einfuehrung des Gates. Der Stand ist ein Ratchet: jede gelistete Datei muss auf ihrer Zahl stehen, Wachstum und Rueckgang sind beide rot; wer sie unter die Grenze teilt, loescht den Eintrag. Die Zahl der Eintraege schrumpft nur.",
+  "files": {
+    "factory/ui/store.js": 1745,
+    "factory/lib/mission/battle.mjs": 1030,
+    "factory/lib/identities.mjs": 982,
+    "factory/web/DrawerHost.jsx": 858,
+    "factory/web/OrchestratorChatPanel.jsx": 793,
+    "factory/lib/mission.mjs": 711,
+    "factory/lib/intake/question-catalog.mjs": 706,
+    "factory/lib/hooks.mjs": 636,
+    "factory/ui/job-report.js": 634,
+    "factory/ui/scheduler.js": 626,
+    "factory/ui/github.js": 551,
+    "factory/lib/github/integration.mjs": 524,
+    "factory/lib/domain/contract.mjs": 478,
+    "factory/lib/tools.mjs": 442,
+    "factory/ui/cast.js": 439,
+    "factory/lib/skills/impulse.mjs": 419,
+    "factory/ui/config.js": 411,
+    "factory/web/WorkspaceSidebar.jsx": 406
+  }
+}

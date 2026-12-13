@@ -1,0 +1,203 @@
+// Wiederaufnahme nach einem Neustart. Erwartungen stehen VOR dem Lauf:
+// running ohne Prozess wird derselbe Job wieder eingeordnet (nicht neu
+// erfunden), waiting ohne Kind ebenso, unlesbarer Zustand wird blockiert,
+// hoechstens N Versuche, eine Sperre in der Datenbank, und jede Aktion ist im
+// Ledger `recoveries` gezaehlt. Der letzte Fall startet einen zweiten Prozess
+// auf derselben Datei: ein echter Datenbank-Neustart, kein zweiter Import.
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { createRunner } from './harness.mjs'
+import { removeTree } from './lib/tmp-cleanup.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const TMP = path.join(ROOT, 'factory', 'test', '.restart-resume-test')
+await removeTree(TMP)
+await mkdir(TMP, { recursive: true })
+process.env.FACTORY_DATA_DIR = path.relative(ROOT, TMP)
+process.env.FACTORY_DB = path.relative(ROOT, path.join(TMP, 'factory.db'))
+process.env.FACTORY_WORKERS = '0'
+
+const { ok, done } = createRunner()
+const at = new Date().toISOString()
+
+function insertJob(run, id, fields = {}) {
+  run(
+    `INSERT INTO jobs(id, role, task, state, created_at, approvals, started_at, provider, model, workspace, mission_id, revision, contract, parent_id, cancel_requested)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    id,
+    fields.role || 'editor',
+    fields.task || `Auftrag ${id}`,
+    fields.state || 'running',
+    at,
+    fields.approvals || '[]',
+    fields.started_at || null,
+    fields.provider || null,
+    fields.model || null,
+    fields.workspace || null,
+    fields.mission_id || null,
+    fields.revision ?? null,
+    fields.contract || null,
+    fields.parent_id || null,
+    fields.cancel_requested ?? 0,
+  )
+}
+
+const job = (get, id) => get('SELECT * FROM jobs WHERE id = ?', id)
+const ledger = (all, id, action) => all(
+  'SELECT * FROM recoveries WHERE kind = ? AND ref_id = ? AND action LIKE ?',
+  'restart_resume', id, action,
+)
+
+try {
+  const { all, get, run } = await import('../lib/db.mjs')
+  const { acquireResumeLock, releaseResumeLock, resumeAfterRestart } = await import('../lib/orchestrator/restart.mjs')
+
+  // 1. Abbruch zwischen Setup und Exchange: geclaimt, kein Provider-Aufruf.
+  insertJob(run, 'job-setup', { task: 'Setup-Phase', approvals: '["edit"]' })
+  const first = await resumeAfterRestart({ owner: 'test-setup' })
+  const setup = job(get, 'job-setup')
+  ok(
+    'resume.setup_phase',
+    setup?.state === 'queued' && setup?.id === 'job-setup' && setup?.approvals === '["edit"]' && setup?.workspace === null,
+    JSON.stringify({ state: setup?.state, approvals: setup?.approvals, resumed: first.resumed.length }),
+  )
+  ok('resume.setup_ledger', ledger(all, 'job-setup', 'resume:setup').length === 1, `${ledger(all, 'job-setup', 'resume:setup').length} Zeilen`)
+  ok('resume.setup_attempt', first.resumed.some((entry) => entry.jobId === 'job-setup' && entry.attempt === 1))
+
+  // 2. Abbruch mitten im Exchange: Startzeit gesetzt. Derselbe Job, kein zweiter.
+  insertJob(run, 'job-exchange', { task: 'Exchange-Phase', started_at: at, provider: 'nvidia', model: 'x' })
+  const second = await resumeAfterRestart({ owner: 'test-exchange' })
+  ok(
+    'resume.exchange_phase',
+    job(get, 'job-exchange')?.state === 'queued' && ledger(all, 'job-exchange', 'resume:exchange').length === 1,
+    JSON.stringify({ state: job(get, 'job-exchange')?.state, count: second.resumed.length }),
+  )
+  ok(
+    'resume.single_intent',
+    Number(get(`SELECT COUNT(*) AS n FROM jobs WHERE task = 'Exchange-Phase'`)?.n || 0) === 1,
+    'kein zweiter Job derselben Absicht',
+  )
+
+  // 3. Waiting ohne lebendes Kind wird fortgesetzt, die Wartemarke bleibt.
+  insertJob(run, 'job-wait-ok', { state: 'waiting', task: 'Warten ohne Kind' })
+  run('INSERT INTO job_waits(job_id, rounds, waiting_at, updated_at) VALUES (?, 2, ?, ?)', 'job-wait-ok', at, at)
+  await resumeAfterRestart({ owner: 'test-wait-ok' })
+  ok(
+    'resume.waiting_requeued',
+    job(get, 'job-wait-ok')?.state === 'queued' && Boolean(get('SELECT job_id FROM job_waits WHERE job_id = ?', 'job-wait-ok')),
+    JSON.stringify({ state: job(get, 'job-wait-ok')?.state, wait: Boolean(get('SELECT job_id FROM job_waits WHERE job_id = ?', 'job-wait-ok')) }),
+  )
+
+  // 4. Waiting ohne Wartemarke ist nicht deutbar: blocken, nicht raten.
+  insertJob(run, 'job-wait-broken', { state: 'waiting', task: 'Warten ohne Marke' })
+  await resumeAfterRestart({ owner: 'test-wait-broken' })
+  const broken = job(get, 'job-wait-broken')
+  ok(
+    'resume.waiting_without_row_blocked',
+    broken?.state === 'blocked' && Number(broken?.exit) === 92 && /waiting_without_wait_row/.test(String(broken?.error)),
+    `${broken?.state}/${broken?.exit}/${String(broken?.error).slice(0, 60)}`,
+  )
+
+  // 5. Limit: drei Wiederaufnahmen im Ledger, der vierte Versuch blockt.
+  insertJob(run, 'job-limit', { task: 'Limit' })
+  for (let index = 0; index < 3; index += 1) {
+    run(
+      'INSERT INTO recoveries(id, kind, ref_id, cause, action, result, at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      `recovery-limit-${index}`, 'restart_resume', 'job-limit', 'Neustart', 'resume:setup', `Versuch ${index + 1}`, at,
+    )
+  }
+  await resumeAfterRestart({ owner: 'test-limit' })
+  const limited = job(get, 'job-limit')
+  ok(
+    'resume.limit_blocked',
+    limited?.state === 'blocked' && Number(limited?.exit) === 92 && /resume_limit_reached/.test(String(limited?.error)),
+    `${limited?.state}/${limited?.exit}/${String(limited?.error).slice(0, 60)}`,
+  )
+
+  // 6. Fail-closed: kaputte Freigaben, fehlender Workspace, alte Revision.
+  insertJob(run, 'job-approvals', { task: 'Kaputte Freigaben', approvals: '{"nicht":"array"' })
+  insertJob(run, 'job-workspace', { task: 'Fehlender Workspace', workspace: 'gibt-es-nicht' })
+  run(
+    `INSERT INTO missions(id, session_id, goal, state, stage, stage_index, revision, created_at, updated_at)
+     VALUES ('mission-rev', 'session-x', 'Revision', 'running', 'plan', 0, 2, ?, ?)`,
+    at, at,
+  )
+  insertJob(run, 'job-revision', { task: 'Alte Revision', mission_id: 'mission-rev', revision: 1 })
+  await resumeAfterRestart({ owner: 'test-fail-closed' })
+  ok('resume.approvals_unreadable', /approvals_unreadable/.test(String(job(get, 'job-approvals')?.error)), String(job(get, 'job-approvals')?.error))
+  ok('resume.workspace_missing', /workspace_missing/.test(String(job(get, 'job-workspace')?.error)), String(job(get, 'job-workspace')?.error))
+  ok('resume.stale_revision', /stale_revision/.test(String(job(get, 'job-revision')?.error)), String(job(get, 'job-revision')?.error))
+
+  // 7. Mission: eine Stufe ohne Job ist nicht deutbar, die Mission blockt.
+  run(
+    `INSERT INTO missions(id, session_id, goal, state, stage, stage_index, revision, created_at, updated_at)
+     VALUES ('mission-stage', 'session-x', 'Stufe ohne Job', 'running', 'plan', 0, 1, ?, ?)`,
+    at, at,
+  )
+  run(
+    `INSERT INTO mission_stages(mission_id, stage, state, job_id, updated_at)
+     VALUES ('mission-stage', 'plan', 'starting', NULL, ?)`,
+    at,
+  )
+  await resumeAfterRestart({ owner: 'test-mission' })
+  const mission = get('SELECT state FROM missions WHERE id = ?', 'mission-stage')
+  const missionStage = get(`SELECT state, error FROM mission_stages WHERE mission_id = 'mission-stage' AND stage = 'plan'`)
+  ok(
+    'resume.mission_stage_without_job',
+    mission?.state === 'blocked' && missionStage?.state === 'blocked' && /stage_without_job/.test(String(missionStage?.error)),
+    `${mission?.state}/${missionStage?.state}/${String(missionStage?.error).slice(0, 60)}`,
+  )
+
+  // 8. Sperre: ein zweiter Lauf wird abgewiesen, ohne etwas zu veraendern.
+  insertJob(run, 'job-lock', { task: 'Sperre' })
+  ok('resume.lock_acquired', acquireResumeLock('halter-a') === 'halter-a')
+  const lockedRun = await resumeAfterRestart({ owner: 'halter-b' })
+  ok(
+    'resume.lock_blocks_second_run',
+    lockedRun.locked === true && job(get, 'job-lock')?.state === 'running' && ledger(all, 'job-lock', 'resume%').length === 0,
+    JSON.stringify({ locked: lockedRun.locked, state: job(get, 'job-lock')?.state }),
+  )
+  ok('resume.lock_released_only_by_owner', releaseResumeLock('halter-b') === false && releaseResumeLock('halter-a') === true)
+  const afterRelease = await resumeAfterRestart({ owner: 'halter-b' })
+  ok(
+    'resume.lock_then_resume',
+    afterRelease.locked === false && job(get, 'job-lock')?.state === 'queued',
+    JSON.stringify({ locked: afterRelease.locked, state: job(get, 'job-lock')?.state }),
+  )
+
+  // 9. Datenbank-Neustart: ein eigener Prozess oeffnet dieselbe Datei.
+  insertJob(run, 'job-db-restart', { task: 'Datenbank-Neustart' })
+  const script = path.join(TMP, 'restart-child.mjs')
+  await writeFile(script, [
+    `const { resumeAfterRestart } = await import(${JSON.stringify(pathToFileURL(path.join(ROOT, 'factory/lib/orchestrator/restart.mjs')).href)})`,
+    `const out = await resumeAfterRestart({ owner: 'child-process' })`,
+    'process.stdout.write(JSON.stringify({ locked: out.locked, resumed: out.resumed.length }))',
+  ].join('\n'), 'utf8')
+  const child = spawnSync(process.execPath, [script], {
+    cwd: ROOT,
+    env: { ...process.env, FACTORY_DATA_DIR: TMP, FACTORY_DB: path.join(TMP, 'factory.db'), FACTORY_WORKERS: '0' },
+    encoding: 'utf8',
+    timeout: 60000,
+  })
+  const childOut = String(child.stdout || '').trim()
+  ok(
+    'resume.after_db_restart',
+    child.status === 0 && /"locked":false/.test(childOut) && job(get, 'job-db-restart')?.state === 'queued',
+    `exit=${child.status} out=${childOut.slice(0, 120)}${child.stderr ? ` err=${String(child.stderr).slice(0, 120)}` : ''}`,
+  )
+
+  // 10. Das Ledger zaehlt die Wiederaufnahmen, nicht nur das Log.
+  const counted = Number(get('SELECT COUNT(*) AS n FROM recoveries WHERE kind = ?', 'restart_resume')?.n || 0)
+  const resumed = all(`SELECT ref_id FROM recoveries WHERE kind = 'restart_resume' AND action LIKE 'resume%'`)
+  ok(
+    'resume.ledger_rows',
+    counted >= resumed.length && counted > 0,
+    `${counted} Ledger-Zeilen, ${resumed.length} Wiederaufnahmen`,
+  )
+} catch (error) {
+  ok('resume.crash', false, String(error?.stack || error).slice(0, 400))
+}
+
+process.exit(done('restart-resume') ? 0 : 1)

@@ -1,0 +1,5 @@
+{
+  "role": "git-rebaser",
+  "task": "Pruefe die Rebase-Sicherheit im isolierten Wegwerf-Worktree und liefere den Plan mit Konfliktstellen. Der Quellbranch bleibt unangetastet.",
+  "context": "Quellbranch: <Branch>\nWorktree: <Pfad>"
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Pre-Push-Gate: derselbe Lauf wie `npm test`, aber ohne npm-Lifecycle.
+# Der Hook laeuft nur in einem Git-Klon; im Tarball gibt es ihn nicht.
+set -e
+exec node factory/test/verify.mjs

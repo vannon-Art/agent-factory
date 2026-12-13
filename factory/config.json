@@ -1,0 +1,27 @@
+{
+  "port": 7717,
+  "host": "127.0.0.1",
+  "entryMode": "orchestrator",
+  "workers": 3,
+  "workerRoles": [],
+  "maxSteps": 6,
+  "contextMaxBytes": 4000000,
+  "batch": {
+    "collectors": 4,
+    "thinkers": 1,
+    "editors": 2,
+    "reviewers": 3
+  },
+  "sessionBudgetBytes": 64000,
+  "sessionContextBytes": 16000,
+  "heartbeatMs": 30000,
+  "autonomy": 1,
+  "contractRetries": 2,
+  "maxDelegationRounds": 10,
+  "missionStageStallMs": 1200000,
+  "delegationWaitTimeoutMs": 0,
+  "rpmLimit": 40,
+  "boardAutoReply": false,
+  "planFalsification": true,
+  "requestTimeoutMs": 120000
+}

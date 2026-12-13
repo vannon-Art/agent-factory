@@ -1,0 +1,146 @@
+/* Farbvarianten Teil 2 — `moor` und `nacht`. Eigene Datei, damit jede
+   Variantendatei unter dem LOC-Deckel bleibt (Audit: UI unterliegt der
+   Grenze). Gleicher Token-Satz, gleiche Schaltregel ueber
+   `html[data-variante=...]`; Import nach theme-variants.css. */
+
+/* ---------- moor: dunkles Gruen mit warmem Licht -------------------------
+   Sumpfige Tiefe, helle Schrift, ein frisches Blattgruen als Signal. */
+html[data-variante="moor"] {
+  --on-paper: #071009;
+  --bg-dock: #0a120c;
+  --stage-surface: rgba(9, 16, 11, 0.9);
+  --stage-ink: #eef5e9;
+  --stage-ink-dim: #c3d4ba;
+  --measure-backdrop: #071009;
+  --paper: #eef5e9;
+  --muted: #b9cbb0;
+  --dim: #93a58a;
+  --faint: #7e9176;
+  --hair: rgba(220, 240, 210, 0.16);
+  --hair2: rgba(220, 240, 210, 0.08);
+  --hair-strong: rgba(220, 240, 210, 0.32);
+  --ink-warm: #dcebd2;
+  --signal: #9fe870;
+  --signal-hover: #b5f48c;
+  --signal-deep: #6fbf3f;
+  --signal-dim: rgba(159, 232, 112, 0.14);
+  --on-signal: #0a1405;
+  --warn: #ffd166;
+  --bad: #ff8a7a;
+  --mint: #6fe3b4;
+  --sky: #8ad4ff;
+  --butter: #ffe9a8;
+
+  --bg-app: radial-gradient(1000px 620px at 12% -10%, rgba(111, 191, 63, 0.12), transparent 62%), linear-gradient(180deg, #0c150e, #060a07);
+  --bg-topbar: linear-gradient(180deg, #111c13, #081009);
+  --panel-top: #101a12;
+  --panel-bottom: #080f09;
+  --sidebar-top: #0e1710;
+  --sidebar-bottom: #070c08;
+  --stage-top: #122016;
+  --stage-bottom: #081009;
+  --glow-warm: rgba(111, 191, 63, 0.08);
+  --glow-panel-top: linear-gradient(90deg, transparent, rgba(159, 232, 112, 0.3), transparent);
+  --glow-stage: rgba(111, 191, 63, 0.1);
+  --glow-stage-signal: color-mix(in srgb, var(--signal) 10%, transparent);
+  --glow-stage-line: linear-gradient(90deg, transparent, color-mix(in srgb, var(--signal) 45%, transparent));
+
+  --bg-stage-hud: #0c150e;
+  --bg-stage-foot: #080f09;
+  --bg-rail: #0c150e;
+  --bg-tab: #142118;
+  --bg-tab-hover: #1b2c1f;
+  --bg-tab-on: linear-gradient(180deg, rgba(159, 232, 112, 0.16), transparent);
+  --bg-tab-on-soft: rgba(220, 240, 210, 0.06);
+  --bg-sunk: #0a120c;
+  --bg-input: #0d1710;
+  --bg-card: #101a12;
+  --bg-card-hi: #16241a;
+  --bg-panel-head: #0e1710;
+  --bg-plate: #101a12;
+  --bg-plate-hi: #16241a;
+  --bg-pin: linear-gradient(180deg, #16241a, #101a12);
+  --bg-active: color-mix(in srgb, var(--signal) 16%, transparent);
+
+  --edge-w: 1px;
+  --r-panel: 10px;
+  --r-card: 8px;
+  --r-input: 6px;
+  --fw-2: 600;
+  --fw-3: 700;
+  --shadow-panel: 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+  --shadow-lift: 0 30px 60px -30px rgba(0, 0, 0, 0.95);
+  --shadow-card: 0 10px 24px -14px rgba(0, 0, 0, 0.85);
+  --shadow-tab-on: inset 0 -2px 0 var(--signal);
+}
+
+/* ---------- nacht: blauschwarze Tiefe ------------------------------------
+   Kuehler als alle anderen: fast schwarz mit Blaustich, eisiges Signal. */
+html[data-variante="nacht"] {
+  --on-paper: #05070f;
+  --bg-dock: #070b14;
+  --stage-surface: rgba(7, 11, 20, 0.92);
+  --stage-ink: #e8eefc;
+  --stage-ink-dim: #b9c6de;
+  --measure-backdrop: #05070f;
+  --paper: #e8eefc;
+  --muted: #a9b8d0;
+  --dim: #8598b4;
+  --faint: #71839e;
+  --hair: rgba(200, 220, 255, 0.16);
+  --hair2: rgba(200, 220, 255, 0.08);
+  --hair-strong: rgba(200, 220, 255, 0.32);
+  --ink-warm: #d6e2f5;
+  --signal: #7cc4ff;
+  --signal-hover: #9fd6ff;
+  --signal-deep: #3f8fe0;
+  --signal-dim: rgba(124, 196, 255, 0.14);
+  --on-signal: #04101f;
+  --warn: #ffd166;
+  --bad: #ff8a7a;
+  --mint: #6fe3c8;
+  --sky: #8ad4ff;
+  --butter: #ffe9a8;
+
+  --bg-app: radial-gradient(1000px 620px at 50% -10%, rgba(63, 143, 224, 0.14), transparent 62%), linear-gradient(180deg, #0a101d, #05070f);
+  --bg-topbar: linear-gradient(180deg, #0d1424, #060a12);
+  --panel-top: #0c1220;
+  --panel-bottom: #060a12;
+  --sidebar-top: #0a101c;
+  --sidebar-bottom: #05080f;
+  --stage-top: #0e1626;
+  --stage-bottom: #060a12;
+  --glow-warm: rgba(63, 143, 224, 0.08);
+  --glow-panel-top: linear-gradient(90deg, transparent, rgba(124, 196, 255, 0.3), transparent);
+  --glow-stage: rgba(63, 143, 224, 0.1);
+  --glow-stage-signal: color-mix(in srgb, var(--signal) 10%, transparent);
+  --glow-stage-line: linear-gradient(90deg, transparent, color-mix(in srgb, var(--signal) 45%, transparent));
+
+  --bg-stage-hud: #0a101c;
+  --bg-stage-foot: #060a12;
+  --bg-rail: #0a101c;
+  --bg-tab: #101a2c;
+  --bg-tab-hover: #16233a;
+  --bg-tab-on: linear-gradient(180deg, rgba(124, 196, 255, 0.16), transparent);
+  --bg-tab-on-soft: rgba(200, 220, 255, 0.06);
+  --bg-sunk: #080e1a;
+  --bg-input: #0b1220;
+  --bg-card: #0c1220;
+  --bg-card-hi: #121c30;
+  --bg-panel-head: #0a101c;
+  --bg-plate: #0c1220;
+  --bg-plate-hi: #121c30;
+  --bg-pin: linear-gradient(180deg, #121c30, #0c1220);
+  --bg-active: color-mix(in srgb, var(--signal) 16%, transparent);
+
+  --edge-w: 1px;
+  --r-panel: 10px;
+  --r-card: 8px;
+  --r-input: 6px;
+  --fw-2: 600;
+  --fw-3: 700;
+  --shadow-panel: 0 24px 48px -28px rgba(0, 0, 0, 0.92);
+  --shadow-lift: 0 30px 60px -30px rgba(0, 0, 0, 0.96);
+  --shadow-card: 0 10px 24px -14px rgba(0, 0, 0, 0.88);
+  --shadow-tab-on: inset 0 -2px 0 var(--signal);
+}

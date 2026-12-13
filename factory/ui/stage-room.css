@@ -1,0 +1,373 @@
+/* PNG-Buehne des Leitstands.
+   Der Raum liegt als Bild unten, die Requisiten bewegen sich als eigene Ebenen,
+   die Figuren sitzen als Bilder mit Ring und Namensschild darueber. Die Kanten
+   sind SVG und tragen nur Zustand, keine Dekoration. */
+
+/* Die Buehne fuellt den Kasten, den die Shell ihr gibt. Kein eigenes
+   Seitenverhaeltnis: sonst erzwingt das Bild eine Hoehe, der Flex-Kasten
+   schrumpft auf 0 und die Figuren haengen unter dem Panel. */
+.pn-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(120% 90% at 50% 0%, #2a1b12, #120b07 70%);
+  isolation: isolate;
+}
+.netwrap:has(.pn-stage) { min-height: 210px; }
+
+/* Ebenen-Tiefe statt Parallax-Zirkus: der Raum traegt die Bewegung, die
+   Figuren bleiben stehen. Die Werte setzt SwarmStage aus der Zeigerlage;
+   ohne Zeiger, ohne Bewegung oder bei Qualitaetsstufe `not` bleiben sie 0. */
+.pn-stage {
+  --pn-dx: 0;
+  --pn-dy: 0;
+  --pn-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.pn-stage-bleed {
+  transform: translate3d(calc(var(--pn-dx) * 8px), calc(var(--pn-dy) * 8px), 0) scale(1.02);
+  transition: transform 700ms var(--pn-ease);
+}
+.pn-room-img {
+  transform: translate3d(calc(var(--pn-dx) * -3px), calc(var(--pn-dy) * -3px), 0) scale(1.012);
+  transition: transform 700ms var(--pn-ease);
+}
+.pn-room-props {
+  transform: translate3d(calc(var(--pn-dx) * -5px), calc(var(--pn-dy) * -5px), 0);
+  transition: transform 700ms var(--pn-ease);
+}
+.pn-wires {
+  transform: translate3d(calc(var(--pn-dx) * -2px), calc(var(--pn-dy) * -2px), 0);
+  transition: transform 700ms var(--pn-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-stage-bleed, .pn-room-img, .pn-room-props, .pn-wires { transform: none; transition: none; }
+}
+
+/* Die Arena haelt das Verhaeltnis der Buehnenfassung. Ohne sie werden Figuren
+   und Kanten bei breiten Panels auseinandergezogen: dieselben Prozentwerte auf
+   einer 1400-px-Flaeche ergeben ein leeres Wohnzimmer mit Briefmarken. */
+.pn-arena {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  aspect-ratio: 1060 / 560;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 30px 70px -36px #000, inset 0 0 90px rgba(255, 178, 108, 0.05), 0 0 0 1px color-mix(in srgb, var(--ink-warm) 5%, transparent);
+  /* Die Figuren skalieren mit dem Schnitt, nicht mit dem Panel: sonst sind
+     sie auf 500 px Buehnenbreite groesser als der Raum und ueberdecken sich. */
+  container-type: inline-size;
+}
+.pn-stage-bleed {
+  position: absolute;
+  inset: -6%;
+  z-index: 0;
+  pointer-events: none;
+}
+.pn-stage-bleed img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(26px) brightness(0.36) saturate(0.72);
+  transform: scale(1.05);
+}
+
+/* `overflow: hidden` haelt die Tiefen-Skalierung des Raum-Bildes
+   (`scale(1.012)`) im Kasten. Ohne sie zaehlte die Arena 2-4 px Ueberlauf
+   (gemessen bei 390, 900 und 1440 px), obwohl das Bild by design 1,2 % blutet. */
+.pn-room { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.pn-room-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  user-select: none;
+}
+.pn-room-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 0%, transparent 40%, rgba(10, 6, 4, 0.55) 100%),
+    linear-gradient(180deg, rgba(12, 7, 4, 0.10), rgba(12, 7, 4, 0.42));
+  pointer-events: none;
+}
+.pn-room-wipe {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 0 22%, color-mix(in srgb, var(--ink-warm) 10%, transparent) 32%, color-mix(in srgb, var(--ink-warm) 30%, transparent) 46%, transparent 62%);
+  transform: translateX(-120%);
+  animation: pn-wipe 1150ms cubic-bezier(0.22, 0.7, 0.3, 1) forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+@keyframes pn-wipe {
+  0% { transform: translateX(-120%); opacity: 0.2; }
+  60% { opacity: 0.75; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+.pn-room-props { position: absolute; inset: 0; pointer-events: none; }
+.pn-room-props img { position: absolute; object-fit: contain; opacity: 0.92; }
+/* Requisiten liegen vollstaendig im Bild. Gemessen bei 390, 900 und 1440 px:
+   Haengelampe top -3,16 %, Farn bottom 102,15 %, Werkzeugkiste bottom 101 %.
+   Die Arena haelt immer 1060/560, also sitzt der Ausschnitt in jedem Breakpoint
+   gleich; nur die Klammer war falsch. */
+.pn-room-props .is-pendant { left: 58%; top: 0.5%; height: 30%; transform-origin: 50% 0; animation: pn-sway 7.5s ease-in-out infinite; }
+.pn-room-props .is-fern { left: 3%; bottom: 0.5%; height: 26%; animation: pn-sway 9s ease-in-out infinite reverse; }
+.pn-room-props .is-papers { left: 68%; bottom: 30%; height: 9%; animation: pn-bob 6s ease-in-out infinite; }
+.pn-room-props .is-mug { left: 75%; bottom: 31%; height: 7%; animation: pn-bob 5s ease-in-out infinite 0.6s; }
+.pn-room-props .is-toolbox { left: 21%; bottom: 0.5%; height: 13%; }
+@keyframes pn-sway { 0%, 100% { transform: rotate(-0.7deg); } 50% { transform: rotate(0.9deg); } }
+@keyframes pn-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+.pn-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.pn-wire { stroke: var(--hair-strong); stroke-width: 1.1; opacity: 0.55; }
+.pn-wire.is-open { stroke: var(--warn); opacity: 0.8; }
+.pn-wire.is-fetched, .pn-wire.is-seen { stroke: var(--sky); opacity: 0.6; }
+.pn-wire.is-done { stroke: var(--mint); opacity: 0.55; }
+.pn-wire.is-waiting { stroke: var(--warn); }
+.pn-wire.is-verifying { stroke: var(--sky); }
+.pn-wire.is-failed { stroke: var(--bad); }
+.pn-wire.is-running { stroke: var(--signal); }
+.pn-wire.is-live { stroke-dasharray: 5 7; animation: pn-flow 1.6s linear infinite; opacity: 0.85; }
+@keyframes pn-flow { to { stroke-dashoffset: -24; } }
+
+/* Der Eigentuemer sitzt als schmale Plakette am linken Rand. Breit genug fuer
+   den Namen, schmal genug, dass die erste Figurenspalte nicht darunter
+   verschwindet. */
+.pn-owner {
+  position: absolute;
+  z-index: 3;
+  transition: left 900ms steps(28, end), top 900ms steps(28, end);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 5px 7px 6px;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(160deg, rgba(38, 26, 18, 0.94), rgba(20, 13, 9, 0.94));
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  box-shadow: var(--shadow-panel);
+  /* 74 px reichten fuer "ORCHESTRATOR" in 11 px nicht: die Zeile war 90 px
+     breit und stand 8 px links und rechts ausserhalb der Plakette (gemessen
+     bei 390 und 900 px). 90 px reichten fuer den vollen Text noch nicht —
+     12 Zeichen JetBrains Mono 11 px plus Sperrung brauchen 87 px, der Innen-
+     raum ist Breite minus 14 px Polster. 104 px sind die ehrliche Breite des
+     Wortes, nicht eine Wunschbreite. */
+  width: 104px;
+}
+.pn-owner-face {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--hair-strong);
+  flex: 0 0 auto;
+}
+.pn-owner-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pn-owner-copy { display: grid; justify-items: center; gap: 0; min-width: 0; max-width: 100%; text-align: center; }
+.pn-owner-copy b { font-family: var(--sans); font-size: var(--fs-data); font-weight: var(--fw-3); letter-spacing: 0.02em; color: var(--paper); line-height: 1.2; }
+.pn-owner-copy i { font-family: var(--mono); font-style: normal; font-size: var(--fs-label); letter-spacing: 0.03em; text-transform: uppercase; color: var(--dim); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-owner-copy em { font-family: var(--sans); font-style: italic; font-size: var(--fs-label); color: var(--muted); line-height: 1.2; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pn-node {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, -50%);
+  /* Figuren springen nicht von A nach B. 30 Stufen pro Sekunde: ein
+     Mikroschritt je Frame, sichtbar als Uebergang statt als Schnitt. Eine
+     zweite `transition`-Zeile hat das vorher wieder ausgeschaltet — deshalb
+     steht sie hier genau einmal. */
+  transition:
+    left 900ms steps(28, end),
+    top 900ms steps(28, end),
+    opacity 180ms ease,
+    filter 180ms ease;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  --pn-face: clamp(30px, 4.9cqw, 52px);
+}
+.pn-node:focus-visible { outline: 2px solid var(--signal); outline-offset: 6px; border-radius: 10px; }
+.pn-node.is-dim { opacity: 0.32; filter: saturate(0.4); }
+.pn-node.is-focus .pn-face { box-shadow: 0 0 0 3px var(--signal), 0 14px 30px rgba(0, 0, 0, 0.55); }
+
+.pn-face {
+  position: relative;
+  width: var(--pn-face);
+  height: var(--pn-face);
+  border-radius: 50%;
+  overflow: visible;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.pn-face img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 1.5px solid var(--ring, var(--hair-strong));
+  background: var(--wood);
+}
+.pn-state-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: calc(var(--pn-face) * 0.23);
+  height: calc(var(--pn-face) * 0.23);
+  min-width: 7px;
+  min-height: 7px;
+  border-radius: 50%;
+  border: 2px solid #140c08;
+  background: var(--dim);
+}
+.pn-state-dot.is-running { background: var(--signal); animation: pn-pulse 1.8s ease-in-out infinite; }
+.pn-state-dot.is-verifying { background: var(--sky); }
+.pn-state-dot.is-waiting { background: var(--warn); }
+.pn-state-dot.is-failed { background: var(--bad); }
+.pn-state-dot.is-healthy { background: var(--mint); }
+@keyframes pn-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 45%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--signal) 0%, transparent); } }
+
+.pn-plate {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 8px 4px;
+  min-width: 0;
+  max-width: 160px;
+  white-space: nowrap;
+  background: var(--stage-surface);
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+}
+.pn-plate b { font-family: var(--sans); font-size: var(--fs-data); font-weight: var(--fw-3); color: var(--stage-ink); line-height: 1.2; }
+.pn-plate i { font-family: var(--mono); font-style: normal; font-size: var(--fs-label); letter-spacing: 0.06em; color: var(--stage-ink-dim); max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-word { font-family: var(--mono); font-style: normal; font-size: var(--fs-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--stage-ink-dim); }
+.pn-word.is-running { color: var(--signal); }
+.pn-word.is-verifying { color: var(--sky); }
+.pn-word.is-waiting { color: var(--warn); }
+.pn-word.is-failed { color: var(--bad); }
+.pn-word.is-healthy { color: var(--mint); }
+
+.pn-service {
+  position: absolute;
+  z-index: 3;
+  /* Zentriert am Knoten; am Rand haengt die Plakette mit ihrer Kante
+     (`.is-x-right` u.a.), damit sie nicht aus der Arena laeuft. */
+  transform: translate(-50%, -50%);
+  transition: left 900ms steps(28, end), top 900ms steps(28, end);
+  display: grid;
+  gap: 1px;
+  padding: 7px 11px;
+  text-align: center;
+  background: var(--stage-surface);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  max-width: 30%;
+}
+/* Zwei Plaketten, ein Eck: Daemon sitzt bei 75,5 %, Provider bei 92 % der
+   Breite — beide auf halber Hoehe. Auf einer engen Buehne ist eine 90-px-
+   Plakette 25 % der Breite; dann deckt die Provider-Plakette die Daemon-
+   Plakette zu (gemessen bei 390/900 px: 3696/3933 px² Ueberdeckung, bei
+   1440 px 0). Die Anker bleiben, die Plaketten ruecken auf engen Buehnen
+   auseinander. `!important` ist hier berechtigt: die Position kommt als
+   Inline-Style aus der Szene, und die ist auf schmalen Arenen zu dicht. */
+@container (max-width: 620px) {
+  .pn-service.is-daemon { top: 26% !important; bottom: auto !important; }
+  .pn-service.is-provider { top: 68% !important; bottom: auto !important; }
+}
+
+.pn-service.is-x-left, .pn-service.is-x-right { transform: translateY(-50%); }
+.pn-service.is-y-top, .pn-service.is-y-bottom { transform: translateX(-50%); }
+.pn-service.is-x-left.is-y-top, .pn-service.is-x-left.is-y-bottom,
+.pn-service.is-x-right.is-y-top, .pn-service.is-x-right.is-y-bottom { transform: none; }
+.pn-service b { font-family: var(--mono); font-size: var(--fs-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--stage-ink); }
+.pn-service i { font-family: var(--mono); font-style: normal; font-size: var(--fs-label); color: var(--stage-ink-dim); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-service-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); margin: 0 auto 2px; }
+.pn-service.is-provider .pn-service-dot { background: var(--sky); }
+
+.pn-situation {
+  position: absolute;
+  right: 10px;
+  top: 9px;
+  z-index: 5;
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: rgba(16, 10, 6, 0.7);
+  border: 1px solid var(--hair2);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+
+.pn-empty {
+  position: absolute;
+  inset: auto 12% 18%;
+  z-index: 3;
+  margin: 0;
+  font-family: var(--sans);
+  font-style: italic;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Enge Buehne: das Namensschild waere ein Stapel aus drei Zeilen ueber einem
+   Gesicht von 30 px. Der Name bleibt trotzdem stehen — eine Figur ohne
+   Beschriftung ist ein Bilderrätsel. Zurueck tritt nur das Zustandswort, und
+   das kommt bei Zeiger oder Fokus zurueck.
+   Vorher: bei 900 und 1440 px (Buehne 746 px) war die Plakette 6/6 versteckt,
+   also nur per Hover zu sehen. */
+@container (max-width: 760px) {
+  .pn-plate { padding: 2px 6px 3px; max-width: 132px; }
+  .pn-plate .pn-word { display: none; }
+  .pn-node:hover .pn-plate,
+  .pn-node.is-hover .pn-plate,
+  .pn-node:focus-visible .pn-plate,
+  .pn-node.is-focus .pn-plate {
+    z-index: 6;
+    max-width: 160px;
+  }
+  .pn-node:hover .pn-plate .pn-word,
+  .pn-node.is-hover .pn-plate .pn-word,
+  .pn-node:focus-visible .pn-plate .pn-word,
+  .pn-node.is-focus .pn-plate .pn-word { display: inline; }
+}
+
+/* Kontext-Dim: ein gezeigter Knoten ist die Ausnahme, nicht die Regel.
+   Kurz und weich, damit es wie Licht wirkt und nicht wie ein Filter. */
+.pn-service, .pn-owner, .pn-wire { transition: opacity 240ms ease; }
+.pn-stage[data-hover] .pn-node:not(.is-hover) { opacity: 0.45; filter: saturate(0.5) brightness(0.92); }
+.pn-stage[data-hover] .pn-service,
+.pn-stage[data-hover] .pn-owner { opacity: 0.55; }
+.pn-stage[data-hover] .pn-wire { opacity: 0.32; }
+
+/* Laeuft ein Job, nimmt der Raum sich zurueck und die Figuren bekommen Licht. */
+.pn-room-img { transition: filter 900ms ease; }
+.pn-stage[data-live="1"] .pn-room-img { filter: brightness(0.86) saturate(1.04); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-node, .pn-owner, .pn-service, .pn-wire, .pn-room-img { transition: none !important; }
+  .pn-room-props img, .pn-wire.is-live, .pn-state-dot.is-running { animation: none !important; }
+  .pn-room-wipe { display: none; }
+}

@@ -1,0 +1,478 @@
+// Contract-Domaene: Parsen, Kanonisieren und Validieren des Modellvertrags.
+// Reine Funktionen; die bekannten Agentenstatus werden vom Orchestrator
+// hereingereicht, damit dieses Modul ohne DB und ohne Seiteneffekte testbar ist.
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { reviewIndependenceProblem } from '../review-independence.mjs'
+import { HIERARCHY } from './hierarchy.mjs'
+
+export function statusToExit(status) {
+  if (status === 'complete' || status === 'complete_with_warnings') return 0
+  return 96
+}
+
+// Parse-Fehler sind Befunde, keine stumme Null: welcher Kandidat, welche
+// Position, welcher Fehler. `extractContract` bleibt die kurze Fassade fuer
+// Aufrufer, die nur den Vertrag brauchen.
+export function extractContractResult(text) {
+  const idx = String(text || '').lastIndexOf('CONTRACT:')
+  if (idx < 0) {
+    const blocks = [...String(text || '').matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].reverse()
+    for (let i = 0; i < blocks.length; i += 1) {
+      try {
+        const parsed = JSON.parse(blocks[i][1].trim())
+        if (parsed && typeof parsed === 'object' && parsed.role && parsed.status && parsed.board) {
+          return { contract: parsed, problem: null }
+        }
+      // Bestand: ein Kandidat ohne JSON wird verworfen; der naechste Kandidat zaehlt.
+      } catch {}
+    }
+    return { contract: null, problem: 'CONTRACT-Block fehlt: weder "CONTRACT:" noch ein JSON-Block mit role/status/board' }
+  }
+  const tail = String(text).slice(idx + 'CONTRACT:'.length)
+  const fenced = tail.match(/```(?:json)?\s*([\s\S]*?)```/)
+  const candidates = [fenced?.[1], tail].filter(Boolean)
+  let lastProblem = null
+  for (let index = 0; index < candidates.length; index += 1) {
+    const candidate = candidates[index]
+    const label = index === 0 && fenced ? 'Fence' : 'Freitext nach CONTRACT:'
+    try {
+      return { contract: JSON.parse(candidate.trim()), problem: null }
+    } catch (error) {
+      lastProblem = `${label} ist kein JSON (Position ${jsonPosition(error)}): ${jsonReason(error)}`
+    }
+    const start = candidate.indexOf('{')
+    if (start < 0) continue
+    let depth = 0
+    let inString = false
+    let escaped = false
+    for (let i = start; i < candidate.length; i++) {
+      const char = candidate[i]
+      if (inString) {
+        if (escaped) escaped = false
+        else if (char === '\\') escaped = true
+        else if (char === '"') inString = false
+        continue
+      }
+      if (char === '"') inString = true
+      else if (char === '{') depth += 1
+      else if (char === '}') {
+        depth -= 1
+        if (depth === 0) {
+          try {
+            return { contract: JSON.parse(candidate.slice(start, i + 1)), problem: null }
+          } catch (error) {
+            lastProblem = `${label}, Objekt ab Position ${start + 1} (${label === 'Fence' ? 'Fence' : 'Block'}) ist ungueltig (Position ${jsonPosition(error)}): ${jsonReason(error)}`
+            break
+          }
+        }
+      }
+    }
+  }
+  return { contract: null, problem: lastProblem || 'CONTRACT-Block ist kein JSON-Objekt' }
+}
+
+function jsonPosition(error) {
+  const match = String(error?.message || '').match(/position (\d+)/i)
+  return match ? match[1] : 'unbekannt'
+}
+
+function jsonReason(error) {
+  return String(error?.message || 'Parse-Fehler').replace(/ in JSON at position \d+.*$/i, '').slice(0, 160)
+}
+
+export function extractContract(text) {
+  return extractContractResult(text).contract
+}
+
+export function validateContract(schema, role, contract, statuses = [], childRoles = []) {
+  if (!contract || typeof contract !== 'object') return 'CONTRACT-Block fehlt oder ist kein JSON'
+  // Der Runtime-Envelope traegt die Katalogversion des Projekts. Der Katalog
+  // selbst wurde bereits vom Projekt-Adapter (`project-contract.mjs`) gegen
+  // sein versioniertes JSON-Schema geprueft; hier bleibt die Semantik des
+  // konkreten Laufs (Rolle, Board, Evidenz, Pflichtfelder), kein zweiter
+  // Discovery- oder Schema-Pfad. v1 ist der Factory-Fallback, v2 ein
+  // projektdefinierter Katalog; beide laufen durch dieselbe Pruefung, statt
+  // die Version still auf 1 zu ziehen.
+  const schemaVersion = Number(schema?.version)
+  if (![1, 2].includes(schemaVersion)) return `Contract-Schema-Version ${schema?.version ?? 'fehlt'}, erwartet 1 oder 2`
+  const contractVersion = contract.version ?? schemaVersion
+  if (Number(contractVersion) !== schemaVersion) return `Contract-Version ${contractVersion ?? 'fehlt'}, erwartet ${schemaVersion}`
+  if (contract.role !== role) return `role im Contract ist "${contract.role}", erwartet "${role}"`
+  if (!schema.allowedStatus?.includes(contract.status)) {
+    const allowed = (schema.allowedStatus || []).join(', ')
+    return `status ungueltig: "${contract.status}" (Feld: status, erlaubt: ${allowed})`
+  }
+  if (!contract.summary) return 'summary fehlt'
+  if (!Array.isArray(contract.evidence)) return 'evidence fehlt'
+  // Pflichtfelder, die oben schon eine eigene, genauere Meldung haben, werden
+  // hier uebersprungen. Alles andere aus `required` wird generisch geprueft:
+  // ein neues Feld im Katalog ist damit sofort Pflicht, statt bis zum naechsten
+  // vergessenen Handgriff Dekoration zu bleiben.
+  const EXPLICIT = new Set(['role', 'status', 'summary', 'evidence', 'board'])
+  for (const [key, spec] of Object.entries(schema.required || {})) {
+    if (EXPLICIT.has(key)) continue
+    const value = contract[key]
+    const type = String(spec?.type || 'string')
+    if (type === 'array') {
+      if (!Array.isArray(value)) return `${key} fehlt (Array erwartet)`
+      const min = Number(spec?.minItems)
+      if (Number.isFinite(min) && value.length < min) return `${key} zu kurz: ${value.length} Eintraege, mindestens ${min} (Feld: ${key})`
+      continue
+    }
+    if (type === 'object') {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return `${key} fehlt (Objekt erwartet)`
+      continue
+    }
+    if (typeof value !== 'string' || !value.trim()) return `${key} fehlt`
+    const minLength = Number(spec?.minLength)
+    if (Number.isFinite(minLength) && minLength > 1 && value.trim().length < minLength) {
+      return `${key} zu kurz: ${value.trim().length} Zeichen, mindestens ${minLength} (Feld: ${key})`
+    }
+  }
+  if (schema.rolesWithFindings?.includes(role)) {
+    if (!schema.verdicts?.includes(contract.verdict)) return 'verdict fehlt'
+    if (!Array.isArray(contract.findings)) return 'findings fehlt'
+    // `findingFields` im Katalog ist ein Vokabular (id, severity, problem,
+    // required_correction). `findingRequired` sagt, was jeder Befund tragen
+    // MUSS. Ein Befund ohne Aussage ist keine Feststellung, sondern ein
+    // Platzhalter — und Platzhalter haben in einer Abnahme nichts zu suchen.
+    const required = Array.isArray(schema.findingRequired) ? schema.findingRequired : ['problem']
+    for (let i = 0; i < contract.findings.length; i += 1) {
+      const finding = contract.findings[i]
+      if (!finding || typeof finding !== 'object' || Array.isArray(finding)) return `findings[${i}] ist kein Objekt`
+      for (const key of required) {
+        if (typeof finding[key] !== 'string' || !finding[key].trim()) return `findings[${i}].${key} fehlt`
+      }
+    }
+  }
+  const board = contract.board
+  if (!board || typeof board !== 'object' || Array.isArray(board)) return 'board fehlt'
+  if (!schema.boardStates?.includes(board.state)) return 'board.state ungueltig'
+  if (!board.summary || typeof board.summary !== 'string') return 'board.summary fehlt'
+  for (const key of ['openTasks', 'knownIssues', 'checked']) {
+    if (!Array.isArray(board[key])) return `board.${key} fehlt (Array)`
+  }
+  board.checked = normalizeCheckedRoles(board.checked)
+  // Direkte Kind-Rollen sind bekannt, auch wenn ihr Status noch nicht
+  // geschrieben wurde. Sonst verliert ein Manager den Contract-Check gegen den
+  // Start seines Kindes — ein Rennen, kein inhaltlicher Fehler.
+  // Ein Manager darf eine direkte Kind-Rolle nennen, die er in diesem Lauf
+  // befragt hat, auch wenn fuer sie noch kein Kind-Job existiert. Vorher galt
+  // nur, wer schon einen Job hatte: ein Lauf in Stufe 1 schrieb
+  // `checked: ["atomizer"]` (eine erlaubte Rolle), bekam "unbekannte Rolle"
+  // zurueck und blockierte die Mission im dritten Versuch, ohne je ein
+  // Werkzeug zu rufen. Die Sperre gegen erfundene Namen bleibt: alles, was
+  // ausserhalb des Baums und der Statusliste liegt, faellt weiter durch.
+  const knownRoles = new Set([
+    'orchestrator',
+    ...statuses.map((s) => s.role),
+    ...childRoles,
+    ...(HIERARCHY[role] || []),
+  ])
+  knownRoles.add(role)
+  const unknownCheck = board.checked.find((entry) => typeof entry !== 'string' || !knownRoles.has(entry))
+  if (unknownCheck !== undefined) return `board.checked nennt unbekannte Rolle: ${unknownCheck}`
+  const otherStatuses = statuses.filter((s) => s.role !== role)
+  if (otherStatuses.length && !board.checked.some((entry) => entry !== role)) {
+    return 'board.checked muss mindestens eine andere Rolle nennen, wenn Board-Status existieren'
+  }
+  if (typeof board.handoff !== 'string') return 'board.handoff fehlt'
+  const required = schema.requiredByRole?.[role] || {}
+  for (const key of Object.keys(required)) {
+    if (key === 'template') continue
+    if (typeof contract[key] !== 'string' || !contract[key].trim()) return `${key} fehlt`
+    // `minLength` stand in `contracts/output.json` und wurde nie gelesen: ein
+    // `acceptance: "ok"` bestand jede Pruefung, weil nur auf Wahrheitswert
+    // getestet wurde. Jetzt entscheidet die deklarierte Zahl, nicht ihr Fehlen.
+    const minLength = Number(required[key]?.minLength)
+    if (Number.isFinite(minLength) && minLength > 1 && contract[key].trim().length < minLength) {
+      return `${key} zu kurz: ${contract[key].trim().length} Zeichen, mindestens ${minLength} (Feld: ${key})`
+    }
+  }
+  // Das Rollen-Template ist der Beispielvertrag dieser Rolle. Fehlt darin
+  // scope oder acceptance, ist die Vorlage selbst ungueltig — der Fehler
+  // nennt die Rolle, nicht erst der Lauf des naechsten Contracts.
+  const template = required.template
+  if (template !== undefined) {
+    if (!template || typeof template !== 'object' || Array.isArray(template)) {
+      return `Rollen-Template fuer ${role} ist kein Objekt`
+    }
+    // Das Template ist der Beispielvertrag, nicht nur ein Rollen-Steckbrief:
+    // fehlt board oder evidence, wuerde die Laufzeit einen Contract nach
+    // dieser Vorlage als ungueltig abweisen — dann ist die Vorlage falsch.
+    for (const key of ['summary', 'scope', 'acceptance']) {
+      if (typeof template[key] !== 'string' || !template[key].trim()) {
+        return `Rollen-Template fuer ${role} ohne ${key}`
+      }
+    }
+    if (!Array.isArray(template.evidence)) return `Rollen-Template fuer ${role} ohne evidence (Array)`
+    const board = template.board
+    if (!board || typeof board !== 'object' || Array.isArray(board)) {
+      return `Rollen-Template fuer ${role} ohne board (Objekt)`
+    }
+    for (const key of ['state', 'summary', 'openTasks', 'knownIssues', 'checked', 'handoff']) {
+      if (board[key] === undefined) return `Rollen-Template fuer ${role}: board.${key} fehlt`
+    }
+  }
+  // Der Plan ist optional (Fallback: sieben Stufen), aber wenn er da ist, wird
+  // er geprueft wie jeder andere Vertrag — nicht erst beim Einordnen der Stufe.
+  if (contract.plan !== undefined) {
+    const issue = planProblem(contract.plan, schema.planStages || [])
+    if (issue) return issue
+  }
+  // Fremdpruefung ist Pflicht, nicht Prosa: fehlt der Nachweis der Runtime,
+  // ist der Contract ungueltig (Exit 95). Der Vermerk bei fehlender Diversitaet
+  // bleibt ein Vermerk — er blockt nicht, er steht im Contract.
+  const independence = reviewIndependenceProblem(schema, role, contract)
+  if (independence) return independence
+  return null
+}
+
+// Ein Urteil ist erst dann eine Sperre, wenn es eine Stelle gibt, die es liest.
+// `verdict` und `findings` sind im Katalog deklariert (`contracts/output.json`),
+// wurden aber nur als Feldart geprueft. Diese Funktion ist die eine Stelle, an
+// der "block" bedeutet: keine Abnahme. Gate, Handoff und Reparaturpfad lesen
+// sie, damit nicht drei Module ihre eigene Meinung zu `block` bilden.
+//
+// Ein Befund ohne `required_correction` ist trotzdem ein Block: der Grund ist
+// dann die Zusammenfassung des Reviews. Erfunden wird kein Severity-Vokabular,
+// weil der Katalog keins deklariert.
+export function blockingFindings(contract) {
+  if (String(contract?.verdict || '').toLowerCase() !== 'block') return []
+  const findings = Array.isArray(contract?.findings) ? contract.findings : []
+  const withFix = findings
+    .filter((finding) => finding && typeof finding === 'object')
+    .map((finding) => ({
+      id: String(finding.id ?? ''),
+      severity: String(finding.severity ?? ''),
+      problem: String(finding.problem ?? '').slice(0, 400),
+      required_correction: String(finding.required_correction ?? '').slice(0, 400),
+    }))
+    .filter((finding) => finding.problem || finding.required_correction)
+  if (withFix.length) return withFix
+  const fallback = String(contract?.summary || 'Abnahme blockiert').slice(0, 400)
+  return [{ id: '', severity: '', problem: fallback, required_correction: fallback }]
+}
+
+// Evidenz ist ein Beleg, kein Platzhalter. Jeder Eintrag ist "datei:zeile"
+// (oder { path, line }), die Zeile ist Pflicht, und ohne bekannten Arbeitsbaum
+// ist die Datei nicht pruefbar — dann gibt es keine Abnahme. Ein Symlink, der
+// aus dem Baum zeigt, ist kein Beleg im Baum: geprueft wird der realpath.
+export function evidenceProblem(contract, root = null) {
+  const entries = contract?.evidence
+  if (!Array.isArray(entries) || !entries.length) return 'Evidenz fehlt'
+  if (!root) return 'Evidenz nicht pruefbar: kein Arbeitsbaum'
+  let base = null
+  try { base = realpathSync(path.resolve(String(root))) } catch { return 'Evidenz nicht pruefbar: Arbeitsbaum fehlt' }
+  for (const entry of entries) {
+    const isObject = Boolean(entry) && typeof entry === 'object'
+    const raw = isObject ? entry.path : entry
+    if (typeof raw !== 'string' || !raw.trim()) return 'Evidenz-Eintrag ist kein Pfad'
+    let file = raw.trim()
+    let lineTo = null
+    if (isObject) {
+      const line = Number(entry.line)
+      if (!Number.isInteger(line) || line <= 0) return `Evidenz-Eintrag ohne Zeile: ${file.slice(0, 60)}`
+      file = file.replace(/:\d+(?:-\d+)?$/, '')
+      lineTo = line
+      if (/\s/.test(file) || file.includes(':')) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
+    } else {
+      if (!/^[^\s:]+:\d+(?:-\d+)?$/.test(file)) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
+      const range = file.match(/:(\d+)(?:-(\d+))?$/)
+      lineTo = range ? Number(range[2] || range[1]) : null
+      file = file.replace(/:\d+(?:-\d+)?$/, '')
+    }
+    if (path.isAbsolute(file)) return `Evidenz-Pfad ist absolut: ${file}`
+    const resolved = path.resolve(base, file)
+    if (resolved !== base && !resolved.startsWith(base + path.sep)) return `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}`
+    if (!existsSync(resolved)) return `Evidenz-Datei fehlt: ${file}`
+    let real = null
+    try { real = realpathSync(resolved) } catch { return `Evidenz-Datei fehlt: ${file}` }
+    // Erst der aufgeloeste Pfad entscheidet ueber den Baum: ein Symlink im
+    // Workspace, der nach draussen zeigt, ist ein Ausbruch und kein Beleg.
+    if (real !== base && !real.startsWith(base + path.sep)) return `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}`
+    let stat = null
+    try { stat = statSync(real) } catch { return `Evidenz-Datei fehlt: ${file}` }
+    if (!stat.isFile()) return `Evidenz ist keine Datei: ${file}`
+    // Eine Zeile ist nur ein Beleg, wenn es sie gibt. Ohne diesen Vergleich
+    // passierte `mission.mjs:99999` jede Pruefung und behauptete Evidenz.
+    let lines = 0
+    try {
+      const body = readFileSync(real, 'utf8')
+      lines = body.length ? body.split('\n').length : 0
+    } catch { return `Evidenz-Datei nicht lesbar: ${file}` }
+    if (lineTo > lines) {
+      return `Evidenz-Zeile ${lineTo} liegt ausserhalb von ${file} (${lines} Zeilen)`
+    }
+  }
+  return null
+}
+
+// Ein Plan ist kein Freitext: Schritte, Abhaengigkeiten und Abnahme muessen
+// maschinenpruefbar sein, sonst ist "dynamischer Plan" nur ein Etikett.
+// Schritt-IDs duerfen eine Stufe als Praefix tragen (`implement:api`); ohne
+// Praefix gehoert der Schritt zur Implementierung.
+// Die Pflichtfelder eines Plan-Schritts stehen im Katalog (`plan.step`).
+// `purpose` stand dort seit immer und wurde nie gelesen: ein Plan-Schritt ohne
+// Zweck bestand jede Pruefung, weil der Pruefer seine eigene, kuerzere Liste
+// fuehrte. Diese Funktion liest den Katalog, damit ein neues Feld im Vertrag
+// nicht wieder stillschweigend ungeprueft bleibt.
+// Der Cache haengt an Pfad, Groesse und mtime. Aendert sich die Datei im
+// laufenden Prozess (Projekt-Katalog, Test, Hot-Reload), wird neu gelesen —
+// ein einmal gelesener Katalog waere sonst bis zum Neustart die Wahrheit.
+const planStepCache = new Map()
+const PLAN_CATALOG = new URL('../../contracts/output.json', import.meta.url)
+export function planStepFields(file = null) {
+  const target = file || PLAN_CATALOG
+  const key = target instanceof URL ? fileURLToPath(target) : String(target)
+  let stat = null
+  // Nanosekunden: bei Millisekunden kann ein gleich grosser Wechsel im selben
+  // Tick unerkannt bleiben.
+  try { stat = statSync(key, { bigint: true }) } catch { stat = null }
+  const cached = planStepCache.get(key)
+  if (cached && stat && cached.mtimeNs === stat.mtimeNs && cached.size === stat.size) return cached.fields
+  const schema = JSON.parse(readFileSync(key, 'utf8'))
+  const fields = Object.freeze(Object.keys(schema?.plan?.step || {}))
+  if (stat) planStepCache.set(key, { mtimeNs: stat.mtimeNs, size: stat.size, fields })
+  return fields
+}
+
+export function planProblem(plan, stageIds = [], stepFields = planStepFields()) {
+  if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return 'plan fehlt (Objekt mit steps erwartet)'
+  const steps = plan.steps
+  if (!Array.isArray(steps) || !steps.length) return 'plan.steps fehlt (nichtleeres Array erwartet)'
+  const ids = new Set()
+  const known = new Set(stageIds)
+  for (let i = 0; i < steps.length; i += 1) {
+    const step = steps[i] || {}
+    const at = `plan.steps[${i}]`
+    if (typeof step.id !== 'string' || !step.id.trim()) return `${at}.id fehlt (String erwartet)`
+    const id = step.id.trim()
+    if (ids.has(id)) return `${at}.id "${id}" ist doppelt`
+    ids.add(id)
+    if (typeof step.title !== 'string' || !step.title.trim()) return `${at}.title fehlt`
+    if (!Array.isArray(step.depends_on)) return `${at}.depends_on fehlt (Array erwartet, ggf. [])`
+    if (typeof step.expected_result !== 'string' || !step.expected_result.trim()) return `${at}.expected_result fehlt (pruefbares Ergebnis erwartet)`
+    if (typeof step.acceptance !== 'string' || !step.acceptance.trim()) return `${at}.acceptance fehlt`
+    // Danach entscheidet der Katalog, nicht diese Datei: jedes Feld, das
+    // `contracts/output.json` als Schritt-Feld nennt, muss einen Wert tragen.
+    for (const key of stepFields) {
+      if (key === 'depends_on') continue
+      if (key === 'purpose') {
+        if (typeof step.purpose !== 'string' || !step.purpose.trim()) {
+          return `${at}.purpose fehlt (Zweck des Schritts erwartet, Feld: purpose)`
+        }
+        continue
+      }
+      if (typeof step[key] !== 'string' || !step[key].trim()) return `${at}.${key} fehlt (Feld: ${key})`
+    }
+    const prefix = id.includes(':') ? id.slice(0, id.indexOf(':')) : null
+    if (prefix && known.size && !known.has(prefix)) {
+      return `${at}.id "${id}": Stufe "${prefix}" ist unbekannt (erwartet: ${[...known].join(', ')})`
+    }
+  }
+  // Stufenrang aus der Liste, die der Aufrufer hereingibt: ein Schritt darf
+  // nur auf Schritte derselben oder einer frueheren Stufe zeigen. nextStage
+  // laeuft nur vorwaerts — eine Rueckwaerts-Abhaengigkeit waere dort nie
+  // bereit und blockierte die Mission erst im Advance. Ohne Praefix gehoert
+  // der Schritt zur Implementierung (siehe Kommentar oben). Leere Liste
+  // heisst: kein Stufenwissen hereingegeben, keine Rangpruefung.
+  const stageRankOf = (id) => {
+    if (!known.size) return null
+    const text = String(id || '')
+    const prefix = text.includes(':') ? text.slice(0, text.indexOf(':')) : null
+    const stage = prefix && known.has(prefix) ? prefix : (known.has('implement') ? 'implement' : null)
+    if (!stage) return null
+    return { stage, rank: stageIds.indexOf(stage) }
+  }
+  for (let i = 0; i < steps.length; i += 1) {
+    const step = steps[i]
+    for (const dep of step.depends_on) {
+      if (typeof dep !== 'string' || !dep.trim()) return `plan.steps[${i}].depends_on enthaelt keinen String`
+      if (dep === step.id) return `plan.steps[${i}].depends_on nennt sich selbst`
+      if (!ids.has(dep)) return `plan.steps[${i}].depends_on nennt unbekannte id "${dep}"`
+      const own = stageRankOf(step.id)
+      const other = stageRankOf(dep)
+      if (own && other && own.rank < other.rank) {
+        return `plan.steps[${i}].depends_on nennt "${dep}" (Stufe "${other.stage}") — Schritt "${step.id}" gehoert zu Stufe "${own.stage}", die davor liegt; Abhaengigkeit auf eine spaetere Stufe ist nicht ausfuehrbar`
+      }
+    }
+  }
+  const byId = new Map(steps.map((step) => [step.id, step]))
+  const mark = new Map()
+  const visit = (id, trail) => {
+    const state = mark.get(id)
+    if (state === 'done') return null
+    if (state === 'open') return `plan.steps: Zyklus ueber ${[...trail, id].join(' -> ')}`
+    mark.set(id, 'open')
+    for (const dep of byId.get(id).depends_on) {
+      const issue = visit(dep, [...trail, id])
+      if (issue) return issue
+    }
+    mark.set(id, 'done')
+    return null
+  }
+  for (const step of steps) {
+    const issue = visit(step.id, [])
+    if (issue) return issue
+  }
+  return null
+}
+
+export function normalizeContract(contract, schema) {
+  if (!contract || typeof contract !== 'object') return []
+  const changed = []
+  const statusMap = {
+    pass: 'complete',
+    passed: 'complete',
+    pass_with_notes: 'complete_with_warnings',
+    passed_with_notes: 'complete_with_warnings',
+    fail: 'blocked',
+    failed: 'blocked',
+    block: 'blocked',
+  }
+  if (!schema.allowedStatus?.includes(contract.status) && statusMap[String(contract.status)]) {
+    changed.push(`status:${contract.status}->${statusMap[String(contract.status)]}`)
+    contract.status = statusMap[String(contract.status)]
+  }
+  if (contract.board && contract.board.state === 'complete') {
+    changed.push('board.state:complete->done')
+    contract.board.state = 'done'
+  }
+  // Die Buehne ist ein optionaler Zusatz, kein Pflichtfeld: ein Vertrag ohne
+  // stageText bleibt gueltig. Wer ihn setzt, bekommt einen kurzen Text, der
+  // den Turn auf der Buehne beschreibt, statt ihn aus dem Ergebnis zu raten.
+  if (contract.stageText !== undefined) {
+    if (typeof contract.stageText !== 'string') {
+      delete contract.stageText
+      changed.push('stageText:removed')
+    } else {
+      const clean = contract.stageText.replace(/\s+/g, ' ').trim().slice(0, 280)
+      if (clean !== contract.stageText) changed.push('stageText:trimmed')
+      contract.stageText = clean
+      if (!clean) delete contract.stageText
+    }
+  }
+  return changed
+}
+
+export function normalizeCheckedRoles(entries = []) {
+  return entries.map((entry) => String(entry).trim().replaceAll('\\', '/').split('/').pop().replace(/\.mjs$/i, ''))
+}
+
+// Das Beispiel-Template einer Rolle aus dem Vertragskatalog. Ohne Schema wird
+// `output.json` einmal gelesen; Tests koennen ein eigenes Schema hereingeben.
+// Unbekannte Rollen liefern null, damit ein Aufrufer nicht raten muss.
+let catalog = null
+export function roleTemplate(role, schema = null) {
+  if (!schema) {
+    if (!catalog) {
+      catalog = JSON.parse(readFileSync(new URL('../../contracts/output.json', import.meta.url), 'utf8'))
+    }
+    schema = catalog
+  }
+  const template = schema?.requiredByRole?.[role]?.template
+  return template && typeof template === 'object' && !Array.isArray(template) ? template : null
+}

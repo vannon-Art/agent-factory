@@ -1,0 +1,5 @@
+{
+  "role": "kontext",
+  "task": "Erstelle eine verdichtete Karte des genannten Scopes mit Vertraegen und Pfad:Zeile. Nur lesen.",
+  "context": "Auftrag: <Scope>"
+}

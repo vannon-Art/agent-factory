@@ -1,0 +1,68 @@
+/* Fokus-Modus: die Buehne ist das zentrale Element, alles andere ist
+   optionale Zusatzinfo. Kein Umbau des DOM — dieselben Bereiche treten zurueck,
+   damit Figuren, Raum und Kanten unveraendert weiterlaufen. */
+
+main {
+  transition: grid-template-columns 260ms cubic-bezier(0.22, 0.7, 0.3, 1),
+    gap 260ms cubic-bezier(0.22, 0.7, 0.3, 1),
+    padding 260ms cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+.sidebar,
+.workspace-rail {
+  min-width: 0;
+  transition: opacity 200ms ease, transform 260ms cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+#l4-root[data-focus="on"] main {
+  grid-template-columns: 0px minmax(0, 1fr) 0px;
+  gap: 0;
+  padding: 8px 10px 6px;
+}
+#l4-root[data-focus="on"] .sidebar,
+#l4-root[data-focus="on"] .workspace-rail {
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transform: scale(0.985);
+}
+
+/* Die Buehne bekommt im Fokus eine ruhige Kante statt eines Rahmens aus
+   Bedienelementen; Signal bleibt dem Lebendigen vorbehalten. */
+#l4-root[data-focus="on"] .net {
+  border-color: color-mix(in srgb, var(--signal) 18%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 8%, transparent), 0 40px 90px -50px #000;
+}
+#l4-root[data-focus="on"] .net .phead.stage-hud {
+  border-bottom-color: color-mix(in srgb, var(--ink-warm) 8%, transparent);
+}
+#l4-root[data-focus="on"] .legend,
+#l4-root[data-focus="on"] .net .hint {
+  display: none;
+}
+#l4-root[data-focus="on"] .top .metric.rpm,
+#l4-root[data-focus="on"] .top .metric.model {
+  display: none;
+}
+/* Im Fokus bleibt die Buehne mit ihrer Lage und dem, was gerade laeuft.
+   Talentzahlen und die Mitgliederliste sind Zusatzinfo und treten zurueck. */
+#l4-root[data-focus="on"] .stage-skill-hud,
+#l4-root[data-focus="on"] .l4-team-growth {
+  display: none;
+}
+#l4-root[data-focus="on"] .stage-bottom-hud {
+  padding: 8px 14px;
+}
+
+.focus-toggle.on {
+  color: var(--signal);
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+  background: color-mix(in srgb, var(--signal) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main,
+  .sidebar,
+  .workspace-rail {
+    transition: none;
+  }
+}

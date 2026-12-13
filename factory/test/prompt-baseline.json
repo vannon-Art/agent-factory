@@ -1,0 +1,167 @@
+{
+  "note": "Sollwert der Rollen-Prompts, berechnet von factory/tools/prompt-baseline.mjs. Kein Handwert.",
+  "grund": "Rollenprompt main nennt keinen GitHub-Handle mehr; alte Git-Identitaet entfernt",
+  "roleCount": 40,
+  "roles": {
+    "art-director": {
+      "bytes": 1763,
+      "sha256": "afd7de18e09a5420b1ec860b68e34b54e148e57537c54e71c7664235b733fafa"
+    },
+    "atomizer": {
+      "bytes": 2177,
+      "sha256": "5ded5249caea7e6495bc842e40997024efc069487c53007dc1a34374f011dcdd"
+    },
+    "basher": {
+      "bytes": 2168,
+      "sha256": "322876b10cab926d5167e125750f9ed7d1252c350023b05ccad79ce6c17ccb90"
+    },
+    "code-researcher": {
+      "bytes": 1439,
+      "sha256": "25879ce39d5e5661a5625e37cdd468022e2f7fb909ac89f474ed8f4b031f761c"
+    },
+    "code-searcher": {
+      "bytes": 1690,
+      "sha256": "949fe057d69b9fb3e7ddd06cfee28e2c8788ef2c1dbeed8d2f43dde1a390a5c0"
+    },
+    "compress": {
+      "bytes": 1069,
+      "sha256": "8f505d73e8025f5afb767e750de5402c76739b25739253ac808c8e48a489aaf1"
+    },
+    "crosscheck": {
+      "bytes": 1990,
+      "sha256": "d7c2357abe7d533ca381126ab3a0aa6e748e7619c656db290bbd4bde13d2545a"
+    },
+    "department-manager": {
+      "bytes": 2460,
+      "sha256": "6124ebe7d7c04d2c5ffd066a249d786d217cddd0f7d29686c011c1b23d8edff0"
+    },
+    "distill": {
+      "bytes": 2042,
+      "sha256": "42dc8bc19e6e5a1c44d3c8aa769a7d2ed906dfcb0bd9b2a41fe6361a1c603ff5"
+    },
+    "editor": {
+      "bytes": 2154,
+      "sha256": "76ec7475f2be4eec43bed5fa080849c2dddde5b70f4d3894b73ff4d8944b18fb"
+    },
+    "evil-twin": {
+      "bytes": 1940,
+      "sha256": "8ecaf6b53b2caa8adbc40c34b7cddb4e50f2f16df85a4404e3cb33f07d7ff985"
+    },
+    "export-mapper": {
+      "bytes": 1136,
+      "sha256": "4edd583daa90de3fe4cc42e1306d8696270b58275c2a540d939c242e8a2d866e"
+    },
+    "file-picker": {
+      "bytes": 1383,
+      "sha256": "f22376f962564067542315a992840f3ba1ed369bf84ba9530a75d6b3da5b6e59"
+    },
+    "function-mapper": {
+      "bytes": 1205,
+      "sha256": "945203048ee24ca777eb413b4806387eaf69ab3bc15afaa3c1db74c8cae99ce4"
+    },
+    "gate": {
+      "bytes": 1713,
+      "sha256": "0d395ea865299624f7e390a2ea38da51531a57eee8f538f6db9cc48d5fc4dc4c"
+    },
+    "git-conflict-thinker": {
+      "bytes": 1127,
+      "sha256": "06b73facad994074879698456c56b0fab07e06a6dbfc2eb2c2cbec0666716d03"
+    },
+    "git-integrator": {
+      "bytes": 1120,
+      "sha256": "8794cfcca3bad136c0b346778741118aa6be818b4fcc3fa03531552bd8f2213b"
+    },
+    "git-rebaser": {
+      "bytes": 1182,
+      "sha256": "6c4d7d9d70812373a4f1e043891a6d0bd7da8debb3c28ba26c933c1bbd83ccf3"
+    },
+    "git-scout": {
+      "bytes": 1161,
+      "sha256": "682b7e2d001c0c1615b8d96004a3cbc731d79ef43c41eaa33b6abb829f232cd0"
+    },
+    "harden": {
+      "bytes": 1254,
+      "sha256": "73ef1a338babed0ff364d47cbd9744aecf1fc7016922d1fb566e4224d93b7c6e"
+    },
+    "harvest": {
+      "bytes": 1158,
+      "sha256": "7ed4b8a729bcf44406a492b8114c8eb9689de33768c73dc023af9af04ca9182a"
+    },
+    "kontext": {
+      "bytes": 1735,
+      "sha256": "e9820010d97cbfd356ef4358e0ff1d1a53d93ff37901f26dd79295153603f893"
+    },
+    "legacy-jenova": {
+      "bytes": 1507,
+      "sha256": "206c88d5e8af5fd127cc063e8131bee8b1b204156161d9db6552b88b73ed4922"
+    },
+    "legacy-lhytaria": {
+      "bytes": 1352,
+      "sha256": "c554d5e2adab20e5093dbb9ddac98a4a264dc91039730d6fc628ca9c8095dea5"
+    },
+    "legacy-lillith": {
+      "bytes": 1444,
+      "sha256": "eaa46af572fb93bc3b5366b207caecec04c9bb0cc4f6360a0270f9bacf1b51a1"
+    },
+    "legacy-shinon": {
+      "bytes": 1490,
+      "sha256": "06e59a90f84476ad89198406a7211c096e45850213a827398f6bb3d1cffd04a3"
+    },
+    "legacy-vannon": {
+      "bytes": 1353,
+      "sha256": "111ed73449cbbb41504bbd22623db29502361c10b4d19f7ccc9e4e2c2e54e5af"
+    },
+    "main": {
+      "bytes": 1580,
+      "sha256": "82352deb6d012a2afb995c47e27c77af9fed8f087f3182c099c4b5a398ffafb6"
+    },
+    "orchestrator": {
+      "bytes": 3144,
+      "sha256": "eb328a360260f921069a6654f7bf49fea93b7f2325ed4cbef6dbd82d779859ef"
+    },
+    "post-commit": {
+      "bytes": 2991,
+      "sha256": "4f832a23ab41b0c279d8d58acbeab12e0ed6c31fde60045fda8816b2c7b8b0ce"
+    },
+    "preflight": {
+      "bytes": 1519,
+      "sha256": "1e34411f1a37436c8692711ca074de2056d2f7585cd967ded29a95d77599f1de"
+    },
+    "publish": {
+      "bytes": 1142,
+      "sha256": "cbea811a5e4ff1e5166af479e4b14b7ef1768979b1f0146a856af05db607daf2"
+    },
+    "reason": {
+      "bytes": 1128,
+      "sha256": "d5e12f65e1b0a4cb44237779776cdf3dbf6930a601eca4970adecffeb8f60236"
+    },
+    "red-team": {
+      "bytes": 1728,
+      "sha256": "9b8225a421f00935ec8bbf6203f044509f6252a761ff536c3cdc5f02990e2943"
+    },
+    "runner": {
+      "bytes": 883,
+      "sha256": "31fd426aa6a39bedfceaea791cb038d5a789c337366950700257bbd247d31ebd"
+    },
+    "static-analyst": {
+      "bytes": 1312,
+      "sha256": "74275c57a390498f26bc1ff0931959489c7f7f74835dc998555767b0358dc00a"
+    },
+    "synthesize": {
+      "bytes": 1132,
+      "sha256": "eaae0cd7ef4237e4e5bcee0c9fb9185c3313682f3bcf3c79ad375d8ce8fb4554"
+    },
+    "team-lead": {
+      "bytes": 3021,
+      "sha256": "5e2228514baaaff83324c9a32d79213fad757ec35ea1f4c3deee5581b757f5b7"
+    },
+    "test-agent": {
+      "bytes": 2058,
+      "sha256": "f713e798c006b2a09de578b8ae3fc5f6d066b8cb590edf1d1c14a4cc4b6d492a"
+    },
+    "thinker": {
+      "bytes": 1950,
+      "sha256": "d6aa9e672119ea4b85b589447b33aa96834168d4b7002f3a632a04f9fce9ce64"
+    }
+  }
+}

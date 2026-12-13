@@ -1,0 +1,308 @@
+/* Farbvarianten des Leitstands — vier Richtungen, ein Token-Satz.
+   Geschaltet wird ueber das Attribut am Wurzelelement:
+   `/?variante=tinte`, `kante`, `flach`, `signal`; ohne Angabe gilt `warm`
+   (der Ist-Stand aus theme-base.css). Jeder Block setzt ausschliesslich
+   Tokens: Flaeche, Kante, Schatten, Gewicht, Radius, Akzent. Keine Regel
+   kopiert einen Selektor, kein Bauteil kennt eine Variante beim Namen.
+   Die Kontrastwerte stehen in artifacts/farbvarianten/README.md und werden
+   von factory/tools/theme-contrast.mjs aus genau diesen Bloecken gerechnet. */
+
+/* ---------- tinte: Papier mit harter Linie ------------------------------
+   Helle Flaechen, dunkle Tinte, kraeftige 1-px-Linie, kaum Schatten.
+   Die Signalfarbe wird zu Tannengruen: Limone auf Papier ist unlesbar. */
+html[data-variante="tinte"] {
+  --on-paper: #f7f2e7;
+  --bg-dock: #f7f1e4;
+  --stage-surface: rgba(18, 11, 7, 0.86);
+  --stage-ink: #f6f0e7;
+  --stage-ink-dim: #d2c5b4;
+  --measure-backdrop: #e9e0d0;
+  --void: #f7f2e7;
+  --wall: #f1eadc;
+  --wood: #e6dccb;
+  --panel: #f7f2e7;
+  --card: #fbf7ef;
+  --card-hi: #fffdf7;
+  --paper: #191410;
+  --muted: #453b30;
+  --dim: #665a4a;
+  --faint: #6d6051;
+
+  --hair: color-mix(in srgb, #2b241c 38%, transparent);
+  --hair2: color-mix(in srgb, #2b241c 18%, transparent);
+  --hair-strong: color-mix(in srgb, #2b241c 62%, transparent);
+  --ink-warm: #2b241c;
+  --rim-warm: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  --signal: #1d4d33;
+  --signal-hover: #27643f;
+  --signal-deep: #2c6b4a;
+  --signal-dim: rgba(29, 77, 51, 0.14);
+  --on-signal: #f7f2e7;
+  --warn: #7a4508;
+  --bad: #a01d16;
+  --bad-edge: #7d1612;
+  --bad-ink: #8a1a14;
+  --mint: #14614a;
+  --sky: #125a80;
+  --lavender: #5a3f92;
+  --peach: #8a4a24;
+  --sakura: #8f2f56;
+  --butter: #6b5410;
+
+  --bg-app:
+    radial-gradient(1100px 640px at 10% -10%, rgba(160, 120, 60, 0.10), transparent 62%),
+    linear-gradient(180deg, #f3ecdf 0%, #e9e0d0 100%);
+  --bg-topbar: linear-gradient(180deg, #fbf7ee, #f3ecdf);
+  --panel-top: #fbf7ee;
+  --panel-bottom: #f3ecdf;
+  --sidebar-top: #f7f1e4;
+  --sidebar-bottom: #efe6d6;
+  --stage-top: #f3ecdf;
+  --stage-bottom: #e7ddcb;
+  --glow-warm: rgba(140, 105, 60, 0.08);
+  --glow-panel-top: linear-gradient(90deg, transparent, rgba(43, 36, 28, 0.30), transparent);
+  --glow-stage: rgba(140, 105, 60, 0.10);
+  --glow-stage-signal: color-mix(in srgb, var(--signal) 6%, transparent);
+  --glow-stage-line: linear-gradient(90deg, transparent, rgba(43, 36, 28, 0.26), transparent);
+
+  --bg-stage-hud: #f7f1e4;
+  --bg-stage-foot: #f7f1e4;
+  --bg-rail: #efe7d8;
+  --bg-tab: #f7f1e4;
+  --bg-tab-hover: #fdfaf2;
+  --bg-tab-on: linear-gradient(180deg, rgba(43, 36, 28, 0.10), rgba(43, 36, 28, 0.03));
+  --bg-tab-on-soft: rgba(43, 36, 28, 0.06);
+  --bg-sunk: #efe6d6;
+  --bg-input: #fdfaf2;
+  --bg-card: #fbf7ee;
+  --bg-card-hi: #fffdf7;
+  --bg-panel-head: #f4ecdd;
+  --bg-plate: #fbf7ee;
+  --bg-plate-hi: #fffdf7;
+  --bg-pin: linear-gradient(180deg, #f2e6cf, #f7f1e4);
+  --bg-active: linear-gradient(90deg, color-mix(in srgb, var(--signal) 14%, transparent), rgba(43, 36, 28, 0.06));
+
+  --edge-w: 1px;
+  --r-panel: 4px;
+  --r-card: 3px;
+  --r-input: 2px;
+  --fw-1: 400;
+  --fw-2: 600;
+  --fw-3: 700;
+  --shadow-panel: 3px 3px 0 rgba(43, 36, 28, 0.14);
+  --shadow-lift: 6px 6px 0 rgba(43, 36, 28, 0.18);
+  --shadow-card: 2px 2px 0 rgba(43, 36, 28, 0.12);
+  --shadow-tab-on: inset 0 -2px 0 var(--signal);
+}
+
+/* ---------- kante: dunkle Flaeche, helle Kante --------------------------
+   Der Rahmen traegt die Form, nicht der Schatten: 2 px helle Kante,
+   harter Versatz, keine Weichzeichnung, keine Rundung. */
+html[data-variante="kante"] {
+  --on-paper: #0a0806;
+  --bg-dock: #0c0a08;
+  --stage-surface: rgba(10, 8, 6, 0.9);
+  --stage-ink: #ffffff;
+  --stage-ink-dim: #d8cdbc;
+  --measure-backdrop: #0a0806;
+  --paper: #ffffff;
+  --muted: #d8cdbc;
+  --dim: #b0a392;
+  --faint: #9c8f7d;
+  --hair: color-mix(in srgb, #f6f0e7 55%, transparent);
+  --hair2: color-mix(in srgb, #f6f0e7 30%, transparent);
+  --hair-strong: color-mix(in srgb, #f6f0e7 85%, transparent);
+  --ink-warm: #f6f0e7;
+  --signal: #e8ff5c;
+  --signal-hover: #f2ff8f;
+  --on-signal: #12160a;
+  --warn: #ffc46b;
+  --bad: #ff7a72;
+  --mint: #7dffd4;
+  --sky: #8ad4ff;
+  --butter: #ffe9a8;
+
+  --bg-app: radial-gradient(900px 600px at 50% -10%, #241a11, transparent 60%), #0a0806;
+  --bg-topbar: linear-gradient(180deg, #1b140e, #0d0906);
+  --panel-top: #17120d;
+  --panel-bottom: #0d0906;
+  --sidebar-top: #16110c;
+  --sidebar-bottom: #0b0805;
+  --stage-top: #1a140f;
+  --stage-bottom: #0e0a07;
+  --glow-warm: none;
+  --glow-panel-top: none;
+  --glow-stage: none;
+  --glow-stage-signal: none;
+  --glow-stage-line: none;
+
+  --bg-stage-hud: #12100d;
+  --bg-stage-foot: #0c0a08;
+  --bg-rail: #12100d;
+  --bg-tab: #1a1510;
+  --bg-tab-hover: #241c14;
+  --bg-tab-on: #000000;
+  --bg-tab-on-soft: rgba(246, 240, 231, 0.06);
+  --bg-sunk: #0b0907;
+  --bg-input: #080605;
+  --bg-card: #12100c;
+  --bg-card-hi: #1a1611;
+  --bg-panel-head: #100d0a;
+  --bg-plate: #0e0b08;
+  --bg-plate-hi: #17120d;
+  --bg-pin: #17120d;
+  --bg-active: color-mix(in srgb, var(--signal) 18%, #0d0906);
+
+  --edge-w: 2px;
+  --r-panel: 0;
+  --r-card: 0;
+  --r-input: 0;
+  --fw-2: 700;
+  --fw-3: 800;
+  --shadow-panel: 10px 10px 0 rgba(0, 0, 0, 0.9);
+  --shadow-lift: 14px 14px 0 rgba(0, 0, 0, 0.9);
+  --shadow-card: 6px 6px 0 rgba(0, 0, 0, 0.85);
+  --shadow-tab-on: none;
+}
+
+/* ---------- flach: keine Tiefe ------------------------------------------
+   Eine Flaeche, eine Linie, kein Verlauf, kein Schatten. Die Hierarchie
+   kommt nur aus Helligkeit und Gewicht. */
+html[data-variante="flach"] {
+  --on-paper: #121312;
+  --bg-dock: #191a19;
+  --stage-surface: rgba(18, 19, 18, 0.92);
+  --stage-ink: #f2f2ef;
+  --stage-ink-dim: #c9cac5;
+  --measure-backdrop: #121312;
+  --paper: #f2f2ef;
+  --muted: #c9cac5;
+  --dim: #a8aaa4;
+  --faint: #94968f;
+  --hair: rgba(255, 255, 255, 0.16);
+  --hair2: rgba(255, 255, 255, 0.09);
+  --hair-strong: rgba(255, 255, 255, 0.30);
+  --ink-warm: #e8e8e3;
+  --signal: #cddbb0;
+  --signal-hover: #dee9c6;
+  --on-signal: #14170d;
+  --warn: #e0c08a;
+  --bad: #e89b95;
+  --mint: #a9d8c6;
+  --sky: #a9c8db;
+  --butter: #e5d7a8;
+
+  --bg-app: #121312;
+  --bg-topbar: #191a19;
+  --panel-top: #191a19;
+  --panel-bottom: #191a19;
+  --sidebar-top: #191a19;
+  --sidebar-bottom: #191a19;
+  --stage-top: #1d1e1d;
+  --stage-bottom: #1d1e1d;
+  --glow-warm: none;
+  --glow-panel-top: none;
+  --glow-stage: none;
+  --glow-stage-signal: none;
+  --glow-stage-line: none;
+
+  --bg-stage-hud: #1d1e1d;
+  --bg-stage-foot: #191a19;
+  --bg-rail: #1d1e1d;
+  --bg-tab: #242524;
+  --bg-tab-hover: #2b2c2b;
+  --bg-tab-on: #2b2c2b;
+  --bg-tab-on-soft: rgba(255, 255, 255, 0.05);
+  --bg-sunk: #202120;
+  --bg-input: #202120;
+  --bg-card: #202120;
+  --bg-card-hi: #262726;
+  --bg-panel-head: #1d1e1d;
+  --bg-plate: #202120;
+  --bg-plate-hi: #262726;
+  --bg-pin: #242524;
+  --bg-active: color-mix(in srgb, var(--signal) 16%, transparent);
+
+  --edge-w: 1px;
+  --r-panel: 6px;
+  --r-card: 4px;
+  --r-input: 4px;
+  --shadow-panel: none;
+  --shadow-lift: none;
+  --shadow-card: none;
+  --shadow-tab-on: none;
+}
+
+/* ---------- signal: Kontrast mit einer Signalfarbe ----------------------
+   Fast schwarz, weisse Schrift, eine einzige heisse Farbe. Alles andere
+   bleibt neutral; der Akzent traegt Orientierung, nicht Dekoration. */
+html[data-variante="signal"] {
+  --on-paper: #050607;
+  --bg-dock: #050607;
+  --stage-surface: rgba(6, 7, 8, 0.92);
+  --stage-ink: #f7f7f5;
+  --stage-ink-dim: #c7c8c6;
+  --measure-backdrop: #050607;
+  --paper: #f7f7f5;
+  --muted: #c7c8c6;
+  --dim: #a0a2a0;
+  --faint: #8f928f;
+  --hair: rgba(255, 255, 255, 0.14);
+  --hair2: rgba(255, 255, 255, 0.07);
+  --hair-strong: rgba(255, 255, 255, 0.30);
+  --ink-warm: #f2f2ef;
+  --signal: #ff7a1a;
+  --signal-hover: #ff8f3d;
+  --signal-deep: #c45100;
+  --signal-dim: rgba(255, 122, 26, 0.14);
+  --on-signal: #0a0603;
+  --warn: #ffd166;
+  --bad: #ff5f5f;
+  --mint: #63f0c0;
+  --sky: #7cc8ff;
+  --butter: #ffe9a8;
+
+  --bg-app: radial-gradient(900px 600px at 50% -10%, #2a1206, transparent 62%), #050607;
+  --bg-topbar: linear-gradient(180deg, #0a0b0d, #050607);
+  --panel-top: #0a0b0d;
+  --panel-bottom: #050607;
+  --sidebar-top: #0a0b0d;
+  --sidebar-bottom: #050607;
+  --stage-top: #0d0e10;
+  --stage-bottom: #050607;
+  --glow-warm: color-mix(in srgb, var(--signal) 8%, transparent);
+  --glow-panel-top: linear-gradient(90deg, transparent, color-mix(in srgb, var(--signal) 55%, transparent), transparent);
+  --glow-stage: color-mix(in srgb, var(--signal) 10%, transparent);
+  --glow-stage-signal: color-mix(in srgb, var(--signal) 14%, transparent);
+  --glow-stage-line: linear-gradient(90deg, transparent, color-mix(in srgb, var(--signal) 45%, transparent), transparent);
+
+  --bg-stage-hud: #0a0b0d;
+  --bg-stage-foot: #050607;
+  --bg-rail: #0a0b0d;
+  --bg-tab: #121417;
+  --bg-tab-hover: #1a1d20;
+  --bg-tab-on: color-mix(in srgb, var(--signal) 16%, #0a0b0d);
+  --bg-tab-on-soft: rgba(255, 255, 255, 0.05);
+  --bg-sunk: #0e1013;
+  --bg-input: #0b0d10;
+  --bg-card: #101215;
+  --bg-card-hi: #171a1e;
+  --bg-panel-head: #0c0e10;
+  --bg-plate: #0c0e10;
+  --bg-plate-hi: #14171a;
+  --bg-pin: linear-gradient(180deg, color-mix(in srgb, var(--signal) 14%, transparent), #0a0b0d);
+  --bg-active: color-mix(in srgb, var(--signal) 20%, #0a0b0d);
+
+  --edge-w: 1px;
+  --r-panel: 2px;
+  --r-card: 2px;
+  --r-input: 2px;
+  --fw-2: 600;
+  --fw-3: 700;
+  --shadow-panel: 0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent), 0 30px 60px -40px #000;
+  --shadow-lift: 0 0 0 1px color-mix(in srgb, var(--signal) 35%, transparent), 0 40px 80px -40px #000;
+  --shadow-card: 0 0 0 1px color-mix(in srgb, var(--signal) 14%, transparent);
+  --shadow-tab-on: inset 0 -2px 0 var(--signal);
+}
+
