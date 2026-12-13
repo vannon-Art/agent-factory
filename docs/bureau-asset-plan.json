@@ -1,0 +1,555 @@
+{
+  "commit": "497a76c8a045113669d58f8278d0b2d52ccfbae1",
+  "license": "CC-BY-4.0",
+  "attribution": "Vannon (vannon-Art)",
+  "states": {
+    "shinon": {
+      "idle": {
+        "source": "cutouts/shinon-stand-neutral.png",
+        "local": "state-shinon-idle-cut.png",
+        "width": 351,
+        "height": 1209,
+        "sha256": "69a69c3bb21089643a7f1556fc8639bdbdeb7b65f15cf1494390608124ead774"
+      },
+      "work": {
+        "source": "cutouts/shinon-desk-full-neutral-front.png",
+        "local": "state-shinon-work-cut.png",
+        "width": 472,
+        "height": 1139,
+        "sha256": "d7c81accec34e0485fa9768cbf1a598147fbcd42c2f2384769e0f2009c522d50"
+      },
+      "walk": {
+        "source": "cutouts/shinon-walk-neutral.png",
+        "local": "state-shinon-walk-cut.png",
+        "width": 357,
+        "height": 1192,
+        "sha256": "99ca5cbd7d280db6716e470184ff975d5a74d81e2a55b41aa1e6b390f9b208d2"
+      },
+      "talk": {
+        "source": "cutouts/shinon-lean-full-front.png",
+        "local": "state-shinon-talk-cut.png",
+        "width": 311,
+        "height": 1139,
+        "sha256": "69cd3d72940af00a33f8d405d73e687cd59d15561b255409124c3200a65c3b24"
+      },
+      "review": {
+        "source": "cutouts/shinon-desk-full-wary-front.png",
+        "local": "state-shinon-review-cut.png",
+        "width": 637,
+        "height": 1180,
+        "sha256": "c6855ed63b7820351481d031ee6ea652a4d1ac77735d6cab50ac514920368928"
+      },
+      "cheer": {
+        "source": "cutouts/shinon-hero-heroic.png",
+        "local": "state-shinon-cheer-cut.png",
+        "width": 671,
+        "height": 1208,
+        "sha256": "b70bf828823a1d9bf209bc901ebb40c2019d9af7de69cd0b70008b3564bdd77d"
+      },
+      "waiting": {
+        "source": "cutouts/shinon-sit-full-front.png",
+        "local": "state-shinon-waiting-cut.png",
+        "width": 325,
+        "height": 1130,
+        "sha256": "fa2a2ed86ac95ada06989ad2389f17b078289ce83b31b5490c7e6fce0b23729e"
+      },
+      "failed": {
+        "source": "cutouts/shinon-stand-afraid.png",
+        "local": "state-shinon-failed-cut.png",
+        "width": 313,
+        "height": 1176,
+        "sha256": "d386d8872bfcfc93f6b2cc7db1540b1242b426f97188892d0c9f6cadc2ee4d78"
+      },
+      "done": {
+        "source": "cutouts/shinon-command.png",
+        "local": "state-shinon-done-cut.png",
+        "width": 426,
+        "height": 1172,
+        "sha256": "229a04e91c0e6dfd3960752ae2e44d72dc57d537ff6e890962a5e06ddee7f9ee"
+      }
+    },
+    "vannon": {
+      "idle": {
+        "source": "cutouts/vannon-stand-wary.png",
+        "local": "state-vannon-idle-cut.png",
+        "width": 400,
+        "height": 1182,
+        "sha256": "778ac2f0c1f5e11d5e5c267cc364d5f29446e9e79e9a9c35715a7f899526f716"
+      },
+      "work": {
+        "source": "cutouts/vannon-desk-full-neutral-front.png",
+        "local": "state-vannon-work-cut.png",
+        "width": 506,
+        "height": 1153,
+        "sha256": "5ae232b2e0d44d3def345a7754798d5a102b175d00116c45c8d5d902255455db"
+      },
+      "walk": {
+        "source": "cutouts/vannon-walk-focused-v2.png",
+        "local": "state-vannon-walk-cut.png",
+        "width": 380,
+        "height": 1150,
+        "sha256": "6af4ffe3f737974c1f13bbf64b716913d088c7a6b583a6e7dc1a9e86be10cf12"
+      },
+      "talk": {
+        "source": "cutouts/vannon-lean-full-neutral-front.png",
+        "local": "state-vannon-talk-cut.png",
+        "width": 375,
+        "height": 1152,
+        "sha256": "c03f993e7694b72c9146cebf430d14ab9a5dc6a006934c7812070d432fb831d5"
+      },
+      "review": {
+        "source": "cutouts/vannon-desk-full-wary-front.png",
+        "local": "state-vannon-review-cut.png",
+        "width": 574,
+        "height": 1112,
+        "sha256": "dc7883ac91807f61fcdb83d38cc9b19332b75408b28093d1e895c2e1b13596f8"
+      },
+      "cheer": {
+        "source": "cutouts/vannon-hero-heroic.png",
+        "local": "state-vannon-cheer-cut.png",
+        "width": 596,
+        "height": 1190,
+        "sha256": "514e7a92e72ddb5e5ef55a80de125f6407a8962963851ee743b4818a94ae4961"
+      },
+      "waiting": {
+        "source": "cutouts/vannon-sit-close-front.png",
+        "local": "state-vannon-waiting-cut.png",
+        "width": 832,
+        "height": 1209,
+        "sha256": "c251876c69cb94986e5d5a3957689e4bd25c3b3965dbfad4577859a7434d119f"
+      },
+      "failed": {
+        "source": "cutouts/vannon-stand-afraid.png",
+        "local": "state-vannon-failed-cut.png",
+        "width": 501,
+        "height": 1195,
+        "sha256": "95f61db3093c21c11fc1c986e38e3b010dff28120af83ed008ef1967d87c7e9b"
+      },
+      "done": {
+        "source": "cutouts/vannon-command-close-front.png",
+        "local": "state-vannon-done-cut.png",
+        "width": 799,
+        "height": 1194,
+        "sha256": "49f438efcd4616eaea1ef2b3ea6c7126ac04a2ba06d2b887a421ceb367b84071"
+      }
+    },
+    "lhytaria": {
+      "idle": {
+        "source": "cutouts/lhytaria-stand-neutral.png",
+        "local": "state-lhytaria-idle-cut.png",
+        "width": 327,
+        "height": 1190,
+        "sha256": "092a574d29b51b86badd60b9e763009a39eaba43f5c6d04d48ca1260f69220b8"
+      },
+      "work": {
+        "source": "cutouts/lhytaria-desk-full-neutral-front.png",
+        "local": "state-lhytaria-work-cut.png",
+        "width": 463,
+        "height": 1151,
+        "sha256": "ce0ba4e5356a6675118da5b58dfa5653a05cb7022731b06982284d14c1413639"
+      },
+      "walk": {
+        "source": "cutouts/lhytaria-walk-full-front-v2.png",
+        "local": "state-lhytaria-walk-cut.png",
+        "width": 461,
+        "height": 1144,
+        "sha256": "34dfa4e6b0578a88e7ec39e1fd3c06f86acbe6cda8048852b5af92abec090dd2"
+      },
+      "talk": {
+        "source": "cutouts/lhytaria-lean-full-front.png",
+        "local": "state-lhytaria-talk-cut.png",
+        "width": 379,
+        "height": 1133,
+        "sha256": "a68e867b381beb7efad15325d0c11a26e7310e74db9482d368b9f6a91a70f0e5"
+      },
+      "review": {
+        "source": "cutouts/lhytaria-desk-full-wary-front.png",
+        "local": "state-lhytaria-review-cut.png",
+        "width": 555,
+        "height": 1110,
+        "sha256": "58d035c511edb8c1ba1d05a6f0a8eef4b9571f42842ca7e367b9e7768104a1f8"
+      },
+      "cheer": {
+        "source": "cutouts/lhytaria-hero-heroic.png",
+        "local": "state-lhytaria-cheer-cut.png",
+        "width": 529,
+        "height": 1164,
+        "sha256": "9fa06881192633351f825d50b6392740b2e7b70f5501a7cdd5884cbbde464c15"
+      },
+      "waiting": {
+        "source": "cutouts/lhytaria-sit-focused.png",
+        "local": "state-lhytaria-waiting-cut.png",
+        "width": 458,
+        "height": 1168,
+        "sha256": "60220a60e1c452c80495777cd2d469e3b61dc5abb491fbbfbd7015183a52267e"
+      },
+      "failed": {
+        "source": "cutouts/lhytaria-stand-afraid.png",
+        "local": "state-lhytaria-failed-cut.png",
+        "width": 496,
+        "height": 1170,
+        "sha256": "9312bffd99fa03d8fdc1a48d1dfdd1f9525e94f25be0584ab5f8782fce0833a0"
+      },
+      "done": {
+        "source": "cutouts/lhytaria-command-full-front.png",
+        "local": "state-lhytaria-done-cut.png",
+        "width": 377,
+        "height": 1167,
+        "sha256": "b3bbe529b08ce8b11eeb96e20ef9e041502fb3c6e8ec4cff4d8678709bcc4afb"
+      }
+    },
+    "lillith": {
+      "idle": {
+        "source": "cutouts/lillith-stand-neutral.png",
+        "local": "state-lillith-idle-cut.png",
+        "width": 387,
+        "height": 1167,
+        "sha256": "2241fa746ae6651702ced0027a36969c62ae647dd1404c4c88697346ed522047"
+      },
+      "work": {
+        "source": "cutouts/lillith-desk-full-neutral-front.png",
+        "local": "state-lillith-work-cut.png",
+        "width": 529,
+        "height": 1103,
+        "sha256": "8c5d07343916b86d8d987a9e4c806a1bff570094deb44665f81b546462d5fc16"
+      },
+      "walk": {
+        "source": "cutouts/lillith-walk-neutral.png",
+        "local": "state-lillith-walk-cut.png",
+        "width": 392,
+        "height": 1167,
+        "sha256": "8075531a8442cfa40c8c108d82343f4bb767001907697a00daaecb93b56ced5a"
+      },
+      "talk": {
+        "source": "cutouts/lillith-lean-full-neutral-front.png",
+        "local": "state-lillith-talk-cut.png",
+        "width": 391,
+        "height": 1132,
+        "sha256": "59750bba99a71dd07bb7f8e413ba9c8b35386895cf07aa68316ae3d8d7bb4682"
+      },
+      "review": {
+        "source": "cutouts/lillith-desk-full-wary-front.png",
+        "local": "state-lillith-review-cut.png",
+        "width": 650,
+        "height": 1131,
+        "sha256": "ab68ef7f3294b06c316b2b3617e112373296cdc64a0883c273cb7554c691f229"
+      },
+      "cheer": {
+        "source": "cutouts/lillith-hero-heroic.png",
+        "local": "state-lillith-cheer-cut.png",
+        "width": 687,
+        "height": 1192,
+        "sha256": "5502bdcd34dfa6c4b3091621ae61d03836b8342db471d75fd715ac045bd610db"
+      },
+      "waiting": {
+        "source": "cutouts/lillith-sit-full-front.png",
+        "local": "state-lillith-waiting-cut.png",
+        "width": 406,
+        "height": 1071,
+        "sha256": "dd176d68c6b4c728194d7927146639e0a42cf5e13dc39d9c5e9d47e6078f7f58"
+      },
+      "failed": {
+        "source": "cutouts/lillith-stand-afraid.png",
+        "local": "state-lillith-failed-cut.png",
+        "width": 482,
+        "height": 1186,
+        "sha256": "c22ea87dffb8adb69dc66e80590cfe8f7d9b6262bc595e4b2d5d6723bbcdce75"
+      },
+      "done": {
+        "source": "cutouts/lillith-command-full-front.png",
+        "local": "state-lillith-done-cut.png",
+        "width": 335,
+        "height": 1145,
+        "sha256": "f9a523a88adf76bcd1e8342c9794d7949f4234e7736b77a9a6128ce07e50257b"
+      }
+    }
+  },
+  "portraits": {
+    "shinon": {
+      "source": "cutouts/shinon-close-neutral-red.png",
+      "local": "agent-shinon.png",
+      "width": 832,
+      "height": 1222,
+      "sha256": "46760f5f21cc43def7e05f6e2b042064abc6a8c4b8b2dd8ad1b949a06a6e5f60"
+    },
+    "vannon": {
+      "source": "cutouts/vannon-close-neutral.png",
+      "local": "agent-vannon.png",
+      "width": 832,
+      "height": 1205,
+      "sha256": "cc6d3a34dfb7f5464be01ecf768134e0ed4afa75c0fb45496128d4ceacbaf0b2"
+    },
+    "lhytaria": {
+      "source": "cutouts/lhytaria-close-neutral.png",
+      "local": "agent-lhytaria.png",
+      "width": 832,
+      "height": 1158,
+      "sha256": "0c47ffd22696cfda51eb429d5a7a215b99a4145b2db58dc81060cc5801f9e070"
+    },
+    "lillith": {
+      "source": "cutouts/lillith-close-neutral.png",
+      "local": "agent-lillith.png",
+      "width": 832,
+      "height": 1202,
+      "sha256": "c4228ef926acdfad94d12996e53e076149ed09c43ab69830a008f6cdc188097d"
+    }
+  },
+  "busts": {
+    "shinon": {
+      "source": "cutouts/shinon-close-arms-crossed-focused.png",
+      "local": "agent-shinon-cut.png",
+      "width": 778,
+      "height": 1228,
+      "sha256": "e1a71bd347faaf5d92b7a1fd4d857e53c0939c1b29870732e3bf137fc05c8b8b"
+    },
+    "vannon": {
+      "source": "cutouts/vannon-close-focused.png",
+      "local": "agent-vannon-cut.png",
+      "width": 832,
+      "height": 1217,
+      "sha256": "ceb5d34eb5fe4a29b64511285268bb1d3f820997ce28038bfae55ccd6b9afbd9"
+    },
+    "lhytaria": {
+      "source": "cutouts/lhytaria-close-focused.png",
+      "local": "agent-lhytaria-cut.png",
+      "width": 832,
+      "height": 1182,
+      "sha256": "d8cc78331f1663ffce6623cd9a32a88e6434b356d83a117a5355a8e358bc6a8c"
+    },
+    "lillith": {
+      "source": "cutouts/lillith-close-amused.png",
+      "local": "agent-lillith-cut.png",
+      "width": 876,
+      "height": 1206,
+      "sha256": "f4a2c0b08f299271267a3fba1a5c03bbfa122c357b91319eeb8ea4a78517c2a3"
+    }
+  },
+  "gear": {
+    "props": [
+      {
+        "source": "props/badge.png",
+        "keyed": false,
+        "width": 306,
+        "height": 975,
+        "sha256": "aa962a6b651a2630c4a67525c3f5a7f2e7ff0c72b0ceb74d7649b87ab77a8a89",
+        "local": "prop-badge.png"
+      },
+      {
+        "source": "props/data-drive.png",
+        "keyed": false,
+        "width": 625,
+        "height": 412,
+        "sha256": "36716b34327415652ba266a90151ce4a59b114c7f7ae6d412bf30529892dd7e5",
+        "local": "prop-data-drive.png"
+      },
+      {
+        "source": "props/prop-workshop-bench.png",
+        "keyed": true,
+        "width": 645,
+        "height": 413,
+        "sha256": "61d19697590528a728961bfa685a269dc28b43b4478f332a698f37ab74e309a2",
+        "local": "prop-bench.png"
+      },
+      {
+        "source": "props/prop-workshop-monitors.png",
+        "keyed": true,
+        "width": 346,
+        "height": 513,
+        "sha256": "069d21b3aa742fe5f17869d5aa73c05ae67947bdc9274af2a996d8432563d7f4",
+        "local": "prop-monitors.png"
+      },
+      {
+        "source": "props/prop-vannon-desk-desk.png",
+        "keyed": true,
+        "width": 436,
+        "height": 417,
+        "sha256": "029caae99c50645c908d0c578b1893855a6e9e91a148f7fe37b52b1ff40494c9",
+        "local": "prop-desk.png"
+      },
+      {
+        "source": "props/opening-workshop-window-wide.png",
+        "keyed": true,
+        "width": 669,
+        "height": 475,
+        "sha256": "efe0f3a17739f076011cb5e29ec5a96c0b62ccac67aa2ee2738e8afe61e7d61d",
+        "local": "prop-frame-workshop.png"
+      },
+      {
+        "source": "props/opening-corridor-lobby-window-wide.png",
+        "keyed": true,
+        "width": 364,
+        "height": 674,
+        "sha256": "5003c2ab66c58592d7fd6aaea132ecd8527e7d4f8e0a9e4408e4f7d7faf41756",
+        "local": "prop-frame-corridor.png"
+      },
+      {
+        "source": "props/opening-window-apartment-window-wide.png",
+        "keyed": true,
+        "width": 467,
+        "height": 493,
+        "sha256": "7d7de9640beb25726ad779dc6c07d9b288718341710c54ea3b7df886397e8b42",
+        "local": "prop-frame-window.png"
+      }
+    ],
+    "fx": [
+      {
+        "source": "fx/dust-motes.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "33c06a3c36d67d59c5068254f290fe0b08da19dfc457ab154ec059d9aa39a983",
+        "local": "fx-dust-motes.png"
+      },
+      {
+        "source": "fx/sparks.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "6eb39fce2770c8fb2e64bc0a9c60cffc21c271165e50c771b1b95f210bf14a7e",
+        "local": "fx-sparks.png"
+      },
+      {
+        "source": "fx/scanlines.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "ffcf19dabb1d30493da65724bf7d4d769a38e97002b97e4a204bc253c2ea86d8",
+        "local": "fx-scanlines.png"
+      },
+      {
+        "source": "fx/neon-bloom.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "afb835923e42225d4ad870d010546467cd53fcd941276a52a10f8850601ae3e6",
+        "local": "fx-neon-bloom.png"
+      },
+      {
+        "source": "fx/rain-fine.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "2a97e7f69ee07ed821a9b619b4b7d91ed7fc9f3dcceb95992ddd3d04db169391",
+        "local": "fx-rain-fine.png"
+      },
+      {
+        "source": "fx/fog-vignette.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "2bbdb0f771b8dc9215e4f1f573575f3b6d62785dc7e8f8283f789e3b9895c544",
+        "local": "fx-fog-vignette.png"
+      },
+      {
+        "source": "fx/halftone-dots.png",
+        "width": 1024,
+        "height": 1024,
+        "sha256": "eae84c4379991571a82f5a316cc506c3abf253a9840a57ae654983bbafe8edee",
+        "local": "fx-halftone-dots.png"
+      }
+    ],
+    "backgrounds": [
+      {
+        "source": "backgrounds/ext-workshop-night.jpg",
+        "width": 832,
+        "height": 624,
+        "sha256": "e946588efbe443e0f81bd09042d6572ce2525c79c3ab587d5fa408fa935c628d",
+        "local": "screen-workshop.png"
+      },
+      {
+        "source": "backgrounds/ext-corridor-lobby-night.jpg",
+        "width": 832,
+        "height": 624,
+        "sha256": "72dd396f8ea2cffa6ddf6f534e4736b2ec1a247b7897c5fcb902f0d0d6322f08",
+        "local": "screen-corridor.png"
+      },
+      {
+        "source": "backgrounds/ext-window-apartment-night.jpg",
+        "width": 832,
+        "height": 624,
+        "sha256": "1a029e5f766f6fdc4be8ea91c0c63d491da0ab809033b16e4d22f81947e077c8",
+        "local": "screen-window.png"
+      },
+      {
+        "source": "backgrounds/room-workshop-desk.jpg",
+        "width": 832,
+        "height": 1248,
+        "sha256": "2f7010a45b0d2ddaf3162bbcc83598399ed031327612e329e9d843a4b67f963a",
+        "local": "plate-workshop-desk.png"
+      }
+    ]
+  },
+  "generated": [
+    {
+      "local": "bureau-office-plate.png",
+      "reason": "Kein 16:9-Interieur im Store",
+      "size": "1060x560"
+    },
+    {
+      "local": "room-workshop-stage.png",
+      "reason": "Bühnenplatte für swarm, 6 Situationen abgeleitet",
+      "size": "1060x560"
+    },
+    {
+      "local": "agent-jenova.png",
+      "reason": "Jenova hat keinen Character-Lock und keine Cutouts",
+      "size": "square"
+    }
+  ],
+  "missing": [
+    "Jenova: 0 Cutouts, 0 Lock",
+    "keine 16:9-Raumplatte im Store",
+    "keine Tagesvarianten der Innenräume",
+    "26 von 30 Pool-Porträts ohne Store-Bild",
+    "keine dedizierten talk/review/cheer-Posen"
+  ],
+  "stagePlates": [
+    {
+      "situation": "morning",
+      "local": "room-morning-stage.png",
+      "derivedFrom": "bureau-office-plate.png",
+      "size": "1060x560",
+      "note": "sharp-Farbableitung aus der generierten Platte, kein zweites Bild"
+    },
+    {
+      "situation": "midday",
+      "local": "room-midday-stage.png",
+      "derivedFrom": "bureau-office-plate.png",
+      "size": "1060x560",
+      "note": "sharp-Farbableitung aus der generierten Platte, kein zweites Bild"
+    },
+    {
+      "situation": "dusk",
+      "local": "room-dusk-stage.png",
+      "derivedFrom": "bureau-office-plate.png",
+      "size": "1060x560",
+      "note": "sharp-Farbableitung aus der generierten Platte, kein zweites Bild"
+    },
+    {
+      "situation": "night",
+      "local": "room-night-stage.png",
+      "derivedFrom": "bureau-office-plate.png",
+      "size": "1060x560",
+      "note": "sharp-Farbableitung aus der generierten Platte, kein zweites Bild"
+    },
+    {
+      "situation": "storm",
+      "local": "room-storm-stage.png",
+      "derivedFrom": "bureau-office-plate.png",
+      "size": "1060x560",
+      "note": "sharp-Farbableitung aus der generierten Platte, kein zweites Bild"
+    },
+    {
+      "situation": "deepnight",
+      "local": "room-deepnight-stage.png",
+      "derivedFrom": "bureau-office-plate.png",
+      "size": "1060x560",
+      "note": "sharp-Farbableitung aus der generierten Platte, kein zweites Bild"
+    }
+  ],
+  "keying": {
+    "metric": "g - max(r,b)",
+    "transparentAbove": 70,
+    "opaqueBelow": 18,
+    "despill": "g = min(g, max(r,b))"
+  },
+  "tooling": {
+    "sharp": "devDependency ^0.35.6 (bereits installiert)",
+    "download": "raw.githubusercontent.com am Referenz-Commit"
+  },
+  "authority": "Dieses JSON ist die Importwahrheit; docs/ASSET-INVENTORY.md ist die lesbare Zusammenfassung."
+}

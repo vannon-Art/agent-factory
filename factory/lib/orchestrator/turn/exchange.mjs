@@ -45,10 +45,13 @@ export async function exchangeTurn(turn) {
       versuch: attempt + 1,
       grund: turn.contractError,
     })
-    if (attempt < retries) {
-      await advanceContractRoute(turn, response, attempt)
-      pushRetryPrompt(turn, response)
-    }
+    // Auch der letzte Versuch wird protokolliert. Vorher lief der Abbruch
+    // ohne Trace: bei einer Route sah es aus, als waere nie ein Retry
+    // versucht worden, und bei mehreren Routen fehlte der Beleg, dass die
+    // letzte Route keinen Nachfolger mehr hatte.
+    const willRetry = attempt < retries
+    await advanceContractRoute(turn, response, attempt, { switchAllowed: willRetry })
+    if (willRetry) pushRetryPrompt(turn, response)
   }
   // Die Route wird nur fuer die Modellschleife reserviert; danach darf der
   // naechste Job den freien Platz sofort bekommen.
@@ -167,15 +170,17 @@ async function checkTurnContract(turn, response) {
 // geht auf den naechsten Kandidaten. Gibt es keinen, bleibt der Format-Retry
 // auf derselben Route - ein kaputter JSON-Block ist dort reparierbar, ein
 // strukturell unfaehiges Modell nicht.
-async function advanceContractRoute(turn, response, attempt) {
+async function advanceContractRoute(turn, response, attempt, { switchAllowed = true } = {}) {
   const { job, providerId, model } = turn
   const failedProvider = response.provider || providerId
   const failedModel = response.model || model.id
   const before = turn.activeRoutes.length
   const remaining = turn.activeRoutes.filter((route) => !(route.providerId === failedProvider && route.model.id === failedModel))
-  if (!remaining.length || remaining.length >= before) {
-    // Letzte Route: der Format-Retry bleibt hier, und das muss sichtbar
-    // sein. Vorher lief er ohne Trace und sah wie ein normaler Retry aus.
+  // Kein Wechsel mehr moeglich: entweder ist die Route die letzte, oder der
+  // Versuchsvorrat ist aufgebraucht. Beides ist ein Retry auf derselben Route
+  // und muss als solcher sichtbar sein — ein Wechsel auf eine Route, die nie
+  // aufgerufen wird, waere ein falscher Beleg.
+  if (!switchAllowed || !remaining.length || remaining.length >= before) {
     await trace('routing.contract_retry', {
       jobId: job.id,
       role: job.role,
@@ -184,6 +189,7 @@ async function advanceContractRoute(turn, response, attempt) {
       grund: String(turn.contractError || '').slice(0, 200),
       rest: turn.activeRoutes.length,
       wechsel: false,
+      letzter: !switchAllowed,
     })
     return
   }

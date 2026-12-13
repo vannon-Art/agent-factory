@@ -7,6 +7,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { rm, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { rmWithRetry } from './cleanup.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const TMP = path.join(ROOT, 'factory', 'test', '.routing-fallback')
@@ -115,7 +116,9 @@ try {
   const { closeDb } = await import('../lib/db.mjs')
   closeDb()
   await new Promise((resolve) => server.close(resolve))
-  await rm(TMP, { recursive: true, force: true })
+  // Windows haelt die SQLite-Datei nach `close()` kurz fest: ein einzelnes
+  // `rm` machte aus dem gruenen Lauf einen EBUSY-Absturz im `finally`.
+  await rmWithRetry(TMP)
 }
 
 if (failed) process.exit(1)

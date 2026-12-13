@@ -25,7 +25,7 @@ export const AREAS = Object.freeze({
       'factory/lib/self-repair.mjs', 'factory/lib/agent-state.mjs', 'factory/lib/domain/hierarchy.mjs',
       'factory/lib/intake.mjs', 'factory/lib/job-exit.mjs',
     ],
-    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun'],
+    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun', 'handoffIntegrity'],
   },
   router: {
     prefixes: [
@@ -33,7 +33,7 @@ export const AREAS = Object.freeze({
       'factory/lib/provider-',       'factory/lib/model-router.mjs', 'factory/lib/weighting.mjs',
       'factory/lib/capability-store.mjs', 'factory/lib/router/', 'factory/lib/routing-policy.mjs',
     ],
-    suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'exhausted', 'routeProvenance', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'smartRouterMetrics', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt'],
+    suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'smartRouterMetrics', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt'],
   },
   ui: {
     // `factory/shared/` steht hier, weil die Ereignis-Sprache den sichtbaren

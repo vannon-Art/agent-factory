@@ -7,6 +7,8 @@ import path from 'node:path'
 import net from 'node:net'
 import { spawn } from 'node:child_process'
 import { rm, mkdir } from 'node:fs/promises'
+import { rmWithRetry } from './cleanup.mjs'
+import { stripProviderKeys } from './provider-env.mjs'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -155,7 +157,10 @@ const waitFor = async (url, ms = 20000) => {
 let log = ''
 const daemon = spawn(process.execPath, [path.join(ROOT, 'factory', 'server.mjs')], {
   cwd: ROOT,
-  env,
+  // Der Stub-Key wird nach dem Strippen wieder gesetzt: `NVIDIA_NIM_API_KEY`
+  // aus der Shell liess den Router auf echte Nemotron-Routen ausweichen, und
+  // der Fall "eine Route" hatte plotzlich zwei.
+  env: { ...stripProviderKeys(env), AGNES_API_KEY: 'agnes-provenance-123456' },
   stdio: ['ignore', 'pipe', 'pipe'],
 })
 daemon.stdout.on('data', (chunk) => (log += chunk))
@@ -165,26 +170,38 @@ try {
   if (!(await waitFor(`${base}/api/health`))) throw new Error(`Daemon startet nicht:\n${log.slice(-1200)}`)
 
   await post(`${base}/api/config/models`, { provider: 'agnes', model: 'agnes-2.5-flash', pool: true })
+  // Der Fall heisst SINGLE-ROUTE. Der Agnes-Katalog bringt aber drei
+  // Pool-Modelle mit; ohne diese Zeilen waren es drei Routen, und zwei
+  // Contract-Advances waren echte Wechsel — der Test haette eine falsche
+  // Produktregel behauptet ("nie vorwaerts") statt seiner eigenen.
+  const caps = await json(`${base}/api/capabilities?provider=agnes`)
+  const pool = (caps.capabilities || []).map((entry) => entry.model).filter(Boolean)
+  for (const model of pool) {
+    if (model !== 'agnes-2.5-flash') await post(`${base}/api/config/models`, { provider: 'agnes', model, pool: false })
+  }
   // Ein enges Session-Budget: der Digest muss entweder die Notiz tragen oder
   // sie verwerfen — beides ist ein messbarer Kontextverlust, kein n/a.
   const session = await post(`${base}/api/sessions`, { name: 'Provenienz-Digest', budgetBytes: 300 })
   const queued = await post(`${base}/api/jobs`, { role: 'thinker', sessionId: session.id, task: 'SINGLE-ROUTE: nur eine Route, Contract bleibt kaputt.' })
 
   let done = null
-  for (let i = 0; i < 120; i++) {
+  // Drei Contract-Versuche mit Kompression dauern 13-15 s; 14,4 s waren zu
+  // knapp und machten den Lauf von der Maschinenlast abhaengig.
+  for (let i = 0; i < 300; i++) {
     done = await json(`${base}/api/jobs/${queued.id}`)
     if (!['running', 'queued', 'waiting'].includes(done.state)) break
     await sleep(120)
   }
-  ok('provenance.single_route_terminal', done?.exit === 95 && done?.status === 'invalid_contract', `${done?.state}/${done?.status}/${done?.exit}`)
+  ok('provenance.single_route_terminal', done?.exit === 95 && done?.status === 'invalid_contract', `${done?.state}/${done?.status}/${done?.exit} · ${String(done?.error || '').slice(0, 80)}`)
 
   const trace = await json(`${base}/api/trace?limit=500`)
   const events = (trace.events || []).filter((event) => event.jobId === queued.id)
   const retry = events.filter((event) => event.type === 'routing.contract_retry')
   const advance = events.filter((event) => event.type === 'routing.contract_advance')
-  ok('provenance.retry_trace', retry.length >= 1, `${retry.length} contract_retry`)
+  ok('provenance.retry_trace', retry.length >= 1, `${retry.length} contract_retry von ${events.length} Events: ${events.slice(-8).map((event) => event.type).join(',')}`)
   ok('provenance.retry_reason', Boolean(retry[0]?.grund) && retry[0]?.rest === 1 && retry[0]?.wechsel === false, JSON.stringify(retry[0] || null).slice(0, 180))
-  ok('provenance.no_fake_advance', advance.length === 0, `${advance.length} contract_advance`)
+  ok('provenance.no_fake_advance', advance.length === 0,
+    `${advance.length} contract_advance: ${advance.map((event) => `${event.vonModell}->${event.nachModell}`).join(',')} · Pool ${pool.join(',')}`)
 
   // Der Digest wird protokolliert, genau einmal je Job, und seine Zahlen sind
   // die des Digests, der wirklich im Prompt landete (session.context). Ohne
@@ -215,7 +232,9 @@ try {
   await sleep(300)
   if (!daemon.killed) daemon.kill('SIGKILL')
   stub.close()
-  await rm(TMP, { recursive: true, force: true })
+  // Windows haelt die SQLite-Handles kurz: mit einem einzelnen `rm` starb der
+  // Lauf im `finally` und die eigentlichen Pruefungen waren nie zu sehen.
+  await rmWithRetry(TMP)
 }
 
 if (failed) {

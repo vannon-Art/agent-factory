@@ -5,6 +5,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { rm, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { rmWithRetry } from './cleanup.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const TMP = path.join(ROOT, 'factory', 'test', '.routing-keyless')
@@ -58,7 +59,11 @@ try {
   const local = 'gpt-oss:20b'
   const hosted = 'agnes-2.5-flash'
   upsertCatalogModel('agnes', { model: hosted, pool: true, weight: 1 })
-  upsertCatalogModel('ollama', { model: local, pool: true, weight: 1 })
+  // Ein keyloses Modell ohne Kontextgroesse faellt aus dem Scan: die 16-kB-
+  // Reserve ist Produktregel, nicht Testhuerde. Die Fixture gibt dem lokalen
+  // Modell deshalb einen echten Kontext — sonst prueft der Fall nur, dass ein
+  // Modell ohne Kapazitaet nicht geroutet wird.
+  upsertCatalogModel('ollama', { model: local, pool: true, weight: 1, contextWindow: 32768, maxOutputTokens: 4096 })
   reloadProviders()
   reloadKeys('agnes')
   reloadKeys('ollama')
@@ -128,7 +133,7 @@ try {
   const { closeDb } = await import('../lib/db.mjs')
   closeDb()
   await new Promise((resolve) => server.close(resolve))
-  await rm(TMP, { recursive: true, force: true })
+  await rmWithRetry(TMP)
 }
 
 if (failed) process.exit(1)

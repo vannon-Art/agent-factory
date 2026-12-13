@@ -1,6 +1,7 @@
 // Tabellen, Indizes und der eindeutige Release-Index. Wortgleich aus db.mjs
 // verschoben: Reihenfolge und Spalten sind Vertrag, hier wird nichts sortiert.
 import { CORE_SQL } from './ddl/core.mjs'
+import { SESSIONS_SQL } from './ddl/sessions.mjs'
 import { EVENTS_SQL } from './ddl/events.mjs'
 import { MISSION_SQL } from './ddl/mission.mjs'
 import { SKILLS_SQL } from './ddl/skills.mjs'
@@ -18,7 +19,7 @@ try {
 // Anfang und am Ende; im Original stand zwischen zwei Bloecken genau einer.
 // Deshalb faellt der Anfangsumbruch ab dem zweiten Block weg. Die Reihenfolge
 // ist die Ausfuehrungsreihenfolge und wird nicht sortiert.
-const DDL = [CORE_SQL, EVENTS_SQL, MISSION_SQL, SKILLS_SQL, GITHUB_SQL, GUILD_SQL, HEALTH_SQL]
+const DDL = [CORE_SQL, SESSIONS_SQL, EVENTS_SQL, MISSION_SQL, SKILLS_SQL, GITHUB_SQL, GUILD_SQL, HEALTH_SQL]
   .map((block, index) => (index === 0 ? block : block.slice(1)))
   .join('')
 db.exec(DDL)
