@@ -125,8 +125,14 @@ let failed = false
 // `npm ci` und `npm install`; fehlt er trotzdem, ist das ein benannter FAIL und
 // kein Hinweis, den man ueberliest. Ausserhalb eines Git-Baums (Tarball,
 // Container ohne .git) gibt es nichts zu setzen.
-const inGit = spawnSync('git', ['rev-parse', '--is-inside-work-tree'], { encoding: 'utf8' }).stdout.trim() === 'true'
-const hookPath = spawnSync('git', ['config', 'core.hooksPath'], { encoding: 'utf8' }).stdout.trim()
+// Ein Container ohne Git-Binary ist kein Git-Baum, kein Crash: `spawnSync`
+// liefert dann `stdout: null` und `status: null`.
+const gitText = (args) => {
+  const result = spawnSync('git', args, { encoding: 'utf8' })
+  return result.status === 0 ? String(result.stdout || '') : ''
+}
+const inGit = gitText(['rev-parse', '--is-inside-work-tree']).trim() === 'true'
+const hookPath = gitText(['config', 'core.hooksPath']).trim()
 if (inGit && hookPath !== '.githooks') {
   console.error('FAIL  gate.hooks — core.hooksPath ist nicht .githooks. `npm run hooks:install` setzt es; `prepare` erledigt das bei `npm ci` und `npm install`.')
   failed = true

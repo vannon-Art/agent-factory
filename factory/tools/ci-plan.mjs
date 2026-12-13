@@ -67,7 +67,7 @@ export function changedFiles(base, git = run) {
   const tracked = git('git', ['diff', '--name-only', base, '--'])
   if (tracked.status !== 0) return []
   const untracked = git('git', ['ls-files', '--others', '--exclude-standard', '--'])
-  const lines = [tracked.stdout, untracked.status === 0 ? untracked.stdout : '']
+  const lines = [tracked.stdout || '', untracked.status === 0 ? untracked.stdout || '' : '']
     .join('\n')
     .split('\n')
     .map((line) => line.trim())

@@ -29,7 +29,10 @@ default:
 
 plan:
   stage: plan
-  image: node:26-bookworm-slim
+  # Der Planer liest `git diff`; das schlanke Image hat kein Git-Binary.
+  image: node:26-bookworm
+  variables:
+    GIT_DEPTH: "0"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
@@ -58,25 +61,32 @@ scope:
 # `verify.mjs` als gate+separated ausweist.
 gate:
   stage: gate
-  image: node:26-bookworm-slim
+  # Node 26 wegen `node:sqlite`. Das Playwright-Image bringt eine aeltere
+  # Node-Version und scheitert an `engines`; Chromium kommt aus dem Lockfile,
+  # damit der Pin (`browser-pin.json`) und der Browser dieselbe Version haben.
+  # `browserPin` ist Gate-Suite und ohne Chromium ein harter Fehler, kein Skip.
+  image: node:26-bookworm
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   variables:
-    FACTORY_TEST_JOBS: "4"
+    FACTORY_TEST_JOBS: "2"
     FACTORY_TEST_YIELD: "0"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
   cache:
     key: npm-cache-v1
     paths:
       - .npm/
   before_script:
     - npm ci --prefer-offline --no-audit --no-fund
+    - npx --no-install playwright-core install --with-deps chromium
   script:
     - npm run test:native
   timeout: 30m
 
 separated:
   stage: gate
-  image: node:26-bookworm-slim
+  # `releaseLocal` ruft Git; ohne Binary bricht der Block ab, bevor er testet.
+  image: node:26-bookworm
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   variables:

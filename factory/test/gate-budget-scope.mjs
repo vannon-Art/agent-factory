@@ -15,7 +15,7 @@ import { budgetNote, measuredFallbackMs, readGateMs, suiteBudget, totalBudget, w
 import { pendingAfterResume, shouldRetrySpawn } from './runner-gate.mjs'
 import { AREAS, FULL_RUN_ONLY, areasForFile, areasForFiles, dependentsOf, planScope, suitesForAreas } from './scope.mjs'
 import { NATIVE_SUITES } from './suites.mjs'
-import { acquireScopeLock, liveRuns, registerRun, releaseScopeLock, timeoutIsLoad, unregisterRun } from './run-load.mjs'
+import { acquireScopeLock, liveRuns, registerRun, releaseScopeLock, scopeLockPath, timeoutIsLoad, unregisterRun } from './run-load.mjs'
 
 let failed = 0
 const ok = (name, condition, detail = '') => {
@@ -84,6 +84,9 @@ try {
   ok('scope.graph_finds_dependent', deps.includes('factory/lib/ap/a.mjs'), deps.join(','))
 
   // --- 6. Zwei Bereichslaeufe auf demselben Baum ---------------------------
+  // Ein Rest aus einem abgebrochenen Lauf im selben Temp darf den Test nicht
+  // rot machen: erst raeumen, dann sperren.
+  releaseScopeLock(scopeLockPath(tmp))
   const lock = acquireScopeLock(tmp)
   const second = acquireScopeLock(tmp)
   releaseScopeLock(lock.file)
