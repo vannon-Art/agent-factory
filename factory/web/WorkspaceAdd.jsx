@@ -43,6 +43,20 @@ export function WorkspaceAdd({ store, open, initialPath = '', initialName = '', 
   const [writeAck, setWriteAck] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
+  // Escape muss auch dann schließen, wenn der Fokus noch auf dem Auslöser
+  // außerhalb des Dialogs liegt. Der globale App-Handler tut das nicht.
+  useEffect(() => {
+    if (!open) return undefined
+    const onEscape = (event) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose?.()
+    }
+    document.addEventListener('keydown', onEscape, true)
+    return () => document.removeEventListener('keydown', onEscape, true)
+  }, [open, onClose])
   const [staleNotice, setStaleNotice] = useState('')
   const pathRef = useRef(null)
   const nameRef = useRef(null)
@@ -148,8 +162,8 @@ export function WorkspaceAdd({ store, open, initialPath = '', initialName = '', 
   }
 
   const trapDialogKeys = (event) => {
-    // Escape schliesst, Tab schliesst nie: es wandert im Dialog weiter.
-    if (workspaceDialogAction({ kind: 'key', key: event.key }) === 'close') { onClose?.(); return }
+    // Escape kommt aus dem Capture-Listener oben, auch wenn der Fokus noch
+    // auf dem Auslöser liegt. Hier bleibt nur die Tab-Falle.
     if (event.key !== 'Tab') return
     const focusables = [...(windowRef.current?.querySelectorAll(
       'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]',

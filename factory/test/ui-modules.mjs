@@ -77,8 +77,8 @@ ok('ui.stage_asset_paths', badPaths.length === 0,
   badPaths.length ? badPaths.join(', ') : `${stagePaths.length} Pfade`)
 ok('ui.stage_assets_complete',
   assets.SITUATIONS.length === 6 && assets.STAGE_PROPS.length === 5 &&
-  assets.CORE_STATE_AGENTS.length === 5 && assets.STAGE_STATES.length === 6 &&
-  stagePaths.length === 6 + 6 + 5 + 30 + assets.guildAssetPaths().length,
+  assets.CORE_STATE_AGENTS.length === 4 && assets.STAGE_STATES.length === 9 &&
+  stagePaths.length === 6 + 6 + 5 + 36 + assets.guildAssetPaths().length,
   `${assets.SITUATIONS.length} Situationen · ${assets.STAGE_PROPS.length} Requisiten · ${stagePaths.length} Pfade`)
 
 // --- 4. Uhr und Fallback sind deterministisch ---------------------------
@@ -130,11 +130,22 @@ ok('ui.registry_covers_store_tabs',
   ['ledger', 'trace', 'sessions'].every((id) => monitorIds.includes(id)),
   `rail=${railIds.join(',')} · monitor=${monitorIds.join(',')}`)
 const stages = [...panels.matchAll(/ui\.add\('stage',\s*\{\s*id: '([a-z-]+)'/g)].map((match) => match[1])
-ok('ui.registry_covers_stage_views', ['swarm', 'router'].every((id) => stages.includes(id)), stages.join(','))
+ok('ui.registry_covers_stage_views', ['swarm', 'bureau', 'router'].every((id) => stages.includes(id)), stages.join(','))
 const stageIsland = read('factory/web/StageIsland.jsx')
 ok('ui.stage_host_is_generic',
-  stageIsland.includes('active.mount({ store, stageBridge })') && !stageIsland.includes('renderGraph'),
+  /active\.mount\(\{ store, stageBridge/.test(stageIsland) && !stageIsland.includes('renderGraph'),
   'StageIsland mountet den Registry-Eintrag')
+const bureauWorkspace = read('factory/web/ui/stage/BureauWorkspace.jsx')
+const bureauStage = read('factory/web/ui/stage/BureauStage.jsx')
+ok('ui.bureau_modules_split',
+  bureauWorkspace.includes('BureauStage') && bureauWorkspace.includes('BureauContext') &&
+  bureauStage.includes('BureauCanvas') && bureauStage.includes('BureauWebGL') &&
+  exists('factory/ui/bureau-layout.js') && exists('factory/ui/bureau-motion.js') && exists('factory/ui/bureau-canvas.js') && exists('factory/ui/bureau-webgl.js'),
+  'Projektion, Layout, Bewegung, Canvas, WebGL getrennt')
+ok('ui.bureau_render_layers',
+  read('factory/ui/bureau.css').includes('.bureau-canvas') && read('factory/ui/bureau.css').includes('.bureau-webgl') &&
+  app.includes('data-stage={stageView}'),
+  'Canvas/WebGL im Stylesheet, Stage am Root')
 
 // --- 7. Die Buehne ist PNG-first ---------------------------------------
 const swarm = read('factory/web/ui/stage/SwarmStage.jsx')
@@ -142,9 +153,13 @@ const room = read('factory/web/ui/stage/RoomStage.jsx')
 ok('ui.stage_renders_room_png',
   room.includes('roomSrc(current)') && room.includes("className=\"pn-room-props\"") && room.includes('pn-room-wipe'),
   'Raum, Requisiten, Wipe')
+const agentFace = read('factory/web/ui/agent/AgentFace.jsx')
 ok('ui.stage_renders_faces',
-  swarm.includes('identity(node.role, pool)') && swarm.includes('png-plate') === false && swarm.includes('pn-plate') && swarm.includes('stateCutForPool'),
-  'Gesichter + Zustandsbild + Namensschild')
+  agentFace.includes('resolveAgentVisual') && agentFace.includes('stateCutForPool') && agentFace.includes('AgentIcon') && swarm.includes('<AgentFace') && swarm.includes('png-plate') === false && swarm.includes('pn-plate'),
+  'Gesichtskette im Modul, Namensschild auf der Buehne')
+ok('ui.agent_modules_separate',
+  !/from ['"]react/.test(read('factory/ui/agent-visuals.js')) && !agentFace.includes('buildScene') && read('factory/web/ui/agent/AgentPager.jsx').includes('onPage'),
+  'Darstellungs-Vertrag ohne React, Gesicht ohne Szenenlogik, Pager ohne Zustand')
 ok('ui.stage_has_no_second_renderer',
   !exists('factory/ui/studio.js') && !exists('factory/ui/webgl-room.js') && !swarm.includes('webgl') && !swarm.includes('renderGraph'),
   'kein Studio/WebGL-Pfad')

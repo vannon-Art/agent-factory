@@ -1,13 +1,14 @@
-// Layout im echten Chromium: ein Einstieg, drei Breiten.
+// Layout im echten Chromium: eine Shell, vier Breiten und die Bürobühne.
 //
-// Der frueher hier gepruefte Klassiker (Fokuslagen, `data-focus`, zweite Shell)
-// ist entfernt. Geprueft wird jetzt die eine Shell: kein horizontaler Overflow,
-// Buehne und Register sichtbar, Dock innerhalb des Viewports, und die
-// PNG-Buehne liefert wirklich ein Bild statt einer leeren Flaeche.
+// Der Test prüft nicht nur, dass die Seite rendert. Er wählt eine Figur,
+// wechselt mobil den Raum und schließt den Kompakt-Kontext. Die Bürobühne
+// bekommt zusätzlich eine echte Bewegungsprobe: ein queued Job schickt eine
+// Figur in den Gang; danach wird der Job abgebrochen und dieselbe Figur muss
+// wieder an ihrem Platz stehen. Tiefe und Schatten werden dabei im Browser
+// gemessen, nicht aus einer Unit-Funktion gefolgert.
 //
-// Ziel und Browser kommen aus `browser.mjs`: der Lauf nimmt die Adresse aus
-// einer Quelle, beweist Health, Token und L4-Einstieg und startet erst dann.
-// `--headed` zeigt das Fenster — mit demselben Ziel und demselben Token.
+// Ziel und Browser kommen aus `browser.mjs`: erst Health, Token und L4-Einstieg
+// beweisen, dann Chromium starten. `--headed` zeigt dasselbe Ziel sichtbar.
 import path from 'node:path'
 import { mkdir, rm } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -34,17 +35,272 @@ if (!(await clearTmp())) {
   process.exit(1)
 }
 await mkdir(TMP, { recursive: true })
+await mkdir(path.join(ROOT, 'artifacts', 'responsive'), { recursive: true })
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const pageErrors = (page) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  return errors
+}
+const realErrors = (errors) => errors.filter((entry) => !/favicon|WebSocket|HMR|Failed to load resource/i.test(entry))
+const box = async (page, selector) => page.locator(selector).first().boundingBox().catch(() => null)
+const clickVisibleAgent = async (page, agent) => {
+  await page.mouse.click(agent.click.x, agent.click.y)
+}
+
+const visibleAgent = async (page) => page.evaluate(() => {
+  const stage = document.querySelector('.bureau-stage')?.getBoundingClientRect()
+  const header = document.querySelector('.bureau-top')?.getBoundingClientRect()
+  if (!stage) return null
+  const nodes = [...document.querySelectorAll('.bureau-agent')]
+  for (const node of nodes) {
+    const r = node.getBoundingClientRect()
+    const style = getComputedStyle(node)
+    if (!(r.width > 12 && r.height > 12 && r.bottom > stage.top && r.top < stage.bottom &&
+      r.right > stage.left && r.left < stage.right && Number(style.opacity) > 0.5)) continue
+    // Nicht auf eine Fläche klicken, die eine andere Figur oder das HUD
+    // abdeckt. Der Test wählt einen Punkt, der wirklich diese Figur trifft.
+    const safeTop = Math.max(r.top + 18, (header?.bottom ?? stage.top) + 10)
+    const points = [
+      [r.left + r.width / 2, safeTop],
+      [r.left + r.width / 2, r.top + r.height * 0.28],
+      [r.left + r.width / 2, r.top + r.height * 0.4],
+    ]
+    for (const [x, y] of points) {
+      if (y < r.top + 8 || y > r.bottom - 8) continue
+      const hit = document.elementFromPoint(x, y)?.closest?.('.bureau-agent')
+      if (hit === node) {
+        return { id: node.getAttribute('data-agent'), name: node.getAttribute('aria-label') || '', rect: { x: r.x, y: r.y, width: r.width, height: r.height }, click: { x, y } }
+      }
+    }
+  }
+  return null
+})
+
+async function gotoBureau(page) {
+  await page.goto(`${target.uiUrl}/`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('#l4-root', { timeout: 15000 })
+  await page.locator('#stage-view-bureau').click()
+  await page.waitForSelector('.bureau-stage', { timeout: 15000 })
+  await page.evaluate(() => document.fonts.ready).catch(() => {})
+  // Der Wechsel auf die Bürobühne setzt Layout und Porträts in mehreren
+  // Frames. Ein Klick auf halb aufgebaute Figuren prüft nichts.
+  await page.waitForTimeout(700)
+}
+
+async function bureauProbe(width, height) {
+  const page = await browser.newPage({ width, height })
+  const errors = pageErrors(page)
+  const badResponses = []
+  page.on('response', (response) => {
+    if (response.status() >= 400 && response.url().includes('/ui/')) badResponses.push(`${response.status()} ${response.url()}`)
+  })
+  try {
+    await gotoBureau(page)
+    const measured = await page.evaluate(() => {
+      const stage = document.querySelector('.bureau-stage')
+      const r = stage?.getBoundingClientRect()
+      const root = document.querySelector('#l4-root')
+      const agents = [...document.querySelectorAll('.bureau-agent')]
+      return {
+        stageRendered: Boolean(stage && r && r.width > 0 && r.height > 0),
+        stage: r ? { width: Math.round(r.width), height: Math.round(r.height) } : null,
+        dataStage: root?.getAttribute('data-stage') || null,
+        agents: agents.length,
+        visibleAgents: agents.filter((node) => {
+          const b = node.getBoundingClientRect()
+          const s = getComputedStyle(node)
+          return b.width > 12 && b.height > 12 && b.bottom > 0 && b.top < innerHeight && Number(s.opacity) > 0.5
+        }).length,
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        rooms: [...document.querySelectorAll('.bureau-rooms button')].map((button) => button.textContent.trim()),
+      }
+    })
+    const selected = await visibleAgent(page)
+    if (selected) {
+      // Der Kopf liegt über der Bank. Ein Klick auf die Mitte des Knopfes wäre
+      // bei einer sitzenden Figur ein Klick auf das Sofa.
+      await clickVisibleAgent(page, selected)
+      await page.waitForFunction((id) => {
+        const node = [...document.querySelectorAll('.bureau-agent')].find((entry) => entry.getAttribute('data-agent') === id)
+        return Boolean(node?.classList.contains('is-selected'))
+      }, selected.id, { timeout: 10000 })
+    }
+    const selectedCount = await page.locator('.bureau-agent.is-selected').count()
+    const context = await page.locator('.bureau-context').count()
+    await page.screenshot({ path: path.join(ROOT, 'artifacts', 'responsive', `bureau-${width}x${height}.png`) })
+    return { ...measured, selected, selectedCount, context, badResponses, errors: realErrors(errors) }
+  } finally {
+    await page.close()
+  }
+}
+
+async function compactCloseProbe() {
+  const page = await browser.newPage({ width: 1366, height: 768 })
+  const errors = pageErrors(page)
+  try {
+    await gotoBureau(page)
+    const agent = await visibleAgent(page)
+    if (!agent) throw new Error('keine sichtbare Figur für den Kompakt-Test')
+    await clickVisibleAgent(page, agent)
+    await page.waitForSelector('.bureau-context', { timeout: 5000 })
+    // Auswahl öffnet den Kontext. Für den Kompakt-Test muss er zuerst zu sein,
+    // sonst würde der Klick auf „Kompakt“ nur einen bereits offenen Dialog sehen.
+    await page.locator('.bureau-context-close').click()
+    await page.waitForSelector('.bureau-context', { state: 'detached', timeout: 5000 })
+    await page.locator('.bureau-views button', { hasText: 'Kompakt' }).click()
+    await page.waitForSelector('.bureau-context', { timeout: 5000 })
+    const openedByCompact = await page.locator('.bureau-context').count() === 1
+    await page.locator('.bureau-context-close').click()
+    await page.waitForSelector('.bureau-context', { state: 'detached', timeout: 5000 })
+    return { selected: agent.name, openedByCompact, errors: realErrors(errors) }
+  } finally {
+    await page.close()
+  }
+}
+
+async function mobileRoomProbe() {
+  const page = await browser.newPage({ width: 390, height: 844 })
+  const errors = pageErrors(page)
+  try {
+    await gotoBureau(page)
+    await page.locator('.bureau-rooms button', { hasText: 'Workshop' }).click()
+    await page.waitForFunction(() => document.querySelector('.bureau-stage')?.getAttribute('data-focus') === 'workshop', null, { timeout: 5000 })
+    const state = await page.evaluate(() => ({
+      focus: document.querySelector('.bureau-stage')?.getAttribute('data-focus'),
+      active: document.querySelector('.bureau-rooms button.on')?.textContent.trim(),
+      activeRoom: document.querySelector('.bureau-room[data-room="workshop"]')?.classList.contains('is-active') || false,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }))
+    return { ...state, errors: realErrors(errors) }
+  } finally {
+    await page.close()
+  }
+}
+
+async function apiJson(route, options = {}) {
+  const response = await fetch(target.apiUrl + route, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+  })
+  const body = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(`${options.method || 'GET'} ${route} -> HTTP ${response.status}: ${JSON.stringify(body).slice(0, 240)}`)
+  return body
+}
+
+async function pickAgent() {
+  const status = await apiJson('/api/status')
+  const agents = Array.isArray(status.agents) ? status.agents : []
+  if (!agents.length) throw new Error('Status liefert keine Figur für die Bewegungsprobe')
+  const agent = agents.find((entry) => entry.state !== 'running') || agents[0]
+  return { id: String(agent.id), role: agent.role }
+}
+
+async function waitForJobTerminal(jobId) {
+  const deadline = Date.now() + 10000
+  while (Date.now() < deadline) {
+    const payload = await apiJson(`/api/jobs/${encodeURIComponent(jobId)}`)
+    const state = String(payload?.job?.state || payload?.state || '')
+    if (['cancelled', 'complete', 'failed', 'blocked'].includes(state)) return state
+    await sleep(100)
+  }
+  throw new Error(`Job ${jobId} bleibt nach dem Abbruch nicht terminal`)
+}
+
+async function startWalk(agent) {
+  const session = await apiJson('/api/sessions', { method: 'POST', body: JSON.stringify({ name: 'Bewegungsprobe' }) })
+  const job = await apiJson('/api/jobs', {
+    method: 'POST',
+    body: JSON.stringify({ role: agent.role, task: 'Bewegungsprobe: Gang und Rückweg', sessionId: session.id }),
+  })
+  const created = job.job || job
+  if (!created?.id) throw new Error('Job für die Bewegungsprobe wurde nicht angelegt')
+  return { ...agent, jobId: created.id }
+}
+
+async function motionProbe() {
+  const page = await browser.newPage({ width: 1366, height: 768 })
+  const errors = pageErrors(page)
+  try {
+    await gotoBureau(page)
+    const picked = await pickAgent()
+    const locator = page.locator(`.bureau-agent[data-agent="${picked.id}"]`)
+    await locator.waitFor({ state: 'visible', timeout: 10000 })
+    const read = async () => locator.evaluate((node) => {
+      const style = getComputedStyle(node)
+      const top = parseFloat(node.style.top || '0')
+      const left = parseFloat(node.style.left || '0')
+      const shadow = node.querySelector('.bureau-shadow')?.getBoundingClientRect()
+      const rect = node.getBoundingClientRect()
+      return {
+        left, top, z: Number(style.zIndex),
+        shadowBottom: shadow?.bottom ?? null,
+        shadowCenter: shadow ? shadow.x + shadow.width / 2 : null,
+        agentCenter: rect.x + rect.width / 2,
+        bottom: rect.bottom,
+        state: node.getAttribute('data-state'),
+      }
+    })
+    // Erst den echten Platz lesen, dann den Job anlegen. Sonst ist der
+    // „Rückkehr“-Vergleich schon mitten in der ersten Bewegung.
+    const home = await read()
+    const seed = await startWalk(picked)
+    await page.waitForFunction((id) => {
+      const node = [...document.querySelectorAll('.bureau-agent')].find((entry) => entry.getAttribute('data-agent') === id)
+      return node?.getAttribute('data-state') === 'walk'
+    }, seed.id, { timeout: 12000 })
+    const start = await read()
+    await page.waitForTimeout(650)
+    const moving = await read()
+    const moved = Math.abs(moving.left - start.left) + Math.abs(moving.top - start.top) > 0.1
+    const depthFollows = Math.abs(moving.z - Math.round(moving.top * 5.6)) <= 1
+    const shadowFollows = moving.shadowBottom !== null && start.shadowBottom !== null &&
+      Math.abs(moving.shadowBottom - moving.bottom) <= 4 &&
+      Math.abs(moving.shadowCenter - moving.agentCenter) <= 4 &&
+      Math.abs(moving.shadowBottom - start.shadowBottom) > 1
+    await page.screenshot({ path: path.join(ROOT, 'artifacts', 'responsive', 'bureau-bewegung.png') })
+    await apiJson(`/api/jobs/${encodeURIComponent(seed.jobId)}/cancel`, { method: 'POST', body: '{}' })
+    const terminal = await waitForJobTerminal(seed.jobId)
+    await page.waitForFunction((id) => {
+      const node = [...document.querySelectorAll('.bureau-agent')].find((entry) => entry.getAttribute('data-agent') === id)
+      return node && node.getAttribute('data-state') !== 'walk'
+    }, seed.id, { timeout: 12000 })
+    // Der Rückweg ist eine Animation, keine feste Wartezeit. Erst messen,
+    // wenn die Figur ihren Platz wirklich erreicht hat.
+    await page.waitForFunction(({ id, left, top }) => {
+      const node = [...document.querySelectorAll('.bureau-agent')].find((entry) => entry.getAttribute('data-agent') === id)
+      if (!node) return false
+      return Math.abs(parseFloat(node.style.left || '0') - left) + Math.abs(parseFloat(node.style.top || '0') - top) < 0.15
+    }, { id: seed.id, left: home.left, top: home.top }, { timeout: 12000 })
+    // Ein einzelner Treffer kann mitten in einem zweiten Statuswechsel liegen.
+    // Erst vier stabile Messungen mit Abstand gelten als „steht am Platz“.
+    let returned = await read()
+    const samples = []
+    let stable = 0
+    for (let i = 0; i < 40 && stable < 4; i += 1) {
+      samples.push({ state: returned.state, top: returned.top })
+      if (returned.state !== 'walk' &&
+        Math.abs(returned.left - home.left) + Math.abs(returned.top - home.top) < 0.15) stable += 1
+      else stable = 0
+      if (stable >= 4) break
+      await sleep(250)
+      returned = await read()
+    }
+    const dHome = Math.abs(returned.left - home.left) + Math.abs(returned.top - home.top)
+    return { seed, terminal, home, start, moving, moved, depthFollows, shadowFollows, returned, dHome, samples, errors: realErrors(errors) }
+  } finally {
+    await page.close()
+  }
+}
 
 const probe = async (width, height) => {
   const page = await browser.newPage({ width, height })
-  // Ein Fehler im Modulgraph ist kein Seitenfehler: der Browser meldet nichts,
-  // die Huelle bleibt leer. Deshalb wird gezaehlt, was wirklich gerendert ist.
-  const pageErrors = []
-  page.on('pageerror', (error) => pageErrors.push(error.message))
+  const errors = pageErrors(page)
   try {
     await page.goto(`${target.uiUrl}/`, { waitUntil: 'domcontentloaded' })
-    // Kein harter Abbruch: fehlt die Buehne, sollen die Zahlen unten den Grund
-    // nennen (0 Zeichen, 0 Knoepfe) statt nur eine Zeitueberschreitung.
     await page.waitForSelector('.pn-stage', { timeout: 15000 }).catch(() => {})
     await page.evaluate(() => document.fonts.ready).catch(() => {})
     await page.waitForTimeout(400)
@@ -65,7 +321,7 @@ const probe = async (width, height) => {
         clientWidth: document.documentElement.clientWidth,
         stage: box('.pn-stage'),
         rail: box('.workspace-rail'),
-        dock: box('.dock'),
+        composer: box('#jobform'),
         tabs: document.querySelectorAll('.rail-tab').length,
         roomLoaded: (() => {
           const img = document.querySelector('.pn-room-img')
@@ -74,8 +330,7 @@ const probe = async (width, height) => {
         fonts: document.fonts.check('600 17px "Cinzel"'),
       }
     })
-    // Seitefehler entstehen im Browser, nicht in der Messung: separat anhaengen.
-    return { ...measured, pageErrors }
+    return { ...measured, errors: realErrors(errors) }
   } finally {
     await page.close()
   }
@@ -87,18 +342,16 @@ try {
   browser = await openBrowser({ uiUrl: target.uiUrl, apiUrl: target.apiUrl, token: target.token, suite: 'responsive', proven: true })
 
   const desktop = await probe(1440, 900)
-  // Der Daemon muss die Oberflaeche wirklich rendern. Ein Statuscode 200 mit
-  // leerer Huelle war wochenlang gruen: 0 Knoepfe, 0 Zeichen, kein pageerror.
   ok('responsive.desktop_rendert',
-    desktop.chars > 0 && desktop.buttons > 0 && desktop.images > 0 && desktop.pageErrors.length === 0,
-    `${desktop.chars} Zeichen, ${desktop.buttons} Knoepfe, ${desktop.images} Bilder, ${desktop.pageErrors.length} pageerror${desktop.pageErrors.length ? ` (${desktop.pageErrors[0]})` : ''}`)
+    desktop.chars > 0 && desktop.buttons > 0 && desktop.images > 0 && desktop.errors.length === 0,
+    `${desktop.chars} Zeichen, ${desktop.buttons} Knoepfe, ${desktop.images} Bilder, ${desktop.errors.length} pageerror${desktop.errors.length ? ` (${desktop.errors[0]})` : ''}`)
   ok('responsive.desktop_no_overflow', desktop.scrollWidth <= desktop.clientWidth + 1,
     `${desktop.scrollWidth}/${desktop.clientWidth}`)
   ok('responsive.desktop_stage', Boolean(desktop.stage && desktop.stage.width > 500 && desktop.stage.height > 200),
     `${desktop.stage?.width}x${desktop.stage?.height}`)
-  ok('responsive.desktop_dock_in_viewport',
-    Boolean(desktop.dock && desktop.dock.height > 0 && desktop.dock.top + desktop.dock.height <= 902),
-    `${desktop.dock?.height}px @ ${desktop.dock?.top}`)
+  ok('responsive.desktop_composer_in_viewport',
+    Boolean(desktop.composer && desktop.composer.height > 0 && desktop.composer.top + desktop.composer.height <= 902),
+    `${desktop.composer?.height}px @ ${desktop.composer?.top}`)
 
   const narrow = await probe(900, 844)
   ok('responsive.narrow_no_overflow', narrow.scrollWidth <= narrow.clientWidth + 1,
@@ -107,13 +360,48 @@ try {
 
   const mobile = await probe(390, 844)
   ok('responsive.mobile_rendert',
-    mobile.chars > 0 && mobile.buttons > 0 && mobile.images > 0 && mobile.pageErrors.length === 0,
-    `${mobile.chars} Zeichen, ${mobile.buttons} Knoepfe, ${mobile.images} Bilder, ${mobile.pageErrors.length} pageerror${mobile.pageErrors.length ? ` (${mobile.pageErrors[0]})` : ''}`)
+    mobile.chars > 0 && mobile.buttons > 0 && mobile.images > 0 && mobile.errors.length === 0,
+    `${mobile.chars} Zeichen, ${mobile.buttons} Knoepfe, ${mobile.images} Bilder, ${mobile.errors.length} pageerror${mobile.errors.length ? ` (${mobile.errors[0]})` : ''}`)
   ok('responsive.mobile_no_overflow', mobile.scrollWidth <= mobile.clientWidth + 1,
     `${mobile.scrollWidth}/${mobile.clientWidth}`)
   ok('responsive.mobile_stage_png', mobile.roomLoaded && Boolean(mobile.stage && mobile.stage.width > 200),
     `Raum ${mobile.roomLoaded ? 'geladen' : 'fehlt'} · ${mobile.stage?.width}px`)
   ok('responsive.fonts_loaded', desktop.fonts, 'Cinzel')
+
+  for (const [width, height] of [[1920, 1080], [1366, 768], [768, 1024], [390, 844]]) {
+    const result = await bureauProbe(width, height)
+    const tag = `${width}x${height}`
+    ok(`bureau.${tag}.rendert`, result.stageRendered && result.dataStage === 'bureau' && result.agents > 0,
+      `${result.stage?.width}x${result.stage?.height}, ${result.agents} Agenten, data-stage=${result.dataStage}`)
+    ok(`bureau.${tag}.no_overflow`, result.scrollWidth <= result.clientWidth + 1, `${result.scrollWidth}/${result.clientWidth}`)
+    ok(`bureau.${tag}.figuren_sichtbar`, result.visibleAgents > 0, `${result.visibleAgents}/${result.agents} sichtbar`)
+    ok(`bureau.${tag}.auswahl`, result.selectedCount === 1 && Boolean(result.selected),
+      `${result.selected?.name || 'keine Figur'} · ${result.selectedCount} gewählt`)
+    ok(`bureau.${tag}.keine_pageerror`, result.errors.length === 0, result.errors.slice(0, 2).join(' | ') || '0')
+    ok(`bureau.${tag}.keine_ressourcenfehler`, result.badResponses.length === 0, result.badResponses.slice(0, 2).join(' | ') || '0')
+    ok(`bureau.${tag}.kontext`, result.context === 1, `${result.context} Kontextpanel`)
+  }
+
+  const compact = await compactCloseProbe()
+  ok('bureau.kompakt_kontext_schliesst', Boolean(compact.selected) && compact.openedByCompact, `${compact.selected}, durch Kompakt geöffnet=${compact.openedByCompact}`)
+  ok('bureau.kompakt_keine_pageerror', compact.errors.length === 0, compact.errors.slice(0, 2).join(' | ') || '0')
+
+  const rooms = await mobileRoomProbe()
+  ok('bureau.mobil_raumwechsel',
+    rooms.focus === 'workshop' && rooms.active === 'Workshop' && rooms.activeRoom === true && rooms.overflow <= 1,
+    `focus=${rooms.focus}, tab=${rooms.active}, aktiv=${rooms.activeRoom}, overflow=${rooms.overflow}`)
+  ok('bureau.mobil_keine_pageerror', rooms.errors.length === 0, rooms.errors.slice(0, 2).join(' | ') || '0')
+
+  const motion = await motionProbe()
+  ok('bureau.bewegung_startet', motion.start.state === 'walk' && motion.moved,
+    `state=${motion.start.state}, Δ=${(Math.abs(motion.moving.left - motion.start.left) + Math.abs(motion.moving.top - motion.start.top)).toFixed(2)}%`)
+  ok('bureau.tiefe_folgt_position', motion.depthFollows,
+    `z=${motion.moving.z} aus top=${motion.moving.top}%`)
+  ok('bureau.schatten_folgt_figur', motion.shadowFollows,
+    `Schatten ${motion.moving.shadowBottom?.toFixed(1)} / Figur ${motion.moving.bottom.toFixed(1)}`)
+  ok('bureau.rueckweg_endet_am_platz', motion.dHome <= 0.35,
+    `Abweichung ${motion.dHome.toFixed(2)}% (${motion.returned.left.toFixed(2)}/${motion.returned.top.toFixed(2)} statt ${motion.home.left.toFixed(2)}/${motion.home.top.toFixed(2)}; Folge ${motion.samples.map((s) => s.state + ':' + s.top).join(' ')})`)
+  ok('bureau.bewegung_keine_pageerror', motion.errors.length === 0, motion.errors.slice(0, 2).join(' | ') || '0')
 } catch (error) {
   console.log(`FAIL  responsive.lauf — ${error.message}`)
   failed += 1
@@ -140,8 +428,6 @@ try {
   } else {
     ok('responsive.daemon_clean', false, 'kein Ziel aufgeloest')
   }
-  // Eine Seite, deren Einstiegsdatei fehlt, ist keine Seite. Die Regel steht
-  // in `static.mjs` und wird hier ohne Dateisystem geprueft.
   const { missingEntryAssets } = await import('../server/static.mjs')
   const phantom = missingEntryAssets('<script src="/ui-dist/gibt-es-nicht.js"></script>')
   const real = missingEntryAssets('<script src="/ui/l4-boot.js"></script><link href="/ui/theme-l4.css">')

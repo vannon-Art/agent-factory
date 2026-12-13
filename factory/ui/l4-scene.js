@@ -59,8 +59,12 @@ export function buildScene(status = {}, routing = {}, board = { threads: [] }, v
     }
   }
 
-  const roles = [...new Set([...jobs.slice(0, 12).map((j) => j.role), ...boardRoles, ...(safeStatus.dynamic || [])])].slice(0, 6)
+  const roles = [...new Set([...jobs.slice(0, 24).map((j) => j.role), ...boardRoles, ...(safeStatus.dynamic || [])])]
   const activeAgents = (safeStatus.agents || []).filter((a) => a.state === 'active')
+  // Die Buehne zeigt den ganzen Schwarm, nicht nur die gerade arbeitenden
+  // Agenten. Ein ruhender Agent bleibt eine eigene Figur mit dem Zustand
+  // `idle`; sonst verschwaende er aus dem Graph, sobald sein Job endet.
+  const swarmAgents = (safeStatus.agents || []).slice()
   const runningIds = new Set()
   const runningRoles = new Set()
   for (const j of jobs) {
@@ -74,20 +78,44 @@ export function buildScene(status = {}, routing = {}, board = { threads: [] }, v
     : pingState.get(a.role) === 'open' ? 2
     : (a.jobs || 0) > 0 ? 1 : 0
 
-  const nodes = activeAgents.slice()
+  // Jeder Agent ist ein eigener Knoten. Die Buehne zeigt neun pro Seite;
+  // der Rest ist ueber den Seitenwechsel erreichbar, statt still zu
+  // verschwinden. Die Health-Zaehler laufen ueber alle Agenten, nicht nur
+  // ueber die sichtbare Seite.
+  const ranked = swarmAgents
     .sort((a, b) => workOf(b) - workOf(a) || (b.jobs || 0) - (a.jobs || 0) || (b.tokens || 0) - (a.tokens || 0) || String(a.id).localeCompare(String(b.id)))
-    .slice(0, 6)
 
-  const covered = new Set(nodes.map((a) => a.role))
+  const covered = new Set(ranked.map((a) => a.role))
   for (const role of runningRoles) {
     if (covered.has(role)) continue
-    nodes.unshift({ id: 'role-' + role, role, owner: 'main', jobs: 0, tokens: 0, state: 'active' })
+    ranked.unshift({ id: 'role-' + role, role, owner: 'main', jobs: 0, tokens: 0, state: 'active' })
     covered.add(role)
   }
-  if (nodes.length > 6) nodes.length = 6
-  if (!nodes.length) {
-    for (const role of roles) nodes.push({ id: 'role-' + role, role, owner: 'main', jobs: 0, tokens: 0, state: 'declared' })
+  const allNodes = ranked.length
+    ? ranked
+    : roles.map((role) => ({ id: 'role-' + role, role, owner: 'main', jobs: 0, tokens: 0, state: 'declared' }))
+  // Sitzetiketten gelten fuer den ganzen Schwarm, nicht fuer die sichtbare
+  // Seite. Sonst haette dieselbe Rolle auf Seite 1 und 2 je "Sitz 1".
+  const seatTagById = new Map()
+  const nodesByRole = new Map()
+  for (const node of allNodes) {
+    const list = nodesByRole.get(node.role) || []
+    list.push(node)
+    nodesByRole.set(node.role, list)
   }
+  for (const list of nodesByRole.values()) {
+    if (list.length < 2) continue
+    list.forEach((node, index) => {
+      const raw = Number(node.seat ?? node.slot)
+      const seat = Number.isFinite(raw) ? (raw < 1 ? raw + 1 : raw) : index + 1
+      seatTagById.set(node.id, 'Sitz ' + seat)
+    })
+  }
+
+  const pageSize = 9
+  const agentPages = Math.max(1, Math.ceil(allNodes.length / pageSize))
+  const agentPage = Math.min(agentPages - 1, Math.max(0, Number(view?.agentPage) || 0))
+  const nodes = allNodes.slice(agentPage * pageSize, (agentPage + 1) * pageSize)
 
   const nodeOfRole = new Map()
   for (const a of nodes) if (!nodeOfRole.has(a.role)) nodeOfRole.set(a.role, a.id)
@@ -147,7 +175,7 @@ export function buildScene(status = {}, routing = {}, board = { threads: [] }, v
 
   const progression = buildProgressionIndex(view?.progression || null)
   const swarmProgress = deriveSwarmProgress(view?.progression || null, view?.teamSlots || [])
-  const swarmHealth = summarizeSwarmHealth(nodes, {
+  const swarmHealth = summarizeSwarmHealth(allNodes, {
     jobs,
     currentJob,
     pingState,
@@ -192,6 +220,11 @@ export function buildScene(status = {}, routing = {}, board = { threads: [] }, v
     recentJob,
     activeAgents,
     nodes,
+    agentTotal: allNodes.length,
+    agentPage,
+    agentPages,
+    agentPageSize: pageSize,
+    seatTagById,
     pairs,
     pingState,
     runningRoles,
@@ -234,6 +267,7 @@ export function sceneSignature(scene, view = {}) {
       ]
     : null
   return JSON.stringify([
+    view.agentPage || 0,
     view.focusAgent || null,
     view.focusKey || null,
     view.healthFilter || null,

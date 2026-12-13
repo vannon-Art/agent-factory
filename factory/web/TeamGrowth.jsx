@@ -4,7 +4,8 @@
 import React, { useMemo } from 'react'
 import { useStoreSelector } from './useStoreSelector.js'
 import { formatRisk } from './panel-logic.js'
-import { assignPortraits, portraitById } from '/ui/cast.js'
+import { assignPortraits } from '/ui/cast.js'
+import { portraitArtSrc } from '/ui/agent-visuals.js'
 
 function skillNames(entry) {
   return (entry?.skills || []).map((skill) => skill?.name).filter(Boolean).join(', ')
@@ -19,6 +20,8 @@ export function TeamGrowth({ store }) {
   // sortiert `assignPortraits` wieder nach ID und der niedrigste Sitz traegt
   // ein fremdes Gesicht.
   const faces = useMemo(() => assignPortraits(team.map((member) => ({ id: member.id, role: member.role, seat: member.slot }))), [team])
+  // Nur vorhandene Pool-Bilder anfordern; sonst steht der Anfangsbuchstabe.
+  const faceSrc = (id) => portraitArtSrc(faces.get(id) || 'runner')
   const total = Number(guild?.pool?.total || guild?.identities?.length || 0)
   if (!guild) {
     if (!error && !loading) return null
@@ -57,7 +60,9 @@ export function TeamGrowth({ store }) {
           return (
             <div className="l4-tg-row is-guild" key={member.id} title={detail}>
               <span className="l4-tg-name">
-                <img className="l4-tg-face" src={portraitById(faces.get(member.id) || 'runner')} alt="" width={15} height={15} loading="lazy" decoding="async" />
+                {faceSrc(member.id)
+                  ? <img className="l4-tg-face" src={faceSrc(member.id)} alt="" width={15} height={15} loading="lazy" decoding="async" />
+                  : <span className="l4-tg-face is-glyph" aria-hidden="true">{String(member.name || '?').slice(0, 1)}</span>}
                 <span className="l4-tg-id">
                   <b>{member.name}</b>
                   <small>{member.roleLabel || member.role}</small>

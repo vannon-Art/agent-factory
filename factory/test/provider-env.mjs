@@ -10,6 +10,12 @@
 // Provider mit `*_API_KEY` soll nicht still durchfallen. `FACTORY_*` bleibt
 // stehen — das ist Testkonfiguration, mit einer Ausnahme: `FACTORY_API_KEY`
 // ist in `nvidia.keyEnv` ein echter Key-Name und wuerde sonst weiterlecken.
+//
+// Benutzt von `verify.mjs` (jede Suite startet mit gefilterter Umgebung),
+// `daemon-fixture.mjs` (jeder Fixture-Daemon) und den Suiten, die selbst
+// "kein Schluessel" behaupten (routing-exhausted, route-provenance,
+// provider-outage, external-providers). Der Aufrufer gewinnt: ein Stub-Key,
+// den die Suite explizit setzt, bleibt stehen.
 const CREDENTIAL = /(_API_KEYS?|_ACCESS_TOKEN|_AUTH_TOKEN|_TOKEN|_SECRET)$/i
 
 export function stripProviderKeys(env = process.env) {

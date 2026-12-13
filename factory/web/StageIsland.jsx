@@ -228,6 +228,17 @@ export function StageIsland({ store, stageBridge, stages = [], focus = false, on
   // Die Gilden-Halle ist ein eigenes Fenster: die Buehne bleibt das Bild,
   // die Figuren bekommen Platz, wenn man sie wirklich ansehen will.
   const [guildOpen, setGuildOpen] = useState(false)
+  // Scheduler-Schritte sind Darstellung, kein Store-Zustand. Die Buehne
+  // bekommt die letzten 16 und entscheidet selbst, was sie zeigt.
+  const [schedulerSteps, setSchedulerSteps] = useState([])
+  useEffect(() => {
+    const onStep = (event) => {
+      if (!event?.detail) return
+      setSchedulerSteps((previous) => [...previous.slice(-15), event.detail])
+    }
+    window.addEventListener('factory:stage-step', onStep)
+    return () => window.removeEventListener('factory:stage-step', onStep)
+  }, [])
   const active = useMemo(
     () => stages.find((stage) => stage.id === stageView) || stages[0] || null,
     [stages, stageView],
@@ -238,7 +249,7 @@ export function StageIsland({ store, stageBridge, stages = [], focus = false, on
   }, [stageView, stageBridge])
 
   return (
-    <section className="panel net" id="p-net">
+    <section className={'panel net' + (stageView === 'bureau' ? ' is-bureau' : '')} id="p-net">
       <div className="phead stage-hud">
         <div className="stage-hud-left">
           <div className="stage-title-pill">
@@ -313,9 +324,12 @@ export function StageIsland({ store, stageBridge, stages = [], focus = false, on
         </div>
       </div>
       <div className="netwrap">
-        {active ? active.mount({ store, stageBridge }) : null}
-        <Letters store={store} />
-        <BuehnenText store={store} />
+        {active ? active.mount({ store, stageBridge, schedulerSteps }) : null}
+        {/* Gilde-Text und Briefe gehoeren zur Schwarm-Buehne. Das Bueropanorama
+            hat seine eigene Chore und soll nicht von der alten Blase bedeckt
+            werden. */}
+        {stageView === 'swarm' ? <Letters store={store} /> : null}
+        {stageView === 'swarm' ? <BuehnenText store={store} /> : null}
       </div>
       {stageView === 'swarm' ? (
         <div className="stage-bottom-hud">

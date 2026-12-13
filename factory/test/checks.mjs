@@ -606,7 +606,7 @@ export const REQUIRED = {
     "scene.ratio_uses_learned_limits",
     "scene.running_role_gets_a_node",
     "scene.signature_reacts_to_mission",
-    "scene.six_figures_max",
+    "scene.page_size_max",
   ],
   "harnessE2e": [
     "harness.every_suite_takted",

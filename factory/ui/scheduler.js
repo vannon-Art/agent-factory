@@ -22,6 +22,10 @@ export const EVENT_CLASSES = Object.freeze([
   'status.change',
   'ambient.decor',
   'progression.level_up',
+  'skill.activated',
+  'skill.learned',
+  'skill.upgraded',
+  'skill.fused',
 ])
 
 export const PRIORITIES = Object.freeze({
@@ -88,9 +92,29 @@ export const CHOREOGRAPHIES = Object.freeze({
     { type: 'trace_highlight', delayMs: 280, durationMs: 760, reducedDurationMs: 360, color: 'var(--signal)' },
   ],
   'progression.level_up': [
-    { type: 'agent_react', delayMs: 0, durationMs: 780, reducedDurationMs: 340, color: 'var(--butter)' },
+    { type: 'bureau_cheer', delayMs: 0, durationMs: 900, reducedDurationMs: 380, color: 'var(--butter)' },
     { type: 'pulse', delayMs: 160, durationMs: 680, reducedDurationMs: 300, color: 'var(--signal)' },
     { type: 'trace_highlight', delayMs: 240, durationMs: 750, reducedDurationMs: 340, color: 'var(--butter)' },
+  ],
+  // Skill-Ereignisse bewegen die Figur, nicht eine zweite Engine. Die Buehne
+  // liest `bureau_walk`, `bureau_talk`, `bureau_cheer`; SkillFx bleibt die
+  // einzige Effekt-Schicht.
+  'skill.activated': [
+    { type: 'bureau_cheer', delayMs: 0, durationMs: 900, reducedDurationMs: 380, color: 'var(--sky)' },
+    { type: 'pulse', delayMs: 120, durationMs: 620, reducedDurationMs: 260, color: 'var(--sky)' },
+  ],
+  'skill.learned': [
+    { type: 'bureau_talk', delayMs: 0, durationMs: 760, reducedDurationMs: 320, color: 'var(--mint)' },
+    { type: 'counter_delta', delayMs: 180, durationMs: 420, reducedDurationMs: 200, color: 'var(--mint)' },
+  ],
+  'skill.upgraded': [
+    { type: 'bureau_cheer', delayMs: 0, durationMs: 1100, reducedDurationMs: 440, color: 'var(--butter)' },
+    { type: 'pulse', delayMs: 160, durationMs: 760, reducedDurationMs: 320, color: 'var(--butter)' },
+  ],
+  'skill.fused': [
+    { type: 'pulse', delayMs: 0, durationMs: 1200, reducedDurationMs: 480, color: 'var(--signal)' },
+    { type: 'bureau_cheer', delayMs: 180, durationMs: 1200, reducedDurationMs: 480, color: 'var(--signal)' },
+    { type: 'trace_highlight', delayMs: 280, durationMs: 800, reducedDurationMs: 360, color: 'var(--signal)' },
   ],
   // Laufzeit-Telemetrie: kurz, technisch, am Job/Agenten verankert. Die
   // Klassen sind absichtlich unterscheidbar, nicht vier Kopien von
@@ -143,6 +167,7 @@ export function priorityForClass(eventClass) {
   if (eventClass === 'job.completed' || eventClass === 'release.gate' || eventClass === 'mission.stage' || eventClass === 'progression.level_up' || eventClass === 'validation') {
     return PRIORITIES.completed
   }
+  if (eventClass.startsWith('skill.')) return PRIORITIES.completed
   if (eventClass === 'job.delegated' || eventClass === 'message.delivered' || eventClass === 'message.seen' || eventClass === 'message.answered' || eventClass === 'handoff.prepared') {
     return PRIORITIES.communication
   }
@@ -225,6 +250,10 @@ export function classifyRuntimeEvent(ev = {}) {
   }
   if (type === 'progression.level_up') {
     return { eventClass: 'progression.level_up', targetKey: targetAgent || targetRole || 'agent', ...base }
+  }
+  if (type.startsWith('skill.')) {
+    const eventClass = ['skill.activated', 'skill.learned', 'skill.upgraded', 'skill.fused'].includes(type) ? type : 'skill.activated'
+    return { eventClass, targetKey: targetAgent || targetRole || 'agent', ...base }
   }
   if (type === 'stage.timing') {
     const stage = String(ev.stage || '')

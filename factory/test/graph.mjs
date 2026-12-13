@@ -24,13 +24,15 @@ ok('scene.empty_world_is_not_a_crash',
   empty.nodes.length === 0 && empty.pairs.size === 0 && empty.jobs.length === 0,
   `nodes=${empty.nodes.length}, pairs=${empty.pairs.size}`)
 
-// --- Deckel ---------------------------------------------------------------
+// --- Seitengroesse ---------------------------------------------------------
+// Die Buehne zeigt neun Figuren je Seite. Der Rest bleibt ueber den
+// Seitenwechsel erreichbar; keine Figur verschwindet still.
 const manyAgents = Array.from({ length: 9 }, (_, i) => ({
   id: 'ag-' + i, role: 'role-' + i, state: 'active', jobs: i, tokens: i * 10,
 }))
 const capped = buildScene({ agents: manyAgents, jobs: [] })
-ok('scene.six_figures_max',
-  capped.nodes.length === 6 && capped.posOf.size === 6,
+ok('scene.page_size_max',
+  capped.nodes.length === 9 && capped.posOf.size === 9,
   `nodes=${capped.nodes.length}, pos=${capped.posOf.size}`)
 
 // --- laufender Auftrag ohne Agent -----------------------------------------

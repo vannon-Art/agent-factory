@@ -44,18 +44,22 @@ async function startDevHost(apiBase, port) {
   child.stdout.on('data', (chunk) => { log += chunk })
   child.stderr.on('data', (chunk) => { log += chunk })
   const base = `http://127.0.0.1:${port}`
+  // Es gibt kein `index.html` im Repo. Der Dev-Host muss die vorhandene
+  // L4-Seite ausliefern; `/` ist bei Vite leer und war deshalb nie bereit.
+  const entry = base + '/factory/ui/l4.html'
   const ready = await waitFor(async () => {
     if (child.exitCode !== null) return false
     try {
-      const response = await fetch(base + '/', { signal: AbortSignal.timeout(1000) })
+      const response = await fetch(entry, { signal: AbortSignal.timeout(1000) })
       const html = await response.text()
-      return response.ok && html.includes('/factory/ui/l4-boot.js')
+      return response.ok && html.includes('/ui/l4-boot.js')
     // Testaufbau: ein noch nicht gestarteter Port ist der Wartezustand.
     } catch { return false }
   }, { timeoutMs: 60000 })
-  if (!ready) throw new Error(`Dev-Server nicht bereit: exit=${child.exitCode} log=${JSON.stringify(log.slice(-600))}`)
+  if (!ready) throw new Error(`Dev-Server nicht bereit: exit=${child.exitCode} entry=${entry} log=${JSON.stringify(log.slice(-600))}`)
   return {
     base,
+    entry,
     async stop() {
       if (child.exitCode === null) child.kill('SIGTERM')
       await Promise.race([new Promise((resolve) => child.once('exit', resolve)), sleep(3000)])
@@ -104,9 +108,9 @@ const cases = [
     must(await count(page, '.rail-tab') === 3, 'drei Register erwartet')
   }],
   ['register.buero', async (page) => {
-    await page.locator('.rail-tab', { hasText: 'Büro' }).click()
+    await page.locator('.rail-tab', { hasText: 'Chat' }).click()
     must(await visible(page, '#p-orch-chat'), 'Buero-Pane nicht sichtbar')
-    must(await page.locator('.rail-tab', { hasText: 'Büro' }).getAttribute('aria-selected') === 'true', 'Register nicht als gewaehlt markiert')
+    must(await page.locator('.rail-tab', { hasText: 'Chat' }).getAttribute('aria-selected') === 'true', 'Register nicht als gewaehlt markiert')
   }],
   ['register.forum', async (page) => {
     await page.locator('.rail-tab', { hasText: 'Forum' }).click()
@@ -185,7 +189,7 @@ const cases = [
   }],
   ['taste.c', async (page) => {
     await page.keyboard.press('c')
-    must(await page.locator('.rail-tab', { hasText: 'Büro' }).getAttribute('aria-selected') === 'true', 'c wechselt nicht ins Buero')
+    must(await page.locator('.rail-tab', { hasText: 'Chat' }).getAttribute('aria-selected') === 'true', 'c wechselt nicht ins Buero')
     must(await waitFor(async () => await page.evaluate(() => document.activeElement?.id) === 'task'), 'c fokussiert das Auftragsfeld nicht')
   }],
   ['taste.2', async (page) => {
@@ -352,8 +356,8 @@ const cases = [
     must(await forum.isVisible(), 'Telefon-Navigation fehlt')
     await forum.click()
     must(await page.locator('.rail-tab', { hasText: 'Forum' }).getAttribute('aria-selected') === 'true', 'Telefon-Navigation wechselt das Register nicht')
-    await page.locator('.tabs a', { hasText: 'Büro' }).click()
-    must(await page.locator('.rail-tab', { hasText: 'Büro' }).getAttribute('aria-selected') === 'true', 'Telefon-Navigation fuehrt nicht ins Buero')
+    await page.locator('.tabs a', { hasText: 'Chat' }).click()
+    must(await page.locator('.rail-tab', { hasText: 'Chat' }).getAttribute('aria-selected') === 'true', 'Telefon-Navigation fuehrt nicht ins Buero')
   }],
   ['daemon.rendert', async (page) => {
     // Der Daemon liefert den gebauten Leitstand selbst. Genau dieser Weg war
@@ -369,7 +373,7 @@ const cases = [
       must(await visible(page, '#l4-root'), `Leitstand am Daemon rendert nicht (${tag} px)`)
       must(await count(page, 'button') > 10, `kein Knopf am Daemon gerendert (${tag} px)`)
       must(await count(page, 'img') > 0, `kein Bild am Daemon gerendert (${tag} px)`)
-      must(includesCI(await textOf(page, '.rail-tab'), 'büro'), `Register fehlt am Daemon (${tag} px)`)
+      must(includesCI(await textOf(page, '.rail-tab'), 'chat'), `Chat-Register fehlt am Daemon (${tag} px)`)
       await page.screenshot({ path: path.join(ROOT, 'artifacts', 'ui-klick', `daemon-${tag}.png`) })
     }
     must(!pageErrors.length, 'pageerror am Daemon: ' + pageErrors.slice(0, 3).join(' | '))
@@ -385,10 +389,11 @@ const cases = [
 
 const HTTP = await (async () => {
   if (process.env.FACTORY_PREVIEW_URL) {
-    const base = new URL(process.env.FACTORY_PREVIEW_URL).origin
-    const html = await fetch(base + '/').then((res) => res.text())
-    if (!html.includes('/factory/ui/l4-boot.js')) throw new Error('FACTORY_PREVIEW_URL ist nicht der Dev-Host (kein Quell-Boot)')
-    return { ui: base, api: process.env.FACTORY_API_URL ? new URL(process.env.FACTORY_API_URL).origin : base, source: 'env:FACTORY_PREVIEW_URL', stop: async () => {} }
+    const entry = new URL(process.env.FACTORY_PREVIEW_URL).href
+    const base = new URL(entry).origin
+    const html = await fetch(entry).then((res) => res.text())
+    if (!html.includes('/ui/l4-boot.js')) throw new Error('FACTORY_PREVIEW_URL ist nicht der Dev-Host (kein Quell-Boot)')
+    return { ui: base, entry, api: process.env.FACTORY_API_URL ? new URL(process.env.FACTORY_API_URL).origin : base, source: 'env:FACTORY_PREVIEW_URL', stop: async () => {} }
   }
   await rm(TMP, { recursive: true, force: true })
   // Der Dev-Port steht vor dem Daemon fest: der Daemon prueft Host und Origin
@@ -410,7 +415,7 @@ const HTTP = await (async () => {
   try {
     await daemon.ready()
     const host = await startDevHost(daemon.base, devPort)
-    return { ui: host.base, api: daemon.base, source: 'dev-server', stop: async () => { await host.stop(); await stopDaemon() } }
+    return { ui: host.base, entry: host.entry, api: daemon.base, source: 'dev-server', stop: async () => { await host.stop(); await stopDaemon() } }
   } catch (error) {
     await stopDaemon().catch(() => {})
     throw error
@@ -432,7 +437,7 @@ try {
     page.on('pageerror', (error) => errors.push(String(error.message)))
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
     try {
-      await page.goto(HTTP.ui + '/', { waitUntil: 'domcontentloaded' })
+      await page.goto(HTTP.entry, { waitUntil: 'domcontentloaded' })
       must(await visible(page, '#l4-root'), 'Leitstand bootet nicht')
       await sleep(300)
       await run(page)

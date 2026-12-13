@@ -253,6 +253,32 @@ check('bootstrap.idempotent', [
   ...(bootSecond.catalogCreated.length === 0 ? [] : [`erneut ${bootSecond.catalogCreated.length} Katalogzeilen`]),
 ])
 
+// 11. Identitaet und Fortschritt: Bindung statt Namenswechsel ---------------
+// Ein Modellwechsel aendert die Ausfuehrungsbindung, nie den `agent_key`.
+const { insertAgent } = await import('../lib/agent-repo.mjs')
+const { recordAgentWorkTelemetry } = await import('../lib/skill-telemetry.mjs')
+const stableAgent = insertAgent('editor', 'test', 'model-a', 'agnes', { agentKey: 'identity-stable-regression' })
+run('UPDATE agents SET model = ?, provider = ? WHERE id = ?', 'model-b', 'nvidia', stableAgent.id)
+const rebound = get('SELECT agent_key, model, provider FROM agents WHERE id = ?', stableAgent.id)
+check('identity.agent_key_stable_on_model_switch',
+  rebound?.agent_key === 'identity-stable-regression' && rebound.model === 'model-b' && rebound.provider === 'nvidia'
+    ? [] : [JSON.stringify(rebound)])
+
+// Kein XP und kein Skill ohne Ereignis: die Telemetrie bucht nur, was im
+// Ledger steht; ein Job ohne Fortschritts-Event bleibt bei 0.
+const xpOf = () => Number(get('SELECT COALESCE(SUM(xp_delta), 0) AS xp FROM progression_ledger WHERE agent_id = ?', stableAgent.id)?.xp || 0)
+const skillCountOf = () => Number(get('SELECT COUNT(*) AS n FROM agent_skills WHERE agent_id = ?', stableAgent.id)?.n || 0)
+const xpBefore = xpOf()
+const skillsBefore = skillCountOf()
+recordAgentWorkTelemetry(
+  { id: 'job-identity-no-event', role: 'editor', state: 'complete', status: 'complete', exit: 0, contract_error: 0, usage: '{}' },
+  { agentId: stableAgent.id },
+)
+const noEvent = get('SELECT xp_delta FROM agent_work_telemetry WHERE job_id = ?', 'job-identity-no-event')
+check('identity.no_xp_without_event',
+  Number(noEvent?.xp_delta || 0) === 0 && xpOf() === xpBefore && skillCountOf() === skillsBefore
+    ? [] : [JSON.stringify({ xp_delta: noEvent?.xp_delta, xpBefore, xpAfter: xpOf(), skillsBefore, skillsAfter: skillCountOf() })])
+
 const failed = results.filter((entry) => !entry.ok)
 for (const entry of results) {
   console.log(`${entry.ok ? 'PASS' : 'FAIL'}  ${entry.name}${entry.detail ? ` — ${entry.detail}` : ''}`)

@@ -152,9 +152,14 @@ try {
 
   const trace = await json('/api/trace?limit=400')
   const events = (trace.data?.events || []).filter((event) => event.jobId === created.data.id)
-  const advance = events.find((event) => event.type === 'routing.contract_advance')
+  const advances = events.filter((event) => event.type === 'routing.contract_advance')
+  const retries = events.filter((event) => event.type === 'routing.contract_retry')
+  const advance = advances[0]
   const picks = events.filter((event) => event.type === 'routing.pick')
   ok('advance.trace', advance?.vonModell === BAD && advance?.nachModell === GOOD && /Contract/i.test(String(advance?.grund || '')), JSON.stringify(advance || null))
+  // Ein Wechsel, nicht zwei: die zweite Route war die letzte, also gibt es dort
+  // einen Retry auf derselben Route statt eines zweiten Advance.
+  ok('advance.single_advance', advances.length === 1 && retries.length === 0, `${advances.length} advance, ${retries.length} retry`)
   ok('advance.picks', picks.length >= 2 && picks[0]?.provider === 'agnes' && picks[picks.length - 1]?.provider === 'agnes', picks.map((event) => event.model || event.provider).join(' → '))
 
   // Der kaputte Kandidat wurde genau einmal gefragt, nicht dreimal.

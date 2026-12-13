@@ -200,6 +200,14 @@ try {
   const advance = events.filter((event) => event.type === 'routing.contract_advance')
   ok('provenance.retry_trace', retry.length >= 1, `${retry.length} contract_retry von ${events.length} Events: ${events.slice(-8).map((event) => event.type).join(',')}`)
   ok('provenance.retry_reason', Boolean(retry[0]?.grund) && retry[0]?.rest === 1 && retry[0]?.wechsel === false, JSON.stringify(retry[0] || null).slice(0, 180))
+  // Genau ein Retry je Formatfehler: zwei Ereignisse mit demselben `versuch`
+  // waeren ein doppelter Trace fuer denselben Fehler, kein zweiter Versuch.
+  const retryAttempts = retry.map((event) => Number(event.versuch))
+  ok('provenance.retry_once_per_attempt',
+    retry.length > 0 && retryAttempts.every(Number.isFinite) &&
+      new Set(retryAttempts).size === retryAttempts.length &&
+      retry.every((event) => event.wechsel === false),
+    `${retry.length} Retry(s), Versuche ${retryAttempts.join(',')}`)
   ok('provenance.no_fake_advance', advance.length === 0,
     `${advance.length} contract_advance: ${advance.map((event) => `${event.vonModell}->${event.nachModell}`).join(',')} · Pool ${pool.join(',')}`)
 

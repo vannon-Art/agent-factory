@@ -4,7 +4,8 @@
 // Rolle, kein zweiter Auswahlzustand im Client.
 import React, { useEffect, useMemo } from 'react'
 import { useStoreSelector } from './useStoreSelector.js'
-import { assignPortraits, portraitById } from '/ui/cast.js'
+import { assignPortraits } from '/ui/cast.js'
+import { portraitArtSrc } from '/ui/agent-visuals.js'
 
 function shortLine(value, max = 78) {
   const text = String(value || '').replace(/\s+/g, ' ').trim()
@@ -81,6 +82,8 @@ export function GuildPanel({ store }) {
   // Jede Identitaet bekommt ein eigenes Gesicht; die Zuweisung laeuft ueber
   // den ganzen Pool und ist bei gleicher Liste stabil.
   const faces = useMemo(() => assignPortraits(pool.map((entry) => ({ id: entry.id, role: entry.role, seat: entry.seat }))), [pool])
+  // Nur vorhandene Pool-Bilder anfordern; sonst steht der Anfangsbuchstabe.
+  const faceSrc = (id) => portraitArtSrc(faces.get(id) || 'runner')
   // Fokus nur fuer das sichtbare Team und die aktiven Pins laden, nicht fuer
   // alle 30 Pool-Zeilen. Das sind hoechstens 12 Requests.
   const watchIds = useMemo(() => {
@@ -147,7 +150,7 @@ export function GuildPanel({ store }) {
                 member.latest?.status || member.idle || '',
               ].filter(Boolean).join('\n')}
             >
-              <span className="sb-guild-face"><img src={portraitById(faces.get(member.id) || 'runner')} alt="" width={17} height={17} loading="lazy" decoding="async" /></span>
+              <span className="sb-guild-face">{faceSrc(member.id) ? <img src={faceSrc(member.id)} alt="" width={17} height={17} loading="lazy" decoding="async" /> : <span aria-hidden="true">{String(member.name || '?').slice(0, 1)}</span>}</span>
               <span className="sb-guild-copy">
                 <b>{member.name}</b>
                 <small>{shortLine(member.roleLabel || member.role, 22)} · Lv {member.level}</small>
@@ -184,7 +187,7 @@ export function GuildPanel({ store }) {
                   entry.latest?.stage || entry.stage || '',
                 ].filter(Boolean).join('\n')}
               >
-                <span className="sb-guild-face"><img src={portraitById(faces.get(entry.id) || 'runner')} alt="" width={17} height={17} loading="lazy" decoding="async" /></span>
+                <span className="sb-guild-face">{faceSrc(entry.id) ? <img src={faceSrc(entry.id)} alt="" width={17} height={17} loading="lazy" decoding="async" /> : <span aria-hidden="true">{String(entry.name || '?').slice(0, 1)}</span>}</span>
                 <span className="sb-guild-copy">
                   <b>{entry.name}</b>
                   <small>{shortLine((entry.roleLabel || entry.role) + ' · ' + entry.provider + ' / ' + entry.model, 34)}</small>

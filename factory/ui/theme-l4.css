@@ -2,6 +2,7 @@
 @import url("/ui/theme-variants.css");
 @import url("/ui/theme-variants-extra.css");
 @import url("/ui/stage-room.css");
+@import url("/ui/bureau.css");
 @import url("/ui/skill-fx.css");
 @import url("/ui/guild-hall.css");
 @import url("/ui/focus-mode.css");
@@ -460,6 +461,10 @@
   object-fit: cover;
   border: 1px solid var(--hair-strong);
   background: #120d09;
+}
+.l4-tg-face.is-glyph {
+  display: grid; place-items: center;
+  font-family: var(--mono); font-size: 8px; color: var(--muted);
 }
 .l4-tg-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l4-tg-name small { color: var(--faint); font-size: var(--fs-label); letter-spacing: 0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

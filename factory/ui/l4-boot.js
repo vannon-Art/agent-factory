@@ -24,6 +24,9 @@ const pulseDomClass = (node, className, durationMs = 600) => {
 const scheduler = createAnimationScheduler({
   onStep: (step) => {
     try {
+      // UI-Bruecke: die Buehne liest dieselben Schritte, ohne den Scheduler zu
+      // kopieren. Kein Runtime-Zustand, nur Darstellung.
+      window.dispatchEvent(new CustomEvent('factory:stage-step', { detail: step }))
       const targetId = String(step.agentId || step.targetKey || '')
       const nodes = Array.from(document.querySelectorAll('#graph [data-agent]'))
       const agentNode = targetId ? nodes.find((node) => node.getAttribute('data-agent') === targetId) : null

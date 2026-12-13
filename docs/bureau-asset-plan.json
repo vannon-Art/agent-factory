@@ -491,11 +491,13 @@
     }
   ],
   "missing": [
-    "Jenova: 0 Cutouts, 0 Lock",
-    "keine 16:9-Raumplatte im Store",
+    "30 Porträts sind Store-prototype, nicht keep; Freigabe steht aus",
+    "Jenova: 0 Cutouts, 0 Raw, kein Cast-Pack, kein Lock",
+    "keine registrierte 16:9-Platte (nur inbox/workshop-desk-wide.jpg, unindiziert)",
     "keine Tagesvarianten der Innenräume",
-    "26 von 30 Pool-Porträts ohne Store-Bild",
-    "keine dedizierten talk/review/cheer-Posen"
+    "12 von 36 Zustandsbildern ohne committeten Roh-JPG",
+    "keine dedizierten talk/review/cheer-Posen",
+    "CEO-Zone und Skill Forge ohne eigenen Location-Lock"
   ],
   "stagePlates": [
     {
@@ -551,5 +553,379 @@
     "sharp": "devDependency ^0.35.6 (bereits installiert)",
     "download": "raw.githubusercontent.com am Referenz-Commit"
   },
-  "authority": "Dieses JSON ist die Importwahrheit; docs/ASSET-INVENTORY.md ist die lesbare Zusammenfassung."
+  "authority": "Dieses JSON ist die Importwahrheit; docs/ASSET-INVENTORY.md ist die lesbare Zusammenfassung.",
+  "indexTotals": {
+    "indexed": 808,
+    "keep": 513,
+    "regenerate": 20,
+    "superseded": 1,
+    "drop": 147,
+    "prototype": 127
+  },
+  "families": {
+    "backgrounds": {
+      "files": 51,
+      "keep": 48,
+      "regenerate": 3,
+      "kb": 11964
+    },
+    "cutouts": {
+      "files": 412,
+      "keep": 249,
+      "regenerate": 15,
+      "superseded": 1,
+      "drop": 147,
+      "kb": 147252
+    },
+    "extras": {
+      "files": 8,
+      "keep": 6,
+      "regenerate": 2,
+      "kb": 4345
+    },
+    "fonts": {
+      "files": 8,
+      "keep": 8,
+      "kb": 853
+    },
+    "fx": {
+      "files": 16,
+      "keep": 16,
+      "kb": 1712
+    },
+    "palettes": {
+      "files": 1,
+      "keep": 1,
+      "kb": 1
+    },
+    "props": {
+      "files": 15,
+      "keep": 15,
+      "kb": 2683
+    },
+    "proto": {
+      "files": 127,
+      "prototype": 127,
+      "kb": 11775
+    },
+    "references": {
+      "files": 170,
+      "keep": 170,
+      "kb": 36787
+    }
+  },
+  "inbox": {
+    "files": 44,
+    "status": "unregistered raw drops — not production candidates until sorted into a family",
+    "widePlate": {
+      "path": "inbox/workshop-desk-wide.jpg",
+      "width": 1392,
+      "height": 752,
+      "status": "unregistered",
+      "note": "einzige 16:9-Platte im Store, absichtlich unindiziert"
+    },
+    "greenRaws": [
+      "inbox/wave-1/lhytaria-stand-close-neutral-three-quarter.png",
+      "inbox/wave-1/lhytaria-stand-full-neutral-three-quarter.png",
+      "inbox/wave-1/lillith-stand-close-neutral-profile.png",
+      "inbox/wave-1/lillith-stand-close-neutral-three-quarter.png",
+      "inbox/wave-1/morrow-stand-close-neutral-front.png",
+      "inbox/wave-1/morrow-stand-full-neutral-front.png",
+      "inbox/wave-1/shinon-stand-close-neutral-profile.png",
+      "inbox/wave-1/shinon-stand-close-neutral-three-quarter.png",
+      "inbox/wave-1/shinon-stand-full-neutral-three-quarter.png",
+      "inbox/wave-1/vannon-stand-close-neutral-profile.png",
+      "inbox/wave-1/vannon-stand-close-neutral-three-quarter.png",
+      "inbox/wave-1/vannon-stand-full-neutral-three-quarter.png",
+      "inbox/wave-1/vex-command-full-neutral-front.png",
+      "inbox/wave-1/vex-stand-close-neutral-front.png",
+      "inbox/wave-1/vex-stand-full-neutral-front.png",
+      "inbox/wave-1/vex-stand-full-neutral-three-quarter.png"
+    ],
+    "plates": [
+      "inbox/wave-2/ext-workshop-dawn.jpg",
+      "inbox/wave-2/ext-workshop-rain-night.jpg",
+      "inbox/wave-2/room-workshop-bare.jpg",
+      "inbox/wave-2/room-workshop-cluttered.jpg"
+    ],
+    "proofs": [
+      "inbox/wave-2/PROOF-composite-dawn.jpg",
+      "inbox/wave-2/PROOF-composite-rain-night.jpg"
+    ],
+    "reports": [
+      "README.md",
+      "inbox/README.md",
+      "inbox/ext-weather/REPORT.md",
+      "inbox/sorting-notes.md",
+      "inbox/wave-1/REPORT.md",
+      "inbox/wave-2/REPORT.md",
+      "index/README.md",
+      "licenses/README.md"
+    ]
+  },
+  "referenceRaws": {
+    "count": 170,
+    "backdrop": "green (#00e714 gemessen)",
+    "note": "committete Roh-JPGs, Quelle für scripts/key.mjs",
+    "perState": {
+      "shinon": {
+        "idle": "references/shinon-stand-neutral.jpg",
+        "work": null,
+        "walk": "references/shinon-walk-neutral.jpg",
+        "talk": "references/shinon-lean-full-front.png",
+        "review": null,
+        "cheer": "references/shinon-hero-heroic.jpg",
+        "waiting": "references/shinon-sit-full-front.png",
+        "failed": "references/shinon-stand-afraid.jpg",
+        "done": null
+      },
+      "vannon": {
+        "idle": null,
+        "work": null,
+        "walk": "references/vannon-walk-focused-v2.jpg",
+        "talk": null,
+        "review": null,
+        "cheer": "references/vannon-hero-heroic.jpg",
+        "waiting": "references/vannon-sit-close-front.png",
+        "failed": "references/vannon-stand-afraid.jpg",
+        "done": "references/vannon-command-close-front.png"
+      },
+      "lhytaria": {
+        "idle": "references/lhytaria-stand-neutral.jpg",
+        "work": null,
+        "walk": "references/lhytaria-walk-full-front-v2.png",
+        "talk": "references/lhytaria-lean-full-front.png",
+        "review": null,
+        "cheer": "references/lhytaria-hero-heroic.jpg",
+        "waiting": "references/lhytaria-sit-focused.jpg",
+        "failed": "references/lhytaria-stand-afraid.jpg",
+        "done": "references/lhytaria-command-full-front.png"
+      },
+      "lillith": {
+        "idle": "references/lillith-stand-neutral.jpg",
+        "work": null,
+        "walk": "references/lillith-walk-neutral.jpg",
+        "talk": null,
+        "review": null,
+        "cheer": "references/lillith-hero-heroic.jpg",
+        "waiting": "references/lillith-sit-full-front.png",
+        "failed": "references/lillith-stand-afraid.jpg",
+        "done": "references/lillith-command-full-front.png"
+      }
+    },
+    "withRaw": "24/36"
+  },
+  "castMatrices": {
+    "shinon": {
+      "closeFilled": 11,
+      "fullFilled": 14,
+      "cellsPerFraming": 130
+    },
+    "vannon": {
+      "closeFilled": 17,
+      "fullFilled": 11,
+      "cellsPerFraming": 130
+    },
+    "lhytaria": {
+      "closeFilled": 13,
+      "fullFilled": 13,
+      "cellsPerFraming": 130
+    },
+    "lillith": {
+      "closeFilled": 11,
+      "fullFilled": 14,
+      "cellsPerFraming": 130
+    },
+    "vex": {
+      "closeFilled": 7,
+      "fullFilled": 5,
+      "cellsPerFraming": 130
+    },
+    "morrow": {
+      "closeFilled": 1,
+      "fullFilled": 1,
+      "cellsPerFraming": 130
+    }
+  },
+  "locks": {
+    "files": 20,
+    "style": "locks/style.json",
+    "characters": [
+      "vannon",
+      "lillith",
+      "shinon",
+      "lhytaria",
+      "vex",
+      "morrow"
+    ],
+    "locations": [
+      "backstreet",
+      "city-street",
+      "corridor-lobby",
+      "door-alley",
+      "robot-rain",
+      "rooftop-night",
+      "server-room",
+      "stairwell",
+      "window-apartment",
+      "workshop"
+    ]
+  },
+  "zones": [
+    {
+      "id": "ceo",
+      "label": "CEO",
+      "plate": "backgrounds/floor-above-office-night.jpg",
+      "lock": null,
+      "note": "kein Location-Lock; Platte vorhanden"
+    },
+    {
+      "id": "office",
+      "label": "Office",
+      "plate": "backgrounds/room-workshop-night.jpg",
+      "lock": "workshop"
+    },
+    {
+      "id": "workshop",
+      "label": "Workshop",
+      "plate": "backgrounds/room-workshop-night.jpg",
+      "lock": "workshop"
+    },
+    {
+      "id": "corridor",
+      "label": "Corridor",
+      "plate": "backgrounds/room-corridor-lobby-night.jpg",
+      "lock": "corridor-lobby"
+    },
+    {
+      "id": "social",
+      "label": "Social",
+      "plate": "backgrounds/room-window-apartment-night.jpg",
+      "lock": "window-apartment"
+    },
+    {
+      "id": "forge",
+      "label": "Skill Forge",
+      "plate": "backgrounds/room-workshop-night.jpg",
+      "lock": "workshop",
+      "note": "teilt sich die Werkstatt, kein eigener Lock"
+    },
+    {
+      "id": "wall",
+      "label": "Monitor Wall",
+      "plate": "backgrounds/server-room-night.jpg",
+      "lock": "server-room"
+    }
+  ],
+  "keyer": {
+    "source": "scripts/key.mjs",
+    "hue": 120,
+    "hueSpan": 55,
+    "alphaClear": 0.55,
+    "alphaSolid": 0.28,
+    "despill": "green channel capped at max(r,b)",
+    "margin": 4,
+    "minComponent": 8,
+    "backdrops": [
+      "green #00ff00",
+      "orange #e00000",
+      "red",
+      "orange-bright #ff9a2a"
+    ],
+    "deterministic": true
+  },
+  "agentVisuals": {
+    "source": "factory/ui/agent-visuals.js",
+    "icons": "factory/ui/agent-icons.js",
+    "iconCount": 34,
+    "pageSize": 9,
+    "variants": [
+      "auto",
+      "portrait",
+      "icon"
+    ],
+    "portraitArtPools": [
+      "shinon",
+      "vannon",
+      "lhytaria",
+      "lillith",
+      "jenova",
+      "department-manager",
+      "team-lead",
+      "thinker",
+      "atomizer",
+      "static-analyst",
+      "test-agent",
+      "code-searcher",
+      "code-researcher",
+      "basher",
+      "compress",
+      "distill",
+      "export-mapper",
+      "file-picker",
+      "function-mapper",
+      "gate",
+      "harden",
+      "harvest",
+      "kontext",
+      "post-commit",
+      "preflight",
+      "publish",
+      "reason",
+      "red-team",
+      "synthesize",
+      "runner"
+    ],
+    "pendingPortraits": [],
+    "rule": "Jeder Agent ist ein eigener Knoten. Alle 30 Pool-Rollen tragen ein Store-Template-Portraet (Status prototype); Zustand und Bewegung kommen aus CSS, die 36 keep-Posen bleiben fuer Avatar und Daten.",
+    "states": [
+      "idle",
+      "running",
+      "verifying",
+      "waiting",
+      "failed",
+      "healthy"
+    ],
+    "contactSheet": "docs/assets/agent-icons.png",
+    "plannedPortraitPools": [
+      "shinon",
+      "vannon",
+      "lhytaria",
+      "lillith",
+      "jenova",
+      "department-manager",
+      "team-lead",
+      "thinker",
+      "atomizer",
+      "static-analyst",
+      "test-agent",
+      "code-searcher",
+      "code-researcher",
+      "basher",
+      "compress",
+      "distill",
+      "export-mapper",
+      "file-picker",
+      "function-mapper",
+      "gate",
+      "harden",
+      "harvest",
+      "kontext",
+      "post-commit",
+      "preflight",
+      "publish",
+      "reason",
+      "red-team",
+      "synthesize",
+      "runner"
+    ],
+    "imported": true,
+    "importedFiles": 102,
+    "plate": {
+      "local": "bureau-office-plate.png",
+      "source": "inbox/workshop-desk-wide.jpg",
+      "status": "store-unindexed",
+      "size": "1060x560"
+    }
+  }
 }

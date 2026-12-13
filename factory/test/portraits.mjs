@@ -132,7 +132,7 @@ ok('avatar_asset_paths',
     ? [] : ['Zustands- oder Fallback-Pfad falsch'])
 ok('avatar_asset_only',
   avatarSource.includes('avatarStateSrc') && avatarSource.includes('onError') &&
-  avatarSource.includes('portraitSrc') && !/\bfetch\s*\(/.test(avatarSource)
+  avatarSource.includes('portraitArtSrc') && !/\bfetch\s*\(/.test(avatarSource)
     ? [] : ['Avatar holt Daten oder hat keinen img-Fallback'], 'kein Fetch, img-Fallback')
 
 // 5. Gilde mit dreissig Identitaeten --------------------------------------

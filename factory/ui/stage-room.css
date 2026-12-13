@@ -176,6 +176,10 @@
   flex: 0 0 auto;
 }
 .pn-owner-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Der Besitzer traegt dieselbe Bildkette wie die Knoten, nur kleiner. */
+.pn-owner-face .pn-face { width: 100%; height: 100%; }
+.pn-owner-face .pn-state-dot { display: none; }
+.pn-owner-face .pn-face-icon { padding: 17%; }
 .pn-owner-copy { display: grid; justify-items: center; gap: 0; min-width: 0; max-width: 100%; text-align: center; }
 .pn-owner-copy b { font-family: var(--sans); font-size: var(--fs-data); font-weight: var(--fw-3); letter-spacing: 0.02em; color: var(--paper); line-height: 1.2; }
 .pn-owner-copy i { font-family: var(--mono); font-style: normal; font-size: var(--fs-label); letter-spacing: 0.03em; text-transform: uppercase; color: var(--dim); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -225,6 +229,77 @@
   border: 1.5px solid var(--ring, var(--hair-strong));
   background: var(--wood);
 }
+/* Kein Portraet, kein leeres Bild: das Rollenzeichen sitzt im selben Ring.
+   Der Zustand faerbt den Punkt; das Zeichen bleibt ruhig und lesbar. */
+.pn-face-icon {
+  width: 100%;
+  height: 100%;
+  padding: 21%;
+  border-radius: 50%;
+  color: var(--ring, var(--stage-ink));
+  background:
+    radial-gradient(circle at 34% 28%, color-mix(in srgb, var(--ring, #a19280) 24%, #1b120c), #140c08 72%);
+  border: 1.5px solid var(--ring, var(--hair-strong));
+  display: block;
+  box-sizing: border-box;
+}
+.pn-face .pn-face-icon[data-state="running"] { color: color-mix(in srgb, var(--ring) 70%, var(--signal)); }
+.pn-face .pn-face-icon[data-state="failed"] { color: var(--bad); }
+.pn-face .pn-face-icon[data-state="waiting"] { color: var(--warn); }
+.pn-face .pn-face-icon[data-state="verifying"] { color: var(--sky); }
+.pn-face .pn-face-icon[data-state="healthy"] { color: var(--mint); }
+
+.pn-pager {
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: rgba(16, 10, 6, 0.7);
+  border: 1px solid var(--hair2);
+  border-radius: 999px;
+}
+.pn-pager button {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--stage-ink);
+  background: transparent;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pn-pager button:disabled { opacity: 0.3; cursor: default; }
+.pn-pager button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.pn-pager span { white-space: nowrap; }
+
+.pn-visual-toggle {
+  position: absolute;
+  left: 10px;
+  top: 42px;
+  z-index: 5;
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: rgba(16, 10, 6, 0.7);
+  border: 1px solid var(--hair2);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pn-visual-toggle:hover { color: var(--stage-ink); border-color: var(--hair-strong); }
+.pn-visual-toggle:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
 .pn-state-dot {
   position: absolute;
   right: -2px;

@@ -1,11 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { shallowEqual } from '/ui/store-selectors.js'
 import { buildScene } from '/ui/l4-scene.js'
 import { archetypeFor, identity } from '/ui/characters.js'
+import { AgentFace } from '../agent/AgentFace.jsx'
+import { AgentPager } from '../agent/AgentPager.jsx'
+import { OwnerPlate } from './OwnerPlate.jsx'
+import { useStageDepth } from './useStageDepth.js'
 import { assignPortraits, canonicalRole, nameFor } from '/ui/cast.js'
 import { H, W } from '/ui/graph-geometry.js'
 import { HEALTH_STATES } from '/ui/swarm-health.js'
-import { SITUATION_META, roomSrc, situationFor, stateCutForPool } from '../assets.js'
+import { SITUATION_META, roomSrc, situationFor } from '../assets.js'
 import { RoomStage } from './RoomStage.jsx'
 import { SkillFxLayer } from './SkillFx.jsx'
 
@@ -93,43 +97,8 @@ export function SwarmStage({ store, stageBridge }) {
   // Wer gezeigt wird, ist die Ausnahme. Der Rest tritt zurueck, statt mit
   // sechs gleich lauten Namensschildern um dieselbe Aufmerksamkeit zu ringen.
   const [hovered, setHovered] = useState(null)
-  const stageRef = useRef(null)
-  const depthFrame = useRef(0)
-  const depthNext = useRef({ x: 0, y: 0 })
-  // Tiefe ist Ansicht, nicht Datenlage: hoechstens +/-1 aus der Zeigerlage,
-  // ein Frame pro Bewegung, kein Zustand im Store.
-  const setDepth = (x, y) => {
-    const el = stageRef.current
-    if (!el?.style?.setProperty) return
-    el.style.setProperty('--pn-dx', x.toFixed(3))
-    el.style.setProperty('--pn-dy', y.toFixed(3))
-  }
-  const onStagePointer = (event) => {
-    if (view.reducedMotion || view.qualityTier === 'not') return
-    const rect = event.currentTarget.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
-    depthNext.current = {
-      x: ((event.clientX - rect.left) / rect.width - 0.5) * 2,
-      y: ((event.clientY - rect.top) / rect.height - 0.5) * 2,
-    }
-    if (depthFrame.current) return
-    depthFrame.current = requestAnimationFrame(() => {
-      depthFrame.current = 0
-      setDepth(depthNext.current.x, depthNext.current.y)
-    })
-  }
-  const resetStageDepth = () => {
-    if (depthFrame.current) cancelAnimationFrame(depthFrame.current)
-    depthFrame.current = 0
-    depthNext.current = { x: 0, y: 0 }
-    setDepth(0, 0)
-  }
-  useEffect(() => {
-    if (view.reducedMotion || view.qualityTier === 'not') resetStageDepth()
-  }, [view.reducedMotion, view.qualityTier])
-  useEffect(() => () => {
-    if (depthFrame.current) cancelAnimationFrame(depthFrame.current)
-  }, [])
+  const [visualVariant, setVisualVariant] = useState('auto')
+  const { stageRef, onPointerMove, reset } = useStageDepth({ reducedMotion: view.reducedMotion, qualityTier: view.qualityTier })
 
   useEffect(() => {
     setView(store.selectors.stage(store.getState()))
@@ -141,11 +110,17 @@ export function SwarmStage({ store, stageBridge }) {
     }
   }, [store])
 
+  const [agentPage, setAgentPage] = useState(0)
   const status = view.status || { jobs: [], agents: [] }
   const scene = useMemo(
-    () => buildScene(status, view.routing || { keys: [] }, view.board || { threads: [] }, { ...view, recentEvents: view.recentEvents || [] }, now),
-    [status, view, now],
+    () => buildScene(status, view.routing || { keys: [] }, view.board || { threads: [] }, { ...view, recentEvents: view.recentEvents || [], agentPage }, now),
+    [status, view, now, agentPage],
   )
+  // Faellt die Agentenzahl, zieht die Szene die Seite zurueck. Der Zustand
+  // folgt ihr, sonst zeigt der Zaehler eine Seite, die es nicht mehr gibt.
+  useEffect(() => {
+    if (scene.agentPage !== agentPage) setAgentPage(scene.agentPage)
+  }, [scene.agentPage, agentPage])
   const situation = useSituation(status.jobs || [])
   const situationLabel = SITUATION_META[situation]?.label || situation
 
@@ -158,29 +133,9 @@ export function SwarmStage({ store, stageBridge }) {
 
   const nodes = scene.nodes || []
   const known = nodes.every((node) => scene.posOf.get(node.id))
-  // Dieselbe Rolle darf mehrfach auftreten; zwei Instanzen tragen aber denselben
-  // Namen und waeren ohne Zusatz Klone. Die erste bleibt schlicht, jede weitere
-  // nennt ihren Sitz: `seat`/`slot` aus dem Szenenknoten, sonst die Reihenfolge
-  // der Knoten derselben Rolle in dieser Szene.
-  const seatTagOf = new Map()
-  const nodesByRole = new Map()
-  for (const node of nodes) {
-    const list = nodesByRole.get(node.role) || []
-    list.push(node)
-    nodesByRole.set(node.role, list)
-  }
-  for (const list of nodesByRole.values()) {
-    if (list.length < 2) continue
-    // Auch die erste Instanz nennt ihren Sitz: sonst steht sie ohne Etikett
-    // neben „Sitz 2“ und „Sitz 3“, und der Leser haelt sie fuer die Rolle
-    // selbst statt fuer eine von drei Figuren.
-    list.forEach((node, index) => {
-      // `seat`/`slot` sind 0-basiert; angezeigt wird der Sitz ab 1.
-      const raw = Number(node.seat ?? node.slot)
-      const seat = Number.isFinite(raw) ? (raw < 1 ? raw + 1 : raw) : index + 1
-      seatTagOf.set(node.id, 'Sitz ' + seat)
-    })
-  }
+  // Sitzetiketten kommen aus der Szene und gelten fuer den ganzen Schwarm,
+  // nicht nur fuer die sichtbare Seite.
+  const seatTagOf = scene.seatTagById || new Map()
 
   // Das Rollenetikett ist die Gattung, ausser die Figur heisst selbst so
   // (dann stuende sie zweimal da).
@@ -198,9 +153,9 @@ export function SwarmStage({ store, stageBridge }) {
     <div
       ref={stageRef}
       className="pn-stage"
-      onPointerMove={onStagePointer}
-      onPointerLeave={resetStageDepth}
-      onPointerCancel={resetStageDepth}
+              onPointerMove={onPointerMove}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
       data-room-state={situation}
       data-nodes={nodes.length}
       data-hover={hovered || undefined}
@@ -253,25 +208,17 @@ export function SwarmStage({ store, stageBridge }) {
           einer 358-px-Arena ragt sie ohne Klammer links heraus (gemessen:
           17 px bei 74 px Breite). Die Klammer haelt sie mit ihrer halben
           Breite im Bild. */}
-      <div
-        className="pn-owner"
-        style={{ left: `clamp(52px, ${percent(owner.x, W)}, calc(100% - 52px))`, top: stageTop(owner.y, H) }}
-      >
-        <span className="pn-owner-face" aria-hidden="true">
-          <img src={identity('orchestrator').portrait} alt="" draggable="false" />
-        </span>
-        <span className="pn-owner-copy">
-          <b>{identity('orchestrator').name}</b>
-          <i>Orchestrator</i>
-          <em>{scene.currentJob ? 'fuehrt ' + (scene.currentJob.role || 'einen Lauf') : 'bereit'}</em>
-        </span>
-      </div>
+      <OwnerPlate
+        left={`clamp(52px, ${percent(owner.x, W)}, calc(100% - 52px))`}
+        top={stageTop(owner.y, H)}
+        busy={Boolean(scene.currentJob)}
+        variant={visualVariant}
+      />
 
       {known ? nodes.map((node) => {
         const pool = portraits.get(node.id) || null
         const ident = identity(node.role, pool)
         const state = scene.swarmHealth?.byAgentId?.get(node.id)?.state || 'idle'
-        const face = faceForNode(ident, pool, state)
         const stateMeta = HEALTH.get(state) || HEALTH.get('idle')
         const dimmed = view.healthFilter && state !== view.healthFilter
         const focused = view.focusAgent === node.id
@@ -301,10 +248,7 @@ export function SwarmStage({ store, stageBridge }) {
             title={[ident.name, roleLabelOf(node.role), seatTagOf.get(node.id), stateMeta.label].filter(Boolean).join(' · ')}
             aria-label={[ident.name, roleLabelOf(node.role), seatTagOf.get(node.id), stateMeta.label].filter(Boolean).join(', ')}
           >
-            <span className="pn-face">
-              <img src={face} alt="" draggable="false" />
-              <span className={'pn-state-dot is-' + state} aria-hidden="true" />
-            </span>
+            <AgentFace role={node.role} pool={pool} state={state} variant={visualVariant} />
             {/* Zwei Schichten, klar getrennt: der Name gehoert der Figur, das
                 Etikett der Rolle (Gattung) und ihrem Sitz. Der Zustand steht
                 rechts. Die Gildenfigur mit eigenem Namen (Galeiel, Yaraara …)
@@ -344,17 +288,27 @@ export function SwarmStage({ store, stageBridge }) {
         title={scene.activeModel || 'kein Modell'}
       />
 
+      <AgentPager
+        page={scene.agentPage}
+        pages={scene.agentPages}
+        total={scene.agentTotal}
+        pageSize={scene.agentPageSize}
+        onPage={setAgentPage}
+      />
+      <button
+        type="button"
+        className="pn-visual-toggle"
+        onClick={() => setVisualVariant((value) => value === 'auto' ? 'portrait' : value === 'portrait' ? 'icon' : 'auto')}
+        title="Darstellung der Agenten wechseln: Auto, Portraet, Zeichen"
+        aria-label={'Darstellung: ' + visualVariant + '. Klicken zum Wechseln.'}
+      >
+        {visualVariant === 'auto' ? 'Auto' : visualVariant === 'portrait' ? 'Portraet' : 'Zeichen'}
+      </button>
+
       <span className="pn-situation" title="Situation der Buehne (Uhr und letzter Fehlschlag)">
         {situationLabel}
       </span>
       </div>
     </div>
   )
-}
-
-// Zustandsbild nur fuer die fuenf Kernfiguren; alle anderen tragen ihr
-// Produktionsportraet. Lieber ein ehrliches Portraet als ein falsches Gesicht.
-function faceForNode(ident, pool, state) {
-  if (!pool) return ident.portrait
-  return stateCutForPool(pool, state) || ident.portrait
 }

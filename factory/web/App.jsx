@@ -13,7 +13,7 @@ export function App({ store, stageBridge }) {
   // Der Zustand bleibt lokal — er ist Ansicht, nicht Datenlage.
   const [focus, setFocus] = useState(false)
   const toggleFocus = useCallback(() => setFocus((on) => !on), [])
-  const { activeRailTab, activeMonitorTab } = useStoreSelector(store, store.selectors.layout)
+  const { activeRailTab, activeMonitorTab, stageView } = useStoreSelector(store, store.selectors.layout)
   const counts = useStoreSelector(store, (s) => ({
     openPings: s.status?.board?.pings || 0,
     jobsTotal: (s.status?.jobs || []).length,
@@ -27,6 +27,20 @@ export function App({ store, stageBridge }) {
   const sidebar = ui.first('sidebar')
 
   useEffect(() => {
+    // Nach einem Registerwechsel wird der Composer neu gerendert. Ein einzelnes
+    // rAF kann deshalb den alten, schon ersetzten Knoten fokussieren.
+    const focusTask = () => {
+      let tries = 0
+      const attempt = () => {
+        const field = document.getElementById('task')
+        if (field) {
+          field.focus()
+          if (document.activeElement === field) return
+        }
+        if (tries++ < 12) requestAnimationFrame(attempt)
+      }
+      requestAnimationFrame(attempt)
+    }
     const onKeyDown = (e) => {
       if (e.target.matches?.('input, textarea, select') || e.target?.isContentEditable) {
         if (e.key === 'Escape' && !store.closeReleaseModal()) e.target.blur()
@@ -35,11 +49,11 @@ export function App({ store, stageBridge }) {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === '/') {
         e.preventDefault()
-        document.getElementById('task')?.focus()
+        focusTask()
       } else if (e.key === 'c') {
         e.preventDefault()
         store.setRailTab('chat')
-        requestAnimationFrame(() => document.getElementById('task')?.focus())
+        focusTask()
       } else if (e.key === 'Escape') {
         setFocus(false)
         store.closeDrawer()
@@ -80,7 +94,7 @@ export function App({ store, stageBridge }) {
   }
 
   return (
-    <div id="l4-root" data-focus={focus ? 'on' : 'off'}>
+    <div id="l4-root" data-focus={focus ? 'on' : 'off'} data-stage={stageView}>
       <a className="skip" href="#p-net">zum Schwarm springen</a>
       {topbar ? topbar.mount({ store }) : null}
       <main>
@@ -136,7 +150,7 @@ export function App({ store, stageBridge }) {
       </main>
       <nav className="tabs" aria-label="Bereiche" style={{ position: 'sticky', bottom: 0, background: 'var(--bg-dock)', zIndex: 30 }}>
         <a href="#p-net" onClick={() => store.setStageView?.('swarm')}>Schwarm</a>
-        <a href="#p-orch-chat" onClick={() => store.setRailTab('chat')}>Büro</a>
+        <a href="#p-orch-chat" onClick={() => store.setRailTab('chat')}>Chat</a>
         <a href="#p-ledger" onClick={() => store.setMonitorTab('ledger')}>Vorgänge</a>
         <a href="#p-board" onClick={() => store.setRailTab('mission')}>Forum</a>
         <a href="#p-trace" onClick={() => store.setMonitorTab('trace')}>Strom</a>

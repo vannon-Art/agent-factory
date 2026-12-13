@@ -63,18 +63,22 @@ export function propSrc(id) {
 
 // Positionen aus dem Asset-Labor: dieselben
 // Requisiten, dieselben Plaetze, nur jetzt in der laufenden Buehne.
+// Nur Requisiten, die wirklich importiert sind. Die Klassennamen behalten
+// ihre Plaetze; die Dateien kommen aus dem Store.
 export const STAGE_PROPS = Object.freeze([
-  Object.freeze({ id: 'pendant', className: 'is-pendant', height: '30%' }),
-  Object.freeze({ id: 'fern', className: 'is-fern', height: '26%' }),
-  Object.freeze({ id: 'papers', className: 'is-papers', height: '9%' }),
-  Object.freeze({ id: 'mug', className: 'is-mug', height: '7%' }),
-  Object.freeze({ id: 'toolbox', className: 'is-toolbox', height: '13%' }),
+  Object.freeze({ id: 'frame-window', className: 'is-pendant', height: '26%' }),
+  Object.freeze({ id: 'frame-workshop', className: 'is-fern', height: '26%' }),
+  Object.freeze({ id: 'data-drive', className: 'is-papers', height: '8%' }),
+  Object.freeze({ id: 'badge', className: 'is-mug', height: '5%' }),
+  Object.freeze({ id: 'bench', className: 'is-toolbox', height: '14%' }),
 ])
 
 // Nur die fuenf Kernfiguren haben Zustandsbilder. Fuer die 25 Rollenportraets
 // gibt es (noch) keine Zustandsfassung; sie tragen ihr Produktionsportraet.
-export const CORE_STATE_AGENTS = Object.freeze(['shinon', 'vannon', 'lhytaria', 'lillith', 'jenova'])
-export const STAGE_STATES = Object.freeze(['idle', 'active', 'review', 'waiting', 'failed', 'done'])
+export const CORE_STATE_AGENTS = Object.freeze(['shinon', 'vannon', 'lhytaria', 'lillith'])
+// Neun Posen aus dem Store: idle, work, walk, talk, review, cheer, waiting,
+// failed, done. Der Scheduler und die Buerobuehne nutzen dieselben Namen.
+export const STAGE_STATES = Object.freeze(['idle', 'work', 'walk', 'talk', 'review', 'cheer', 'waiting', 'failed', 'done'])
 
 export function cutForPool(poolId) {
   return `${UI_ROOT}/agent-${poolId}-cut.png`
@@ -84,6 +88,12 @@ export function stateCutForPool(poolId, state = 'idle') {
   if (!CORE_STATE_AGENTS.includes(String(poolId || ''))) return null
   const id = STAGE_STATES.includes(String(state)) ? String(state) : 'idle'
   return `${UI_ROOT}/state-${poolId}-${id}-cut.png`
+}
+
+// Buerobuehne: eine Platte, sieben Zonen. Pfad kommt aus demselben Manifest
+// wie die uebrigen Buehnenbilder.
+export function bureauPlateSrc() {
+  return `${UI_ROOT}/bureau-office-plate.png`
 }
 
 // Die Gilden-Halle zeigt die vier Perspektiven als Schattenriss. Zwei Posen

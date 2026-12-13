@@ -55,6 +55,13 @@ const runtimeClasses = ['stage.timing', 'capability.resolved', 'capability.denie
 ok('scheduler.canonical_event_classes',
   [...requiredTen, ...runtimeClasses].every((c) => EVENT_CLASSES.includes(c) && Array.isArray(CHOREOGRAPHIES[c])),
   `${EVENT_CLASSES.length} Klassen definiert`)
+const skillClasses = ['skill.activated', 'skill.learned', 'skill.upgraded', 'skill.fused']
+ok('scheduler.skill_classes',
+  skillClasses.every((c) => EVENT_CLASSES.includes(c) && CHOREOGRAPHIES[c]?.some((step) => step.type.startsWith('bureau_'))),
+  skillClasses.join(', '))
+ok('scheduler.skill_classification',
+  skillClasses.every((c) => classifyRuntimeEvent({ id: 90, type: c, role: 'editor' }).eventClass === c),
+  'skill.* bleibt skill.*')
 ok('scheduler.runtime_classes_have_distinct_choreographies',
   runtimeClasses.every((c) => CHOREOGRAPHIES[c].length > 0) &&
   new Set(runtimeClasses.map((c) => JSON.stringify(CHOREOGRAPHIES[c]))).size === runtimeClasses.length &&

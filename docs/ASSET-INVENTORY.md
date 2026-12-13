@@ -26,11 +26,14 @@ Nennung „Vannon (vannon-Art)“.
 | `props` | 15 | 15 | 3 freigestellt, **12 auf Grün** |
 | `fx` | 16 | 16 | transparent, direkt nutzbar |
 | `extras` | 8 | 6 | Beiwerk (Tier, Passantin); 2 × `regenerate` |
-| `proto` | 127 | 0 | **alle `prototype` — nicht verwenden** |
+| `proto` | 127 | 0 | alle `prototype`; 30 Charakter-Porträts als Template-Satz genutzt und so markiert |
 | `references` | 170 | — | Referenz, kein Produktionsbild |
 
-Nur `keep` ist Produktionskandidat. `regenerate`, `superseded`, `drop` und
-`prototype` fliegen raus.
+Nur `keep` ist Produktionskandidat. `regenerate`, `superseded` und `drop`
+fliegen raus. Eine Ausnahme ist bewusst und sichtbar: 30 Porträts aus
+`proto/proto-cast-agent-<rolle>-cut.png` tragen die Bühne, stehen im Manifest
+aber ehrlich als `store-prototype`. Sie sind kein `keep` und dürfen nicht als
+freigegeben gelten, bis der Store sie hochstuft.
 
 ## Kanonischer Cast: 9 Zustände
 
@@ -57,7 +60,9 @@ Maßen und SHA-256. Die Tabelle hier ist die lesbare Zusammenfassung.
 
 **Jenova hat null Cutouts und keinen Character-Lock.** Sie steht im
 Manifest-Vertrag nicht drin (dort: vannon, lillith, shinon, lhytaria, vex,
-morrow). Ohne generiertes Bild bleibt nur eine neutrale Silhouette.
+morrow). Die Bühne nutzt für sie das Store-Template-Porträt
+`proto-cast-agent-jenova-cut.png`; das ist ein Prototyp, kein freigegebenes
+Lock. Das Etikett „Lock fehlt“ entfällt, weil ein echtes Bild vorhanden ist.
 
 ## Green-Screen-Bestand
 
@@ -88,36 +93,78 @@ Ergebnis auf Schreibtisch, Werkbank, Monitoren und Fensterrahmen:
 **0 Grünkanten**, 41–71 % Transparenz, saubere Kanten. Der Fensterrahmen
 keyt besonders gut und taugt als Vordergrund-Ebene für Tiefe.
 
+## Agenten im Graph
+
+Jeder Agent ist ein eigener Knoten, auch bei gleicher Rolle. Die Bühne zeigt
+neun pro Seite; die Szene liefert `agentTotal`, `agentPage` und `agentPages`
+und schneidet nicht still ab. Ruhende Agenten bleiben als `idle` sichtbar.
+
+- **34 kanonische Rollen, 34 eigene Zeichen** (`factory/ui/agent-icons.js`).
+  Das sind 30 Pool-Rollen plus die vier Git-Rollen (Scout, Rebaser,
+  Conflict-Thinker, Integrator).
+- **Alle 30 Pool-Rollen tragen ein Porträt** aus den Store-Templates.
+  Importiert sind 30 Porträts (`store-prototype`), 36 Posen (`keep`), 8
+  Requisiten und 12 Gildenrisse. `factory/ui/asset-presence.js` listet alle 30.
+  Die Bühne zeigt dieselbe Büste für jede Rolle; Zustand und Bewegung kommen
+  aus CSS. Die 36 Posen bleiben für Avatar und Datenbestand.
+- **Kein geliehenes Gesicht.** Eine zweite Instanz derselben Rolle bekommt
+  ihr Zeichen, nicht das Porträt einer anderen Figur.
+- **Zustand am Ring:** die sechs Health-Zustände (running, verifying, waiting,
+  failed, healthy, idle) färben Punkt und Zeichen. Die neun Posen kommen
+  beim Asset-Import dazu.
+- Kontaktbogen: `docs/assets/agent-icons.png`. Technik und Varianten:
+  `docs/UI-ARCHITECTURE.md`.
+
+## Büro 2.0
+
+Die dritte Bühne (`bureau`) zeigt ein Panorama mit sieben Räumen und den
+Agenten als Figuren. Die Platte ist ein Inbox-Schnitt, keine Store-`keep`-
+Datei. Hinten liegt eine lange Arbeitsbank vor den Beinen, vorne Lounge und
+Schmiedebank. Die Figuren sind DOM-Elemente; Boden und Atmosphäre kommen aus
+Canvas und WebGL.
+
+- 9 Zustände aus echten Signalen: idle, work, walk, talk, review, cheer,
+  waiting, failed, done.
+- 7 Zonen: CEO, Office, Workshop, Corridor, Social, Skill Forge, Monitor Wall.
+- 30 Figuren mit Porträt-Büste; keine Buchstaben- oder Zeichen-Platzhalter
+  auf der Bühne. Die neun Zustände animieren die Büste; das Kontextpanel
+  zeigt dasselbe Porträt.
+- Screenshots: `docs/assets/bureau-1920.png`, `-1366.png`, `-768.png`,
+  `-390.png`, `bureau-context.png`.
+- Vertrag: `docs/BUREAU-CONTRACT.md`.
+
 ## Was fehlt
 
-1. **Jenova komplett.** Kein Lock, kein Cutout, kein Porträt. Lösung:
-   Porträt im Lock-Stil generieren, im UI sichtbar „Lock fehlt“ markieren,
-   Silhouette als Fallback.
-2. **Keine 16:9-Raumplatte.** Der Store hat nur Außenansichten in 4:3
-   (832×624) und Innenräume hochkant (832×1248). Für das Büro-Panorama
-   braucht es eine generierte Platte (1060×560).
+1. **Jenova ohne Lock.** Kein Cutout, kein Character-Lock. Genutzt wird das
+   Store-Template-Porträt (prototype). Eine Freigabe im Lock-Stil fehlt.
+2. **Keine registrierte 16:9-Raumplatte.** Der Store hat nur Außenansichten
+   in 4:3 und Innenräume hochkant. Genutzt wird `inbox/workshop-desk-wide.jpg`
+   (1392×752, unindiziert), auf 1060×560 beschnitten und im Manifest als
+   `store-unindexed` markiert. Die sechs Situationen sind Farbableitungen.
 3. **Innenräume nur nachts.** Die Außenkulissen haben 7 Tages- und
    Dämmerungsvarianten (`keep`), die Innenräume nicht. Für Morgen/Mittag/
    Dämmerung/Sturm wird eine Platte mit sharp farblich abgeleitet, nicht
    sechsmal neu generiert.
-4. **26 von 30 Pool-Gesichtern fehlen.** Der Store hat nur die vier
-   Kernfiguren plus Vex und Morrow. Keine erfundenen Gesichter; die UI zeigt
-   Initialen.
+4. **30 Porträts sind Store-`prototype`, nicht `keep`.** Die Bilder sind
+   sichtbar, aber noch nicht freigegeben. Das ist der offene Punkt vor einem
+   produktiven Release.
 5. **Keine dedizierten `talk`/`review`/`cheer`-Posen.** Die Tabelle oben
    nutzt ehrliche Stellvertreter (lean, desk-wary, hero). Keine neuen
    Zustände behaupten.
-6. **Keine `state-*-cut.png`-Dateien.** Sie werden beim Import aus den Posen
-   erzeugt und nach dem Schema `state-<figur>-<zustand>-cut.png` benannt.
+6. **36 `state-<figur>-<zustand>-cut.png`-Dateien sind vorhanden.** Sie kommen
+   aus dem Import; fehlt eine Pose, fällt die Figur auf `idle` und dann auf
+   ihr Rollenzeichen zurück.
 
 ## Import-Empfehlung
 
-- 36 Zustandsbilder + 4 Porträts + 4 Brustbilder + 8 Requisiten (6 davon
-  keyen) + 7 FX + 4 Hintergründe.
+- 30 Template-Porträts (`store-prototype`) + 36 Zustandsbilder (`keep`) +
+  4 Brustbilder + 8 Requisiten (6 davon keyen) + 7 FX + 4 Hintergründe.
 - Höhe beim Import auf 1000 px begrenzen, Alpha erhalten, SHA-256 gegen
   `docs/bureau-asset-plan.json` prüfen.
 - Beim Import `factory/ui/ASSET-SOURCES.json` schreiben (Quelle, Commit,
   Hash, Lizenz) und `factory/ui/ASSET-CREDITS.md` mit der Nennung.
-- `proto/` und alles außer `keep` bleibt draußen.
+- `proto/` bleibt draußen, außer dem bewusst markierten 30er-Porträt-Satz.
+  Diese Ausnahme steht mit Status und Hash im Manifest.
 - Sechs Bühnenplatten `room-<situation>-stage.png` entstehen als
   Farbableitung aus der generierten `bureau-office-plate.png`.
 - `sharp` ist bereits als devDependency deklariert (`^0.35.6`); der Import

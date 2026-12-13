@@ -127,7 +127,8 @@
     "bench:harness": "node factory/tools/harness-bench.mjs",
     "test:portraits": "node factory/test/portraits.mjs",
     "test:restart": "node factory/test/restart-resume.mjs",
-    "test:last-run": "node factory/test/last-run.mjs"
+    "test:last-run": "node factory/test/last-run.mjs",
+    "test:ui": "node factory/test/bureau-layout.mjs && node factory/test/bureau-projection.mjs && node factory/test/bureau-assets.mjs && node factory/test/agent-icons.mjs && node factory/test/ui-scheduler.mjs && node factory/test/ui-modules.mjs && node factory/test/ui-klick.mjs && node factory/test/responsive-ui.mjs"
   },
   "engines": {
     "node": ">=24.15.0"

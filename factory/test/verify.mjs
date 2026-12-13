@@ -38,6 +38,7 @@ import { classifyRun } from '../lib/run-summary.mjs'
 import { probes } from './probes.mjs'
 import { applyBrowserLibs } from '../tools/browser-libs.mjs'
 import { applyGhPath } from '../tools/gh-bin.mjs'
+import { stripProviderKeys } from './provider-env.mjs'
 import { REQUIRED } from './checks.mjs'
 import {
   ROTATION_CASES,
@@ -120,6 +121,11 @@ if (fastScope && !scopeMode) {
 const FAST_KEYS = new Set(NATIVE_SUITES.filter((suite) => suite.fast).map((suite) => suite.key))
 
 let failed = false
+
+// Hermetik vor dem ersten Suite-Spawn: keine Provider-Zugaenge aus der Shell.
+// Der Filter ist musterbasiert ("provider-env.mjs"); eine Suite, die einen Stub
+// braucht, setzt ihn in ihrem eigenen `env` und gewinnt damit.
+Object.assign(process.env, stripProviderKeys(process.env))
 
 // Das Gate haengt an einer Pro-Klon-Konfiguration. `prepare` setzt den Hook bei
 // `npm ci` und `npm install`; fehlt er trotzdem, ist das ein benannter FAIL und
@@ -373,7 +379,7 @@ function spawnOnce(unit) {
   return new Promise((resolve) => {
     const started = performance.now()
     const child = spawn(process.execPath, [path.join(here, unit.script)], {
-      env: unit.env || process.env,
+      env: stripProviderKeys(unit.env || process.env),
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: POSIX,
     })

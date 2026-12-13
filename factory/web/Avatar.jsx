@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { accentFor, avatarPersonaFor, portraitSrc } from '/ui/cast.js'
+import { accentFor, avatarPersonaFor, poolIdFor } from '/ui/cast.js'
+import { portraitArtSrc } from '/ui/agent-visuals.js'
 import {
   AVATAR_AGENT_ID, agentById, avatarFallbackSrc, avatarStateSrc, stateById,
 } from '/ui/avatar-manifest.js'
@@ -30,6 +31,9 @@ export function Avatar({ role, state = 'idle', size = 22 }) {
   const figure = persona?.id === AVATAR_AGENT_ID ? agentById(persona.id) : null
   const stateId = figure ? normalizeState(state) : null
 
+  // Nur importierte Portraets anfordern. Ein fehlendes Pool-Bild ist ein
+  // Zeichen, kein 404 im Netzwerk und kein geliehenes Gesicht.
+  const ownPortrait = portraitArtSrc(poolIdFor(key))
   const candidates = useMemo(() => {
     const list = []
     if (figure) {
@@ -37,18 +41,18 @@ export function Avatar({ role, state = 'idle', size = 22 }) {
       if (stateImage) list.push(stateImage)
       list.push(avatarFallbackSrc(figure.id))
     }
-    list.push(portraitSrc(key))
+    if (ownPortrait) list.push(ownPortrait)
     return [...new Set(list)]
-  }, [key, figure, stateId])
+  }, [key, figure, stateId, ownPortrait])
 
   const [attempt, setAttempt] = useState(0)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState(!candidates.length)
   useEffect(() => {
     setAttempt(0)
-    setFailed(false)
+    setFailed(!candidates.length)
   }, [candidates])
 
-  const src = candidates[Math.min(attempt, candidates.length - 1)] || portraitSrc(key)
+  const src = candidates[Math.min(attempt, candidates.length - 1)] || null
   const label = figure ? `${figure.name} · ${stateById(stateId).label}` : key
   const initials = String(figure?.name || key || '?').slice(0, 2).toUpperCase()
   const ring = accentFor(key)
@@ -62,7 +66,7 @@ export function Avatar({ role, state = 'idle', size = 22 }) {
       data-state={stateId || undefined}
       data-fallback={attempt > 0 ? 'portrait' : undefined}
     >
-      {failed ? (
+      {failed || !src ? (
         <span className="avatar-glyph" aria-hidden="true">{initials}</span>
       ) : (
         <img

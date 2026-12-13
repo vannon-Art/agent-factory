@@ -94,7 +94,10 @@ export function computeDynamicLayout({
 
   const liveJobCount = jobs.filter((job) => ['queued', 'running', 'waiting'].includes(String(job.state || ''))).length
   const hasPairs = Boolean(pairs && pairs.size)
-  const useBaselineSlots = !hasDelegations && liveJobCount <= 1 && !hasPairs && jobs.length <= 1
+  // Die sechs festen Plaetze tragen hoechstens sechs Figuren. Bei mehr
+  // Agenten muss das Lanes-Layout ran, sonst stapeln sich die Restlichen auf
+  // denselben Slot.
+  const useBaselineSlots = nodes.length <= SLOTS.length && !hasDelegations && liveJobCount <= 1 && !hasPairs && jobs.length <= 1
   if (useBaselineSlots) {
     nodes.forEach((node, index) => {
       const slot = SLOTS[index % SLOTS.length]

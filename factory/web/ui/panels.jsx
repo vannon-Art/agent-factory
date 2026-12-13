@@ -16,6 +16,7 @@ import { JobReportPopup } from '../JobReportPopup.jsx'
 import { GuildLevelPopup } from '../GuildLevelPopup.jsx'
 import { SmartRouterGraph } from '../SmartRouterGraph.jsx'
 import { SwarmStage } from './stage/SwarmStage.jsx'
+import { BureauWorkspace } from './stage/BureauWorkspace.jsx'
 import { useStoreSelector } from '../useStoreSelector.js'
 
 // Panels mit eigenem Formularzustand werden pro Session neu aufgesetzt. Der
@@ -53,7 +54,7 @@ export function createUi() {
 
   ui.add('rail', {
     id: 'chat',
-    label: 'Büro',
+    label: 'Chat',
     order: 10,
     pane: 'full',
     anchor: 'p-chats',
@@ -113,6 +114,12 @@ export function createUi() {
     label: 'Gilde',
     order: 10,
     mount: ({ store, stageBridge }) => <SwarmStage store={store} stageBridge={stageBridge} />,
+  })
+  ui.add('stage', {
+    id: 'bureau',
+    label: 'Büro',
+    order: 15,
+    mount: ({ store, stageBridge, schedulerSteps }) => <BureauWorkspace store={store} stageBridge={stageBridge} schedulerSteps={schedulerSteps} />,
   })
   ui.add('stage', {
     id: 'router',
