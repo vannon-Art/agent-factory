@@ -305,10 +305,6 @@ applyGhPath()
 // Werkzeuge werden geprobt, nicht aus einem Fehlschlag geraten. Jede Sonde
 // liefert `ok`, `command` und `detail`; eine fehlende Umgebung wird als SKIP
 // gezaehlt, eine vorhandene Umgebung, die trotzdem scheitert, als FAIL.
-applyBrowserLibs()
-// `gh` liegt nach `npm run test:ui:libs` in `~/.local/bin`. Ohne diesen Pfad
-// waere die Sonde falsch-negativ und `release` bliebe ein falscher Skip.
-applyGhPath()
 const probed = probes()
 const tool = (name) => probed[name] || { ok: true, command: name, detail: 'keine Sonde', missing: false }
 // Ein Skip braucht eine benannte, ausgefuehrte Sonde. `requires` in

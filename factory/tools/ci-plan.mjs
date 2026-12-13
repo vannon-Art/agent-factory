@@ -28,7 +28,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 // Node 26 wegen `node:sqlite` (Engine: >=24.15). Das Browser-Image passt zur
 // gepinnten Playwright-Version; `factory/test/browser-pin.json` nennt sie.
 export const NODE_IMAGE = 'node:26-bookworm-slim'
-export const BROWSER_IMAGE = 'mcr.microsoft.com/playwright:v1.64.1-noble'
+// Node 26 wegen `node:sqlite`. Chromium kommt aus dem Lockfile, damit
+// `browser-pin.json` und die Installation dieselbe Version haben; das
+// Playwright-Image bringt eine aeltere Node-Version und scheitert an `engines`.
+export const BROWSER_IMAGE = 'node:26-bookworm'
 // Chromium-Suiten sind ohne Browser ein harter Fehler, kein Skip
 // (`runner-gate.mjs`, `skipVerdict`). Diese Bereiche bekommen den Browser.
 export const BROWSER_AREAS = Object.freeze(['ui', 'release'])
@@ -92,13 +95,14 @@ const quote = (value) => `"${String(value).replace(/"/g, '\\"')}"`
 
 export function renderJob(area, { fast = false } = {}) {
   const script = `node factory/test/verify.mjs --scope ${area}${fast ? ' --fast' : ''}`
+  const browser = BROWSER_AREAS.includes(area)
   return [
     `scope-${area}:`,
     '  stage: test',
     `  image: ${imageForArea(area)}`,
     '  interruptible: true',
     '  variables:',
-    '    FACTORY_TEST_JOBS: "4"',
+    '    FACTORY_TEST_JOBS: "2"',
     '    FACTORY_TEST_YIELD: "0"',
     '  cache:',
     '    key: npm-cache-v1',
@@ -106,6 +110,7 @@ export function renderJob(area, { fast = false } = {}) {
     '      - .npm/',
     '  before_script:',
     '    - npm ci --prefer-offline --no-audit --no-fund',
+    ...(browser ? ['    - npx --no-install playwright-core install --with-deps chromium'] : []),
     '  script:',
     `    - ${quote(script)}`,
     '  timeout: 20m',

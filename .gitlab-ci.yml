@@ -35,7 +35,7 @@ plan:
     GIT_DEPTH: "0"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
   script:
     - node factory/tools/ci-plan.mjs --out scope.yml
   artifacts:
@@ -45,9 +45,12 @@ plan:
 
 scope:
   stage: test
+  image: node:26-bookworm
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "web"'
+    # Ein manueller Lauf auf dem Default-Branch faehrt schon `gate`; der
+    # Bereichsplan waere dort ein zweiter Vollauf.
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
   needs:
     - plan
   trigger:

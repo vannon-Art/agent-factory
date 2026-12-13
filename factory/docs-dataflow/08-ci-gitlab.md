@@ -44,9 +44,12 @@ ein Doku-Commit nicht ohne Gate 0 durchläuft.
 
 `ui` und `release` enthalten Suiten mit `requires: 'chromium'`. Fehlt der
 Browser, ist das laut `runner-gate.mjs` ein **Fehler**, kein Skip. Diese Jobs
-laufen deshalb im Playwright-Image (`mcr.microsoft.com/playwright:v1.64.1-noble`,
-passend zu `factory/test/browser-pin.json`), alle anderen im Node-Image
-(`node:26-bookworm-slim`, `node:sqlite`).
+installieren Chromium aus dem Lockfile (`npx --no-install playwright-core
+install --with-deps chromium`); `factory/test/browser-pin.json` und die
+Installation kommen so aus derselben Version. Alle Jobs laufen auf Node 26
+(`node:sqlite`), auch das Gate. Das Playwright-Image bringt eine aeltere
+Node-Version und scheitert an `engines`. Die genauen Images stehen in
+`.gitlab-ci.yml` — hier nicht doppelt.
 
 ## 4. Lokal
 
@@ -64,11 +67,15 @@ gegen `origin/main` (ohne Remote: `HEAD~1`), Bereichslauf, `--fast`.
 
 ## 5. Grenzen
 
-- **Kein Remote in diesem Baum.** Die Pipeline ist vorbereitet, läuft aber erst
-  nach `git remote add origin <gitlab-url>` und dem ersten Push. Der Planer
-  braucht dann keine Anpassung: `origin/main` ist der Fallback.
+- **Remote:** `origin` zeigt auf `vannon-Art/factory-prerelease` (privat). Ein
+  Push auf `main` startet `gate` und `separated`; ein Merge Request startet den
+  Bereichsplan. Der Planer nutzt `origin/main` als Fallback.
+- **`uiBundleFresh` bleibt rot**, solange der eingecheckte UI-Stand nicht zum
+  gebauten Bundle passt. Der Bereich gehoert dem UI-Stream; ohne `build:ui` im
+  Runtime-Bereich ist das kein CI-Fehler, den dieser Lauf beheben darf.
 - **Keine echten Provider.** Bereichsläufe nutzen lokale Stubs
   (`provider-env.mjs`), nie Ambient-Keys.
-- **Kein Release.** `mission.release_ready` bleibt ohne Remote rot; das ist
-  eine Eigenschaft des Baums, keine CI-Lücke.
+- **Kein Release.** `mission.release_ready` bleibt rot, solange kein
+  Release-Snapshot freigegeben ist; das ist eine Eigenschaft des Baums, keine
+  CI-Lücke.
 - Der `npm`-Cache (`.npm/`) ist ein CI-Cache, kein Baum-Inhalt.

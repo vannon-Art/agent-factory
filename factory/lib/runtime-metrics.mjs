@@ -38,12 +38,13 @@ export function runtimeMetrics() {
     externalBytes: memory.external,
     // Letztes 1-s-Fenster. Ein leerer Lauf zeigt, was der Host ohnehin tut;
     // ein Lauf unter Last zeigt die Blockade, die er selbst verursacht.
+    // Ohne Sample gibt es keinen p99: `null` statt 0, sonst luegt der Wert.
     eventLoop: {
       windowMs: WINDOW_MS,
-      p50Ms: nsToMs(histogram.percentile(50)),
-      p95Ms: nsToMs(histogram.percentile(95)),
-      p99Ms: nsToMs(histogram.percentile(99)),
-      maxMs: nsToMs(histogram.max),
+      p50Ms: histogram.count ? nsToMs(histogram.percentile(50)) : null,
+      p95Ms: histogram.count ? nsToMs(histogram.percentile(95)) : null,
+      p99Ms: histogram.count ? nsToMs(histogram.percentile(99)) : null,
+      maxMs: histogram.count ? nsToMs(histogram.max) : null,
       samples: histogram.count,
     },
     measuredAt: new Date().toISOString(),

@@ -275,6 +275,6 @@ try {
 } finally {
   await stop()
   await new Promise((resolve) => stub.close(resolve))
-  await rmWithRetry(dataDir)
+  if (dataDir) await rmWithRetry(dataDir)
 }
 process.exit(failed)
