@@ -56,14 +56,20 @@ try {
   const { chooseRoute } = await import('../lib/model-router.mjs')
   const { chat } = await import('../lib/llm.mjs')
 
-  const local = 'gpt-oss:20b'
+  // `gpt-oss:20b` steht im Template mit 4096 Kontext. Die 16-kB-Reserve ist
+  // Produktregel, also ist dieses Modell im Spread-Scan zu Recht kein
+  // Kandidat — ein Test darauf waere ein Test der Reserve, nicht der
+  // Keylosigkeit. Ein lokales Modell mit belegtem 32k-Fenster ist der
+  // realistische keylose Kandidat.
+  const local = 'qwen3:32b'
   const hosted = 'agnes-2.5-flash'
-  upsertCatalogModel('agnes', { model: hosted, pool: true, weight: 1 })
-  // Ein keyloses Modell ohne Kontextgroesse faellt aus dem Scan: die 16-kB-
-  // Reserve ist Produktregel, nicht Testhuerde. Die Fixture gibt dem lokalen
-  // Modell deshalb einen echten Kontext — sonst prueft der Fall nur, dass ein
-  // Modell ohne Kapazitaet nicht geroutet wird.
   upsertCatalogModel('ollama', { model: local, pool: true, weight: 1, contextWindow: 32768, maxOutputTokens: 4096 })
+  // Agnes traegt seine Template-Modelle von Haus aus im Pool. Der Fall misst
+  // den keylosen Pfad; bliebe der gehostete Pool drin, gewaenne er die
+  // Rangfolge und der Stub zeigte nur, dass ein 500er nicht faellt.
+  for (const model of getProvider('agnes').models) {
+    upsertCatalogModel('agnes', { model: model.id, pool: false })
+  }
   reloadProviders()
   reloadKeys('agnes')
   reloadKeys('ollama')

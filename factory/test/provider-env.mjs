@@ -8,12 +8,17 @@
 //
 // Der Filter ist absichtlich musterbasiert, nicht eine Liste: ein neuer
 // Provider mit `*_API_KEY` soll nicht still durchfallen. `FACTORY_*` bleibt
-// stehen — das ist Testkonfiguration, kein Provider-Zugang.
+// stehen — das ist Testkonfiguration, mit einer Ausnahme: `FACTORY_API_KEY`
+// ist in `nvidia.keyEnv` ein echter Key-Name und wuerde sonst weiterlecken.
 const CREDENTIAL = /(_API_KEYS?|_ACCESS_TOKEN|_AUTH_TOKEN|_TOKEN|_SECRET)$/i
 
 export function stripProviderKeys(env = process.env) {
   const out = {}
   for (const [name, value] of Object.entries(env)) {
+    if (name === 'FACTORY_API_KEY') {
+      out[name] = ''
+      continue
+    }
     if (name.startsWith('FACTORY_')) {
       out[name] = value
       continue

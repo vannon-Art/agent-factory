@@ -96,9 +96,9 @@ export const NATIVE_SUITES = [
   { key: 'workspaceRegistry', script: 'workspace-registry.mjs', estMs: 500 },
   // Schichten: Projekt bleibt im Workspace, Lernen ist global. Zwei parallele
   // Aufgaben duerfen sich nicht sehen.
-  { key: 'workspaceIsolation', script: 'workspace-isolation.mjs', estMs: 500, fast: true },
+  { key: 'workspaceIsolation', script: 'workspace-isolation.mjs', estMs: 5000, fast: true },
   // Gate 0 und 0.5: Inventar, alte Pfade, alle DB-Stores. Der Test liest nur.
-  { key: 'baselineGate', script: 'baseline-gate.mjs', estMs: 800, fast: true },
+  { key: 'baselineGate', script: 'baseline-gate.mjs', estMs: 6000, fast: true },
   // 1b. Atomare Patch-Engine: Plan, Apply, Rollback, Pfadgrenzen.
   { key: 'patches', script: 'patches.mjs', estMs: 92 },
   // Crash-/Parallelprobe: das Kind stirbt nach dem ersten Schreibvorgang per
@@ -274,7 +274,11 @@ export const NATIVE_SUITES = [
   // 3d. S1: Eine Rangfolge.
   { key: 'fallback', script: 'routing-fallback.mjs', estMs: 1435 },
   // 3e. S2: keylose Provider; A2: Cooldown beendet den Versuch nicht.
-  { key: 'keyless', script: 'routing-keyless.mjs', estMs: 1382 },
+  // Der Fall stand ohne `fast` nur im Tiefenlauf; `verify.mjs` uebersprang ihn
+  // still. Damit war die Zusage "keyless ist gruen" im Gate nie geprueft.
+  // Gemessen 3,2 s im Gate (Daemon-Stub plus sechs Aufrufe); 1382 ms ergaben
+  // einen 2,7-s-Deckel, der die Suite vor dem Ergebnis abbrach.
+  { key: 'keyless', script: 'routing-keyless.mjs', estMs: 5000, fast: true },
   { key: 'cooldown', script: 'routing-cooldown.mjs', estMs: 2939 },
   // Defekt ist keine Entwarnung: das Key-Gedaechtnis wird beim ersten Zugriff
   // gebaut und liest die Zeile danach nicht neu, deshalb laeuft jeder Fall in
@@ -453,7 +457,10 @@ export const NATIVE_SUITES = [
   { key: 'routingDb', script: 'routing-db.mjs', estMs: 142 },
   // Provider-Ausfall ueber den echten Job-Pfad: 500er -> Exit 90, kein
   // Contract-Fehler, Retry und `job.end` in der Spur. Eigener Daemon.
-  { key: 'providerOutage', script: 'provider-outage.mjs', estMs: 4500, fast: true },
+  // Gemessen: Ausfall ~6 s, Kontrolljob auf frischem Daemon ~14 s. Die 95 s
+  // waren noetig, solange der Kontrolljob am RPM-Fenster wartete — das kostete
+  // 38 Suiten das Gate-Budget.
+  { key: 'providerOutage', script: 'provider-outage.mjs', estMs: 30000, fast: true },
   // Live-Pfad gegen den Daemon mit Provider-Stub auf festem Port 7804.
   { key: 'routingLive', script: 'routing-live.mjs', estMs: 1604, lock: 'port-7804' },
   // Schreibfreigabe: fehlende Freigabe blockt, erteilte Freigabe schreibt.

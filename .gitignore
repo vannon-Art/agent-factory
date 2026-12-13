@@ -19,3 +19,8 @@ factory/test/.resume*
 *.log
 *.tmp
 .DS_Store
+
+# Test-Temp-Baeume: SQLite-Handles, auf Windows nach dem Lauf kurz gesperrt.
+factory/test/.routing-*/
+factory/test/.route-provenance/
+factory/test/.prose-*/

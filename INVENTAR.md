@@ -54,7 +54,7 @@ Alle genannten Bereiche sind vorhanden und verdrahtet.
 - **174 Testdateien** (`*.mjs`). **20** Dateien sind Hilfsmodule oder nicht
   registriert; sie laufen nicht als eigene Suite.
 - **118 npm-Skripte**, **0** fehlende Node-Ziele.
-- Der Gate-Lauf endet mit **763 PASS, 0 FAIL, 0 skip, 0 not_run**.
+- Der letzte vollständige Gate-Lauf ist in `factory/docs-dataflow/06-runtime-status.md` mit Zähler, Dauer und Exit protokolliert. Dieses Inventar behauptet keine Zahl ohne Lauf.
 
 ### Gate 1: Ausführungszyklus
 
@@ -106,10 +106,9 @@ Gezählt ohne `node_modules` und ohne die beiden Inventardateien.
 | `factory/experiments` | 1 | 307 | 11 | RPM-Baseline |
 | `factory/hooks` | 3 | 225 | 9 | Interne Hooks und IDE-Adapter |
 | `factory/workspaces` | 3 | 8 | 0 | Read-only-Marker und Edit-Platzhalter |
-| **Summe** | **713** | **142.813** | **6.201** | |
 
 Dazu kommen `INVENTAR.md` und `INVENTAR.csv`. Die vollständige Dateiliste mit
-Bytes, Zeilen, Typ und Kurzzweck steht in **`INVENTAR.csv`** (713 Datenzeilen).
+Bytes, Zeilen, Typ und Kurzzweck steht in **`INVENTAR.csv`**; die Zahlen dort werden aus dem getrackten Baum erzeugt, nicht gepflegt.
 
 ## 6. Einstiege
 
@@ -166,7 +165,7 @@ Grün:
 | `node factory/test/prompt-plan.mjs` | 13 PASS, 0 FAIL |
 | `node factory/test/weights-decay.mjs` | grün |
 | `node factory/test/metrics-sync.mjs` | grün |
-| `node factory/test/verify.mjs` | GATE pass: 763 PASS, 0 FAIL, 0 skip, 0 not_run (Chromium und Systemlibs installiert) |
+| `node factory/test/verify.mjs` | letzter vollständiger Lauf: Zähler, Dauer und Exit in `factory/docs-dataflow/06-runtime-status.md` |
 | `node factory/test/workspace-isolation.mjs` | 7/7 PASS: parallele Workspaces getrennt, Lernen global |
 | `node factory/test/baseline-gate.mjs` | 15/15 PASS: Gate 0 Inventar und Gate 0.5 DB-Integritaet |
 
