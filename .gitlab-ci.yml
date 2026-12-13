@@ -14,12 +14,17 @@ stages:
   - test
   - gate
   - separated
+  - heavy
+  - version
+  - release
 
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG =~ /^rc-/'
 
 default:
   interruptible: true
@@ -108,3 +113,96 @@ separated:
   script:
     - npm run test:separated
   timeout: 30m
+
+# Lange Suiten und Benchmarks laufen auf main asynchron, damit sie dich
+# lokal nie wieder bremsen. `allow_failure: true` am Anfang: die Zahlen
+# werden erst gesammelt, Schwellen setzt ein späterer Commit.
+heavy:
+  stage: heavy
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG =~ /^rc-/'
+  allow_failure: true
+  variables:
+    FACTORY_TEST_YIELD: "0"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run benchmark:weights || true
+    - npm run benchmark:prompt || true
+    - npm run benchmark:stages || true
+    - npm run bench:harness || true
+    - npm run test:performance
+    - npm run test:scheduler
+    - npm run test:rpm-window || true
+    - npm run test:rpm-wave || true
+  artifacts:
+    when: always
+    paths:
+      - factory/data/metrics/
+      - '**/perf-report.json'
+    expire_in: 30 days
+  timeout: 60m
+
+# Auto-Bump: pro Merge auf main eine Patch-Version in package.json.
+# Der Commit [skip ci] verhindert eine Endlosschleife. Braucht eine
+# CI/CD-Variable `CI_PUSH_TOKEN` mit `write_repository`-Scope (Project
+# Access Token). Ohne Token überspringt der Job still.
+version:bump:
+  stage: version
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TAG == null'
+      when: on_success
+  variables:
+    GIT_STRATEGY: clone
+    GIT_DEPTH: "0"
+  script:
+    - |
+      if [ -z "$CI_PUSH_TOKEN" ]; then
+        echo "CI_PUSH_TOKEN fehlt — Auto-Bump übersprungen."
+        exit 0
+      fi
+      git config user.email "ci@factory-prerelease"
+      git config user.name "factory-ci"
+      last=$(git log -1 --pretty=%B)
+      case "$last" in
+        *"[skip ci]"*|*"chore(version):"*) echo "Letzter Commit war Version-Bump — stop."; exit 0 ;;
+      esac
+      npm version patch --no-git-tag-version --allow-same-version
+      new_version=$(node -p "require('./package.json').version")
+      git add package.json package-lock.json
+      git commit -m "chore(version): bump to ${new_version} [skip ci]"
+      remote="https://oauth2:${CI_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+      git push "$remote" "HEAD:${CI_DEFAULT_BRANCH}"
+  allow_failure: true
+
+# Pre-Release: beim Tag `rc-*` werden heavy-Artefakte eingesammelt und
+# ein GitLab-Release angelegt. Der eigentliche historienfreie Release
+# unter vannon-Art bleibt manuell (siehe AGENTS.md).
+release:prerelease:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^rc-/'
+  needs:
+    - job: heavy
+      optional: true
+      artifacts: true
+  script:
+    - echo "Pre-Release ${CI_COMMIT_TAG} für commit ${CI_COMMIT_SHA}"
+  release:
+    tag_name: '$CI_COMMIT_TAG'
+    name: 'Pre-Release $CI_COMMIT_TAG'
+    description: |
+      Automatischer Pre-Release vom Tag `$CI_COMMIT_TAG`.
+      Enthält Benchmark-Artefakte aus dem heavy-Job.
+      Der historienfreie Public-Release (`rc-0.0.1-alpha`) läuft separat
+      unter vannon-Art, siehe AGENTS.md.
+    ref: '$CI_COMMIT_SHA'
