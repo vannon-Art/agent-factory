@@ -1,5 +1,7 @@
 #!/bin/sh
-# Pre-Push-Gate: derselbe Lauf wie `npm test`, aber ohne npm-Lifecycle.
-# Der Hook laeuft nur in einem Git-Klon; im Tarball gibt es ihn nicht.
+# Pre-Push-Gate: die Bereiche, die dieser Push anfasst, mit den schnellen
+# Suiten. Der volle Lauf bleibt `npm run test:full` (oder die CI auf main).
+# Basis ist der Merge-Base gegen origin/main; ohne Remote der letzte Commit.
 set -e
-exec node factory/test/verify.mjs
+base=$(git merge-base HEAD origin/main 2>/dev/null || git rev-parse HEAD~1)
+exec node factory/test/verify.mjs --scope auto --base "$base" --fast

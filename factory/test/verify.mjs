@@ -109,6 +109,15 @@ if (yieldMode === '1' && process.platform === 'win32') {
 const scopeArg = argValue('--scope', '')
 const scopeMode = Boolean(scopeArg)
 const scopeBase = argValue('--base', 'origin/main')
+// `--fast` schneidet einen Bereichslauf auf die Suiten, die auch das Gate
+// faehrt. Es gilt nur mit `--scope`: ohne Bereich waere es der Gate-Lauf und
+// damit eine zweite, stillere Standardlinie.
+const fastScope = argv.includes('--fast')
+if (fastScope && !scopeMode) {
+  console.error('`--fast` gilt nur mit `--scope <bereich>`.')
+  process.exit(1)
+}
+const FAST_KEYS = new Set(NATIVE_SUITES.filter((suite) => suite.fast).map((suite) => suite.key))
 
 let failed = false
 
@@ -204,7 +213,11 @@ const budgetBreaches = []
 function changedFiles(base) {
   const result = spawnSync('git', ['diff', '--name-only', base, '--'], { encoding: 'utf8' })
   if (result.status !== 0) return []
-  return String(result.stdout || '').split('\n').map((line) => line.trim()).filter(Boolean)
+  // Neue, noch nicht hinzugefuegte Dateien stehen in keinem Diff. Ohne diesen
+  // Teil waere eine frisch angelegte Datei fuer den Bereichslauf unsichtbar.
+  const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard', '--'], { encoding: 'utf8' })
+  return [...new Set(`${result.stdout || ''}\n${untracked.status === 0 ? untracked.stdout || '' : ''}`
+    .split('\n').map((line) => line.trim()).filter(Boolean))]
 }
 function resolveScope() {
   if (scopeArg !== 'auto') {
@@ -230,6 +243,7 @@ function resolveScope() {
 }
 const scopePlan = scopeMode ? resolveScope() : null
 if (scopePlan) {
+  if (fastScope) scopePlan.suites = scopePlan.suites.filter((key) => FAST_KEYS.has(key))
   if (scopePlan.unknown.length) {
     console.error(`Datei ohne Bereich: ${scopePlan.unknown.join(', ')} — Bereich in factory/test/scope.mjs ergaenzen.`)
     process.exit(1)
@@ -245,7 +259,7 @@ if (scopePlan) {
     process.exit(1)
   }
   process.on('exit', () => releaseScopeLock(scopeLock.file))
-  console.log(`SCOPE  bereiche=${scopePlan.areas.join(',')} suiten=${scopePlan.suites.length}${scopePlan.files.length ? ` dateien=${scopePlan.files.length} basis=${scopePlan.base}` : ''}`)
+  console.log(`SCOPE  bereiche=${scopePlan.areas.join(',')} suiten=${scopePlan.suites.length}${fastScope ? ' fast' : ''}${scopePlan.files.length ? ` dateien=${scopePlan.files.length} basis=${scopePlan.base}` : ''}`)
 }
 // Was in diesem Lauf absichtlich nicht dran war, heisst `skip` und nicht `0`:
 // eine Null waere eine Behauptung ueber einen Test, der nie lief.

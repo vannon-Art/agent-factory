@@ -36,7 +36,11 @@ const lineMismatch = []
 for (const row of rows) {
   const full = path.join(ROOT, row.path)
   if (!fs.existsSync(full)) continue
-  const buf = read(row.path)
+  const raw = read(row.path)
+  // Die CSV misst die Blob-Form (LF). Ein Windows-Checkout hat CRLF, ein
+  // Linux-Runner LF; beide sollen dasselbe Gate bestehen. Normalisiert wird
+  // hier, nicht in der CSV — sonst haengt Gate 0 am Zeilenende der Maschine.
+  const buf = raw.includes(0) ? raw : Buffer.from(raw.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')
   if (buf.length !== row.bytes) sizeMismatch.push(`${row.path}: ${buf.length}/${row.bytes}`)
   if (!buf.includes(0)) {
     const lines = buf.toString('utf8').split('\n').length - (buf.length && buf[buf.length - 1] === 10 ? 1 : 0)
@@ -48,17 +52,27 @@ ok('gate0.inventory_lines', lineMismatch.length === 0, lineMismatch.slice(0, 3).
 
 // Zusammengesetzt, damit dieser Test nicht auf sich selbst anschlaegt.
 const forbidden = ['docs/' + 'banners/build.mjs', 'artifacts/' + 'dice-mission/journal-auswertung.mjs']
+// Der Walk betritt ausgeschlossene Baeume gar nicht. `readdirSync({recursive})`
+// las erst alles (im CI nach `npm ci` zehntausende Dateien) und filterte danach:
+// 12-17 s fuer einen Test, der 1 s braucht, und im CI ein Timeout.
+const SKIP_TREES = ['node_modules', 'factory/data', 'factory/state', 'factory/secrets', 'factory/test/.browser-libs', 'factory/test/.tmp', '.git']
+function* walkSources(dir) {
+  let entries = []
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch { return }
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name)
+    const rel = path.relative(ROOT, full).split(path.sep).join('/')
+    if (SKIP_TREES.some((skip) => rel === skip || rel.startsWith(`${skip}/`))) continue
+    if (entry.isDirectory()) yield* walkSources(full)
+    else yield { full, rel, name: entry.name }
+  }
+}
 const refs = []
-for (const entry of fs.readdirSync(ROOT, { recursive: true, withFileTypes: true })) {
-  if (!entry.isFile() || entry.name === 'baseline-gate.mjs') continue
-  const full = path.join(entry.parentPath, entry.name)
-  const rel = path.relative(ROOT, full).split(path.sep).join('/')
-  if (rel.startsWith('node_modules/') || rel.startsWith('factory/data/') || rel.startsWith('factory/state/') ||
-      rel.startsWith('factory/secrets/') || rel.startsWith('factory/test/.browser-libs/') ||
-      rel.startsWith('factory/test/.tmp') || rel.startsWith('.git/')) continue
+for (const entry of walkSources(ROOT)) {
+  if (entry.name === 'baseline-gate.mjs') continue
   if (!/\.(mjs|js|json|md)$/.test(entry.name)) continue
-  const body = fs.readFileSync(full, 'utf8')
-  if (forbidden.some((needle) => body.includes(needle))) refs.push(rel)
+  const body = fs.readFileSync(entry.full, 'utf8')
+  if (forbidden.some((needle) => body.includes(needle))) refs.push(entry.rel)
 }
 ok('gate0.no_old_docs_refs', refs.length === 0, refs.slice(0, 3).join(', '))
 

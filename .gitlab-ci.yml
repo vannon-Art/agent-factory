@@ -1,0 +1,92 @@
+# GitLab-Gate. Der Plan-Job liest den Diff und erzeugt eine Child-Pipeline:
+# ein Job je betroffenem Bereich, alle parallel. Auf dem Default-Branch laeuft
+# das volle Gate plus der separierte Block.
+#
+# Die Zuordnung Pfad -> Bereich -> Suiten steht in `factory/test/scope.mjs`.
+# Hier steht keine zweite Liste.
+#
+# Lokal dieselbe Logik ohne GitLab:
+#   npm test                 # nur eigene Aenderungen, nur schnelle Suiten
+#   npm run test:scope       # betroffene Bereiche, alle Suiten
+#   npm run test:full        # das volle Gate
+stages:
+  - plan
+  - test
+  - gate
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+default:
+  interruptible: true
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+
+plan:
+  stage: plan
+  image: node:26-bookworm-slim
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+  script:
+    - node factory/tools/ci-plan.mjs --out scope.yml
+  artifacts:
+    paths:
+      - scope.yml
+    expire_in: 1 day
+
+scope:
+  stage: test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+  needs:
+    - plan
+  trigger:
+    include:
+      - artifact: scope.yml
+        job: plan
+    strategy: depend
+
+# Ab hier: Default-Branch. Das Gate ist die Standardlinie (fast-Pool), der
+# separierte Block laeuft parallel dazu. Beide zusammen sind der Stand, den
+# `verify.mjs` als gate+separated ausweist.
+gate:
+  stage: gate
+  image: node:26-bookworm-slim
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    FACTORY_TEST_JOBS: "4"
+    FACTORY_TEST_YIELD: "0"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run test:native
+  timeout: 30m
+
+separated:
+  stage: gate
+  image: node:26-bookworm-slim
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    FACTORY_TEST_YIELD: "0"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run test:separated
+  timeout: 30m

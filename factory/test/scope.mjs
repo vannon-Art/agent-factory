@@ -30,7 +30,7 @@ export const AREAS = Object.freeze({
   router: {
     prefixes: [
       'factory/lib/router.mjs', 'factory/lib/llm.mjs', 'factory/lib/llm/', 'factory/lib/providers.mjs',
-      'factory/lib/provider-',       'factory/lib/model-router.mjs', 'factory/lib/weighting.mjs',
+      'factory/lib/provider-', 'factory/providers/', 'factory/lib/model-router.mjs', 'factory/lib/weighting.mjs',
       'factory/lib/capability-store.mjs', 'factory/lib/router/', 'factory/lib/routing-policy.mjs',
     ],
     suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'smartRouterMetrics', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt', 'externalProviders'],
@@ -39,7 +39,9 @@ export const AREAS = Object.freeze({
     // `factory/shared/` steht hier, weil die Ereignis-Sprache den sichtbaren
     // Satz der Oberflaeche liefert; ein Fehler dort ist ein UI-Fehler. Der
     // Daemon liefert die Datei unter /ui/ aus, also ist sie UI-Flaeche.
-    prefixes: ['factory/web/', 'factory/ui/', 'factory/ui-dist/', 'factory/shared/', 'vite.config.js'],
+    // `artifacts/` sind die Belege der UI-Laeufe (Screenshots); ohne Zuordnung
+    // wuerde ein lokaler Lauf mit untracked Bildern den Planer abbrechen.
+    prefixes: ['factory/web/', 'factory/ui/', 'factory/ui-dist/', 'factory/shared/', 'artifacts/', 'vite.config.js'],
     suites: ['graph', 'uiModules', 'l4Selectors', 'projection', 'performance', 'uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'stageDialog', 'portraits', 'uiScheduler', 'ereignisSprache'],
   },
   mission: {
@@ -84,6 +86,12 @@ export const AREAS = Object.freeze({
     prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/'],
     suites: ['runtimeMode', 'auth', 'authRead', 'controlPlaneE2e', 'hooks', 'daemonIdentity', 'rpmClock', 'ereignisSprache', 'workspaceRegistry', 'workspaceIsolation', 'baselineGate'],
   },
+  // Doku und Inventar: kein Fachverhalten, aber Gate 0 misst genau ihre
+  // Bytes. Ein Doku-Commit ohne diesen Bereich liefe nie durch eine Pruefung.
+  docs: {
+    prefixes: ['docs/', 'factory/docs-dataflow/', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE'],
+    suites: ['baselineGate'],
+  },
   identity: {
     prefixes: ['factory/lib/identities.mjs', 'factory/lib/roles.mjs', 'factory/lib/forum/', 'factory/lib/prompt', 'factory/lib/legacy-team.mjs', 'factory/lib/review-independence.mjs'],
     suites: ['identities', 'legacyTeam', 'forum', 'promptPlan', 'reviewIndependence', 'preflight'],
@@ -97,8 +105,8 @@ export const AREAS = Object.freeze({
   tests: {
     // `uiBundleFresh` steht hier, weil `.gitattributes` und der Build die Bytes
     // der UI pruefen; die uebrigen UI-Suiten brauchen diesen Anlass nicht.
-    prefixes: ['factory/test/', 'factory/tools/', 'package.json', 'package-lock.json', '.gitattributes', '.githooks/'],
-    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh'],
+    prefixes: ['factory/test/', 'factory/tools/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/'],
+    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan'],
   },
   metrics: {
     // `factory/metrics/sync.mjs` schreibt nach `factory/data/metrics/`.

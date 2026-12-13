@@ -56,12 +56,11 @@ while (at < out.length) {
   const start = nl + 1
   const body = out.slice(start, start + size)
   const binary = body.includes(0)
-  // Das Gate misst den **Checkout**, nicht den Blob. `core.autocrlf=true`
-  // schreibt LF als CRLF; `.npmrc` ist im Blob 19 und auf Platte 20 Bytes.
-  // Deshalb dieselbe Transformation wie der Checkout: LF -> CRLF.
-  const text = binary
-    ? body
-    : Buffer.from(body.toString('utf8').replace(/\r\n/g, '\n').replace(/\n/g, '\r\n'), 'utf8')
+  // Gemessen wird die **Blob-Form** (LF), nicht die Arbeitskopie. Ein
+  // Windows-Checkout schreibt CRLF, ein Linux-Runner LF; die CSV darf nicht
+  // davon abhaengen. CRLF im Blob wird ebenfalls auf LF gebracht, damit
+  // `baseline-gate` auf beiden Plattformen dieselbe Zahl sieht.
+  const text = binary ? body : Buffer.from(body.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')
   sizeOf.set(sha, text.length)
   linesOf.set(sha, binary ? 0 : text.toString('utf8').split('\n').length - (text.length && text[text.length - 1] === 10 ? 1 : 0))
   if (!purposeOf.has(sha) && !binary) {

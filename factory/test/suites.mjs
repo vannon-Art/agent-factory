@@ -83,6 +83,9 @@ export const NATIVE_SUITES = [
   // Die drei Stellen, die vorher still fingen: Store-Abonnent, kaputter
   // Event-Frame, gescheiterte Scoring-Probe. Je Stelle ein geloggter Fehler.
   { key: 'catchLogs', script: 'catch-logs.mjs', estMs: 3115, fast: true },
+  // CI-Planer: Diff -> Bereiche -> eine Child-Pipeline, ein Job je Bereich.
+  // Reine Funktion; der Test braucht weder Git noch Netz.
+  { key: 'ciPlan', script: 'ci-plan.mjs', estMs: 300, fast: true },
   // Kleine Dateien bleiben nur klein, wenn ein Lauf es prueft. Grenze 400,
   // Bestand in `loc-baseline.json`, Wachstum eines Eintrags ist rot. Gate,
   // weil eine Grenze ohne Gate beim naechsten Feature nur eine Bitte ist.
@@ -98,7 +101,9 @@ export const NATIVE_SUITES = [
   // Aufgaben duerfen sich nicht sehen.
   { key: 'workspaceIsolation', script: 'workspace-isolation.mjs', estMs: 5000, fast: true },
   // Gate 0 und 0.5: Inventar, alte Pfade, alle DB-Stores. Der Test liest nur.
-  { key: 'baselineGate', script: 'baseline-gate.mjs', estMs: 6000, fast: true },
+  // Gemessen 9-12 s (749 Zeilen Inventar, Windows-Dateisystem); das alte
+  // 6-s-Fenster riss im CI-Klon unter Last. Kein Sollwert, eine Messung.
+  { key: 'baselineGate', script: 'baseline-gate.mjs', estMs: 9000, fast: true },
   // 1b. Atomare Patch-Engine: Plan, Apply, Rollback, Pfadgrenzen.
   { key: 'patches', script: 'patches.mjs', estMs: 92 },
   // Crash-/Parallelprobe: das Kind stirbt nach dem ersten Schreibvorgang per

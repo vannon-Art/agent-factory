@@ -67,11 +67,13 @@ Alle **Runtime**-Suiten sind grün, darunter `routing-exhausted`,
 - **Zeilenlimit.** `ddl/core.mjs` 261 + neu `ddl/sessions.mjs` 158, in
   `db/schema.mjs` in derselben Transaktion.
 - **Inventar.** `factory/tools/inventory.mjs` erzeugt `INVENTAR.csv` aus dem
-  Git-Index (oder `--head`), nicht aus der Arbeitskopie. Bytes und Zeilen werden
-  in der **Checkout-Form** gemessen (LF→CRLF wie `core.autocrlf=true`); sonst
-  kodiert die CSV fremde, uncommittete Änderungen und ein sauberer Checkout
-  fällt durch Gate 0. Beweis: `git archive $(git write-tree)` → `baseline-gate`
-  → `Gate 0 und Gate 0.5 gruen`.
+  Git-Index (oder `--head`), nicht aus der Arbeitskopie. Gemessen wird die
+  **Blob-Form** (LF), nicht der Checkout: ein Windows-Baum hat CRLF, ein
+  Linux-Runner LF. `baseline-gate` normalisiert beim Vergleich CRLF→LF, damit
+  dieselbe CSV auf beiden Plattformen gilt. Sonst kodiert die CSV fremde,
+  uncommittete Änderungen und ein sauberer Checkout fällt durch Gate 0.
+  Beweis: `git archive HEAD` und ein frischer Klon → `baseline-gate` →
+  `Gate 0 und Gate 0.5 gruen`.
   `INVENTAR.md` behauptet keine PASS-Zahl mehr ohne Lauf.
 - **Budgets.** Gemessen und gesetzt: `workspaceIsolation` 5000 ms,
   `baselineGate` 6000 ms, `providerOutage` 30000 ms, `keyless` 5000 ms.

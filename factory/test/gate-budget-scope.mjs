@@ -87,7 +87,10 @@ try {
   const lock = acquireScopeLock(tmp)
   const second = acquireScopeLock(tmp)
   releaseScopeLock(lock.file)
-  ok('scope.lock_is_exclusive', lock.ok === true && second.ok === false, `zweit=${second.ok}`)
+  // `erst` und der Fehler gehoeren in die Zeile: ein gescheiterter Erstversuch
+  // (z. B. Temp nicht schreibbar) sah vorher wie ein erfolgreicher Test aus.
+  ok('scope.lock_is_exclusive', lock.ok === true && second.ok === false,
+    `erst=${lock.ok} zweit=${second.ok}${lock.error ? ` fehler=${lock.error.message}` : ''}`)
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true })
 }
