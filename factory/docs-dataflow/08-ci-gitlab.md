@@ -67,9 +67,10 @@ gegen `origin/main` (ohne Remote: `HEAD~1`), Bereichslauf, `--fast`.
 
 ## 5. Grenzen
 
-- **Remote:** `origin` zeigt auf `vannon-Art/factory-prerelease` (privat). Ein
-  Push auf `main` startet `gate` und `separated`; ein Merge Request startet den
-  Bereichsplan. Der Planer nutzt `origin/main` als Fallback.
+- **Remote:** `origin` zeigt auf das private GitLab-Projekt; den aktuellen
+  Pfad nennt `git remote -v`. Ein Push auf `main` startet `gate` und danach
+  `separated`; ein Merge Request startet den Bereichsplan. Der Planer nutzt
+  `origin/main` als Fallback.
 - **`uiBundleFresh` bleibt rot**, solange der eingecheckte UI-Stand nicht zum
   gebauten Bundle passt. Der Bereich gehoert dem UI-Stream; ohne `build:ui` im
   Runtime-Bereich ist das kein CI-Fehler, den dieser Lauf beheben darf.

@@ -34,7 +34,7 @@
 "factory/docs-dataflow/05-delta-routing-calibration.md","factory/docs-dataflow","4885","84","md","Slice 5 — Delta: Stand aus dem Worktree nachgezogen (Routing-Kalibrierung + Messhistorie)"
 "factory/docs-dataflow/06-runtime-status.md","factory/docs-dataflow","9630","164","md","06 — Runtime-Status Phase 4A"
 "factory/docs-dataflow/07-ui-runtime-contract.md","factory/docs-dataflow","5183","125","md","07 — UI-Runtime-Vertrag"
-"factory/docs-dataflow/08-ci-gitlab.md","factory/docs-dataflow","4198","81","md","08 — GitLab-Gate und lokale Kurzlinie"
+"factory/docs-dataflow/08-ci-gitlab.md","factory/docs-dataflow","4235","82","md","08 — GitLab-Gate und lokale Kurzlinie"
 "factory/experiments/rpm-baseline.mjs","factory/experiments","10933","307","mjs","RPM-Baseline: misst das echte Anfrage-Limit je Key."
 "factory/hooks/freebuff-hooks.json","factory/hooks","510","26","json","JSON-Daten"
 "factory/hooks/freebuff-hooks.mjs","factory/hooks","3514","107","mjs","Optionaler IDE-Adapter. Die Grenze ist factory/lib/hooks.mjs und laeuft im"
