@@ -461,6 +461,10 @@ export const NATIVE_SUITES = [
   // waren noetig, solange der Kontrolljob am RPM-Fenster wartete — das kostete
   // 38 Suiten das Gate-Budget.
   { key: 'providerOutage', script: 'provider-outage.mjs', estMs: 30000, fast: true },
+  // Zwei externe Provider gegen lokale Stubs: Template, Env-Base-URL, Key im
+  // Pool, Erfolg plus die getrennten Fehlerpfade 90 (nicht erreichbar) und
+  // 91 (Schluessel abgelehnt). Kein echtes Netz, keine Ambient-Keys.
+  { key: 'externalProviders', script: 'external-providers.mjs', estMs: 41000, fast: true },
   // Live-Pfad gegen den Daemon mit Provider-Stub auf festem Port 7804.
   { key: 'routingLive', script: 'routing-live.mjs', estMs: 1604, lock: 'port-7804' },
   // Schreibfreigabe: fehlende Freigabe blockt, erteilte Freigabe schreibt.

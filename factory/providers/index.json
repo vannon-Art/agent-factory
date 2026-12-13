@@ -581,6 +581,92 @@
     }
   },
   {
+    "id": "zai",
+    "name": "Z.ai (GLM)",
+    "baseUrl": "https://api.z.ai/api/paas/v4",
+    "defaultModel": "",
+    "models": [],
+    "contextWindow": 131072,
+    "rpmLimit": 20,
+    "keyEnv": [
+      "ZAI_API_KEY"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 32768,
+    "free": false,
+    "allowAnyModel": true,
+    "docs": "https://api.z.ai/api/paas/v4",
+    "notes": "OpenAI-kompatibel. Base-URL aus ZAI_BASE_URL, Key aus ZAI_API_KEY (Overlay oder Prozess). Modell-IDs behauptet die Vorlage nicht: /models oder /api/config/models fuellen den Pool. Credentials nur an api.z.ai oder per ZAI_ALLOWED_HOSTS freigegebene Hosts.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-13T00:00:00.000Z",
+      "expiresAt": "2027-01-12T00:00:00.000Z",
+      "source": "conservative-template",
+      "trust": "unknown",
+      "maxOutputTokens": 32768,
+      "outputReservation": 32768,
+      "tokenizer": "unknown",
+      "tokenCountMethod": "utf8-bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": null,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": 20,
+      "tpmLimit": null,
+      "inflightLimit": null,
+      "freeTier": {
+        "requestsPerDay": null,
+        "tokensPerDay": null,
+        "note": "Kein Free-Tier behauptet; RPM 20 ist konservative Routing-Politik und wird zur Laufzeit kalibriert."
+      }
+    }
+  },
+  {
+    "id": "inpherio",
+    "name": "Inpherio",
+    "baseUrl": "https://inpherio.co.uk/v1",
+    "defaultModel": "",
+    "models": [],
+    "contextWindow": 32768,
+    "rpmLimit": 20,
+    "keyEnv": [
+      "INPHERIO_API_KEY"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 8192,
+    "free": false,
+    "allowAnyModel": true,
+    "docs": "https://inpherio.co.uk/v1",
+    "notes": "OpenAI-kompatibel. Base-URL aus INPHERIO_BASE_URL, Key aus INPHERIO_API_KEY. Keine Modell-IDs in der Vorlage; Discovery oder /api/config/models fuellt den Pool. Credentials nur an inpherio.co.uk oder per INPHERIO_ALLOWED_HOSTS freigegebene Hosts.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-13T00:00:00.000Z",
+      "expiresAt": "2027-01-12T00:00:00.000Z",
+      "source": "conservative-template",
+      "trust": "unknown",
+      "maxOutputTokens": 8192,
+      "outputReservation": 8192,
+      "tokenizer": "unknown",
+      "tokenCountMethod": "utf8-bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": null,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": 20,
+      "tpmLimit": null,
+      "inflightLimit": null,
+      "freeTier": {
+        "requestsPerDay": null,
+        "tokensPerDay": null,
+        "note": "Kein Free-Tier behauptet; RPM 20 ist konservative Routing-Politik und wird zur Laufzeit kalibriert."
+      }
+    }
+  },
+  {
     "id": "custom",
     "name": "Eigener OpenAI-Endpoint",
     "baseUrl": "",

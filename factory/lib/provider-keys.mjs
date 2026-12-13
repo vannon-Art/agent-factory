@@ -7,8 +7,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { ROOT } from './store.mjs'
 import { dataEnv, effectiveEnv, projectEnv, resolveEnv, ENV_NAMES } from './env.mjs'
 import { keyParts, MAX_PROVIDER_KEYS } from './keys.mjs'
-import { modelFamily, providers } from './provider-catalog.mjs'
-import { capabilityFor, normalizeBaseUrl } from './provider-model.mjs'
+import { activeProviderId, modelFamily, providers } from './provider-catalog.mjs'
+import { capabilityFor, normalizeBaseUrl, providerModel } from './provider-model.mjs'
 
 // Alle Key-Namen, die die UI anbieten/testen darf (Provider plus Legacy).
 export function allKeyNames() {
@@ -104,7 +104,9 @@ export function providerStatus() {
       auth: p.auth,
       docs: p.docs,
       notes: p.notes,
-      baseUrl: normalizeBaseUrl(p.baseUrl),
+      // Die Anzeige nennt die URL, die der Router tatsaechlich nutzt: Overlay
+      // und FACTORY_BASE_URL eingeschlossen. Die Vorlage ist nur der Fallback.
+      baseUrl: normalizeBaseUrl(providerModel(p, undefined, undefined, p.id === activeProviderId()).baseUrl || p.baseUrl),
       defaultModel: p.defaultModel,
       models: p.models.map((model) => ({
         ...model,

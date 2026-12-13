@@ -8,6 +8,7 @@ import {
   reloadProviders, templateModelIds,
 } from './providers.mjs'
 import { keyCount, keyValueFor, keyValue, reloadKeys, modelConfig } from './router.mjs'
+import { assertCredentialTarget } from './provider-trust.mjs'
 import {
   mergeFetchedModels, parseModelPayload, payloadLooksComplete, removeFromPool, upsertCatalogModel,
 } from './model-catalog.mjs'
@@ -131,7 +132,8 @@ export async function fetchProviderModels(body = {}) {
   // Key-Problem. Der Key bleibt optional und wird nie protokolliert.
   const key = provider.auth === 'none' ? '' : keyValueFor(provider.id, 0)
   // Ohne Key keinen leeren Bearer-Header senden: manche Gateways lehnen das ab,
-  // obwohl die Liste oeffentlich waere.
+  // obwohl die Liste oeffentlich waere. Mit Key gilt die Host-Freigabe.
+  if (key) assertCredentialTarget(provider.id, base)
   const headers = key ? authHeaders(provider.auth, key, model.headers) : { ...model.headers }
   let response
   try {

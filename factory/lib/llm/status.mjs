@@ -62,6 +62,9 @@ export const CODE_EXITS = Object.freeze({
   keys_busy: 3,
   key_rejected: 91,
   bad_request: 89,
+  // Ein Zielhost ausserhalb der Freigabe ist eine Konfiguration, die nicht
+  // wiederholbar besser wird: Client-Fehler, kein Provider-Ausfall.
+  untrusted_host: 89,
   provider_unavailable: 90,
   context_overflow: 93,
   no_pool_model: 94,

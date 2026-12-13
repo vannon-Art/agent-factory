@@ -2,8 +2,13 @@
 // `llm.mjs`: gleiche URL, gleiche Header, gleicher Body, gleiches Zeitlimit.
 import { authHeaders } from '../providers.mjs'
 import { keyValueFor } from '../router.mjs'
+import { assertCredentialTarget } from '../provider-trust.mjs'
 
 export function buildRequest({ route, keyIndex, messages, toolDefs, finalOnly, config, reasoningEffort = '' }) {
+  // Vor dem Header: ein Key geht nur an einen freigegebenen Host. Sonst bricht
+  // der Aufruf mit `untrusted_host` ab, statt das Secret an eine fremde
+  // Base-URL zu schicken.
+  if (route.model.auth !== 'none') assertCredentialTarget(route.providerId, route.model.baseUrl)
   return {
     url: `${route.model.baseUrl}/chat/completions`,
     init: {

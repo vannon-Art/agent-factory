@@ -2,6 +2,7 @@
 // Der Wert verlaesst diese Datei nicht in Richtung Antwort oder Trace.
 import { modelConfig } from './router.mjs'
 import { authHeaders } from './providers.mjs'
+import { assertCredentialTarget } from './provider-trust.mjs'
 
 const TIMEOUT_MS = 15000
 
@@ -34,6 +35,8 @@ async function call(fn, timeout = TIMEOUT_MS) {
 export async function testKey({ name, value, providerId, model: wantedModel }) {
   const model = modelConfig(wantedModel, providerId)
   const base = String(model.baseUrl || '').replace(/\/+$/, '')
+  // Der Test-Key ist ein Secret wie jeder andere: nur an freigegebene Hosts.
+  if (model.auth !== 'none') assertCredentialTarget(model.provider, base)
   const headers = {
     'Content-Type': 'application/json',
     ...authHeaders(model.auth, value, model.headers),

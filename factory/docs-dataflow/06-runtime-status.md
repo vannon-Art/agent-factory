@@ -11,11 +11,30 @@ dem parallelen UI-Workstream und wurden nicht geändert.
 | --- | --- | --- | --- | --- | --- | --- |
 | Baseline (Phase-4A-Start, `17eab92`) | Abbruch nach 295 s | 1 | — | mehrere | 2 | — |
 | Abschluss (Lauf 5) | **478 s** | **1** | **763** | **7** | 0 | 7 |
+| Externe Provider (Lauf 6) | **540 s** | **1** | **784** | **8** | 0 | 8 |
 
 `node factory/test/verify.mjs` schreibt im Abschlusslauf:
 `SUMMARY PASS=763 FAIL=7 missing=7 required=763 not_run=7` und
 `GATE fail: baselineGate, uiBundleFresh, locLimit, graph, mission`.
 `not_run=7` sind Chromium-/Systemlib-Suiten und der Release-Lauf ohne Remote.
+
+Lauf 6 (`gate+separated`, Stand nach Abschnitt 2a) zählt **784 PASS, 8 FAIL**.
+Davon waren drei rot durch diesen Lauf selbst und sind behoben und einzeln
+nachgeprüft: die fehlenden Manifeste für `externalProviders` und `keyless`
+(`runner-gate` jetzt 0) und ein leerer Catch in `external-providers.mjs:111`
+(`catch-hygiene` jetzt 221/221 begründet). Es bleiben die fünf Suiten aus
+Abschnitt 3 (Worktree-Gate, UI-Bundle, Zeilenlimit, Graph, Release ohne
+Remote) plus das vorbestehende `model-pool` (nicht Teil der Standardlinie).
+
+Lauf 6b (zweiter Vollauf, parallel zum UI-Workstream) zaehlt **785 PASS,
+9 FAIL** in **649 s**. Vier der neun sind **Timeouts unter Last**, keine
+Assertion-Fehler: `workspaceIsolation` (10,3 s), `baselineGate` (16,9 s),
+`keyless` (10,1 s), `browserPin` (4,2 s) rissen ihr Budget. Einzeln
+nachgeprueft: `workspace-isolation` 7 s Exit 0, `routing-keyless` 8 s Exit 0,
+`browser-pin` 2 s Exit 0; `baseline-gate` ist im schmutzigen Worktree rot und
+im sauberen Archiv gruen (Abschnitt 2). `catchHygiene` und `uiBundleFresh`
+waren in 6b gruen. `falsification.block_holds_plan` war in 6a gruen, in 6b
+rot — flaky, keinem Provider-Pfad zuzuordnen.
 
 Alle **Runtime**-Suiten sind grün, darunter `routing-exhausted`,
 `route-provenance`, `routing-fallback`, `routing-keyless` (8,5 s, Exit 0),
@@ -59,6 +78,40 @@ Alle **Runtime**-Suiten sind grün, darunter `routing-exhausted`,
 - **Testmüll.** Zwölf versehentlich committete Artefakte gelöscht; Test-
   Temp-Bäume stehen jetzt in `.gitignore`.
 
+## 2a. Externe Provider: Z.ai und Inpherio (Lauf 6)
+
+Beide sind echte Templates in `factory/providers/index.json`, keine Konstanten
+im Router. Der Router liest sie ueber `providers()` und zeigt sie in
+`/api/providers` und `/api/config` — weil `providerStatus()` sie aus derselben
+Liste baut, die auch der Aufrufpfad nutzt.
+
+- **Template.** `zai`: `https://api.z.ai/api/paas/v4`, Key-Env `ZAI_API_KEY`,
+  `allowAnyModel: true`, kein behaupteter Modellname. `inpherio`:
+  `https://inpherio.co.uk/v1`, Key-Env `INPHERIO_API_KEY`, gleiche Form.
+  Modell-IDs fuellen `/models` (Discovery) oder `/api/config/models`; die
+  Vorlage erfindet keine.
+- **Base-URL.** `<ID>_BASE_URL` ist generisch und schlaegt das Template.
+  `providerStatus()` meldete bisher die Template-URL statt der wirksamen;
+  seit Lauf 6 nennt `/api/providers` die URL, die der Router tatsaechlich ruft.
+- **Key→Host.** Neu `factory/lib/provider-trust.mjs`: freigegeben ist der
+  Template-Host, Loopback (Tests, lokale Stubs) und jeder Host aus
+  `<ID>_ALLOWED_HOSTS`. Jeder andere Host bekommt **keinen** Header; der
+  Aufruf bricht mit `untrusted_host` ab (Exit 89) statt still ohne Key zu
+  senden. Geprueft an vier Stellen: `llm/request.mjs`, `capability-store.mjs`,
+  `keycheck.mjs`, `provider-settings.mjs`.
+- **Fehlerpfade getrennt.** „Host nicht erreichbar“ endet `failed/90`
+  (`Provider nicht erreichbar (netz)`), „Auth abgelehnt“ endet `failed/91`
+  (`Schluessel abgelehnt (HTTP 401, zai/…)`). Beide terminal, kein Retry in
+  eine Endlosschleife.
+- **Beweis.** `factory/test/external-providers.mjs`: 22 Pruefungen, 41 s,
+  vier Daemons gegen lokale Stubs, keine Ambient-Keys (`stripProviderKeys`).
+  Je Provider ein Job mit Exit 0, Stub sieht `model` + `Authorization`,
+  `/api/providers` nennt Key und Stub-Base-URL. Dazu die Trust-Regeln ohne
+  Daemon und die beiden Fehlerpfade.
+- **Overlay ohne Shell.** `node factory/tools/key-pool.mjs zai inpherio`
+  liefert `zai 1` und `inpherio 3`; die Werte bleiben in der Datei.
+  `ZAI_CANDIDATE_KEYS` ist entfernt — kein Datenfeld ohne Consumer.
+
 ## 3. Verbleibend rot — mit Beleg
 
 1. **`locLimit`** — `factory/web/SmartRouterGraph.jsx: 407 Zeilen` (nicht in
@@ -70,7 +123,12 @@ Alle **Runtime**-Suiten sind grün, darunter `routing-exhausted`,
    wurde im Worktree geändert, ohne dass der Bundle-Stand dazu passt. UI-Build.
 4. **`mission` (`mission.release_ready`)** — `awaiting_release/blocked
    (Repo ohne Remote)`. Ohne Remote gibt es keinen Release-Pfad.
-5. **`baselineGate`** — im Worktree rot an drei Stellen:
+5. **`model-pool`** (`pool.http_empty_pool_blocks_job`, vorbestehend) — der
+   Job bleibt nach dem Leeren des Pools 12 s `running` statt `failed/94`. Am
+   HEAD `051527d` in einem sauberen Archiv reproduziert (dort zusaetzlich
+   `pool.http_stale_template_protected`), also keine Regression aus Lauf 6.
+   Die Ursache liegt im Leer-Pool-Pfad, nicht in den Provider-Templates.
+6. **`baselineGate`** — im Worktree rot an drei Stellen:
    `.gitignore: 500/505`, `AGENTS.md: 3213/3271` (CRLF gegen die Checkout-Form)
    und `docs/ASSET-INVENTORY.md: 7088/6020` (fremde, uncommittete Änderung).
    Die CSV ist commit-konsistent; ein sauberer Checkout ist grün (Abschnitt 2).
@@ -80,12 +138,13 @@ Alle **Runtime**-Suiten sind grün, darunter `routing-exhausted`,
 - Ablage: `factory/data/env` (`DATA_DIR/env`), per `.gitignore` ausgeschlossen.
   **Nicht** `factory/.env`: das Projekt-.env wird von jedem Daemon-Test gelesen
   und würde echte Netzaufrufe auslösen.
-- Belegt ohne Shell-Variablen: `nvidia 3`, `openrouter 4`, `agnes 7` Keys im
-  Key-Pool (`reloadKeys`/`keyCount`). Weitere Notizen (Z.ai, Inpherio,
-  ElevenLabs, Hanzo, Uncenserd) liegen als `ZAI_*`, `INPHERIO_*`, `EXTRA_*`
-  daneben. Für sie gibt es **kein** Provider-Template; sie sind gespeichert,
-  aber nicht routbar.
-- Werte stehen weder in diesem Dokument noch im Chat.
+- Belegt ohne Shell-Variablen: `nvidia 3`, `openrouter 4`, `agnes 7`,
+  `zai 1`, `inpherio 3` Keys im Key-Pool (`reloadKeys`/`keyCount`, Werkzeug
+  `factory/tools/key-pool.mjs`). Z.ai und Inpherio haben ein Template und
+  stehen im Pool; `EXTRA_*` (ElevenLabs, Hanzo, Uncenserd) sind weiterhin nur
+  gespeicherte Notizen ohne Provider und ohne Route.
+- Werte stehen weder in diesem Dokument noch im Chat. `ZAI_CANDIDATE_KEYS`
+  wurde entfernt; der Bucket hatte keinen Consumer.
 
 ## 5. Repro
 
@@ -95,6 +154,8 @@ node factory/test/baseline-gate.mjs         # im sauberen Checkout: 15/15, Exit 
 node factory/test/routing-keyless.mjs       # 7/7, Exit 0
 node factory/test/route-provenance.mjs      # 8/8, Exit 0
 node factory/test/provider-outage.mjs       # 13/13, Exit 0 (~25 s)
+node factory/test/external-providers.mjs    # 22/22, Exit 0 (~41 s)
+node factory/tools/key-pool.mjs zai inpherio  # zai 1, inpherio 3 (keine Werte)
 node factory/test/schema-freeze.mjs         # 8/8, Exit 0
 node factory/test/loc-limit.mjs             # Exit 1 (nur UI-Dateien)
 node factory/test/verify.mjs                # 763 PASS, 7 FAIL, Exit 1 (478 s)

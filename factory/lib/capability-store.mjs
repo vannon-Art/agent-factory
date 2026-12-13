@@ -6,6 +6,7 @@ import { all, get, run, tx } from './db.mjs'
 import { nowIso } from './store.mjs'
 import { authHeaders, providerKeys, providerModel, providers } from './providers.mjs'
 import { metadataForModel, resolveCapability } from './model-capabilities.mjs'
+import { assertCredentialTarget } from './provider-trust.mjs'
 import { capabilityFromRow, preferCachedCapability } from './capability-cache.mjs'
 
 function modelIds(provider) {
@@ -198,6 +199,8 @@ export async function refreshCapabilityMetadata(providerId, { fetchImpl = fetch,
   // bleibt injizierbar (Tests geben einen Stub-Transport), der Produktionspfad
   // nutzt fetch. Der Fehler wird typisiert, damit die Route ihn uebersetzen
   // kann, statt ihn als internen Fehler zu verkleiden.
+  // Discovery sendet denselben Key; dieselbe Host-Regel wie im Chat-Pfad.
+  if (provider.auth !== 'none' && keys.length) assertCredentialTarget(provider.id, base)
   let response
   try {
     response = await fetchImpl(`${base}/models`, {

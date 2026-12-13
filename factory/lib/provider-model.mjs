@@ -5,6 +5,7 @@ import { isAgnesFlashModel } from './model-policy.mjs'
 import { resolveCapability } from './model-capabilities.mjs'
 import { cachedCapability } from './capability-cache.mjs'
 import { activeProvider, isRoutableModel } from './provider-catalog.mjs'
+import { credentialTargetAllowed, hostOf } from './provider-trust.mjs'
 
 export function capabilityFor(p, modelId) {
   const profile = resolveCapability(p, modelId)
@@ -40,13 +41,17 @@ export function providerModel(provider, wanted, env = effectiveEnv(), allowGloba
   const capability = capabilityFor(p, id)
   const scopedBase = env[`${p.id.toUpperCase().replace(/-/g, '_')}_BASE_URL`]
   const globalBase = allowGlobalBase ? env.FACTORY_BASE_URL : ''
+  const baseUrl = normalizeBaseUrl(globalBase || scopedBase || p.baseUrl)
   return {
     id,
     requested,
     valid,
     provider: p.id,
     providerName: p.name,
-    baseUrl: normalizeBaseUrl(globalBase || scopedBase || p.baseUrl),
+    baseUrl,
+    // Der Aufrufer darf einen Key nur an einen freigegebenen Host haengen.
+    credentialAllowed: p.auth === 'none' ? true : credentialTargetAllowed(p.id, baseUrl, env),
+    credentialHost: hostOf(baseUrl),
     // contextWindow/maxTokens bleiben als Legacy-Felder erhalten; die
     // Registry-Werte sind die aufgeloeste, konservative Wahrheit.
     contextWindow: capability.contextWindow,
