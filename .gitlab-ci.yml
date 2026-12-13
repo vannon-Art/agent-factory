@@ -45,7 +45,8 @@ plan:
 
 scope:
   stage: test
-  image: node:26-bookworm
+  # Trigger-Jobs fahren kein Script und nehmen kein `image`; die Child-Jobs
+  # bringen ihr eigenes mit.
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     # Ein manueller Lauf auf dem Default-Branch faehrt schon `gate`; der
