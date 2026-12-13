@@ -1,7 +1,7 @@
 "pfad","bereich","bytes","zeilen","typ","zweck"
 ".githooks/pre-push","root","389","7","ohne","Git-Hook"
 ".gitignore","root","508","27","ohne","Datei"
-".gitlab-ci.yml","root","3152","106","yml","GitLab-Gate. Der Plan-Job liest den Diff und erzeugt eine Child-Pipeline:"
+".gitlab-ci.yml","root","3395","110","yml","GitLab-Gate. Der Plan-Job liest den Diff und erzeugt eine Child-Pipeline:"
 ".npmrc","root","19","1","ohne","Datei"
 "AGENTS.md","root","3213","58","md","AGENTS.md — Factory_PreRelease (Arbeitsregeln)"
 "docs/ASSET-INVENTORY.md","docs","5896","124","md","Asset-Inventar „Büro 2.0“"

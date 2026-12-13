@@ -13,6 +13,7 @@ stages:
   - plan
   - test
   - gate
+  - separated
 
 workflow:
   rules:
@@ -88,7 +89,10 @@ gate:
   timeout: 30m
 
 separated:
-  stage: gate
+  # Eigene Stage: Gate und separierter Block teilen sich auf dem Runner zwei
+  # Kerne. Parallel reissen die Suite-Budgets (`restartResume`, `delegation`);
+  # seriell ist langsamer, aber die Grenzen messen wieder den Code.
+  stage: separated
   # `releaseLocal` ruft Git; ohne Binary bricht der Block ab, bevor er testet.
   image: node:26-bookworm
   rules:
