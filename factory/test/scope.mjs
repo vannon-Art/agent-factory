@@ -83,7 +83,7 @@ export const AREAS = Object.freeze({
     suites: ['analyticsRisk', 'analyticsTail', 'gammaCalibration', 'weightsDecay', 'runSummary', 'analyticsCusum', 'contextGammaGuard'],
   },
   config: {
-    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/'],
+    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs'],
     suites: ['runtimeMode', 'auth', 'authRead', 'controlPlaneE2e', 'hooks', 'daemonIdentity', 'rpmClock', 'ereignisSprache', 'workspaceRegistry', 'workspaceIsolation', 'baselineGate'],
   },
   // Doku und Inventar: kein Fachverhalten, aber Gate 0 misst genau ihre

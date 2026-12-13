@@ -12,6 +12,7 @@ import { agentStatuses } from '../agent-state.mjs'
 import { missionSummary } from '../mission.mjs'
 import { battleInflightTotal } from '../mission/battle.mjs'
 import { releaseSummary } from '../release-service.mjs'
+import { runtimeMetrics } from '../runtime-metrics.mjs'
 
 // Feldnamen und Reihenfolge sind HTTP-Vertrag (server.mjs /api/status, UI).
 // Nichts hier umsortieren, nichts umbenennen, nichts weglassen.
@@ -64,6 +65,9 @@ export function statusFor(state, sessionId = '') {
     agents: agents.filter((agent) => agent.state === 'active'),
     statuses: agentStatuses(),
     agentTotal: agents.length,
+    // Additiv: Prozess und Event-Loop sind Teil der Laufzeit, nicht der Jobliste.
+    // Ein Nutzer soll sehen, ob der Daemon selbst der Engpass ist.
+    runtime: runtimeMetrics(),
   }
 }
 

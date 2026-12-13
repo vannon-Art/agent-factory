@@ -15,6 +15,7 @@ factory/test/.browser-libs/
 factory/test/.last-run*
 factory/test/.restart-*
 factory/test/.resume*
+factory/test/.runtime-probe/
 
 *.log
 *.tmp
