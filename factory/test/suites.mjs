@@ -411,6 +411,10 @@ export const NATIVE_SUITES = [
   //     festen Port 7804, deshalb die Sperre.
   // Idempotenter CSV-Export, Ton-Templates und Status-Dialog der neun Rollen.
   { key: 'identities', script: 'identities.mjs', estMs: 865 },
+  // Der UI-Runtime-Vertrag (`docs-dataflow/07`) gegen die echten Route-Zweige.
+  // Reine Textpruefung, kein Daemon; ohne diesen Eintrag waere das Dokument
+  // wieder nur eine Behauptung.
+  { key: 'uiRuntimeContract', script: 'ui-runtime-contract.mjs', estMs: 150, fast: true },
   // Legacy-Team und Kompression: eigene Temp-DB, kein Netz, kein LLM. Die zwei
   // schnellen Suiten sichern Identitaet, Jobbindung und die Verdichtungsbuchhaltung.
   { key: 'legacyTeam', script: 'legacy-team.mjs', estMs: 250 },

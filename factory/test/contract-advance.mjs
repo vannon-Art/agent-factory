@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process'
 import { rm, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { assureOwnDaemon } from './lib/daemon-identity.mjs'
+import { stripProviderKeys } from './provider-env.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const TMP = path.join(ROOT, 'factory', 'test', '.contract-advance')
@@ -66,7 +67,7 @@ await rm(TMP, { recursive: true, force: true })
 await mkdir(TMP, { recursive: true })
 
 const env = {
-  ...process.env,
+  ...stripProviderKeys(process.env),
   FACTORY_PORT: String(PORT),
   FACTORY_HOST: '127.0.0.1',
   FACTORY_DATA_DIR: TMP,

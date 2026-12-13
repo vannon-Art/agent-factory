@@ -1466,6 +1466,18 @@ export const REQUIRED = {
     "uiBundle.build_ok",
     "uiBundle.byte_equal",
   ],
+  "uiRuntimeContract": [
+    "contract.auth_gate",
+    "contract.public_only_health",
+    "contract.routes_exist",
+    "contract.routing_brakeRpm",
+    "contract.routing_confidence",
+    "contract.routing_phase",
+    "contract.routing_safeRpm",
+    "contract.sse_documented",
+    "contract.table_present",
+    "contract.trace_documented",
+  ],
   "weights": [
     "weights.clamp01_edges",
     "weights.clamp01_no_local_copy",

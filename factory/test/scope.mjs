@@ -42,7 +42,7 @@ export const AREAS = Object.freeze({
     // `artifacts/` sind die Belege der UI-Laeufe (Screenshots); ohne Zuordnung
     // wuerde ein lokaler Lauf mit untracked Bildern den Planer abbrechen.
     prefixes: ['factory/web/', 'factory/ui/', 'factory/ui-dist/', 'factory/shared/', 'artifacts/', 'vite.config.js'],
-    suites: ['graph', 'uiModules', 'l4Selectors', 'projection', 'performance', 'uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'stageDialog', 'portraits', 'uiScheduler', 'ereignisSprache'],
+    suites: ['graph', 'uiModules', 'l4Selectors', 'projection', 'performance', 'uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'stageDialog', 'portraits', 'uiScheduler', 'uiRuntimeContract', 'ereignisSprache'],
   },
   mission: {
     prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/contracts/'],
