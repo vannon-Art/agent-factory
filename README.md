@@ -4,8 +4,6 @@ Eine lokale Fabrik für Agentenaufträge: Ein Daemon nimmt Arbeit an, zerlegt
 sie, verteilt sie an Rollen, prüft das Ergebnis gegen einen Contract und
 legt Belege ab. Die Oberfläche zeigt denselben Zustand, den die API liefert.
 
-![Übersicht](docs/images/uebersicht.png)
-
 Kein Cloud-Konto, kein fremder Server: die Factory läuft auf dem eigenen
 Rechner, spricht mit dem Modell-Provider deiner Wahl und schreibt in eine
 lokale SQLite-Datenbank. Fehlt ein Schlüssel oder ein Modell, sagt sie das.
@@ -40,7 +38,7 @@ factory/server.mjs ── Token-, Host- und Origin-Prüfer
         │
         ▼
 Orchestrator ── Queue, Worker, Heartbeat, Wiederaufnahme
-        │
+│
         ├── Rollen (factory/roles)      Anweisungen je Aufgabe
         ├── Werkzeuge                   Lesen, Suchen, Schreiben, Terminal
         ├── Contracts                   Prüfung des Ergebnisses
@@ -87,28 +85,24 @@ Es wird kein Gesicht erfunden.
 
 ## Oberfläche
 
-Vier Ansichten, ein Zustand:
+Fünf Ansichten, ein Zustand:
 
-- **Übersicht** – laufender Auftrag, Fortschritt, Figuren, vier Arbeitslisten.
-- **Warteschlange** – wartende Aufträge ändern (Text und Priorität); laufende
-  und fertige Aufträge sind sichtbar gesperrt.
-- **Fusion** – Unterschied vor dem Auslösen und Ergebnis danach.
+- **Chat** – der einzige Eingang. Ein Satz, ein Vorschlag mit Rolle, die
+  Freigabe startet den Job. Fortschritt kommt aus echten Job-Zuständen.
+- **Bühne** – Figuren, Zustand, Fortschritt und XP; öffnet sich, sobald
+  Arbeit läuft, und kehrt zurück, wenn sie endet.
+- **Quests** – wartende Aufträge ändern; laufende und fertige Aufträge sind
+  sichtbar gesperrt.
+- **Fusion** – zwei Skills verbinden, Vorher und Nachher mit den Werten aus
+  der API, keine zweite Rechnung.
 - **Forum** – Fäden lesen, Beitrag schreiben.
 
 Dazu der **Technik-Schrank** mit Rohdaten je Ansicht. Die Oberfläche pollt
-nicht doppelt und hält keinen zweiten Store: sie liest die API.
+nicht doppelt und hält keinen zweiten Store: sie liest die API. Auf 390 px
+bleibt der Chat bedienbar und die Navigation erreichbar;
+`prefers-reduced-motion` schaltet die Animationen ab.
 
-### Warteschlange
-
-![Warteschlange](docs/images/warteschlange.png)
-
-### Fusion
-
-![Fusion](docs/images/fusion.png)
-
-### Forum auf dem Handy
-
-![Forum mobil](docs/images/forum-mobil.png)
+[Die Oberfläche als Präsentation](https://agent-factory-ui-1nzddv.freebuff.site)
 
 ## Provider
 
@@ -155,7 +149,8 @@ Dafür stehen Diff, Trace, Test und Gegenprüfung daneben.
 
 ## Daten
 
-- **Global:** `factory/data/factory.db` – Registry, Schlüssel-Overlay,
+- **Global:**
+`factory/data/factory.db` – Registry, Schlüssel-Overlay,
   Gilde, Events.
 - **Je Workspace:** `factory/data/stores/<id>/factory.db` – Sessions, Jobs,
   Missionen, Eskalationen.
@@ -189,7 +184,8 @@ Fehler haben die Form `{ error, code, feld?, nextAction? }`.
 - `GET/POST /api/sessions` – Sessions lesen, anlegen, archivieren.
 - `POST /api/intake` und `/api/intake/preview` – Leiter entscheiden lassen.
 - Jobs und Missionen: einreihen, abbrechen, Nachricht in laufende Jobs.
-- `GET /api/board?sessionId=` – Forum, session-scharf oder global.
+- `GET
+/api/board?sessionId=` – Forum, session-scharf oder global.
 - `GET/POST/DELETE /api/workspaces` – Arbeitsbäume verwalten.
 - `GET /api/status?sessionId=`, `/api/events` (SSE), `/api/trace` – der
   Leitstand liest hierüber.
@@ -256,7 +252,8 @@ Für Preview- oder LAN-Zugriff gehören zusätzliche Adressen in
 ## Release
 
 Ein Release entsteht aus einem Git-Tag `v*`. Der Workflow liest die Version
-aus dem Tag, setzt sie in `package.json` und `package-lock.json`, baut die
+aus dem Tag, setzt sie in
+`package.json` und `package-lock.json`, baut die
 Oberfläche, startet den Daemon mit einer temporären Datenbank und prüft
 Gesundheit und Startseite. Danach legt er das Release mit automatisch
 erzeugten Notizen an.
@@ -283,7 +280,7 @@ Es gibt keinen manuellen Versionsschritt. Die Zahlen stehen nur in
 ## Sicherheit
 
 - Keine Schlüssel im Repo. `factory/.env` ist ausgeschlossen, die Vorlage
-  `factory/.env.example` enthält nur Platzhalter.
+`factory/.env.example` enthält nur Platzhalter.
 - Der Daemon bindet standardmäßig nur an `127.0.0.1`.
 - Bei exponierter Bindung gilt der Token für jede `/api`-Route. `/api/health`
   und der GitHub-OAuth-Callback sind die einzigen Ausnahmen.
