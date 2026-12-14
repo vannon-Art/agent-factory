@@ -185,17 +185,23 @@ heavy:
     expire_in: 30 days
   timeout: 60m
 
-# Version im Merge-Pfad: gebumpt wird LOKAL, geprueft wird hier.
+# Version: gebumpt wird LOKAL, geprueft wird hier — aber je Kontext anders.
 #
 # Der frueherere `version:bump` brauchte `CI_PUSH_TOKEN` (Project Access Token,
 # Scope write_repository). Das Token war nie gesetzt; der Job sprang still mit
 # Exit 0 raus. Ergebnis: Version 0.0.19 bei 62 Commits und 214 neuen Dateien.
-# Ein Bump, der niemanden scheitern laesst, ist keiner. Jetzt gilt:
-#   - `npm run version:bump` vor dem Merge (package.json, package-lock.json,
-#     CITATION.cff in einem Lauf),
-#   - `version:check` hier vergleicht mit dem Basisstand und wird rot, wenn die
-#     Version gleich geblieben ist oder die drei Dateien sich widersprechen.
-# Kein Autopush, kein stiller Skip, kein Token.
+# Ein Bump, der niemanden scheitern laesst, ist keiner.
+#
+# Danach verlangte der Check von JEDEM Merge einen Bump gegen den Basisstand.
+# Zwei Merges mit derselben Zahl machten `main` rot — ein Wettlauf, den niemand
+# gewinnen kann. Jetzt gilt (Regel: `factory/lib/version/rule.mjs`):
+#   - main     — die Version darf nicht fallen; gleiche Zahl ist erlaubt,
+#                ein Merge ohne Bump bleibt gruen,
+#   - release  — Tag `rc-*` oder Zweig `release/*`: die Version MUSS steigen
+#                und im CHANGELOG als "## <version>" stehen,
+#   - branch   — jeder andere Zweig: kein Bump verlangt.
+# In jedem Kontext muessen package.json, package-lock.json und CITATION.cff
+# dieselbe Zahl tragen. Kein Autopush, kein stiller Skip, kein Token.
 version:check:
   stage: version
   image: node:26-bookworm

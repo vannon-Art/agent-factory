@@ -4,8 +4,9 @@
 // Der frueherere CI-Job `version:bump` brauchte `CI_PUSH_TOKEN`. Das Token war
 // nie gesetzt, der Job sprang still mit Exit 0 raus, und die Version blieb
 // 0.0.19 bei 62 Commits und 214 neuen Dateien. Ein Bump, der niemanden
-// scheitern laesst, ist keiner. Deshalb: hier wird gebumpt, vor dem Merge,
-// und `version:check` in der CI prueft danach, dass es passiert ist.
+// scheitern laesst, ist keiner. Deshalb: hier wird gebumpt, wenn ein Release
+// ansteht (`release/*` oder Tag `rc-*`); normale Merges bumpen nicht, und
+// `version:check` prueft je Kontext (Regel: `factory/lib/version/rule.mjs`).
 //
 // Aufruf:
 //   node factory/tools/version-bump.mjs            # Patch +1
@@ -63,4 +64,4 @@ console.log('Naechste Schritte, in dieser Reihenfolge:')
 console.log('  1. Eintrag in CHANGELOG.md anlegen (Aenderung, Datum, Beleg).')
 console.log('  2. node factory/tools/inventory.mjs   # INVENTAR.csv auf den Index ziehen')
 console.log('  3. npm test                          # Gate vor dem Push')
-console.log('  4. Commit und Merge Request; der MR prueft die Version mit version:check.')
+console.log('  4. Release-Zweig (release/*) oder Tag rc-*; dort prueft version:check Bump und CHANGELOG.')

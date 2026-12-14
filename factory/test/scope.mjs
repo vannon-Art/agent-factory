@@ -118,8 +118,10 @@ export const AREAS = Object.freeze({
   tests: {
     // `uiBundleFresh` steht hier, weil `.gitattributes` und der Build die Bytes
     // der UI pruefen; die uebrigen UI-Suiten brauchen diesen Anlass nicht.
-    prefixes: ['factory/test/', 'factory/tools/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
-    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate'],
+    // `factory/lib/version/` ist die Regel selbst: sie entscheidet ueber ein CI-Gate,
+    // kein Fachverhalten. Aendert sie jemand, laeuft `versionGate` im selben Lauf.
+    prefixes: ['factory/test/', 'factory/tools/', 'factory/lib/version/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
+    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate', 'versionGate'],
   },
   metrics: {
     // `factory/metrics/sync.mjs` schreibt nach `factory/data/metrics/`.

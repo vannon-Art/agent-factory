@@ -445,6 +445,11 @@ export const NATIVE_SUITES = [
   // Aufloesen nur mit Notiz. Dazu der Nachweis, dass die CI keinen Autofix
   // mehr faehrt. Kein Daemon, kein Netz; gemessen 0,6 s.
   { key: 'commitGate', script: 'commit-gate.mjs', estMs: 4000, fast: true },
+  // Versionsregel: main verlangt nur "nicht kleiner", ein Release (Zweig
+  // `release/*` oder Tag `rc-*`) verlangt einen steigenden Stand mit
+  // CHANGELOG-Abschnitt. Echte CLI-Laeufe in Temp-Repos, kein Netz;
+  // gemessen 0,5 s am 14.12.2026.
+  { key: 'versionGate', script: 'version-gate.mjs', estMs: 1500, fast: true },
   // Legacy-Team und Kompression: eigene Temp-DB, kein Netz, kein LLM. Die zwei
   // schnellen Suiten sichern Identitaet, Jobbindung und die Verdichtungsbuchhaltung.
   { key: 'legacyTeam', script: 'legacy-team.mjs', estMs: 250 },

@@ -9,6 +9,9 @@
   werden über einen Merge Request geprüft. Keine Force-Pushes und keine
   direkten Arbeits-Commits auf `main`. Der automatische Versions-Bump in
   der CI ist eine eng begrenzte Ausnahme, kein allgemeines Schreibrecht.
+  Die Version hebt nur ein Release (Zweig `release/*` oder Tag `rc-*`, mit
+  CHANGELOG-Abschnitt); normale Merges bumpen nicht, und auf `main` darf die
+  Version nie fallen (`version:check`).
 - Der öffentliche Release unter `vannon-Art` bleibt **historienfrei** geplant:
   ein einzelner Root-Commit auf einem leeren Repository, Tag
   `rc-0.0.1-alpha`. Die GitLab-Pre-Release-Historie geht dort bewusst **nicht**
