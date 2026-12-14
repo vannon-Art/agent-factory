@@ -1,16 +1,31 @@
-// Per-Key-RPM-Kalibrierung. Drei Wahrheiten, keine erfundene Zahl dazwischen:
+// Per-Key-RPM-Kalibrierung. Vier Wahrheiten, keine erfundene Zahl dazwischen:
 // 1. Der Bremspunkt (brakeRpm) ist die einzige gemessene Obergrenze: ein
 //    429-Typ `requests` mit beobachteter Last im Fenster. Ohne Bremspunkt
 //    gibt es keine feste Grenze — der Key faehrt sich per Erfolg hoch und
 //    der Provider meldet die echte Grenze erst als 429.
-// 2. Das Ziel ist eine Auslastung von rund 90 Prozent des Bremspunkts
-//    (TARGET_UTILIZATION). Kein absoluter Abstand in RPM mehr: bei 13 RPM
-//    sind das 11, bei 1000 RPM sind das 900. Die alte Marge (5/10 fix)
-//    skalierte nicht und liess kleine Limits halb leer laufen.
-// 3. Peak-Probe: sobald Budget frei ist (erfolgreicher Call, Slot frei im
-//    Fenster), tastet sich der Key ueber das Ziel hinaus vor, bis ein 429
-//    den Bremspunkt neu misst — sonst waere "90 %" eine Behauptung ohne
-//    Messung. Geprobt wird mit dem naechsten freien Slot, nicht per Timer.
+// 2. Ein einzelner 429 ist ein Verdacht, kein Urteil. Die Bremse gilt erst,
+//    wenn zwei 429 innerhalb von BRAKE_CONFIRM_MS denselben Deckel zeigen.
+//    Grund: `observedRpm` ist die eigene Zaehlung (`s.rpm.length`). Ein
+//    geteilter Key oder ein zweiter Client erzeugt einen einzelnen 429 bei
+//    niedriger eigener Last; vorher fror der Bremspunkt dort dauerhaft ein
+//    (learnedLimit = 2 nach 10.000 Erfolgen, persistiert in SQLite, Ausweg
+//    nur `reloadKeys()`).
+// 3. Die Bremse verfaellt wieder. Nach BRAKE_DECAY_MS ohne 429 rueckt der
+//    Bremspunkt eine Stufe die halbe Reststrecke zum Deckel hoch. Hebt der
+//    Provider sein Limit an (Deckel waechst), folgt der Key; ohne Deckel
+//    waechst er um die Haelfte, und der naechste bestaetigte 429 misst neu.
+// 4. Peak-Probe: sobald Budget frei ist, tastet sich der Key ueber das Ziel
+//    hinaus vor, bis ein 429 den Bremspunkt neu misst. Geprobt wird mit dem
+//    naechsten freien Slot, nicht per Timer; `nextProbeAt` ist die fruehste
+//    Zeit fuer den naechsten Schritt und wird in `onSuccess` gelesen.
+//
+// Deckel: `limit` ist die Obergrenze der Provider-Konfiguration
+// (`factory/providers/index.json`, `rpmLimit` 20-120, gelesen ueber
+// `rpmLimitFor` in `lib/router.mjs`) — kein globaler 40er-Fallback.
+// `clampLimit` setzt ihn durch. Die Rampe ohne Bremspunkt waechst hoechstens
+// RAMP_LOAD_HEADROOM ueber die beobachtete Last: ein Schritt pro Erfolg ohne
+// Lastbezug trieb einen Key bei 1 RPM Last nach 34 Erfolgen auf 103, und der
+// erste Burst kassierte die 429-Kaskade.
 //
 // Reine Funktionen: kein DB-Zugriff, keine Uhr, kein Provider-Wissen. Der
 // Router mutiert, diese Datei sagt nur, was Erfolg/429 fuer Ziel, Probe
@@ -25,6 +40,17 @@ export const TARGET_UTILIZATION = 0.9
 // kein Probe-Schritt mehr ohne einen echten Erfolg als Beleg.
 export const PROBE_AFTER_MS = 1000
 export const RECALIBRATE_AFTER_MS = PROBE_AFTER_MS
+
+// Zwei 429 in diesem Fenster sind ein Deckel. Ein einzelner 429 bleibt ein
+// Verdacht: eigener Zaehler, geteilter Key, zweiter Client.
+export const BRAKE_CONFIRM_MS = 30 * 1000
+// Nach dieser ruhigen Phase ohne 429 rueckt der Bremspunkt eine Stufe hoch.
+// Zehn Minuten, weil ein Provider-Limit sich in diesem Zeitrahmen aendert und
+// ein einzelner Peak dazwischen kein neuer Deckel ist.
+export const BRAKE_DECAY_MS = 10 * 60 * 1000
+// Die Rampe ohne Bremspunkt darf hoechstens 25 Prozent ueber der beobachteten
+// Last im Fenster liegen. Ein Limit ohne Lastbezug ist eine Behauptung.
+export const RAMP_LOAD_HEADROOM = 1.25
 
 // Ein Tagesbudget ist keine RPM-Aussage: der Key ist bis zum Reset unbrauchbar.
 // 15 Minuten sind eine vorsichtige Pause, kein Wissen ueber den Reset-Zeitpunkt.
@@ -129,6 +155,15 @@ export function rampStepFor(current) {
   return Math.max(1, Math.floor(value * 0.1))
 }
 
+// Obergrenze der Rampe aus der beobachteten Last: hoechstens
+// RAMP_LOAD_HEADROOM ueber dem, was im Fenster wirklich lief. Kein
+// beobachteter Verkehr heisst kein Schritt — die Grenze bleibt stehen.
+export function loadCeilingFor(current, observedRpm) {
+  const value = Math.max(1, Math.floor(asNumber(current, 1)) || 1)
+  const load = Math.max(1, Math.floor(asNumber(observedRpm, 0)) || 1)
+  return Math.max(value, Math.ceil(load * RAMP_LOAD_HEADROOM))
+}
+
 // Probe-Schritt ueber das Ziel hinaus: wie die Rampe, aber nie ueber den
 // Bremspunkt. Die Probe ist der naechste freie Slot — sie kostet einen
 // Call, den der Router ohnehin macht, keinen Extra-Call.
@@ -164,13 +199,41 @@ function clampLimit(value, limit) {
   return cap > 0 ? Math.max(1, Math.min(cap, floored)) : floored
 }
 
-// Erfolg: ohne Bremspunkt Rampe mit wachsendem Schritt bis zum (optionalen)
-// Not-Deckel. Mit Bremspunkt: Ziel ist 90 Prozent des Bremspunkts; ist das
-// Ziel erreicht und Budget frei (Slot im Fenster frei, siehe observedRpm
-// gegen learnedLimit), tastet eine Probe um einen Schritt Richtung
-// Bremspunkt. Der naechste 429 misst den Bremspunkt neu — dann faellt das
-// Ziel auf 90 Prozent des neuen Werts.
+// Eine Stufe Bremse verfaellt: halbe Reststrecke zum Deckel. Ohne Deckel
+// waechst der Bremspunkt um die Haelfte; der naechste bestaetigte 429 misst
+// wieder nach unten.
+export function brakeDecayStep(brakeRpm, limit = 0) {
+  const brake = Math.max(1, Math.floor(asNumber(brakeRpm, 1)) || 1)
+  const cap = Math.max(0, Math.floor(asNumber(limit, 0)))
+  if (cap > 0 && brake >= cap) return cap
+  if (cap > brake) return Math.min(cap, brake + Math.max(1, Math.ceil((cap - brake) / 2)))
+  return brake + Math.max(1, Math.ceil(brake / 2))
+}
+
+// Regel ohne 429: eine Stufe je BRAKE_DECAY_MS, gemessen ab dem letzten
+// 429 (`lastBrakeAt`). `lastObservedAt` zaehlt hier nicht — sonst wuerde
+// jeder Erfolg das Fenster neu starten und die Bremse bliebe fuer immer.
+export function decayBrake(state = {}, { limit = 0, now = Date.now() } = {}) {
+  const brake = Math.floor(asNumber(state.brakeRpm))
+  if (brake <= 0) return state
+  const last = asNumber(state.lastBrakeAt)
+  if (last <= 0 || now - last < BRAKE_DECAY_MS) return state
+  state.brakeRpm = brakeDecayStep(brake, limit)
+  state.safeRpm = targetRpmFor(state.brakeRpm)
+  state.margin = marginFor({ ...state, safeRpm: state.safeRpm })
+  // Genau eine Stufe je Fenster: der Zeitstempel wandert mit.
+  state.lastBrakeAt = now
+  return state
+}
+
+// Erfolg: erst die verfallene Bremse nachziehen, dann ohne Bremspunkt die
+// Rampe mit wachsendem Schritt — nie weiter als RAMP_LOAD_HEADROOM ueber der
+// beobachteten Last und nie ueber den Provider-Deckel. Mit Bremspunkt ist das
+// Ziel 90 Prozent; ist es erreicht und Budget frei (Slot im Fenster frei,
+// siehe observedRpm gegen learnedLimit), tastet eine Probe um einen Schritt
+// Richtung Bremspunkt, aber nicht vor `nextProbeAt`.
 export function onSuccess(state = {}, { limit = 0, now = Date.now(), observedRpm = null } = {}) {
+  decayBrake(state, { limit, now })
   state.samples = Math.max(0, asNumber(state.samples)) + 1
   state.peakRpm = Math.max(asNumber(state.peakRpm), asNumber(observedRpm, state.rpm?.length || 0))
   state.lastObservedAt = now
@@ -186,9 +249,9 @@ export function onSuccess(state = {}, { limit = 0, now = Date.now(), observedRpm
     if (current < target) {
       state.learnedLimit = clampLimit(current + rampStepFor(current), cap)
       state.safeRpm = state.learnedLimit
-    } else if (budgetFree && current < Math.floor(asNumber(state.brakeRpm))) {
+    } else if (budgetFree && current < Math.floor(asNumber(state.brakeRpm)) && asNumber(state.nextProbeAt) <= now) {
       // Peak-Probe: ein Schritt Richtung Bremspunkt, sobald ein Slot frei
-      // ist. Kein Timer-Gate mehr — Budget frei ist der Beleg.
+      // ist und die Pause aus `nextProbeAt` abgelaufen ist.
       state.learnedLimit = clampLimit(current + probeStepFor(current, state.brakeRpm), cap)
       state.safeRpm = state.learnedLimit
       state.nextProbeAt = now + PROBE_AFTER_MS
@@ -197,29 +260,50 @@ export function onSuccess(state = {}, { limit = 0, now = Date.now(), observedRpm
     }
   } else {
     const current = Math.max(1, Math.floor(asNumber(state.learnedLimit, startRpm(cap))) || startRpm(cap))
-    state.learnedLimit = clampLimit(current + rampStepFor(current), cap)
+    const step = Math.min(current + rampStepFor(current), loadCeilingFor(current, observedRpm))
+    state.learnedLimit = clampLimit(step, cap)
     state.safeRpm = state.learnedLimit
     state.margin = marginFor(state)
   }
   return state
 }
 
-// 429: Der beobachtete RPM-Stand ist der Bremspunkt. Ein bereits bekannter
-// niedrigerer Bremspunkt bleibt stehen; ein hoeherer war offenbar kein echter
-// Deckel. Das Ziel folgt mit 90 Prozent; der Router faehrt aber mindestens
-// einen Slot, damit ein Key nach dem Abkuehlen wieder messbar ist.
+// 429: Der beobachtete RPM-Stand ist ein Verdacht. Erst der zweite 429 im
+// Fenster `BRAKE_CONFIRM_MS` macht daraus einen Deckel — ein einzelner 429
+// bei niedriger eigener Zaehlung darf den Key nicht dauerhaft einfrieren.
+// Bis zur Bestaetigung wird der Key sofort gedrosselt (learnedLimit nicht
+// ueber die beobachtete Last), aber brakeRpm bleibt stehen.
+// Ein bestaetigter 429 senkt einen bekannten Bremspunkt sofort; ein hoeherer
+// war offenbar kein echter Deckel. Das Ziel folgt mit 90 Prozent.
 export function onBrake(state = {}, { limit = 0, now = Date.now(), observedRpm = null } = {}) {
   state.samples = Math.max(0, asNumber(state.samples)) + 1
   const observed = Math.max(1, asNumber(observedRpm, state.rpm?.length || state.learnedLimit || 1))
   state.peakRpm = Math.max(asNumber(state.peakRpm), observed)
   state.lastObservedAt = now
   state.lastStatus = 429
-  state.brakeRpm = state.brakeRpm ? Math.min(asNumber(state.brakeRpm), observed) : observed
+  const pendingAt = asNumber(state.brakePendingAt)
+  const pendingRpm = asNumber(state.brakePendingRpm)
+  const confirmed = pendingAt > 0 && now - pendingAt <= BRAKE_CONFIRM_MS
+  state.lastBrakeAt = now
+  if (!confirmed) {
+    // Erster 429 im Fenster: Verdacht. Sofort drosseln, aber keinen
+    // dauerhaften Bremspunkt setzen.
+    state.brakeStreak = 1
+    state.brakePendingAt = now
+    state.brakePendingRpm = observed
+    const current = Math.max(1, Math.floor(asNumber(state.learnedLimit, observed)) || observed)
+    state.learnedLimit = clampLimit(Math.min(current, observed), limit)
+    return state
+  }
+  const measured = Math.min(pendingRpm > 0 ? pendingRpm : observed, observed)
+  state.brakeStreak = 0
+  state.brakePendingAt = null
+  state.brakePendingRpm = null
+  state.brakeRpm = state.brakeRpm ? Math.min(asNumber(state.brakeRpm), measured) : measured
   state.margin = marginFor({ ...state, safeRpm: targetRpmFor(state.brakeRpm) })
   state.safeRpm = targetRpmFor(state.brakeRpm)
   state.learnedLimit = clampLimit(state.safeRpm || 1, limit)
   state.calibrations = Math.max(0, asNumber(state.calibrations)) + 1
-  state.lastBrakeAt = now
   state.nextProbeAt = now + PROBE_AFTER_MS
   return state
 }

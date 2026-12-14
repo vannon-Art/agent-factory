@@ -1,15 +1,25 @@
-## 0.0.27 — Entwicklungsstand vom 14.12.2026
+# Changelog
+
+Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
+
+## 0.0.29 — Entwicklungsstand vom 14.12.2026
 
 - Vollständiger Testlauf belegt: `npm run test:full` auf `ab22c85` (0.0.26) endet mit Exit 0, `PASS=985 FAIL=0 missing=0 required=985 not_run=0`, `run=complete`, 49,2 s. Beleg: `docs/testlauf-2026-12-14-voll.md`, Rohlog `factory/test/.testlauf-full.log`. Der Tiefenlauf (`test:deep`) und die Live-E2E-Kette waren nicht Teil des Laufs und werden nicht behauptet.
+
+## 0.0.28 — Entwicklungsstand vom 14.12.2026
+
+- RPM-Bremse kann wieder steigen: ein einzelner 429 ist nur noch ein Verdacht, die Bremse gilt nach dem zweiten 429 im 30-s-Fenster. Nach 10 Minuten ohne 429 rückt `brakeRpm` eine Stufe die halbe Reststrecke zum Provider-Deckel hoch; damit friert ein geteilter Key oder ein zweiter Client den Key nicht mehr ein (vorher: `learnedLimit` 2 nach 10.000 Erfolgen, persistiert in SQLite). Belege: `factory/test/rpm-calibration.mjs`, `brake.single_429_leaves_no_brake`, `brake.recovers_after_quiet_phase`, `brake.follows_raised_limit`, `brake.two_fast_429_lower_immediately`.
+- Die Rampe ohne Bremspunkt ist an die beobachtete Last gekoppelt (höchstens 25 Prozent über dem Fenster-Peak). Vorher trieben 34 Erfolge bei 1 RPM Last `learnedLimit` auf 103; der erste Burst kassierte die 429-Kaskade. Beleg: `ramp.no_growth_without_load`, `ramp.step_bounded_by_load`, `ramp.grows_with_load`.
+- `nextProbeAt` wird jetzt gelesen (Gate vor jedem Probe-Schritt) statt nur geschrieben; der Kommentar in `observe()` nennt 90 Prozent statt „5-10 RPM darunter“. Der Deckel ist ausdrücklich die Provider-Konfiguration (`factory/providers/index.json`, `rpmLimit` 20–120), kein globaler 40er-Fallback.
+- `factory/lib/routing/` ist dem Bereich `router` in `factory/test/scope.mjs` zugeordnet; `npm run verify` ist ein Alias auf das Gate.
+
+## 0.0.27 — Entwicklungsstand vom 14.12.2026
+
+- Die Sperre fuer produktive Phase-4-Aenderungen ist entfernt: die Arbeitsregel in `AGENTS.md`, der Status-Satz in `README.md` und der Sperr-Rahmen in `PHASE4-VORBEREITUNG.md`. Die Befunde der Vorbereitung (SHA-256-Baselines, UI-, Asset- und Scheduler-Befunde, Schnittstellen, Konfliktkarte) bleiben erhalten.
 
 ## 0.0.26 — Entwicklungsstand vom 14.12.2026
 
 - Eskalationsschritt ausgebaut: bei >=2 Fehlschlägen treten die beteiligten Figuren nach vorn, eine Konfliktlinie mit „Konflikt“-Schild erscheint zwischen ihnen, das Banner nennt die beiden Rollen. Nur aus Runtime-Ereignissen (fehlgeschlagene Jobs).
-
-
-# Changelog
-
-Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
 ## 0.0.25 — Entwicklungsstand vom 14.12.2026
 

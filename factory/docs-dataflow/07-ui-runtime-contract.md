@@ -96,6 +96,13 @@ einen der Status `400/401/403/404/409/422/500`.
 
 - `brakeRpm` ist der beobachtete 429-Punkt, `safeRpm` der daraus abgeleitete
   Deckel (`brakeRpm - margin`), `confidence` die Reife der Kalibrierung.
+- Eine Bremse gilt erst nach **zwei** 429 im Fenster (`BRAKE_CONFIRM_MS`,
+  30 s); ein einzelner 429 ist ein Verdacht und drosselt nur vorübergehend.
+  Nach `BRAKE_DECAY_MS` (10 min) ohne 429 rückt `brakeRpm` eine Stufe die
+  halbe Reststrecke zum Provider-Deckel hoch — der Key erholt sich also
+  wieder, wenn das Limit steigt.
+- `nextProbeAt` ist die früheste Zeit für die nächste Peak-Probe; der Router
+  liest den Wert vor jedem Probe-Schritt.
 - `phase` ist abgeleitet, kein gespeicherter Zustand.
 - Die UI darf `safeRpm` anzeigen, aber nicht selbst als Limit verwenden.
 

@@ -103,8 +103,10 @@ export function rpmLimitFor(providerId = activeProviderId(), fallback = 0) {
   // pickKey/providerCapacity immer mit learnedLimit geschnitten
   // (cap = min(limit, learnedLimit), 0 heisst kein Deckel). Ziel des
   // Lernens: rund 90 Prozent des Bremspunkts, mit Peak-Probe bei freiem
-  // Budget (routing/calibration.mjs). FACTORY_RPM_LIMIT bleibt ein
-  // expliziter Betreiber-Notdeckel fuer Messlaeufe.
+  // Budget (routing/calibration.mjs). Der Deckel kommt aus der Provider-Konfig
+  // (`providers/index.json`, `rpmLimit` 20-120), nicht aus einem globalen
+  // 40er-Fallback; FACTORY_RPM_LIMIT bleibt ein expliziter Betreiber-Notdeckel
+  // fuer Messlaeufe.
   const override = Number(process.env.FACTORY_RPM_LIMIT || 0)
   if (override > 0) return override
   const provider = getProvider(providerId)
@@ -280,7 +282,9 @@ export async function observe(providerId, index, { status, ms, limit, tokens, pa
     const scope = throttleScopeFor(body)
     if (scope === 'requests') {
       // Bremspunkt: die tatsaechlich beobachtete Last im Fenster, nicht der
-      // Provider-Wunsch. Der sichere Wert liegt 5-10 RPM darunter.
+      // Provider-Wunsch. Das Ziel liegt bei 90 Prozent davon; die Bremse gilt
+      // erst nach dem zweiten 429 im Fenster und verfaellt nach einer ruhigen
+      // Phase wieder (routing/calibration.mjs).
       onBrake(s, { limit: limit || rpmLimitFor(providerId), now, observedRpm: s.rpm.length })
       s.cooldownUntil = now + 3000
       recordKeyEvent({ keyId: id, provider: providerId, kind: 'brake', state: s, status, detail: `Brake ${s.brakeRpm} · Safe ${s.safeRpm}` })
