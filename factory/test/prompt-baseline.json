@@ -1,6 +1,6 @@
 {
   "note": "Sollwert der Rollen-Prompts, berechnet von factory/tools/prompt-baseline.mjs. Kein Handwert.",
-  "grund": "Rollenprompt main nennt keinen GitHub-Handle mehr; alte Git-Identitaet entfernt",
+  "grund": "Füllwerk entfernt: doppelte Archiv-Notiz, doppelte Ausführungs-Verbote, doppelte Kanten-Grenze; Regeln unverändert",
   "roleCount": 40,
   "roles": {
     "art-director": {
@@ -8,12 +8,12 @@
       "sha256": "afd7de18e09a5420b1ec860b68e34b54e148e57537c54e71c7664235b733fafa"
     },
     "atomizer": {
-      "bytes": 2177,
-      "sha256": "5ded5249caea7e6495bc842e40997024efc069487c53007dc1a34374f011dcdd"
+      "bytes": 2159,
+      "sha256": "6797eca85d2d16c9bd70c40dc51b634378d57f85940ead872377d7f85361981a"
     },
     "basher": {
-      "bytes": 2168,
-      "sha256": "322876b10cab926d5167e125750f9ed7d1252c350023b05ccad79ce6c17ccb90"
+      "bytes": 2101,
+      "sha256": "5f5f8c63199cfe2922358db987bee7b3f36a8911f586a9fc5285c09f202c0654"
     },
     "code-researcher": {
       "bytes": 1439,
@@ -36,12 +36,12 @@
       "sha256": "6124ebe7d7c04d2c5ffd066a249d786d217cddd0f7d29686c011c1b23d8edff0"
     },
     "distill": {
-      "bytes": 2042,
-      "sha256": "42dc8bc19e6e5a1c44d3c8aa769a7d2ed906dfcb0bd9b2a41fe6361a1c603ff5"
+      "bytes": 2010,
+      "sha256": "fdccec2a074be38369fd2570c491c016428c3d9cb96c820fb94c9f08156829c9"
     },
     "editor": {
-      "bytes": 2154,
-      "sha256": "76ec7475f2be4eec43bed5fa080849c2dddde5b70f4d3894b73ff4d8944b18fb"
+      "bytes": 2112,
+      "sha256": "38f33a767d033b5fea18f479b1097807bc48a1e360e3adace45d5f75bb696389"
     },
     "evil-twin": {
       "bytes": 1940,
@@ -116,12 +116,12 @@
       "sha256": "82352deb6d012a2afb995c47e27c77af9fed8f087f3182c099c4b5a398ffafb6"
     },
     "orchestrator": {
-      "bytes": 3144,
-      "sha256": "eb328a360260f921069a6654f7bf49fea93b7f2325ed4cbef6dbd82d779859ef"
+      "bytes": 3071,
+      "sha256": "b4bcd004b54ec34ffd7643278dba2f2a102cda4308abc72d0a30d26946bebc4a"
     },
     "post-commit": {
-      "bytes": 2991,
-      "sha256": "4f832a23ab41b0c279d8d58acbeab12e0ed6c31fde60045fda8816b2c7b8b0ce"
+      "bytes": 2700,
+      "sha256": "11d31a363500e5d29f632b37fcecee029d0f208305c5f95c5cecc18240f91dcb"
     },
     "preflight": {
       "bytes": 1519,

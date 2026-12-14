@@ -149,6 +149,12 @@ export const NATIVE_SUITES = [
   // Deckel 11 s ueber der Messung ist eine Wette, kein Test; er kippt, sobald
   // ein zweiter Lauf CPU nimmt. Die Pruefungen sind unveraendert.
   { key: 'battlePath', script: 'battle-path.mjs', estMs: 48700 },
+  // Verbindliches Battle: nicht einordenbare Loesung -> Runden ohne Cap ->
+  // Ergebnis oder Veto-Eskalation. Reine Regeln, kein Modell, kein Netz.
+  { key: 'battleMandatory', script: 'battle-mandatory.mjs', estMs: 700, fast: true },
+  // Die 19 Markdown-Skills als ausfuehrbare Pruefer: Registry, gute und
+  // schlechte Belege je Skill. Kein Modell, kein Netz.
+  { key: 'skillScripts', script: 'skill-scripts.mjs', estMs: 900, fast: true },
   // Agnes-Politik: Non-Flash-IDs werden an Katalog, Pool und Pin abgelehnt;
   // der Test braucht keine echten Modelle und keinen Key.
   { key: 'agnesFlash', script: 'agnes-flash.mjs', estMs: 80 },

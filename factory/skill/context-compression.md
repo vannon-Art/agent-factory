@@ -19,7 +19,6 @@ Verdichte große Recherche-, Repository- und Review-Ergebnisse zu einem für den
 - Keine künstliche Tokenzielgröße erzwingen. Vollständigkeit der Übergabe ist wichtiger als minimale Länge.
 - Kompression ist keine erneute Recherche, kein neues Review und kein Anlass, abgeschlossene Stufen zu wiederholen.
 - Wenn alle entscheidungsrelevanten Aussagen rückverfolgbar und alle harten Randbedingungen enthalten sind, abschließen. Nicht weiter umformulieren, bis keine weitere Kürzung mehr möglich ist.
-- Falls die kompakte Fassung eine relevante Nuance verliert, diese Nuance wieder aufnehmen oder auf den ausführlichen Beleg verweisen.
 
 ## Verbindliches Ausgabeformat
 

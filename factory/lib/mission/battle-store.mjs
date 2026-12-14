@@ -4,8 +4,11 @@
 import { get, run } from '../db.mjs'
 import { nowIso } from '../store.mjs'
 import { badRequest } from '../domain/errors.mjs'
-import { parseBattle, runBattle, validateBattle } from './battle.mjs'
+import { BATTLE_OF, buildTeamMeetingJob, parseBattle, planBattlePins, validateBattle } from './battle.mjs'
+import { disputeCatalog, runBattleFloor } from './battle-floor.mjs'
+import { enqueueStage } from './schedule.mjs'
 import { reportStage } from './report.mjs'
+import { blockMission } from './markers.mjs'
 import { withMissionLock } from './lock.mjs'
 
 function invalid(battle) {
@@ -67,7 +70,40 @@ function sessionIdOf(job) {
   return job?.sessionId || job?.session_id || null
 }
 
-async function markAwaiting(battle, job) {
+// Ein abgestimmtes Battle ist die Freigabe. Kein Mensch, kein Klick: die
+// Mission geht auf die abgebrochene oder naechste Stufe weiter. Der einzige
+// verbliebene Blockpfad ist `markAwaiting` fuer ein erschoepftes Battle.
+async function releaseApproved(floor, job) {
+  const battle = floor.battle
+  const missionId = battle.missionId
+  if (!missionId) return null
+  const resumeStage = String(battle.catalog?.dispute?.resumeStage || '').trim() || 'plan'
+  return withMissionLock(async () => {
+    const mission = get('SELECT * FROM missions WHERE id = ?', missionId)
+    if (!mission) return null
+    const at = nowIso()
+    run("UPDATE missions SET state = 'running', stall_at = NULL, updated_at = ? WHERE id = ?", at, missionId)
+    run(
+      `UPDATE mission_stages SET state = 'complete', job_id = COALESCE(job_id, ?), error = NULL, updated_at = ?
+       WHERE mission_id = ? AND stage = 'team-meeting'`,
+      job?.id || null, at, missionId,
+    )
+    const fresh = get('SELECT * FROM missions WHERE id = ?', missionId)
+    const started = await enqueueStage(fresh, resumeStage, null, { retryNote: `Battle ${battle.id}: ${floor.summary}` })
+    await reportStage(
+      missionId,
+      'team-meeting',
+      `Battle ${battle.id} abgestimmt ohne Nutzer-Freigabe: ${floor.summary}. Weiter mit Stufe ${resumeStage}.`,
+      'runtime',
+      job?.id || null,
+    )
+    return started
+  })
+}
+
+// Erschoepft ist kein normaler Ausgang: er heisst, dass auch die letzte
+// Besetzung keinen neuen Beleg geliefert hat. Nur hier bleibt ein Lauf stehen.
+async function markAwaiting(battle, job, floor = null) {
   const missionId = battle.missionId
   if (!missionId) return
   // Der Missionszustand hat einen Besitzer. Battle-Update und Stufenbericht
@@ -87,7 +123,7 @@ async function markAwaiting(battle, job) {
     await reportStage(
       missionId,
       stage,
-      `Battle ${battle.id} gespeichert. ${battle.answers.length} Antworten, ${battle.vote.ballots.length} Stimmen, Ergebnis ${battle.vote.outcome}. Wartet auf Nutzer-Freigabe.`,
+      `Battle ${battle.id} erschoepft: ${floor?.summary || 'kein Ergebnis'} nach ${floor?.rounds || 0} Runde(n). ${battle.answers.length} Antworten, ${battle.vote.ballots.length} Stimmen. Kein Weiterkommen ohne neue Besetzung.`,
       'runtime',
       job.id,
     )
@@ -143,6 +179,106 @@ export async function failTeamMeetingStage(missionId, job, error) {
   return markFailed(missionId, job, error)
 }
 
+/**
+ * Der Weg aus dem Block: ein Lauf, der eine Loesung nicht einordnen kann,
+ * startet zwingend ein Battle mit dem Streitfall. Das ist der Ersatz fuer
+ * `blockMission` an allen Stellen, an denen die Einordnung fehlt — nicht der
+ * einzige, aber der Standard.
+ *
+ * `resumeStage` ist die Stufe, die nach dem Schiedsspruch weiterlaeuft. Ohne
+ * Angabe die aktuelle Stufe der Mission.
+ */
+export async function escalateMissionToBattle({
+  missionId, problem, findings = [], resumeStage = null, deps = {}, acceptance = '',
+} = {}) {
+  const mission = get('SELECT * FROM missions WHERE id = ?', String(missionId || ''))
+  if (!mission) throw badRequest('Mission fuer Battle unbekannt')
+  const catalog = disputeCatalog({ problem, findings, missionId: mission.id })
+  catalog.dispute.resumeStage = String(resumeStage || mission.stage || 'plan')
+  const planBattlePinsFn = deps.planBattlePins || planBattlePins
+  const planned = await planBattlePinsFn({ catalog, config: deps.config, deps })
+  const job = buildTeamMeetingJob({
+    catalog,
+    pins: planned.pins,
+    missionId: mission.id,
+    sessionId: mission.session_id,
+    workspace: mission.workspace || '',
+    acceptance: acceptance || `Battle-Abnahme fuer: ${String(problem).slice(0, 300)}`,
+  })
+  const at = nowIso()
+  run(
+    "UPDATE missions SET state = 'running', stage = 'team-meeting', stage_index = 0, stall_at = NULL, updated_at = ? WHERE id = ?",
+    at, mission.id,
+  )
+  const stageRow = get(
+    "SELECT id FROM mission_stages WHERE mission_id = ? AND stage = 'team-meeting'",
+    mission.id,
+  )
+  if (stageRow) {
+    run(
+      "UPDATE mission_stages SET state = 'starting', error = NULL, updated_at = ? WHERE mission_id = ? AND stage = 'team-meeting'",
+      at, mission.id,
+    )
+  } else {
+    run(
+      "INSERT INTO mission_stages(mission_id, stage, state, updated_at) VALUES (?, 'team-meeting', 'starting', ?)",
+      mission.id, at,
+    )
+  }
+  const enqueueBatchFn = deps.enqueue || (await import('../job-queue.mjs')).enqueueBatch
+  const stored = await enqueueBatchFn([job])
+  await reportStage(
+    mission.id,
+    'team-meeting',
+    `Einordnung offen: ${String(problem).slice(0, 300)}. Battle ${catalog.id} mit ${planned.pins.length} Pruefern gestartet; Weiterarbeit nach Stufe ${catalog.dispute.resumeStage}.`,
+    'runtime',
+    stored?.[0]?.id || null,
+  )
+  return { catalog, pins: planned.pins, job: stored?.[0] || null }
+}
+
+/**
+ * Eskalieren oder — wenn nicht einmal ein Panel aufstellbar ist — blocken.
+ * Der zweite Fall ist "gar nichts mehr geht": ohne Modelle gibt es keine
+ * Stimme, die entscheiden koennte. Er blockt sichtbar, statt den Advance zu
+ * zerreissen.
+ */
+export async function escalateOrBlock(missionId, options = {}) {
+  try {
+    return await escalateMissionToBattle({ missionId, ...options })
+  } catch (error) {
+    const fresh = get('SELECT * FROM missions WHERE id = ?', String(missionId || ''))
+    const stage = String(options.resumeStage || fresh?.stage || 'plan')
+    if (fresh) {
+      // Der urspruengliche Grund bleibt im Blocktext: ein Block ohne Ursache
+      // ist nicht diagnostizierbar. Der Zusatz nennt, warum kein Panel half.
+      const cause = String(options.problem || '').trim()
+      const message = `${cause ? `${cause} — ` : ''}Battle nicht aufstellbar (${error.message}); mehr geht nicht.`
+      await blockMission(fresh, stage, message)
+    }
+    const { trace } = await import('../trace.mjs')
+    await trace('battle.escalation_unavailable', { missionId: missionId || null, fehler: error.message })
+    return { blocked: true, reason: error.message }
+  }
+}
+
+/**
+ * Eskalation aus einem laufenden Job. Ohne Mission gibt es keinen Streit, den
+ * ein Panel entscheiden koennte — dann bleibt es beim alten Pfad. Ein Fehler
+ * hier ist sichtbar, aber er darf den Abschluss des Jobs nicht verhindern.
+ */
+export async function escalateJobToBattle(job, { problem, findings = [], resumeStage = null, deps = {} } = {}) {
+  const missionId = missionIdOf(job)
+  if (!missionId) return null
+  try {
+    return await escalateMissionToBattle({ missionId, problem, findings, resumeStage, deps })
+  } catch (error) {
+    const { trace } = await import('../trace.mjs')
+    await trace('battle.escalate_error', { jobId: job.id, missionId, fehler: error.message })
+    return null
+  }
+}
+
 export async function executeTeamMeetingJob(job, deps = {}) {
   const missionId = missionIdOf(job)
   try {
@@ -153,23 +289,30 @@ export async function executeTeamMeetingJob(job, deps = {}) {
       throw badRequest('Team-Meeting-Kontext ist kein gueltiges JSON')
     }
     if (!payload?.catalog) throw badRequest('Team-Meeting ohne Fragenkatalog')
-    if (!Array.isArray(payload.pins) || payload.pins.length !== 5) {
-      throw badRequest('Team-Meeting braucht genau fuenf Pins')
+    if (!Array.isArray(payload.pins) || payload.pins.length !== BATTLE_OF) {
+      throw badRequest(`Team-Meeting braucht genau ${BATTLE_OF} Pins`)
     }
-    const battleFn = deps.runBattle || runBattle
-    const result = await battleFn({
+    // Der Ablauf ist verpflichtend und nicht abschaltbar: das Battle laeuft
+    // Runden, bis ein Ergebnis steht. `deps.runBattle` ersetzt nur den
+    // Modellaufruf einer Runde, nie die Abstimmung selbst.
+    const floorFn = deps.runBattleFloor || runBattleFloor
+    const floor = await floorFn({
       catalog: payload.catalog,
-      pins: payload.pins,
       missionId,
+      pins: payload.pins,
       deps: {
         ...deps,
         jobId: job.id,
         sessionId: sessionIdOf(job),
       },
     })
-    saveBattle(result.battle, { jobId: job.id, sessionId: sessionIdOf(job) })
-    await markAwaiting(result.battle, job)
-    return result
+    saveBattle(floor.battle, { jobId: job.id, sessionId: sessionIdOf(job) })
+    if (floor.outcome === 'approved') {
+      const released = await releaseApproved(floor, job)
+      return { battle: floor.battle, floor, released, answerCalls: floor.rounds, voteCalls: floor.rounds }
+    }
+    await markAwaiting(floor.battle, job, floor)
+    return { battle: floor.battle, floor, released: null, answerCalls: floor.rounds, voteCalls: floor.rounds }
   } catch (error) {
     await markFailed(missionId, job, error)
     throw error

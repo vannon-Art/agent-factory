@@ -49,7 +49,7 @@ export const AREAS = Object.freeze({
   },
   mission: {
     prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/lib/atomizer/', 'factory/contracts/'],
-    suites: ['mission', 'missionMarkers', 'missionOrphan', 'battlePath', 'contractPlan', 'contractAdvance', 'gate', 'contractSchema', 'contractFields', 'plan', 'rightsGuard', 'escalationClose'],
+    suites: ['mission', 'missionMarkers', 'missionOrphan', 'battlePath', 'battleMandatory', 'contractPlan', 'contractAdvance', 'gate', 'contractSchema', 'contractFields', 'plan', 'rightsGuard', 'escalationClose'],
   },
   db: {
     prefixes: ['factory/lib/db.mjs', 'factory/lib/db/', 'factory/lib/records.mjs', 'factory/lib/trace.mjs', 'factory/lib/events/'],
@@ -79,7 +79,7 @@ export const AREAS = Object.freeze({
   },
   skills: {
     prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/progression.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'skill/'],
-    suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'rankingQualityRisk', 'rankingCostRisk'],
+    suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'skillScripts', 'rankingQualityRisk', 'rankingCostRisk'],
   },
   analytics: {
     prefixes: ['factory/lib/analytics/', 'factory/lib/review-', 'factory/lib/run-summary.mjs', 'factory/bench/', 'factory/benchmark-live.mjs', 'factory/benchmark-runtime.mjs'],

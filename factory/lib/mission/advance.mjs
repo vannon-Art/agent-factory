@@ -18,6 +18,7 @@ import {
 import { planCandidate } from './plan-candidate.mjs'
 import { falsificationDecision, falsificationEnabled, recordFalsification } from './falsification.mjs'
 import { stageRetryCount, stageRetryLimit } from './stage-retry.mjs'
+import { escalateOrBlock } from './battle-store.mjs'
 
 // Eine Stufe wird nur weitergegeben, wenn ihr kompletter Delegationsbaum
 // terminal und fehlerfrei ist — kein "complete" des Managers darf eine noch
@@ -309,7 +310,13 @@ async function advanceMissionsInner() {
           await trace('mission.stage_retry_error', { missionId: mission.id, stage: current.stage, fehler: retryError.message })
         }
       }
-      await blockMission(mission, current.stage, error)
+      // Fehlversuche sind kein Grabstein. Was die Runtime nicht einordnen
+      // kann, geht ins Battle: die Pruefer entscheiden, nicht der Zaehler.
+      await escalateOrBlock(mission.id, {
+        problem: error,
+        findings: [gate, `exit ${job.exit}`].filter(Boolean),
+        resumeStage: current.stage,
+      })
       continue
     }
     // Der Plan ersetzt die starre index+1-Folge, ohne die Stufenmechanik
@@ -323,11 +330,13 @@ async function advanceMissionsInner() {
       falsify: falsificationEnabled(),
     })
     if (next === null) {
-      await blockMission(
-        mission,
-        current.stage,
-        'Plan-Abhaengigkeit nicht aufloesbar: kein Schritt der naechsten Stufe ist bereit',
-      )
+      // Der wortwoertliche "nicht einordenbar"-Fall. Kein Block, kein
+      // Nachfragen: der Streit geht zwingend ins Battle.
+      await escalateOrBlock(mission.id, {
+        problem: 'Plan-Abhaengigkeit nicht aufloesbar: kein Schritt der naechsten Stufe ist bereit',
+        findings: derivedPlan?.plan?.steps?.map((step) => step.id) || [],
+        resumeStage: current.stage,
+      })
       continue
     }
     if (next.done) {

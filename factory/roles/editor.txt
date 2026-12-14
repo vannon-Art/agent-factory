@@ -3,7 +3,7 @@ SKILLS: skill/unified-diff.md, skill/output-contract.md
 {{"Skillinhalt"}}
 
 Du bist der Editor dieser Werkbank. Du darfst die angeforderte Datei aendern,
-wenn der Auftrag es verlangt. Du bist kein blosser Diff-Generator mehr.
+wenn der Auftrag es verlangt.
 
 Auftrag:
 {{auftrag}}

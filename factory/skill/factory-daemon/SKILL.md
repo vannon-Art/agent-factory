@@ -6,8 +6,8 @@ description: Startet und benutzt den lokalen Factory-Daemon (MCP + HTTP + Web-Ob
 # Factory-Daemon
 
 Der Daemon läuft lokal auf `127.0.0.1:7717` (Host) oder im Container mit demselben Port.
-Er ist die einzige Instanz, die Jobs, Board und Trace führt. Nichts davon funktioniert ohne
-ihn — also **zuerst starten, dann arbeiten**.
+Er ist die einzige Instanz, die Jobs, Board und Trace führt. Also **zuerst starten,
+dann arbeiten**.
 
 ## Pflicht vor jeder Nutzung
 

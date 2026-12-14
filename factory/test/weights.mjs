@@ -137,9 +137,13 @@ ok('weights.coverage_pool_history',
 
 // Doku-Wahrheit als Test: weighting.mjs behauptete, llm.mjs eskaliere nach
 // derselben Regel. Es importiert ESCALATION nicht einmal.
+// Die Schwelle steht seit der Trennung in `weighting-core.mjs` (der Browser
+// laedt genau diese Datei). Der Satz muss dort stehen, die falsche Behauptung
+// in keiner der beiden Dateien.
 const weightingSource = readFileSync(new URL('../lib/weighting.mjs', import.meta.url), 'utf8')
+const weightingCore = readFileSync(new URL('../lib/weighting-core.mjs', import.meta.url), 'utf8')
 ok('weights.no_false_llm_claim',
-  !/llm\.mjs eskaliert nach derselben Regel/.test(weightingSource) && /eskaliert NICHT/.test(weightingSource))
+  !/llm\.mjs eskaliert nach derselben Regel/.test(weightingSource + weightingCore) && /eskaliert NICHT/.test(weightingCore))
 ok('weights.tokens_per_job', tokensPerJob([{ status: 'complete', usage: '{"total_tokens":100}' }, { status: 'complete', tokens: 300 }]) === 200)
 ok('weights.impact_insufficient', weightImpact({ before: [{ ok: true }], after: [{ ok: true }] }).verdict === 'insufficient_samples')
 const impact = weightImpact({
