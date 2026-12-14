@@ -1,18 +1,23 @@
 // Status ist ein Befund, keine Stimmung. `partial` braucht einen benannten,
 // maschinell pruefbaren fehlenden Eingang; eine Frage im Freitext ist keiner.
-// `complete` einer Erkundungsrolle braucht einen Diff oder eine gemessene Zahl.
+// `complete` einer Erkundungsrolle braucht ein pruefbares Ergebnis: Diff,
+// gemessene Zahl oder Evidenz, die es wirklich gibt.
 //
 // Reine Regeln: Dateien, Umgebung und Lookups kommen herein. Der Aufrufer
 // (`orchestrator/turn/exchange.mjs`) zieht die Trace-Zahlen und die DB; hier
 // steht nur, was daraus folgt. Kein Modell, kein Netz, keine zweite Wahrheit.
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { evidenceProblem } from './contract.mjs'
 
 export const MISSING_INPUT_KINDS = Object.freeze(['secret', 'permission', 'decision', 'artifact'])
 
-// Rollen, deren Produkt eine Messung oder ein Diff ist. Ihr `complete` ohne
-// beides ist kein Ergebnis. Andere Rollen liefern einen Plan, ein Urteil oder
-// einen Bericht; das prueft der Contract bereits.
+// Rollen, die erkunden statt zu schreiben. Ihr `complete` ohne jedes pruefbare
+// Ergebnis ist keines. Diese Rollen duerfen nicht schreiben (nur `editor` hat
+// Schreibrecht), also ist ein Diff von ihnen nicht zu erwarten: ihr Ergebnis
+// ist ein benannter Fund mit datei:zeile. Die Behauptung ohne Beleg faellt,
+// die belegte Aussage bleibt stehen. Andere Rollen liefern einen Plan, ein
+// Urteil oder einen Bericht; das prueft der Contract bereits.
 export const EXPLORATION_ROLES = new Set([
   'code-researcher', 'code-searcher', 'static-analyst', 'git-scout', 'file-picker',
   'distill', 'harvest', 'export-mapper', 'function-mapper',
@@ -130,7 +135,21 @@ export function resultEvidenceProblem(contract, {
   const exploration = EXPLORATION_ROLES.has(String(role || '').toLowerCase())
   const writeRole = RESULT_WRITE_ROLES.has(String(role || '').toLowerCase()) && writable === true
   if (!exploration && !writeRole) return null
+  // Eine genannte Messung muss stimmen. Eine falsche Zahl ist schlimmer als
+  // keine: sie sieht pruefbar aus und ist es nicht.
   const measured = measurementProblem(contract?.measurement, root)
   if (measured === null) return null
-  return `${role} meldet ${status}, aber es gibt keinen Diff und keine gemessene Zahl (${measured}) — Erkundung ohne Ergebnis ist ein Fehlschlag`
+  // Ein Editor im gebundenen Arbeitsbaum liefert einen Diff; ein Bericht ist
+  // dort kein Ergebnis.
+  if (writeRole) {
+    return `${role} meldet ${status}, aber es gibt keinen Diff (${measured}) — Schreibrolle ohne Schreibaufruf ist ein Fehlschlag`
+  }
+  // Erkundung: der Fund selbst ist das Ergebnis. Er muss als datei:zeile
+  // nachpruefbar sein — eine Zeile, die es gibt, in einer Datei, die es gibt.
+  const evidence = evidenceProblem(contract, root)
+  if (evidence === null) return null
+  if (!contract?.measurement) {
+    return `${role} meldet ${status}, aber es gibt kein pruefbares Ergebnis (${evidence}) — Erkundung ohne Beleg ist ein Fehlschlag`
+  }
+  return `${role} meldet ${status}, aber es gibt keinen Diff und keine gueltige Messung (${measured}) — Erkundung ohne Ergebnis ist ein Fehlschlag`
 }

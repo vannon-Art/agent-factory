@@ -2,6 +2,13 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.22 — Entwicklungsstand vom 14.12.2026
+
+- Statuspfad korrigiert: eine read-only Erkundung mit belegtem Fund endete nach dem Statuspfad-Merge als `failed` (Exit 88), weil die Ergebnisregel einen Diff oder eine Messung verlangte — beides kann eine Rolle ohne Schreibrecht nicht liefern. `complete` verlangt jetzt Diff, gueltige Messung oder Evidenz, deren Datei und Zeile existieren; eine erfundene Zeile faellt weiter (Beleg: `factory/test/factory-turns.mjs`, `turns.exploration_evidence_completes` rot auf main mit 88, gruen mit dem Fix; `turns.exploration_without_evidence_fails` bleibt 88).
+- Rueckfrage ist kein Grabstein: ein `partial` ohne maschinellen `missing_input` endet als `partial` mit Exit 96 und wartet auf den Nutzer, statt als `failed` zu sterben. Ein `complete` ohne Ergebnis bleibt `failed` (Beleg: `turns.question_waits_for_user`, auf main `failed`/88, jetzt `partial`/96).
+- Der Retry nennt den Grund (`contract-route.mjs`, aus `exchange.mjs` ausgelagert): fehlender Eingang, fehlender Beleg oder fehlende Delegation bekommen je einen eigenen Korrekturauftrag.
+- Delegation, Routingdauer und Modellvielfalt waren von den Merges nicht betroffen: zwei Modelle im Pool, Delegation ueber zwei Ebenen, Routing 23–37 ms, ein Modellaufruf fuer einen einfachen Auftrag (Beleg: `factory-turns.mjs`, `turns.delegation_ends_with_result`, `turns.routing_single_call`).
+
 ## 0.0.21 — Entwicklungsstand vom 14.12.2026
 
 - Platzraster auf vier Tiefenreihen; die Bühne schiebt Figuren auseinander, bis keine eine andere deckt. Sitzschilder weichen einander aus, auf schmalen Bühnen tragen nur arbeitende oder neue Figuren eines.
