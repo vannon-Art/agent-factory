@@ -644,6 +644,8 @@ export const REQUIRED = {
     "load.dead_marker_cleaned",
     "load.self_is_not_foreign",
     "load.timeout_is_load_only_with_foreign",
+    "scope.always_suites_are_fast",
+    "scope.always_suites_in_plan",
     "scope.every_fast_suite_mapped",
     "scope.every_suite_mapped_or_full_run",
     "scope.graph_finds_dependent",

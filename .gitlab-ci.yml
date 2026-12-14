@@ -8,6 +8,10 @@
 # Vorher lief `separated` nur auf main — ein gruener MR konnte main rot machen
 # und niemand sah es vor dem Merge. Die Pfad -> Bereich -> Suiten-Zuordnung
 # steht ausschliesslich in factory/test/scope.mjs.
+#
+# Ein Bereichslauf ist kein Ausschnitt des Gates: die Suiten in `ALWAYS_SUITES`
+# (Zeilenwaechter, stumme Catches, Gate 0, UI-Build) pruefen den ganzen Baum
+# und laufen in jedem MR mit.
 stages:
   - test
   - gate
