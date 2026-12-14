@@ -43,7 +43,7 @@
 "factory/benchmark-runtime.mjs","factory (Dateien)","14869","280","mjs","!/usr/bin/env node"
 "factory/benchmark-stages.mjs","factory (Dateien)","9494","170","mjs","Vollstaendiger Job durch den echten Runtime-Pfad, ohne Provider-Backend."
 "factory/benchmark-weights.mjs","factory (Dateien)","16739","373","mjs","Gewichts-Probe gegen einen laufenden Daemon mit echtem Provider-Key."
-"factory/config.json","factory (Dateien)","5067","186","json","JSON-Daten"
+"factory/config.json","factory (Dateien)","5073","186","json","JSON-Daten"
 "factory/contracts/output.json","factory/contracts","7118","205","json","JSON-Daten"
 "factory/contracts/stage-1-plan.contract.md","factory/contracts","3359","59","md","Contract-Entwurf: Mission Stufe 1 — Planung"
 "factory/contracts/stage-2-plan-review.contract.md","factory/contracts","2964","51","md","Contract-Entwurf: Mission Stufe 2 — Plan-Review"
