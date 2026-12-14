@@ -166,7 +166,8 @@ export const REQUIRED = {
     "ci.yaml_fast_flag",
     "ci.resolve_base_skips_null_sha",
     "ci.resolve_base_prefers_mr",
-    "ci.changed_files_untracked"
+    "ci.changed_files_untracked",
+    "ci.changed_files_excludes_ignored"
   ],
   "catchLogs": [
     "catch.events_frame_logged",
