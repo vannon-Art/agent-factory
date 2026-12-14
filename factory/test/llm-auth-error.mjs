@@ -24,6 +24,9 @@ process.env.AGNES_API_KEY = 'auth-key-1'
 process.env.AGNES_API_KEY_2 = 'auth-key-2'
 process.env.NVIDIA_API_KEY = 'auth-nv-1'
 process.env.FACTORY_RPM_LIMIT = '100'
+// Ein Host, der bewusst nicht freigegeben ist, muss auch ohne Freigabe-Liste
+// gesperrt bleiben — sonst haengt der Fall an der Umgebung des Ausfuehrers.
+delete process.env.AGNES_ALLOWED_HOSTS
 
 let failed = 0
 const ok = (name, condition, detail = '') => {
@@ -35,6 +38,7 @@ const realFetch = globalThis.fetch
 try {
   const { closeDb } = await import('../lib/db.mjs')
   const { chat } = await import('../lib/llm.mjs')
+  const { exitForCode } = await import('../lib/llm/status.mjs')
   const keystore = await import('../lib/routing/keystore.mjs')
   // Jeder Fall startet mit freien Fenstern. Sonst traegt der Cooldown aus Fall 1
   // in Fall 3 (im Tiefenlauf passiert, weil der Prozess dort keine Pause macht)
@@ -51,7 +55,7 @@ try {
     }
   }
 
-  const model = (id, host = 'stub.invalid') => ({
+  const model = (id, host = 'stub.localhost') => ({
     id, baseUrl: `http://${host}/v1`, auth: 'bearer',
     supportsTools: true, maxTokens: 64, contextWindow: 100000,
   })
@@ -80,6 +84,7 @@ try {
   const runCall = async (routes, jobId) => {
     for (const route of routes) resetKeys(route.providerId)
     bodies = []
+    const started = Date.now()
     try {
       const out = await chat({
         config: { requestTimeoutMs: 8000, keyWaitMaxMs: 5000 },
@@ -87,12 +92,41 @@ try {
         routes,
         maxSteps: 0, limitRpm: 100, role: 'editor', jobId,
       })
-      return { out, error: null, bodies }
+      return { out, error: null, bodies, ms: Date.now() - started }
     } catch (error) {
-      return { out: null, error, bodies }
+      return { out: null, error, bodies, ms: Date.now() - started }
     }
   }
   const agnes = (id) => ({ providerId: 'agnes', model: model(id) })
+
+  // (0) Ein gesperrter Zielhost ist ein Client-Fehler: kein Request, kein
+  // Schlaf, kein zweiter Versuch. Vorher fing der Netz-Zweig den Wächter, und
+  // derselbe Fall meldete nach drei Versuchen `provider_unavailable`.
+  const blocked = await runCall(
+    [{ providerId: 'agnes', model: model('stub-blocked', 'blocked.invalid') }],
+    'auth-untrusted',
+  )
+  ok('auth.untrusted_host_is_client_error',
+    blocked.error?.code === 'untrusted_host' && exitForCode(blocked.error?.code) === 89,
+    `${blocked.error?.code} exit=${exitForCode(blocked.error?.code)} requests=${blocked.bodies.length}`)
+  ok('auth.untrusted_host_without_retry',
+    blocked.bodies.length === 0 && blocked.error?.versuche === undefined && blocked.ms < 200,
+    `requests=${blocked.bodies.length} versuche=${blocked.error?.versuche} ms=${blocked.ms}`)
+
+  // Ein erlaubter Host geht weiter den normalen Weg: Header, Request, Antwort.
+  stub(() => completion())
+  const allowed = await runCall([agnes('stub-allowed')], 'auth-allowed')
+  ok('auth.allowed_host_calls_normally',
+    allowed.out?.model === 'stub-allowed' && allowed.bodies.length === 1 && allowed.bodies[0].host === 'stub.localhost' && !allowed.error,
+    `model=${allowed.out?.model} requests=${allowed.bodies.length} host=${allowed.bodies[0]?.host}`)
+
+  // Ein echter Netzfehler bleibt ein Transportfehler mit Retry. Sonst waere der
+  // Wächter nicht scharf, sondern der Retry abgeschafft.
+  stub(() => { throw Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }) })
+  const netz = await runCall([agnes('stub-net')], 'auth-netz')
+  ok('auth.network_error_stays_transport',
+    netz.error?.code === 'provider_unavailable' && String(netz.error?.reason || '') === 'netz' && Number(netz.error?.versuche) > 1,
+    `${netz.error?.code} reason=${netz.error?.reason} versuche=${netz.error?.versuche} ms=${netz.ms}`)
 
   // (1) Key 1 abgelehnt, Key 2 liefert: kein Fehler, der Job ist fertig.
   stub(({ key }) => (key === 'auth-key-1' ? failure(401, 'Invalid token') : completion()))
@@ -102,13 +136,13 @@ try {
     `${rotated.out?.model} keys=${rotated.bodies.map((b) => b.key).join(',')} ${rotated.error?.code || ''}`)
 
   // (2) Ablehnung auf Provider A darf den Fallback auf B nicht verschlucken.
-  stub(({ host }) => (host === 'stub.invalid' ? failure(401, 'Invalid token') : completion()))
+  stub(({ host }) => (host === 'stub.localhost' ? failure(401, 'Invalid token') : completion()))
   const fallback = await runCall([
     agnes('stub-a'),
-    { providerId: 'nvidia', model: model('stub-b', 'stub-nv.invalid') },
+    { providerId: 'nvidia', model: model('stub-b', 'stub-nv.localhost') },
   ], 'auth-fallback')
   ok('auth.other_provider_gets_request',
-    fallback.bodies.some((b) => b.host === 'stub-nv.invalid') && fallback.out?.model === 'stub-b',
+    fallback.bodies.some((b) => b.host === 'stub-nv.localhost') && fallback.out?.model === 'stub-b',
     `hosts=${fallback.bodies.map((b) => b.host).join(',')} ${fallback.error?.code || 'ok'}`)
 
   // (3) Alle Schluessel des Providers abgelehnt: dann ist die Ablehnung der
@@ -134,10 +168,10 @@ try {
     `${limited.error?.code} · ${String(limited.error?.message || '').slice(0, 60)}`)
 
   // (5a) 5xx mit Alternative: sofortiger Wechsel, kein Sofortabbruch.
-  stub(({ host }) => (host === 'stub.invalid' ? failure(500, 'upstream exploded') : completion()))
+  stub(({ host }) => (host === 'stub.localhost' ? failure(500, 'upstream exploded') : completion()))
   const switched = await runCall([
     agnes('stub-a'),
-    { providerId: 'nvidia', model: model('stub-b', 'stub-nv.invalid') },
+    { providerId: 'nvidia', model: model('stub-b', 'stub-nv.localhost') },
   ], 'auth-5xx-switch')
   ok('auth.5xx_with_alternative_switches',
     switched.out?.model === 'stub-b' && switched.bodies.length === 2,
@@ -158,7 +192,7 @@ try {
   stub(() => failure(500, 'upstream exploded'))
   const dead = await runCall([
     agnes('stub-a'),
-    { providerId: 'nvidia', model: model('stub-b', 'stub-nv.invalid') },
+    { providerId: 'nvidia', model: model('stub-b', 'stub-nv.localhost') },
   ], 'auth-dead-provider')
   ok('auth.dead_provider_is_not_a_limit',
     dead.error?.code === 'provider_unavailable' && String(dead.error.reason || '') === 'http_500',

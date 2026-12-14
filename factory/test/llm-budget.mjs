@@ -156,7 +156,7 @@ const mk = (id, window) => ({
   providerId: 'agnes',
   model: {
     id,
-    baseUrl: 'http://stub.invalid/v1',
+    baseUrl: 'http://stub.localhost/v1',
     auth: 'bearer',
     supportsTools: true,
     maxTokens: 64,
