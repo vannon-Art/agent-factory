@@ -107,7 +107,20 @@ function attemptFromBranch(branch) {
   return match ? Number.parseInt(match[1], 10) : 0
 }
 
+async function ensureLabel(projectId, name, color = '#D9534F') {
+  try {
+    await api('POST', `/projects/${projectId}/labels`, { name, color })
+    log(`Label ${name} angelegt.`)
+  } catch (error) {
+    // 409 = existiert bereits, das ist der Normalfall ab dem 2. Lauf.
+    if (!/409|already exists|has already been taken/i.test(error.message)) {
+      log(`Label ${name} nicht anlegbar: ${error.message} — weiter.`)
+    }
+  }
+}
+
 async function openEscalationIssue(projectId, pipelineId, summary, trace) {
+  await ensureLabel(projectId, 'autofix::escalated')
   const title = `autofix eskaliert: Pipeline #${pipelineId}`
   const body = [
     `Automatischer Fix fehlgeschlagen oder Fehlerklasse unbekannt.`,
