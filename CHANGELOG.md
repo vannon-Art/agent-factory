@@ -1,11 +1,14 @@
-## 0.0.26 — Entwicklungsstand vom 14.12.2026
-
-- Eskalationsschritt ausgebaut: bei >=2 Fehlschlägen treten die beteiligten Figuren nach vorn, eine Konfliktlinie mit „Konflikt“-Schild erscheint zwischen ihnen, das Banner nennt die beiden Rollen. Nur aus Runtime-Ereignissen (fehlgeschlagene Jobs).
-
-
 # Changelog
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
+
+## 0.0.27 — Entwicklungsstand vom 14.12.2026
+
+- Die Sperre fuer produktive Phase-4-Aenderungen ist entfernt: die Arbeitsregel in `AGENTS.md`, der Status-Satz in `README.md` und der Sperr-Rahmen in `PHASE4-VORBEREITUNG.md`. Die Befunde der Vorbereitung (SHA-256-Baselines, UI-, Asset- und Scheduler-Befunde, Schnittstellen, Konfliktkarte) bleiben erhalten.
+
+## 0.0.26 — Entwicklungsstand vom 14.12.2026
+
+- Eskalationsschritt ausgebaut: bei >=2 Fehlschlägen treten die beteiligten Figuren nach vorn, eine Konfliktlinie mit „Konflikt“-Schild erscheint zwischen ihnen, das Banner nennt die beiden Rollen. Nur aus Runtime-Ereignissen (fehlgeschlagene Jobs).
 
 ## 0.0.25 — Entwicklungsstand vom 14.12.2026
 
