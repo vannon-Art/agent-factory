@@ -1,14 +1,18 @@
 # AGENTS.md — Factory_PreRelease (Arbeitsregeln)
 
 ## Git und Release — wichtig
-- `git init` in diesem Ordner ist **nur lokal**: ein lokaler Snapshot zur
-  Sicherung des Arbeitsstands. Es wird **kein Remote eingerichtet, nichts
-  gepusht und nichts veröffentlicht** — ohne gesonderte, ausdrückliche
-  Freigabe des Users.
-- Ein späteres Release ist **historienfrei** geplant: ein einzelner
-  Root-Commit auf einem leeren Repository unter `vannon-Art`, Tag
-  `rc-0.0.1-alpha`. Die lokale Snapshot-Historie geht dort bewusst **nicht**
-  mit. Release-Schritte (neues Repo, Push, Tag) nur nach gesonderter Freigabe.
+- Das gemeinsame Pre-Release-Repository ist das private GitLab-Projekt
+  `solo-group3550250/factory-prerelease`; `main` ist der gemeinsame Stand.
+  Die frühere Annahme „kein Remote, nur lokaler Snapshot“ ist für dieses
+  Repository nicht mehr aktuell.
+- Menschliche und agentische Änderungen gehen auf einen Themenbranch und
+  werden über einen Merge Request geprüft. Keine Force-Pushes und keine
+  direkten Arbeits-Commits auf `main`. Der automatische Versions-Bump in
+  der CI ist eine eng begrenzte Ausnahme, kein allgemeines Schreibrecht.
+- Der öffentliche Release unter `vannon-Art` bleibt **historienfrei** geplant:
+  ein einzelner Root-Commit auf einem leeren Repository, Tag
+  `rc-0.0.1-alpha`. Die GitLab-Pre-Release-Historie geht dort bewusst **nicht**
+  mit. Neues Repo, Push und Tag nur nach gesonderter Freigabe.
 
 ## Workstreams (parallel)
 - Es gibt zwei Workstreams: **Runtime** (Phase 3/Härtung) und **UI**

@@ -38,6 +38,14 @@ ok('ci.docs_node_image', docsYaml.includes('scope-docs:') && docsYaml.includes(N
 const inventoryPlan = planFor(['INVENTAR.csv'], { includeDependents: false })
 ok('ci.inventory_is_docs', inventoryPlan.areas.includes('docs'), inventoryPlan.areas.join(','))
 
+const rootDocsPlan = planFor(
+  ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff'],
+  { includeDependents: false },
+)
+ok('ci.root_docs_are_docs',
+  rootDocsPlan.areas.includes('docs') && rootDocsPlan.suites.includes('baselineGate'),
+  `${rootDocsPlan.areas.join(',')} · ${rootDocsPlan.suites.join(',')}`)
+
 const toolsPlan = planFor(['factory/tools/ci-plan.mjs'], { includeDependents: false })
 ok('ci.tools_area', toolsPlan.areas.includes('tests') && toolsPlan.suites.includes('ciPlan'),
   `${toolsPlan.areas.join(',')} · ${toolsPlan.suites.join(',')}`)

@@ -156,6 +156,7 @@ export const REQUIRED = {
     "ci.docs_area",
     "ci.docs_node_image",
     "ci.inventory_is_docs",
+    "ci.root_docs_are_docs",
     "ci.tools_area",
     "ci.unknown_is_error",
     "ci.fast_only",

@@ -79,6 +79,9 @@ Aktuelle Grenzen:
 | Dokument | Wofür es zuständig ist |
 |---|---|
 | [AGENTS.md](AGENTS.md) | Arbeitsregeln, Dateigrenzen, Freigaben und harte Blocker |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Lokaler Entwicklungs- und Merge-Request-Ablauf |
+| [CHANGELOG.md](CHANGELOG.md) | Datierte Änderungen; keine erfundenen Releases |
+| [CITATION.cff](CITATION.cff) | Zitiermetadaten für den aktuellen Paketstand |
 | [INVENTAR.md](INVENTAR.md) | Struktur- und Funktionsinventar; als datierte Momentaufnahme lesen |
 | [INVENTAR.csv](INVENTAR.csv) | Maschinenlesbare Dateiliste |
 | [Phase-4-Vorbereitung](PHASE4-VORBEREITUNG.md) | Gate-3-Vorbereitung, Baselines, UI- und Asset-Befunde |
