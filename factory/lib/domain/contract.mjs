@@ -111,8 +111,20 @@ export function validateContract(schema, role, contract, statuses = [], childRol
   // ein neues Feld im Katalog ist damit sofort Pflicht, statt bis zum naechsten
   // vergessenen Handgriff Dekoration zu bleiben.
   const EXPLICIT = new Set(['role', 'status', 'summary', 'evidence', 'board'])
+  const labelFields = schema.requiredByRole?.[role] ? ['scope', 'acceptance'] : []
+  for (const key of labelFields) {
+    const spec = schema.requiredByRole[role][key]
+    if (!spec) continue
+    const value = contract[key]
+    const text = Array.isArray(value)
+      ? value.map((entry) => String(entry ?? '').trim()).filter(Boolean).join('; ')
+      : typeof value === 'string' ? value.trim() : ''
+    if (!text) return `${key} fehlt`
+    const minLength = Number(spec?.minLength)
+    if (Number.isFinite(minLength) && minLength > 1 && text.length < minLength) return `${key} zu kurz: ${text.length} Zeichen, mindestens ${minLength} (Feld: ${key})`
+  }
   for (const [key, spec] of Object.entries(schema.required || {})) {
-    if (EXPLICIT.has(key)) continue
+    if (EXPLICIT.has(key) || labelFields.includes(key)) continue
     const value = contract[key]
     const type = String(spec?.type || 'string')
     if (type === 'array') {
@@ -182,13 +194,14 @@ export function validateContract(schema, role, contract, statuses = [], childRol
   const required = schema.requiredByRole?.[role] || {}
   for (const key of Object.keys(required)) {
     if (key === 'template') continue
-    if (typeof contract[key] !== 'string' || !contract[key].trim()) return `${key} fehlt`
-    // `minLength` stand in `contracts/output.json` und wurde nie gelesen: ein
-    // `acceptance: "ok"` bestand jede Pruefung, weil nur auf Wahrheitswert
-    // getestet wurde. Jetzt entscheidet die deklarierte Zahl, nicht ihr Fehlen.
+    const raw = contract[key]
+    const text = Array.isArray(raw)
+      ? raw.map((entry) => String(entry ?? '').trim()).filter(Boolean).join('; ')
+      : typeof raw === 'string' ? raw.trim() : ''
+    if (!text) return `${key} fehlt`
     const minLength = Number(required[key]?.minLength)
-    if (Number.isFinite(minLength) && minLength > 1 && contract[key].trim().length < minLength) {
-      return `${key} zu kurz: ${contract[key].trim().length} Zeichen, mindestens ${minLength} (Feld: ${key})`
+    if (Number.isFinite(minLength) && minLength > 1 && text.length < minLength) {
+      return `${key} zu kurz: ${text.length} Zeichen, mindestens ${minLength} (Feld: ${key})`
     }
   }
   // Das Rollen-Template ist der Beispielvertrag dieser Rolle. Fehlt darin
