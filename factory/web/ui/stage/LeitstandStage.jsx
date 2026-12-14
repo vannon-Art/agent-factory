@@ -260,6 +260,18 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
       // Regie aus echten Zeitstempeln: Auftrag, Aufteilung, Arbeit, Ergebnis,
       // Eskalation. Das Banner sagt es in einem Satz.
       const direction = deriveDirection({ jobs: live.jobs, now: Date.now() })
+      // Eskalation: die beteiligten Figuren treten nach vorn, damit der
+      // Konflikt im Raum sichtbar wird — nur aus der echten Phase.
+      const conflictRoles = Array.isArray(direction?.conflictRoles) ? direction.conflictRoles : []
+      if (direction?.phase === 'escalation' && conflictRoles.length) {
+        for (const actor of actorsRef.current) {
+          if (conflictRoles.includes(actor.role)) actor.target = { x: 530, y: 390 }
+        }
+      } else {
+        for (const actor of actorsRef.current) {
+          if (actor.target && actor.target.x === 530 && actor.target.y === 390) actor.target = actor.home
+        }
+      }
       const failures = (live.jobs || []).filter((job) => job.exit !== undefined && job.exit !== null && Number(job.exit) !== 0).length
       const doorOpen = (live.agents || []).some((agent) => {
         const at = agent.createdAt ? Date.parse(agent.createdAt) : 0

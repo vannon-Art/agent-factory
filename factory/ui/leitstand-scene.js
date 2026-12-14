@@ -4,7 +4,7 @@
 // Backdrop-Filter auf den Compositor — gemessen 10,1 fps bei p50 100 ms.
 // Ein Filter je Figur ist eine eigene Compositing-Ebene. Diese Datei malt
 // stattdessen Bild für Bild aus dem Laufzustand; sie erfindet nichts.
-import { drawBanner, drawGacha, drawHud, drawSeatChip, roundRect } from '/ui/leitstand-hud.js'
+import { drawBanner, drawGacha, drawHud, drawSeatChip, drawEscalationConflict, roundRect } from '/ui/leitstand-hud.js'
 import { drawBackdrop, drawDesk, drawDoor, drawFloorClutter, drawForeground, parallax, toPx, windowRects } from '/ui/leitstand-room.js'
 import { moodOf, poseOf } from '/ui/leitstand-actors.js'
 
@@ -370,6 +370,8 @@ export function drawLeitstand(ctx, state) {
     const speaking = Boolean(speakingRole) && actor.role === speakingRole
     drawActor(ctx, actor, { width, height, cam, image: images.faces?.[actor.id] || null, speaking, time, chips })
   }
+
+  drawEscalationConflict(ctx, { actors, direction })
 
   drawMonitorSparks(ctx, { width, height, desks, time })
   drawForeground(ctx, { width, height, cam, time })

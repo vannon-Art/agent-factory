@@ -282,3 +282,35 @@ export function drawGacha(ctx, { width, height, gacha, images = {} }) {
   ctx.textAlign = 'left'
   ctx.restore()
 }
+
+// Eskalation: Konfliktlinie zwischen den beteiligten Figuren. Nur aus der
+// echten Phase, keine erfundene Dramaturgie.
+export function drawEscalationConflict(ctx, { actors = [], direction = null } = {}) {
+  if (!direction || direction.phase !== 'escalation') return
+  const roles = Array.isArray(direction.conflictRoles) ? direction.conflictRoles : []
+  const involved = actors.filter((actor) => roles.includes(actor.role))
+  if (involved.length < 2) return
+  ctx.save()
+  ctx.strokeStyle = '#ff7a5c'
+  ctx.lineWidth = 2
+  ctx.setLineDash([6, 4])
+  ctx.beginPath()
+  ctx.moveTo(involved[0].px, involved[0].py - involved[0].hPx * 0.5)
+  ctx.lineTo(involved[1].px, involved[1].py - involved[1].hPx * 0.5)
+  ctx.stroke()
+  ctx.setLineDash([])
+  const mx = (involved[0].px + involved[1].px) / 2
+  const my = (involved[0].py + involved[1].py) / 2 - (involved[0].hPx + involved[1].hPx) * 0.3
+  ctx.fillStyle = 'rgba(10, 7, 5, 0.82)'
+  roundRect(ctx, mx - 46, my - 14, 92, 24, 6)
+  ctx.fill()
+  ctx.strokeStyle = '#ff7a5c'
+  ctx.lineWidth = 1
+  ctx.stroke()
+  ctx.fillStyle = '#ff7a5c'
+  ctx.font = `700 11px ${FONT_UI}`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('Konflikt', mx, my - 1)
+  ctx.restore()
+}
