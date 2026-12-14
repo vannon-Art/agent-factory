@@ -5,7 +5,22 @@ Stand: 2026-12-13, Branch `main`, Basis `730b911`. Geprüft ist die Runtime
 `factory/tools/`). `factory/web/`, `factory/ui/` und `factory/ui-dist/` gehören
 dem parallelen UI-Workstream und wurden nicht geändert.
 
-## 1. Gate-Ergebnis (gemessen)
+## 1. Lokale Testlinien (Stand 2026-12-13)
+
+| Befehl | Umfang | Gemessen |
+| --- | --- | --- |
+| `npm test` | nur eigener Diff, nur schnelle Suiten | 27–35 s |
+| `npm run test:native` | Standardpool ohne separierten Block | **189 s**, 658 PASS, 0 FAIL, `GATE pass` |
+| `npm run test:separated` | Progression, ReleaseLocal, Mission, Delegation | eigener Block, ~350 s |
+| `npm run test:full` | Pool + separierter Block | 478–649 s (Läufe 5/6) |
+
+Der separierte Block läuft nicht mehr in `test:native`, sondern als eigener
+CI-Job (`.gitlab-ci.yml`, Stand `ci/offload-heavy-to-ci`): `gate` fährt den Pool,
+`separated` den Block, `heavy` die langen Teile und Benchmarks. Lokal bleibt der
+volle Lauf über `test:full` verfügbar. `FACTORY_STRICT_REQUIRED=1` macht einen
+fehlenden Pflichtfall zum Fehler; die CI setzt den Schalter im `gate`-Job.
+
+## 2. Gate-Ergebnis (gemessen)
 
 | Lauf | Dauer | Exit | PASS | FAIL | skip | not_run |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -40,7 +55,7 @@ Alle **Runtime**-Suiten sind grün, darunter `routing-exhausted`,
 `route-provenance`, `routing-fallback`, `routing-keyless` (8,5 s, Exit 0),
 `provider-outage` (36,3 s, Exit 0) und `schema-freeze` (8/8).
 
-## 2. Behoben (mit Beleg)
+## 3. Behoben (mit Beleg)
 
 - **`routing-keyless`.** Ursache war die Fixture, nicht das Produkt:
   `gpt-oss:20b` steht im Template mit 4096 Kontext und fällt zu Recht aus dem

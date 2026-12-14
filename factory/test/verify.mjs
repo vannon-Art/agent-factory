@@ -151,6 +151,15 @@ const deep = argv.includes('--deep') || process.env.FACTORY_TEST_DEEP === '1'
 // genannt und fordert `npm run checks:record` aus einem Tiefenlauf.
 const strictManifest = deep
 const separatedFlag = argv.includes('--separated')
+// Pool-only: die Standardlinie ohne den seriellen separierten Block. Die CI
+// faehrt diesen Block als eigenen Job (`npm run test:separated`); lokal ist er
+// damit nicht mehr Teil von `npm run test:native`. Der volle Lauf bleibt
+// `npm run test:full`.
+const poolOnly = argv.includes('--pool-only')
+if (poolOnly && (deep || separatedFlag)) {
+  console.error('`--pool-only` laesst sich nicht mit `--deep` oder `--separated` kombinieren.')
+  process.exit(1)
+}
 if (separatedFlag && deep) {
   console.error('`--separated` laesst sich nicht mit `--deep` kombinieren.')
   process.exit(1)
@@ -163,7 +172,7 @@ const separatedOnly = separatedFlag
 // naechste Lauf nennt einen abgebrochenen Vorgaenger beim Namen, statt ihn als
 // frischen Start zu verkaufen. SIGKILL kann sie nicht aufraeumen — genau dann
 // ist die Warnung noetig.
-const runMode = scopeMode ? 'scope' : separatedOnly ? 'separated' : deep ? 'deep' : 'gate'
+const runMode = scopeMode ? 'scope' : separatedOnly ? 'separated' : poolOnly ? 'pool' : deep ? 'deep' : 'gate'
 const markerPath = path.join(os.tmpdir(), `factory-test-${runMode}-${crypto.createHash('sha1').update(process.cwd()).digest('hex').slice(0, 12)}.json`)
 function claimRunMarker() {
   try {
@@ -694,7 +703,7 @@ if (separatedOnly && units.length === 0) {
 // 42,2 s, delegation 227,6 s) sind der Preis des Gates, kein Grund, sie
 // still auszuklammern. Im Tiefenlauf stehen dieselben Teile im Pool;
 // `npm run test:separated` faehrt nur den Block.
-const separatedUnits = (!deep && !separatedOnly && !scopeMode)
+const separatedUnits = (!deep && !separatedOnly && !scopeMode && !poolOnly)
   ? SEPARATED_SUITES.map((suite, index) => ({
       ...suite, timeoutMs: budgetFor(suite), kind: 'suite', index, label: suite.key,
     }))
@@ -808,6 +817,13 @@ const requiredTotal = ranUnits.reduce((sum, unit) => {
 // `not_run` macht die Luecke sichtbar, die vorher nur als Zahlenungleichheit
 // existierte: jeder fehlende Pflichtfall und jede abgebrochene Suite zaehlt.
 const notRun = missingNames.length + notRuns.size
+// CI-Schalter: dort ist ein fehlender Pflichtfall ein Fehler, kein benannter
+// Skip. Lokal bleibt der Befund sichtbar, blockiert aber nicht den schnellen
+// Lauf.
+if (process.env.FACTORY_STRICT_REQUIRED === '1' && notRun > 0) {
+  console.error(`FAIL  checks.strict — ${notRun} Pflichtfall/-lauf fehlt (FACTORY_STRICT_REQUIRED=1)`)
+  failed = true
+}
 console.log(`SUMMARY  PASS=${counts.pass} FAIL=${counts.fail} missing=${missingNames.length} required=${requiredTotal} not_run=${notRun}`)
 // Die Zeile, die den Unterschied traegt: ein Lauf mit Skip ist nicht gruen und
 // nicht vollstaendig. `run-summary.mjs` ist die einzige Ableitung.

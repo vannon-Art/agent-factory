@@ -32,7 +32,7 @@
     "metrics:sync": "node factory/metrics/sync.mjs",
     "metrics:resolve": "node factory/metrics/sync.mjs --resolve",
     "test:prompt-plan": "node factory/test/prompt-plan.mjs",
-    "test:native": "node factory/test/verify.mjs",
+    "test:native": "node factory/test/verify.mjs --pool-only",
     "test:deep": "node factory/test/gate-probe.mjs && node factory/test/verify.mjs --deep",
     "test:separated": "node factory/test/verify.mjs --separated",
     "test:delegation": "node factory/test/delegation-loop.mjs",
