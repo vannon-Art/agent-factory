@@ -32,24 +32,6 @@
 - Fan-out nur über Subagents: max. 4 gleichzeitig, enge Aufträge, knappe
   Rückgabe ohne lange Ergebnisse im Hauptkontext.
 
-## Phase 4 / Gate 3
-- Status laut `PHASE4-VORBEREITUNG.md` (Stand 2026-12-13):
-  `BLOCKED – PHASE 4 IMPLEMENTATION`, bis ein vollständiger Gate-3-Nachweis
-  im Workspace liegt (Befehl, Exit 0, vollständiger Lauf ohne Timeout,
-  Zähler PASS/FAIL/skip/not_run, Zeitstempel). In `factory/` wurde kein
-  Gate-3-Nachweis gefunden — vor produktiver Phase-4-Arbeit zuerst suchen,
-  nicht annehmen.
-- Achtung Ist-Stand: Die Bureau-Bühne existiert bereits im Code
-  (`factory/web/ui/panels.jsx:119`, Stage `bureau`, Commit `d8924f2`
-  „Büro-Bühne mit 30 Store-Porträts“). Die Sperre ist trotzdem nicht als
-  aufgehoben zu behandeln: ohne Nachweis keine weitere produktive
-  Phase-4-Implementierung; erlaubt bleiben Rekonstruktion,
-  Asset-Abruf/-Prüfung nach Sichtung der Kontaktbögen, Zuordnungen/
-  Konzepte, Schnittstellen dokumentieren, Konflikte kartieren.
-- Bis dahin erlaubt: Rekonstruktion, Asset-Abruf/-Prüfung nach Sichtung der
-  Kontaktbögen, Zuordnungen/Konzepte, Schnittstellen dokumentieren,
-  Konflikte kartieren. Keine produktive Phase-4-Implementierung vorher.
-
 ## Was das ist
 
 Lokaler Agenten-Daemon (Node ≥24.15, ESM, kein Framework): ein HTTP-Prozess,
