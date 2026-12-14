@@ -1,0 +1,5 @@
+{
+  "role": "code-researcher",
+  "task": "Beantworte die Frage am Baum, mit Pfad:Zeile. Nur lesen, keine Aenderung.",
+  "context": "Frage: <Frage>"
+}

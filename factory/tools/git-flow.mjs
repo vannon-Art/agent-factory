@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// Der Sammelzweig ist der einzige sekundaere Zweig.
+//
+// Regel: Jeder Turn beginnt mit `sammel` als HEAD auf der aktuellen
+// `main`-Basis, und jeder Turn endet damit, dass der Themenzweig in `sammel`
+// gemerged wird. Jeder Commit erreicht `main` nur ueber diesen Zweig. Darum
+// liegt die Wahrheit ueber den Arbeitsstand nicht in einem Themenzweig, den
+// niemand mehr ansieht, sondern in einem Zweig, der immer sichtbar ist.
+//
+//   node factory/tools/git-flow.mjs fetch    # git fetch --all --prune
+//   node factory/tools/git-flow.mjs start    # sammel als HEAD, auf main-Basis
+//   node factory/tools/git-flow.mjs close    # Themenzweig nach sammel mergen
+//   node factory/tools/git-flow.mjs close --push
+//   node factory/tools/git-flow.mjs status
+//
+// Kein Force. Kann `sammel` nicht sauber auf die Basis gezogen werden, nennt
+// das Werkzeug den Grund und aendert nichts.
+import { spawnSync } from 'node:child_process'
+
+const SAMMEL = process.env.FACTORY_SAMMEL_BRANCH || 'sammel'
+const REMOTE = process.env.FACTORY_GIT_REMOTE || 'origin'
+const MAIN = process.env.FACTORY_MAIN_BRANCH || 'main'
+
+function git(args, { allowFail = false } = {}) {
+  const result = spawnSync('git', args, { encoding: 'utf8' })
+  if (result.status !== 0 && !allowFail) {
+    throw new Error(`git ${args.join(' ')} — ${String(result.stderr || '').trim()}`)
+  }
+  return result
+}
+
+const out = (args) => git(args).stdout.trim()
+const branch = () => out(['rev-parse', '--abbrev-ref', 'HEAD'])
+const exists = (ref) => git(['rev-parse', '--verify', '--quiet', ref], { allowFail: true }).status === 0
+const count = (range) => {
+  const result = git(['rev-list', '--count', range], { allowFail: true })
+  return result.status === 0 ? result.stdout.trim() : '0'
+}
+const dirty = () => out(['status', '--porcelain']).split('\n').filter(Boolean)
+
+function fetchAll() {
+  git(['fetch', '--all', '--prune', '--tags'])
+  console.log(`FETCH ${REMOTE} — ${MAIN} auf ${out(['rev-parse', '--short', `${REMOTE}/${MAIN}`])}.`)
+}
+
+// `sammel` anlegen oder auf den Remote-Stand ziehen. Ein lokaler Zweig mit
+// eigenen Commits wird nicht zurueckgesetzt: das waere Datenverlust.
+function ensureSammel() {
+  const remoteRef = `${REMOTE}/${SAMMEL}`
+  if (exists(remoteRef)) {
+    const behind = count(`HEAD..${remoteRef}`)
+    if (behind !== '0') git(['merge', '--ff-only', remoteRef])
+    else if (!exists(`refs/heads/${SAMMEL}`)) git(['branch', '--track', SAMMEL, remoteRef])
+    return `auf ${remoteRef}`
+  }
+  if (exists(`refs/heads/${SAMMEL}`)) return 'lokaler Zweig, kein Remote'
+  git(['branch', '--track', SAMMEL, `${REMOTE}/${MAIN}`])
+  return `neu aus ${REMOTE}/${MAIN}`
+}
+
+function start() {
+  fetchAll()
+  const note = ensureSammel()
+  const current = branch()
+  if (current !== SAMMEL) git(['checkout', SAMMEL])
+  const ahead = count(`${REMOTE}/${MAIN}..HEAD`)
+  const behind = count(`HEAD..${REMOTE}/${MAIN}`)
+  if (behind !== '0') {
+    console.error(`FLOW: ${SAMMEL} liegt ${behind} Commit(s) hinter ${REMOTE}/${MAIN}.`)
+    console.error('  Erst `git merge --ff-only ' + REMOTE + '/' + MAIN + '` (oder den Zweig zuruecksetzen), dann weiterarbeiten.')
+    process.exitCode = 1
+  }
+  const files = dirty()
+  if (files.length) console.log(`FLOW: ${files.length} geaenderte Datei(en) bleiben im Arbeitsbaum.`)
+  console.log(`START ${SAMMEL} ${note} — HEAD ${out(['rev-parse', '--short', 'HEAD'])}, ${ahead} Commit(s) ueber ${REMOTE}/${MAIN}.`)
+}
+
+function close() {
+  const index = process.argv.indexOf('--branch')
+  const topic = index > -1 ? String(process.argv[index + 1] || '') : branch()
+  if (!topic || topic === MAIN || topic === SAMMEL) {
+    console.error(`FLOW: "${topic || '(kein Zweig)'}" ist kein Themenzweig. Nach ${SAMMEL} geht nur ein Themenzweig.`)
+    process.exit(2)
+  }
+  if (!exists(`refs/heads/${topic}`)) {
+    console.error(`FLOW: Zweig ${topic} existiert nicht.`)
+    process.exit(2)
+  }
+  fetchAll()
+  ensureSammel()
+  if (branch() !== SAMMEL) git(['checkout', SAMMEL])
+  const merged = git(['merge', '--no-ff', topic, '-m', `Merge: Zweig ${topic} in ${SAMMEL} eingegliedert.`], { allowFail: true })
+  if (merged.status !== 0) {
+    console.error(`FLOW: Merge ${topic} -> ${SAMMEL} nicht moeglich — ${String(merged.stderr || merged.stdout || '').trim()}`)
+    process.exit(1)
+  }
+  console.log(`CLOSE ${topic} -> ${SAMMEL} — HEAD ${out(['rev-parse', '--short', 'HEAD'])}`)
+  if (process.argv.includes('--push')) {
+    const push = git(['push', REMOTE, SAMMEL], { allowFail: true })
+    if (push.status !== 0) {
+      console.error(`FLOW: Push ${SAMMEL} fehlgeschlagen — ${String(push.stderr || '').trim()}`)
+      process.exit(1)
+    }
+    console.log(`PUSH ${REMOTE} ${SAMMEL}.`)
+  }
+}
+
+function status() {
+  fetchAll()
+  const current = branch()
+  const onMain = current === MAIN
+  const ahead = count(`${REMOTE}/${MAIN}..${current}`)
+  const behind = count(`${current}..${REMOTE}/${MAIN}`)
+  console.log(`HEAD ${current} @ ${out(['rev-parse', '--short', 'HEAD'])} — ${ahead} ueber ${REMOTE}/${MAIN}, ${behind} dahinter${onMain ? ' (auf main)' : ''}.`)
+  if (exists(`refs/heads/${SAMMEL}`)) {
+    console.log(`${SAMMEL} @ ${out(['rev-parse', '--short', SAMMEL])} — ${count(`${REMOTE}/${MAIN}..${SAMMEL}`)} ueber ${REMOTE}/${MAIN}.`)
+  } else {
+    console.log(`${SAMMEL} fehlt lokal — \`start\` legt ihn an.`)
+  }
+  const branches = out(['for-each-ref', '--format=%(refname:short)', 'refs/heads'])
+    .split('\n').filter((name) => name && name !== MAIN && name !== SAMMEL)
+  if (branches.length && exists(`refs/heads/${SAMMEL}`)) {
+    const open = branches.filter((name) => count(`${SAMMEL}..${name}`) !== '0')
+    if (open.length) console.log(`offen gegen ${SAMMEL}: ${open.join(', ')}`)
+  }
+}
+
+try {
+  const command = process.argv[2] || 'status'
+  if (command === 'fetch') fetchAll()
+  else if (command === 'start') start()
+  else if (command === 'close') close()
+  else if (command === 'status') status()
+  else {
+    console.error(`FLOW: unbekannt "${command}". Erlaubt: fetch, start, close, status.`)
+    process.exit(2)
+  }
+} catch (error) {
+  console.error(`FLOW: ${error.message}`)
+  process.exit(1)
+}

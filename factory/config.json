@@ -1,0 +1,186 @@
+{
+  "port": 7717,
+  "host": "127.0.0.1",
+  "entryMode": "orchestrator",
+  "workers": 3,
+  "workerRoles": [],
+  "maxSteps": 6,
+  "batch": {
+    "collectors": 4,
+    "thinkers": 1,
+    "editors": 2,
+    "reviewers": 3
+  },
+  "heartbeatMs": 30000,
+  "autonomy": 1,
+  "contractRetries": 2,
+  "maxDelegationRounds": 10,
+  "missionStageStallMs": 1200000,
+  "delegationWaitTimeoutMs": 0,
+  "boardAutoReply": false,
+  "planFalsification": true,
+  "requestTimeoutMs": 120000,
+  "optimization": {
+    "activeProfile": "baseline",
+    "profiles": {
+      "baseline": {
+        "prompt": {
+          "budgetTokens": 0,
+          "tierShares": {
+            "P0": 0.35,
+            "P1": 0.35,
+            "P2": 0.3
+          }
+        },
+        "context": {
+          "maxBytes": 4000000,
+          "sessionBudgetBytes": 128000,
+          "sessionBudgetMaxBytes": 512000,
+          "sessionContextBytes": 32000,
+          "sessionNoteMaxBytes": 1600,
+          "sessionSummaryMaxChars": 1800,
+          "sessionDigestMaxBytes": 64000,
+          "archiveRetentionDays": 30
+        },
+        "compression": {
+          "enabled": true,
+          "maxDigestChars": 14000,
+          "levels": {
+            "agent": {
+              "ratio": 0.82,
+              "keepRecent": 4,
+              "minBytes": 1200,
+              "method": "evidence-sieve",
+              "label": "Agent (mid-turn)"
+            },
+            "turn": {
+              "ratio": 0.62,
+              "keepRecent": 6,
+              "minBytes": 800,
+              "method": "tail-window",
+              "label": "Turn (vor Runde)"
+            },
+            "session": {
+              "ratio": 0.45,
+              "keepRecent": 3,
+              "minBytes": 512,
+              "method": "insight-report",
+              "label": "Session (nach Lauf)"
+            }
+          }
+        },
+        "atomizer": {
+          "maxSteps": 12,
+          "minBudget": 600,
+          "maxGoalChars": 20000
+        },
+        "scoring": {
+          "noteWeights": {
+            "outcome": 0.75,
+            "recency": 0.15,
+            "evidence": 0.1
+          },
+          "noteHalfLifeMs": 604800000
+        },
+        "measurement": {
+          "runs": 3,
+          "maxCalls": 20,
+          "timeoutMs": 150000,
+          "maxTokens": 1400,
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "contextNotes": 28,
+          "noteBytes": 820,
+          "outputDir": "factory/data/benchmarks/runtime",
+          "maxProviderCalls": 8,
+          "minPromotionRuns": 3,
+          "trendEpsilon": 0.01,
+          "nextStepDownRatio": 0.05,
+          "rollbackStepUpRatio": 0.1,
+          "historyLimit": 50,
+          "requestTimeoutMs": 120000,
+          "runtimeMaxOutputTokens": 8192
+        }
+      },
+      "candidate": {
+        "prompt": {
+          "budgetTokens": 0,
+          "tierShares": {
+            "P0": 0.35,
+            "P1": 0.35,
+            "P2": 0.3
+          }
+        },
+        "context": {
+          "maxBytes": 4000000,
+          "sessionBudgetBytes": 128000,
+          "sessionBudgetMaxBytes": 512000,
+          "sessionContextBytes": 8192,
+          "sessionNoteMaxBytes": 1600,
+          "sessionSummaryMaxChars": 1800,
+          "sessionDigestMaxBytes": 64000,
+          "archiveRetentionDays": 30
+        },
+        "compression": {
+          "enabled": true,
+          "maxDigestChars": 14000,
+          "levels": {
+            "agent": {
+              "ratio": 0.82,
+              "keepRecent": 4,
+              "minBytes": 1200,
+              "method": "evidence-sieve",
+              "label": "Agent (mid-turn)"
+            },
+            "turn": {
+              "ratio": 0.62,
+              "keepRecent": 6,
+              "minBytes": 800,
+              "method": "tail-window",
+              "label": "Turn (vor Runde)"
+            },
+            "session": {
+              "ratio": 0.45,
+              "keepRecent": 3,
+              "minBytes": 512,
+              "method": "insight-report",
+              "label": "Session (nach Lauf)"
+            }
+          }
+        },
+        "atomizer": {
+          "maxSteps": 12,
+          "minBudget": 600,
+          "maxGoalChars": 20000
+        },
+        "scoring": {
+          "noteWeights": {
+            "outcome": 0.75,
+            "recency": 0.15,
+            "evidence": 0.1
+          },
+          "noteHalfLifeMs": 604800000
+        },
+        "measurement": {
+          "runs": 3,
+          "maxCalls": 20,
+          "timeoutMs": 150000,
+          "maxTokens": 1400,
+          "provider": "nvidia",
+          "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+          "contextNotes": 28,
+          "noteBytes": 820,
+          "outputDir": "factory/data/benchmarks/runtime",
+          "maxProviderCalls": 8,
+          "minPromotionRuns": 3,
+          "trendEpsilon": 0.01,
+          "nextStepDownRatio": 0.05,
+          "rollbackStepUpRatio": 0.1,
+          "historyLimit": 50,
+          "requestTimeoutMs": 120000,
+          "runtimeMaxOutputTokens": 8192
+        }
+      }
+    }
+  }
+}

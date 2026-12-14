@@ -1,0 +1,5 @@
+{
+  "role": "atomizer",
+  "task": "Zerlege den Auftrag in SCOPE, ABNAHME, Voraussetzungen, Duplikate und Plan. Kein Schreiben, kein Delegieren.",
+  "context": "Auftrag: <Auftrag>"
+}

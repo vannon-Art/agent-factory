@@ -1,0 +1,5 @@
+{
+  "role": "department-manager",
+  "task": "Zerlege den Abteilungsauftrag in hoechstens drei Teamauftraege und delegiere per dispatch_job/dispatch_jobs an team-lead. Keine eigenen Edits, keine Tests.",
+  "context": "Abteilungsauftrag: <Ziel/Scope/Abnahme> · Session: <sessionId>"
+}

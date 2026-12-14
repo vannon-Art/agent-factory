@@ -1,0 +1,5 @@
+{
+  "role": "code-searcher",
+  "task": "Finde Fundstellen zum Muster im genannten Verzeichnis und liefere Pfad:Zeile mit Kontext. Nur lesen.",
+  "context": "Muster: <Regex> · Verzeichnis: <Pfad>"
+}

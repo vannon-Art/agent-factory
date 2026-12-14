@@ -1,0 +1,5 @@
+{
+  "role": "art-director",
+  "task": "Lies die beigefuegten Bildbelege, benenne jede Abweichung von der Vision mit Ort im Bild und liefere eine Aenderungsliste. Kein Code, keine Umsetzung.",
+  "context": "Bild: <Pfad oder URL>\nVision: <ein Satz, woran das Bild gemessen wird>"
+}
