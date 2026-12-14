@@ -9784,7 +9784,7 @@ function We(e, t) {
 		level: t.level
 	}), r;
 }
-// node_modules/react/cjs/react-jsx-runtime.production.js
+// ../../workspaces/agent-factory/node_modules/react/cjs/react-jsx-runtime.production.js
 var Ge = /* @__PURE__ */ o(((e) => {
 	var t = Symbol.for("react.transitional.element"), n = Symbol.for("react.fragment");
 	function r(e, n, r) {
