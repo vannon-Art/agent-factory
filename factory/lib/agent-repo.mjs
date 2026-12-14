@@ -313,6 +313,14 @@ export async function spawnAgentIn({ role, owner = 'main', parallel = false } = 
       provider: created.provider,
       vorgaenger: retired.join(',') || null,
     })
+    // Ein Agent-Swap ist ein Routing-Wechsel: die Instanz wechselt die Halle.
+    emitEvent('routing.agent_spawn', {
+      agentId: created.id,
+      role: name,
+      owner,
+      model: created.model,
+      provider: created.provider,
+    })
     return created
   })
   return agent
@@ -335,5 +343,6 @@ export async function retireAgentIn(id) {
     handoff: 'Nicht mehr aktiv; Status bleibt fuer den naechsten Agenten lesbar.',
   })
   await trace('agent.retired', { agentId: id, role: row.role, grund: 'manuell' })
+  await trace('routing.agent_retired', { agentId: id, role: row.role })
   return agentFromRow(get('SELECT * FROM agents WHERE id = ?', id))
 }

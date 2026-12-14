@@ -274,6 +274,11 @@ export async function enqueueBatch(inputs = [], options = {}) {
     return enqueueBatchInTx(finalInputs)
   }))
   for (const job of jobs) await trace('job.queued', { jobId: job.id, role: job.role, threadId: job.threadId, parentId: job.parentId, workspace: job.workspace || null })
+  // Job-Dispatch ist eine Routing-Entscheidung: der Auftrag verlaesst die
+  // Buehne und geht ueber das Tor in die Hallen. Ohne diesen Eintrag wuerde
+  // der Dispatch selbst unsichtbar bleiben, weil die Modellwahl erst im Turn
+  // (und nur bei vorhandenem Schluessel) folgt.
+  for (const job of jobs) await trace('routing.dispatch', { jobId: job.id, role: job.role, model: job.model, provider: null, batchId: job.batchId, parentId: job.parentId })
   runtime.pump()
   return jobs
 }

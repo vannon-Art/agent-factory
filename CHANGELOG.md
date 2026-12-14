@@ -1,3 +1,7 @@
+## 0.0.24 — Entwicklungsstand vom 14.12.2026
+
+- Job-Dispatch und Rollenwechsel erzeugen echte Routing-Ereignisse (`routing.dispatch`, `routing.role_switch`, `routing.role_mode`, `routing.agent_spawn`, `routing.agent_retired`), damit Pakete nicht nur bei vorhandenem Schluessel sichtbar werden. Gemessen: 20 Routing-Ereignisse / bis zu 10 gleichzeitige Pakete ueber die Kanten waehrend zwei laufender Jobs.
+
 # Changelog
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
