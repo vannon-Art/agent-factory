@@ -147,6 +147,34 @@ try {
   await rm(TMP, { recursive: true, force: true })
 }
 
+// --- Diagnose "kein routbares Pool-Modell": der echte Grund wird benannt ---
+// Die Meldung darf nicht "kein Kandidat" sagen, wenn in Wahrheit alle Modelle
+// stale sind, ihr Gewicht 0 ist, der Kontext nicht passt oder die Rolle Bilder
+// braucht. Reine Funktion mit gemessenen Fakten.
+const { diagnoseProvider } = await import('../lib/routing/no-route.mjs')
+const capacity = { freeSlots: 2, inUse: 0, cooldown: 0 }
+const fakeProvider = (models) => ({ id: 'x', models })
+const staleOnly = fakeProvider([{ id: 'a', pool: true, stale: true, weight: 1, contextWindow: 8192 }])
+const staleDiag = diagnoseProvider('x', { provider: staleOnly, keys: 1, capacity, contextBytes: 1000 })
+ok('noRoute.stale_named',
+  staleDiag.code === 'pool_stale' && /stale/.test(staleDiag.text) && /a/.test(staleDiag.text), staleDiag.text)
+const pausedOnly = fakeProvider([{ id: 'b', pool: true, stale: false, weight: 0, contextWindow: 8192 }])
+const pausedDiag = diagnoseProvider('x', { provider: pausedOnly, keys: 1, capacity, contextBytes: 1000 })
+ok('noRoute.weight_named',
+  pausedDiag.code === 'pool_paused' && /Gewicht 0/.test(pausedDiag.text), pausedDiag.text)
+const textOnly = fakeProvider([{ id: 'c', pool: true, stale: false, weight: 1, contextWindow: 8192 }])
+const visionDiag = diagnoseProvider('x', { provider: textOnly, keys: 1, capacity, contextBytes: 1000, visionOnly: true })
+ok('noRoute.vision_named',
+  visionDiag.code === 'vision_missing' && /Bilder/.test(visionDiag.text), visionDiag.text)
+const contextDiag = diagnoseProvider('x', { provider: textOnly, keys: 1, capacity, contextBytes: 1000000 })
+ok('noRoute.context_named',
+  contextDiag.code === 'context' && /Kontext/.test(contextDiag.text) && /KB/.test(contextDiag.text), contextDiag.text)
+const fineDiag = diagnoseProvider('x', { provider: textOnly, keys: 1, capacity, contextBytes: 1000 })
+ok('noRoute.routable_is_no_candidate',
+  fineDiag.code === 'no_candidate' && !/stale|Gewicht 0|Bilder/.test(fineDiag.text), fineDiag.text)
+const keylessDiag = diagnoseProvider('x', { provider: fakeProvider([]), keys: 0, capacity, contextBytes: 1000 })
+ok('noRoute.keyless_named', keylessDiag.code === 'no_key' && /kein Schluessel/.test(keylessDiag.text), keylessDiag.text)
+
 if (failed) {
   console.log(`${failed} Pruefung(en) rot`)
   process.exit(1)

@@ -17,6 +17,7 @@ import { blockedWritesOf, directChildren, successfulWritesOf } from '../prompt.m
 import { makeStepHook } from './step-hook.mjs'
 import { releaseTurnRoute } from './route.mjs'
 import { advanceContractRoute, pushRetryPrompt } from './contract-route.mjs'
+import { repairableField } from './repair-prompt.mjs'
 
 export async function exchangeTurn(turn) {
   turn.contract = null
@@ -33,7 +34,10 @@ export async function exchangeTurn(turn) {
   // Ein einmal gesetzter Grund (Contract-Advance) bleibt fuer den Job stehen.
   if (turn.routeReason === undefined) turn.routeReason = null
   const retries = Number(config.contractRetries || 1)
-  for (let attempt = 0; attempt <= retries; attempt++) {
+  // Ein benanntes Feld bekommt genau eine zusaetzliche Runde: der Fehler ist
+  // mit dem Feldnamen behebbar, ein Teilbaum soll daran nicht sterben.
+  let repairBudget = 0
+  for (let attempt = 0; attempt <= retries + repairBudget; attempt++) {
     const response = await callModel(turn, attempt)
     turn.result = response
     // Erst jetzt ist die Nachricht wirklich zugestellt: ein Modellaufruf hat
@@ -52,7 +56,17 @@ export async function exchangeTurn(turn) {
     // ohne Trace: bei einer Route sah es aus, als waere nie ein Retry
     // versucht worden, und bei mehreren Routen fehlte der Beleg, dass die
     // letzte Route keinen Nachfolger mehr hatte.
-    const willRetry = attempt < retries
+    const willRetry = attempt < retries + repairBudget
+    const field = willRetry || repairBudget ? null : repairableField(turn.contractError)
+    if (field) {
+      // Gezielte Reparaturrunde auf derselben Route: kein Modellwechsel, nur
+      // der benannte Fehler. Sie wird als eigener Trace gefuehrt.
+      repairBudget = 1
+      await trace('job.contract_repair', { jobId: turn.job.id, role: turn.job.role, feld: field, grund: String(turn.contractError).slice(0, 200) })
+      await advanceContractRoute(turn, response, attempt, { switchAllowed: false })
+      pushRetryPrompt(turn, response)
+      continue
+    }
     await advanceContractRoute(turn, response, attempt, { switchAllowed: willRetry })
     if (willRetry) pushRetryPrompt(turn, response)
   }
@@ -203,6 +217,10 @@ async function contractEvidenceProblem(turn, childRoles) {
   // (Ablehnung, Retry), aber nicht am Job-Ende.
   turn.inputFailure = evidenceInput || null
   turn.resultFailure = evidenceResult || null
+  // Ein Missionsjob hat keinen Nutzer im Loop. Eine Freitextfrage wuerde die
+  // Stufe dort stehen lassen; sie ist darum ein Fehlschlag und eskaliert ins
+  // Battle. Ohne Mission bleibt die Rueckfrage ein Wartezustand.
+  if ((job.missionId || job.mission_id) && turn.inputFailure) turn.resultFailure = turn.inputFailure
   const failure = turn.resultFailure || turn.inputFailure
   if (!failure) return
   await trace('job.result_refused', {

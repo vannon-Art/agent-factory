@@ -11,7 +11,7 @@ dem parallelen UI-Workstream und wurden nicht geändert.
 | --- | --- | --- |
 | `npm test` | nur eigener Diff, nur schnelle Suiten | 27–35 s |
 | `npm run test:native` | Standardpool ohne separierten Block | **189 s**, 658 PASS, 0 FAIL, `GATE pass` |
-| `npm run test:separated` | Progression, ReleaseLocal, Mission, Delegation | eigener Block, ~350 s |
+| `npm run test:separated` | Progression, ReleaseLocal, Mission, Delegation, poolKeys | eigener Block, estMs-Summe ~569 s |
 | `npm run test:full` | Pool + separierter Block | 478–649 s (Läufe 5/6) |
 
 Der separierte Block läuft nicht mehr in `test:native`, sondern als eigener

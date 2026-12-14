@@ -9,6 +9,9 @@
   werden über einen Merge Request geprüft. Keine Force-Pushes und keine
   direkten Arbeits-Commits auf `main`. Der automatische Versions-Bump in
   der CI ist eine eng begrenzte Ausnahme, kein allgemeines Schreibrecht.
+  Die Version hebt nur ein Release (Zweig `release/*` oder Tag `rc-*`, mit
+  CHANGELOG-Abschnitt); normale Merges bumpen nicht, und auf `main` darf die
+  Version nie fallen (`version:check`).
 - Der öffentliche Release unter `vannon-Art` bleibt **historienfrei** geplant:
   ein einzelner Root-Commit auf einem leeren Repository, Tag
   `rc-0.0.1-alpha`. Die GitLab-Pre-Release-Historie geht dort bewusst **nicht**
@@ -171,7 +174,7 @@ npm test                    # Gate: nur eigene Änderungen, nur schnelle Suiten
 npm run test:scope          # betroffene Bereiche, alle Suiten (kein --fast)
 npm run test:scope:auto     # Bereiche aus Diff gegen origin/main
 npm run test:full           # volles Gate (gate-probe, model-health, l4, cast, verify)
-npm run test:separated      # nur der serialisierte Block (Mission/Release/Progression; echte Daemons, Git, HTTP)
+npm run test:separated      # nur der serialisierte Block (Mission/Release/Progression/Delegation/poolKeys; echte Daemons, Git, HTTP)
 npm run test:native         # fast-Pool allein (--pool-only)
 npm run test:deep           # gate-probe + verify --deep | test:deep:e2e, test:e2e:live separat
 npm run test:ui             # Bureau/Layout/Projektion/Assets/Scheduler/Klick (BRAUCHT Chromium)
@@ -240,6 +243,12 @@ npm run test:benchmark      # Benchmark-Suite (factory/test/benchmark-metric.mjs
   97 Rolle unbekannt, 99 Laufzeitfehler, 3 keine Keys (Details:
   `factory/README.md` „Exit-Codes der Jobs“). Contract prüft Struktur, nicht
   inhaltliche Wahrheit.
+  96 ist nur als `partial` **offen, nicht gescheitert**: `isOpenJob`
+  (`domain/hierarchy.mjs`) trennt „wartet auf Eingang“ von „blockiert“ — ein
+  wartendes Kind zählt im Kind-Urteil und im Missionsbaum als `open` und macht
+  den Parent `complete_with_warnings` (Exit 0), ein `blocked`-Kind blockiert
+  weiter; wer 96 als Fehlschlag liest, killt den Stamm an einem Blatt, das
+  lediglich wartet.
 - **Daten nie anfassen:** `factory/data/`, `factory/state/`, `factory/secrets/`
   und `factory/.env*` sind gitignored und Laufzeitstand. Nichts von dort
   lesen, um „Testdaten“ zu erfinden — Neutrale Darstellung statt Erfindung.

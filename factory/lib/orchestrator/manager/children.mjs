@@ -1,6 +1,6 @@
 // Kind-Ergebnisse gegen den Parent: ein Fehlversuch, der spaeter ersetzt
 // wurde, ist kein aktueller Abnahmegrund.
-import { isFailedJob } from '../../domain/hierarchy.mjs'
+import { isFailedJob, isOpenJob } from '../../domain/hierarchy.mjs'
 import { blockingFindings } from '../../domain/contract.mjs'
 import { directChildren } from '../prompt.mjs'
 
@@ -8,15 +8,26 @@ import { directChildren } from '../prompt.mjs'
 // demselben Parent. Der alte Fehlversuch bleibt im Trace sichtbar, zaehlt aber
 // nicht mehr als aktueller Abnahmegrund. Ohne diesen Schritt koennte ein
 // Manager nach einem fehlgeschlagenen Kind nie wieder "complete" erreichen.
-export function effectiveFailures(rows) {
-  const failed = rows.filter(isFailedJob)
-  return failed.filter((row) => !rows.some((later) =>
+function replacedBySuccess(rows, row) {
+  return rows.some((later) =>
     Number(later.rowid) > Number(row.rowid) &&
     later.role === row.role &&
     later.replaces_job_id === row.id &&
     later.state === 'complete' &&
     (later.exit === null || Number(later.exit) === 0),
-  ))
+  )
+}
+
+export function effectiveFailures(rows) {
+  const failed = rows.filter(isFailedJob)
+  return failed.filter((row) => !replacedBySuccess(rows, row))
+}
+
+// Offene Kinder: Exit 96 (blocked/partial) heisst "Arbeit offen", nicht
+// "gescheitert". Sie duerfen den Parent nicht toeten, muessen aber sichtbar
+// bleiben — sonst meldet ein Manager "fertig", obwohl ein Punkt offen ist.
+export function effectiveOpen(rows) {
+  return rows.filter((row) => isOpenJob(row) && !replacedBySuccess(rows, row))
 }
 
 // Ein blockierender Review ist ein Fehlschlag mit Exit 0. `state`/`exit`
@@ -46,4 +57,12 @@ export function childFailureReason(jobId) {
     parts.push(`${blocked.length} blockierte Abnahme(n): ${blocked.map((row) => `${row.role}:${row.id}/block`).join(', ')}`)
   }
   return parts.join(' · ')
+}
+
+// Der Grund fuer "fertig, aber mit offenem Punkt": kein Fehlschlag, ein
+// Wartezustand. Er wird als Warnung am Job geschrieben, nicht als Blockade.
+export function openChildReason(jobId) {
+  const open = effectiveOpen(directChildren(jobId))
+  if (!open.length) return null
+  return `${open.length} Kind-Job(s) offen, nicht gescheitert: ${open.map((row) => `${row.role}:${row.id}/${row.state || row.exit}`).join(', ')}`
 }

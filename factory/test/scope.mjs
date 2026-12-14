@@ -31,7 +31,7 @@ export const AREAS = Object.freeze({
     // `battleMandatory` steht hier, weil die Battle-Dateien unter
     // `factory/lib/mission/` liegen: aendert sie jemand, muss der Test, der die
     // Pflicht-Abstimmung belegt, im selben Lauf mitlaufen.
-    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun', 'handoffIntegrity', 'battleMandatory', 'resultEvidence', 'factoryTurns'],
+    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun', 'handoffIntegrity', 'battleMandatory', 'resultEvidence', 'factoryTurns', 'resultEscalationE2e'],
   },
   router: {
     prefixes: [
@@ -41,6 +41,10 @@ export const AREAS = Object.freeze({
       // Browser-taugliche Haelfte der Gewichte: `weighting.mjs` laedt daraus.
       // Eine Aenderung hier ist eine Aenderung an der Gewichtung.
       'factory/lib/weighting-core.mjs',
+      // Die Env-/Key-Schicht: provider-keys, provider-catalog, model-router
+      // und routing/keystore lesen ihre Keys daraus. Wer env.mjs aendert,
+      // aendert die Key-Wahrheit aller Provider.
+      'factory/lib/env.mjs',
     ],
     suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'poolKeys', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'smartRouterMetrics', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt', 'externalProviders'],
   },
@@ -62,7 +66,12 @@ export const AREAS = Object.freeze({
     suites: ['schema', 'events', 'recovery', 'contextRecovery', 'jobInput', 'ledgerOrphans', 'cancelLedger'],
   },
   tools: {
-    prefixes: ['factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs'],
+    prefixes: [
+      'factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs',
+      // Die Schreibgrenze: tools.mjs und hooks.mjs pruefen jeden Schreibziel
+      // dagegen. Ein Fehler hier ist ein Tool-Fehler, kein Orchestrator.
+      'factory/lib/write-guard.mjs',
+    ],
     suites: ['tools', 'toolCalls', 'safeEnv', 'pathsGuard', 'editRequired', 'editApproval', 'mcpSchemas'],
   },
   patches: {
@@ -111,15 +120,17 @@ export const AREAS = Object.freeze({
   },
   domain: {
     prefixes: ['factory/lib/domain/'],
-    suites: ['domain', 'resultEvidence', 'factoryTurns'],
+    suites: ['domain', 'resultEvidence', 'factoryTurns', 'resultEscalationE2e'],
   },
   // Die Testkette selbst: Skripte, Hooks, Zeilenenden. `package.json` und
   // `.gitattributes` aendern kein Fachverhalten, aber das Gate, das es prueft.
   tests: {
     // `uiBundleFresh` steht hier, weil `.gitattributes` und der Build die Bytes
     // der UI pruefen; die uebrigen UI-Suiten brauchen diesen Anlass nicht.
-    prefixes: ['factory/test/', 'factory/tools/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
-    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate'],
+    // `factory/lib/version/` ist die Regel selbst: sie entscheidet ueber ein CI-Gate,
+    // kein Fachverhalten. Aendert sie jemand, laeuft `versionGate` im selben Lauf.
+    prefixes: ['factory/test/', 'factory/tools/', 'factory/lib/version/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
+    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate', 'versionGate'],
   },
   metrics: {
     // `factory/metrics/sync.mjs` schreibt nach `factory/data/metrics/`.

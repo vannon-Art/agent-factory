@@ -25,6 +25,16 @@ export function factoryWorktreeRoot(context = {}) {
 // Ergebnis ist immer benannt: `code` ist der Grund, `reason` der Satz, den der
 // Aufrufer sieht. Kein stiller Boolean.
 export function checkFactoryWrite(context, target) {
+  // Read-only zuerst: ein geschlossener Workspace meldet seinen Grund, statt
+  // dass ein Symlink oder ein anderer Pfadfehler die eigentliche Sperre
+  // verdeckt. Der Schutz bleibt derselbe (ablehnend), der Grund wird ehrlich.
+  if (context?.workspaceReadOnly) {
+    return {
+      ok: false,
+      code: 'workspace_readonly',
+      reason: 'Workspace ist read-only; Schreiben ist gesperrt',
+    }
+  }
   const root = factoryWorktreeRoot(context)
   if (!root) {
     return {

@@ -4,6 +4,7 @@ import { all } from '../db.mjs'
 import { getSession } from '../session-repo.mjs'
 import { getWorkspace } from '../workspaces.mjs'
 import { blockingFindings, evidenceProblem } from '../domain/contract.mjs'
+import { isFailedJob, isOpenJob } from '../domain/hierarchy.mjs'
 
 const SCOPE_ROLES = new Set(['orchestrator', 'department-manager', 'team-lead', 'thinker', 'atomizer'])
 // Ab diesen Stufen ist eine Kind-Warnung keine Abnahme mehr: sie schlaegt nach
@@ -85,7 +86,10 @@ function scanTree(jobId) {
   // die Reparatur des Fehlversuchs. Der alte Job bleibt sichtbar, blockiert
   // die Mission aber nicht mehr. Sonst waere "bis erfuellt" nach einem Fehler
   // unerreichbar.
-  const failedRows = rows.filter((r) => ['failed', 'blocked', 'retired', 'complete_with_errors', 'cancelled'].includes(r.state) || (r.exit !== null && Number(r.exit) !== 0))
+  // Zaehlen ueber die eine Regel: ein Kind mit Exit 96 hat offene Arbeit, ist
+  // aber nicht gescheitert (AGENTS.md, `domain/hierarchy.mjs`). Vorher machte
+  // die eigene Zustandsliste aus jedem wartenden Blatt einen Totalausfall.
+  const failedRows = rows.filter((r) => isFailedJob(r))
   const superseded = new Set(failedRows.filter((row) => rows.some((later) =>
     later.parent_id === row.parent_id &&
     Number(later.rowid) > Number(row.rowid) &&
@@ -118,6 +122,9 @@ export function treeState(jobId, stage = null, root = null) {
   // Kind-Ende wieder aufgenommen und final abgenommen wurde.
   const active = rows.filter((r) => r.state === 'queued' || r.state === 'running' || r.state === 'waiting').length
   const failed = failedRows.filter((row) => !supersededBranch(row)).length
+  // Offen (Exit 96) ist eine eigene Zahl: sichtbar, aber kein Fehlschlag. Ohne
+  // sie verschwaende ein wartendes Blatt aus der Anzeige.
+  const open = rows.filter((row) => !supersededBranch(row) && isOpenJob(row)).length
   // `pass_with_notes` ist kein Pass ohne Notiz. Es blockt nicht (dafuer gibt es
   // `block`), ist aber gezaehlt und damit sichtbar statt still.
   const warned = rows.filter((row) => !supersededBranch(row) &&
@@ -150,7 +157,7 @@ export function treeState(jobId, stage = null, root = null) {
     if (!SCOPE_ROLES.has(r.role) && !delegating.has(r.id)) return false
     return !String(contract.scope || '').trim() || !String(contract.acceptance || '').trim()
   }).length
-  return { active, failed, gateFailed, warned, total: rows.length }
+  return { active, failed, open, gateFailed, warned, total: rows.length }
 }
 
 // Die eine Sammlung, die der Replan und das Gate lesen: blockierende Befunde

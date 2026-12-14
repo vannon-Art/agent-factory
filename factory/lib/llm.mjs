@@ -297,7 +297,7 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
       // hier wiederholt die Schleife wie vorher.
       await handleHttpError({
         route, status, rawBody, rule, started, limitRpm, jobId, role,
-        routes, state, advance, failedAttempt, noteTransportFailure, sleep, keyIndex,
+        routes, state, advance, failedAttempt, noteTransportFailure, sleep, keyIndex, messages,
       })
       continue
     }

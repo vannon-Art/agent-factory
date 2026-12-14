@@ -45,6 +45,19 @@ ok('domain.validate', validateContract(schema, 'orchestrator', contract, [{ role
 ok('domain.validate_rejects', validateContract(schema, 'orchestrator', { ...contract, summary: '' }, []) === 'summary fehlt')
 const normalized = { ...contract, status: 'pass', board: { ...contract.board, state: 'complete' } }
 ok('domain.normalize_contract', normalizeContract(normalized, schema).length === 2 && normalized.status === 'complete' && normalized.board.state === 'done')
+// Listen fuer scope/acceptance werden von normalizeContract zu Strings gefuegt.
+// Ohne normalizeContract muss validateContract die Liste ablehnen — genau ein
+// Toleranz-Pfad, sonst sehen nachgelagerte Verbraucher mal String, mal Liste.
+const listContract = { ...contract, scope: ['Domäne', 'Tests'], acceptance: ['Satz exakt.', 'JSON gültig.'] }
+ok('domain.validate_rejects_list', validateContract(schema, 'orchestrator', listContract, [{ role: 'editor' }]) === 'scope fehlt')
+const listNormalized = { ...listContract }
+const listChanged = normalizeContract(listNormalized, schema)
+ok('domain.normalize_lists', listChanged.includes('scope:array->string') && listChanged.includes('acceptance:array->string') && listNormalized.scope === 'Domäne; Tests' && listNormalized.acceptance === 'Satz exakt.; JSON gültig.' && validateContract(schema, 'orchestrator', listNormalized, [{ role: 'editor' }]) === null, JSON.stringify(listChanged))
+// Eine leere Liste bleibt leer: normalizeContract fasst sie nicht an, und die
+// Validierung nennt den Fehler statt ihn zu verstecken.
+const emptyList = { ...contract, acceptance: [] }
+const emptyChanged = normalizeContract(emptyList, schema)
+ok('domain.normalize_empty_list', !emptyChanged.includes('acceptance:array->string') && Array.isArray(emptyList.acceptance) && emptyList.acceptance.length === 0 && validateContract(schema, 'orchestrator', emptyList, [{ role: 'editor' }]) === 'acceptance fehlt', JSON.stringify(emptyChanged))
 ok('domain.exit', statusToExit('complete') === 0 && statusToExit('blocked') === 96)
 
 if (failed) process.exitCode = 1

@@ -13400,6 +13400,22 @@ var K = (e, t = "Die Gilde") => cr(e) || t, lr = (e) => typeof e == "string" ? e
 		say: (e) => ({ was: `${K(e.role)} hat das Ergebnis in die vereinbarte Form gebracht.` })
 	},
 	{
+		test: (e) => e === "job.contract_repair",
+		say: (e) => ({
+			was: `${K(e.role)} hat ein Ergebnis mit einem unvollständigen Feld abgegeben und bekommt eine gezielte Nachbesserung.`,
+			warum: `Das Feld ${e.feld || "im Vertrag"} fehlt oder ist unbrauchbar.`,
+			dann: "Warte auf die nachgebesserte Abgabe."
+		})
+	},
+	{
+		test: (e) => e === "llm.tool_call_repair",
+		say: (e) => ({
+			was: `Der Aufruf bei ${e.provider || "dem Anbieter"} wurde wegen einer verwaisten Werkzeugantwort bereinigt und wiederholt.`,
+			warum: "Eine Werkzeugantwort ohne zugehörigen Aufruf nimmt der Anbieter nicht an.",
+			dann: "Kein Eingriff nötig, der Lauf geht weiter."
+		})
+	},
+	{
 		test: (e) => e === "job.result_refused",
 		say: (e) => ({
 			was: `${K(e.role)} hat ein Ergebnis abgegeben, das keinen Diff und keine gemessene Zahl trägt.`,

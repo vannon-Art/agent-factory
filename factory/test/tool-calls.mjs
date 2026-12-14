@@ -376,6 +376,114 @@ ok('phases.server_allows_test_in_work_stage',
   missionAllowed !== null && missionAllowed.code !== 'capability_denied',
   missionAllowed?.code || 'kein Fehler')
 
+// --- 4. Verwaister Tool-Call: HTTP 400 ist kein Job-Tod --------------------
+// Provider: "No function call found for function call output with call_id ..."
+// Das ist ein Protokollfehler der Historie (Tool-Ergebnis ohne Aufruf), keine
+// Ablehnung des Auftrags. Genau eine Bereinigung, dann ein neuer Versuch.
+const { isOrphanToolCallError, repairOrphanToolMessages } = await import('../lib/llm/tool-repair.mjs')
+const { handleHttpError } = await import('../lib/llm/http-error.mjs')
+const { classifyStatus } = await import('../lib/llm/status.mjs')
+const { exitForError } = await import('../lib/job-exit.mjs')
+const ORPHAN_BODY = "No function call found for function call output with call_id 'call_ghost'"
+ok('repair.error_detected', isOrphanToolCallError(400, ORPHAN_BODY) === true, '400 mit verwaistem call_id')
+ok('repair.other_400_not_repair',
+  isOrphanToolCallError(400, 'model not supported') === false && isOrphanToolCallError(401, ORPHAN_BODY) === false,
+  'nur der Protokollfehler zaehlt')
+const orphanList = [
+  { role: 'user', content: 'Auftrag' },
+  { role: 'assistant', content: '', tool_calls: [{ id: 'call_ok', type: 'function', function: { name: 'read_file', arguments: '{}' } }] },
+  { role: 'tool', tool_call_id: 'call_ok', content: '{}' },
+  { role: 'tool', tool_call_id: 'call_ghost', content: '{}' },
+]
+const repairedList = repairOrphanToolMessages(orphanList)
+ok('repair.orphan_removed',
+  repairedList.changed === true && repairedList.removed.join(',') === 'call_ghost' && orphanList.length === 3 &&
+    orphanList.filter((m) => m.role === 'tool').length === 1,
+  `${repairedList.removed.join(',')} | ${orphanList.map((m) => m.role).join(',')}`)
+ok('repair.valid_tool_kept', orphanList.some((m) => m.tool_call_id === 'call_ok'), 'gueltiges Ergebnis bleibt')
+
+// Der echte Weg: Stub antwortet 400, solange die Historie ein verwaistes
+// Ergebnis enthaelt; nach der Bereinigung liefert derselbe Request 200.
+const http = await import('node:http')
+process.env.AGNES_API_KEY = process.env.AGNES_API_KEY || 'agnes-tool-repair-fixture-1234'
+let stubRequests = 0
+const stubServer = http.createServer((req, res) => {
+  let body = ''
+  req.on('data', (chunk) => { body += chunk })
+  req.on('end', () => {
+    stubRequests += 1
+    let payload = {}
+    // Testaufbau: Fehler absichtlich ignoriert — ein leerer Body genuegt.
+    try { payload = JSON.parse(body || '{}') } catch {}
+    const seen = new Set()
+    let orphan = null
+    for (const message of payload.messages || []) {
+      if (message.role === 'assistant') for (const call of message.tool_calls || []) seen.add(call.id)
+      if (message.role === 'tool' && !seen.has(message.tool_call_id)) orphan = message.tool_call_id
+    }
+    if (orphan) {
+      res.writeHead(400, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ error: { message: ORPHAN_BODY.replace('call_ghost', orphan) } }))
+      return
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ id: 'stub', object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: 'CONTRACT geliefert.' } }], usage: { prompt_tokens: 5, completion_tokens: 5 } }))
+  })
+})
+await new Promise((resolve) => stubServer.listen(0, '127.0.0.1', resolve))
+const stubUrl = `http://127.0.0.1:${stubServer.address().port}/v1/chat/completions`
+const liveMessages = [
+  { role: 'system', content: 'Du bist team-lead.' },
+  { role: 'user', content: 'Pruefe den Baum.' },
+  { role: 'assistant', content: '', tool_calls: [{ id: 'call_ok', type: 'function', function: { name: 'read_file', arguments: '{}' } }] },
+  { role: 'tool', tool_call_id: 'call_ok', content: '{}' },
+  { role: 'tool', tool_call_id: 'call_ghost', content: '{}' },
+]
+const sendRequest = async () => {
+  const response = await fetch(stubUrl, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'agnes-2.5-flash', messages: liveMessages }),
+  })
+  return { status: response.status, body: await response.text() }
+}
+const firstAttempt = await sendRequest()
+let repaired = null
+let thrown = null
+try {
+  repaired = await handleHttpError({
+    route: { providerId: 'agnes', model: { id: 'agnes-2.5-flash' } },
+    status: firstAttempt.status,
+    rawBody: firstAttempt.body,
+    rule: classifyStatus(firstAttempt.status),
+    started: Date.now(),
+    limitRpm: 60,
+    jobId: 'job-tool-repair',
+    role: 'team-lead',
+    routes: [{ providerId: 'agnes', model: { id: 'agnes-2.5-flash' } }],
+    state: { routeIndex: 0, fallbacks: 0 },
+    advance: async () => false,
+    failedAttempt: () => {},
+    noteTransportFailure: async () => {},
+    sleep: async () => {},
+    keyIndex: 0,
+    messages: liveMessages,
+  })
+} catch (error) {
+  thrown = error
+}
+ok('repair.400_does_not_throw_bad_request',
+  thrown === null && repaired === 'repaired',
+  thrown ? `${thrown.code}/${exitForError(thrown)}` : String(repaired))
+const retryAttempt = await sendRequest()
+ok('repair.retry_succeeds',
+  retryAttempt.status === 200 && stubRequests === 2,
+  `requests=${stubRequests} status=${retryAttempt.status}`)
+const repairTrace = get("SELECT data FROM events WHERE type = 'llm.tool_call_repair' ORDER BY rowid DESC LIMIT 1")
+ok('repair.traced',
+  /call_ghost/.test(String(repairTrace?.data || '')) && /"entfernt":1/.test(String(repairTrace?.data || '')),
+  String(repairTrace?.data || 'kein Trace').slice(0, 120))
+stubServer.close()
+
 console.log(`${failed ? 'FAIL' : 'PASS'}  toolCalls (${checks} Pruefungen, ${failed} Fehler)`)
 closeDb()
 await rm(TMP, { recursive: true, force: true })

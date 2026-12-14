@@ -27,6 +27,16 @@ npm run bench:metric:live -- --budget-usd 2 --runs 2 --max-calls 20 \
   --provider nvidia --model <modell-id>
 ```
 
+Der Wert `--max-calls 20` oben ist der Config-Default und deckt nur einen
+Teil des Satzes ab. Ein Live-Vollauf ueber alle 17 Aufgaben braucht
+`--max-calls` in Hoehe von Aufgaben × Wiederholungen × maximale Versuche
+je Aufgabe (`17 × <runs> × 2`; Retry-Arme versuchen eine Aufgabe bis zu
+zweimal, Cache-Treffer zaehlen nicht als Call). Mit `--runs 3`
+(Config-Default) sind das 102 Calls je Arm als Obergrenze, mit `--runs 4`
+entsprechend 136. Bleibt der Default 20 stehen, stoppt jeder Arm nach
+20 Calls vorzeitig — mitten in der Aufgabenliste, `long-context` wird
+dann nie erreicht. Fuer einen kleineren Ausschnitt `--tasks` setzen.
+
 Keys kommen ausschliesslich aus der Umgebung (`NVIDIA_API_KEY` usw.). Der
 Aufruf schreibt weder Key noch Authorization-Header in Logs oder Ergebnisse.
 Preise: `prices.json` (USD pro Million Input-/Output-Tokens). Fehlt ein Preis,

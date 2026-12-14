@@ -1,26 +1,34 @@
 #!/usr/bin/env node
-// Prueft, dass die Version im Merge-Pfad wirklich gestiegen ist.
+// Prueft die Versionsregel im jeweiligen Kontext (Regel: lib/version/rule.mjs).
 //
-// Der Bump selbst passiert lokal (`npm run version:bump`), weil es fuer einen
-// CI-Push ein Token braucht, das dieses Projekt nie hatte. Dieser Job ist die
-// Gegenprobe: er vergleicht die Version mit dem Basisstand und faellt rot,
-// wenn sie gleich geblieben ist. Kein stiller Skip, kein Autopush.
+// Anlass: Der alte Check verlangte von jedem Merge einen Patch-Bump gegen
+// `HEAD~1`. Zwei parallele Merges mit derselben Zahl machten `main` rot, und
+// der Bump selbst war ein Wettlauf. Jetzt gilt:
+//   main     — Version darf nicht fallen; gleiche Zahl ist erlaubt.
+//   release  — Tag `rc-*` oder Zweig `release/*`: Version muss steigen und im
+//              CHANGELOG als "## <version>" stehen.
+//   branch   — kein Bump verlangt.
+// Der Bump bleibt ein Mensch-/Agentenschritt vor dem Release (`version:bump`).
+// Kein Autopush aus der CI, kein Token, keine stille Ausnahme.
 //
 // Aufruf:
 //   node factory/tools/version-check.mjs --base origin/main
-//   node factory/tools/version-check.mjs            # Basis aus CI oder HEAD~1
+//   node factory/tools/version-check.mjs --mode release --base origin/main
+//   node factory/tools/version-check.mjs --root /tmp/repo --base HEAD~1
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { evaluateVersion, parseVersion, versionMode } from '../lib/version/rule.mjs'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const SEMVER = /^\d+\.\d+\.\d+$/
+const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 function arg(name) {
   const index = process.argv.indexOf(name)
   return index > -1 ? String(process.argv[index + 1] || '').trim() : ''
 }
+
+const ROOT = arg('--root') ? path.resolve(arg('--root')) : HERE
 
 function baseRef() {
   const fromArg = arg('--base')
@@ -30,34 +38,29 @@ function baseRef() {
   return 'HEAD~1'
 }
 
-function versionOf(text, source) {
+function readVersion(file) {
   try {
-    const version = String(JSON.parse(text).version || '')
-    if (!SEMVER.test(version)) throw new Error(`"${version}" ist kein x.y.z`)
-    return version
+    return parseVersion(JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')).version)
   } catch (error) {
-    throw new Error(`${source}: ${error.message}`)
+    throw new Error(`${file}: ${error.message}`)
   }
 }
 
-function compare(a, b) {
-  const left = a.split('.').map(Number)
-  const right = b.split('.').map(Number)
-  for (let i = 0; i < 3; i += 1) {
-    if (left[i] !== right[i]) return left[i] > right[i] ? 1 : -1
-  }
-  return 0
-}
+const context = versionMode({
+  tag: String(process.env.CI_COMMIT_TAG || '').trim(),
+  branch: String(process.env.CI_COMMIT_BRANCH || '').trim(),
+  sourceBranch: String(process.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME || '').trim(),
+  defaultBranch: String(process.env.CI_DEFAULT_BRANCH || 'main').trim() || 'main',
+  forced: arg('--mode') === 'auto' ? '' : arg('--mode'),
+})
 
 const base = baseRef()
-const currentFile = path.join(ROOT, 'package.json')
-const current = versionOf(fs.readFileSync(currentFile, 'utf8'), 'package.json')
+const current = readVersion('package.json')
 let previous
 try {
-  previous = versionOf(
-    execFileSync('git', ['show', `${base}:package.json`], { cwd: ROOT, encoding: 'utf8' }),
-    `${base}:package.json`,
-  )
+  previous = parseVersion(JSON.parse(
+    execFileSync('git', ['-C', ROOT, 'show', `${base}:package.json`], { encoding: 'utf8' }),
+  ).version)
 } catch (error) {
   // Ohne Basisstand ist die Frage nicht beantwortbar. Das ist ein Fehler am
   // Aufruf (flacher Klon, falsche Basis), kein Grund fuer gruen.
@@ -66,28 +69,26 @@ try {
   process.exit(1)
 }
 
-// Dieselbe Zahl muss in allen drei Dateien stehen, sonst widerspricht sich der
-// Stand und der naechste Leser glaubt der falschen.
-const lockVersion = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8')).version
 const citationPath = path.join(ROOT, 'CITATION.cff')
 const citationVersion = fs.existsSync(citationPath)
   ? (fs.readFileSync(citationPath, 'utf8').match(/^version: "([^"]+)"$/m) || [])[1]
   : null
-const mismatched = [
-  lockVersion !== current ? `package-lock.json=${lockVersion}` : '',
-  citationVersion && citationVersion !== current ? `CITATION.cff=${citationVersion}` : '',
-].filter(Boolean)
+const changelogPath = path.join(ROOT, 'CHANGELOG.md')
+const changelogVersion = fs.existsSync(changelogPath)
+  && new RegExp(`^## ${current.replace(/\./g, '\\.')}(\\s|$)`, 'm').test(fs.readFileSync(changelogPath, 'utf8'))
 
-if (mismatched.length) {
-  console.error(`version: package.json=${current}, aber ${mismatched.join(', ')}`)
-  console.error('  node factory/tools/version-bump.mjs schreibt alle drei Dateien zusammen.')
+const verdict = evaluateVersion({
+  current,
+  base: previous,
+  mode: context.mode,
+  reason: context.reason,
+  files: { lock: readVersion('package-lock.json'), citation: citationVersion },
+  changelogVersion,
+})
+
+if (!verdict.ok) {
+  console.error(verdict.message)
+  if (verdict.hint) console.error(`  ${verdict.hint}`)
   process.exit(1)
 }
-
-if (compare(current, previous) <= 0) {
-  console.error(`version: ${current} ist nicht groesser als ${previous} (Basis ${base}).`)
-  console.error('  node factory/tools/version-bump.mjs   # dann CHANGELOG-Eintrag und Commit')
-  process.exit(1)
-}
-
-console.log(`version: ${previous} -> ${current} (Basis ${base}) — Bump belegt.`)
+console.log(verdict.message)

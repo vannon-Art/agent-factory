@@ -207,6 +207,10 @@ export async function escalateMissionToBattle({
     catalog,
     pins: planned.pins,
     missionId: mission.id,
+    // Die Queue bindet jeden Missionsjob an die aktuelle Revision. Ohne sie
+    // scheitert die Eskalation mit "Mission-Revision fehlt", nachdem die
+    // Mission schon auf `team-meeting` steht.
+    revision: mission.revision,
     sessionId: mission.session_id,
     workspace: mission.workspace || '',
     acceptance: acceptance || `Battle-Abnahme fuer: ${String(problem).slice(0, 300)}`,
@@ -216,8 +220,12 @@ export async function escalateMissionToBattle({
     "UPDATE missions SET state = 'running', stage = 'team-meeting', stage_index = 0, stall_at = NULL, updated_at = ? WHERE id = ?",
     at, mission.id,
   )
+  // `mission_stages` hat keinen `id`-Schluessel; der Primaerschluessel ist
+  // (mission_id, stage). Ein `SELECT id` scheiterte hier, nachdem die Mission
+  // schon auf `team-meeting` stand — die Eskalation verpuffte und der Job
+  // blieb ein Fehlschlag, obwohl ein Panel aufstellbar war.
   const stageRow = get(
-    "SELECT id FROM mission_stages WHERE mission_id = ? AND stage = 'team-meeting'",
+    "SELECT 1 AS x FROM mission_stages WHERE mission_id = ? AND stage = 'team-meeting'",
     mission.id,
   )
   if (stageRow) {

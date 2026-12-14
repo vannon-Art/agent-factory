@@ -7,9 +7,10 @@
 import { trace } from '../../trace.mjs'
 
 // Kein Ergebnis ist kein Abschluss: erst nach oben eskalieren, dann den
-// Ausgang schreiben. Ein gestartetes Battle uebernimmt den Streit; nur ohne
-// Mission bleibt der Job ein Fehlschlag. Der Contract-Fehler wird geraeumt,
-// damit der Job nicht als `invalid_contract` endet, obwohl das Panel laeuft.
+// Ausgang schreiben. Das Battle uebernimmt den Streit, aber der Job bleibt
+// ein Fehlschlag: er hat kein Ergebnis geliefert. Der Contract-Fehler wird
+// geraeumt, damit der Job nicht als `invalid_contract` endet, obwohl das
+// Panel laeuft; der Grund steht in `turn.resultFailure`.
 export async function escalateResultFailure(turn) {
   if (!turn.resultFailure || turn.battleStarted) return
   const escalated = await escalateForJob(turn, {

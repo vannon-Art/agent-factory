@@ -151,15 +151,24 @@ export const NATIVE_SUITES = [
   { key: 'battlePath', script: 'battle-path.mjs', estMs: 48700 },
   // Verbindliches Battle: nicht einordenbare Loesung -> Runden ohne Cap ->
   // Ergebnis oder Veto-Eskalation. Reine Regeln, kein Modell, kein Netz.
-  { key: 'battleMandatory', script: 'battle-mandatory.mjs', estMs: 700, fast: true },
+  { key: 'battleMandatory', script: 'battle-mandatory.mjs', estMs: 3000, fast: true },
   // Statuspfad: partial braucht einen Eingang, Erkundung braucht ein pruefbares
   // Ergebnis, fehlendes Ergebnis eskaliert statt zu blocken. Reine Regeln plus
   // Temp-DB fuer den Trace-Beleg.
-  { key: 'resultEvidence', script: 'result-evidence.mjs', estMs: 700, fast: true },
+  // Gemessen 14.12.2026: direkt 1977–2567 ms (drei Laeufe), im Pool mit zwei
+  // Workern 2895–3658 ms. Der alte Wert 700 ms war ein stale Schätzwert von
+  // vor dem DB-Trace-Beleg; die Grenze (2x Messung) lag damit unter der
+  // Prozessstartzeit allein. Wert auf gemessene Pool-Wandzeit gezogen (3000),
+  // nicht auf eine Konstante. Die Pruefungen sind unveraendert (34 Faelle).
+  { key: 'resultEvidence', script: 'result-evidence.mjs', estMs: 3000, fast: true },
   // Die vier gemeldeten Symptome als echte Laeufe: mehrere Modelle im Pool,
   // Delegation ueber zwei Ebenen, Erkundung mit und ohne Beleg, Rueckfrage,
   // Routingdauer. Eigener Daemon, eigener Port, Stub statt Netz.
   { key: 'factoryTurns', script: 'factory-turns.mjs', estMs: 6000 },
+  // Ergebnis-Eskalation E2E: echter runJob mit Missionsjob, Stub-Modell,
+  // echtem Contract-Gate und echtem Battle-Start. Kein Regel-Import.
+  //     14.12.2026 nachgemessen: ~430 ms.
+  { key: 'resultEscalationE2e', script: 'result-escalation-e2e.mjs', estMs: 800, fast: true },
   // Die 19 Markdown-Skills als ausfuehrbare Pruefer: Registry, gute und
   // schlechte Belege je Skill. Kein Modell, kein Netz.
   { key: 'skillScripts', script: 'skill-scripts.mjs', estMs: 900, fast: true },
@@ -323,11 +332,12 @@ export const NATIVE_SUITES = [
   // 3k2. Schluessel und Pool als echte Laeufe: gespeichert, Umgebung, beide
   // Quellen, toter Key, Reserve, Pin ueber die Provider-Grenze und der Grund im
   // Fehlschlag. Zwei Daemons (mit und ohne Umgebungsschluessel), echte Jobs.
-  // `fast: true`: der Satz gehoert in den MR-Lauf. Ein Test, der nur im
-  // Tiefenlauf steht, wird beim Merge nie rot. Gemessen 4,7 s lokal, 12 s auf
-  // dem CI-Runner (zwei Daemons, sieben Jobs); die Grenze ist 2x Messung und
-  // war mit 6000 ms zu eng.
-  { key: 'poolKeys', script: 'pool-keys-live.mjs', estMs: 20000, fast: true },
+  // Separiert seit 14.12.2026: gemessen direkt 74374-82629 ms (Exit 0, 7/7),
+  // im Pool 109427/114310 ms. Als `fast: true` mit estMs 80000 dominierte die
+  // Suite den Fast-Pool (FAST_LIMIT_MS ist 6000) und blaeht Budget + Wandzeit;
+  // sie gehoert wie progression/releaseLocal/mission in den seriellen Block
+  // nach dem Pool und zaehlt weiter ins Gate. 7 Faelle unveraendert.
+  { key: 'poolKeys', script: 'pool-keys-live.mjs', estMs: 80000, separated: true },
   // 3l. Release-Snapshot ohne spawnSync: Health antwortet, Budget bricht ab.
   // Kein `requires: 'chromium'`: die Suite spricht HTTP mit einem echten
   // Daemon und einem git-Shim, sie startet nie einen Browser. Der Eintrag war
@@ -445,6 +455,11 @@ export const NATIVE_SUITES = [
   // Aufloesen nur mit Notiz. Dazu der Nachweis, dass die CI keinen Autofix
   // mehr faehrt. Kein Daemon, kein Netz; gemessen 0,6 s.
   { key: 'commitGate', script: 'commit-gate.mjs', estMs: 4000, fast: true },
+  // Versionsregel: main verlangt nur "nicht kleiner", ein Release (Zweig
+  // `release/*` oder Tag `rc-*`) verlangt einen steigenden Stand mit
+  // CHANGELOG-Abschnitt. Echte CLI-Laeufe in Temp-Repos, kein Netz;
+  // gemessen 0,5 s am 14.12.2026.
+  { key: 'versionGate', script: 'version-gate.mjs', estMs: 1500, fast: true },
   // Legacy-Team und Kompression: eigene Temp-DB, kein Netz, kein LLM. Die zwei
   // schnellen Suiten sichern Identitaet, Jobbindung und die Verdichtungsbuchhaltung.
   { key: 'legacyTeam', script: 'legacy-team.mjs', estMs: 250 },
