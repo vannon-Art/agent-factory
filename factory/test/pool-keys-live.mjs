@@ -79,8 +79,18 @@ async function boot({ openrouterKey }) {
   const DIR = mkdtempSync(path.join(TMP, 'pool-keys-'))
   const PORT = await freePort()
   const BASE = `http://127.0.0.1:${PORT}`
+  // `stripProviderKeys` ersetzt gestrippte Credentials durch ''. Als
+  // Prozessvariable uebergeben bleibt ein leerer Wert eine bewusste Sperre:
+  // `keyLayers` liefert dann [] und kein gespeicherter Key erreicht den Pool
+  // (keys:0, exit 3). Dieser Test will aber genau die Overlay-Schicht messen,
+  // also darf nur eine explizit gesetzte Variable im Kind landen.
+  const baseEnv = {}
+  for (const [name, value] of Object.entries(stripProviderKeys(process.env))) {
+    if (name.endsWith('_API_KEY') && value === '') continue
+    baseEnv[name] = value
+  }
   const env = {
-    ...stripProviderKeys(process.env),
+    ...baseEnv,
     FACTORY_PORT: String(PORT),
     FACTORY_HOST: '127.0.0.1',
     FACTORY_DATA_DIR: DIR,

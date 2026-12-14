@@ -613,7 +613,7 @@
 "factory/test/paths-guard.mjs","factory/test","5786","98","mjs","Die Pfadlisten sind die gemeinsame Wahrheit fuer Tool-Guard und Test-Kopie."
 "factory/test/performance.mjs","factory/test","3268","79","mjs","Abnahme des Performance-Wächters: Hardware-Erkennung, Startstufe, manuelles"
 "factory/test/plan-lifecycle.mjs","factory/test","13618","257","mjs","Planobjekt (B1): persistieren, validieren, revisionieren, rekonstruieren."
-"factory/test/pool-keys-live.mjs","factory/test","14365","260","mjs","Schluessel und Pool als echte Laeufe: echter Daemon, echter Speicherpfad des"
+"factory/test/pool-keys-live.mjs","factory/test","14904","270","mjs","Schluessel und Pool als echte Laeufe: echter Daemon, echter Speicherpfad des"
 "factory/test/pool-ui.mjs","factory/test","3904","84","mjs","Pool-Zeile im Modelle-Drawer: leer und gefuellt dieselbe Aussage wie die API."
 "factory/test/portraits.mjs","factory/test","13280","239","mjs","Prueft den Portrait-Pool, nicht die Bilder selbst: Abdeckung der Rollen,"
 "factory/test/preflight-compare.mjs","factory/test","4583","91","mjs","Vorher/Nachher-Vergleich des Rechte-Preflights. Kein Netz, kein Provider."
