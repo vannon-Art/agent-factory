@@ -2,6 +2,12 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.30 — Entwicklungsstand vom 14.12.2026
+
+- End-to-End-Test fuer den Statuspfad: ein echter Missionsjob liest nur Dateien und endet mit `partial` plus Freitextfrage. Er endet als `failed` (Exit 88) und startet ein Battle, statt die Mission stehen zu lassen (Beleg: `factory/test/result-escalation-e2e.mjs`, 8/8 PASS).
+- Der Test deckte zwei Fehler in der Eskalation auf: `mission_stages` hat keinen `id`-Schluessel, und dem Battle-Job fehlte die Mission-Revision. Beide wurden behoben.
+- Rueckfragen ohne Mission bleiben Wartezustand (`partial`, Exit 96). In einer Mission gibt es keinen Nutzer im Loop; dort eskaliert der fehlende Eingang ins Battle.
+
 ## 0.0.29 — Entwicklungsstand vom 14.12.2026
 
 - Vollständiger Testlauf belegt: `npm run test:full` auf `ab22c85` (0.0.26) endet mit Exit 0, `PASS=985 FAIL=0 missing=0 required=985 not_run=0`, `run=complete`, 49,2 s. Beleg: `docs/testlauf-2026-12-14-voll.md`, Rohlog `factory/test/.testlauf-full.log`. Der Tiefenlauf (`test:deep`) und die Live-E2E-Kette waren nicht Teil des Laufs und werden nicht behauptet.

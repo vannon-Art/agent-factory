@@ -186,29 +186,30 @@ export function outcomeFor({ cancelled = false, contractError = null, childFailu
   // Ein gestartetes Battle ist der Weiterweg: der Einwand ist damit nicht
   // erledigt, aber er blockiert den Lauf nicht mehr.
   const failedChild = !contractError && Boolean(childFailure)
-  // Ein fehlendes Ergebnis ist ein Fehlschlag (`failed`), keine halbe Abgabe
-  // (`partial`) und kein kaputter Contract (`invalid_contract`). Nur ein
-  // gestartetes Battle nimmt ihm den Grabstein.
-  const noResult = Boolean(resultFailure) && !battleStarted
+  // (`partial`) und kein kaputter Contract (`invalid_contract`). Ein Battle
+  // startet den Weiterweg, aber es macht diesen Job nicht gruen: der Job hat
+  // kein Ergebnis geliefert, und der Trace soll das nicht ueberschreiben.
+  const noResult = Boolean(resultFailure)
   // Eine Rueckfrage ohne benannten Eingang ist kein abgeschlossenes Ergebnis,
   // aber auch kein Fehlschlag: der Job hat geliefert und wartet auf den
-  // Nutzer. Vorher endete er mit Exit 88 als Grabstein, und die Frage war weg.
+  // Nutzer. Das gilt nur fuer Jobs ohne Mission; ein Missionsjob hat keinen
+  // Nutzer im Loop, dort eskaliert der fehlende Eingang ins Battle.
   const waiting = needsInput && !cancelled && !battleStarted && !noResult
   const status = cancelled ? 'cancelled'
-    : battleStarted ? 'complete_with_warnings'
-      : noResult ? 'failed'
+    : noResult ? 'failed'
+      : battleStarted ? 'complete_with_warnings'
         : waiting ? 'partial'
           : limitReached || failedChild ? 'blocked'
             : contractError ? 'invalid_contract' : contractStatus || 'blocked'
   const exit = cancelled ? 98
-    : battleStarted ? 0
-      : noResult ? JOB_EXIT.noResult
+    : noResult ? JOB_EXIT.noResult
+      : battleStarted ? 0
         : waiting ? 96
           : limitReached || failedChild ? 96
             : contractError ? JOB_EXIT.contractInvalid : statusToExit(contractStatus)
   const jobState = cancelled ? 'cancelled'
-    : battleStarted ? 'complete'
-      : noResult ? 'failed'
+    : noResult ? 'failed'
+      : battleStarted ? 'complete'
         : waiting ? 'complete_with_errors'
           : exit === 0 ? 'complete' : status === 'blocked' ? 'blocked' : 'complete_with_errors'
   return { status, exit, jobState, error: noResult ? resultFailure : waiting ? null : contractError || childFailure || null }
@@ -237,7 +238,10 @@ async function recordTurnStatus(turn, outcome) {
   // der Agent auf "done", waehrend der Job invalid ist. Ein Kind-Fehler zaehlt
   // wie ein Vertragsfehler: der Manager meldet `done`, der Job ist `blocked`.
   // Genau dieser Zustand war der Defekt, gegen den der Kommentar warnte.
-  const failed = turn.contractError || turn.childFailure || (turn.resultFailure && !turn.battleStarted ? turn.resultFailure : null)
+  // Ein fehlendes Ergebnis bleibt ein Fehlschlag, auch wenn ein Battle den
+  // Weiterweg uebernimmt. Der Agent darf nicht auf "done" stehen, waehrend
+  // sein Job mit Exit 88 endet.
+  const failed = turn.contractError || turn.childFailure || turn.resultFailure || null
   saveAgentStatus(agent, statusForContract(
     failed ? null : contract,
     failed ? 'blocked' : outcome.jobState === 'complete' ? 'idle' : 'blocked',

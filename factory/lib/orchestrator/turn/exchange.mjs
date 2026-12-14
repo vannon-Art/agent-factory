@@ -201,6 +201,10 @@ async function contractEvidenceProblem(turn, childRoles) {
   // (Ablehnung, Retry), aber nicht am Job-Ende.
   turn.inputFailure = evidenceInput || null
   turn.resultFailure = evidenceResult || null
+  // Ein Missionsjob hat keinen Nutzer im Loop. Eine Freitextfrage wuerde die
+  // Stufe dort stehen lassen; sie ist darum ein Fehlschlag und eskaliert ins
+  // Battle. Ohne Mission bleibt die Rueckfrage ein Wartezustand.
+  if ((job.missionId || job.mission_id) && turn.inputFailure) turn.resultFailure = turn.inputFailure
   const failure = turn.resultFailure || turn.inputFailure
   if (!failure) return
   await trace('job.result_refused', {

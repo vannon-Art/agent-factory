@@ -160,6 +160,10 @@ export const NATIVE_SUITES = [
   // Delegation ueber zwei Ebenen, Erkundung mit und ohne Beleg, Rueckfrage,
   // Routingdauer. Eigener Daemon, eigener Port, Stub statt Netz.
   { key: 'factoryTurns', script: 'factory-turns.mjs', estMs: 6000 },
+  // Ergebnis-Eskalation E2E: echter runJob mit Missionsjob, Stub-Modell,
+  // echtem Contract-Gate und echtem Battle-Start. Kein Regel-Import.
+  //     14.12.2026 nachgemessen: ~430 ms.
+  { key: 'resultEscalationE2e', script: 'result-escalation-e2e.mjs', estMs: 800, fast: true },
   // Die 19 Markdown-Skills als ausfuehrbare Pruefer: Registry, gute und
   // schlechte Belege je Skill. Kein Modell, kein Netz.
   { key: 'skillScripts', script: 'skill-scripts.mjs', estMs: 900, fast: true },
