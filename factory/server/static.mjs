@@ -6,7 +6,9 @@
 // als Lesezeichen hat, landet per Redirect auf der Buehne statt auf einer Kopie
 // derselben Oberflaeche mit anderem Verhalten.
 import { readFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
   UI_L4, RELEASE_DOMAIN_JS, WEIGHTING_JS, SHARED_DOMAIN_JS, SHARED_EREIGNIS_SPRACHE_JS,
 } from './shared.mjs'
@@ -20,7 +22,7 @@ export function missingEntryAssets(html, exists = existsSync) {
   const missing = new Set()
   for (const pattern of [/<script[^>]+src="([^"]+)"/g, /<link[^>]+href="([^"]+)"/g]) {
     for (const match of String(html || '').matchAll(pattern)) {
-      const ref = match[1]
+      const ref = match[1].split('?')[0]
       const local = ref.startsWith('/ui-dist/') ? `../ui-dist/${ref.slice('/ui-dist/'.length)}`
         : ref.startsWith('/ui/') ? `../ui/${ref.slice('/ui/'.length)}` : null
       if (local && !exists(new URL(local, import.meta.url))) missing.add(ref)
@@ -30,8 +32,14 @@ export function missingEntryAssets(html, exists = existsSync) {
 }
 
 export async function serveStatic({ req, res, route }) {
+  // Das Bundle ändert sich bei jedem Build, aber sein Pfad bleibt derselbe.
+  // Ein Edge-Cache, der `no-store` ignoriert, liefert sonst den alten Stand aus.
+  // Der Versions-Token im Query-String ändert sich mit der Datei und erzwingt
+  // einen neuen Cache-Schlüssel, ohne die Dateinamen zu brechen.
+  const bundleVersion = () => statSync(new URL('../ui-dist/l4-app.js', import.meta.url)).mtimeMs
   if (route === '/' || route === '/index.html') {
     const html = await readFile(UI_L4, 'utf8')
+      .then((s) => s.replace('/ui/l4-boot.js', `/ui/l4-boot.js?v=${bundleVersion()}`))
     const missing = missingEntryAssets(html)
     if (missing.length) {
       // 503 statt leerer Seite: der Fehler ist der fehlende Build, nicht der Nutzer.
@@ -76,6 +84,17 @@ export async function serveStatic({ req, res, route }) {
   if (route === '/ui/weights.js') {
     res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
     res.end(await readFile(WEIGHTING_JS, 'utf8'))
+    return true
+  }
+
+  // Der Boot-Modul importiert das gebaute Bundle. Beide Pfade bekommen dieselbe
+  // Versionsnummer aus der Bundle-Datei, damit ein neuer Build einen neuen
+  // Cache-Schluessel bekommt statt den alten Stand auszuliefern.
+  if (route === '/ui/l4-boot.js' || route === '/ui/l4-boot.js') {
+    const bundleVersion = statSync(new URL('../ui-dist/l4-app.js', import.meta.url)).mtimeMs
+    const source = await readFile(new URL('../ui/l4-boot.js', import.meta.url), 'utf8')
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-store' })
+    res.end(source.replace("'/ui-dist/l4-app.js'", `'/ui-dist/l4-app.js?v=${bundleVersion}'`))
     return true
   }
 
