@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import {
   VETO_THRESHOLD,
   adjudicateRound,
+  approvalFloor,
   escalationPlan,
   teamLeadVetoesFromBallots,
   hardenDirectives,
@@ -85,6 +86,74 @@ const abstain = tallyBallots([{ vote: 'approve' }, { vote: 'abstain' }, {}])
 ok('rules.incomplete_round_is_abstention_not_crash', abstain.abstain === 2, JSON.stringify(abstain))
 const noQuorum = adjudicateRound({ ballots: [{ vote: 'approve' }, { vote: 'abstain' }], of: 5 })
 ok('rules.silence_is_not_approval', noQuorum.outcome === 'revote', noQuorum.outcome)
+
+// Die Luecke dieses Fixes: 1 Ja und 6 Enthaltungen bei vollem Quorum war
+// `approved`, weil nur `approve > reject` gezaehlt wurde. Eine Enthaltung ist
+// eine gueltige Stimme, aber keine Zustimmung.
+const seatBallots = (votes) => BATTLE_PANEL.map((panel, i) => ({ role: panel.role, vote: votes[i] }))
+const loneYes = adjudicateRound({
+  ballots: seatBallots(['approve', 'abstain', 'abstain', 'abstain', 'abstain', 'abstain', 'abstain']),
+  of: BATTLE_OF,
+})
+ok('rules.single_yes_with_six_abstentions_is_revote', loneYes.outcome === 'revote', loneYes.outcome)
+ok('rules.abstain_is_no_approval',
+  loneYes.votes.approve === 1 && loneYes.votes.abstain === 6 && loneYes.votes.total === BATTLE_OF,
+  JSON.stringify(loneYes.votes))
+
+// Grenze: die Mehrheit der Sitze. Bei sieben Sitzen sind vier Ja die Schwelle.
+const fourYes = adjudicateRound({
+  ballots: seatBallots(['approve', 'approve', 'approve', 'approve', 'abstain', 'abstain', 'abstain']),
+  of: BATTLE_OF,
+})
+ok('rules.approval_floor_is_seat_majority', approvalFloor(BATTLE_OF) === 4 && fourYes.floor === 4,
+  `${approvalFloor(BATTLE_OF)}/${fourYes.floor}`)
+ok('rules.four_approvals_with_abstentions_approve', fourYes.outcome === 'approved', fourYes.outcome)
+
+// Unter der Schwelle: die Enthaltungen erfuellen das Quorum, aber die Runde
+// ist keine Zustimmung. Der Grund nennt die fehlenden Stimmen, nicht das
+// Quorum.
+const threeYes = adjudicateRound({
+  ballots: seatBallots(['approve', 'approve', 'approve', 'abstain', 'abstain', 'abstain', 'abstain']),
+  of: BATTLE_OF,
+})
+ok('rules.abstentions_fill_quorum_not_approval',
+  threeYes.outcome === 'revote' && threeYes.votes.total === BATTLE_OF && /Zustimmung/.test(threeYes.reason),
+  `${threeYes.outcome}/${threeYes.reason}`)
+
+// Ein einzelner Lead-Reject ist keine Blockade, sechs Ja tragen die Runde.
+const oneLeadNo = adjudicateRound({
+  ballots: seatBallots(['approve', 'approve', 'approve', 'approve', 'approve', 'reject', 'approve']),
+  vetoes: teamLeadVetoesFromBallots({
+    ballots: seatBallots(['approve', 'approve', 'approve', 'approve', 'approve', 'reject', 'approve']),
+  }),
+  of: BATTLE_OF,
+})
+ok('rules.single_lead_reject_is_no_block',
+  oneLeadNo.vetoCount === 1 && oneLeadNo.outcome === 'approved', `${oneLeadNo.outcome}/${oneLeadNo.vetoCount}`)
+
+// Beide Veto-Sitze rejecten bei 5:2: Einstimmigkeit der Veto-Sitze stoppt den
+// Kauf, auch wenn die Mehrheit der Stimmen dafuer waere.
+const bothLeadsNo = teamLeadVetoesFromBallots({
+  ballots: seatBallots(['approve', 'approve', 'approve', 'approve', 'approve', 'reject', 'reject']),
+})
+const vetoedFiveTwo = adjudicateRound({
+  ballots: seatBallots(['approve', 'approve', 'approve', 'approve', 'approve', 'reject', 'reject']),
+  vetoes: bothLeadsNo,
+  of: BATTLE_OF,
+})
+ok('rules.both_lead_rejects_veto_five_two', vetoedFiveTwo.outcome === 'vetoed', vetoedFiveTwo.outcome)
+ok('rules.veto_is_unanimity_of_veto_seats',
+  VETO_THRESHOLD === TEAM_LEAD_ROLES.length && TEAM_LEAD_ROLES.length === 2, `${VETO_THRESHOLD}/${TEAM_LEAD_ROLES.length}`)
+
+// Zwei Stimmen bei fuenf Sitzen bleiben, was sie heute sind: Quorum verfehlt,
+// neue Runde. Der Fix aendert diesen Fall nicht.
+const twoOfFive = adjudicateRound({
+  ballots: [{ role: 'a', vote: 'approve' }, { role: 'b', vote: 'reject' }],
+  of: 5,
+})
+ok('rules.two_ballots_of_five_stays_a_new_round',
+  twoOfFive.outcome === 'revote' && /unvollstaendige Runde/.test(twoOfFive.reason),
+  `${twoOfFive.outcome}/${twoOfFive.reason}`)
 
 // Haertung: jeder Einwand wird eine Anweisung. Kein stilles Verwerfen.
 const directives = hardenDirectives({

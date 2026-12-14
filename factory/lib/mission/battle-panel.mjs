@@ -6,7 +6,9 @@
 //
 // Deshalb sitzen `team-lead` und `department-manager` jetzt selbst im Panel und
 // haben ein eigenes Veto-Recht: ihre Ablehnung ist ein Veto, keine Mehrheit.
-// Zwei unabhaengige Vetos stoppen den Kauf. Die Besetzung ist reine Daten; die
+// Ein Veto ist die Einstimmigkeit dieser beiden Veto-Sitze: rejecten beide,
+// ist der Kauf gestoppt; ein einzelner Lead-Reject ist nur eine Nein-Stimme.
+// Die Besetzung ist reine Daten; die
 // Regeln stehen in `battle-rules.mjs`, die Ausfuehrung in `battle-floor.mjs`.
 
 export const BATTLE_SEATS = Object.freeze([

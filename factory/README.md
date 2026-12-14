@@ -105,6 +105,7 @@ Origin-Gates; Fehlerform `{ error, code, feld?, nextAction? }`):
 - **Direkt (chat):** eine Modellantwort ohne Werkzeuge. Sie behauptet nie fehlenden Zugriff; was Projektstand braucht, leitet die Runtime vorher als Job um.
 - **Schnell (quick):** ein einzelner Job (Default-Rolle aus der Absicht: Recherche, Test oder Editor). In einem schreibbaren Workspace bekommt er `edit` automatisch; im Direktkanal entscheidet die Leiter, die Rolle bleibt austauschbar.
 - **Mission:** sieben Stufen mit Katalog-Freigabe, Plan-Gate und persistenter Release-Stufe. Der Heartbeat schiebt sie weiter, sobald der Delegationsbaum einer Stufe terminal ist.
+- **Battle (Vorlauf `team-meeting`):** sieben Sitze antworten und stimmen ab. `approved` braucht die Mehrheit der Ja/Nein-Stimmen **und** mindestens die Mehrheit der Sitze (bei sieben Sitzen vier Ja); eine Enthaltung ist eine gueltige Stimme und zaehlt fuers Quorum, aber nicht als Zustimmung. Ein Veto ist die Einstimmigkeit der beiden Veto-Sitze (`team-lead`, `department-manager`); ein einzelner Lead-Reject ist nur eine Nein-Stimme. Regeln: `factory/lib/mission/battle-rules.mjs`.
 
 Die reine Klassifikation steht in `factory/lib/intake/classify.mjs`, die
 Ausführung in `factory/lib/intake.mjs`.

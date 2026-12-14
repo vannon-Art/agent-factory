@@ -38,7 +38,7 @@ export const BATTLE_STAGE = Object.freeze({
   title: 'Team-Meeting (verbindlich)',
   jobKind: 'team_meeting',
   panel: BATTLE_PANEL_ROLES,
-  instruction: `${BATTLE_OF} unabhaengige Antworten auf den freigegebenen Fragenkatalog, ein Overlay-Protokoll mit n/${BATTLE_OF} und Differenzen, ein Vote mit ${BATTLE_OF} Stimmen. Zwei Team-Lead-Vetos stoppen den Kauf und eskalieren den Battle; sonst entscheidet die Mehrheit. Kein Folgejob ohne Ergebnis der Abstimmung.`,
+  instruction: `${BATTLE_OF} unabhaengige Antworten auf den freigegebenen Fragenkatalog, ein Overlay-Protokoll mit n/${BATTLE_OF} und Differenzen, ein Vote mit ${BATTLE_OF} Stimmen. Ein Veto ist die Einstimmigkeit der Veto-Sitze: rejecten team-lead und department-manager, ist der Kauf gestoppt und der Battle eskaliert; ein einzelner Lead-Reject ist nur eine Nein-Stimme. Sonst entscheidet die Mehrheit der Ja/Nein-Stimmen, und mindestens die Mehrheit der Sitze muss zustimmen — eine Enthaltung ist eine gueltige Stimme, zaehlt aber nur fuers Quorum. Kein Folgejob ohne Ergebnis der Abstimmung.`,
 })
 
 function nowIso() {
