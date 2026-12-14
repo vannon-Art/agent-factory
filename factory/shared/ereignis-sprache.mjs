@@ -380,6 +380,30 @@ const RULES = [
     say: () => ({ was: 'Die Bewertung des Wegs ließ sich nicht speichern; der Lauf blieb davon unberührt.' }),
   },
 
+  // --- Routing-Ereignisse (echte Dispatches und Rollenwechsel) -----------
+  {
+    test: (t) => t === 'routing.dispatch',
+    say: (d) => ({ was: `${actor(d.role)} hat einen Auftrag auf den Weg geschickt.` }),
+  },
+  {
+    test: (t) => t === 'routing.agent_spawn',
+    say: (d) => ({ was: `${actor(d.role)} ist neu in der Gilde und einsatzbereit.` }),
+  },
+  {
+    test: (t) => t === 'routing.agent_retired',
+    say: (d) => ({ was: `${actor(d.role)} ist aus dem Dienst geschieden.` }),
+  },
+  {
+    test: (t) => t === 'routing.role_switch',
+    say: (d) => (d.action === 'remove'
+      ? { was: `Die Rolle ${actor(d.role)} ist aus der Fabrik entfernt worden.` }
+      : { was: `Die Rolle ${actor(d.role)} ist neu in der Fabrik.` }),
+  },
+  {
+    test: (t) => t === 'routing.role_mode',
+    say: (d) => ({ was: `${actor(d.role)} hat ihren Arbeitsmodus gewechselt.` }),
+  },
+
   // --- Forum -------------------------------------------------------------
   {
     test: (t) => t === 'board.post',

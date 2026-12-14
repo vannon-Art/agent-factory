@@ -1,3 +1,8 @@
+## 0.0.26 — Entwicklungsstand vom 14.12.2026
+
+- Eskalationsschritt ausgebaut: bei >=2 Fehlschlägen treten die beteiligten Figuren nach vorn, eine Konfliktlinie mit „Konflikt“-Schild erscheint zwischen ihnen, das Banner nennt die beiden Rollen. Nur aus Runtime-Ereignissen (fehlgeschlagene Jobs).
+
+
 # Changelog
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.

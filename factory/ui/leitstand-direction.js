@@ -32,6 +32,9 @@ export function deriveDirection({ jobs = [], now = Date.now() } = {}) {
   const running = live.filter((job) => job.state === 'running')
   const queued = live.filter((job) => job.state === 'queued')
   const failed = live.filter((job) => stamp(job.finishedAt) > 0 && now - stamp(job.finishedAt) < ESCALATION_MS && Number(job.exit) !== 0)
+  // Konfliktrollen: die Rollen der fehlgeschlagenen Jobs, ohne Duplikate.
+  // Sie sind die echten Gegenspieler, nicht eine erfundene Paarung.
+  const conflictRoles = [...new Set(failed.map((job) => String(job.role || '')).filter(Boolean))].slice(0, 2)
   const done = live.filter((job) => job.state === 'done' && stamp(job.finishedAt) > 0 && now - stamp(job.finishedAt) < RESULT_MS)
 
   const createdAt = stamp(newest.createdAt)
@@ -49,13 +52,15 @@ export function deriveDirection({ jobs = [], now = Date.now() } = {}) {
     }
   }
   if (failed.length && failed.length >= 2) {
+    const rolesText = conflictRoles.length >= 2 ? `${conflictRoles[0]} gegen ${conflictRoles[1]}` : `${failed.length} Fehlschlaege`
     return {
       phase: 'escalation',
       label: 'Eskalation',
-      detail: `${failed.length} Fehlschlaege in der letzten Minute · ${shortTask(failed[0].task, 48)}`,
+      detail: `${rolesText} · ${shortTask(failed[0].task, 48)}`,
       tone: 'alarm',
       jobId: failed[0].id,
       sinceMs: now - stamp(failed[0].finishedAt),
+      conflictRoles,
     }
   }
   if (done.length) {
