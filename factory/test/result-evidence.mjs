@@ -80,10 +80,18 @@ ok('result.measurement_valid',
   measurementProblem({ value: 42, unit: 'treffer', source: 'messung.txt:2' }, ws) === null,
   String(measurementProblem({ value: 42, unit: 'treffer', source: 'messung.txt:2' }, ws)))
 
-// 4. Erkundung und Editor: Diff oder Messung, sonst Fehlschlag.
+// 4. Erkundung und Editor: Diff, Messung oder belegter Fund. Ein Befund, den
+// eine Rolle ohne Schreibrecht liefert, ist ein Datei:Zeile — nicht zwingend
+// eine Zahl. Die Behauptung ohne Beleg faellt weiter.
 ok('result.exploration_without_result_failed',
-  /Erkundung ohne Ergebnis/.test(String(resultEvidenceProblem(complete(), { role: 'code-researcher', writes: 0, children: 0, root: ws }))),
-  String(resultEvidenceProblem(complete(), { role: 'code-researcher', writes: 0, children: 0, root: ws })))
+  /Erkundung ohne Beleg/.test(String(resultEvidenceProblem(complete({ evidence: ['fehlt.txt:1'] }), { role: 'code-researcher', writes: 0, children: 0, root: ws }))),
+  String(resultEvidenceProblem(complete({ evidence: ['fehlt.txt:1'] }), { role: 'code-researcher', writes: 0, children: 0, root: ws })))
+ok('result.exploration_with_evidence_ok',
+  resultEvidenceProblem(complete(), { role: 'code-searcher', writes: 0, children: 0, root: ws }) === null,
+  'Fund als datei:zeile ist ein Ergebnis, auch ohne Diff')
+ok('result.exploration_evidence_line_outside',
+  /Erkundung ohne Beleg|ausserhalb/.test(String(resultEvidenceProblem(complete({ evidence: ['messung.txt:99'] }), { role: 'code-searcher', writes: 0, children: 0, root: ws }))),
+  String(resultEvidenceProblem(complete({ evidence: ['messung.txt:99'] }), { role: 'code-searcher', writes: 0, children: 0, root: ws })))
 ok('result.exploration_with_measurement_ok',
   resultEvidenceProblem(complete({ measurement: { value: 42, unit: 'treffer', source: 'messung.txt:2' } }), { role: 'code-researcher', writes: 0, children: 0, root: ws }) === null)
 ok('result.exploration_with_diff_ok',
@@ -120,6 +128,12 @@ ok('result.trace_ignores_other_job', successfulWritesOf('job-unbekannt').length 
 // 6. Eskalation statt Block: Ein Battle nimmt dem Fehlschlag den Grabstein.
 const noMission = outcomeFor({ contractError: 'kein Ergebnis', resultFailure: 'kein Diff und keine Messung', contractStatus: 'complete' })
 ok('result.missing_result_failed', noMission.status === 'failed' && noMission.jobState === 'failed' && noMission.exit === 88 && noMission.error === 'kein Diff und keine Messung', JSON.stringify(noMission))
+// 6b. Eine Rueckfrage ohne maschinellen Eingang ist kein Grabstein: der Job
+// steht auf `partial` und wartet auf den Nutzer, statt als `failed` zu enden.
+const question = outcomeFor({ contractError: 'status partial ohne Eingang', contractStatus: 'partial', needsInput: true })
+ok('result.partial_without_input_waits_for_user',
+  question.status === 'partial' && question.exit === 96 && question.jobState === 'complete_with_errors' && question.error === null,
+  JSON.stringify(question))
 const escalated = outcomeFor({ resultFailure: 'kein Diff und keine Messung', contractStatus: 'complete', battleStarted: true })
 ok('result.escalation_replaces_block', escalated.status === 'complete_with_warnings' && escalated.jobState === 'complete' && escalated.exit === 0 && escalated.error === null, JSON.stringify(escalated))
 ok('result.battle_keeps_priority', outcomeFor({ resultFailure: 'x', contractError: 'y', contractStatus: 'complete', battleStarted: true }).exit === 0)
@@ -128,8 +142,8 @@ ok('result.battle_keeps_priority', outcomeFor({ resultFailure: 'x', contractErro
 const exchange = readFileSync(new URL('../lib/orchestrator/turn/exchange.mjs', import.meta.url), 'utf8')
 ok('result.wired_in_contract_path',
   exchange.includes('missingInputProblem(turn.contract') && exchange.includes('resultEvidenceProblem(turn.contract') &&
-  exchange.includes('|| turn.resultFailure'),
-  'exchange.mjs ruft beide Regeln im Contract-Pfad')
+  exchange.includes('turn.inputFailure = evidenceInput') && exchange.includes('|| turn.resultFailure || turn.inputFailure'),
+  'exchange.mjs ruft beide Regeln im Contract-Pfad und trennt die Ausgaenge')
 const finish = readFileSync(new URL('../lib/orchestrator/turn/finish.mjs', import.meta.url), 'utf8')
 const escalateAt = finish.indexOf('await escalateResultFailure(turn)')
 const outcomeAt = finish.indexOf('const outcome = computeOutcome(turn)')

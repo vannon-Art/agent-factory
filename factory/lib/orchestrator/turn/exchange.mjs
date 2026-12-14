@@ -12,11 +12,11 @@ import { independenceProofFor, isReviewRole, reviewReferencesFor } from '../../r
 import { reviewSubmission } from '../../model-router.mjs'
 import { normalizeContract, validateContract, extractContractResult } from '../../domain/contract.mjs'
 import { missingInputProblem, resultEvidenceProblem } from '../../domain/result-evidence.mjs'
-import { maybeCompressOnModelSwitch } from '../../context-compression.mjs'
 import { consumeInbox } from '../manager.mjs'
 import { blockedWritesOf, directChildren, successfulWritesOf } from '../prompt.mjs'
 import { makeStepHook } from './step-hook.mjs'
 import { releaseTurnRoute } from './route.mjs'
+import { advanceContractRoute, pushRetryPrompt } from './contract-route.mjs'
 
 export async function exchangeTurn(turn) {
   turn.contract = null
@@ -161,7 +161,7 @@ async function checkTurnContract(turn, response) {
     ? `${job.role} meldet ${turn.contract.status}, aber ${blockedWrites.length} Schreibaufruf(e) wurden blockiert (${blockedWrites[0].ziel || 'ohne Pfad'}: ${String(blockedWrites[0].fehler || '').slice(0, 160)}) — eine Datei, die nicht geschrieben wurde, ist kein Ergebnis`
     : null
   await contractEvidenceProblem(turn, childRoles)
-  turn.contractError = parseProblem || contractContext.error || (noChild ? `${job.role} hat keinen Kind-Job delegiert` : phantomWrite || validateContract(contractContext.catalog, job.role, turn.contract, boardStatusesOf(job), childRoles) || turn.resultFailure)
+  turn.contractError = parseProblem || contractContext.error || (noChild ? `${job.role} hat keinen Kind-Job delegiert` : phantomWrite || validateContract(contractContext.catalog, job.role, turn.contract, boardStatusesOf(job), childRoles) || turn.resultFailure || turn.inputFailure)
   emitStage('validation', performance.now() - validateStarted, {
     jobId: job.id, sessionId: job.sessionId || null, role: job.role,
     extra: { ok: !turn.contractError, problem: turn.contractError || null },
@@ -194,88 +194,26 @@ async function contractEvidenceProblem(turn, childRoles) {
     writable: Boolean(job.factoryWorktree),
   })
   turn.resultEvidence = { input: evidenceInput, result: evidenceResult }
-  turn.resultFailure = evidenceInput || evidenceResult || null
-  if (!turn.resultFailure) return
+  // Zwei Befunde, zwei Ausgaenge. Ein fehlendes Ergebnis ist ein Fehlschlag
+  // (`failed`, Exit 88). Eine Rueckfrage ohne benannten Eingang ist keiner:
+  // der Job endet als `partial` und wartet auf den Nutzer, statt als
+  // Fehlschlag zu sterben. Beides wird im Contract-Feld gleich behandelt
+  // (Ablehnung, Retry), aber nicht am Job-Ende.
+  turn.inputFailure = evidenceInput || null
+  turn.resultFailure = evidenceResult || null
+  const failure = turn.resultFailure || turn.inputFailure
+  if (!failure) return
   await trace('job.result_refused', {
     jobId: job.id,
     role: job.role,
     status: turn.contract?.status || null,
-    grund: turn.resultFailure,
+    grund: failure,
+    art: turn.resultFailure ? 'ergebnis' : 'eingang',
     diff: writes.length,
     kinder: childRoles.length,
   })
 }
 
-// Contract-Advance: die ausgefuehrte Route fliegt raus, der naechste Versuch
-// geht auf den naechsten Kandidaten. Gibt es keinen, bleibt der Format-Retry
-// auf derselben Route - ein kaputter JSON-Block ist dort reparierbar, ein
-// strukturell unfaehiges Modell nicht.
-async function advanceContractRoute(turn, response, attempt, { switchAllowed = true } = {}) {
-  const { job, providerId, model } = turn
-  const failedProvider = response.provider || providerId
-  const failedModel = response.model || model.id
-  const before = turn.activeRoutes.length
-  const remaining = turn.activeRoutes.filter((route) => !(route.providerId === failedProvider && route.model.id === failedModel))
-  // Kein Wechsel mehr moeglich: entweder ist die Route die letzte, oder der
-  // Versuchsvorrat ist aufgebraucht. Beides ist ein Retry auf derselben Route
-  // und muss als solcher sichtbar sein — ein Wechsel auf eine Route, die nie
-  // aufgerufen wird, waere ein falscher Beleg.
-  if (!switchAllowed || !remaining.length || remaining.length >= before) {
-    await trace('routing.contract_retry', {
-      jobId: job.id,
-      role: job.role,
-      versuch: attempt + 1,
-      route: `${failedProvider}/${failedModel}`,
-      grund: String(turn.contractError || '').slice(0, 200),
-      rest: turn.activeRoutes.length,
-      wechsel: false,
-      letzter: !switchAllowed,
-    })
-    return
-  }
-  turn.activeRoutes = remaining
-  turn.routeReason = 'contract_advance'
-  await compressOnSwitch(turn)
-  await trace('routing.contract_advance', {
-    jobId: job.id,
-    role: job.role,
-    versuch: attempt + 1,
-    von: failedProvider,
-    vonModell: failedModel,
-    nach: turn.activeRoutes[0].providerId,
-    nachModell: turn.activeRoutes[0].model.id,
-    grund: String(turn.contractError || '').slice(0, 200),
-    rest: turn.activeRoutes.length,
-  })
-}
-
-async function compressOnSwitch(turn) {
-  const { job, agent } = turn
-  try {
-    await maybeCompressOnModelSwitch({
-      messages: turn.messages,
-      sessionId: job.sessionId || null,
-      jobId: job.id,
-      agentId: agent?.id || null,
-      role: job.role,
-      model: turn.activeRoutes[0].model,
-      reason: 'contract_advance',
-    })
-  } catch (compressionError) {
-    await trace('compression.error', {
-      jobId: job.id, role: job.role, sessionId: job.sessionId || null,
-      wechsel: 'contract_advance', fehler: compressionError.message,
-    })
-  }
-}
-
-// Das Board einer Stufe ist der Status ihrer Mission, nicht der Bootstrap des
-// Daemons. `ensureLegacyTeam`/`ensureGitQaTeam` schreiben beim Start je eine
-// idle-Zeile ohne `job_id` (`agent-repo.mjs:126,187`); zaehlten die als
-// "andere Board-Status", muesste jeder Manager einen Legacy-Agenten in
-// `board.checked` nennen, den er nie beauftragt hat — und der Contract scheitert
-// an einer Zeile, die mit dieser Stufe nichts zu tun hat. Ohne Mission bleibt
-// die bisherige Sicht: alle Status.
 function boardStatusesOf(job) {
   const statuses = agentStatuses()
   if (!job?.mission_id) return statuses
@@ -283,14 +221,4 @@ function boardStatusesOf(job) {
     all('SELECT id FROM jobs_active WHERE mission_id = ?', job.mission_id).map((row) => String(row.id)),
   )
   return statuses.filter((status) => inMission.has(String(status.jobId || '')))
-}
-
-function pushRetryPrompt(turn, response) {
-  turn.messages.push({ role: 'assistant', content: response.content || '' })
-  turn.messages.push({
-    role: 'user',
-    content: /keinen Kind-Job/.test(turn.contractError)
-      ? `Dein CONTRACT ist ungueltig: ${turn.contractError}. Delegiere jetzt per dispatch_job oder dispatch_jobs mindestens einen Kind-Job und liefere erst danach einen Contract. Ein Report ohne Delegation zaehlt nicht.`
-      : `Dein CONTRACT-Block ist ungueltig: ${turn.contractError}. Liefere denselben Report erneut, nur mit korrigiertem CONTRACT-Block.`,
-  })
 }
