@@ -576,3 +576,32 @@
 @media (prefers-reduced-motion: reduce) {
   .bureau-agent, .bureau-agent * { animation: none !important; transition: none !important; }
 }
+
+/* Szenische Bühne: genau eine Fläche. Keine CSS-Filter, keine Backdrop-Filter,
+   keine 23 eigenen Compositing-Ebenen — die Messung zeigte 10,1 fps genau
+   daran. Alles Sichtbare ausser diesem Canvas sind zwei Knöpfe. */
+.bureau-stage.is-theater { background: #060403; }
+.leitstand-stage { position: absolute; inset: 0; display: block; overflow: hidden; }
+.leitstand-viewport { position: absolute; inset: 0; }
+.leitstand-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+.leitstand-actions {
+  position: absolute; right: 12px; top: 52px;
+  display: flex; gap: 8px; z-index: 4;
+}
+.leitstand-actions button {
+  font: 600 11px/1 "Inter", system-ui, sans-serif;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 9px 14px; border-radius: 999px; cursor: pointer;
+  color: #f8efe0; border: 1px solid rgba(255, 226, 190, 0.28);
+  background: rgba(18, 12, 9, 0.86);
+  transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+.leitstand-actions button:hover:not(:disabled) { border-color: #ffcf5c; background: rgba(40, 26, 16, 0.94); transform: translateY(-1px); }
+.leitstand-actions button:focus-visible { outline: 2px solid #ffcf5c; outline-offset: 2px; }
+.leitstand-actions button:disabled { opacity: 0.55; cursor: progress; }
+.leitstand-pull { background: linear-gradient(180deg, rgba(255, 173, 74, 0.22), rgba(255, 120, 40, 0.16)); border-color: rgba(255, 190, 110, 0.5) !important; }
+@media (max-width: 900px) {
+  .leitstand-actions { top: 50px; right: 8px; }
+  .leitstand-actions button { padding: 7px 10px; font-size: 10px; }
+  .bureau-stage.is-theater { min-height: min(78vh, 640px); }
+}

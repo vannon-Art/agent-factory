@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react'
+import { LeitstandStage } from './LeitstandStage.jsx'
 import { propSrc, roomSrc, SITUATION_META } from '../assets.js'
 import { BUREAU_VIEWS } from '/ui/bureau-views.js'
 import { stepClassFor } from '/ui/bureau-steps.js'
@@ -147,7 +148,49 @@ export function BureauStage({
   progression,
   recentEvents,
   reducedMotion = false,
+  store,
 }) {
+  // Die szenische Variante ersetzt die DOM-Bühne vollständig durch ein Canvas.
+  // Der Umschalter bleibt oben stehen, damit die alten Ansichten erreichbar
+  // sind — sie sind der Fallback, nicht die Voreinstellung.
+  if (variant.canvas) {
+    return (
+      <section className="bureau-stage is-theater" data-variant={variant.id} aria-label="Leitstand: Bühne">
+        <LeitstandStage
+          store={store}
+          scene={scene}
+          situation={situation}
+          positions={positions}
+          now={now}
+          reducedMotion={reducedMotion}
+          onOpenAgent={onOpen}
+        />
+        <header className="bureau-top">
+          <div className="bureau-brand">
+            <span>Büro</span><em>2.0</em>
+          </div>
+          <div className="bureau-views" role="group" aria-label="Ansicht">
+            {BUREAU_VIEWS.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className={entry.id === variant.id ? 'on' : ''}
+                onClick={() => onVariant?.(entry.id)}
+                title={entry.hint}
+                aria-pressed={entry.id === variant.id}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </div>
+          <div className="bureau-meta">
+            <span className={'bureau-conn is-' + scene.signals.connection}>{scene.signals.connection}</span>
+            <span>{scene.agents.length} Agenten</span>
+          </div>
+        </header>
+      </section>
+    )
+  }
   const steps = Array.isArray(schedulerSteps) ? schedulerSteps.slice(-16) : []
   const fxPos = useMemo(
     () => new Map(scene.agents.map((agent) => [agent.id, { x: positions?.[agent.id]?.x ?? agent.x, y: (positions?.[agent.id]?.y ?? agent.y) - 70 }])),

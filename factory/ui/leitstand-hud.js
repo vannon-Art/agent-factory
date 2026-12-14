@@ -1,0 +1,205 @@
+// Kopf und Karte der Bühne: Rang, Stufe, Erfahrung, Ziehung.
+// Diese Datei kennt nur Zahlen, die ihr die Laufzeit gibt (/api/progression,
+// /api/guild, POST /api/agents). Sie erfindet keine Stufe und keine Seltenheit.
+const FONT_UI = '"Inter", "Segoe UI", system-ui, sans-serif'
+
+export const RARITY = Object.freeze({
+  common: Object.freeze({ id: 'common', label: 'gewöhnlich', color: '#b9b2a4', glow: 'rgba(185,178,164,0.35)' }),
+  rare: Object.freeze({ id: 'rare', label: 'selten', color: '#63c7ff', glow: 'rgba(99,199,255,0.4)' }),
+  epic: Object.freeze({ id: 'epic', label: 'episch', color: '#c08bff', glow: 'rgba(192,139,255,0.45)' }),
+  legend: Object.freeze({ id: 'legend', label: 'legendär', color: '#ffcf5c', glow: 'rgba(255,207,92,0.5)' }),
+})
+
+// Seltenheit ist keine Deko-Zahl: sie kommt aus dem echten Level der Rolle.
+// Ohne Level gibt es kein Upgrade, also `common`.
+export function rarityForLevel(level) {
+  const value = Number(level) || 1
+  if (value >= 7) return RARITY.legend
+  if (value >= 5) return RARITY.epic
+  if (value >= 3) return RARITY.rare
+  return RARITY.common
+}
+
+export function roundRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2)
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.arcTo(x + w, y, x + w, y + h, radius)
+  ctx.arcTo(x + w, y + h, x, y + h, radius)
+  ctx.arcTo(x, y + h, x, y, radius)
+  ctx.arcTo(x, y, x + w, y, radius)
+  ctx.closePath()
+}
+
+export function shorten(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text
+  let cut = text
+  while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1)
+  return `${cut.trim()}…`
+}
+
+// Idle-RPG-Kopf: Rang der Gilde, Level, Erfahrung, Team. Der Balken läuft weich
+// auf den echten Wert; er zeigt nie mehr, als /api/progression hergibt.
+export function drawHud(ctx, { width, height, hud }) {
+  if (!hud) return
+  const pad = Math.round(width * 0.018)
+  // Der Umschalter der Bühne liegt oben; der Kopf beginnt darunter.
+  const top = Math.round(Math.min(46, height * 0.1)) + pad
+  const w = Math.min(Math.round(width * 0.46), 420)
+  const h = Math.round(Math.min(112, height * 0.17))
+  ctx.save()
+  roundRect(ctx, pad, top, w, h, 10)
+  ctx.fillStyle = 'rgba(10, 7, 5, 0.72)'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255, 226, 190, 0.12)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+
+  const rank = hud.rank || '—'
+  const level = hud.level || 1
+  ctx.textBaseline = 'top'
+  ctx.font = `600 ${Math.round(h * 0.15)}px ${FONT_UI}`
+  ctx.fillStyle = 'rgba(255, 226, 190, 0.6)'
+  ctx.fillText('GILDE', pad + 12, top + 10)
+  ctx.font = `700 ${Math.round(h * 0.22)}px ${FONT_UI}`
+  ctx.fillStyle = '#f6ead6'
+  ctx.fillText(`Rang ${rank}`, pad + 12, top + 10 + h * 0.17)
+
+  ctx.font = `600 ${Math.round(h * 0.15)}px ${FONT_UI}`
+  ctx.fillStyle = 'rgba(255, 226, 190, 0.6)'
+  ctx.textAlign = 'right'
+  ctx.fillText(`Stufe ${level}`, pad + w - 12, top + 10)
+  ctx.textAlign = 'left'
+
+  const barX = pad + 12
+  const barY = top + h * 0.62
+  const barW = w - 24
+  const barH = Math.max(8, Math.round(h * 0.11))
+  roundRect(ctx, barX, barY, barW, barH, barH / 2)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'
+  ctx.fill()
+  const pct = Math.max(0, Math.min(1, hud.xpShown ?? 0))
+  if (pct > 0.001) {
+    const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0)
+    grad.addColorStop(0, '#ff9d3d')
+    grad.addColorStop(1, '#ffd75e')
+    roundRect(ctx, barX, barY, Math.max(barH, barW * pct), barH, barH / 2)
+    ctx.fillStyle = grad
+    ctx.fill()
+    // Glanz läuft langsam über den Balken; kein Flackern.
+    const shine = ((Date.now() / 2600) % 1) * (barW + 80) - 40
+    ctx.save()
+    ctx.beginPath()
+    roundRect(ctx, barX, barY, barW, barH, barH / 2)
+    ctx.clip()
+    const sg = ctx.createLinearGradient(barX + shine, 0, barX + shine + 40, 0)
+    sg.addColorStop(0, 'rgba(255,255,255,0)')
+    sg.addColorStop(0.5, 'rgba(255,255,255,0.28)')
+    sg.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = sg
+    ctx.fillRect(barX, barY, barW, barH)
+    ctx.restore()
+  }
+  ctx.font = `500 ${Math.round(h * 0.14)}px ${FONT_UI}`
+  ctx.fillStyle = 'rgba(248, 240, 228, 0.78)'
+  const xpLabel = `${hud.xp ?? 0} / ${hud.xpMax ?? 0} EP`
+  const teamLabel = `Team ${hud.teamSize ?? 0}/${hud.teamTarget ?? 0}`
+  ctx.fillText(xpLabel, barX, barY + barH + 6)
+  // Auf schmalen Bühnen kollidieren die zwei Zahlen. Dann bleibt die
+  // Erfahrung stehen; die Teamgröße steht ohnehin im Kopf der Bühne.
+  if (ctx.measureText(xpLabel).width + ctx.measureText(teamLabel).width + 16 < barW) {
+    ctx.textAlign = 'right'
+    ctx.fillText(teamLabel, barX + barW, barY + barH + 6)
+    ctx.textAlign = 'left'
+  }
+  ctx.restore()
+}
+
+// Eine Ziehung: Karte mit Seltenheit, Porträt und Klappe. Rolle, Name und
+// Stufe stehen vorher fest und werden nur aufgedeckt.
+export function drawGacha(ctx, { width, height, gacha, images = {} }) {
+  const card = gacha?.card
+  if (!card) return
+  const rarity = card.rarity || RARITY.common
+  const t = Math.min(1, Math.max(0, (gacha.ageMs || 0) / (gacha.durationMs || 900)))
+  const ease = 1 - Math.pow(1 - t, 3)
+  const flip = gacha.phase === 'reveal' ? Math.min(1, t * 1.6) : 0
+  const cardW = Math.min(width * 0.42, 260)
+  const cardH = cardW * 1.42
+  const cx = width / 2
+  const cy = height * 0.44
+  const scaleX = Math.abs(Math.cos(Math.PI * (1 - flip)))
+
+  ctx.save()
+  ctx.globalAlpha = 0.86 * Math.min(1, (gacha.ageMs || 0) / 160)
+  ctx.fillStyle = 'rgba(4, 3, 2, 0.72)'
+  ctx.fillRect(0, 0, width, height)
+  ctx.globalAlpha = 1
+
+  ctx.translate(cx, cy - (1 - ease) * 40)
+  ctx.scale(Math.max(0.02, scaleX), 1)
+  roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 14)
+  const bg = ctx.createLinearGradient(0, -cardH / 2, 0, cardH / 2)
+  bg.addColorStop(0, 'rgba(26, 18, 13, 0.98)')
+  bg.addColorStop(1, 'rgba(10, 7, 5, 0.99)')
+  ctx.fillStyle = bg
+  ctx.fill()
+  ctx.lineWidth = 2
+  ctx.strokeStyle = rarity.color
+  ctx.shadowColor = rarity.glow
+  ctx.shadowBlur = 28
+  ctx.stroke()
+  ctx.shadowBlur = 0
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'top'
+  ctx.font = `700 ${Math.round(cardW * 0.075)}px ${FONT_UI}`
+  ctx.fillStyle = rarity.color
+  ctx.fillText(rarity.label.toUpperCase(), 0, -cardH / 2 + 13)
+
+  // Porträt: das Gesicht der Rolle, kein Platzhalter. Fehlt es, bleibt die
+  // Fläche leer statt ein fremdes Gesicht zu zeigen.
+  const face = images.gachaFace
+  const faceW = cardW * 0.62
+  const faceH = cardH * 0.44
+  const faceY = -cardH / 2 + cardH * 0.13
+  ctx.save()
+  roundRect(ctx, -faceW / 2, faceY, faceW, faceH, 10)
+  ctx.clip()
+  ctx.fillStyle = 'rgba(255,226,190,0.05)'
+  ctx.fillRect(-faceW / 2, faceY, faceW, faceH)
+  if (face && face.complete !== false && face.width) {
+    const scale = Math.max(faceW / face.width, faceH / face.height)
+    const dw = face.width * scale
+    const dh = face.height * scale
+    ctx.drawImage(face, -dw / 2, faceY + (faceH - dh) / 2, dw, dh)
+    const fade = ctx.createLinearGradient(0, faceY + faceH * 0.7, 0, faceY + faceH)
+    fade.addColorStop(0, 'rgba(12,8,6,0)')
+    fade.addColorStop(1, 'rgba(12,8,6,0.96)')
+    ctx.fillStyle = fade
+    ctx.fillRect(-faceW / 2, faceY + faceH * 0.7, faceW, faceH * 0.3)
+  }
+  ctx.restore()
+  ctx.strokeStyle = 'rgba(255,226,190,0.16)'
+  ctx.lineWidth = 1
+  roundRect(ctx, -faceW / 2, faceY, faceW, faceH, 10)
+  ctx.stroke()
+
+  ctx.font = `500 ${Math.round(cardW * 0.055)}px ${FONT_UI}`
+  ctx.fillStyle = 'rgba(255,226,190,0.58)'
+  ctx.fillText('Rolle', 0, faceY + faceH + 14)
+  ctx.font = `700 ${Math.round(cardW * 0.105)}px ${FONT_UI}`
+  ctx.fillStyle = '#f8efe0'
+  ctx.fillText(shorten(ctx, String(card.roleLabel || card.role || ''), cardW * 0.84), 0, faceY + faceH + 34)
+  ctx.font = `600 ${Math.round(cardW * 0.088)}px ${FONT_UI}`
+  ctx.fillStyle = rarity.color
+  ctx.fillText(shorten(ctx, String(card.name || ''), cardW * 0.84), 0, faceY + faceH + 62)
+  ctx.font = `500 ${Math.round(cardW * 0.062)}px ${FONT_UI}`
+  ctx.fillStyle = 'rgba(248,240,228,0.72)'
+  ctx.fillText(`Stufe ${card.level || 1}`, 0, faceY + faceH + 92)
+  ctx.fillStyle = 'rgba(248,240,228,0.5)'
+  ctx.font = `500 ${Math.round(cardW * 0.05)}px ${FONT_UI}`
+  ctx.fillText(shorten(ctx, String(card.note || ''), cardW * 0.86), 0, cardH / 2 - Math.round(cardW * 0.09))
+  ctx.textAlign = 'left'
+  ctx.restore()
+}

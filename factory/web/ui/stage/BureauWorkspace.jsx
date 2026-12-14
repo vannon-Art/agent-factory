@@ -28,7 +28,7 @@ export function BureauWorkspace({ store, stageBridge, schedulerSteps = [] }) {
     typeof window !== 'undefined' && window.matchMedia?.('(max-width: 620px)')?.matches ? 'office' : null
   ))
   const [selectedId, setSelectedId] = useState(null)
-  const [variantId, setVariantId] = useState('full')
+  const [variantId, setVariantId] = useState('theater')
   const [contextOpen, setContextOpen] = useState(false)
 
   const status = view.status || { jobs: [], agents: [] }
@@ -42,7 +42,9 @@ export function BureauWorkspace({ store, stageBridge, schedulerSteps = [] }) {
   }), [status, view.routing, view.board, view.connection, focusRoom, now])
 
   const variant = viewById(variantId)
-  const positions = useBureauMotion(scene.agents, variant.motion && !reducedMotion)
+  // Die Canvas-Bühne setzt ihre Figuren selbst in Szene. Ein Bewegungs-Ticker
+  // über React würde dort nur jeden Frame einen Render auslösen.
+  const positions = useBureauMotion(variant.canvas ? [] : scene.agents, variant.motion && !reducedMotion)
   const situation = situationFor(new Date(now), status.jobs || [])
   const selected = scene.agents.find((agent) => agent.id === selectedId) || null
 
@@ -87,6 +89,7 @@ export function BureauWorkspace({ store, stageBridge, schedulerSteps = [] }) {
         progression={view.progression}
         recentEvents={view.recentEvents}
         reducedMotion={reducedMotion}
+        store={store}
       />
       <BureauContext
         scene={scene}
