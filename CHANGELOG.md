@@ -1,3 +1,7 @@
+## 0.0.27 — Entwicklungsstand vom 14.12.2026
+
+- Vollständiger Testlauf belegt: `npm run test:full` auf `ab22c85` (0.0.26) endet mit Exit 0, `PASS=985 FAIL=0 missing=0 required=985 not_run=0`, `run=complete`, 49,2 s. Beleg: `docs/testlauf-2026-12-14-voll.md`, Rohlog `factory/test/.testlauf-full.log`. Der Tiefenlauf (`test:deep`) und die Live-E2E-Kette waren nicht Teil des Laufs und werden nicht behauptet.
+
 ## 0.0.26 — Entwicklungsstand vom 14.12.2026
 
 - Eskalationsschritt ausgebaut: bei >=2 Fehlschlägen treten die beteiligten Figuren nach vorn, eine Konfliktlinie mit „Konflikt“-Schild erscheint zwischen ihnen, das Banner nennt die beiden Rollen. Nur aus Runtime-Ereignissen (fehlgeschlagene Jobs).
