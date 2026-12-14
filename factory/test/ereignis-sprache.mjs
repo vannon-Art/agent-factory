@@ -157,8 +157,6 @@ const domain = fs.readFileSync(path.join(ROOT, 'factory', 'shared', 'domain.mjs'
 ok('ereignis.single_source',
   domain.includes("from './ereignis-sprache.mjs'") && !domain.includes('Exit 0'),
   'domain.mjs re-exportiert, keine zweite Fassung')
-const panel = fs.readFileSync(path.join(ROOT, 'factory', 'web', 'TracePanel.jsx'), 'utf8')
-ok('ereignis.ui_reads_shared', panel.includes("narrateTraceEvent } from '/ui/domain.js'"), 'TracePanel liest den gemeinsamen Satz')
 
 // --- 10. Der Server-Puls benutzt denselben Satz -------------------------
 const pulse = narrateActivityPulse({

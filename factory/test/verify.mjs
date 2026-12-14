@@ -313,7 +313,7 @@ const counts = {
   releaseApprove: 0, sessionApi: 0, idleChannel: 0, mission: 0, preflight: 0, delegation: 0,
   jobContract: 0, outbox: 0, transitions: 0, plan: 0,
   schema: 0, contextLifecycle: 0, recovery: 0, scheduler: 0, pumpGuard: 0, inbox: 0,
-  controlPlaneE2e: 0, events: 0, uiScheduler: 0, progression: 0,
+  controlPlaneE2e: 0, events: 0, progression: 0,
   workspaceRegistry: 0, workspaceIsolation: 0, baselineGate: 0,
   patches: 0, graph: 0, patchesApi: 0, rotation: 0, pass: 0, fail: 0,
 }
@@ -802,7 +802,7 @@ const SUMMARY_TAIL = [
   ['jobContract', 'jobContract'], ['outbox', 'outbox'], ['transitions', 'transitions'], ['plan', 'plan'],
   ['inbox', 'inbox'], ['context', 'contextLifecycle'], ['recovery', 'recovery'], ['scheduler', 'scheduler'],
   ['pumpGuard', 'pumpGuard'], ['battlePath', 'battlePath'], ['schema', 'schema'],
-  ['controlE2e', 'controlPlaneE2e'], ['uiScheduler', 'uiScheduler'], ['progression', 'progression'],
+  ['controlE2e', 'controlPlaneE2e'], ['progression', 'progression'],
 ]
 const column = ([label, key]) => `${label}=${part(key, counts[key])}`
 console.log(`SUMMARY  ${SUMMARY_COLUMNS.map(column).join(' ')}`)

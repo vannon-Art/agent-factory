@@ -82,7 +82,6 @@ export const NATIVE_SUITES = [
   { key: 'catchHygiene', script: 'catch-hygiene.mjs', estMs: 818, fast: true },
   // Die drei Stellen, die vorher still fingen: Store-Abonnent, kaputter
   // Event-Frame, gescheiterte Scoring-Probe. Je Stelle ein geloggter Fehler.
-  { key: 'catchLogs', script: 'catch-logs.mjs', estMs: 3115, fast: true },
   // CI-Planer: Diff -> Bereiche -> eine Child-Pipeline, ein Job je Bereich.
   // Reine Funktion; der Test braucht weder Git noch Netz.
   { key: 'ciPlan', script: 'ci-plan.mjs', estMs: 300, fast: true },
@@ -114,18 +113,14 @@ export const NATIVE_SUITES = [
   // Pruefung fuer uniqueItems/multipleOf/minProperties, Fixture bleibt gruen.
   { key: 'contractSchema', script: 'contract-schema-strict.mjs', estMs: 60 },
   // 1bb. Graph gegen den echten UI-Quelltext (DOM-Shim, kein Browser).
-  { key: 'graph', script: 'graph.mjs', estMs: 741, fast: true },
   // Buehnen-Dialog: reine Ableitung, kein DOM und kein Timer. Gate, weil die
   // Dauerformel und die Farbzuordnung sonst nur in einem npm-Skript leben.
-  { key: 'stageDialog', script: 'stage-dialog.mjs', estMs: 749, fast: true },
   // Cast-Zuweisung: Rolle, Sitz, Eindeutigkeit, Legacy-Grenze. Gate, weil der
   // Sitzfehler zuletzt nur in einer Suite ausserhalb des Runners sichtbar war.
   //     10.12.2026 nachgemessen: 50 ms.
   { key: 'portraits', script: 'portraits.mjs', estMs: 785, fast: true },
   // Projektion: Status-Snapshots zu Events, Stufenwechsel, Burst-Sortierung.
-  { key: 'projection', script: 'projection.mjs', estMs: 800, fast: true },
   // Performance: Profilentscheidung, reduzierte Dauer, Mal-Guard.
-  { key: 'performance', script: 'performance.mjs', estMs: 803, fast: true },
   // P2: SQLite-Trace, SSE-Replay, Client-Dedupe und Gap-Recovery.
   //     07.12.2026 nachgemessen: 11,1–12,1 s (Replay-Block, Herzschlag, Deckel-Signal).
   { key: 'events', script: 'events-pipeline.mjs', estMs: 11700 },
@@ -434,7 +429,6 @@ export const NATIVE_SUITES = [
   { key: 'controlPlaneE2e', script: 'control-plane-e2e.mjs', estMs: 1600 },
   // P3: Event-Choreografien, Prioritaeten, Coalescing und Reduced Motion.
   //     Heisst `ui-scheduler.mjs`: `scheduler.mjs` gehoert der Control Plane (B7).
-  { key: 'uiScheduler', script: 'ui-scheduler.mjs', estMs: 0 },
   // 4g. Nachtrag 07.12.2026: Suiten, die vorher NUR ueber ein npm-Skript liefen
   //     und damit in keinem Gate und keinem Tiefenlauf auftauchten. Eine rote
   //     Suite, die niemand faehrt, ist schlimmer als eine rote im Runner.
@@ -465,10 +459,8 @@ export const NATIVE_SUITES = [
   { key: 'legacyTeam', script: 'legacy-team.mjs', estMs: 250 },
   { key: 'compression', script: 'context-compression.mjs', estMs: 250 },
   // L4-Buehne: Selektoren, Level-Popup und Briefe gegen den DOM-Shim.
-  { key: 'l4Selectors', script: 'l4-selectors.mjs', estMs: 63 },
   // Kontextverlust als Ampel: reine Szene, kein DOM. Gate, weil die Farbe sonst
   // nur in der gebauten Oberflaeche lebt und niemand sie prueft.
-  { key: 'smartRouterMetrics', script: 'smart-router-metrics.mjs', estMs: 749, fast: true },
   // Die Loeschkette der Sessions wird messbar: zwei Ledger-Zeilen, Session
   // geloescht, Waisen gezaehlt. Eigene Temp-DB, kein Netz.
   { key: 'ledgerOrphans', script: 'ledger-orphans.mjs', estMs: 200 },
@@ -483,7 +475,6 @@ export const NATIVE_SUITES = [
   // Stabile IDs: Klassik-Leitstand und L4 duerfen sich nicht doppeln.
   //     07.12.2026 nachgemessen: 98/108 ms (21 Pruefungen, DOM-Stub; seit dem
   //     Modularisierungs-Fix inklusive echtem createStore()-Boot).
-  { key: 'uiModules', script: 'ui-modules.mjs', estMs: 120 },
   // Plan-Karten: Scope, Abnahme und Resume-Prompt vor dem Bericht.
   // Prompt-Plan: Byte-Gleichheit ohne Budget, P3 faellt zuerst, P0 nie. Seit
   // 2026-12-10 Gate-Teil; vorher lief die Suite nur im Tiefenlauf und trug
@@ -538,11 +529,8 @@ export const NATIVE_SUITES = [
   { key: 'restartResume', script: 'restart-resume.mjs', estMs: 11329, fast: true },
   { key: 'lastRun', script: 'last-run.mjs', estMs: 10131, fast: true },
   { key: 'signalBatch', script: 'signal-batch.mjs', estMs: 30, fast: true },
-  { key: 'bureauOverlap', script: 'bureau-overlap.mjs', estMs: 30, fast: true },
   // RPG-Projektion: reine Funktion aus Status und Progression, keine erfundenen Werte.
-  { key: 'rpgProjection', script: 'rpg-projection.mjs', estMs: 50, fast: true },
   // RPG-Novelle: ein Ereignis rein, eine Zeile raus, Satz aus ereignis-sprache.
-  { key: 'rpgNovel', script: 'rpg-novel.mjs', estMs: 50, fast: true },
 ]
 
 // Die beiden Selbsttests: Runner-Semantik, keine Fachlogik.

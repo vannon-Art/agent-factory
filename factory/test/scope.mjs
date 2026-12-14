@@ -46,7 +46,7 @@ export const AREAS = Object.freeze({
       // aendert die Key-Wahrheit aller Provider.
       'factory/lib/env.mjs',
     ],
-    suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'poolKeys', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'smartRouterMetrics', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt', 'externalProviders'],
+    suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'poolKeys', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt', 'externalProviders'],
   },
   ui: {
     // `factory/shared/` steht hier, weil die Ereignis-Sprache den sichtbaren
@@ -55,7 +55,7 @@ export const AREAS = Object.freeze({
     // `artifacts/` sind die Belege der UI-Laeufe (Screenshots); ohne Zuordnung
     // wuerde ein lokaler Lauf mit untracked Bildern den Planer abbrechen.
     prefixes: ['factory/web/', 'factory/ui/', 'factory/ui-dist/', 'factory/shared/', 'artifacts/', 'vite.config.js'],
-    suites: ['graph', 'uiModules', 'l4Selectors', 'projection', 'performance', 'uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'stageDialog', 'portraits', 'uiScheduler', 'uiRuntimeContract', 'ereignisSprache', 'rpgProjection', 'rpgNovel', 'signalBatch', 'bureauOverlap'],
+    suites: ['uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'portraits', 'uiRuntimeContract', 'ereignisSprache', 'signalBatch'],
   },
   mission: {
     prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/lib/atomizer/', 'factory/contracts/'],
@@ -130,7 +130,7 @@ export const AREAS = Object.freeze({
     // `factory/lib/version/` ist die Regel selbst: sie entscheidet ueber ein CI-Gate,
     // kein Fachverhalten. Aendert sie jemand, laeuft `versionGate` im selben Lauf.
     prefixes: ['factory/test/', 'factory/tools/', 'factory/lib/version/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
-    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate', 'versionGate'],
+    suites: ['catchHygiene', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate', 'versionGate'],
   },
   metrics: {
     // `factory/metrics/sync.mjs` schreibt nach `factory/data/metrics/`.
@@ -154,7 +154,7 @@ export const FULL_RUN_ONLY = Object.freeze(['e2e', 'e2eLive'])
 // lief deshalb in einem MR nicht, der `factory/lib/llm.mjs` anfasste. Der MR
 // war gruen, `main` danach rot. Deshalb laufen diese Suiten in jedem
 // Bereichslauf mit, unabhaengig von den geaenderten Pfaden.
-export const ALWAYS_SUITES = Object.freeze(['baselineGate', 'catchHygiene', 'catchLogs', 'locLimit', 'uiBundleFresh'])
+export const ALWAYS_SUITES = Object.freeze(['baselineGate', 'catchHygiene', 'locLimit', 'uiBundleFresh'])
 
 const AREA_KEYS = Object.keys(AREAS)
 

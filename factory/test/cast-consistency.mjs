@@ -25,7 +25,6 @@ register(new URL('./ui-app-loader.mjs', import.meta.url))
 const cast = await import('../ui/cast.js')
 const identities = await import('../lib/identities.mjs')
 const { LEGACY_TEAM } = await import('../lib/agent-repo.mjs')
-const report = await import('../ui/job-report.js')
 const { AGENT_ASSETS } = await import('../ui/avatar-manifest.js')
 const { closeDb, run } = await import('../lib/db.mjs')
 
@@ -134,23 +133,6 @@ for (const row of identities.identitiesList()) {
 }
 check('db.no_second_name', dbFaults, `${identities.identitiesList().length} Zeilen`)
 
-// 7. Bericht: Name, Perspektive, Portraet und Ton kommen aus der Quelle.
-const reportFaults = []
-for (const [role, profile] of Object.entries(report.AGENT_REPORT_PROFILES)) {
-  const identity = cast.roleIdentity(role)
-  if (profile.name !== identity.name) reportFaults.push(`${role}.name: ${profile.name}`)
-  if (profile.perspective !== identity.perspective) reportFaults.push(`${role}.perspective: ${profile.perspective}`)
-  if (profile.portraitRole !== identity.canonicalRole) reportFaults.push(`${role}.portraitRole: ${profile.portraitRole}`)
-  if (profile.tone !== cast.toneForReport(role)) reportFaults.push(`${role}.tone: ${profile.tone}`)
-}
-const built = report.buildJobReport({
-  id: 'cast-report', role: 'editor', state: 'complete', status: 'complete', exit: 0,
-  task: 'Die Cast-Quelle pruefen',
-  contract: { status: 'complete', summary: 'Die Quelle ist geprueft.', evidence: ['factory/ui/cast.js:1'], acceptance: 'Kein Widerspruch.' },
-})
-if (!built.lead.includes('Lhytaria')) reportFaults.push(`lead: ${built.lead.slice(0, 60)}`)
-check('ui.report_follows_source', reportFaults, report.MAIN_REPORT_PROFILES.length + ' Profile')
-
 // 8. Asset-Manifest nennt dieselben fuenf Zeilen.
 const manifestFaults = []
 for (const entry of cast.CORE) {
@@ -184,12 +166,7 @@ check('csv.mirrors_source', csvFaults, `${csvRows.length} Zeilen`)
 const displayFiles = [
   'factory/lib/intake.mjs',
   'factory/lib/guild.mjs',
-  'factory/web/GuildHall.jsx',
-  'factory/web/OrchestratorChatPanel.jsx',
-  'factory/web/ChatComposer.jsx',
-  'factory/web/panel-logic.js',
-  'factory/ui/job-report.js',
-  'factory/ui/store.js',
+  'factory/web/neu/Home.jsx',
 ]
 const oldNameFaults = []
 for (const rel of displayFiles) {

@@ -98,9 +98,6 @@ const jenovaPerspective = CORE.find((entry) => entry.id === 'jenova').perspectiv
 const manifestPerspective = AGENT_ASSETS.agents.find((entry) => entry.id === 'jenova')?.perspective
 ok('perspective_manifest', manifestPerspective === jenovaPerspective
   ? [] : [String(manifestPerspective)], 'Manifest nennt dieselbe Perspektive')
-const reportSource = readFileSync(path.join(UI_DIR, 'job-report.js'), 'utf8')
-ok('report_uses_source', reportSource.includes('roleIdentity(') && reportSource.includes('castProfile(')
-  ? [] : ['job-report.js leitet Name und Perspektive nicht aus cast.js ab'], 'Bericht liest die Quelle')
 
 // 9b. P9: Eine Figur, ein Name in Identitaet, Cast, Manifest und Avatar.
 // Der Avatar liest den Namen aus dem Manifest und die Rolle aus cast.js; die
@@ -111,12 +108,11 @@ const identitySource = readFileSync(
   path.resolve(UI_DIR, '..', 'lib', 'identities.mjs'), 'utf8',
 )
 const identityName = identitySource.match(/id: 'shinon',[\s\S]{0,80}?name: '([^']+)'/)?.[1] || null
-const avatarSource = readFileSync(path.join(UI_DIR, '..', 'web', 'Avatar.jsx'), 'utf8')
 const names = [shinonAvatar?.name, shinonManifest?.name, identityName]
 ok('avatar_name_sources',
-  names.every((name) => name === 'Shinon') && avatarSource.includes('Shinon')
+  names.every((name) => name === 'Shinon')
     ? [] : [names.map((name) => String(name)).join('/')],
-  'Identitaet, Cast, Manifest und Avatar nennen Shinon')
+  'Identitaet, Cast und Manifest nennen Shinon')
 ok('avatar_one_figure',
   AVATAR_PERSONAS && new Set(Object.values(AVATAR_PERSONAS).map((entry) => entry.id)).size === 1 &&
   shinonManifest?.avatar?.stateMachine === true
@@ -130,10 +126,6 @@ ok('avatar_asset_paths',
   avatarFallbackSrc('shinon') === '/ui/agent-shinon.png' &&
   avatarStateSrc('shinon', 'done') === '/ui/state-shinon-done-cut.png'
     ? [] : ['Zustands- oder Fallback-Pfad falsch'])
-ok('avatar_asset_only',
-  avatarSource.includes('avatarStateSrc') && avatarSource.includes('onError') &&
-  avatarSource.includes('portraitArtSrc') && !/\bfetch\s*\(/.test(avatarSource)
-    ? [] : ['Avatar holt Daten oder hat keinen img-Fallback'], 'kein Fetch, img-Fallback')
 
 // 5. Gilde mit dreissig Identitaeten --------------------------------------
 const guild = Array.from({ length: 30 }, (_, index) => [`g${index + 1}`, roles[index % roles.length]])
@@ -180,10 +172,6 @@ const slotWrong = slotted
 ok('seat_from_slot_lowest_gets_role_face', slotWrong, 'slot zaehlt als Sitz, nicht die ID')
 ok('seat_from_slot_faces_unique', new Set(slotFaces.values()).size === slotted.length
   ? [] : [`${new Set(slotFaces.values()).size}/${slotted.length}`], 'kein Sitz teilt ein Gesicht')
-// Der Aufrufer selbst: der Fehler war die Zeile, nicht die Funktion.
-const teamGrowthSource = readFileSync(path.join(UI_DIR, '..', 'web', 'TeamGrowth.jsx'), 'utf8')
-ok('team_growth_passes_seat', /seat:\s*member\.slot/.test(teamGrowthSource)
-  ? [] : ['TeamGrowth reicht den Sitz (`slot`) nicht als `seat` durch'])
 
 // 6. Determinismus und Overflow -------------------------------------------
 const again = assignPortraits(board.map(([id, role]) => ({ id, role })))

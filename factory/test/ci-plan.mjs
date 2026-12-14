@@ -24,7 +24,7 @@ ok('ci.router_suites', libPlan.suites.includes('keyless'), `${libPlan.suites.len
 const providerPlan = planFor(['factory/providers/index.json'])
 ok('ci.provider_template_area', providerPlan.areas.includes('router'), providerPlan.areas.join(','))
 
-const uiPlan = planFor(['factory/ui/l4-scene.js'], { includeDependents: false })
+const uiPlan = planFor(['factory/web/neu/Home.jsx'], { includeDependents: false })
 const uiYaml = renderPipeline(uiPlan)
 ok('ci.ui_browser_image', uiPlan.areas.includes('ui') && uiYaml.includes(BROWSER_IMAGE),
   `${uiPlan.areas.join(',')} · ${BROWSER_IMAGE}`)

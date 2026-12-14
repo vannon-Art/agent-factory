@@ -427,18 +427,13 @@ async function main() {
     // getrennt: die Module liefern `export`, der Boot importiert sie. Vorher
     // verlangte die Pruefung `export` in allen drei Dateien und war damit seit
     // der React-Migration rot, ohne dass ein Modul kaputt war.
-    const moduleChecks = await Promise.all(['/ui/core.js', '/ui/l4-boot.js', '/ui/store.js'].map(async (path) => {
-      const res = await fetch(`${base}${path}`)
-      return { path, ok: res.ok, type: res.headers.get('content-type'), body: await res.text() }
-    }))
-    const boot = moduleChecks.find((m) => m.path === '/ui/l4-boot.js')
-    const library = moduleChecks.filter((m) => m.path !== '/ui/l4-boot.js')
-    const modulesOk = library.every((m) => m.ok && m.type?.includes('javascript') && m.body.includes('export'))
-    const bootOk = boot?.ok && boot.type?.includes('javascript') &&
-      boot.body.includes("from '/ui/core.js'") && boot.body.includes("from '/ui/store.js'")
-    if (modulesOk && bootOk)
-      ok('ui.modules', 'Module mit export, Boot importiert core + store')
-    else fail('ui.modules', JSON.stringify({ modules: library.map((m) => `${m.path}:${m.ok}:${m.type}:${m.body.includes('export')}`), boot: `${boot?.ok}:${boot?.type}` }))
+    const bootRes = await fetch(`${base}/ui/l4-boot.js`)
+    const bootBody = await bootRes.text()
+    const bootOk = bootRes.ok && bootRes.headers.get('content-type')?.includes('javascript') &&
+      bootBody.includes('/ui-dist/l4-app.js') && bootBody.includes('mountL4App')
+    if (bootOk)
+      ok('ui.modules', 'Boot mountet das gebaute Bundle')
+    else fail('ui.modules', JSON.stringify({ status: bootRes.status, type: bootRes.headers.get('content-type') }))
 
     const created = await json(`${base}/api/jobs`, {
       method: 'POST',

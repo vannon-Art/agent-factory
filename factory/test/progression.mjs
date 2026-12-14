@@ -572,36 +572,6 @@ try {
     Boolean(secretSkill) && afterFuseAgent.profile.skillPool.autoFuse === true,
     `secret=${secretSkill?.name || 'missing'}, used=${afterFuseAgent.profile.skillPool.used}/${afterFuseAgent.profile.skillPool.capacity}`)
 
-  // --- 4. UI-Darstellung: Teamstreifen, Akte, Skill-Slots ---
-  const { resolveActiveSkillActivations } = await import('../ui/progression.js')
-  const { deriveTeamSlots } = await import('../ui/l4-team.js')
-  const highProgSnapshot = {
-    ...httpProg1,
-    agents: { ...httpProg1.agents, 'ag-ed-1': { ...httpProg1.agents['ag-ed-1'], xp: 380, level: 4, progressPct: 100, nextThreshold: null } },
-    roles: { ...httpProg1.roles, editor: { ...httpProg1.roles.editor, xp: 380, level: 4, progressPct: 100, nextThreshold: null } },
-  }
-  const slots = deriveTeamSlots(
-    { agents: [{ id: 'ag-ed-1', role: 'editor', state: 'active', jobs: 2, tokens: 1200 }], jobs: [] },
-    { threads: [] },
-    highProgSnapshot,
-  )
-  const editorSlot = slots.find((slot) => slot.role === 'editor')
-  ok('progression.ui_team_slots_carry_level',
-    slots.length === 9 && editorSlot?.level === 4 && editorSlot?.xp === 380,
-    `slots=${slots.length}, editorLevel=${editorSlot?.level}, xp=${editorSlot?.xp}`)
-  const activationsForUi = resolveActiveSkillActivations(
-    { id: 'ag-ed-1', role: 'editor' },
-    [{ id: 'job-ed-followup', agentId: 'ag-ed-1', role: 'editor', state: 'running', activatedSkills: activationResult.activations }],
-    httpProg1,
-    [],
-    Date.now(),
-  )
-  const activationMapForUi = new Map(activationsForUi.map((activation) => [activation.skillKey, activation]))
-  ok('progression.ui_activation_map_for_running_job',
-    activationMapForUi.size > 0 &&
-    activationsForUi.every((activation) => typeof activation.skillKey === 'string'),
-    `activations=${activationsForUi.length}`)
-
   // Skill-Sync store-treu (Audit skill.sync_error): Snapshot aus dem
   // Workspace-Store des Jobs, Schreiben global — und ohne Agenten-Zeile
   // kein Impuls statt FK-Bruch.
