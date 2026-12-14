@@ -81,7 +81,17 @@ export function chooseRoute({
     ? providers().filter(routableProvider).map((p) => p.id)
     : []
   const spread = !wantedModel && !explicitProvider && !pinnedStrategy && configuredProviders.length > 0
-  const ids = [...new Set([active, ...(spread ? configuredProviders : [])])].filter((id) => id && !exclude.includes(id))
+  // Ein Modellwunsch bindet das Modell, nicht den Provider. Vorher loeste der
+  // Pin ausschliesslich gegen den aktiven Provider auf: ein Modell, das im Pool
+  // eines anderen Providers lag, ergab "kein routbares Pool-Modell", obwohl es
+  // Gewicht 1 und einen gueltigen Schluessel hatte. Der Scan geht deshalb ueber
+  // alle routbaren Provider; `modelIds` verwirft die, die den Pin nicht haben.
+  // Ein explizit gebundener Provider bleibt gebunden (Resume faellt bewusst
+  // ueber `routing.bound_fallback` zurueck).
+  const pinScan = wantedModel && !explicitProvider
+    ? providers().filter(routableProvider).map((p) => p.id)
+    : []
+  const ids = [...new Set([active, ...(spread ? configuredProviders : []), ...pinScan])].filter((id) => id && !exclude.includes(id))
   const scope = classifyTask(role, task)
   // Der Art-Director liest Bilder. Ein Textmodell ist fuer diese Rolle kein
   // gueltiger Kandidat, auch wenn es den Task sonst gewinnen wuerde.
@@ -124,8 +134,8 @@ export function chooseRoute({
     // muss aber ebenfalls im Pool liegen.
     // Auch ein expliziter Pin muss im Pool liegen. Sonst waere "pool ist die
     // Routing-Wahrheit" nur eine Behauptung fuer den Spread-Modus.
-    const pinnedModel = primary && wantedModel ? providerModel(provider, wantedModel, undefined, id === envActive) : null
-    const modelIds = primary && wantedModel
+    const pinnedModel = wantedModel ? providerModel(provider, wantedModel, undefined, id === envActive) : null
+    const modelIds = wantedModel
       ? (pinnedModel?.valid === true && isRoutableModel(pinnedModel) ? [pinnedModel.id] : [])
       : [...new Set(routableModels(provider).filter((m) => m && m.id).map((m) => m.id))]
     for (const modelId of modelIds) {

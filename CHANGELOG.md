@@ -1,3 +1,12 @@
+## 0.0.32 — Entwicklungsstand vom 14.12.2026
+
+- Gespeicherte Schluessel sind im Pool sichtbar: `OPENROUTER_API_KEY` ueber `/api/config/key` gespeichert ergibt `keyCount=1`, vier gespeicherte Keys ergeben vier Kandidaten, die Auswahl zieht alle vier (Zuege 0,1,2,3,0,1). Der Verdacht "der Router liest nur Umgebungsvariablen" ist widerlegt: `keyLayers` liest Overlay, Projektdatei und `process.env` in einer Liste. Beleg: `factory/test/pool-keys-live.mjs`, `keys.stored_key_chosen`, `keys.both_sources_two`.
+- Modell-Pin ueber die Provider-Grenze: `chooseRoute()` loeste ein gepinntes Modell nur gegen den aktiven Provider auf. Ein Modell mit Gewicht 1 und gueltigem Key bei einem anderen Provider ergab `no_pool_model` (Exit 94) — der Job starb, ohne den Provider zu fragen. Der Pin laeuft jetzt ueber alle routbaren Provider. Beleg: `keys.pin_cross_provider`, vorher `failed/94`, jetzt `complete/0` auf dem gepinnten Modell.
+- `routing.fallback` nennt den Grund aus Fakten: `no_key` stand als Default im Trace, auch wenn der Pin zwei gueltige Schluessel hatte. Jetzt entscheiden Schluesselzahl, Rangfolge und Modellwunsch (`no_key`, `pin_elsewhere`, `route_ranked`); das Ereignis traegt `schluessel`, `pinInRangfolge` und `reihenfolge`.
+- `kein routbares Pool-Modell` nennt den Grund: `routing/no-route.mjs` prueft je Provider Schluessel, Pool-Aufnahme, Gewicht, stale, Kontextfenster und freie Slots. Beispiel: `kein routbares Pool-Modell (pin_paused): Pin muse-ember-1.1:free; openrouter: muse-ember-1.1:free hat Gewicht 0 (pausiert)`.
+- Reserve ist kein Loch: `Atem 0/5` heisst 0 von 5 verbraucht, `phase: reserve` heisst "noch kein Sample". Nach einem Aufruf steht `1/6`. Zwei gesunde Keys werden beide gezogen (`keys.reserve_is_idle`).
+- Ein toter Schluessel toetet den Lauf nicht: 401 auf Key 0, Key 1 antwortet, der Job endet `complete/0` mit zwei `routing.pick` (`keys.dead_key_dropped`).
+
 ## 0.0.30 — Entwicklungsstand vom 14.12.2026
 
 - RPG-Slice 1 und 2: reine Projektion aus Status/Progression (`factory/ui/rpg/projection.mjs`) und Novellen-Zeile aus dem Ereignisstrom (`factory/ui/rpg/novel.mjs`), Satz aus ereignis-sprache. Tests `rpg-projection`, `rpg-novel`.

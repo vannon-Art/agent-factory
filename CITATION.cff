@@ -4,7 +4,7 @@ title: "Factory_PreRelease"
 type: software
 authors:
   - name: "Vannon"
-version: "0.0.31"
+version: "0.0.32"
 abstract: >-
   Local agent runtime with SQLite persistence, provider and model routing,
   delegated jobs, contracts, a React control room, and evidence-based release
