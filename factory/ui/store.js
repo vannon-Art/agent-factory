@@ -8,6 +8,7 @@ import { normalizeSnapshot, diffSnapshots } from '/ui/l4-projection.js'
 import { deriveTeamSlots } from '/ui/l4-team.js'
 import { findLiveOrchestrator } from '/ui/store-selectors.js'
 import { resolveIdleDialog } from '/ui/idle-dialog.js'
+import { createEventBatcher, mergeEventBatch } from '/ui/event-batch.js'
 import {
   MAX_REPORT_ARCHIVE,
   agentProfileFor,
@@ -187,22 +188,17 @@ export function createStore({ apiFn = api, env = globalThis } = {}) {
     }, 2400)
   }
 
+  // Events kommen im Sturm (Trace, Status, Routing). Jedes einzeln in den
+  // Zustand zu schreiben war der teuerste Posten der Hülle: die ganze App
+  // renderte pro Event neu, waehrend die Buehne zeichnete. Jetzt wird
+  // gesammelt und hoechstens alle 120 ms ein Satz gerendert.
+  const visual = (ev) => !state.paused && visibleEvent(ev, state.filter)
+  const flushEvents = (batch) => setState(mergeEventBatch(state, batch, visual))
+
+  const eventBatcher = createEventBatcher({ flush: flushEvents })
   const pushEvent = (ev, fresh = true) => {
     if (!ev) return
-    const nextRecent = state.recentEvents.some((item) => item.id === ev.id)
-      ? state.recentEvents
-      : [...state.recentEvents, ev].slice(-20)
-    const lastId = Math.max(state.lastEventId, Number(ev.id) || 0)
-    let nextEvents = state.events
-    if (!state.paused && visibleEvent(ev, state.filter)) {
-      const entry = { ...ev, _fresh: Boolean(fresh) }
-      nextEvents = [entry, ...state.events].slice(0, 260)
-    }
-    setState({
-      recentEvents: nextRecent,
-      lastEventId: lastId,
-      events: nextEvents,
-    })
+    eventBatcher.push({ ev, fresh })
   }
 
   const setConnection = (conn) => {

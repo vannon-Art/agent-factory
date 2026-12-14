@@ -2286,10 +2286,15 @@ svg#graph.has-hover .deleg-task.is-hover-hot { opacity: 1; fill: var(--paper); }
   position: sticky; top: 0; background: rgba(20, 14, 10, 0.97); z-index: 1;
 }
 .ev.head .type, .ev.head .t, .ev.head .msg { font-family: var(--sans); color: var(--faint); font-size: var(--fs-label); letter-spacing: var(--track-label); text-transform: uppercase; }
-.ev.fresh { animation: ignite 2.6s ease-out forwards; }
-@keyframes ignite {
-  0% { background: color-mix(in srgb, var(--signal) 13%, transparent); }
-  100% { background: transparent; }
+/* Früher lief hier eine 2,6-Sekunden-Animation auf dem Hintergrund jedes
+   neuen Events. Bei einem Sturm malten dutzende Zeilen gleichzeitig — der
+   teuerste Posten der Hülle. Ein Rand markiert dasselbe, ohne Fläche. */
+.ev.fresh {
+  box-shadow: inset 2px 0 0 var(--signal);
+  transition: box-shadow 600ms ease-out;
+}
+.ev.fresh {
+  animation: none;
 }
 .ev[data-kind="tool"] .type { color: #9fd4ff; }
 .ev[data-kind="routing"] .type { color: var(--warn); }
