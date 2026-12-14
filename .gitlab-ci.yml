@@ -1,7 +1,7 @@
 # Pipeline-Modell in drei Zeilen:
 #
 #   Merge Request  -> scope (nur die betroffenen Bereiche) + separated
-#   main           -> gate (fast-Pool) + separated + heavy (manuell) + version:bump
+#   main           -> gate (fast-Pool) + separated + heavy (manuell) + version:check
 #   Tag rc-*       -> heavy (automatisch) + release:prerelease
 #
 # Warum: ein Merge Request muss denselben Block pruefen, der auf main laeuft.
@@ -183,38 +183,32 @@ heavy:
     expire_in: 30 days
   timeout: 60m
 
-# Auto-Bump: pro Merge auf main eine Patch-Version in package.json.
-# Braucht `CI_PUSH_TOKEN` (Project Access Token, Scope write_repository).
-# Ohne Token ueberspringt der Job still. Der Commit traegt [skip ci], damit
-# keine Schleife entsteht.
-version:bump:
+# Version im Merge-Pfad: gebumpt wird LOKAL, geprueft wird hier.
+#
+# Der frueherere `version:bump` brauchte `CI_PUSH_TOKEN` (Project Access Token,
+# Scope write_repository). Das Token war nie gesetzt; der Job sprang still mit
+# Exit 0 raus. Ergebnis: Version 0.0.19 bei 62 Commits und 214 neuen Dateien.
+# Ein Bump, der niemanden scheitern laesst, ist keiner. Jetzt gilt:
+#   - `npm run version:bump` vor dem Merge (package.json, package-lock.json,
+#     CITATION.cff in einem Lauf),
+#   - `version:check` hier vergleicht mit dem Basisstand und wird rot, wenn die
+#     Version gleich geblieben ist oder die drei Dateien sich widersprechen.
+# Kein Autopush, kein stiller Skip, kein Token.
+version:check:
   stage: version
   image: node:26-bookworm
   rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TAG == null'
-      when: on_success
   variables:
-    GIT_STRATEGY: clone
+    # Der Basisstand muss im Klon liegen, sonst ist die Frage nicht beantwortbar.
+    GIT_STRATEGY: fetch
     GIT_DEPTH: "0"
   script:
     - |
-      if [ -z "$CI_PUSH_TOKEN" ]; then
-        echo "CI_PUSH_TOKEN fehlt — Auto-Bump übersprungen."
-        exit 0
-      fi
-      git config user.email "ci@factory-prerelease"
-      git config user.name "factory-ci"
-      last=$(git log -1 --pretty=%B)
-      case "$last" in
-        *"[skip ci]"*|*"chore(version):"*) echo "Letzter Commit war Version-Bump — stop."; exit 0 ;;
-      esac
-      npm version patch --no-git-tag-version --allow-same-version
-      new_version=$(node -p "require('./package.json').version")
-      git add package.json package-lock.json
-      git commit -m "chore(version): bump to ${new_version} [skip ci]"
-      remote="https://oauth2:${CI_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-      git push "$remote" "HEAD:${CI_DEFAULT_BRANCH}"
-  allow_failure: true
+      BASE="$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+      if [ -z "$BASE" ]; then BASE="HEAD~1"; fi
+      node factory/tools/version-check.mjs --base "$BASE"
 
 # Pre-Release: beim Tag `rc-*` werden heavy-Artefakte eingesammelt und ein
 # GitLab-Release angelegt. Der historienfreie Public-Release unter vannon-Art

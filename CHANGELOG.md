@@ -2,6 +2,14 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.20 — Entwicklungsstand vom 14.12.2026
+
+- Evidenz-Gate im Job-Pfad: `evidenceProblem` lief nur im Missions-Gate; ein normaler Job kam mit `mission.mjs:99999` als `complete` durch. Der Turn prüft jetzt jeden Beleg, der eine Datei mit Zeile behauptet (freie Sätze bleiben Evidenz), gegen den Arbeitsbaum und schreibt `job.evidence_gate`.
+- Kontext-Tiering wirksam: `optimization.prompt.budgetTokens` stand auf 0, `selectPromptParts` setzt dann `Infinity`. Ohne Konfiguration leitet die Runtime das Budget aus dem Modellfenster ab (Viertel der Eingabe, 2000–16000) und meldet Budget, Verbrauch und verworfene Blöcke im `prompt_build`-Event.
+- UI-Boot repariert: `weighting.mjs` hing über `store.mjs` an `node:path/url/fs` und wird als `/ui/weights.js` in den Browser geladen. Dort fehlt `fileURLToPath`, der Leitstand blieb mit `(0 , ui.fileURLToPath) is not a function` stehen. Die Profilwerte kommen jetzt direkt aus `config.json`.
+- CI: die Baum-Suiten aus `main` übernommen (`ALWAYS_SUITES` laufen in jedem Bereichslauf).
+- Version im Merge-Pfad: `version:bump` (brauchte ein nie gesetztes `CI_PUSH_TOKEN`, sprang still raus) ersetzt durch lokalen `npm run version:bump` plus `version:check` in der Pipeline. Beleg: dieses Paket steht auf 0.0.20.
+
 ## Unreleased
 
 - README, Beitragsregeln und Zitiermetadaten ergänzt.

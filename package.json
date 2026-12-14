@@ -1,6 +1,6 @@
 {
   "name": "agent-factory",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "private": true,
   "type": "module",
   "description": "Lokaler Agenten-Daemon mit SQLite-Persistenz, MCP und read-only Containerbetrieb.",
@@ -26,6 +26,8 @@
     "test:full": "node factory/test/gate-probe.mjs && node factory/test/model-health.mjs && node factory/test/l4-selectors.mjs && node factory/test/ui-modules.mjs && node factory/test/panel-logic.mjs && node factory/test/cast-consistency.mjs && node factory/test/verify.mjs",
     "test:docs": "node factory/test/baseline-gate.mjs",
     "ci:plan": "node factory/tools/ci-plan.mjs",
+    "version:bump": "node factory/tools/version-bump.mjs",
+    "version:check": "node factory/tools/version-check.mjs --base origin/main",
     "prompt:baseline": "node factory/tools/prompt-baseline.mjs",
     "checks:record": "node factory/tools/checks-record.mjs",
     "verify:clean": "npm ci && npm run test:full",
