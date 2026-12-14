@@ -754,25 +754,16 @@ export function createStore({ apiFn = api, env = globalThis } = {}) {
   }
 
   const refreshAll = async () => {
-    const [status, routing, board, roleData, sessionData, workspaceData, progData, guildData] = await Promise.all([
-      apiFn('/api/status' + (state.selectedSessionId ? '?sessionId=' + encodeURIComponent(state.selectedSessionId) : '')),
-      apiFn('/api/routing'),
-      apiFn('/api/board' + (state.selectedSessionId ? '?sessionId=' + encodeURIComponent(state.selectedSessionId) : '')),
-      apiFn('/api/roles'),
-      apiFn('/api/sessions'),
-      apiFn('/api/workspaces'),
-      apiFn('/api/progression').catch(() => null),
-      fetchGuild(),
-    ])
+    const snapshot = await apiFn('/api/snapshot' + (state.selectedSessionId ? '?sessionId=' + encodeURIComponent(state.selectedSessionId) : ''))
     return applyFetchedData({
-      status,
-      routing,
-      board,
-      roleData,
-      sessionData,
-      workspaceData,
-      progData,
-      guildData,
+      status: snapshot.status,
+      routing: snapshot.routing,
+      board: snapshot.board,
+      roleData: { roles: snapshot.roles || [] },
+      sessionData: { sessions: snapshot.sessions || [] },
+      workspaceData: { workspaces: snapshot.workspaces || [] },
+      progData: snapshot.progression,
+      guildData: snapshot.guild,
       touchedProg: true,
       boardFetched: true,
     })
