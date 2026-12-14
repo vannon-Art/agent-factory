@@ -4151,7 +4151,12 @@ pre {
   min-height: 290px;
   border: 1px solid var(--hair);
   border-radius: 15px;
-  background: rgba(12, 8, 5, 0.72);
+  background:
+    linear-gradient(180deg, rgba(10, 6, 4, 0.78) 0%, rgba(10, 6, 4, 0.52) 46%, rgba(10, 6, 4, 0.86) 100%),
+    url("/ui/bureau-office-plate.png") center 38% / cover no-repeat,
+    radial-gradient(560px 220px at 50% 108%, color-mix(in srgb, var(--signal) 12%, transparent), transparent 68%),
+    linear-gradient(180deg, rgba(26, 18, 13, 0.94) 0%, rgba(16, 10, 7, 0.88) 58%, rgba(10, 6, 4, 0.96) 100%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
 .sr-compact-wrap .sr-svg-stage {
@@ -4163,7 +4168,10 @@ pre {
   width: 100%;
   height: 100%;
   display: block;
+  position: relative;
+  z-index: 1;
 }
+.sr-node-shadow { fill: rgba(0, 0, 0, 0.42); }
 .sr-edge {
   fill: none;
   stroke-linecap: round;
@@ -4183,10 +4191,38 @@ pre {
 .sr-node { cursor: pointer; }
 .sr-node rect {
   transition: stroke 0.25s ease, fill 0.25s ease, filter 0.25s ease;
+  filter: drop-shadow(0 7px 0 rgba(0, 0, 0, 0.36));
 }
 .sr-node:hover rect, .sr-node.is-selected rect {
   stroke: var(--signal);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--signal) 28%, transparent));
+  filter: drop-shadow(0 7px 0 rgba(0, 0, 0, 0.36)) drop-shadow(0 0 9px color-mix(in srgb, var(--signal) 32%, transparent));
+}
+.sr-node.is-live rect {
+  filter: drop-shadow(0 7px 0 rgba(0, 0, 0, 0.36)) drop-shadow(0 0 7px color-mix(in srgb, var(--signal) 18%, transparent));
+}
+@keyframes sr-bob { 50% { transform: translateY(-2px); } }
+.sr-actor {
+  pointer-events: none;
+  animation: sr-bob 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55));
+}
+.sr-key-prop { pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }
+.sr-key.is-live .sr-key-prop { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--signal) 55%, transparent)); }
+.sr-quest-badge, .sr-idle-badge {
+  font: var(--fw-2) 8px var(--sans);
+  letter-spacing: 0.12em;
+  paint-order: stroke;
+  stroke: rgba(8, 5, 3, 0.8);
+  stroke-width: 3px;
+}
+.sr-quest-badge { fill: var(--signal); }
+.sr-idle-badge { fill: var(--dim); }
+.sr-mana-label {
+  font: var(--fw-2) 6px var(--sans);
+  letter-spacing: 0.16em;
+  fill: var(--dim);
 }
 .sr-node-kicker {
   font: var(--fw-2) 9px var(--sans);
@@ -4197,11 +4233,19 @@ pre {
 .sr-node-title {
   font: var(--fw-3) 12.5px var(--display);
   fill: var(--paper);
+  paint-order: stroke;
+  stroke: rgba(8, 5, 3, 0.5);
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
 }
 .sr-node-sub {
   font: 10px var(--sans);
   fill: var(--muted);
   font-variant-numeric: var(--num-tabular);
+  paint-order: stroke;
+  stroke: rgba(8, 5, 3, 0.45);
+  stroke-width: 2px;
+  stroke-linejoin: round;
 }
 .sr-footer-grid {
   display: grid;
@@ -4277,15 +4321,17 @@ pre {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sr-edge.is-flow, .sr-edge.is-idle, .studio-cat.breathing, .agent.expr-sleeping, .stage-pane, .rail-pane, .monitor-pane { animation: none !important; }
+  .sr-edge.is-flow, .sr-edge.is-idle, .sr-actor, .studio-cat.breathing, .agent.expr-sleeping, .stage-pane, .rail-pane, .monitor-pane { animation: none !important; }
   .agent, .agent-xp-arc, .plate-ctx-fill, .skill-xp-mini-fill, .agent-hover-tooltip, .live-activity-card, .sh-chip, .sb-item, .rail-tab { transition: none !important; }
 }
 [data-quality-tier="not"] .sr-edge,
+[data-quality-tier="not"] .sr-actor,
 [data-quality-tier="not"] .studio-cat.breathing,
 [data-quality-tier="not"] .stage-pane,
 [data-quality-tier="not"] .rail-pane,
 [data-quality-tier="not"] .monitor-pane,
 [data-reduced-motion="true"] .sr-edge,
+[data-reduced-motion="true"] .sr-actor,
 [data-reduced-motion="true"] .studio-cat.breathing,
 [data-reduced-motion="true"] .stage-pane,
 [data-reduced-motion="true"] .rail-pane,

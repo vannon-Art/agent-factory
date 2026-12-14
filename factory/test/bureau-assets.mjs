@@ -60,6 +60,7 @@ ok('guild.count', guild.length === 12, `${guild.length} Gildenbilder`)
 const plate = manifest.entries.find((entry) => entry.local === 'bureau-office-plate.png')
 ok('plate.exists', Boolean(plate))
 ok('plate.status', plate && ['store-unindexed', 'store-background-crop', 'generated-local'].includes(plate.status), plate?.status)
+ok('plate.generated_local', plate?.status === 'generated-local' && /^generated:/.test(String(plate.source || '')), 'lokales Cutaway-Panorama, kein Store-keep')
 const dims = (file) => {
   const buffer = fs.readFileSync(path.join(UI, file))
   return [buffer.readUInt32BE(16), buffer.readUInt32BE(20)]

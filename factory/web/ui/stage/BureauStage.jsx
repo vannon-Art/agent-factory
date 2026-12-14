@@ -111,7 +111,7 @@ function AgentActor({ agent, position, selected, stepClass, variant, onSelect, o
       <span className="bureau-shadow" aria-hidden="true" />
       <span className="bureau-figure">
         <span className="bureau-state-dot" data-state={agent.state} aria-hidden="true" />
-        <AgentSprite role={agent.role} pool={agent.pool} state={agent.state} alt="" forceIcon={variant.icons} />
+        <AgentSprite role={agent.role} pool={agent.pool} state={agent.state} alt="" forceIcon={variant.icons} silhouette={agent.pool === 'jenova'} />
       </span>
       {agent.state === 'talk' ? (
         <span className="bureau-bubble" aria-hidden="true">{agent.task ? agent.task.slice(0, 34) : '…'}</span>

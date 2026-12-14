@@ -2,9 +2,9 @@
 // SHA-256 geprueft, Requisiten mit dem Store-Keyer freigestellt.
 //
 // Die Raumplatte ist keine Store-`keep`-Datei: der Store hat kein
-// registriertes 16:9-Interieur. Genutzt wird das breite Inbox-Bild
-// `inbox/workshop-desk-wide.jpg` (unindiziert), beschnitten auf 1060x560.
-// Das steht so im Manifest und wird nicht als `keep` ausgegeben.
+// registriertes 16:9-Interieur. Eine vorhandene lokale Cutaway-Platte wird
+// erhalten und als `generated-local` gefuehrt. Fehlt sie, dient das breite
+// Inbox-Bild `inbox/workshop-desk-wide.jpg` (unindiziert) als Fallback.
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -82,18 +82,24 @@ for (const entry of PLAN.gear.props || []) await importEntry(entry, 'prop')
 for (const entry of PLAN.gear.fx || []) await importEntry(entry, 'fx')
 for (const entry of PLAN.gear.backgrounds || []) await importEntry(entry, 'background')
 
-// --- Raumplatte: breites Inbox-Bild, ehrlich als unindiziert markiert ------
-let plateSource = WIDE
-let plateStatus = 'store-unindexed'
+// --- Raumplatte: lokales Cutaway erhalten, sonst Inbox-Fallback ----------
+const LOCAL_PLATE = path.join(UI, 'bureau-office-plate.png')
+let plateSource = 'generated:phase4b-cutaway'
+let plateStatus = 'generated-local'
 let plate = null
 try {
-  const wide = await fetchAsset(WIDE)
-  plate = await sharp(wide)
-    .resize({ width: STAGE_W, height: STAGE_H, fit: 'cover', position: 'centre' })
-    .png()
-    .toBuffer()
-} catch (error) {
-  failures.push(`${WIDE}: ${error.message}`)
+  plate = await fs.readFile(LOCAL_PLATE)
+} catch {
+  try {
+    const wide = await fetchAsset(WIDE)
+    plate = await sharp(wide)
+      .resize({ width: STAGE_W, height: STAGE_H, fit: 'cover', position: 'centre' })
+      .png()
+      .toBuffer()
+    plateStatus = 'store-unindexed'
+  } catch (error) {
+    failures.push(`${WIDE}: ${error.message}`)
+  }
 }
 
 if (!plate) {
@@ -112,11 +118,11 @@ if (plate) {
   manifest.push({
     local: 'bureau-office-plate.png',
     source: plateSource,
-    sourceSha256: sha256(await fetchAsset(plateSource)),
+    ...(plateStatus === 'generated-local' ? {} : { sourceSha256: sha256(await fetchAsset(plateSource)) }),
     kind: 'stage-plate',
     status: plateStatus,
     size: `${STAGE_W}x${STAGE_H}`,
-    license: PLAN.license,
+    license: plateStatus === 'generated-local' ? 'project-local' : PLAN.license,
   })
   const grades = {
     morning: {},
@@ -157,7 +163,21 @@ await fs.writeFile(path.join(UI, 'ASSET-SOURCES.json'), JSON.stringify(sources, 
 const portraits = Object.keys(PLAN.portraits)
 await fs.writeFile(path.join(UI, 'asset-presence.js'), `// Vom Import erzeugt. Nur wirklich vorhandene Portraets stehen hier.\n// Neu schreiben: node factory/tools/fetch-bureau-assets.mjs\nexport const PORTRAIT_ASSETS = Object.freeze(${JSON.stringify(portraits)})\n`)
 
-const credits = `# Asset-Credits\n\nFiguren, Requisiten und Hintergruende: **Vannon (vannon-Art)**,\n\`vannon-Art/factory-assets\` @ \`${COMMIT}\`, Lizenz **CC BY 4.0**.\n\nDie Buehnenplatte \`bureau-office-plate.png\` ist ein auf 1060x560\nbeschnittener Import aus \`${plateSource}\` und **kein** registriertes\nStore-\`keep\`. Die sechs Raumvarianten sind Farbableitungen davon.\nJenova hat keinen Store-Lock; ein lokales Portraet wird separat als\n\`generated-local\` gefuehrt.\n\nDetails und Hashes: \`ASSET-SOURCES.json\`.\n`
+const plateCredit = plateStatus === 'generated-local'
+  ? 'Die Buehnenplatte bureau-office-plate.png ist ein lokal generiertes Cutaway-Panorama (Status generated-local, Lizenz project-local) und kein Store-Asset. Die sieben Zonen sind im Bild angelegt.'
+  : 'Die Buehnenplatte bureau-office-plate.png ist ein auf 1060x560 beschnittener Import aus ' + plateSource + ' und kein registriertes Store-keep.'
+const credits = `# Asset-Credits
+
+Figuren, Requisiten und Hintergruende: **Vannon (vannon-Art)**,
+vannon-Art/factory-assets @ ${COMMIT}, Lizenz **CC BY 4.0**.
+
+${plateCredit} Die sechs Raumvarianten sind Farbableitungen davon.
+Jenova hat keinen Store-Lock. Das Etikett „Lock fehlt“ bleibt sichtbar; das
+Template-Porträt ist ein Prototyp. Fällt es aus, zeigt die Bühne eine
+Silhouette.
+
+Details und Hashes: ASSET-SOURCES.json.
+`
 await fs.writeFile(path.join(UI, 'ASSET-CREDITS.md'), credits)
 
 console.log(`imported ${fetched}, manifest ${manifest.length}, failures ${failures.length}`)

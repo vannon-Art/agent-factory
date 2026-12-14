@@ -14,13 +14,14 @@ Die Bühne liest denselben Stage-Selector wie die Gilde:
 | `board.threads[].comments` | frischer Kommentar (<120 s) -> `talk` | kein Gespräch |
 | `status.missions.current` | laufender Auftrag | kein Fokus |
 | `status.blockedMissions/Jobs` | Health, nicht Figur | keine Erfindung |
-| `connection.state` | Live/Stale/Reconnecting/Offline | `live` als Anzeige, keine Daten |
+| `connection.state` | Live/Stale/Reconnecting/Offline/Replay/Truncated/Missing | `live` als Anzeige, keine Daten |
 | `routing.keys`, `board.threads` | nur Kennzahlen | 0 |
 
 Verbindungszustände werden angezeigt, nicht erfunden: `live`, `stale`,
-`reconnecting`, `offline`, `replay`, `truncated`, `missing`. Ein unbekannter
-Wert bleibt sichtbar als Text. `status.pings` liefert die API derzeit nicht;
-`talk` kommt aus `board.threads[].pings` und frischen Kommentaren.
+`reconnecting`, `offline`, `replay`, `truncated`, `missing`. Die Projektion
+setzt dafür `signals.connection` und je Zustand ein Flag. Ein unbekannter Wert
+bleibt sichtbar als Text. `status.pings` liefert die API derzeit nicht; `talk`
+kommt aus `board.threads[].pings` und frischen Kommentaren.
 
 ## Szenenmodell
 
@@ -96,18 +97,20 @@ Lounge sind CSS-Möbel, keine neuen Bilddateien; die Monitorbilder kommen aus
 - 36 Posen (4 Figuren × 9) aus dem Store, Status `keep`. Sie bleiben für
   Avatar und Datenbestand; die Bühne animiert die Büste über CSS.
 - Requisiten: 8, davon 5 mit Store-Keyer freigestellt.
-- Raumplatte: `inbox/workshop-desk-wide.jpg`, **unindiziert**, auf 1060×560
-  beschnitten. Kein `keep`-Anspruch. Sechs Situationen sind Farbableitungen.
+- Raumplatte: lokal generiertes Cutaway-Panorama, 1060×560, Status
+  `generated-local`, kein Store-`keep`. Sechs Situationen sind
+  Farbableitungen derselben Platte.
 - Lange Arbeitsbank, Lounge und Schmiedebank sind CSS-Möbel; sie liegen als
   DOM-Ebenen vor den Beinen. Die alte Vordergrundkante wird nicht mehr genutzt.
 - Gilden-Halle: 12 Schattenrisse, aus den Posen abgeleitet.
 - Jenova: kein Store-Lock, aber ein Template-Porträt (`store-prototype`).
-  Das Etikett „Lock fehlt“ entfällt; die Freigabe bleibt offen.
+  Das Etikett „Lock fehlt“ bleibt sichtbar; die Freigabe bleibt offen. Fällt
+  das Porträt aus, zeigt die Bühne eine Silhouette, kein geliehenes Gesicht.
 
 ## Grenzen
 
 - Die 30 Porträts sind Prototypen, nicht `keep`. Vor einem produktiven
   Release muss der Store sie freigeben.
-- Kein 16:9-Interieur im Store; die Platte ist ein Inbox-Schnitt.
-- Keine Tagesvarianten der Innenräume; die sechs Situationen sind Filter.
+- Kein 16:9-Interieur im Store; die Platte ist lokal generiert.
+- Keine eigenen Tagesbilder; die sechs Situationen sind Farbableitungen.
 - Keine Runtime-Änderung, kein neuer Endpunkt, keine DB-Schreibung.

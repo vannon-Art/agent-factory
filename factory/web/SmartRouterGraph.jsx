@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { shallowEqual } from '/ui/store-selectors.js'
 import { buildSmartRouterScene, routerNodes, SR_H, SR_W } from '/ui/smart-router-scene.js'
+import { portraitArtSrc } from '/ui/agent-visuals.js'
+import { poolIdFor } from '/ui/cast.js'
+import { propSrc } from './ui/assets.js'
 import { useStoreSelector } from './useStoreSelector.js'
 import { cubicPath } from './router-graph-path.js'
 export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) {
@@ -29,6 +32,12 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
   const allNodes = useMemo(() => routerNodes(sr), [sr])
   const selectedNode = allNodes.find((n) => n.id === selectedId) || sr.gateNode
   const hoveredKey = sr.keyNodes.find((node) => node.id === hoveredKeyId) || null
+  const statusAgents = Array.isArray(status?.agents) ? status.agents : []
+  const runningRole = (Array.isArray(status?.jobs) ? status.jobs : []).find((job) => job.state === 'running')?.role
+  const figureFor = (role, fallback) => portraitArtSrc(poolIdFor(statusAgents.find((agent) => String(agent.role) === String(role || ''))?.role || fallback))
+  const classifierFigure = figureFor(runningRole, 'orchestrator')
+  const gateFigure = figureFor('main', 'main')
+  const providerFigure = (idx) => portraitArtSrc(poolIdFor(statusAgents[idx]?.role || ['orchestrator', 'editor', 'evil-twin', 'main'][idx % 4]))
 
   useEffect(() => {
     if (focusKey) setSelectedId('key:' + focusKey)
@@ -52,6 +61,10 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
             </feMerge>
           </filter>
         </defs>
+
+        <g className="sr-ground" aria-hidden="true">
+          {allNodes.map((node) => (<ellipse key={'shadow-' + node.id} className="sr-node-shadow" cx={node.x} cy={node.y + node.h / 2 + 6} rx={node.w * 0.42} ry={9} />))}
+        </g>
 
         {/* Kanten & animierter Traffic / Idle-Standby */}
         <g className="sr-edges">
@@ -89,99 +102,35 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
         </g>
 
         {/* Classifier Node */}
-        <g
-          className={`sr-node${selectedNode.id === sr.classifierNode.id ? ' is-selected' : ''}`}
-          onClick={() => setSelectedId(sr.classifierNode.id)}
-        >
-          <rect
-            x={sr.classifierNode.x - sr.classifierNode.w / 2}
-            y={sr.classifierNode.y - sr.classifierNode.h / 2}
-            width={sr.classifierNode.w}
-            height={sr.classifierNode.h}
-            rx={13}
-            fill="rgba(26, 17, 11, 0.94)"
-            stroke={sr.classifierNode.color}
-            strokeWidth={sr.classifierNode.active ? 1.8 : 1.2}
-          />
-          <text className="sr-node-kicker" x={sr.classifierNode.x} y={sr.classifierNode.y - 34} textAnchor="middle">
-            AUFTRAG / FOKUS
-          </text>
-          <text className="sr-node-title" x={sr.classifierNode.x} y={sr.classifierNode.y - 12} textAnchor="middle">
-            {sr.classifierNode.title}
-          </text>
-          <text className="sr-node-sub" x={sr.classifierNode.x} y={sr.classifierNode.y + 8} textAnchor="middle">
-            {sr.classifierNode.subtitle}
-          </text>
-          <text className="sr-node-sub" x={sr.classifierNode.x} y={sr.classifierNode.y + 28} textAnchor="middle" fill={sr.classifierNode.color}>
-            {sr.classifierNode.meta}
-          </text>
+        <g className={`sr-node${selectedNode.id === sr.classifierNode.id ? ' is-selected' : ''}${sr.classifierNode.active ? ' is-live' : ''}`} onClick={() => setSelectedId(sr.classifierNode.id)}>
+          <rect x={sr.classifierNode.x - sr.classifierNode.w / 2} y={sr.classifierNode.y - sr.classifierNode.h / 2} width={sr.classifierNode.w} height={sr.classifierNode.h} rx={13} fill="rgba(26, 17, 11, 0.94)" stroke={sr.classifierNode.color} strokeWidth={sr.classifierNode.active ? 1.8 : 1.2} />
+          <text className="sr-node-kicker" x={sr.classifierNode.x} y={sr.classifierNode.y - 34} textAnchor="middle">AUFTRAG / FOKUS</text>
+          <text className="sr-node-title" x={sr.classifierNode.x} y={sr.classifierNode.y - 12} textAnchor="middle">{sr.classifierNode.title}</text>
+          <text className="sr-node-sub" x={sr.classifierNode.x} y={sr.classifierNode.y + 8} textAnchor="middle">{sr.classifierNode.subtitle}</text>
+          <text className="sr-node-sub" x={sr.classifierNode.x} y={sr.classifierNode.y + 28} textAnchor="middle" fill={sr.classifierNode.color}>{sr.classifierNode.meta}</text>
+          {classifierFigure ? <image className="sr-actor" href={classifierFigure} x={sr.classifierNode.x - sr.classifierNode.w / 2 - 4} y={sr.classifierNode.y + sr.classifierNode.h / 2 - 40} width="36" height="40" preserveAspectRatio="xMidYMax meet" aria-hidden="true" /> : null}
+          {sr.classifierNode.active ? <text className="sr-quest-badge" x={sr.classifierNode.x + sr.classifierNode.w / 2 - 24} y={sr.classifierNode.y - sr.classifierNode.h / 2 - 7} textAnchor="middle">QUEST!</text> : <text className="sr-idle-badge" x={sr.classifierNode.x + sr.classifierNode.w / 2 - 22} y={sr.classifierNode.y - sr.classifierNode.h / 2 - 7} textAnchor="middle">IDLE</text>}
         </g>
 
         {/* Strategy & Policy Gate */}
-        <g
-          className={`sr-node${selectedNode.id === sr.gateNode.id ? ' is-selected' : ''}`}
-          onClick={() => setSelectedId(sr.gateNode.id)}
-        >
-          <rect
-            x={sr.gateNode.x - sr.gateNode.w / 2}
-            y={sr.gateNode.y - sr.gateNode.h / 2}
-            width={sr.gateNode.w}
-            height={sr.gateNode.h}
-            rx={15}
-            fill="rgba(32, 21, 14, 0.96)"
-            stroke={sr.gateNode.color}
-            strokeWidth={sr.gateNode.active ? 2 : 1.3}
-          />
-          <text className="sr-node-kicker" x={sr.gateNode.x} y={sr.gateNode.y - 40} textAnchor="middle">
-            PFAD-TOR
-          </text>
-          <text className="sr-node-title" x={sr.gateNode.x} y={sr.gateNode.y - 16} textAnchor="middle">
-            {sr.gateNode.title}
-          </text>
-          <text className="sr-node-sub" x={sr.gateNode.x} y={sr.gateNode.y + 8} textAnchor="middle">
-            {sr.gateNode.subtitle}
-          </text>
-          <text className="sr-node-sub" x={sr.gateNode.x} y={sr.gateNode.y + 28} textAnchor="middle" fill={sr.gateNode.color}>
-            {sr.gateNode.meta}
-          </text>
-          <text className="sr-node-sub" x={sr.gateNode.x} y={sr.gateNode.y + 46} textAnchor="middle">
-            {sr.live ? '● Pfad fließt' : '◌ Wache am Tor'}
-          </text>
+        <g className={`sr-node sr-gate${selectedNode.id === sr.gateNode.id ? ' is-selected' : ''}${sr.gateNode.active ? ' is-live' : ''}`} onClick={() => setSelectedId(sr.gateNode.id)}>
+          <rect x={sr.gateNode.x - sr.gateNode.w / 2} y={sr.gateNode.y - sr.gateNode.h / 2} width={sr.gateNode.w} height={sr.gateNode.h} rx={15} fill="rgba(32, 21, 14, 0.96)" stroke={sr.gateNode.color} strokeWidth={sr.gateNode.active ? 2 : 1.3} />
+          <text className="sr-node-kicker" x={sr.gateNode.x} y={sr.gateNode.y - 40} textAnchor="middle">PFAD-TOR</text>
+          <text className="sr-node-title" x={sr.gateNode.x} y={sr.gateNode.y - 16} textAnchor="middle">{sr.gateNode.title}</text>
+          <text className="sr-node-sub" x={sr.gateNode.x} y={sr.gateNode.y + 8} textAnchor="middle">{sr.gateNode.subtitle}</text>
+          <text className="sr-node-sub" x={sr.gateNode.x} y={sr.gateNode.y + 28} textAnchor="middle" fill={sr.gateNode.color}>{sr.gateNode.meta}</text>
+          <text className="sr-node-sub" x={sr.gateNode.x} y={sr.gateNode.y + 46} textAnchor="middle">{sr.live ? '● Pfad fließt' : '◌ Wache am Tor'}</text>
+          {gateFigure ? <image className="sr-actor" href={gateFigure} x={sr.gateNode.x - sr.gateNode.w / 2 + 6} y={sr.gateNode.y + sr.gateNode.h / 2 - 38} width="34" height="38" preserveAspectRatio="xMidYMax meet" aria-hidden="true" /> : null}
         </g>
 
         {/* Provider & Model Weight Pool */}
-        {sr.providerNodes.map((pn) => (
-          <g
-            key={pn.id}
-            className={`sr-node${selectedNode.id === pn.id ? ' is-selected' : ''}`}
-            onClick={() => setSelectedId(pn.id)}
-          >
-            <rect
-              x={pn.x - pn.w / 2}
-              y={pn.y - pn.h / 2}
-              width={pn.w}
-              height={pn.h}
-              rx={12}
-              fill={pn.active ? 'rgba(30, 22, 15, 0.96)' : 'rgba(20, 14, 10, 0.85)'}
-              stroke={pn.color}
-              strokeWidth={pn.hot ? 1.9 : pn.active ? 1.5 : 1}
-            />
-            <text className="sr-node-kicker" x={pn.x - pn.w / 2 + 12} y={pn.y - pn.h / 2 + 15}>
-              {pn.active ? 'STIMMEN-HALLE' : 'ERSATZ-HALLE'} {pn.free ? '· FREI' : ''}
-            </text>
-            <text className="sr-node-title" x={pn.x - pn.w / 2 + 12} y={pn.y - pn.h / 2 + 32}>
-              {pn.title}
-            </text>
-            {pn.models.map((m, mi) => (
-              <text
-                key={m.id || mi}
-                className="sr-node-sub"
-                x={pn.x - pn.w / 2 + 12}
-                y={pn.y - pn.h / 2 + 49 + mi * 14}
-              >
-                {`${String(m.id || '').split('/').pop().slice(0, 18)} · Gewicht ${m.weight ?? 1}${m.free ? ' (frei)' : ''}`}
-              </text>
-            ))}
+        {sr.providerNodes.map((pn, idx) => (
+          <g key={pn.id} className={`sr-node${selectedNode.id === pn.id ? ' is-selected' : ''}${pn.hot ? ' is-live' : ''}`} onClick={() => setSelectedId(pn.id)}>
+            <rect x={pn.x - pn.w / 2} y={pn.y - pn.h / 2} width={pn.w} height={pn.h} rx={12} fill={pn.active ? 'rgba(30, 22, 15, 0.96)' : 'rgba(20, 14, 10, 0.85)'} stroke={pn.color} strokeWidth={pn.hot ? 1.9 : pn.active ? 1.5 : 1} />
+            <text className="sr-node-kicker" x={pn.x - pn.w / 2 + 12} y={pn.y - pn.h / 2 + 15}>{pn.active ? 'STIMMEN-HALLE' : 'ERSATZ-HALLE'} {pn.free ? '· FREI' : ''}</text>
+            <text className="sr-node-title" x={pn.x - pn.w / 2 + 12} y={pn.y - pn.h / 2 + 32}>{pn.title}</text>
+            {pn.models.map((m, mi) => (<text key={m.id || mi} className="sr-node-sub" x={pn.x - pn.w / 2 + 12} y={pn.y - pn.h / 2 + 49 + mi * 14}>{`${String(m.id || '').split('/').pop().slice(0, 18)} · Gewicht ${m.weight ?? 1}${m.free ? ' (frei)' : ''}`}</text>))}
+            {providerFigure(idx) ? <image className="sr-actor" href={providerFigure(idx)} x={pn.x + pn.w / 2 - 40} y={pn.y + pn.h / 2 - 36} width="34" height="36" preserveAspectRatio="xMidYMax meet" aria-hidden="true" /> : null}
           </g>
         ))}
 
@@ -192,7 +141,7 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
           return (
             <g
               key={kn.id}
-              className={`sr-node${selectedNode.id === kn.id ? ' is-selected' : ''}${hoveredKeyId === kn.id ? ' is-hovered' : ''}`}
+              className={`sr-node sr-key${kn.hot ? ' is-live' : ''}${selectedNode.id === kn.id ? ' is-selected' : ''}${hoveredKeyId === kn.id ? ' is-hovered' : ''}`}
               onClick={() => setSelectedId(kn.id)}
               onPointerEnter={() => setHoveredKeyId(kn.id)}
               onPointerLeave={() => setHoveredKeyId(null)}
@@ -212,18 +161,10 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
                 stroke={kn.color}
                 strokeWidth={kn.hot ? 1.8 : 1.15}
               />
-              <circle
-                cx={kn.x - kn.w / 2 + 14}
-                cy={kn.y - 11}
-                r={4}
-                fill={kn.color}
-              />
-              <text className="sr-node-title" x={kn.x - kn.w / 2 + 24} y={kn.y - 7}>
-                {kn.title}
-              </text>
-              <text className="sr-node-sub" x={kn.x - kn.w / 2 + 12} y={kn.y + 8}>
-                {kn.subtitle}
-              </text>
+              <image className="sr-key-prop" href={propSrc('data-drive')} x={kn.x - kn.w / 2 + 7} y={kn.y - 20} width="17" height="17" preserveAspectRatio="xMidYMid meet" aria-hidden="true" />
+              <text className="sr-node-title" x={kn.x - kn.w / 2 + 24} y={kn.y - 7}>{kn.title}</text>
+              <text className="sr-node-sub" x={kn.x - kn.w / 2 + 12} y={kn.y + 8}>{kn.subtitle}</text>
+              <text className="sr-mana-label" x={kn.x - kn.w / 2 + 12} y={kn.y + 22}>MANA</text>
               <rect
                 x={kn.x - kn.w / 2 + 12}
                 y={kn.y + 15}
