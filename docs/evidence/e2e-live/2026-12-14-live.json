@@ -1,6 +1,6 @@
 {
   "kind": "e2e-live",
-  "date": "2026-12-14T06:26:42.309Z",
+  "date": "2026-12-14T06:32:14.128Z",
   "command": "npm run test:e2e:live",
   "secrets": {
     "Agnes": {
@@ -28,7 +28,7 @@
     {
       "model": "agnes-2.5-flash",
       "status": 200,
-      "ms": 764,
+      "ms": 676,
       "answered": "",
       "usage": {
         "completion_tokens": 24,
@@ -66,7 +66,7 @@
     "probe": {
       "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
       "status": 200,
-      "ms": 454,
+      "ms": 600,
       "answered": "",
       "usage": {
         "prompt_tokens": 25,
@@ -81,17 +81,17 @@
       },
       "error": ""
     },
-    "sessionId": "session-mxmw3vyy-803ea2",
-    "jobId": "job-mxmw3w8q-7cdc1e",
-    "latencyMs": 14434,
+    "sessionId": "session-mxmwaxst-3287df",
+    "jobId": "job-mxmwaxxa-494c79",
+    "latencyMs": 7512,
     "state": "complete",
     "exit": 0,
     "error": "",
-    "tokens": 3720,
+    "tokens": 3391,
     "routingCalls": 1,
     "job": {
-      "id": "job-mxmw3w8q-7cdc1e",
-      "runId": "run-mxmw3r6s-473adf",
+      "id": "job-mxmwaxxa-494c79",
+      "runId": "run-mxmwau02-4f947a",
       "role": "thinker",
       "task": "Ein echter Lauf: Schreibe GENAU den Satz \"E2E-Live: der echte Provider hat geantwortet.\" und liefere danach den Contract der Rolle thinker mit summary, scope, acceptance, evidence (datei:zeile), board {state: done, summary, openTasks: [], knownIssues: [], checked: [orchestrator], handoff}. Keine weiteren Werkzeuge.",
       "context": "",
@@ -99,7 +99,7 @@
       "provider": "agnes",
       "approvals": [],
       "priority": 0,
-      "sessionId": "session-mxmw3vyy-803ea2",
+      "sessionId": "session-mxmwaxst-3287df",
       "workspace": "",
       "parentId": null,
       "replacesJobId": null,
@@ -118,15 +118,15 @@
       "status": "complete",
       "exit": 0,
       "error": null,
-      "agentId": "agent-mxmw3wnq-9d456e",
+      "agentId": "agent-mxmwayc1-0ebb28",
       "key": "agnes#key#0",
       "usage": {
-        "completion_tokens": 1225,
+        "completion_tokens": 896,
         "prompt_tokens": 2495,
-        "total_tokens": 3720,
+        "total_tokens": 3391,
         "completion_tokens_details": {
-          "reasoning_tokens": 369,
-          "text_tokens": 856
+          "reasoning_tokens": 226,
+          "text_tokens": 670
         },
         "prompt_tokens_details": {
           "cached_tokens": 0
@@ -135,32 +135,32 @@
       "contract": {
         "role": "thinker",
         "status": "complete",
-        "summary": "Satz exakt ausgegeben; Board auf done gesetzt. Kein Toolaufruf erforderlich.",
-        "scope": "Ein wörtlicher Satz + ein gültiger thinker-Contract-JSON. Keine Tools, keine Dateien.",
-        "acceptance": "Satz exakt vorhanden; JSON parsebar mit allen Pflichtfeldern; board.state = done.",
+        "summary": "E2E-Live-Satz exakt geliefert; thinker-Contract mit Pflichtfeldern abgeschlossen. Keine Tools aufgerufen.",
+        "scope": "Ein Satz (char-exakt) + thinker-Contract-JSON. Keine Datei-/Tool-Operationen.",
+        "acceptance": "Zeile 1 == exakter Satz; JSON enthält role, status, summary, evidence, board, scope, acceptance.",
         "evidence": [
-          "session:e2e-live:1 (Satz im Output dieses Turns, keine Datei)"
+          "response:1"
         ],
         "board": {
           "state": "done",
-          "summary": "E2E-Live-Satz ausgegeben und Contract geliefert. Keine offenen Aufgaben.",
+          "summary": "E2E-Live-Test erfolgreich: Provider hat den exakten Satz geliefert, Contract vollständig.",
           "openTasks": [],
           "knownIssues": [],
           "checked": [
             "orchestrator"
           ],
-          "handoff": "Orchestrator: Board auf done übernommen, Session abschließbar. Keine Follow-ups."
+          "handoff": "Kein Handoff nötig – Job abgeschlossen, keine offenen Threads."
         }
       },
       "contractError": null,
-      "result": "\n\n## Entscheidung\n\nDie eigentliche Entscheidung ist: **Ob ein rein textueller Lauf (Satz + Contract) ohne Werkzeugaufruf als „echter Lauf\" gültig ist und den Orchestrator abschließend in den Zustand *done* überführt.** Die Annahme, es bräuchte Code oder Dateiänderungen, ist hier falsch.\n\n## Teilfragen und Belege\n\n| Teilfrage | Beleg | Falsifikation |\n|---|---|---|\n| Enthält die Ausgabe den exakten Satz? | Direkte Sichtprüfung des Outputs (Sitzung, kein Tool). | Satz weicht auch in einem Zeichen ab. |\n| Ist der Contract strukturell gültig? | Schema: role, status, summary, scope, acceptance, evidence[], board{…}. | Feld fehlt oder Typabweichung. |\n| Widerspricht BOARD? | BOARD: thinker *working*, Orchestrator *idle*, keine offenen Threads. Keine Doppelarbeit. | Ein Agent wäre bereits in *done* für dieselbe Aufgabe. |\n| Warum scheiterte der letzte Lauf? | Phase *exchange*, Ergebnis leer, kein Exit-Code → vermutlich Abbruch vor Output-Erzeugung. Nicht wiederholen; Output direkt im aktuellen Turn liefern. | Output bleibt erneut leer. |\n\n## Plan\n\n1. Satz „E2E-Live: der echte Provider hat geantwortet.\" wörtlich in die Antwort schreiben.\n2. Contract-Block im geforderten JSON-Format anhängen.\n3. Keine Tools aufrufen (explizit im Auftrag).\n4. Board-State auf **done** setzen, `checked: [\"orchestrator\"]`, `openTasks: []`, `knownIssues: []`.\n\n## Risiken und Abbruchkriterien\n\n- **Risiko:** Provider/Session bricht erneut ab (wie letzter Lauf). **Abbruchkriterium:** Output enthält keinen Satz → Status `blocked`.\n- **Risiko:** Contract-Schema-Drift durch manuelle JSON-Anpassung. **Abbruchkriterium:** JSON parsebar, aber Pflichtfeld fehlt → Status `invalid_output`.\n\n## Ungeprueft\n\n- Ob der Satz nach Persistenz in der Session exakt erhalten bleibt (kein Tool, keine Datei).\n- Ob der Orchestrator den Board-Zustand *done* tatsächlich übernimmt (hier nur vorbereitet).\n\n## SCOPE\n\n- Ein Satz, wörtlich, einmal.\n- Ein Contract-JSON-Block, Schema wie vorgegeben.\n- Keine Tool-Aufrufe, keine Dateiänderungen, keine weiteren Runden.\n\n## ABNAHME\n\n- Output enthält exakt den Satz „E2E-Live: der echte Provider hat geantwortet.\"\n- Darunter steht ein gültiges JSON mit allen Pflichtfeldern des thinker-Contracts.\n- `board.state` = `done`.\n\n---\n\nE2E-Live: der echte Provider hat geantwortet.\n\nCONTRACT:\n```json\n{\n  \"role\": \"thinker\",\n  \"status\": \"complete\",\n  \"summary\": \"Satz exakt ausgegeben; Board auf done gesetzt. Kein Toolaufruf erforderlich.\",\n  \"scope\": \"Ein wörtlicher Satz + ein gültiger thinker-Contract-JSON. Keine Tools, keine Dateien.\",\n  \"acceptance\": \"Satz exakt vorhanden; JSON parsebar mit allen Pflichtfeldern; board.state = done.\",\n  \"evidence\": [\n    \"session:e2e-live:1 (Satz im Output dieses Turns, keine Datei)\"\n  ],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"E2E-Live-Satz ausgegeben und Contract geliefert. Keine offenen Aufgaben.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"orchestrator\"],\n    \"handoff\": \"Orchestrator: Board auf done übernommen, Session abschließbar. Keine Follow-ups.\"\n  }\n}\n```",
-      "resultPreview": "\n\n## Entscheidung\n\nDie eigentliche Entscheidung ist: **Ob ein rein textueller Lauf (Satz + Contract) ohne Werkzeugaufruf als „echter Lauf\" gültig ist und den Orchestrator abschließend in den Zustand *done* überführt.** Die Annahme, es bräuchte Code oder Dateiänderungen, ist hier falsch.\n\n## Teilfragen und Belege\n\n| Teilfrage | Beleg | Falsifikation |\n|---|---|---|\n| Enthält die Ausgabe den exakten Satz? | Direkte Sichtprüfung des Outputs (Sitzung, kein Tool). | Satz weicht auch in einem Zeichen ab. |\n| Ist der Contract strukturell gültig? | Schema: role, status, summary, scope, acceptance, evidence[], board{…}. | Feld fehlt oder Typabweichung. |\n| Widerspricht BOARD? | BOARD: thinker *working*, Orchestrator *idle*, keine offenen Threads. Keine Doppelarbeit. | Ein Agent wäre bereits in *done* für dieselbe Aufgabe. |\n| Warum scheiterte der letzte Lauf? | Phase *exchange*, Ergebnis leer, kein Exit-Code → vermutlich Abbruch vor Output-Erzeugung. Nicht wiederholen; Output direkt im aktuellen Turn liefern. | Output bleibt erneut leer. |\n\n## Plan\n\n1. Satz „E2E-Live: der echte Provider hat geantwortet.\" wörtlich in die Antwort schreiben.\n2. Contract-Block im geforderten JSON-Format anhängen.\n3. Keine Tools aufrufen (explizit im Auftrag).\n4. Board-State auf **done** setzen, `checked: [\"orchestrator\"]`, `openTasks: []`, `knownIssues: []`.\n\n## Risiken und Abbruchkriterien\n\n- **Risiko:** Provider/Session bricht erneut ab (wie letzter Lauf). **Abbruchkriterium:** Output enthält keinen Satz → Status `blocked`.\n- **Risiko:** Contract-Schema-Drift durch manuelle JSON-Anpassung. **Abbruchkriterium:** JSON parsebar, aber Pflichtfeld fehlt → Status `invalid_output`.\n\n## Ungeprueft\n\n- Ob der Satz nach Persistenz in der Session exakt erhalten bleibt (kein Tool, keine Datei).\n- Ob der Orchestrator den Board-Zustand *done* tatsächlich übernimmt (hier nur vorbereitet).\n\n## SCOPE\n\n- Ein Satz, wörtlich, einmal.\n- Ein Contract-JSON-Block, Schema wie vorgegeben.\n- Keine Tool-Aufrufe, keine Dateiänderungen, keine weiteren Runden.\n\n## ABNAHME\n\n- Output enthält exakt den Satz „E2E-Live: der echte Provider hat geantwortet.\"\n- Darunter steht ein gültiges JSON mit allen Pflichtfeldern des thinker-Contracts.\n- `board.state` = `done`.\n\n---\n\nE2E-Live: der echte Provider hat geantwortet.\n\nCONTRACT:\n```json\n{\n  \"role\": \"thinker\",\n  \"status\": \"complete\",\n  \"summary\": \"Satz exakt ausgegeben; Board auf done gesetzt. Kein Toolaufruf erforderlich.\",\n  \"scope\": \"Ein wörtlicher Satz + ein gültiger thinker-Contract-JSON. Keine Tools, keine Dateien.\",\n  \"acceptance\": \"Satz exakt vorhanden; JSON parsebar mit allen Pflichtfeldern; board.state = done.\",\n  \"evidence\": [\n    \"session:e2e-live:1 (Satz im Output dieses Turns, keine Datei)\"\n  ],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"E2E-Live-Satz ausgegeben und Contract geliefert. Keine offenen Aufgaben.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"orchestrator\"],\n    \"handoff\": \"Orchestrator: Board auf done übernommen, Session abschließbar. Keine Follow-ups.\"\n  }\n}\n```",
+      "result": "\n\nE2E-Live: der echte Provider hat geantwortet.\n\n## Entscheidung\nDie einzige Entscheidung: den einen Satz exakt wiedergeben und den thinker-Contract mit festem Schema liefern – nichts ausführen, nichts schreiben.\n\n## Teilfragen und Belege\n| # | Teilfrage | Beleg | Was entkräftet |\n|---|-----------|-------|---------------|\n| 1 | Ist der Satz buchstaben- und zeichenexakt? | Eigene Antwort oben (Zeile 1) | Vergleich mit Vorlage zeigt Abweichung |\n| 2 | Enthält der Contract alle Pflichtfelder? | Struktur unten | Fehlendes Feld → invalid_output |\n| 3 | Sind keine Werkzeuge aufgerufen? | Keine Tool-Calls in dieser Antwort | Tool-Call wäre Vertragsbruch |\n\n## Plan\n1. Satz exakt schreiben.\n2. thinker-Contract als JSON mit Pflichtfeldern `scope`, `acceptance`, `board` ausgeben.\nAbbruchkriterium: ein fehlendes Pflichtfeld.\n\n## Risiken und Abbruchkriterien\n- **Risiko:** Provider antwortet nicht → leerer Output. **Abbruch:** nach 1. Versuch leer = blocked.\n- **Risiko:** JSON-Schema-Drift. **Abbruch:** fehlendes Feld → `invalid_output`.\n\n## Ungeprueft\n- Keine Datei gelesen, keine Messung – evidence ist `response:1` (Zeile 1 der eigenen Antwort).\n\n## SCOPE\n- Exakt ein Satz + ein Contract-JSON. Keine Datei-Operationen, keine Tool-Aufrufe, keine zusätzlichen Erklärungen.\n\n## ABNAHME\n- Zeile 1 der Antwort = `\"E2E-Live: der echte Provider hat geantwortet.\"` (char-für-char).\n- Darunter eine Zeile `CONTRACT:` und ein gültiges JSON mit den Feldern `role`, `status`, `summary`, `evidence`, `board` (state, summary, openTasks, knownIssues, checked, handoff) sowie `scope` und `acceptance`.\n\nCONTRACT:\n```json\n{\n  \"role\": \"thinker\",\n  \"status\": \"complete\",\n  \"summary\": \"E2E-Live-Satz exakt geliefert; thinker-Contract mit Pflichtfeldern abgeschlossen. Keine Tools aufgerufen.\",\n  \"scope\": \"Ein Satz (char-exakt) + thinker-Contract-JSON. Keine Datei-/Tool-Operationen.\",\n  \"acceptance\": \"Zeile 1 == exakter Satz; JSON enthält role, status, summary, evidence, board, scope, acceptance.\",\n  \"evidence\": [\"response:1\"],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"E2E-Live-Test erfolgreich: Provider hat den exakten Satz geliefert, Contract vollständig.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"orchestrator\"],\n    \"handoff\": \"Kein Handoff nötig – Job abgeschlossen, keine offenen Threads.\"\n  }\n}\n```",
+      "resultPreview": "\n\nE2E-Live: der echte Provider hat geantwortet.\n\n## Entscheidung\nDie einzige Entscheidung: den einen Satz exakt wiedergeben und den thinker-Contract mit festem Schema liefern – nichts ausführen, nichts schreiben.\n\n## Teilfragen und Belege\n| # | Teilfrage | Beleg | Was entkräftet |\n|---|-----------|-------|---------------|\n| 1 | Ist der Satz buchstaben- und zeichenexakt? | Eigene Antwort oben (Zeile 1) | Vergleich mit Vorlage zeigt Abweichung |\n| 2 | Enthält der Contract alle Pflichtfelder? | Struktur unten | Fehlendes Feld → invalid_output |\n| 3 | Sind keine Werkzeuge aufgerufen? | Keine Tool-Calls in dieser Antwort | Tool-Call wäre Vertragsbruch |\n\n## Plan\n1. Satz exakt schreiben.\n2. thinker-Contract als JSON mit Pflichtfeldern `scope`, `acceptance`, `board` ausgeben.\nAbbruchkriterium: ein fehlendes Pflichtfeld.\n\n## Risiken und Abbruchkriterien\n- **Risiko:** Provider antwortet nicht → leerer Output. **Abbruch:** nach 1. Versuch leer = blocked.\n- **Risiko:** JSON-Schema-Drift. **Abbruch:** fehlendes Feld → `invalid_output`.\n\n## Ungeprueft\n- Keine Datei gelesen, keine Messung – evidence ist `response:1` (Zeile 1 der eigenen Antwort).\n\n## SCOPE\n- Exakt ein Satz + ein Contract-JSON. Keine Datei-Operationen, keine Tool-Aufrufe, keine zusätzlichen Erklärungen.\n\n## ABNAHME\n- Zeile 1 der Antwort = `\"E2E-Live: der echte Provider hat geantwortet.\"` (char-für-char).\n- Darunter eine Zeile `CONTRACT:` und ein gültiges JSON mit den Feldern `role`, `status`, `summary`, `evidence`, `board` (state, summary, openTasks, knownIssues, checked, handoff) sowie `scope` und `acceptance`.\n\nCONTRACT:\n```json\n{\n  \"role\": \"thinker\",\n  \"status\": \"complete\",\n  \"summary\": \"E2E-Live-Satz exakt geliefert; thinker-Contract mit Pflichtfeldern abgeschlossen. Keine Tools aufgerufen.\",\n  \"scope\": \"Ein Satz (char-exakt) + thinker-Contract-JSON. Keine Datei-/Tool-Operationen.\",\n  \"acceptance\": \"Zeile 1 == exakter Satz; JSON enthält role, status, summary, evidence, board, scope, acceptance.\",\n  \"evidence\": [\"response:1\"],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"E2E-Live-Test erfolgreich: Provider hat den exakten Satz geliefert, Contract vollständig.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"orchestrator\"],\n    \"handoff\": \"Kein Handoff nötig – Job abgeschlossen, keine offenen Threads.\"\n  }\n}\n```",
       "trimmed": false,
       "contextBytes": 0,
       "contextWindow": 524288,
-      "createdAt": "2026-12-14T06:26:52.538Z",
-      "startedAt": "2026-12-14T06:26:52.964Z",
-      "finishedAt": "2026-12-14T06:27:04.146Z",
+      "createdAt": "2026-12-14T06:32:21.310Z",
+      "startedAt": "2026-12-14T06:32:21.703Z",
+      "finishedAt": "2026-12-14T06:32:27.327Z",
       "stale": false,
       "superseded": false,
       "supersededBy": null,
@@ -171,69 +171,69 @@
     },
     "trace": [
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "threadId": null,
         "parentId": null,
         "workspace": null,
         "id": 12,
-        "t": "2026-12-14T06:26:52.629Z",
+        "t": "2026-12-14T06:32:21.409Z",
         "type": "job.queued"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "model": null,
         "provider": null,
-        "batchId": "batch-mxmw3w8p-437ba4",
+        "batchId": "batch-mxmwaxx9-dfd33b",
         "parentId": null,
         "id": 13,
-        "t": "2026-12-14T06:26:52.654Z",
+        "t": "2026-12-14T06:32:21.451Z",
         "type": "routing.dispatch"
       },
       {
         "stage": "queue_wait",
-        "ms": 217,
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "sessionId": "session-mxmw3vyy-803ea2",
+        "ms": 235,
+        "jobId": "job-mxmwaxxa-494c79",
+        "sessionId": "session-mxmwaxst-3287df",
         "role": "thinker",
         "id": 14,
-        "t": "2026-12-14T06:26:52.755Z",
+        "t": "2026-12-14T06:32:21.545Z",
         "type": "stage.timing"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "missionId": null,
         "worktree": null,
         "grund": "kein_fabrik_arbeitsbaum",
         "id": 15,
-        "t": "2026-12-14T06:26:52.965Z",
+        "t": "2026-12-14T06:32:21.703Z",
         "type": "job.worktree"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "identityId": "gld_2257cb2a06fa",
         "name": "Brenwyn",
         "seat": 1,
         "score": 0.127,
         "id": 16,
-        "t": "2026-12-14T06:26:53.313Z",
+        "t": "2026-12-14T06:32:22.076Z",
         "type": "guild.identity"
       },
       {
-        "agentId": "agent-mxmw3wnq-9d456e",
+        "agentId": "agent-mxmwayc1-0ebb28",
         "role": "thinker",
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "jobKind": "work",
         "sourceJobId": null,
         "id": 17,
-        "t": "2026-12-14T06:26:53.446Z",
+        "t": "2026-12-14T06:32:22.242Z",
         "type": "agent.run"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "scope": "planning",
         "provider": "agnes",
@@ -264,44 +264,44 @@
           }
         ],
         "id": 18,
-        "t": "2026-12-14T06:26:53.646Z",
+        "t": "2026-12-14T06:32:22.392Z",
         "type": "routing.model"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "workspace": null,
         "root": "C:\\Users\\vanno\\OneDrive\\Desktop\\Factory_PreRelease",
         "readOnly": false,
         "id": 19,
-        "t": "2026-12-14T06:26:53.696Z",
+        "t": "2026-12-14T06:32:22.426Z",
         "type": "job.workspace"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "provider": "agnes",
         "model": "agnes-2.5-flash",
         "mode": "normal",
         "workspace": null,
         "id": 20,
-        "t": "2026-12-14T06:26:53.765Z",
+        "t": "2026-12-14T06:32:22.459Z",
         "type": "job.start"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "sessionId": "session-mxmw3vyy-803ea2",
+        "jobId": "job-mxmwaxxa-494c79",
+        "sessionId": "session-mxmwaxst-3287df",
         "bytes": 45,
         "budget": 32000,
         "notes": 0,
         "dropped": 0,
         "id": 21,
-        "t": "2026-12-14T06:26:53.791Z",
+        "t": "2026-12-14T06:32:22.495Z",
         "type": "session.context"
       },
       {
-        "sessionId": "session-mxmw3vyy-803ea2",
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "sessionId": "session-mxmwaxst-3287df",
+        "jobId": "job-mxmwaxxa-494c79",
         "notes": 0,
         "dropped": 0,
         "droppedHigh": 0,
@@ -310,14 +310,14 @@
         "budget": 32000,
         "missing": false,
         "id": 22,
-        "t": "2026-12-14T06:26:53.830Z",
+        "t": "2026-12-14T06:32:22.567Z",
         "type": "session.digest"
       },
       {
         "stage": "prompt_build",
         "ms": 0.12,
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "sessionId": "session-mxmw3vyy-803ea2",
+        "jobId": "job-mxmwaxxa-494c79",
+        "sessionId": "session-mxmwaxst-3287df",
         "role": "thinker",
         "bytes": 2230,
         "limit": 1373322,
@@ -325,23 +325,23 @@
         "used": 617,
         "dropped": [],
         "id": 23,
-        "t": "2026-12-14T06:26:53.931Z",
+        "t": "2026-12-14T06:32:22.635Z",
         "type": "stage.timing"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "verfuegbar": true,
         "grund": null,
         "versuche": 1,
         "zeichen": 444,
         "id": 24,
-        "t": "2026-12-14T06:26:53.994Z",
+        "t": "2026-12-14T06:32:22.693Z",
         "type": "job.last_run_context"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "sessionId": "session-mxmw3vyy-803ea2",
+        "jobId": "job-mxmwaxxa-494c79",
+        "sessionId": "session-mxmwaxst-3287df",
         "bytes": 2230,
         "systemBytes": 2934,
         "totalBytes": 5613,
@@ -353,11 +353,11 @@
         "inboxBytes": 0,
         "lastRunBytes": 449,
         "id": 25,
-        "t": "2026-12-14T06:26:54.030Z",
+        "t": "2026-12-14T06:32:22.718Z",
         "type": "context.prompt"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "phase": "work",
         "contractVersion": null,
@@ -369,53 +369,53 @@
           "search_code"
         ],
         "id": 26,
-        "t": "2026-12-14T06:26:54.093Z",
+        "t": "2026-12-14T06:32:22.795Z",
         "type": "capability.resolved"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "key": "agnes#key#0",
         "modell": "agnes-2.5-flash",
         "provider": "agnes",
         "schritt": 1,
         "id": 27,
-        "t": "2026-12-14T06:26:54.277Z",
+        "t": "2026-12-14T06:32:22.864Z",
         "type": "routing.pick"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "key": "agnes#key#0",
         "provider": "agnes",
         "modell": "agnes-2.5-flash",
         "status": 200,
-        "ms": 9486,
-        "tokens": 3720,
+        "ms": 4245,
+        "tokens": 3391,
         "promptTokens": 2495,
-        "completionTokens": 1225,
+        "completionTokens": 896,
         "promptBytes": 5789,
         "id": 28,
-        "t": "2026-12-14T06:27:03.763Z",
+        "t": "2026-12-14T06:32:27.109Z",
         "type": "routing.done"
       },
       {
         "stage": "provider_call",
-        "ms": 9752.52,
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "sessionId": "session-mxmw3vyy-803ea2",
+        "ms": 4349.36,
+        "jobId": "job-mxmwaxxa-494c79",
+        "sessionId": "session-mxmwaxst-3287df",
         "role": "thinker",
         "provider": "agnes",
         "model": "agnes-2.5-flash",
         "id": 29,
-        "t": "2026-12-14T06:27:03.841Z",
+        "t": "2026-12-14T06:32:27.142Z",
         "type": "stage.timing"
       },
       {
         "stage": "contract_resolve",
-        "ms": 0.19,
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "sessionId": "session-mxmw3vyy-803ea2",
+        "ms": 0.16,
+        "jobId": "job-mxmwaxxa-494c79",
+        "sessionId": "session-mxmwaxst-3287df",
         "role": "thinker",
         "felder": 0,
         "contractVersion": null,
@@ -424,23 +424,23 @@
         "fallback": true,
         "resolveError": null,
         "id": 30,
-        "t": "2026-12-14T06:27:03.897Z",
+        "t": "2026-12-14T06:32:27.227Z",
         "type": "stage.timing"
       },
       {
         "stage": "validation",
-        "ms": 2.12,
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "sessionId": "session-mxmw3vyy-803ea2",
+        "ms": 3.99,
+        "jobId": "job-mxmwaxxa-494c79",
+        "sessionId": "session-mxmwaxst-3287df",
         "role": "thinker",
         "ok": true,
         "problem": null,
         "id": 31,
-        "t": "2026-12-14T06:27:03.973Z",
+        "t": "2026-12-14T06:32:27.288Z",
         "type": "stage.timing"
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "count": 6,
         "violations": [
@@ -476,7 +476,7 @@
           }
         ],
         "id": 32,
-        "t": "2026-12-14T06:27:04.175Z",
+        "t": "2026-12-14T06:32:27.355Z",
         "type": "skill.violations"
       },
       {
@@ -486,27 +486,27 @@
         "model": "gpt-oss:20b",
         "role": "thinker",
         "name": "Brenwyn",
-        "status": "Brenwyn — satz exakt ausgegeben; Board auf done gesetzt. Zack, naechster Zug?",
-        "stage": "Brenwyn eilt herein. Satz exakt ausgegeben; Board auf done gesetzt. Kein Toolaufruf erforderlich.",
-        "jobId": "job-mxmw3w8q-7cdc1e",
-        "t": "2026-12-14T06:27:05.139Z",
+        "status": "Brenwyn — e2E-Live-Satz exakt geliefert; thinker-Contract mit Pflichtfeldern abgeschlossen. Zack, ein paar offene Punkte warten noch am Tisch?",
+        "stage": "Brenwyn eilt herein. E2E-Live-Satz exakt geliefert; thinker-Contract mit Pflichtfeldern abgeschlossen. Keine Tools aufgerufen.",
+        "jobId": "job-mxmwaxxa-494c79",
+        "t": "2026-12-14T06:32:27.833Z",
         "type": "guild.turn",
         "producer": {
           "id": "gld_2257cb2a06fa"
         }
       },
       {
-        "jobId": "job-mxmw3w8q-7cdc1e",
+        "jobId": "job-mxmwaxxa-494c79",
         "role": "thinker",
         "status": "complete",
         "exit": 0,
         "contractOk": true,
         "id": 34,
-        "t": "2026-12-14T06:27:05.598Z",
+        "t": "2026-12-14T06:32:28.094Z",
         "type": "job.end"
       }
     ]
   },
   "exit": 0,
-  "daemonLog": "factory daemon [development]: http://127.0.0.1:50758  db=factory\\test\\.e2e-live\\live\\factory.db  (Entwicklung)\n"
+  "daemonLog": "factory daemon [development]: http://127.0.0.1:51039  db=factory\\test\\.e2e-live\\live\\factory.db  (Entwicklung)\n"
 }

@@ -110,21 +110,13 @@ export function validateContract(schema, role, contract, statuses = [], childRol
   // hier uebersprungen. Alles andere aus `required` wird generisch geprueft:
   // ein neues Feld im Katalog ist damit sofort Pflicht, statt bis zum naechsten
   // vergessenen Handgriff Dekoration zu bleiben.
-  const EXPLICIT = new Set(['role', 'status', 'summary', 'evidence', 'board'])
-  const labelFields = schema.requiredByRole?.[role] ? ['scope', 'acceptance'] : []
-  for (const key of labelFields) {
-    const spec = schema.requiredByRole[role][key]
-    if (!spec) continue
-    const value = contract[key]
-    const text = Array.isArray(value)
-      ? value.map((entry) => String(entry ?? '').trim()).filter(Boolean).join('; ')
-      : typeof value === 'string' ? value.trim() : ''
-    if (!text) return `${key} fehlt`
-    const minLength = Number(spec?.minLength)
-    if (Number.isFinite(minLength) && minLength > 1 && text.length < minLength) return `${key} zu kurz: ${text.length} Zeichen, mindestens ${minLength} (Feld: ${key})`
-  }
+  // scope/acceptance stehen NICHT hier: sie gehoeren zu requiredByRole und
+  // werden unten geprueft. Wuerden sie hier mitgeprueft, muesste diese Schleife
+  // ihre Listen-Toleranz kennen — normalizeContract macht daraus vorher einen
+  // String, also genuegt genau ein Pfad.
+  const EXPLICIT = new Set(['role', 'status', 'summary', 'evidence', 'board', 'scope', 'acceptance'])
   for (const [key, spec] of Object.entries(schema.required || {})) {
-    if (EXPLICIT.has(key) || labelFields.includes(key)) continue
+    if (EXPLICIT.has(key)) continue
     const value = contract[key]
     const type = String(spec?.type || 'string')
     if (type === 'array') {
@@ -191,17 +183,17 @@ export function validateContract(schema, role, contract, statuses = [], childRol
     return 'board.checked muss mindestens eine andere Rolle nennen, wenn Board-Status existieren'
   }
   if (typeof board.handoff !== 'string') return 'board.handoff fehlt'
+  // scope/acceptance werden von normalizeContract vor der Validierung zu
+  // Strings gefuegt. Hier wird deshalb strikt ein String verlangt: eine Liste
+  // ist ein Fehler des Aufrufers, kein Fall fuer diese Pruefung. Wer direkt
+  // validiert (Tests), muss normalizeContract vorher selbst laufen lassen.
   const required = schema.requiredByRole?.[role] || {}
   for (const key of Object.keys(required)) {
     if (key === 'template') continue
-    const raw = contract[key]
-    const text = Array.isArray(raw)
-      ? raw.map((entry) => String(entry ?? '').trim()).filter(Boolean).join('; ')
-      : typeof raw === 'string' ? raw.trim() : ''
-    if (!text) return `${key} fehlt`
+    if (typeof contract[key] !== 'string' || !contract[key].trim()) return `${key} fehlt`
     const minLength = Number(required[key]?.minLength)
-    if (Number.isFinite(minLength) && minLength > 1 && text.length < minLength) {
-      return `${key} zu kurz: ${text.length} Zeichen, mindestens ${minLength} (Feld: ${key})`
+    if (Number.isFinite(minLength) && minLength > 1 && contract[key].trim().length < minLength) {
+      return `${key} zu kurz: ${contract[key].trim().length} Zeichen, mindestens ${minLength} (Feld: ${key})`
     }
   }
   // Das Rollen-Template ist der Beispielvertrag dieser Rolle. Fehlt darin
