@@ -20603,6 +20603,40 @@ function Xo(e, t) {
 		y: e.y
 	};
 }
+Object.freeze([
+	Object.freeze({
+		id: "ceo-window",
+		room: "ceo",
+		x: 32,
+		y: 68,
+		w: 166,
+		h: 140
+	}),
+	Object.freeze({
+		id: "office-window",
+		room: "office",
+		x: 232,
+		y: 68,
+		w: 256,
+		h: 140
+	}),
+	Object.freeze({
+		id: "workshop-window",
+		room: "workshop",
+		x: 522,
+		y: 68,
+		w: 226,
+		h: 140
+	}),
+	Object.freeze({
+		id: "wall-window",
+		room: "wall",
+		x: 782,
+		y: 68,
+		w: 246,
+		h: 140
+	})
+]);
 // factory/ui/bureau-projection.js
 var Zo = Object.freeze([
 	"idle",
