@@ -1,11 +1,21 @@
+## 0.0.32 — Entwicklungsstand vom 14.12.2026
+
+- Ziehen ohne Zufall: `factory/web/ui/stage/useStageControls.js` zog per `Math.random()` einen Gildensitz und legte per `POST /api/agents` einen echten Agenten an — ein Klick auf „Ziehen“ war eine Freischaltung per Zufall. Jetzt wählt `factory/web/ui/stage/gacha-logic.js` die Karte deterministisch: belegte Sitze zuerst, dann Job-Zähler absteigend, dann Skill-XP, dann Rolle und Sitz-ID. Kein Netz, kein neuer Agent, kein neuer Sitzplatz. Ein Sitz ohne aktiven Agenten erscheint gesperrt (Schloss, Rolle, „Agenten 0/1“); das Anlegen eines Agenten bleibt der API vorbehalten. Belege: neun Prüfungen in `factory/test/stage-dialog.mjs`; im Browser bei 1024 px 11 Agenten vor und nach zwei Zügen, 0 `POST /api/agents`, belegte und gesperrte Karte gerendert.
+- Drei Layoutfehler in `factory/ui/theme-base.css` behoben, im Browser bei 1024 und 408 px gemessen: Kopfzeile hatte vier Spalten für fünf Kinder (Freigaben-Knopf in zweiter Zeile, Kopf 91 statt 62 px); `.orch-scope-btn` durfte schrumpfen („Kapitel wähl…“); `#palette-select` stand unter 899 px allein in einer eigenen Kopfzeile. Jetzt fünf Spalten, `flex: 0 0 auto` mit Umbruch und `display: none` für die Palette auf dem Telefon. Messung danach: Kopf 63 px, Knopf 94/94 px, Palette `none`.
+
+## 0.0.30 — Entwicklungsstand vom 14.12.2026
+
+- RPG-Slice 1 und 2: reine Projektion aus Status/Progression (`factory/ui/rpg/projection.mjs`) und Novellen-Zeile aus dem Ereignisstrom (`factory/ui/rpg/novel.mjs`), Satz aus ereignis-sprache. Tests `rpg-projection`, `rpg-novel`.
+
 # Changelog
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
-## 0.0.30 — Entwicklungsstand vom 14.12.2026
 
-- Ziehen ohne Zufall: `factory/web/ui/stage/useStageControls.js` zog per `Math.random()` einen Gildensitz und legte per `POST /api/agents` einen echten Agenten an — ein Klick auf „Ziehen“ war eine Freischaltung per Zufall. Jetzt wählt `factory/web/ui/stage/gacha-logic.js` die Karte deterministisch: belegte Sitze zuerst, dann Job-Zähler absteigend, dann Skill-XP, dann Rolle und Sitz-ID. Kein Netz, kein neuer Agent, kein neuer Sitzplatz. Ein Sitz ohne aktiven Agenten erscheint gesperrt (Schloss, Rolle, „Agenten 0/1“); das Anlegen eines Agenten bleibt der API vorbehalten. Belege: neun Prüfungen in `factory/test/stage-dialog.mjs`; im Browser bei 1024 px 11 Agenten vor und nach zwei Zügen, 0 `POST /api/agents`, belegte und gesperrte Karte gerendert.
-- Drei Layoutfehler in `factory/ui/theme-base.css` behoben, im Browser bei 1024 und 408 px gemessen: Kopfzeile hatte vier Spalten für fünf Kinder (Freigaben-Knopf in zweiter Zeile, Kopf 91 statt 62 px); `.orch-scope-btn` durfte schrumpfen („Kapitel wähl…“); `#palette-select` stand unter 899 px allein in einer eigenen Kopfzeile. Jetzt fünf Spalten, `flex: 0 0 auto` mit Umbruch und `display: none` für die Palette auf dem Telefon. Messung danach: Kopf 63 px, Knopf 94/94 px, Palette `none`.
+## 0.0.31 — Entwicklungsstand vom 14.12.2026
+
+- Runden-Schleife: Wall-Clock-Notbremse statt Endlosschleife. Ohne Freigabe endet die laufende Runde jetzt sauber als `escalated`, sobald 20 Minuten Wanduhr (`BATTLE_LIMITS.wallClockMs`) oder 16 Runden ohne Ergebnis (`BATTLE_LIMITS.roundsWithoutResult`) erreicht sind. Grund, Zeitstempel und Rundenzahl stehen in `floor.brake`, in `floor.reason` und in der Kurzfassung; der Battle bleibt `awaiting_approval` und wird als Stufe im Board sichtbar. Beide Grenzen sind ueber `limits` einstellbar, `0` schaltet die jeweilige Grenze ab. `maxRounds` bleibt abgeschafft, `exhausted` nach identischen Runden unveraendert (Beleg: `factory/test/battle-mandatory.mjs`, `floor.wall_clock_brake_escalates`, `floor.round_brake_escalates`, `floor.normal_round_unchanged_with_limits`, `floor.exhaustion_is_the_only_block`).
+- CI: `test:rpm-window` und `test:rpm-wave` laufen im heavy-Job ohne `|| true`. Beide Suiten waren vor dem Entfernen lokal gruen (13 bzw. 6 Faelle).
 
 ## 0.0.29 — Entwicklungsstand vom 14.12.2026
 

@@ -173,8 +173,10 @@ heavy:
     - npm run bench:harness || true
     - npm run test:performance
     - npm run test:scheduler
-    - npm run test:rpm-window || true
-    - npm run test:rpm-wave || true
+    # Scharf, kein `|| true`: der Router hat diese Suiten als Gate. Gruen
+    # lokal und im heavy-Lauf geprueft, bevor das Stummschalten entfernt wurde.
+    - npm run test:rpm-window
+    - npm run test:rpm-wave
   artifacts:
     when: always
     paths:
