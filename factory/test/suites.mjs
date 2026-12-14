@@ -522,6 +522,10 @@ export const NATIVE_SUITES = [
   { key: 'authRead', script: 'auth-read-default.mjs', estMs: 10102 },
   { key: 'restartResume', script: 'restart-resume.mjs', estMs: 11329, fast: true },
   { key: 'lastRun', script: 'last-run.mjs', estMs: 10131, fast: true },
+  // RPG-Projektion: reine Funktion aus Status und Progression, keine erfundenen Werte.
+  { key: 'rpgProjection', script: 'rpg-projection.mjs', estMs: 50, fast: true },
+  // RPG-Novelle: ein Ereignis rein, eine Zeile raus, Satz aus ereignis-sprache.
+  { key: 'rpgNovel', script: 'rpg-novel.mjs', estMs: 50, fast: true },
 ]
 
 // Die beiden Selbsttests: Runner-Semantik, keine Fachlogik.
