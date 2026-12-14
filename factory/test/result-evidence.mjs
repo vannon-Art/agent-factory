@@ -135,8 +135,9 @@ ok('result.partial_without_input_waits_for_user',
   question.status === 'partial' && question.exit === 96 && question.jobState === 'complete_with_errors' && question.error === null,
   JSON.stringify(question))
 const escalated = outcomeFor({ resultFailure: 'kein Diff und keine Messung', contractStatus: 'complete', battleStarted: true })
-ok('result.escalation_replaces_block', escalated.status === 'complete_with_warnings' && escalated.jobState === 'complete' && escalated.exit === 0 && escalated.error === null, JSON.stringify(escalated))
-ok('result.battle_keeps_priority', outcomeFor({ resultFailure: 'x', contractError: 'y', contractStatus: 'complete', battleStarted: true }).exit === 0)
+ok('result.escalation_keeps_failure', escalated.status === 'failed' && escalated.jobState === 'failed' && escalated.exit === 88 && escalated.error === 'kein Diff und keine Messung', JSON.stringify(escalated))
+const both = outcomeFor({ resultFailure: 'x', contractError: 'y', contractStatus: 'complete', battleStarted: true })
+ok('result.missing_result_keeps_priority', both.status === 'failed' && both.exit === 88 && both.error === 'x', JSON.stringify(both))
 
 // 7. Verdrahtung im Status-/Vertragspfad, nicht nur im Missions-Gate.
 const exchange = readFileSync(new URL('../lib/orchestrator/turn/exchange.mjs', import.meta.url), 'utf8')
