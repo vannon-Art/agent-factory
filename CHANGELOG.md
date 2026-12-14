@@ -1,10 +1,16 @@
-## 0.0.24 — Entwicklungsstand vom 14.12.2026
-
-- Job-Dispatch und Rollenwechsel erzeugen echte Routing-Ereignisse (`routing.dispatch`, `routing.role_switch`, `routing.role_mode`, `routing.agent_spawn`, `routing.agent_retired`), damit Pakete nicht nur bei vorhandenem Schluessel sichtbar werden. Gemessen: 20 Routing-Ereignisse / bis zu 10 gleichzeitige Pakete ueber die Kanten waehrend zwei laufender Jobs.
-
 # Changelog
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
+
+## 0.0.25 — Entwicklungsstand vom 14.12.2026
+
+- Battle-Abstimmung: `approved` verlangte nur `approve > reject`. Bei vollem Quorum gab daher 1 Ja mit 6 Enthaltungen den Kauf frei — nachgestellt mit den Regeln von `main`: `adjudicateRound` liefert `approved` mit dem Grund „Mehrheit 1:0…“. Jetzt gilt zusaetzlich eine Mindestzahl an Zustimmungen: die Mehrheit der Sitze, bei sieben Sitzen vier. Wird sie verfehlt, ist die Runde `revote`, nicht `approved`. Eine Enthaltung bleibt eine gueltige Stimme fuers Quorum, zaehlt aber nicht als Zustimmung.
+- Veto exakt benannt: Veto = Einstimmigkeit der Veto-Sitze (`team-lead`, `department-manager`, Schwelle 2 = Zahl der Veto-Sitze). Ein einzelner Lead-Reject ist nur eine Nein-Stimme; „unabhaengig“ heisst im Code „zwei verschiedene Rollen“. Die Semantik bleibt, Code-Header, `factory/README.md` und die Job-Anweisung benennen sie jetzt so.
+- Neue Pruefungen in `factory/test/battle-mandatory.mjs`: 1 Ja/6 Enthaltungen → `revote`; 4 Ja/3 Enthaltungen → `approved`; 6 Ja/1 Lead-Reject → `approved`; 5 Ja/2 Lead-Rejects → `vetoed`; 2 Stimmen bei 5 Sitzen unveraendert; Enthaltungen erfuellen das Quorum, nicht die Zustimmung.
+
+## 0.0.24 — Entwicklungsstand vom 14.12.2026
+
+- Job-Dispatch und Rollenwechsel erzeugen echte Routing-Ereignisse (`routing.dispatch`, `routing.role_switch`, `routing.role_mode`, `routing.agent_spawn`, `routing.agent_retired`), damit Pakete nicht nur bei vorhandenem Schluessel sichtbar werden. Gemessen: 20 Routing-Ereignisse / bis zu 10 gleichzeitige Pakete ueber die Kanten waehrend zwei laufender Jobs.
 
 ## 0.0.23 — Entwicklungsstand vom 14.12.2026
 

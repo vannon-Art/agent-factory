@@ -6,9 +6,43 @@
 // frueher entschied ein Mensch, ob es weitergeht, und ohne Klick stand der
 // Lauf. Jetzt entscheidet die Abstimmung selbst. Ein Veto ist der neue Block:
 // es stoppt den Kauf, nicht den Lauf — der Lauf eskaliert.
+//
+// Zwei Namen, die vorher gefehlt haben:
+//
+// 1. Veto = Einstimmigkeit der Veto-Sitze. `VETO_THRESHOLD` ist genau die
+//    Zahl der Sitze mit Veto-Recht (`TEAM_LEAD_ROLES` in `battle-panel.mjs`,
+//    heute zwei: `team-lead` und `department-manager`). Ein einzelner
+//    Lead-Reject ist deshalb nur eine Nein-Stimme; erst wenn beide
+//    Veto-Sitze rejecten, ist der Kauf gestoppt. "Unabhaengig" heisst im Code
+//    nur "zwei verschiedene Rollen" — die Vetos werden aus den
+//    Reject-Stimmen dieser Sitze abgeleitet (`teamLeadVetoesFromBallots`),
+//    es gibt keine zweite, unabhaengige Pruefung.
+//
+// 2. Zustimmung = Mehrheit der abgegebenen Ja/Nein-Stimmen UND mindestens
+//    die Mehrheit der Sitze (`approvalFloor`: bei 7 Sitzen also 4 Ja). Ein
+//    `abstain` ist eine gueltige Stimme: es zaehlt fuers Quorum, aber nicht
+//    als Zustimmung. Ohne diese zweite Bedingung hat 1 Ja mit 6 Enthaltungen
+//    den Kauf freigegeben, weil nur `approve > reject` gezaehlt wurde. Wird
+//    die Mindestzahl verfehlt, ist die Runde `revote`, nicht `approved`.
 
-/** So viele unabhaengige Team-Lead-Vetos sind noetig, damit ein Veto gilt. */
+/**
+ * Veto-Schwelle = Zahl der Veto-Sitze. Zwei Vetos bei zwei Veto-Sitzen heisst
+ * Einstimmigkeit, nicht "zwei unabhaengige Pruefungen".
+ */
 export const VETO_THRESHOLD = 2
+
+/**
+ * Mindestzahl an Zustimmungen: die Mehrheit der Sitze, bei 7 Sitzen also 4.
+ * `abstain` zaehlt hier nicht mit — eine Enthaltung ist keine Zustimmung.
+ * Ohne bekannte Sitzzahl (`of` fehlt) gibt es keine Sitzmehrheit zu benennen;
+ * dann gilt 1, und die Regel bleibt die reine Mehrheit der Stimmen. Der echte
+ * Pfad (`battle-floor.mjs`) reicht immer `of: PANEL_SIZE` ein.
+ */
+export function approvalFloor(of = null) {
+  const seats = Math.trunc(Number(of))
+  if (!Number.isFinite(seats) || seats <= 0) return 1
+  return Math.floor(seats / 2) + 1
+}
 
 /** Die drei Ausgaenge einer Runde. Mehr gibt es nicht. */
 export const ROUND_OUTCOMES = Object.freeze(['approved', 'vetoed', 'revote'])
@@ -76,10 +110,13 @@ export function tallyBallots(ballots = []) {
 
 /**
  * Der Schiedsspruch einer Runde. Reihenfolge ist bindend:
- * 1. Zwei gueltige Team-Lead-Vetos stoppen den Kauf. Das Veto schlaegt die
+ * 1. Eine unvollstaendige Runde ist keine Entscheidung (Quorum).
+ * 2. Einstimmigkeit der Veto-Sitze stoppt den Kauf. Das Veto schlaegt die
  *    Mehrheit — sonst waere es nur eine weitere Stimme.
- * 2. Sonst entscheidet die Mehrheit der Stimmen.
- * 3. Alles andere ist eine neue Runde, kein Ergebnis.
+ * 3. Sonst braucht `approved` die Mehrheit der Ja/Nein-Stimmen UND die
+ *    Mindestzahl an Zustimmungen (`approvalFloor`). Enthaltungen helfen nur
+ *    beim Quorum, nie bei der Zustimmung.
+ * 4. Alles andere ist eine neue Runde, kein Ergebnis.
  */
 export function adjudicateRound({ ballots = [], vetoes = [], of = null } = {}) {
   const votes = tallyBallots(ballots)
@@ -89,6 +126,7 @@ export function adjudicateRound({ ballots = [], vetoes = [], of = null } = {}) {
   // hat, ist nicht stillschweigend zustimmend. Das ist kein Abbruch: es ist
   // eine neue Runde.
   const quorum = Number.isFinite(Number(of)) && Number(of) > 0 ? Number(of) : null
+  const floor = approvalFloor(quorum)
   const incomplete = quorum !== null && votes.total < quorum
   if (incomplete && blocking.length < VETO_THRESHOLD) {
     return {
@@ -96,6 +134,7 @@ export function adjudicateRound({ ballots = [], vetoes = [], of = null } = {}) {
       votes,
       vetoes: valid,
       vetoCount: blocking.length,
+      floor,
       reason: `unvollstaendige Runde (${votes.total}/${quorum}); naechste Runde`,
     }
   }
@@ -105,16 +144,28 @@ export function adjudicateRound({ ballots = [], vetoes = [], of = null } = {}) {
       votes,
       vetoes: valid,
       vetoCount: blocking.length,
-      reason: `${blocking.length} Team-Lead-Vetos (Schwelle ${VETO_THRESHOLD}); der Kauf ist gestoppt und der Battle eskaliert`,
+      floor,
+      reason: `${blocking.length} Veto(s) erreichen die Schwelle ${VETO_THRESHOLD} = Zahl der Veto-Sitze (Einstimmigkeit); der Kauf ist gestoppt und der Battle eskaliert`,
     }
   }
   if (votes.approve > votes.reject) {
+    if (votes.approve < floor) {
+      return {
+        outcome: 'revote',
+        votes,
+        vetoes: valid,
+        vetoCount: blocking.length,
+        floor,
+        reason: `Mehrheit ${votes.approve}:${votes.reject}, aber nur ${votes.approve} von ${floor} noetigen Zustimmungen (${votes.abstain} Enthaltung(en) zaehlen nicht als Zustimmung); naechste Runde`,
+      }
+    }
     return {
       outcome: 'approved',
       votes,
       vetoes: valid,
       vetoCount: blocking.length,
-      reason: `Mehrheit ${votes.approve}:${votes.reject} bei ${blocking.length} Veto(s) unter der Schwelle`,
+      floor,
+      reason: `Mehrheit ${votes.approve}:${votes.reject} bei ${blocking.length} Veto(s) unter der Schwelle und ${votes.approve}/${floor} Zustimmungen`,
     }
   }
   return {
@@ -122,6 +173,7 @@ export function adjudicateRound({ ballots = [], vetoes = [], of = null } = {}) {
     votes,
     vetoes: valid,
     vetoCount: blocking.length,
+    floor,
     reason: `keine Mehrheit (${votes.approve}:${votes.reject}:${votes.abstain}); naechste Runde`,
   }
 }
