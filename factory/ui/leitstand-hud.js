@@ -115,6 +115,74 @@ export function drawHud(ctx, { width, height, hud }) {
   ctx.restore()
 }
 
+// Regie-Banner: sagt in einem Satz, was gerade passiert. Die Phase kommt aus
+// echten Zeitstempeln, nicht aus einem Skript.
+export function drawBanner(ctx, { width, height, direction }) {
+  if (!direction || direction.phase === 'idle') return
+  const tone = {
+    focus: '#7ed6ff', alarm: '#ff7a5c', warm: '#ffcf5c', cool: '#9fb4ff', calm: '#c9c2b4',
+  }[direction.tone] || '#c9c2b4'
+  const w = Math.min(width * 0.62, 620)
+  const h = Math.max(38, Math.min(58, height * 0.075))
+  const x = (width - w) / 2
+  const y = Math.max(56, height * 0.055)
+  ctx.save()
+  roundRect(ctx, x, y, w, h, h * 0.35)
+  ctx.fillStyle = 'rgba(10, 7, 5, 0.78)'
+  ctx.fill()
+  ctx.strokeStyle = tone
+  ctx.globalAlpha = 0.5
+  ctx.lineWidth = 1
+  ctx.stroke()
+  ctx.globalAlpha = 1
+  // Ein Punkt in der Farbe der Phase; kein Blinken, nur ruhiges Atmen.
+  ctx.fillStyle = tone
+  ctx.beginPath()
+  ctx.arc(x + h * 0.5, y + h / 2, h * 0.1, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#f8efe0'
+  ctx.font = `600 ${Math.max(11, Math.round(h * 0.3))}px ${FONT_UI}`
+  ctx.fillText(String(direction.label || ''), x + h * 0.85, y + h * 0.38)
+  ctx.fillStyle = 'rgba(248, 240, 228, 0.62)'
+  ctx.font = `400 ${Math.max(9, Math.round(h * 0.24))}px ${FONT_UI}`
+  ctx.fillText(String(direction.detail || ''), x + h * 0.85, y + h * 0.68)
+  ctx.restore()
+}
+
+// Sitzplatz-Info: Klasse und Stufe an jeder Figur, plus Erfahrungsbogen.
+// Alle Zahlen kommen aus /api/progression, `progressPct` ist der echte Anteil.
+export function drawSeatChip(ctx, { x, y, name, roleLabel, level, progressPct, accent }) {
+  const label = [roleLabel || name, level ? `Lv ${level}` : ''].filter(Boolean).join(' · ')
+  if (!label) return
+  ctx.save()
+  ctx.font = `600 ${10}px ${FONT_UI}`
+  const w = ctx.measureText(label).width + 16
+  roundRect(ctx, x - w / 2, y, w, 16, 4)
+  ctx.fillStyle = 'rgba(12, 9, 7, 0.82)'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255, 226, 190, 0.16)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+  ctx.fillStyle = 'rgba(248, 240, 228, 0.86)'
+  ctx.textBaseline = 'middle'
+  ctx.textAlign = 'center'
+  ctx.fillText(label, x, y + 8)
+  ctx.textAlign = 'left'
+  // Erfahrungsbogen unter dem Schild: Länge ist der echte Anteil.
+  const pct = Math.max(0, Math.min(1, Number(progressPct) || 0))
+  if (pct > 0.001) {
+    ctx.strokeStyle = accent || '#ffcf5c'
+    ctx.globalAlpha = 0.75
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.moveTo(x - w / 2, y + 18)
+    ctx.lineTo(x - w / 2 + w * pct, y + 18)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+
 // Eine Ziehung: Karte mit Seltenheit, Porträt und Klappe. Rolle, Name und
 // Stufe stehen vorher fest und werden nur aufgedeckt.
 export function drawGacha(ctx, { width, height, gacha, images = {} }) {

@@ -4,7 +4,7 @@
 // Backdrop-Filter auf den Compositor — gemessen 10,1 fps bei p50 100 ms.
 // Ein Filter je Figur ist eine eigene Compositing-Ebene. Diese Datei malt
 // stattdessen Bild für Bild aus dem Laufzustand; sie erfindet nichts.
-import { drawGacha, drawHud, roundRect } from '/ui/leitstand-hud.js'
+import { drawBanner, drawGacha, drawHud, drawSeatChip, roundRect } from '/ui/leitstand-hud.js'
 import { drawBackdrop, drawDesk, drawDoor, drawFloorClutter, drawForeground, parallax, toPx, windowRects } from '/ui/leitstand-room.js'
 import { moodOf, poseOf } from '/ui/leitstand-actors.js'
 
@@ -37,6 +37,12 @@ function wrap(ctx, text, maxWidth, maxLines = 4) {
     }
   }
   if (line && lines.length < maxLines) lines.push(line)
+  // Ein abgeschnittener Satz endet sichtbar, nicht mitten im Wort.
+  const total = lines.join(' ')
+  if (total !== String(text || '').trim() && lines.length) {
+    const last = lines[lines.length - 1]
+    lines[lines.length - 1] = `${last.replace(/[\s,;:]+$/, '')}…`
+  }
   return lines
 }
 
@@ -123,10 +129,10 @@ function drawActor(ctx, actor, { width, height, cam, image, speaking, time }) {
   const mood = moodOf(actor)
   // Die hintere Reihe ist kleiner: das ist die Tiefe, die der flache Aufbau
   // vorher nicht hatte. Der Faktor kommt aus der Platzordnung, nicht aus Zufall.
-  // Zwei Plätze liegen im Raum nur ~90 Einheiten auseinander. Die hintere
-  // Reihe muss deshalb kleiner bleiben, sonst steht Figur auf Figur.
   const depthScale = actor.layer === 'front' ? 1.05 : 0.72
-  const baseH = Math.max(80, height * 0.30) * (actor.scale || 0.8) * depthScale
+  const baseH = Number.isFinite(actor.hPx)
+    ? actor.hPx
+    : Math.max(80, height * 0.30) * (actor.scale || 0.8) * depthScale
   const h = seated ? baseH * 0.82 : baseH
   const bobAmp = pose === 'cheer' ? 5 : pose === 'walk' ? 2.4 : 1.1
   const bobSpeed = pose === 'walk' ? 220 : pose === 'work' ? 700 : 1200
@@ -202,7 +208,22 @@ function drawActor(ctx, actor, { width, height, cam, image, speaking, time }) {
     ctx.textAlign = 'left'
   }
 
-  if (!speaking) { ctx.restore(); return }
+  if (!speaking) {
+    // Klasse und Stufe stehen an jedem Platz, nicht nur beim Sprecher.
+    drawSeatChip(ctx, {
+      x, y: y + 4, name: actor.name, roleLabel: actor.roleLabel,
+      level: actor.level, progressPct: actor.progressPct, accent: actor.accent,
+    })
+    if (actor.isNew) {
+      ctx.fillStyle = 'rgba(255, 207, 92, 0.9)'
+      ctx.font = `700 ${Math.max(9, Math.round(h * 0.07))}px ${FONT_UI}`
+      ctx.textAlign = 'center'
+      ctx.fillText('NEU', x, top - 8)
+      ctx.textAlign = 'left'
+    }
+    ctx.restore()
+    return
+  }
 
   // Namensschild nur für den Sprecher.
   const plateY = y + 4
@@ -283,7 +304,7 @@ export function drawLeitstand(ctx, state) {
   const {
     width, height, time = 0, cam = { x: 0, y: 0 }, images = {}, actors = [], desks = [],
     dialogue = null, hud = null, gacha = null, particles = [], shake = 0, mood = 'warm',
-    speakingRole = '', failures = 0, doorOpen = false,
+    speakingRole = '', failures = 0, doorOpen = false, direction = null,
   } = state
   if (!ctx || !width || !height) return
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -304,20 +325,30 @@ export function drawLeitstand(ctx, state) {
   }
 
   const ordered = [...actors].sort((a, b) => a.y - b.y)
-  // Zwei Nachbarplätze liegen im Raum dicht beieinander. Ohne Mindestabstand
-  // steht Figur auf Figur; die Bühne schiebt sie auseinander, statt sie zu
-  // verstecken.
-  const minGap = Math.max(60, width * 0.085)
-  const byRow = new Map()
+  // Keine Figur deckt eine andere. Von hinten nach vorn: jeder Platz prueft
+  // seine Box gegen die schon gesetzten Figuren und rueckt zur Seite, bis er
+  // frei steht. Zwei Durchgaenge reichen bei sieben Figuren.
   for (const actor of ordered) {
     const { px, py } = toPx(actor.x, actor.y, width, height)
-    const row = Math.round(py / 40)
-    const list = byRow.get(row) || []
-    const clash = list.find((entry) => Math.abs(entry.px - px) < minGap)
-    actor.px = clash ? clash.px + minGap : px
+    const depthScale = actor.layer === 'front' ? 1.05 : 0.72
+    const h = Math.max(80, height * 0.30) * (actor.scale || 0.8) * depthScale
+    actor.px = px
     actor.py = py
-    list.push({ px: actor.px })
-    byRow.set(row, list)
+    actor.hPx = h
+    actor.wPx = h * 0.82
+  }
+  for (let pass = 0; pass < 2; pass += 1) {
+    for (const actor of ordered) {
+      for (const other of ordered) {
+        if (other === actor || other.y > actor.y) continue
+        const need = (actor.wPx + other.wPx) / 2
+        const vertical = Math.abs(actor.py - other.py) < (actor.hPx + other.hPx) * 0.62
+        if (!vertical) continue
+        const dx = actor.px - other.px
+        if (Math.abs(dx) < need) actor.px = other.px + (dx >= 0 ? need : -need)
+      }
+      actor.px = Math.max(actor.wPx / 2, Math.min(width - actor.wPx / 2, actor.px))
+    }
   }
   for (const actor of ordered) {
     const speaking = Boolean(speakingRole) && actor.role === speakingRole
@@ -329,6 +360,7 @@ export function drawLeitstand(ctx, state) {
   ctx.restore()
 
   drawHud(ctx, { width, height, hud })
+  drawBanner(ctx, { width, height, direction })
   drawDialogue(ctx, { width, height, dialogue })
   drawGacha(ctx, { width, height, gacha, images })
 }

@@ -5,6 +5,7 @@ import { poolIdFor, nameFor } from '/ui/cast.js'
 import { advanceDialogue, useGachaPull } from './useStageControls.js'
 import { deriveDialogues, readingMs } from '/ui/l4-selectors.js'
 import { buildActors, poseOf, stepActors } from '/ui/leitstand-actors.js'
+import { deriveDirection } from '/ui/leitstand-direction.js'
 import { drawLeitstand } from '/ui/leitstand-scene.js'
 import { BUREAU_STATIONS } from '/ui/bureau-layout.js'
 import { useStoreSelector } from '../../useStoreSelector.js'
@@ -45,6 +46,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
   const lastFailRef = useRef('')
   const { pulling, pull } = useGachaPull({ store, guild, progression, gachaRef })
   const lastTickRef = useRef(0)
+  const drawRef = useRef(0)
 
   const jobs = status?.jobs || []
   const agents = scene?.agents || []
@@ -59,11 +61,22 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
     return map
   }, [guild])
 
-  const levels = useMemo(() => {
+  // Klasse, Stufe und Erfahrungsanteil je Rolle kommen aus /api/progression.
+  const profiles = useMemo(() => {
+    const seats = new Map()
+    for (const seat of [...(guild?.team || []), ...(guild?.identities || [])]) {
+      if (seat?.role) seats.set(String(seat.role).toLowerCase(), seat.roleLabel || seat.role)
+    }
     const map = new Map()
-    for (const [role, prof] of Object.entries(progression?.roles || {})) map.set(String(role), Number(prof?.level) || 1)
+    for (const [role, prof] of Object.entries(progression?.roles || {})) {
+      map.set(String(role), {
+        level: Number(prof?.level) || 1,
+        progressPct: Number(prof?.progressPct) || 0,
+        roleLabel: seats.get(String(role).toLowerCase()) || String(role),
+      })
+    }
     return map
-  }, [progression])
+  }, [progression, guild])
 
   // Daten in einer Referenz: der Frame-Loop liest sie, ohne dass ein Poll ihn
   // neu startet. Genau das war der Grund, warum die Bühne unter Last auf
@@ -77,10 +90,11 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
       agents: agents.map((agent) => ({
         ...agent,
         name: seatNames.get(String(agent.role || '').toLowerCase()) || agent.name || nameFor(agent.role),
-        level: levels.get(String(agent.role)) || 1,
+        level: profiles.get(String(agent.role))?.level || 1,
       })),
       jobs,
       board,
+      profiles,
       now: time,
     })
     const known = new Map(actorsRef.current.map((actor) => [actor.id, actor]))
@@ -89,7 +103,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
       // Position halten: ein Status-Poll ist kein Teleport.
       return old ? { ...actor, x: old.x, y: old.y, facing: old.facing, traveled: old.traveled, path: old.path } : actor
     })
-  }, [agents, jobs, board, seatNames, levels])
+  }, [agents, jobs, board, seatNames, profiles])
 
   const hud = useMemo(() => {
     const swarm = progression?.swarm || {}
@@ -111,7 +125,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
 
   // Erst nach allen Ableitungen: ein Zugriff davor waere ein Zugriff auf eine
   // noch nicht initialisierte Konstante — und die Bühne reisst die App mit.
-  dataRef.current = { jobs, agents, board, hud, seatNames, levels, now }
+  dataRef.current = { jobs, agents, board, hud, seatNames, profiles, now }
 
   useEffect(() => {
     for (const turn of turns || []) {
@@ -243,6 +257,9 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
       for (const actor of actorsRef.current) faces[actor.id] = imageFor(actor)
 
       const live = dataRef.current
+      // Regie aus echten Zeitstempeln: Auftrag, Aufteilung, Arbeit, Ergebnis,
+      // Eskalation. Das Banner sagt es in einem Satz.
+      const direction = deriveDirection({ jobs: live.jobs, now: Date.now() })
       const failures = (live.jobs || []).filter((job) => job.exit !== undefined && job.exit !== null && Number(job.exit) !== 0).length
       const doorOpen = (live.agents || []).some((agent) => {
         const at = agent.createdAt ? Date.parse(agent.createdAt) : 0
@@ -256,11 +273,15 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
         canvas.dataset.stampMs = String(time)
         canvas.dataset.scene = JSON.stringify({
           speaking: active?.name || '',
+          phase: direction.phase,
+          phaseLabel: direction.label,
           desksOn: desks.filter((desk) => desk.active).length,
+          drawMs: Math.round(drawRef.current * 10) / 10,
           actors: actorsRef.current.map((actor) => ({ role: actor.role, activity: actor.activity, x: Math.round(actor.x) })),
         })
       }
 
+      const drawStart = performance.now()
       drawLeitstand(ctx, {
         width,
         height,
@@ -282,7 +303,9 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
         mood: situation === 'storm' ? 'storm' : 'warm',
         failures,
         doorOpen,
+        direction,
       })
+      drawRef.current = performance.now() - drawStart
       raf = requestAnimationFrame(loop)
     }
 

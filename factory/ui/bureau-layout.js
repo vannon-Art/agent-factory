@@ -26,23 +26,47 @@ export const BUREAU_ROOMS = Object.freeze([
 // Ein Platz ist ein Arbeitsplatz, kein Pixel. `desk` beschreibt nur die Möbel,
 // die eine einzelne Figur braucht; die lange Bank und die Lounge decken
 // mehrere Figuren gemeinsam. `x/y` ist der Bodenkontakt.
+// Vier Tiefenreihen statt zwei. Der Abstand innerhalb einer Reihe ist so
+// gross, dass zwei Figuren nebeneinander stehen koennen, ohne sich zu decken;
+// die hinteren Reihen sind kleiner, weil sie weiter weg sind. Die IDs bleiben:
+// Kernrollen und Tests haengen an ihnen, nicht an den Koordinaten.
 export const BUREAU_STATIONS = Object.freeze([
-  Object.freeze({ id: 'ceo-1', room: 'ceo', x: 110, y: 330, scale: 0.92, layer: 'back', desk: null }),
-  Object.freeze({ id: 'office-1', room: 'office', x: 270, y: 330, scale: 0.9, layer: 'back', desk: null }),
-  Object.freeze({ id: 'office-2', room: 'office', x: 380, y: 330, scale: 0.94, layer: 'back', desk: null }),
-  Object.freeze({ id: 'office-3', room: 'office', x: 470, y: 330, scale: 0.9, layer: 'back', desk: null }),
-  Object.freeze({ id: 'workshop-1', room: 'workshop', x: 560, y: 330, scale: 0.9, layer: 'back', desk: null }),
-  Object.freeze({ id: 'workshop-2', room: 'workshop', x: 650, y: 330, scale: 0.94, layer: 'back', desk: null }),
-  Object.freeze({ id: 'workshop-3', room: 'workshop', x: 730, y: 330, scale: 0.9, layer: 'back', desk: null }),
-  Object.freeze({ id: 'wall-1', room: 'wall', x: 850, y: 330, scale: 0.9, layer: 'back', desk: null }),
-  Object.freeze({ id: 'wall-2', room: 'wall', x: 970, y: 330, scale: 0.94, layer: 'back', desk: null }),
-  Object.freeze({ id: 'social-1', room: 'social', x: 90, y: 508, scale: 0.66, layer: 'front', desk: null }),
-  Object.freeze({ id: 'social-2', room: 'social', x: 205, y: 508, scale: 0.64, layer: 'front', desk: null }),
-  Object.freeze({ id: 'social-3', room: 'social', x: 300, y: 508, scale: 0.62, layer: 'front', desk: null }),
-  Object.freeze({ id: 'corridor-1', room: 'corridor', x: 455, y: 520, scale: 0.6, layer: 'front', desk: null }),
-  Object.freeze({ id: 'corridor-2', room: 'corridor', x: 570, y: 520, scale: 0.58, layer: 'front', desk: null }),
-  Object.freeze({ id: 'forge-1', room: 'forge', x: 805, y: 508, scale: 0.64, layer: 'front', desk: null }),
-  Object.freeze({ id: 'forge-2', room: 'forge', x: 930, y: 508, scale: 0.6, layer: 'front', desk: null }),
+  // Reihe hinten (y 300): die Kernplaetze, weit auseinander.
+  Object.freeze({ id: 'ceo-1', room: 'ceo', x: 150, y: 300, scale: 0.86, layer: 'back', desk: null }),
+  Object.freeze({ id: 'office-1', room: 'office', x: 400, y: 300, scale: 0.86, layer: 'back', desk: null }),
+  Object.freeze({ id: 'workshop-1', room: 'workshop', x: 640, y: 300, scale: 0.86, layer: 'back', desk: null }),
+  Object.freeze({ id: 'wall-1', room: 'wall', x: 900, y: 300, scale: 0.86, layer: 'back', desk: null }),
+  Object.freeze({ id: 'ceo-2', room: 'ceo', x: 250, y: 300, scale: 0.84, layer: 'back', desk: null }),
+  Object.freeze({ id: 'office-3', room: 'office', x: 290, y: 300, scale: 0.84, layer: 'back', desk: null }),
+  Object.freeze({ id: 'workshop-4', room: 'workshop', x: 520, y: 300, scale: 0.84, layer: 'back', desk: null }),
+  Object.freeze({ id: 'workshop-5', room: 'workshop', x: 780, y: 300, scale: 0.84, layer: 'back', desk: null }),
+  Object.freeze({ id: 'wall-3', room: 'wall', x: 1010, y: 300, scale: 0.84, layer: 'back', desk: null }),
+
+  // Reihe Mitte (y 392): Arbeitsplaetze mit Abstand.
+  Object.freeze({ id: 'workshop-2', room: 'workshop', x: 240, y: 392, scale: 0.8, layer: 'back', desk: null }),
+  Object.freeze({ id: 'workshop-3', room: 'workshop', x: 520, y: 392, scale: 0.8, layer: 'back', desk: null }),
+  Object.freeze({ id: 'wall-2', room: 'wall', x: 760, y: 392, scale: 0.8, layer: 'back', desk: null }),
+  Object.freeze({ id: 'office-2', room: 'office', x: 100, y: 392, scale: 0.78, layer: 'back', desk: null }),
+  Object.freeze({ id: 'wall-4', room: 'wall', x: 900, y: 392, scale: 0.78, layer: 'back', desk: null }),
+  Object.freeze({ id: 'office-4', room: 'office', x: 180, y: 392, scale: 0.76, layer: 'back', desk: null }),
+  Object.freeze({ id: 'office-5', room: 'office', x: 380, y: 392, scale: 0.76, layer: 'back', desk: null }),
+  Object.freeze({ id: 'wall-6', room: 'wall', x: 1010, y: 392, scale: 0.76, layer: 'back', desk: null }),
+
+  // Reihe vorn-mitte (y 470): die naechste Tiefe.
+  Object.freeze({ id: 'social-1', room: 'social', x: 200, y: 470, scale: 0.74, layer: 'front', desk: null }),
+  Object.freeze({ id: 'forge-1', room: 'forge', x: 860, y: 470, scale: 0.74, layer: 'front', desk: null }),
+  Object.freeze({ id: 'corridor-1', room: 'corridor', x: 540, y: 470, scale: 0.74, layer: 'front', desk: null }),
+  Object.freeze({ id: 'social-4', room: 'social', x: 330, y: 470, scale: 0.72, layer: 'front', desk: null }),
+  Object.freeze({ id: 'corridor-4', room: 'corridor', x: 680, y: 470, scale: 0.72, layer: 'front', desk: null }),
+  Object.freeze({ id: 'forge-3', room: 'forge', x: 1010, y: 470, scale: 0.72, layer: 'front', desk: null }),
+
+  // Reihe ganz vorn (y 528): groesste Figuren, klar getrennt.
+  Object.freeze({ id: 'social-2', room: 'social', x: 110, y: 528, scale: 0.7, layer: 'front', desk: null }),
+  Object.freeze({ id: 'social-3', room: 'social', x: 300, y: 528, scale: 0.68, layer: 'front', desk: null }),
+  Object.freeze({ id: 'corridor-2', room: 'corridor', x: 430, y: 528, scale: 0.68, layer: 'front', desk: null }),
+  Object.freeze({ id: 'corridor-3', room: 'corridor', x: 620, y: 528, scale: 0.68, layer: 'front', desk: null }),
+  Object.freeze({ id: 'forge-2', room: 'forge', x: 760, y: 528, scale: 0.68, layer: 'front', desk: null }),
+  Object.freeze({ id: 'forge-4', room: 'forge', x: 960, y: 528, scale: 0.68, layer: 'front', desk: null }),
 ])
 
 // Komfort-Zuordnung. Unbekannte Rollen laufen über den Hash-Fallback.

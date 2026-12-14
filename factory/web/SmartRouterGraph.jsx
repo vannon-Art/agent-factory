@@ -5,7 +5,7 @@ import { portraitArtSrc } from '/ui/agent-visuals.js'
 import { poolIdFor } from '/ui/cast.js'
 import { propSrc } from './ui/assets.js'
 import { useStoreSelector } from './useStoreSelector.js'
-import { cubicPath } from './router-graph-path.js'
+import { cubicPath, cubicPoint } from './router-graph-path.js'
 export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) {
   const { routing, recentRoutingEvents, recentEvents, status, qualityTier, reducedMotion, focusKey } = useStoreSelector(
     store,
@@ -29,6 +29,32 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
   )
 
   const animateFlow = !reducedMotion && qualityTier !== 'not'
+
+  // Pakete reisen nur mit echten Routing-Ereignissen. Ohne Ereignis kein Punkt.
+  const [nowTick, setNowTick] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNowTick(Date.now()), 60)
+    return () => clearInterval(id)
+  }, [])
+  const pulses = useMemo(() => {
+    if (!animateFlow) return []
+    const out = []
+    for (const ev of (allRoutingEvents || []).slice(-10)) {
+      const at = Date.parse(ev?.t || ev?.at || '')
+      if (!Number.isFinite(at)) continue
+      const age = nowTick - at
+      if (age < 0 || age > 1800) continue
+      const key = String(ev?.key || ev?.payload?.key || '').toLowerCase()
+      const matched = key ? sr.keyNodes.find((node) => String(node.key || '').toLowerCase() === key) : null
+      const edge = matched
+        ? sr.edges.find((entry) => entry.id === `e-prov-${matched.id}`)
+        : sr.edges.find((entry) => entry.id === 'e-clf-gate')
+      if (!edge) continue
+      const point = cubicPoint(edge.fromX, edge.fromY, edge.toX, edge.toY, age / 1800)
+      out.push({ id: String(ev.id || `${at}-${key}`), x: point.x, y: point.y, color: matched?.color || 'var(--signal)' })
+    }
+    return out
+  }, [allRoutingEvents, sr, nowTick, animateFlow])
   const allNodes = useMemo(() => routerNodes(sr), [sr])
   const selectedNode = allNodes.find((n) => n.id === selectedId) || sr.gateNode
   const hoveredKey = sr.keyNodes.find((node) => node.id === hoveredKeyId) || null
@@ -81,24 +107,26 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
                   strokeOpacity={e.opacity}
                   filter={e.animated && qualityTier === 'full' ? 'url(#sr-glow)' : undefined}
                 />
-                {animateFlow && (e.animated || idx % 2 === 0) ? (
-                  <circle
-                    className="sr-packet"
-                    r={e.animated ? 3.5 : 2.1}
-                    fill={e.animated ? e.color : '#ffe391'}
-                    opacity={e.animated ? 0.92 : 0.42}
-                  >
-                    <animateMotion
-                      dur={e.animated ? '1.6s' : '5.4s'}
-                      repeatCount="indefinite"
-                      begin={`${(idx * 0.35).toFixed(2)}s`}
-                      path={d}
-                    />
-                  </circle>
-                ) : null}
+                {/* Keine SMIL-Pakete mehr: ein Paket gibt es nur, wenn ein
+                    echtes Routing-Ereignis es traegt. Siehe `pulses`. */}
               </g>
             )
           })}
+        </g>
+
+        {/* Ereignis-Pakete: Position aus der echten Event-Zeit. */}
+        <g className="sr-pulses" aria-hidden="true">
+          {pulses.map((pulse) => (
+            <circle
+              key={pulse.id}
+              className="sr-packet is-live"
+              cx={pulse.x}
+              cy={pulse.y}
+              r={3.4}
+              fill={pulse.color}
+              opacity={0.9}
+            />
+          ))}
         </g>
 
         {/* Classifier Node */}

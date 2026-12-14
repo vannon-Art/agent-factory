@@ -605,3 +605,18 @@
   .leitstand-actions button { padding: 7px 10px; font-size: 10px; }
   .bureau-stage.is-theater { min-height: min(78vh, 640px); }
 }
+
+/* Auf der Bühne liegt ein animiertes Canvas unter der Hülle. Ein
+   backdrop-filter darüber muss der Browser in jedem Frame neu verwischen:
+   gemessen 32,1 fps mit, 60,3 fps ohne. Die Kopfzeile bekommt deshalb eine
+   deckende Fläche statt Unschärfe — auf der Bühne zählt das Bild, nicht der
+   Milchglaseffekt. */
+#l4-root[data-stage="bureau"] .top,
+#l4-root[data-stage="bureau"] .phead.stage-hud {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#l4-root[data-stage="bureau"] .top {
+  background: rgba(10, 7, 5, 0.94);
+  box-shadow: 0 1px 0 rgba(255, 226, 190, 0.08);
+}

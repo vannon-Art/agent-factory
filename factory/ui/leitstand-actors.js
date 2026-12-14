@@ -61,7 +61,7 @@ function activityFor({ role, jobInfo, now, talk }) {
   return { activity: 'idle' }
 }
 
-export function buildActors({ agents = [], jobs = [], board = null, now = Date.now() }) {
+export function buildActors({ agents = [], jobs = [], board = null, profiles = null, now = Date.now() }) {
   const stations = assignStations(agents)
   const roles = jobsByRole(jobs)
   const pairs = talkPairs(board, now)
@@ -96,6 +96,9 @@ export function buildActors({ agents = [], jobs = [], board = null, now = Date.n
 
   return [...chosen.values()].map((agent, index) => {
     const role = String(agent.role || '')
+    const profile = profiles?.get?.(role) || null
+    const createdAt = Date.parse(agent.createdAt || '')
+    const isNew = Number.isFinite(createdAt) && now - createdAt < 5 * 60_000
     const station = stations.get(String(agent.id)) || null
     const pair = pairs.find((entry) => entry.from === role || entry.to === role) || null
     const state = activityFor({ role, jobInfo: roles.get(role), now, talk: pair ? (pair.from === role ? pair.to : pair.from) : '' })
@@ -110,7 +113,10 @@ export function buildActors({ agents = [], jobs = [], board = null, now = Date.n
       id: String(agent.id),
       role,
       name: agent.name || role,
-      level: Number(agent.level) || 1,
+      level: Number(profile?.level) || Number(agent.level) || 1,
+      roleLabel: profile?.roleLabel || agent.roleLabel || '',
+      progressPct: Math.max(0, Math.min(1, Number(profile?.progressPct) || 0)),
+      isNew,
       station: home,
       scale: station?.scale || 0.8,
       layer: station?.layer || 'back',
