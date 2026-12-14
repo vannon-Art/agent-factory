@@ -28,7 +28,10 @@ export default defineConfig(({ command }) => {
       alias: [
         { find: '/ui/domain.js', replacement: path.resolve(ROOT, 'factory/shared/domain.mjs') },
         { find: '/ui/release-domain.js', replacement: path.resolve(ROOT, 'factory/lib/domain/release.mjs') },
-        { find: '/ui/weights.js', replacement: path.resolve(ROOT, 'factory/lib/weighting.mjs') },
+        // Nur die reine Haelfte: `weighting.mjs` importiert den Store und damit
+        // `node:url`/`node:fs`. Im Bundle blieb davon ein leeres Objekt uebrig,
+        // und L4 starb beim Start mit `fileURLToPath is not a function`.
+        { find: '/ui/weights.js', replacement: path.resolve(ROOT, 'factory/lib/weighting-core.mjs') },
         { find: '/ui/guild-icons.js', replacement: path.resolve(ROOT, 'factory/shared/guild-icons.mjs') },
         // Nur im Dev-Host: der Boot laedt sonst das gebaute Bundle. Hier laedt
         // er die Quellen, damit ein Klick die Datei prueft, die geaendert wird.

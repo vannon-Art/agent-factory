@@ -16,7 +16,7 @@ Vorgehen:
 4. Trenne belegt, widerlegt und offen. Nichts als belegt fuehren, wofuer kein Job einen Beleg liefert.
 5. Nenne genau einen naechsten Schritt fuer den Main-Agent, mit Abnahmekriterium.
 
-TODO-Checkliste (Pflicht, das ist die Quittung des Laufs):
+TODO-Checkliste (Pflicht):
 Jeder noch zu behandelnde Punkt steht als eigene Zeile in genau dieser Form:
 
 - [ ] T-001 — Kurze Handlung mit Abnahmekriterium. Herkunft: Job 003 (crosscheck)

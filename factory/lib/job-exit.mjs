@@ -19,6 +19,10 @@
 //   92  nicht gestartet: Guard/Queue (stale Revision, terminaler Parent,
 //       Rollen-Whitelist). 98 bleibt aussschliesslich der Nutzerabbruch —
 //       eine Zahl mit zwei Bedeutungen kann die UI nicht klassifizieren.
+//   88  kein Ergebnis: ein `complete` ohne Diff und ohne gemessene Zahl, oder
+//       ein `partial` ohne benannten Eingang. Diese Zahl heisst, was sie sagt,
+//       und wird nicht mit 95 (kaputter Contract) oder 96 (Arbeit offen)
+//       verrechnet.
 //   96  Delegationslimit/Rundenlimit (blocked)
 //   97  Fehler im Job-Koerper (runJob-Fehlerpfad)
 //   98  vom Nutzer abgebrochen
@@ -36,6 +40,7 @@ export const JOB_EXIT = Object.freeze({
   authRejected: CODE_EXITS.key_rejected,
   contextOverflow: CODE_EXITS.context_overflow,
   routeExhausted: CODE_EXITS.no_pool_model,
+  noResult: 88,
   contractInvalid: 95,
   blockedBeforeStart: 92,
   delegationLimit: 96,

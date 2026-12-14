@@ -150,6 +150,8 @@ export function contractReminder(role) {
     `role="${role}", status (complete|complete_with_warnings|partial|blocked|invalid_input|invalid_output),`,
     'summary, evidence (Array), board: {state (working|idle|blocked|done), summary,',
     'openTasks (Array), knownIssues (Array), checked (Array von Rollen), handoff (String)}.',
+    'partial nur mit missing_input {kind (secret|permission|decision|artifact), id, check (env:NAME|file:PATH|permission:ID|decision:ID)};',
+    'Erkundung und editor: complete nur mit Schreibaufruf (Diff) oder measurement {value, unit, source "datei:zeile"}.',
     'Bei crosscheck und red-team zusaetzlich verdict und findings.',
     `${scope}`,
   ].join('\n')

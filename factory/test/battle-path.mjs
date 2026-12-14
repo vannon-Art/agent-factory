@@ -101,8 +101,8 @@ catalog = q.approveCatalog(catalog)
 assert.equal(catalog.status, 'approved')
 
 const { pins } = await battle.planBattlePins({ catalog, deps: { chooseRoute, learnedVectorFor } })
-assert.equal(pins.length, 5)
-assert.equal(new Set(pins.map((pin) => pin.model)).size, 5)
+assert.equal(pins.length, battle.BATTLE_OF)
+assert.equal(new Set(pins.map((pin) => pin.model)).size, battle.BATTLE_OF)
 
 const questions = battle.battleQuestions(catalog)
 
@@ -170,8 +170,8 @@ await check('Battle-Input traegt den decayten Rivalitaets-Bias je Rolle und Frag
     pins,
     deps: { chat, config: { rpmLimit: 40 }, trace: async () => {} },
   })
-  assert.equal(result.answerCalls, 5)
-  assert.equal(result.voteCalls, 5)
+  assert.equal(result.answerCalls, battle.BATTLE_OF)
+  assert.equal(result.voteCalls, battle.BATTLE_OF)
   const answer = calls.find((call) => call.role === 'crosscheck' && call.phase === 'answer')
   const answerPayload = JSON.parse(answer.messages[1].content)
   const biased = answerPayload.questions.find((question) => question.key === q1.key)
@@ -192,12 +192,16 @@ await check('Battle-Input traegt den decayten Rivalitaets-Bias je Rolle und Frag
   // Ein Pin traegt nur Identitaet und Capability. Die Route muss trotzdem die
   // Provider-baseUrl, auth und headers erhalten; sonst stirbt der echte Call
   // an undefined/chat/completions. Der Fake-Chat prueft die Route, nicht das Netz.
+  // Sieben Sitze, sieben eigene Modelle: die beiden Team-Lead-Sitze bekommen
+  // lokale, synthetische IDs. `lmstudio` erlaubt sie; Agnes bleibt Flash-only.
   const realRoutes = [
     { provider: 'agnes', model: 'agnes-2.5-flash' },
     { provider: 'agnes', model: 'agnes-2.0-flash' },
     { provider: 'nvidia', model: 'nvidia/nemotron-3.5-super-vl-120b-a12b' },
     { provider: 'nvidia', model: 'nvidia/nemotron-3.5-lightning-30b-a3b' },
     { provider: 'openrouter', model: 'nvidia/nemotron-3.5-lightning:free' },
+    { provider: 'lmstudio', model: 'battle-local-team-lead' },
+    { provider: 'lmstudio', model: 'battle-local-department-manager' },
   ]
   const realPins = pins.map((pin, index) => {
     const next = { ...pin, provider: realRoutes[index].provider, model: realRoutes[index].model, fingerprint: '' }
@@ -215,8 +219,8 @@ await check('Battle-Input traegt den decayten Rivalitaets-Bias je Rolle und Frag
     pins: realPins,
     deps: { chat: routeChat, config: { rpmLimit: 40 }, trace: async () => {} },
   })
-  assert.equal(routed.answerCalls, 5)
-  assert.equal(routeCalls.length, 10)
+  assert.equal(routed.answerCalls, battle.BATTLE_OF)
+  assert.equal(routeCalls.length, battle.BATTLE_OF * 2)
   assert.ok(routeCalls.every(({ route }) => typeof route.model.baseUrl === 'string' && route.model.baseUrl.length > 0))
   assert.ok(routeCalls.every(({ route }) => ['bearer', 'x-api-key', 'none'].includes(route.model.auth)))
 })
@@ -264,8 +268,8 @@ await check('Battle-Kapazitaet: Modellgrenze wird eingehalten und sichtbar', asy
     battle.runBattle({ catalog, pins: limitedPins, deps }),
     battle.runBattle({ catalog, pins: limitedPins, deps }),
   ])
-  assert.equal(firstRun.answerCalls, 5)
-  assert.equal(secondRun.answerCalls, 5)
+  assert.equal(firstRun.answerCalls, battle.BATTLE_OF)
+  assert.equal(secondRun.answerCalls, battle.BATTLE_OF)
   assert.ok(maxConcurrent <= 1, `maxConcurrent=${maxConcurrent}`)
   assert.ok(waits.length >= 1, 'kein capacity_wait im Trace')
   assert.ok(maxTotalInflight >= 5, `battleInflightTotal=${maxTotalInflight}`)
@@ -371,20 +375,22 @@ await check('startMission startet den Battle-Job und blockiert die Mission', asy
   assert.equal(retry.mission.stages.find((entry) => entry.stage === 'team-meeting').error, fastError)
 })
 
-await check('runTeamMeetingJob persistiert das Battle und wartet auf Freigabe', async () => {
+await check('runTeamMeetingJob stimmt ab und startet den Plan-Job ohne Nutzer', async () => {
   const result = await orch.runTeamMeetingJob(started.job, {
     runBattle: async ({ missionId }) => ({ battle: makeBattle(missionId), answerCalls: 5, voteCalls: 5 }),
   })
   assert.equal(result.state, 'complete')
   const stored = battleStore.getBattle(JSON.parse(result.result).battleId)
-  assert.equal(stored.status, 'awaiting_approval')
+  // Die Freigabe kommt aus der Abstimmung, nicht aus einem Klick.
+  assert.equal(stored.status, 'approved')
+  assert.equal(stored.approval.by, 'battle')
   assert.equal(stored.missionId, started.mission.id)
-  assert.equal(stored.pins.length, 5)
-  const waiting = mission.getMission(started.mission.id)
-  assert.equal(waiting.state, 'blocked')
-  assert.equal(waiting.stage, 'team-meeting')
-  assert.equal(waiting.stages.find((entry) => entry.stage === 'team-meeting').state, 'awaiting_approval')
-  assert.equal(waiting.stages.find((entry) => entry.stage === 'plan').jobId, null)
+  assert.equal(stored.pins.length, battle.BATTLE_OF)
+  const next = mission.getMission(started.mission.id)
+  assert.equal(next.state, 'running')
+  assert.equal(next.stage, 'plan')
+  assert.equal(next.stages.find((entry) => entry.stage === 'team-meeting').state, 'complete')
+  assert.ok(next.stages.find((entry) => entry.stage === 'plan').jobId)
 })
 
 await check('approveBattleForMission startet genau den Plan-Job', async () => {
@@ -438,7 +444,7 @@ await check('Katalog-Persistenz: Antworten, Freigabe, einmaliger Start', async (
   assert.equal(again.mission.id, fromCatalog.mission.id)
 })
 
-await check('Veto verhindert den Plan-Job, Reopen oeffnet nur die Entscheidung', async () => {
+await check('Nur ein erschoepftes Battle blockt den Plan-Job', async () => {
   const run = await intake.runIntake({
     task: 'Refactor die Tests und starte ein Team-Meeting.',
     mode: 'mission',
@@ -452,18 +458,36 @@ await check('Veto verhindert den Plan-Job, Reopen oeffnet nur die Entscheidung',
     deps: { planBattlePins: async () => ({ pins }) },
   })
   const result = await orch.runTeamMeetingJob(vetoStart.job, {
-    runBattle: async ({ missionId }) => ({ battle: makeBattle(missionId), answerCalls: 5, voteCalls: 5 }),
+    // Zwei gueltige Team-Lead-Vetos in jeder Runde, auch mit letzter Besetzung:
+    // mehr geht nicht. Das ist der einzige verbliebene Block.
+    runBattleFloor: async ({ missionId }) => {
+      const battle = makeBattle(missionId)
+      return {
+        battle: {
+          ...battle,
+          status: 'awaiting_approval',
+          approval: null,
+          floor: { version: 1, rounds: 7, outcome: 'exhausted', vetoCount: 2, escalations: 5, directives: [] },
+        },
+        rounds: 7,
+        outcome: 'exhausted',
+        vetoCount: 2,
+        escalations: 5,
+        directives: [],
+        summary: '7 Runde(n), Ausgang exhausted, 2 gueltige(s) Veto(s), 5 Eskalation(en)',
+      }
+    },
   })
   const battleId = JSON.parse(result.result).battleId
-  const vetoed = await mission.vetoBattleForMission(battleId, { note: 'nicht jetzt' })
-  assert.equal(vetoed.battle.status, 'vetoed')
+  const storedBattle = battleStore.getBattle(battleId)
+  assert.equal(storedBattle.status, 'awaiting_approval')
+  assert.equal(storedBattle.floor.outcome, 'exhausted')
   const blocked = mission.getMission(vetoStart.mission.id)
   assert.equal(blocked.state, 'blocked')
   assert.equal(blocked.stages.find((entry) => entry.stage === 'plan').jobId, null)
-  assert.equal(blocked.stages.find((entry) => entry.stage === 'team-meeting').state, 'vetoed')
+  assert.equal(blocked.stages.find((entry) => entry.stage === 'team-meeting').state, 'awaiting_approval')
   const reopened = await mission.reopenBattleForMission(battleId)
   assert.equal(reopened.battle.status, 'awaiting_approval')
-  assert.equal(mission.getMission(vetoStart.mission.id).stages.find((entry) => entry.stage === 'team-meeting').state, 'awaiting_approval')
 })
 
 await check('Veto nach freigegebenem Plan ist zu spaet', async () => {
@@ -543,7 +567,9 @@ await check('Ungueltiger Team-Meeting-Kontext markiert die Stufe als failed', as
     runBattle: async ({ missionId }) => ({ battle: makeBattle(missionId), answerCalls: 5, voteCalls: 5 }),
   })
   assert.equal(retryRun.state, 'complete')
-  assert.equal(mission.getMission(badStart.mission.id).stages.find((entry) => entry.stage === 'team-meeting').state, 'awaiting_approval')
+  const retried = mission.getMission(badStart.mission.id)
+  assert.equal(retried.stages.find((entry) => entry.stage === 'team-meeting').state, 'complete')
+  assert.equal(retried.state, 'running')
   assert.ok(battleStore.battleForMission(badStart.mission.id))
 })
 
@@ -605,7 +631,7 @@ await check('Echter 5-Rollen-Battle: Stub 7810, Job-Exit 0, Trace ohne Fehler', 
       })
     })
 
-    const stubModels = Array.from({ length: 5 }, (_, index) => ({
+    const stubModels = Array.from({ length: battle.BATTLE_OF }, (_, index) => ({
       id: `battle-stub-model-${index}`,
       capability: {
         declared: true,
@@ -627,8 +653,8 @@ await check('Echter 5-Rollen-Battle: Stub 7810, Job-Exit 0, Trace ohne Fehler', 
       catalog,
       deps: { chooseRoute: chooseStubRoute, learnedVectorFor },
     })
-    assert.equal(new Set(stubPins.map((pin) => pin.model)).size, 5)
-    assert.equal(new Set(stubPins.map((pin) => pin.fingerprint)).size, 5)
+    assert.equal(new Set(stubPins.map((pin) => pin.model)).size, battle.BATTLE_OF)
+    assert.equal(new Set(stubPins.map((pin) => pin.fingerprint)).size, battle.BATTLE_OF)
     assert.equal(battle.validatePins(stubPins).ok, true)
 
     const started = await mission.startMission({
@@ -647,7 +673,7 @@ await check('Echter 5-Rollen-Battle: Stub 7810, Job-Exit 0, Trace ohne Fehler', 
       return realChat(args)
     }
     await orch.runTeamMeetingJob(started.job, { chat: captureChat })
-    assert.equal(capturedRoutes.length, 10)
+    assert.equal(capturedRoutes.length, battle.BATTLE_OF * 2)
     assert.ok(capturedRoutes.every((route) => typeof route.model.baseUrl === 'string' && route.model.baseUrl.length > 0))
     assert.ok(capturedRoutes.every((route) => route.model.baseUrl === STUB_BASE))
     assert.ok(capturedRoutes.every((route) => ['bearer', 'x-api-key', 'none'].includes(route.model.auth)))
@@ -657,15 +683,17 @@ await check('Echter 5-Rollen-Battle: Stub 7810, Job-Exit 0, Trace ohne Fehler', 
     assert.equal(job.exit, 0)
     assert.equal(job.error, null)
     const stage = mission.getMission(started.mission.id).stages.find((entry) => entry.stage === 'team-meeting')
-    assert.equal(stage.state, 'awaiting_approval')
+    assert.equal(stage.state, 'complete')
     const stored = battleStore.battleForMission(started.mission.id)
     assert.ok(stored)
-    assert.equal(stored.answers.length, 5)
-    assert.equal(stored.vote.ballots.length, 5)
-    assert.equal(stored.protocol.of, 5)
-    assert.ok(stored.protocol.questions.length > 0 && stored.protocol.questions.every((question) => question.of === 5))
-    assert.equal(stored.vote.of, 5)
-    assert.equal(stored.status, 'awaiting_approval')
+    assert.equal(stored.answers.length, battle.BATTLE_OF)
+    assert.equal(stored.vote.ballots.length, battle.BATTLE_OF)
+    assert.equal(stored.protocol.of, battle.BATTLE_OF)
+    assert.ok(stored.protocol.questions.length > 0 && stored.protocol.questions.every((question) => question.of === battle.BATTLE_OF))
+    assert.equal(stored.vote.of, battle.BATTLE_OF)
+    // Der echte 5-Rollen-Lauf stimmt selbst ab und gibt sich selbst frei.
+    assert.equal(stored.status, 'approved')
+    assert.equal(stored.approval.by, 'battle')
     assert.equal(battle.validateBattle(stored).ok, true)
 
     // Die Freigabe ist die einzige Tuer zum Plan-Job. Der echte Stub-Lauf
@@ -688,8 +716,8 @@ await check('Echter 5-Rollen-Battle: Stub 7810, Job-Exit 0, Trace ohne Fehler', 
     // Warten, bis die Stub-Zeilen aus dem Pipe vollstaendig da sind.
     await new Promise((resolve) => setTimeout(resolve, 100))
     const stubLines = stubLog.split(/\r?\n/).filter((line) => line.startsWith('stub-battle'))
-    assert.equal(stubLines.filter((line) => line.startsWith('stub-battle answer')).length, 5)
-    assert.equal(stubLines.filter((line) => line.startsWith('stub-battle vote')).length, 5)
+    assert.equal(stubLines.filter((line) => line.startsWith('stub-battle answer')).length, battle.BATTLE_OF)
+    assert.equal(stubLines.filter((line) => line.startsWith('stub-battle vote')).length, battle.BATTLE_OF)
     for (const role of battle.BATTLE_PANEL.map((panel) => panel.role)) {
       const answer = stubLines.find((line) => line.startsWith(`stub-battle answer role=${role} `))
       const vote = stubLines.find((line) => line.startsWith(`stub-battle vote role=${role} `))
@@ -748,7 +776,7 @@ await check('runJob führt team_meeting über executeTeamMeetingJob aus (Pump)',
   assert.ok(stored)
   assert.equal(executedBattleId, stored.id)
   assert.equal(stored.missionId, pumpStart.mission.id)
-  assert.equal(mission.getMission(pumpStart.mission.id).stages.find((entry) => entry.stage === 'team-meeting').state, 'awaiting_approval')
+  assert.equal(mission.getMission(pumpStart.mission.id).stages.find((entry) => entry.stage === 'team-meeting').state, 'complete')
   // Der Pump bleibt fuer den Fehlerfall unten offen; dort wird dieselbe
   // Instanz benutzt und erst am Ende geschlossen.
 })

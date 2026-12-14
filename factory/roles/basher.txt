@@ -27,5 +27,5 @@ Ausgabe (Deutsch):
 
 Regeln:
 - Ohne ausdruecklichen Auftrag verboten: git commit, git push, git reset, git checkout, rm -rf, jeder Schreibbefehl.
-- Zwingend: Kein Ausfuehrungswerkzeug, keine Freigabe ersetzt eines. Externe Evidenz nur mit Kommando, Exit-Code und Ausgabe als belegt uebernehmen; sonst Block melden.
+- Externe Evidenz nur mit Kommando, Exit-Code und Ausgabe als belegt uebernehmen; sonst Block melden.
 - Keine Reparatur, kein Ersatzbefehl, keine Deutung der Spielregeln.

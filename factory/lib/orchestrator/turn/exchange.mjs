@@ -2,7 +2,7 @@
 // Die Reihenfolge der Traces und der Abbruch nach `contractRetries` sind aus
 // `runJob` uebernommen; nur die Schleife ist in Schritte geteilt.
 import { config, ROOT } from '../../store.mjs'
-import { all } from '../../db.mjs'
+import { all, get } from '../../db.mjs'
 import { trace } from '../../trace.mjs'
 import { emitStage } from '../../events/emit.mjs'
 import { chat } from '../../llm.mjs'
@@ -10,10 +10,11 @@ import { agentStatuses } from '../../agent-state.mjs'
 import { MANAGER_ROLES } from '../../domain/hierarchy.mjs'
 import { independenceProofFor, isReviewRole, reviewReferencesFor } from '../../review-independence.mjs'
 import { reviewSubmission } from '../../model-router.mjs'
-import { normalizeContract, validateContract, extractContractResult, evidenceProblem } from '../../domain/contract.mjs'
+import { normalizeContract, validateContract, extractContractResult } from '../../domain/contract.mjs'
+import { missingInputProblem, resultEvidenceProblem } from '../../domain/result-evidence.mjs'
 import { maybeCompressOnModelSwitch } from '../../context-compression.mjs'
 import { consumeInbox } from '../manager.mjs'
-import { blockedWritesOf, directChildren } from '../prompt.mjs'
+import { blockedWritesOf, directChildren, successfulWritesOf } from '../prompt.mjs'
 import { makeStepHook } from './step-hook.mjs'
 import { releaseTurnRoute } from './route.mjs'
 
@@ -110,43 +111,6 @@ async function callModel(turn, attempt) {
   }
 }
 
-// Evidenz-Gate im Job-Pfad: `evidenceProblem` prueft Datei, Zeile, Ausbruch
-// und Symlink. Bisher rief nur das Missions-Gate die Funktion; ein normaler Job
-// kam mit `mission.mjs:99999` oder `fehlt.txt:1` als `complete` durch, waehrend
-// dieselbe Evidenz eine Mission stoppte. Geprueft werden nur Eintraege, die
-// eine Datei MIT Zeile behaupten — ein freier Satz bleibt gueltige Evidenz,
-// ein Zeilenbeleg muss aber stimmen. Ohne Arbeitsbaum gibt es keinen Beleg:
-// `job.workspaceRoot` setzt `setup.mjs`, der Rueckfall ist ROOT.
-// Nicht jede Evidenz ist ein Datei-Beleg: ein freier Satz ("Tests 12/12") ist
-// gueltige Evidenz, ein `datei:zeile` ist eine Behauptung, die stimmen muss.
-// Diese Auswahl ist die eine Regel dafuer, und `evidenceProblem` prueft sie.
-const FILE_CLAIM = /^[^\s:]+:\d+(?:-\d+)?$/
-
-function claimedEvidence(contract) {
-  const entries = Array.isArray(contract?.evidence) ? contract.evidence : []
-  return entries.filter((entry) => {
-    if (entry && typeof entry === 'object') {
-      return typeof entry.path === 'string' && Number.isInteger(Number(entry.line)) && Number(entry.line) > 0
-    }
-    return typeof entry === 'string' && FILE_CLAIM.test(entry.trim())
-  })
-}
-
-async function evidenceGateOf(turn) {
-  const { job } = turn
-  const claims = claimedEvidence(turn.contract)
-  if (!claims.length) return null
-  const problem = evidenceProblem({ evidence: claims }, job.workspaceRoot || ROOT)
-  await trace('job.evidence_gate', {
-    jobId: job.id,
-    role: job.role,
-    eintraege: claims.length,
-    ok: !problem,
-    problem,
-  })
-  return problem
-}
-
 // Fremdpruefung: den Nachweis schreibt die Runtime, nicht das Modell. Ein
 // Pruefer kann nicht belegen, wer ihn zugewiesen hat. Fehlt der Nachweis,
 // weist `validateContract` den Contract ab; fehlende Diversitaet ist ein
@@ -196,14 +160,49 @@ async function checkTurnContract(turn, response) {
   const phantomWrite = blockedWrites.length
     ? `${job.role} meldet ${turn.contract.status}, aber ${blockedWrites.length} Schreibaufruf(e) wurden blockiert (${blockedWrites[0].ziel || 'ohne Pfad'}: ${String(blockedWrites[0].fehler || '').slice(0, 160)}) — eine Datei, die nicht geschrieben wurde, ist kein Ergebnis`
     : null
-  const structural = validateContract(contractContext.catalog, job.role, turn.contract, boardStatusesOf(job), childRoles)
-  // Reihenfolge: Form vor Inhalt. Ein kaputter Contract bekommt die Formmeldung,
-  // ein formal gueltiger mit falschem Zeilenbeleg die Evidenzmeldung.
-  const evidenceIssue = structural ? null : await evidenceGateOf(turn)
-  turn.contractError = parseProblem || contractContext.error || (noChild ? `${job.role} hat keinen Kind-Job delegiert` : phantomWrite || structural || evidenceIssue)
+  await contractEvidenceProblem(turn, childRoles)
+  turn.contractError = parseProblem || contractContext.error || (noChild ? `${job.role} hat keinen Kind-Job delegiert` : phantomWrite || validateContract(contractContext.catalog, job.role, turn.contract, boardStatusesOf(job), childRoles) || turn.resultFailure)
   emitStage('validation', performance.now() - validateStarted, {
     jobId: job.id, sessionId: job.sessionId || null, role: job.role,
     extra: { ok: !turn.contractError, problem: turn.contractError || null },
+  })
+}
+
+// Status ist ein Befund: `partial` braucht einen fehlenden Eingang,
+// Erkundung/Editor brauchen Diff oder Messung. Die Zahlen kommen aus dem
+// Trace und der DB, nicht aus dem Bericht. Ein Verstoss ist ein Contract-
+// Fehler und geht durch denselben Retry wie ein kaputtes Feld.
+async function contractEvidenceProblem(turn, childRoles) {
+  const { job } = turn
+  const outcomeKnown = (table, id) => {
+    try { return Boolean(get(`SELECT 1 AS x FROM ${table} WHERE id = ? AND status = 'approved'`, id)) }
+    // Bestand: eine fehlende Tabelle ist kein vorhandener Eingang; sie zaehlt
+    // als unbekannt und damit als fehlend.
+    catch { return false }
+  }
+  const evidenceInput = missingInputProblem(turn.contract, {
+    root: job.workspaceRoot,
+    decisionKnown: (id) => outcomeKnown('contract_requests', id),
+    permissionKnown: (id) => outcomeKnown('permission_requests', id),
+  })
+  const writes = successfulWritesOf(job.id)
+  const evidenceResult = resultEvidenceProblem(turn.contract, {
+    role: job.role,
+    writes: writes.length,
+    children: childRoles.length,
+    root: job.workspaceRoot,
+    writable: Boolean(job.factoryWorktree),
+  })
+  turn.resultEvidence = { input: evidenceInput, result: evidenceResult }
+  turn.resultFailure = evidenceInput || evidenceResult || null
+  if (!turn.resultFailure) return
+  await trace('job.result_refused', {
+    jobId: job.id,
+    role: job.role,
+    status: turn.contract?.status || null,
+    grund: turn.resultFailure,
+    diff: writes.length,
+    kinder: childRoles.length,
   })
 }
 

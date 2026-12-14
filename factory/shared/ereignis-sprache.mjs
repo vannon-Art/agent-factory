@@ -190,15 +190,20 @@ const RULES = [
     say: (d) => ({ was: `${actor(d.role)} hat das Ergebnis in die vereinbarte Form gebracht.` }),
   },
   {
-    test: (t) => t === 'job.evidence_gate',
-    // Ein Beleg mit Datei und Zeile wird gegen den Arbeitsbaum geprueft. Der
-    // Satz nennt den Grund, nicht die Regel: der Leser will wissen, was fehlt.
-    say: (d) => (d.ok
-      ? { was: `${actor(d.role)} hat ${d.eintraege || 0} Beleg(e) mit Datei und Zeile abgegeben; sie stimmen.` }
-      : {
-        was: `${actor(d.role)} hat einen Beleg angeführt, den der Arbeitsbaum nicht hergibt.`,
-        dann: String(d.problem || 'Lass die Rolle den Beleg gegen die echte Datei prüfen.'),
-      }),
+    test: (t) => t === 'job.result_refused',
+    say: (d) => ({
+      was: `${actor(d.role)} hat ein Ergebnis abgegeben, das keinen Diff und keine gemessene Zahl trägt.`,
+      warum: 'Ein Bericht ohne prüfbares Ergebnis ist keine Arbeit.',
+      dann: 'Lass die Rolle den Diff oder die Messung nachliefern.',
+    }),
+  },
+  {
+    test: (t) => t === 'job.result_escalated',
+    say: (d) => ({
+      was: `Das Ergebnis von ${actor(d.role)} ist strittig; die nächste Ebene entscheidet.`,
+      warum: 'Die Rolle hat kein prüfbares Ergebnis geliefert.',
+      dann: 'Warte auf die Entscheidung des Panels.',
+    }),
   },
   {
     test: (t) => t === 'job.inbox_delivered',
