@@ -1,54 +1,159 @@
-name: build
+name: gate
 
+# Ein Lauf, eine Wahrheit: auf `main` und in jedem Pull Request läuft die volle
+# Prüfkette. Fail closed ist die Regel; nur ausdrücklich experimentelle
+# Funktionen dürfen warnen. Die Liste steht in `factory/shared/gate-policy.mjs`
+# und in `docs/GATE-POLICY.md` — nicht in diesem YAML versteckt.
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags: ['v*', 'rc-*']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FACTORY_TEST_YIELD: "0"
+  # Fehlende Pflichtfälle sind rot, nicht still übersprungen.
+  FACTORY_STRICT_REQUIRED: "1"
+  npm_config_cache: ${{ github.workspace }}/.npm
+
 jobs:
-  build:
+  # Baseline, Inventar und volle lokale Kette. Kein `|| true`.
+  gate:
+    name: Volles Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-      - name: Abhängigkeiten
-        run: npm ci
-      - name: Version aus Tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
-      - name: Oberfläche bauen
-        run: npm run build:ui
-      - name: Daemon starten und prüfen
-        run: |
-          export FACTORY_DATA_DIR="$RUNNER_TEMP/data"
-          export FACTORY_PORT=7801
-          export FACTORY_WORKERS=0
-          node factory/server.mjs --ensure > "$RUNNER_TEMP/daemon.log" 2>&1 &
-          for i in $(seq 1 30); do
-            if curl -fsS "http://127.0.0.1:7801/api/health" > "$RUNNER_TEMP/health.json"; then break; fi
-            sleep 1
-          done
-          cat "$RUNNER_TEMP/health.json"
-          curl -fsS -o /dev/null "http://127.0.0.1:7801/"
-          curl -fsS -o /dev/null "http://127.0.0.1:7801/ui-dist/l4-app.js"
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Baseline und Inventar (Gate 0)
+        run: npm run test:docs
+      - name: Volle Kette (gate-probe, model-health, cast, verify)
+        run: npm run test:full
 
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+  # Serieller Block: Mission, Release, Progression, Delegation, Key-Pool.
+  separated:
+    name: Separierter Block
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Release anlegen
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - run: npm run test:separated
+
+  # Benchmarks und Scheduler: offline und deterministisch, deshalb scharf.
+  benchmarks:
+    name: Benchmarks und Scheduler
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Benchmark-Metrik (Mock, ohne Netz)
+        run: npm run bench:metric
+      - name: Benchmark-Suite
+        run: npm run test:benchmark
+      - name: Scheduler
+        run: npm run test:scheduler
+
+  # Oberfläche: gebauter Stand, responsive Prüfung und der Mockup-Lauf mit
+  # echten Messwerten (Startzeit, Tap, fps, CLS, Kontraste).
+  ui:
+    name: Oberfläche und Mockup
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Chromium
+        run: npx --no-install playwright-core install --with-deps chromium
+      - name: Oberfläche bauen
+        run: npm run build:ui
+      - name: Responsive-Prüfung
+        run: npm run test:ui
+      - name: Mockup-Messlauf
+        run: npm run test:mockup
+      - name: Bericht sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mockup-bericht
+          path: artifacts/mockup-demo
+          if-no-files-found: ignore
+
+  # Version: auf main darf sie nie fallen; auf einem Release-Zweig muss sie
+  # steigen. Kein Autopush, kein stiller Skip.
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Version prüfen
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then BASE="HEAD~1"; fi
+          node factory/tools/version-check.mjs --base "$BASE"
+
+  # Experimentell: braucht echte Schlüssel und Netz. Darf warnen, aber nur
+  # hier, nur mit diesem Etikett und nur nach ausdrücklicher Freigabe.
+  # experimental: bench-live
+  experimental:
+    name: Experimentell · Live-Benchmark (darf warnen)
+    if: github.event_name == 'workflow_dispatch' && vars.FACTORY_LIVE_BENCH == '1'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Live-Benchmark (Schlüssel aus der Umgebung)
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME"
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: npm run bench:metric:live -- --budget-usd 1
+      - name: Harness gegen echten Provider
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: npm run bench:harness

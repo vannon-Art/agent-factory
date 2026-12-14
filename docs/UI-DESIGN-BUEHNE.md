@@ -7,8 +7,15 @@ lesen nur diese Werte.
 ## Leitlinie
 
 Chat ist der Eingang, die Bühne ist der Zustand. Jede Bewegung zeigt einen
-echten Runtime-Zustand. Kann eine Animation diese Frage nicht beantworten
-(welcher Zustand hat sich geändert?), wird sie entfernt.
+echten Runtime-Zustand oder ein echtes Ereignis. Kann eine Animation diese
+Frage nicht beantworten (welches Ereignis war das?), wird sie entfernt.
+
+**Keine Dauerdekoration.** Es gibt keinen Staub, der nur der Optik wegen
+driftet, und keine Kamera, die ohne Anlass schwenkt. Der Status-Poll ist ein
+Ereignis: jeder neue Stand schickt einen Tick durch den Graphen (Ring,
+Kantenlauf). Danach steht das Bild ruhig. Schleifen laufen nur, solange ein
+echter Zustand sie trägt (`laeuft`, `wartet`, `blockiert`). `prefers-reduced-motion`
+schaltet Tick und Schleifen ab; die Information bleibt vollständig.
 
 ## Farben (Tokens, Kontrast gemessen)
 
@@ -57,9 +64,10 @@ Alle Textwerte liegen über 4,5:1, alle Zustandsflächen über 3:1.
 | Chatnachricht erscheint | neue Nachricht ist da | 240 ms | Eintritt `cubic-bezier(.22,1,.36,1)` |
 | Chat → Bühne (Lichtvorhang) | Arbeit hat begonnen | 780 ms | Eintritt, einmalig |
 | Boot-Figur tritt ins Licht | Figur ist geladen | 620 ms | Eintritt, Versatz 90 ms |
-| Figur arbeitet | jemand arbeitet gerade | 2 200 ms Loop | `ease-in-out` |
-| Figur wartet | wartet auf Antwort | 3 400 ms Loop | `ease-in-out` |
-| Figur blockiert | braucht eine Entscheidung | 1 800 ms Loop | `ease-in-out` |
+| Status-Poll | der Stand ist frisch | 1 200 ms | lineare Spur, einmal |
+| Figur arbeitet | jemand arbeitet gerade (Zustand) | 2 200 ms Loop | `ease-in-out` |
+| Figur wartet | wartet auf Antwort (Zustand) | 3 400 ms Loop | `ease-in-out` |
+| Figur blockiert | braucht eine Entscheidung (Zustand) | 1 800 ms Loop | `ease-in-out` |
 | Figur fertig | Abschluss ist eingetreten | 620 ms | `ease-out`, einmalig |
 | Figur Fehler | Fehlschlag ist eingetreten | 420 ms | `ease-in-out`, einmalig |
 | Partikel | ein echtes Ereignis (Start, Erfolg, Blockade) | 900 ms | `ease-out`, einmalig |
@@ -76,9 +84,18 @@ Eintritt, reduzierende Bewegung ersetzt Bewegung durch kurze Blende.
 | Ebene | Technik | Begründung |
 |---|---|---|
 | Chat, Karten, Karteninhalte, Formulare | DOM | Text muss lesbar, markierbar, per Tastatur und Screenreader bedienbar sein; Eingabefelder brauchen native Fokus-/Tastaturbehandlung |
-| Graph-Bühne (Knoten, Kanten, Licht, Partikel) | Canvas 2D | viele bewegte Objekte pro Frame, Tiefensortierung, Parallax und Kamera; DOM würde bei jedem Frame Layout kosten |
-| Figuren in Knoten | vorgeladene `Image`-Objekte im Canvas | ein Bild pro Rolle, kein Nachladen im Frame |
+| Graph-Bühne (Knoten, Kanten, Licht, Tick, Partikel) | Canvas 2D | viele bewegte Objekte pro Frame, Tiefensortierung, Parallax und Kamera; DOM würde bei jedem Frame Layout kosten |
+| Figuren | vorgeladene `Image`-Objekte im Canvas | eine Zustandspose pro Rolle (`state-<figur>-<zustand>-cut.png`), kein Nachladen im Frame |
+| Raumplatte | Anime-Hintergrund aus dem Store, einmal ins Offscreen-Canvas gemalt | ein Bild pro Frame kostete messbar Bildrate (37 → 53 fps nach dem Umbau); dieselbe Kunstrichtung wie die Figuren, kein 3D-Wechsel |
 | Atmosphäre/Shader | derzeit keine WebGL-Schicht | noch kein Effekt mit Datenbezug, der Canvas übersteigt; ein Shader ohne Ereignis wäre Dekoration |
+
+## Artstyle
+
+Eine Richtung: 2D-Anime. Figuren-Cutouts, Zustandsposen und Hintergrund stammen
+aus demselben Store und derselben Zellschattierung. Die isometrischen
+3D-Platten (`bureau-office-plate.png`, `room-*`) bleiben außen vor — sie gehören
+zur alten Bureau-Szene und werden hier nicht als Bühne verwendet. Fehlt ein
+Anime-Bild, bleibt die Fläche neutral statt auf einen fremden Stil zu wechseln.
 
 Performance-Regeln im Canvas: Geräte-Pixel-Ratio gedeckelt (2, bei gemessener
 Schwäche 1,5), Tiefensortierung, Schatten als Ellipse, Kantenfluss nur bei
