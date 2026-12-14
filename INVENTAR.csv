@@ -522,7 +522,7 @@
 "factory/test/catalog-drift.mjs","factory/test","9709","174","mjs","Der Drift-Test: eine Menge, vier Buecher, ein Abgleich."
 "factory/test/catch-hygiene.mjs","factory/test","4204","98","mjs","Testaufbau: Fehler absichtlich ignoriert"
 "factory/test/catch-logs.mjs","factory/test","3718","87","mjs","Drei Stellen fingen Fehler und taten nichts. Ein Kommentar ist kein Beleg:"
-"factory/test/checks.mjs","factory/test","70274","2220","mjs","Pflichtfaelle je Suite. Geschrieben von `npm run checks:record` aus einem"
+"factory/test/checks.mjs","factory/test","70612","2229","mjs","Pflichtfaelle je Suite. Geschrieben von `npm run checks:record` aus einem"
 "factory/test/ci-plan.mjs","factory/test","5724","113","mjs","Der CI-Planer ist die Stelle, an der ein Diff zu Jobs wird. Ein Fehler hier"
 "factory/test/cleanup.mjs","factory/test","1200","29","mjs","Temp-Baum loeschen, ohne den Lauf zu toeten."
 "factory/test/commit-gate.mjs","factory/test","7381","134","mjs","!/usr/bin/env node"
