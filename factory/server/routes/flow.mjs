@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { ROOT, config } from '../../lib/store.mjs'
 import { json, bodyOf } from '../../lib/http.mjs'
 import {
-  enqueue, enqueueBatch, job, releaseJob, messageJob, cancelJob, setJobPriority,
+  enqueue, enqueueBatch, job, releaseJob, messageJob, cancelJob, setJobPriority, setJobTask,
 } from '../../lib/orchestrator.mjs'
 import { trace } from '../../lib/trace.mjs'
 import { lastRunForJob } from '../../lib/last-run.mjs'
@@ -293,7 +293,16 @@ export async function flowRoutes({ req, res, url, route }) {
   if (jobPriority && req.method === 'PATCH') {
     requireSameOrigin(req)
     const id = decodeURIComponent(jobPriority[1])
-    const changed = setJobPriority(id, (await bodyOf(req)).priority)
+    const body = await bodyOf(req)
+    // Beides in einem Pfad: eine Zeile, ein Endpunkt, ein Ziel. `task` ohne
+    // `priority` ist eine Textaenderung, sonst beides zusammen.
+    if (body.task !== undefined) {
+      const changed = setJobTask(id, body.task)
+      await trace('job.task_changed', { jobId: id, zeichen: String(changed.task).length, oldZeichen: String(changed.previous || '').length, state: changed.state })
+      json(res, 200, changed)
+      return true
+    }
+    const changed = setJobPriority(id, body.priority)
     await trace('job.priority_changed', { jobId: id, von: changed.previous, zu: changed.priority, state: changed.state })
     json(res, 200, changed)
     return true

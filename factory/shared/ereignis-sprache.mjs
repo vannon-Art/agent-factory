@@ -258,6 +258,13 @@ const RULES = [
     }),
   },
   {
+    test: (t) => t === 'job.task_changed',
+    say: (d) => ({
+      was: 'Der Text eines wartenden Auftrags wurde geändert.',
+      warum: 'Der Agent liest beim Start den neuen Text, nicht den alten.',
+    }),
+  },
+  {
     test: (t) => t === 'job.state_refused',
     say: () => ({ was: 'Die Fabrik hat einen Wechsel des Zustands abgelehnt, weil die Regel ihn nicht erlaubt.' }),
   },

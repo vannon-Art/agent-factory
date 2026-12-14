@@ -179,6 +179,27 @@ export function setJobPriority(id, priority) {
   return { id, priority: value, previous: Number(row.priority || 0), state: row.state }
 }
 
+// Der Auftragstext einer wartenden Zeile ist kein Kommentar: der Worker liest
+// ihn beim Claim aus der DB. Eine Aenderung vor dem Claim kommt deshalb beim
+// ausfuehrenden Agenten an. Laufende und fertige Zeilen bleiben unberuehrt —
+// dort ist der Text Teil des laufenden Vertrags.
+export function setJobTask(id, task) {
+  const text = String(task ?? '').trim()
+  if (text.length < 3) {
+    throw Object.assign(new Error('task muss mindestens 3 Zeichen haben'), { code: 'bad_request', feld: 'task' })
+  }
+  if (text.length > 8000) {
+    throw Object.assign(new Error('task ist laenger als 8000 Zeichen'), { code: 'bad_request', feld: 'task' })
+  }
+  const row = get('SELECT id, state, task FROM jobs WHERE id = ?', id)
+  if (!row) throw Object.assign(new Error('Job unbekannt'), { code: 'not_found' })
+  if (!['queued', 'waiting'].includes(String(row.state))) {
+    throw Object.assign(new Error(`Text nur fuer wartende Jobs (state=${row.state})`), { code: 'conflict', feld: 'task' })
+  }
+  run('UPDATE jobs SET task = ? WHERE id = ?', text, id)
+  return { id, task: text, previous: row.task, state: row.state }
+}
+
 export async function cancelJob(id, input = {}) {
   const ws = findJobStoreId('jobs', 'id', id)
   return ws === null ? cancelJobInStore(id, input) : withJobStore(ws, () => cancelJobInStore(id, input))

@@ -34,7 +34,7 @@ export { enqueueBatch, enqueue } from './job-queue.mjs'
 export { inboxRows, inboxNote, wakesManager } from './orchestrator/manager.mjs'
 export { fitPromptText } from './orchestrator/prompt.mjs'
 export {
-  releaseJob, messageJob, cancelJob, setJobPriority, boardPost, rolesList, registerRole, agentsList, retireAgent,
+  releaseJob, messageJob, cancelJob, setJobPriority, setJobTask, boardPost, rolesList, registerRole, agentsList, retireAgent,
   spawnAgent, removeRole, setRoleMode, runsList, job, boardState, scheduleSkillOutjob,
 } from './orchestrator/api.mjs'
 export { init, heartbeatNow, runTeamMeetingJob, jobRunnableProblem, status, shutdown }

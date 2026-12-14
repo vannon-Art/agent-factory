@@ -226,6 +226,9 @@ function jobEntry(j, jobList, model) {
     sessionId: j.sessionId || null,
     workspace: j.workspace || null,
     state: j.state,
+    // Die Queue sortiert nach priority; ohne das Feld konnte die UI eine
+    // gespeicherte Prioritaet nach dem Neuladen nicht anzeigen.
+    priority: Number(raw?.priority || 0),
     status: j.status || null,
     exit: j.exit ?? null,
     // Ohne error im Status-Payload kann die UI einen blockierten Job nicht

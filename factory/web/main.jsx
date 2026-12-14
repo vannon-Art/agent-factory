@@ -1,10 +1,10 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from './App.jsx'
+import { NeuApp } from './neu/NeuApp.jsx'
 
 let activeRoot = null
 
-export function mountL4App(container, { store, stageBridge }) {
+export function mountL4App(container) {
   if (!container) throw new Error('Mount-Container fehlt')
   if (activeRoot) {
     // Aufraeumen: ein bereits abgebauter Root ist kein Fehler.
@@ -12,7 +12,7 @@ export function mountL4App(container, { store, stageBridge }) {
   }
   container.innerHTML = ''
   activeRoot = createRoot(container)
-  activeRoot.render(<App store={store} stageBridge={stageBridge} />)
+  activeRoot.render(<NeuApp />)
   return {
     unmount: () => {
       // Aufraeumen: ein bereits abgebauter Root ist kein Fehler.
@@ -22,4 +22,4 @@ export function mountL4App(container, { store, stageBridge }) {
   }
 }
 
-export { App }
+export { NeuApp }

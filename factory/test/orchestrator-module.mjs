@@ -22,7 +22,7 @@ const FROZEN_EXPORTS = [
   'inboxNote', 'inboxRows', 'init', 'job', 'jobRunnableProblem', 'messageJob',
   'normalizeCheckedRoles', 'readThread', 'registerRole', 'releaseJob', 'removeRole',
   'retireAgent', 'rolesList', 'runTeamMeetingJob', 'runsList', 'scheduleSkillOutjob',
-  'setJobPriority', 'setRoleMode', 'shutdown', 'spawnAgent', 'status', 'threads', 'wakesManager',
+  'setJobPriority', 'setJobTask', 'setRoleMode', 'shutdown', 'spawnAgent', 'status', 'threads', 'wakesManager',
 ]
 
 let failed = 0
