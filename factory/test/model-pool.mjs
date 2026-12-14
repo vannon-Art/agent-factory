@@ -6,6 +6,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { stripProviderKeys } from './provider-env.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const TMP = path.join(ROOT, 'factory', 'test', '.model-pool-test')
@@ -370,7 +371,10 @@ try {
   const apiBase = `http://127.0.0.1:${daemonPort}`
 
   const daemonEnv = {
-    ...process.env,
+    // Der Daemon bootstrapped eine frische DB mit Template-Pool-Modellen.
+    // Ambient-Keys wuerden diesen Pool ueber andere Provider erweitern; der
+    // Test "leerer Pool" waere dann nur noch der leere aktive Provider.
+    ...stripProviderKeys(process.env),
     FACTORY_PORT: String(daemonPort),
     FACTORY_HOST: '127.0.0.1',
     FACTORY_DATA_DIR: path.relative(ROOT, API_TMP),
@@ -424,6 +428,16 @@ try {
 
   try {
     ok('pool.http_daemon', await waitFor(`${apiBase}/api/health`), String(daemonPort))
+
+    // Der Startbestand der Werkbank ist bewusst gefuellt (Bootstrap). Fuer die
+    // folgenden Faelle ist der Pool aber eine leere Ausgangslage: sonst misst
+    // der Test die Bootstrap-Auswahl statt die Nutzerauswahl.
+    const bootPool = await json('/api/pool')
+    for (const entry of bootPool.data.models || []) {
+      await post('/api/config/models/remove', { provider: entry.provider, model: entry.model })
+    }
+    const clearedPool = await json('/api/pool')
+    ok('pool.http_initial_empty', clearedPool.data.totals?.models === 0, JSON.stringify(clearedPool.data.totals || {}))
 
     // Oeffentliche /models ohne Key: der leere Key darf keinen Bearer-Header erzwingen.
     const fetched = await post('/api/config/models/fetch', { provider: 'nvidia' })

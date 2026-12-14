@@ -415,6 +415,14 @@ export const NATIVE_SUITES = [
   // Reine Textpruefung, kein Daemon; ohne diesen Eintrag waere das Dokument
   // wieder nur eine Behauptung.
   { key: 'uiRuntimeContract', script: 'ui-runtime-contract.mjs', estMs: 150, fast: true },
+  // Benchmark-Metrik: eingefrorene Aufgaben, gepaarte Arme, getrennte
+  // Falsch-Paesse, Hit-Zones und Konfidenzintervalle. Vier Mock-Laeufe,
+  // kein Netz; gemessen 3,0 s am 14.12.2026.
+  { key: 'benchmarkMetric', script: 'benchmark-metric.mjs', estMs: 4000, fast: true },
+  // Commit-Gate: offene Eskalationen blockieren, normalisieren ohne Erfinden,
+  // Aufloesen nur mit Notiz. Dazu der Nachweis, dass die CI keinen Autofix
+  // mehr faehrt. Kein Daemon, kein Netz; gemessen 0,6 s.
+  { key: 'commitGate', script: 'commit-gate.mjs', estMs: 4000, fast: true },
   // Legacy-Team und Kompression: eigene Temp-DB, kein Netz, kein LLM. Die zwei
   // schnellen Suiten sichern Identitaet, Jobbindung und die Verdichtungsbuchhaltung.
   { key: 'legacyTeam', script: 'legacy-team.mjs', estMs: 250 },
