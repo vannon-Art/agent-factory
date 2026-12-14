@@ -9,7 +9,7 @@ import { pickKey, observe, contextFits, keyId, keyCount, rpmLimitFor } from './r
 import { trace } from './trace.mjs'
 import { buildRequest, usageTokens } from './llm/request.mjs'
 import { runToolCalls } from './llm/tool-calls.mjs'
-import { chatResult } from './llm/result.mjs'
+import { chatResult, usageCounters } from './llm/result.mjs'
 import { chooseReasoningEffort, recordReasoningChoice } from './reasoning.mjs'
 import { keysBusy } from './llm/errors.mjs'
 import { SERVER_RULE, attemptBudget, classifyStatus } from './llm/status.mjs'
@@ -340,9 +340,7 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
       status,
       ms: Date.now() - started,
       tokens: used,
-      promptTokens: Number(usage?.prompt_tokens) || 0,
-      completionTokens: Number(usage?.completion_tokens) || 0,
-      promptBytes: promptBytesOf(messages),
+      ...usageCounters(usage, messages),
     })
     const message = data.choices?.[0]?.message || {}
     content = message.content || content
