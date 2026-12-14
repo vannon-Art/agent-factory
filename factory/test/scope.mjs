@@ -79,8 +79,8 @@ export const AREAS = Object.freeze({
     suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'rankingQualityRisk', 'rankingCostRisk'],
   },
   analytics: {
-    prefixes: ['factory/lib/analytics/', 'factory/lib/review-', 'factory/lib/run-summary.mjs'],
-    suites: ['analyticsRisk', 'analyticsTail', 'gammaCalibration', 'weightsDecay', 'runSummary', 'analyticsCusum', 'contextGammaGuard'],
+    prefixes: ['factory/lib/analytics/', 'factory/lib/review-', 'factory/lib/run-summary.mjs', 'factory/bench/'],
+    suites: ['analyticsRisk', 'analyticsTail', 'gammaCalibration', 'weightsDecay', 'runSummary', 'analyticsCusum', 'contextGammaGuard', 'benchmarkMetric'],
   },
   config: {
     prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs'],
@@ -106,7 +106,7 @@ export const AREAS = Object.freeze({
     // `uiBundleFresh` steht hier, weil `.gitattributes` und der Build die Bytes
     // der UI pruefen; die uebrigen UI-Suiten brauchen diesen Anlass nicht.
     prefixes: ['factory/test/', 'factory/tools/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/'],
-    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan'],
+    suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate'],
   },
   metrics: {
     // `factory/metrics/sync.mjs` schreibt nach `factory/data/metrics/`.
