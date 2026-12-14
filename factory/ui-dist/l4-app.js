@@ -21114,23 +21114,46 @@ function ls(e, { x: t, y: n, name: r, roleLabel: i, level: a, progressPct: o, ac
 	let f = Math.max(0, Math.min(1, Number(o) || 0));
 	return f > .001 && (e.strokeStyle = s || "#ffcf5c", e.globalAlpha = .75, e.lineWidth = 2, e.beginPath(), e.moveTo(t - u / 2, n + 18), e.lineTo(t - u / 2 + u * f, n + 18), e.stroke()), e.restore(), d;
 }
-function us(e, { width: t, height: n, gacha: r, images: i = {} }) {
+function us(e, t, n) {
+	let r = String(t || "").split(/\s+/).filter(Boolean), i = [], a = "";
+	for (let t of r) {
+		let r = a ? `${a} ${t}` : t;
+		e.measureText(r).width <= n || !a ? a = r : (i.push(a), a = t);
+	}
+	return a && i.push(a), i.slice(0, 2);
+}
+function ds(e, { card: t, cardW: n, cardH: r }) {
+	let i = n * .2, a = i * .78, o = -r * .08;
+	e.save(), e.strokeStyle = "#8d8578", e.fillStyle = "rgba(141,133,120,0.16)", e.lineWidth = Math.max(2, i * .09), e.beginPath(), e.arc(0, o, i * .3, Math.PI, 0), e.stroke(), as(e, -i / 2, o, i, a, 7), e.fill(), e.stroke(), e.textAlign = "center", e.textBaseline = "top", e.font = `500 ${Math.round(n * .055)}px ${ns}`, e.fillStyle = "rgba(255,226,190,0.58)", e.fillText("Sitz", 0, o + a + 18), e.font = `700 ${Math.round(n * .105)}px ${ns}`, e.fillStyle = "#f8efe0", e.fillText(os(e, String(t.roleLabel || t.role || ""), n * .84), 0, o + a + 38), e.font = `600 ${Math.round(n * .088)}px ${ns}`, e.fillStyle = "#8d8578", e.fillText(os(e, String(t.name || ""), n * .84), 0, o + a + 66), e.font = `500 ${Math.round(n * .05)}px ${ns}`, e.fillStyle = "rgba(248,240,228,0.52)", us(e, t.hint || "", n * .86).forEach((t, r) => {
+		e.fillText(t, 0, o + a + 96 + r * Math.round(n * .062));
+	}), e.fillStyle = "rgba(248,240,228,0.42)", e.fillText(os(e, String(t.note || ""), n * .86), 0, r / 2 - Math.round(n * .09)), e.restore();
+}
+function fs(e, { width: t, height: n, gacha: r, images: i = {} }) {
 	let a = r?.card;
 	if (!a) return;
 	let o = a.rarity || rs.common, s = Math.min(1, Math.max(0, (r.ageMs || 0) / (r.durationMs || 900))), c = 1 - (1 - s) ** 3, l = r.phase === "reveal" ? Math.min(1, s * 1.6) : 0, u = Math.min(t * .42, 260), d = u * 1.42, f = t / 2, p = n * .44, m = Math.abs(Math.cos(Math.PI * (1 - l)));
 	e.save(), e.globalAlpha = .86 * Math.min(1, (r.ageMs || 0) / 160), e.fillStyle = "rgba(4, 3, 2, 0.72)", e.fillRect(0, 0, t, n), e.globalAlpha = 1, e.translate(f, p - (1 - c) * 40), e.scale(Math.max(.02, m), 1), as(e, -u / 2, -d / 2, u, d, 14);
 	let h = e.createLinearGradient(0, -d / 2, 0, d / 2);
-	h.addColorStop(0, "rgba(26, 18, 13, 0.98)"), h.addColorStop(1, "rgba(10, 7, 5, 0.99)"), e.fillStyle = h, e.fill(), e.lineWidth = 2, e.strokeStyle = o.color, e.shadowColor = o.glow, e.shadowBlur = 28, e.stroke(), e.shadowBlur = 0, e.textAlign = "center", e.textBaseline = "top", e.font = `700 ${Math.round(u * .075)}px ${ns}`, e.fillStyle = o.color, e.fillText(o.label.toUpperCase(), 0, -d / 2 + 13);
-	let g = i.gachaFace, _ = u * .62, v = d * .44, y = -d / 2 + d * .13;
-	if (e.save(), as(e, -_ / 2, y, _, v, 10), e.clip(), e.fillStyle = "rgba(255,226,190,0.05)", e.fillRect(-_ / 2, y, _, v), g && g.complete !== !1 && g.width) {
-		let t = Math.max(_ / g.width, v / g.height), n = g.width * t, r = g.height * t;
-		e.drawImage(g, -n / 2, y + (v - r) / 2, n, r);
-		let i = e.createLinearGradient(0, y + v * .7, 0, y + v);
-		i.addColorStop(0, "rgba(12,8,6,0)"), i.addColorStop(1, "rgba(12,8,6,0.96)"), e.fillStyle = i, e.fillRect(-_ / 2, y + v * .7, _, v * .3);
+	h.addColorStop(0, "rgba(26, 18, 13, 0.98)"), h.addColorStop(1, "rgba(10, 7, 5, 0.99)"), e.fillStyle = h, e.fill();
+	let g = !!a.locked;
+	if (e.lineWidth = 2, e.strokeStyle = g ? "rgba(141,133,120,0.55)" : o.color, e.shadowColor = g ? "rgba(0,0,0,0)" : o.glow, e.shadowBlur = g ? 0 : 28, e.stroke(), e.shadowBlur = 0, e.textAlign = "center", e.textBaseline = "top", e.font = `700 ${Math.round(u * .075)}px ${ns}`, e.fillStyle = g ? "#8d8578" : o.color, e.fillText(g ? "GESPERRT" : o.label.toUpperCase(), 0, -d / 2 + 13), g) {
+		ds(e, {
+			card: a,
+			cardW: u,
+			cardH: d
+		}), e.restore();
+		return;
 	}
-	e.restore(), e.strokeStyle = "rgba(255,226,190,0.16)", e.lineWidth = 1, as(e, -_ / 2, y, _, v, 10), e.stroke(), e.font = `500 ${Math.round(u * .055)}px ${ns}`, e.fillStyle = "rgba(255,226,190,0.58)", e.fillText("Rolle", 0, y + v + 14), e.font = `700 ${Math.round(u * .105)}px ${ns}`, e.fillStyle = "#f8efe0", e.fillText(os(e, String(a.roleLabel || a.role || ""), u * .84), 0, y + v + 34), e.font = `600 ${Math.round(u * .088)}px ${ns}`, e.fillStyle = o.color, e.fillText(os(e, String(a.name || ""), u * .84), 0, y + v + 62), e.font = `500 ${Math.round(u * .062)}px ${ns}`, e.fillStyle = "rgba(248,240,228,0.72)", e.fillText(`Stufe ${a.level || 1}`, 0, y + v + 92), e.fillStyle = "rgba(248,240,228,0.5)", e.font = `500 ${Math.round(u * .05)}px ${ns}`, e.fillText(os(e, String(a.note || ""), u * .86), 0, d / 2 - Math.round(u * .09)), e.textAlign = "left", e.restore();
+	let _ = i.gachaFace, v = u * .62, y = d * .44, b = -d / 2 + d * .13;
+	if (e.save(), as(e, -v / 2, b, v, y, 10), e.clip(), e.fillStyle = "rgba(255,226,190,0.05)", e.fillRect(-v / 2, b, v, y), _ && _.complete !== !1 && _.width) {
+		let t = Math.max(v / _.width, y / _.height), n = _.width * t, r = _.height * t;
+		e.drawImage(_, -n / 2, b + (y - r) / 2, n, r);
+		let i = e.createLinearGradient(0, b + y * .7, 0, b + y);
+		i.addColorStop(0, "rgba(12,8,6,0)"), i.addColorStop(1, "rgba(12,8,6,0.96)"), e.fillStyle = i, e.fillRect(-v / 2, b + y * .7, v, y * .3);
+	}
+	e.restore(), e.strokeStyle = "rgba(255,226,190,0.16)", e.lineWidth = 1, as(e, -v / 2, b, v, y, 10), e.stroke(), e.font = `500 ${Math.round(u * .055)}px ${ns}`, e.fillStyle = "rgba(255,226,190,0.58)", e.fillText("Rolle", 0, b + y + 14), e.font = `700 ${Math.round(u * .105)}px ${ns}`, e.fillStyle = "#f8efe0", e.fillText(os(e, String(a.roleLabel || a.role || ""), u * .84), 0, b + y + 34), e.font = `600 ${Math.round(u * .088)}px ${ns}`, e.fillStyle = o.color, e.fillText(os(e, String(a.name || ""), u * .84), 0, b + y + 62), e.font = `500 ${Math.round(u * .062)}px ${ns}`, e.fillStyle = "rgba(248,240,228,0.72)", e.fillText(`Stufe ${a.level || 1}`, 0, b + y + 92), e.fillStyle = "rgba(248,240,228,0.5)", e.font = `500 ${Math.round(u * .05)}px ${ns}`, e.fillText(os(e, String(a.note || ""), u * .86), 0, d / 2 - Math.round(u * .09)), e.textAlign = "left", e.restore();
 }
-function ds(e, { actors: t = [], direction: n = null } = {}) {
+function ps(e, { actors: t = [], direction: n = null } = {}) {
 	if (!n || n.phase !== "escalation") return;
 	let r = Array.isArray(n.conflictRoles) ? n.conflictRoles : [], i = t.filter((e) => r.includes(e.role));
 	if (i.length < 2) return;
@@ -21139,21 +21162,21 @@ function ds(e, { actors: t = [], direction: n = null } = {}) {
 	e.fillStyle = "rgba(10, 7, 5, 0.82)", as(e, a - 46, o - 14, 92, 24, 6), e.fill(), e.strokeStyle = "#ff7a5c", e.lineWidth = 1, e.stroke(), e.fillStyle = "#ff7a5c", e.font = `700 11px ${ns}`, e.textAlign = "center", e.textBaseline = "middle", e.fillText("Konflikt", a, o - 1), e.restore();
 }
 // factory/ui/leitstand-room.js
-var fs = Math.PI * 2;
-function ps(e, t, n, r) {
+var ms = Math.PI * 2;
+function hs(e, t, n, r) {
 	return {
 		px: e / Ro * n,
 		py: t / 560 * r
 	};
 }
-function ms(e, t) {
+function gs(e, t) {
 	return {
 		x: (e?.x || 0) * 10 * t,
 		y: (e?.y || 0) * 6 * t
 	};
 }
-function hs(e, { width: t, height: n, image: r, cam: i, mood: a }) {
-	let o = ms(i, .35);
+function _s(e, { width: t, height: n, image: r, cam: i, mood: a }) {
+	let o = gs(i, .35);
 	if (e.save(), e.translate(o.x, o.y), r && r.complete !== !1 && r.width) {
 		let i = Math.max(t / r.width, n / r.height) * 1.03, a = r.width * i, o = r.height * i;
 		e.drawImage(r, (t - a) / 2, (n - o) / 2, a, o);
@@ -21165,8 +21188,8 @@ function hs(e, { width: t, height: n, image: r, cam: i, mood: a }) {
 	let s = e.createRadialGradient(t * .5, n * .32, 0, t * .5, n * .32, t * .7);
 	s.addColorStop(0, a === "storm" ? "rgba(130,165,205,0.10)" : "rgba(255,186,110,0.13)"), s.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = s, e.fillRect(0, 0, t, n);
 }
-function gs(e, { width: t, height: n, station: r, cam: i, active: a, hot: o, broken: s, time: c = 0 }) {
-	let l = ms(i, .95), { px: u, py: d } = ps(r.x, r.y, t, n), f = u + l.x, p = d + l.y, m = Math.max(40, t * .062) * (r.scale || .9), h = Math.max(5, n * .008);
+function vs(e, { width: t, height: n, station: r, cam: i, active: a, hot: o, broken: s, time: c = 0 }) {
+	let l = gs(i, .95), { px: u, py: d } = hs(r.x, r.y, t, n), f = u + l.x, p = d + l.y, m = Math.max(40, t * .062) * (r.scale || .9), h = Math.max(5, n * .008);
 	if (e.save(), r.layer === "front") {
 		if (a) {
 			let t = e.createRadialGradient(f, p - h, 0, f, p - h, m * .8);
@@ -21180,9 +21203,9 @@ function gs(e, { width: t, height: n, station: r, cam: i, active: a, hot: o, bro
 	let b = e.createLinearGradient(v, y, v + g, y + _);
 	if (s ? (b.addColorStop(0, "rgba(120, 34, 22, 0.9)"), b.addColorStop(1, "rgba(60, 16, 10, 0.9)")) : a ? (b.addColorStop(0, "rgba(126, 214, 255, 0.92)"), b.addColorStop(1, "rgba(56, 132, 190, 0.9)")) : (b.addColorStop(0, "rgba(38, 46, 52, 0.85)"), b.addColorStop(1, "rgba(22, 26, 30, 0.85)")), e.fillStyle = b, as(e, v + 2, y + 2, g - 4, _ - 4, 1), e.fill(), a) {
 		let t = p - n * .34, r = e.createRadialGradient(f, t, 0, f, t, m * 1.5);
-		r.addColorStop(0, o ? "rgba(255, 160, 110, 0.22)" : "rgba(255, 226, 180, 0.16)"), r.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = r, e.fillRect(f - m * 1.5, t - m * .8, m * 3, m * 1.6), e.fillStyle = o ? "rgba(255, 176, 120, 0.85)" : "rgba(255, 236, 200, 0.7)", e.beginPath(), e.ellipse(f, t, Math.max(6, m * .16), Math.max(3, m * .06), 0, 0, fs), e.fill();
+		r.addColorStop(0, o ? "rgba(255, 160, 110, 0.22)" : "rgba(255, 226, 180, 0.16)"), r.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = r, e.fillRect(f - m * 1.5, t - m * .8, m * 3, m * 1.6), e.fillStyle = o ? "rgba(255, 176, 120, 0.85)" : "rgba(255, 236, 200, 0.7)", e.beginPath(), e.ellipse(f, t, Math.max(6, m * .16), Math.max(3, m * .06), 0, 0, ms), e.fill();
 		let i = e.createRadialGradient(v + g / 2, y + _ / 2, 0, v + g / 2, y + _ / 2, m * .9);
-		i.addColorStop(0, o ? "rgba(255, 138, 88, 0.28)" : "rgba(126, 214, 255, 0.22)"), i.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = i, e.fillRect(f - m, y - _s(n), m * 2, p - y + _s(n)), e.save(), e.beginPath(), as(e, v + 2, y + 2, g - 4, _ - 4, 1), e.clip(), e.fillStyle = "rgba(255,255,255,0.22)";
+		i.addColorStop(0, o ? "rgba(255, 138, 88, 0.28)" : "rgba(126, 214, 255, 0.22)"), i.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = i, e.fillRect(f - m, y - ys(n), m * 2, p - y + ys(n)), e.save(), e.beginPath(), as(e, v + 2, y + 2, g - 4, _ - 4, 1), e.clip(), e.fillStyle = "rgba(255,255,255,0.22)";
 		for (let t = 0; t < 3; t += 1) {
 			let n = (g - 8) * (.3 + .2 * Math.abs(Math.sin(c / 900 + t)));
 			e.fillRect(v + 4, y + 5 + _ * .22 * t, n, 1.4);
@@ -21191,12 +21214,12 @@ function gs(e, { width: t, height: n, station: r, cam: i, active: a, hot: o, bro
 	}
 	e.restore();
 }
-function _s(e) {
+function ys(e) {
 	return e * .12;
 }
-function vs(e, { width: t, height: n, failures: r = 0, cam: i }) {
+function bs(e, { width: t, height: n, failures: r = 0, cam: i }) {
 	if (!r) return;
-	let a = ms(i, 1.15), o = Math.min(9, r);
+	let a = gs(i, 1.15), o = Math.min(9, r);
 	e.save(), e.translate(a.x, a.y);
 	for (let r = 0; r < o; r += 1) {
 		let i = t * (.18 + r * .11 % .66) + r * 37 % 23, a = n * (.66 + r * .07 % .2), o = Math.max(8, t * .014), s = o * .66;
@@ -21204,8 +21227,8 @@ function vs(e, { width: t, height: n, failures: r = 0, cam: i }) {
 	}
 	e.restore();
 }
-function ys(e, { width: t, height: n, cam: r, time: i = 0 }) {
-	let a = ms(r, 1.5);
+function xs(e, { width: t, height: n, cam: r, time: i = 0 }) {
+	let a = gs(r, 1.5);
 	e.save(), e.translate(a.x, a.y);
 	let o = n * .9, s = e.createLinearGradient(0, o - n * .06, 0, n);
 	s.addColorStop(0, "rgba(6, 5, 4, 0)"), s.addColorStop(1, "rgba(4, 3, 2, 0.95)"), e.fillStyle = s, e.fillRect(0, o - n * .06, t, n * .16), e.strokeStyle = "rgba(0, 0, 0, 0.55)", e.lineWidth = Math.max(2, t * .0025);
@@ -21220,8 +21243,8 @@ function ys(e, { width: t, height: n, cam: r, time: i = 0 }) {
 	}
 	e.restore();
 }
-function bs(e, { width: t, height: n, cam: r, open: i, time: a = 0 }) {
-	let o = ms(r, .8), s = t * .045 + o.x, c = n * .2 + o.y, l = t * .035, u = n * .24;
+function Ss(e, { width: t, height: n, cam: r, open: i, time: a = 0 }) {
+	let o = gs(r, .8), s = t * .045 + o.x, c = n * .2 + o.y, l = t * .035, u = n * .24;
 	if (e.save(), e.fillStyle = "rgba(10, 8, 6, 0.85)", as(e, s, c, l, u, 2), e.fill(), !i) {
 		e.restore();
 		return;
@@ -21229,7 +21252,7 @@ function bs(e, { width: t, height: n, cam: r, open: i, time: a = 0 }) {
 	let d = e.createLinearGradient(s + l, c, s + l + t * .1, c + u);
 	d.addColorStop(0, "rgba(255, 198, 120, 0.30)"), d.addColorStop(1, "rgba(255, 198, 120, 0)"), e.fillStyle = d, e.beginPath(), e.moveTo(s + l, c), e.lineTo(s + l + t * .1, c - u * .05), e.lineTo(s + l + t * .1, c + u * 1.1), e.lineTo(s + l, c + u), e.closePath(), e.fill(), e.globalAlpha = .35 + .15 * Math.sin(a / 700), e.fillStyle = "rgba(255, 220, 160, 0.5)", e.fillRect(s + l - 2, c + 2, 2, u - 4), e.restore();
 }
-function xs(e, t) {
+function Cs(e, t) {
 	return [{
 		x: e * .3,
 		y: t * .12,
@@ -21243,8 +21266,8 @@ function xs(e, t) {
 	}];
 }
 // factory/ui/leitstand-actors.js
-var Ss = 96, Cs = 12e3, ws = 6e3, Ts = 3e5;
-function Es(e = []) {
+var ws = 96, Ts = 12e3, Es = 6e3, Ds = 3e5;
+function Os(e = []) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e) {
 		let e = String(n.role || "");
@@ -21266,13 +21289,13 @@ function Es(e = []) {
 	}
 	return t;
 }
-function Ds(e, t) {
+function ks(e, t) {
 	let n = [];
 	for (let r of e?.threads || []) {
 		let e = (Array.isArray(r?.comments) ? r.comments : []).at(-1);
 		if (!e) continue;
 		let i = Date.parse(e.at || e.createdAt || r?.updatedAt || "");
-		if (Number.isFinite(i) && t - i > Ts) continue;
+		if (Number.isFinite(i) && t - i > Ds) continue;
 		let a = String(e.author || e.role || ""), o = String(r?.role || "");
 		a && o && a !== o && n.push({
 			from: a,
@@ -21282,16 +21305,16 @@ function Ds(e, t) {
 	}
 	return n;
 }
-function Os({ role: e, jobInfo: t, now: n, talk: r }) {
+function As({ role: e, jobInfo: t, now: n, talk: r }) {
 	return r ? {
 		activity: "talk",
 		withRole: r
-	} : t?.running > 1 ? { activity: "overload" } : t?.running === 1 ? { activity: "work" } : t?.queued > 0 ? { activity: "think" } : t?.lastFailedAt && n - t.lastFailedAt < Cs ? { activity: "failed" } : t?.lastDoneAt && n - t.lastDoneAt < ws ? { activity: "cheer" } : { activity: "idle" };
+	} : t?.running > 1 ? { activity: "overload" } : t?.running === 1 ? { activity: "work" } : t?.queued > 0 ? { activity: "think" } : t?.lastFailedAt && n - t.lastFailedAt < Ts ? { activity: "failed" } : t?.lastDoneAt && n - t.lastDoneAt < Es ? { activity: "cheer" } : { activity: "idle" };
 }
-function ks({ agents: e = [], jobs: t = [], board: n = null, profiles: r = null, now: i = Date.now() }) {
-	let a = qo(e), o = Es(t), s = Ds(n, i), c = (e) => {
+function js({ agents: e = [], jobs: t = [], board: n = null, profiles: r = null, now: i = Date.now() }) {
+	let a = qo(e), o = Os(t), s = ks(n, i), c = (e) => {
 		let t = o.get(String(e.role || ""));
-		return t?.running ? 0 : t?.queued ? 1 : t?.lastFailedAt && i - t.lastFailedAt < Cs ? 2 : 3;
+		return t?.running ? 0 : t?.queued ? 1 : t?.lastFailedAt && i - t.lastFailedAt < Ts ? 2 : 3;
 	}, l = /* @__PURE__ */ new Map(), u = 0;
 	for (let t of [...e].sort((e, t) => c(e) - c(t) || String(e.createdAt || "").localeCompare(String(t.createdAt || "")))) {
 		let e = String(t.role || "");
@@ -21306,7 +21329,7 @@ function ks({ agents: e = [], jobs: t = [], board: n = null, profiles: r = null,
 		}
 	}
 	return [...l.values()].map((e, t) => {
-		let n = String(e.role || ""), c = r?.get?.(n) || null, l = Date.parse(e.createdAt || ""), u = Number.isFinite(l) && i - l < 3e5, d = a.get(String(e.id)) || null, f = s.find((e) => e.from === n || e.to === n) || null, p = Os({
+		let n = String(e.role || ""), c = r?.get?.(n) || null, l = Date.parse(e.createdAt || ""), u = Number.isFinite(l) && i - l < 3e5, d = a.get(String(e.id)) || null, f = s.find((e) => e.from === n || e.to === n) || null, p = As({
 			role: n,
 			jobInfo: o.get(n),
 			now: i,
@@ -21346,7 +21369,7 @@ function ks({ agents: e = [], jobs: t = [], board: n = null, profiles: r = null,
 		};
 	});
 }
-function As(e, t) {
+function Ms(e, t) {
 	if (!t) return [];
 	if (!e) return [{
 		x: t.x,
@@ -21365,8 +21388,8 @@ function As(e, t) {
 		y: t.y
 	}), r;
 }
-function js(e = [], t = 16) {
-	let n = Ss * Math.min(64, t) / 1e3;
+function Ns(e = [], t = 16) {
+	let n = ws * Math.min(64, t) / 1e3;
 	for (let t of e) {
 		let e = t.target;
 		if (!e) continue;
@@ -21374,7 +21397,7 @@ function js(e = [], t = 16) {
 			t.path = null, t.traveled = Math.max(0, t.traveled - n * 2);
 			continue;
 		}
-		t.path && t.path.length || (t.path = As({
+		t.path && t.path.length || (t.path = Ms({
 			x: t.x,
 			y: t.y
 		}, e));
@@ -21391,7 +21414,7 @@ function js(e = [], t = 16) {
 	}
 	return e;
 }
-function Ms(e) {
+function Ps(e) {
 	if (e.path && e.path.length) return {
 		pose: "walk",
 		seated: !1
@@ -21427,16 +21450,16 @@ function Ms(e) {
 		};
 	}
 }
-function Ns(e) {
+function Fs(e) {
 	return e.activity === "failed" ? "alarm" : e.activity === "overload" ? "hot" : e.activity === "work" ? "focus" : e.activity === "cheer" ? "warm" : e.activity === "think" ? "cool" : "calm";
 }
 Object.freeze({
-	WALK_SPEED: Ss,
-	FAIL_HOLD_MS: Cs,
-	CHEER_HOLD_MS: ws
+	WALK_SPEED: ws,
+	FAIL_HOLD_MS: Ts,
+	CHEER_HOLD_MS: Es
 });
 // factory/ui/leitstand-scene.js
-var Ps = Math.PI * 2, Fs = "\"Inter\", \"Segoe UI\", system-ui, sans-serif", Is = "\"Spectral\", \"Iowan Old Style\", Georgia, serif", Ls = Object.freeze({
+var Is = Math.PI * 2, Ls = "\"Inter\", \"Segoe UI\", system-ui, sans-serif", Rs = "\"Spectral\", \"Iowan Old Style\", Georgia, serif", zs = Object.freeze({
 	focus: "rgba(126, 214, 255, 0.26)",
 	hot: "rgba(255, 120, 70, 0.26)",
 	alarm: "rgba(255, 70, 60, 0.24)",
@@ -21444,7 +21467,7 @@ var Ps = Math.PI * 2, Fs = "\"Inter\", \"Segoe UI\", system-ui, sans-serif", Is 
 	cool: "rgba(150, 170, 255, 0.20)",
 	calm: "rgba(255, 200, 150, 0.14)"
 });
-function Rs(e, t, n, r = 4) {
+function Bs(e, t, n, r = 4) {
 	let i = String(t || "").split(/\s+/).filter(Boolean), a = [], o = "";
 	for (let t of i) {
 		let i = o ? `${o} ${t}` : t;
@@ -21457,20 +21480,20 @@ function Rs(e, t, n, r = 4) {
 	}
 	return a;
 }
-function zs(e, { width: t, height: n, dialogue: r }) {
+function Vs(e, { width: t, height: n, dialogue: r }) {
 	if (!r || !r.text) return;
 	let i = Math.round(t * .028), a = Math.max(104, Math.round(n * .235)), o = i, s = n - a - i, c = t - i * 2, l = r.accent || "#ffcf5c", u = Math.min(1, Math.max(0, (r.ageMs || 0) / 220));
 	e.save(), e.globalAlpha = u;
 	let d = e.createLinearGradient(0, s, 0, s + a);
 	d.addColorStop(0, "rgba(12, 9, 7, 0.82)"), d.addColorStop(1, "rgba(6, 4, 3, 0.94)"), as(e, o, s, c, a, Math.round(a * .06)), e.fillStyle = d, e.fill(), e.strokeStyle = "rgba(255, 226, 190, 0.16)", e.lineWidth = 1, e.stroke();
 	let f = Math.round(a * .26);
-	e.font = `600 ${Math.round(f * .5)}px ${Fs}`;
+	e.font = `600 ${Math.round(f * .5)}px ${Ls}`;
 	let p = Math.min(c * .62, Math.max(c * .24, e.measureText(r.name || "").width + 104));
-	e.save(), as(e, o + i * .5, s - f * .55, p, f, f * .35), e.fillStyle = "rgba(18, 12, 9, 0.96)", e.fill(), e.strokeStyle = l, e.globalAlpha = u * .75, e.stroke(), e.globalAlpha = u, e.fillStyle = l, e.textBaseline = "middle", e.fillText(String(r.name || "Konsole"), o + i * .5 + f * .4, s - f * .55 + f / 2), r.level && (e.font = `600 ${Math.round(f * .38)}px ${Fs}`, e.fillStyle = "rgba(255, 226, 190, 0.62)", e.textAlign = "right", e.fillText(`Lv ${r.level}`, o + i * .5 + p - f * .4, s - f * .55 + f / 2), e.textAlign = "left"), e.restore();
+	e.save(), as(e, o + i * .5, s - f * .55, p, f, f * .35), e.fillStyle = "rgba(18, 12, 9, 0.96)", e.fill(), e.strokeStyle = l, e.globalAlpha = u * .75, e.stroke(), e.globalAlpha = u, e.fillStyle = l, e.textBaseline = "middle", e.fillText(String(r.name || "Konsole"), o + i * .5 + f * .4, s - f * .55 + f / 2), r.level && (e.font = `600 ${Math.round(f * .38)}px ${Ls}`, e.fillStyle = "rgba(255, 226, 190, 0.62)", e.textAlign = "right", e.fillText(`Lv ${r.level}`, o + i * .5 + p - f * .4, s - f * .55 + f / 2), e.textAlign = "left"), e.restore();
 	let m = Math.max(13, Math.round(a * .155));
-	e.font = `400 ${m}px ${Is}`, e.fillStyle = "rgba(248, 240, 228, 0.94)", e.textBaseline = "top";
+	e.font = `400 ${m}px ${Rs}`, e.fillStyle = "rgba(248, 240, 228, 0.94)", e.textBaseline = "top";
 	let h = String(r.text).slice(0, Math.max(0, Math.floor(r.revealed || 0))), g = Math.round(m * 1.42);
-	if (Rs(e, h, c - i * 2.2, 3).forEach((t, n) => {
+	if (Bs(e, h, c - i * 2.2, 3).forEach((t, n) => {
 		e.fillText(t, o + i * 1.1, s + i * .95 + n * g);
 	}), r.done) {
 		let t = Math.sin(Date.now() / 380) * 2;
@@ -21480,20 +21503,20 @@ function zs(e, { width: t, height: n, dialogue: r }) {
 	}
 	e.restore();
 }
-function Bs(e, t, { width: n, height: r, cam: i, image: a, speaking: o, time: s, chips: c }) {
-	let l = ms(i, t.layer === "front" ? 1.15 : .9), u = ps(t.x, t.y, n, r), d = Number.isFinite(t.px) ? t.px : u.px, f = Number.isFinite(t.py) ? t.py : u.py, { pose: p, seated: m } = Ms(t), h = Ns(t), g = t.layer === "front" ? 1.05 : .72, _ = Number.isFinite(t.hPx) ? t.hPx : Math.max(80, r * .3) * (t.scale || .8) * g, v = m ? _ * .82 : _, y = p === "cheer" ? 5 : p === "walk" ? 2.4 : 1.1, b = Math.sin(s / (p === "walk" ? 220 : p === "work" ? 700 : 1200) + t.phase) * y, x = p === "work" ? -.02 : p === "failed" ? .05 : p === "talk" ? .01 : 0, S = p === "overload" ? (Math.random() - .5) * 2.4 : 0, C = d + l.x + S, w = r - Math.max(104, Math.round(r * .235)) - Math.round(n * .028) - 18, T = Math.min(f + l.y, w), E = !!a && a.height > a.width * 1.15, D = v * (E ? 1 : .82), O = a ? Math.min(D * (a.width / Math.max(1, a.height)), D * .9) : D * .6, k = T - D + b;
+function Hs(e, t, { width: n, height: r, cam: i, image: a, speaking: o, time: s, chips: c }) {
+	let l = gs(i, t.layer === "front" ? 1.15 : .9), u = hs(t.x, t.y, n, r), d = Number.isFinite(t.px) ? t.px : u.px, f = Number.isFinite(t.py) ? t.py : u.py, { pose: p, seated: m } = Ps(t), h = Fs(t), g = t.layer === "front" ? 1.05 : .72, _ = Number.isFinite(t.hPx) ? t.hPx : Math.max(80, r * .3) * (t.scale || .8) * g, v = m ? _ * .82 : _, y = p === "cheer" ? 5 : p === "walk" ? 2.4 : 1.1, b = Math.sin(s / (p === "walk" ? 220 : p === "work" ? 700 : 1200) + t.phase) * y, x = p === "work" ? -.02 : p === "failed" ? .05 : p === "talk" ? .01 : 0, S = p === "overload" ? (Math.random() - .5) * 2.4 : 0, C = d + l.x + S, w = r - Math.max(104, Math.round(r * .235)) - Math.round(n * .028) - 18, T = Math.min(f + l.y, w), E = !!a && a.height > a.width * 1.15, D = v * (E ? 1 : .82), O = a ? Math.min(D * (a.width / Math.max(1, a.height)), D * .9) : D * .6, k = T - D + b;
 	e.save(), e.globalAlpha = p === "idle" && !o ? .9 : 1;
 	let A = v * .22, j = e.createRadialGradient(C, T, 0, C, T, A);
-	if (j.addColorStop(0, "rgba(0,0,0,0.5)"), j.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = j, e.beginPath(), e.ellipse(C, T, A, A * .34, 0, 0, Ps), e.fill(), a && h !== "calm") {
+	if (j.addColorStop(0, "rgba(0,0,0,0.5)"), j.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = j, e.beginPath(), e.ellipse(C, T, A, A * .34, 0, 0, Is), e.fill(), a && h !== "calm") {
 		let t = O * .9, n = e.createRadialGradient(C, k + v * .45, t * .1, C, k + v * .45, t);
-		n.addColorStop(0, Ls[h] || Ls.calm), n.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = n, e.fillRect(C - t, k - t * .2, t * 2, v + t * .4);
+		n.addColorStop(0, zs[h] || zs.calm), n.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = n, e.fillRect(C - t, k - t * .2, t * 2, v + t * .4);
 	}
 	if (a) {
 		if (e.save(), e.translate(C, k + v), e.rotate(x), t.facing < 0 && e.scale(-1, 1), e.drawImage(a, -O / 2, -D, O, D), e.restore(), !E) {
 			let t = D * .16, n = e.createLinearGradient(0, k + D - t, 0, k + D);
 			n.addColorStop(0, "rgba(7,5,4,0)"), n.addColorStop(1, "rgba(7,5,4,0.94)"), e.fillStyle = n, e.fillRect(C - O * .62, k + D - t, O * 1.24, t);
 		}
-	} else e.fillStyle = "rgba(24, 17, 12, 0.92)", as(e, C - O / 2, k, O, v, O * .26), e.fill(), e.strokeStyle = t.accent || "rgba(255,226,190,0.45)", e.lineWidth = 2, e.stroke(), e.fillStyle = "rgba(255,226,190,0.7)", e.font = `700 ${Math.round(O * .4)}px ${Fs}`, e.textAlign = "center", e.textBaseline = "middle", e.fillText(String(t.name || "?").slice(0, 1).toUpperCase(), C, k + v * .42), e.textAlign = "left";
+	} else e.fillStyle = "rgba(24, 17, 12, 0.92)", as(e, C - O / 2, k, O, v, O * .26), e.fill(), e.strokeStyle = t.accent || "rgba(255,226,190,0.45)", e.lineWidth = 2, e.stroke(), e.fillStyle = "rgba(255,226,190,0.7)", e.font = `700 ${Math.round(O * .4)}px ${Ls}`, e.textAlign = "center", e.textBaseline = "middle", e.fillText(String(t.name || "?").slice(0, 1).toUpperCase(), C, k + v * .42), e.textAlign = "left";
 	if (!o) {
 		(!(n < 560) || t.activity !== "idle" || t.isNew) && ls(e, {
 			x: C,
@@ -21504,11 +21527,11 @@ function Bs(e, t, { width: n, height: r, cam: i, image: a, speaking: o, time: s,
 			progressPct: t.progressPct,
 			accent: t.accent,
 			occupied: c
-		}), t.isNew && (e.fillStyle = "rgba(255, 207, 92, 0.9)", e.font = `700 ${Math.max(9, Math.round(v * .07))}px ${Fs}`, e.textAlign = "center", e.fillText("NEU", C, k - 8), e.textAlign = "left"), e.restore();
+		}), t.isNew && (e.fillStyle = "rgba(255, 207, 92, 0.9)", e.font = `700 ${Math.max(9, Math.round(v * .07))}px ${Ls}`, e.textAlign = "center", e.fillText("NEU", C, k - 8), e.textAlign = "left"), e.restore();
 		return;
 	}
 	let M = T + 4;
-	e.font = `600 ${Math.max(10, Math.round(v * .1))}px ${Fs}`;
+	e.font = `600 ${Math.max(10, Math.round(v * .1))}px ${Ls}`;
 	let N = String(t.name || t.role || ""), ee = n * (n < 560 ? .4 : .24);
 	for (; N.length > 2 && e.measureText(N + "…").width > ee;) N = N.slice(0, -1);
 	let P = e.measureText(N).width, F = Math.max(16, v * .13), I = P + (t.level ? 44 : 26), te = {
@@ -21524,26 +21547,26 @@ function Bs(e, t, { width: n, height: r, cam: i, image: a, speaking: o, time: s,
 		}
 		c.push(te);
 	}
-	as(e, C - I / 2, M, I, F, 4), e.fillStyle = "rgba(28, 18, 12, 0.95)", e.fill(), e.strokeStyle = t.accent || "#ffcf5c", e.lineWidth = 1, e.stroke(), e.fillStyle = "#f8efe0", e.textBaseline = "middle", e.textAlign = "center", e.fillText(N, C + 2, M + F / 2), t.level && (e.font = `600 ${Math.max(8, Math.round(v * .075))}px ${Fs}`, e.fillStyle = t.accent || "#ffcf5c", e.fillText(`Lv ${t.level}`, C, M + F + 8)), e.textAlign = "left", e.restore();
+	as(e, C - I / 2, M, I, F, 4), e.fillStyle = "rgba(28, 18, 12, 0.95)", e.fill(), e.strokeStyle = t.accent || "#ffcf5c", e.lineWidth = 1, e.stroke(), e.fillStyle = "#f8efe0", e.textBaseline = "middle", e.textAlign = "center", e.fillText(N, C + 2, M + F / 2), t.level && (e.font = `600 ${Math.max(8, Math.round(v * .075))}px ${Ls}`, e.fillStyle = t.accent || "#ffcf5c", e.fillText(`Lv ${t.level}`, C, M + F + 8)), e.textAlign = "left", e.restore();
 }
-function Vs(e, { width: t, height: n, particles: r, time: i }) {
+function Us(e, { width: t, height: n, particles: r, time: i }) {
 	if (!r?.length) return;
-	let a = xs(t, n);
+	let a = Cs(t, n);
 	e.save();
 	for (let t of a) {
 		e.save(), e.beginPath(), e.rect(t.x, t.y, t.w, t.h), e.clip();
 		for (let n of r) {
 			let r = t.x + (n.x + Math.sin(i / 2600 + n.phase) * .02) % 1 * t.w, a = t.y + ((n.y - i / 1e3 * n.speed) % 1 + 1) % 1 * t.h;
-			e.globalAlpha = n.alpha * (.35 + .65 * Math.abs(Math.sin(i / 1600 + n.phase))), e.fillStyle = n.color, e.beginPath(), e.arc(r, a, n.r, 0, Ps), e.fill();
+			e.globalAlpha = n.alpha * (.35 + .65 * Math.abs(Math.sin(i / 1600 + n.phase))), e.fillStyle = n.color, e.beginPath(), e.arc(r, a, n.r, 0, Is), e.fill();
 		}
 		e.restore();
 	}
 	e.restore();
 }
-function Hs(e, { width: t, height: n, desks: r, time: i }) {
+function Ws(e, { width: t, height: n, desks: r, time: i }) {
 	for (let a of r) {
 		if (!a.active) continue;
-		let { px: r, py: o } = ps(a.station.x, a.station.y, t, n), s = Math.max(40, t * .062) * (a.station.scale || .9) * .46, c = s * .6, l = r - s / 2, u = o - Math.max(14, n * .03) - c;
+		let { px: r, py: o } = hs(a.station.x, a.station.y, t, n), s = Math.max(40, t * .062) * (a.station.scale || .9) * .46, c = s * .6, l = r - s / 2, u = o - Math.max(14, n * .03) - c;
 		e.save(), e.beginPath(), e.rect(l, u, s, c), e.clip();
 		for (let t = 0; t < 3; t += 1) {
 			let n = (i / 900 + t * .37) % 1;
@@ -21552,7 +21575,7 @@ function Hs(e, { width: t, height: n, desks: r, time: i }) {
 		e.restore();
 	}
 }
-function Us(e, t) {
+function Gs(e, t) {
 	let { width: n, height: r, time: i = 0, cam: a = {
 		x: 0,
 		y: 0
@@ -21560,30 +21583,30 @@ function Us(e, t) {
 	if (!e || !n || !r) return;
 	e.setTransform(1, 0, 0, 1, 0, 0), e.clearRect(0, 0, n, r);
 	let y = p > 0 ? (Math.random() - .5) * p * 14 : 0;
-	e.save(), e.translate(y, Math.random() * p * 6 * .3), hs(e, {
+	e.save(), e.translate(y, Math.random() * p * 6 * .3), _s(e, {
 		width: n,
 		height: r,
 		image: o.room,
 		cam: a,
 		mood: m
-	}), bs(e, {
+	}), Ss(e, {
 		width: n,
 		height: r,
 		cam: a,
 		open: _,
 		time: i
-	}), Vs(e, {
+	}), Us(e, {
 		width: n,
 		height: r,
 		particles: f,
 		time: i
-	}), vs(e, {
+	}), bs(e, {
 		width: n,
 		height: r,
 		failures: g,
 		cam: a
 	});
-	for (let t of [...c].sort((e, t) => e.station.y - t.station.y)) gs(e, {
+	for (let t of [...c].sort((e, t) => e.station.y - t.station.y)) vs(e, {
 		width: n,
 		height: r,
 		station: t.station,
@@ -21595,7 +21618,7 @@ function Us(e, t) {
 	});
 	let b = [...s].sort((e, t) => e.y - t.y);
 	for (let e of b) {
-		let { px: t, py: i } = ps(e.x, e.y, n, r), a = e.layer === "front" ? 1.05 : .72, o = Math.max(80, r * .3) * (e.scale || .8) * a;
+		let { px: t, py: i } = hs(e.x, e.y, n, r), a = e.layer === "front" ? 1.05 : .72, o = Math.max(80, r * .3) * (e.scale || .8) * a;
 		e.px = t, e.py = i, e.hPx = o, e.wPx = o * .82;
 	}
 	for (let e = 0; e < 2; e += 1) for (let e of b) {
@@ -21611,7 +21634,7 @@ function Us(e, t) {
 	let x = [];
 	for (let t of b) {
 		let s = !!h && t.role === h;
-		Bs(e, t, {
+		Hs(e, t, {
 			width: n,
 			height: r,
 			cam: a,
@@ -21621,15 +21644,15 @@ function Us(e, t) {
 			chips: x
 		});
 	}
-	ds(e, {
+	ps(e, {
 		actors: s,
 		direction: v
-	}), Hs(e, {
+	}), Ws(e, {
 		width: n,
 		height: r,
 		desks: c,
 		time: i
-	}), ys(e, {
+	}), xs(e, {
 		width: n,
 		height: r,
 		cam: a,
@@ -21642,83 +21665,114 @@ function Us(e, t) {
 		width: n,
 		height: r,
 		direction: v
-	}), zs(e, {
+	}), Vs(e, {
 		width: n,
 		height: r,
 		dialogue: l
-	}), us(e, {
+	}), fs(e, {
 		width: n,
 		height: r,
 		gacha: d,
 		images: o
 	});
 }
+// factory/web/ui/stage/gacha-logic.js
+var Ks = (e) => String(e || "").toLowerCase();
+function qs(e) {
+	return (Array.isArray(e?.skills) ? e.skills : []).reduce((e, t) => e + (Number(t?.xp) || 0), 0);
+}
+function Js(e) {
+	return Number(e?.jobs) || 0;
+}
+function Ys(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of Array.isArray(e) ? e : []) {
+		if (!n || !n.role || n.state && n.state !== "active") continue;
+		let e = Ks(n.role);
+		t.has(e) || t.set(e, n);
+	}
+	return t;
+}
+function Xs(e, t) {
+	let n = Array.isArray(e?.identities) && e.identities.length ? e.identities : Array.isArray(e?.team) ? e.team : [], r = Ys(t);
+	return n.map((e) => ({
+		seat: e,
+		agent: r.get(Ks(e?.role)) || null
+	})).sort((e, t) => +!!t.agent - !!e.agent || Js(t.agent) - Js(e.agent) || qs(t.seat) - qs(e.seat) || String(e.seat?.role || "").localeCompare(String(t.seat?.role || "")) || String(e.seat?.id || "").localeCompare(String(t.seat?.id || "")));
+}
+function Zs({ guild: e = null, agents: t = [], progression: n = null } = {}) {
+	let r = Xs(e, t);
+	if (!r.length) return {
+		kind: "empty",
+		card: null
+	};
+	let { seat: i, agent: a } = r[0], o = String(i?.role || ""), s = i?.roleLabel || o, c = Math.max(1, Number(n?.roles?.[o]?.level) || 1), l = !a, u = +!l;
+	return {
+		kind: "card",
+		card: {
+			locked: l,
+			role: o,
+			roleLabel: s,
+			name: i?.name || a?.name || o,
+			level: c,
+			jobs: Js(a),
+			agentsInRole: u,
+			required: 1,
+			hint: l ? `Kein laufender Agent der Rolle ${s}` : "",
+			note: l ? `Agenten ${u}/1` : `im Team · ${a.id} · ${Js(a)} Jobs`
+		}
+	};
+}
 // factory/web/ui/stage/useStageControls.js
-var Ws = 2600;
-function Gs(e) {
+var Qs = 2600;
+function $s(e) {
 	let t = e.current;
 	t && (t.done ? e.current = null : (t.revealed = t.text.length, t.done = !0, t.holdMs = 900));
 }
-function Ks({ store: e, guild: t, progression: n, gachaRef: r }) {
-	let [i, a] = (0, _.useState)(!1);
+function ec({ store: e, guild: t, agents: n, progression: r, gachaRef: i }) {
+	let [a, o] = (0, _.useState)(!1);
 	return {
-		pulling: i,
-		pull: async () => {
-			if (i) return;
-			let o = Array.isArray(t?.identities) ? t.identities : [];
-			if (!o.length) {
-				e.showToast?.("Kein Gildensitz vorhanden — Ziehung braucht echte Sitze.");
+		pulling: a,
+		pull: () => {
+			if (a) return;
+			let { kind: s, card: c } = Zs({
+				guild: t,
+				agents: n,
+				progression: r
+			});
+			if (s === "empty") {
+				e.showToast?.("Kein Gildensitz vorhanden — /api/guild liefert keine Sitze.");
 				return;
 			}
-			a(!0);
-			let s = o[Math.floor(Math.random() * o.length)];
-			try {
-				let t = await fetch("/api/agents", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({
-						role: s.role,
-						owner: "main",
-						parallel: !0
-					})
-				}), i = await t.json();
-				if (!t.ok) throw Error(i?.error || `HTTP ${t.status}`);
-				let a = Number(n?.roles?.[s.role]?.level) || 1, o = Et(s.role), c = o.face ? new Image() : null;
-				c && (c.src = o.face), r.current = {
-					phase: "reveal",
-					durationMs: Ws,
-					startedAt: performance.now(),
-					ageMs: 0,
-					card: {
-						face: c,
-						role: s.role,
-						roleLabel: s.roleLabel || s.role,
-						name: s.name || H(s.role) || s.role,
-						level: a,
-						rarity: is(a),
-						note: i?.id ? `im Team · ${i.id}` : "im Team"
-					}
-				}, e.refreshAll?.().catch?.(() => {});
-			} catch (t) {
-				e.showToast?.("Ziehung fehlgeschlagen: " + (t?.message || "unbekannt"));
-			} finally {
-				a(!1);
-			}
+			let l = c.locked ? { face: null } : Et(c.role), u = l.face ? new Image() : null;
+			u && (u.src = l.face), i.current = {
+				phase: "reveal",
+				durationMs: Qs,
+				startedAt: performance.now(),
+				ageMs: 0,
+				card: {
+					...c,
+					face: u,
+					rarity: is(c.level),
+					roleLabel: c.roleLabel || c.role,
+					name: c.name || H(c.role) || c.role
+				}
+			}, o(!0), setTimeout(() => o(!1), Qs);
 		}
 	};
 }
 // factory/ui/leitstand-direction.js
-var qs = 2500, Js = 6e3, Ys = 6e4;
-function Xs(e) {
+var tc = 2500, nc = 6e3, rc = 6e4;
+function ic(e) {
 	if (!e) return 0;
 	let t = typeof e == "number" ? e : Date.parse(e);
 	return Number.isFinite(t) ? t : 0;
 }
-function Zs(e, t = 72) {
+function ac(e, t = 72) {
 	let n = String(e || "").replace(/\s+/g, " ").trim();
 	return n.length <= t ? n : `${n.slice(0, t - 1).trim()}…`;
 }
-function Qs({ jobs: e = [], now: t = Date.now() } = {}) {
+function oc({ jobs: e = [], now: t = Date.now() } = {}) {
 	let n = (e || []).filter((e) => e && e.id);
 	if (!n.length) return {
 		phase: "idle",
@@ -21728,80 +21782,80 @@ function Qs({ jobs: e = [], now: t = Date.now() } = {}) {
 		jobId: null,
 		sinceMs: 0
 	};
-	let r = [...n].sort((e, t) => Xs(t.createdAt) - Xs(e.createdAt))[0], i = n.filter((e) => e.state === "running"), a = n.filter((e) => e.state === "queued"), o = n.filter((e) => Xs(e.finishedAt) > 0 && t - Xs(e.finishedAt) < Ys && Number(e.exit) !== 0), s = [...new Set(o.map((e) => String(e.role || "")).filter(Boolean))].slice(0, 2), c = n.filter((e) => e.state === "done" && Xs(e.finishedAt) > 0 && t - Xs(e.finishedAt) < Js), l = Xs(r.createdAt), u = Xs(r.finishedAt);
+	let r = [...n].sort((e, t) => ic(t.createdAt) - ic(e.createdAt))[0], i = n.filter((e) => e.state === "running"), a = n.filter((e) => e.state === "queued"), o = n.filter((e) => ic(e.finishedAt) > 0 && t - ic(e.finishedAt) < rc && Number(e.exit) !== 0), s = [...new Set(o.map((e) => String(e.role || "")).filter(Boolean))].slice(0, 2), c = n.filter((e) => e.state === "done" && ic(e.finishedAt) > 0 && t - ic(e.finishedAt) < nc), l = ic(r.createdAt), u = ic(r.finishedAt);
 	if (i.length) {
 		let e = i[0];
 		return {
 			phase: "work",
 			label: `${e.role || "Rolle"} arbeitet`,
-			detail: `${Zs(e.task)} · ${i.length} laeuft, ${a.length} wartet`,
+			detail: `${ac(e.task)} · ${i.length} laeuft, ${a.length} wartet`,
 			tone: "focus",
 			jobId: e.id,
-			sinceMs: t - Xs(e.startedAt || e.createdAt)
+			sinceMs: t - ic(e.startedAt || e.createdAt)
 		};
 	}
 	if (o.length && o.length >= 2) return {
 		phase: "escalation",
 		label: "Eskalation",
-		detail: `${s.length >= 2 ? `${s[0]} gegen ${s[1]}` : `${o.length} Fehlschlaege`} · ${Zs(o[0].task, 48)}`,
+		detail: `${s.length >= 2 ? `${s[0]} gegen ${s[1]}` : `${o.length} Fehlschlaege`} · ${ac(o[0].task, 48)}`,
 		tone: "alarm",
 		jobId: o[0].id,
-		sinceMs: t - Xs(o[0].finishedAt),
+		sinceMs: t - ic(o[0].finishedAt),
 		conflictRoles: s
 	};
 	if (c.length) {
-		let e = c.sort((e, t) => Xs(t.finishedAt) - Xs(e.finishedAt))[0];
+		let e = c.sort((e, t) => ic(t.finishedAt) - ic(e.finishedAt))[0];
 		return {
 			phase: "result",
 			label: `${e.role || "Rolle"} ist fertig`,
-			detail: Zs(e.task),
+			detail: ac(e.task),
 			tone: "warm",
 			jobId: e.id,
-			sinceMs: t - Xs(e.finishedAt)
+			sinceMs: t - ic(e.finishedAt)
 		};
 	}
 	return o.length ? {
 		phase: "result",
 		label: `${o[0].role || "Rolle"} gescheitert`,
-		detail: `Exit ${o[0].exit} · ${Zs(o[0].task, 48)}`,
+		detail: `Exit ${o[0].exit} · ${ac(o[0].task, 48)}`,
 		tone: "alarm",
 		jobId: o[0].id,
-		sinceMs: t - Xs(o[0].finishedAt)
-	} : l && t - l < qs ? {
+		sinceMs: t - ic(o[0].finishedAt)
+	} : l && t - l < tc ? {
 		phase: "intake",
 		label: "Auftrag kommt rein",
-		detail: `${r.role || "Rolle"} · ${Zs(r.task)}`,
+		detail: `${r.role || "Rolle"} · ${ac(r.task)}`,
 		tone: "cool",
 		jobId: r.id,
 		sinceMs: t - l
 	} : a.length ? {
 		phase: "assign",
 		label: "Aufteilung",
-		detail: `${a.length} Rolle${a.length === 1 ? "" : "n"} in der Schlange · ${Zs(r.task, 48)}`,
+		detail: `${a.length} Rolle${a.length === 1 ? "" : "n"} in der Schlange · ${ac(r.task, 48)}`,
 		tone: "cool",
 		jobId: a[0].id,
-		sinceMs: t - Xs(a[0].createdAt)
+		sinceMs: t - ic(a[0].createdAt)
 	} : {
 		phase: u ? "result" : "assign",
 		label: u ? "Auftrag abgeschlossen" : "Aufteilung",
-		detail: Zs(r.task, 56),
+		detail: ac(r.task, 56),
 		tone: "calm",
 		jobId: r.id,
 		sinceMs: t - (u || l)
 	};
 }
 Object.freeze({
-	INTAKE_MS: qs,
-	RESULT_MS: Js,
-	ESCALATION_MS: Ys
+	INTAKE_MS: tc,
+	RESULT_MS: nc,
+	ESCALATION_MS: rc
 });
 // factory/ui/rpg/novel.mjs
-var $s = (e) => typeof e == "string" ? e.trim() : e == null ? "" : String(e).trim();
-function ec(e = null) {
+var sc = (e) => typeof e == "string" ? e.trim() : e == null ? "" : String(e).trim();
+function cc(e = null) {
 	if (!e || typeof e != "object") return null;
-	let t = $s(e.type);
+	let t = sc(e.type);
 	if (!t || Er(e).gap) return null;
-	let n = $s(e.role || e.author || e.von);
+	let n = sc(e.role || e.author || e.von);
 	return {
 		speaker: n ? cr(n) : "",
 		time: e.t || e.createdAt || e.created_at || e.time || null,
@@ -21810,16 +21864,16 @@ function ec(e = null) {
 		gap: !1
 	};
 }
-function tc(e = []) {
+function lc(e = []) {
 	let t = Array.isArray(e) ? e : [];
 	for (let e = t.length - 1; e >= 0; --e) {
-		let n = ec(t[e]);
+		let n = cc(t[e]);
 		if (n) return n;
 	}
 	return null;
 }
 // factory/web/ui/stage/LeitstandStage.jsx
-var nc = 1.5, rc = 26, ic = /^job\.(failed|cancelled|outcome_error)$/, ac = Object.freeze({
+var uc = 1.5, dc = 26, fc = /^job\.(failed|cancelled|outcome_error)$/, pc = Object.freeze({
 	idle: "idle",
 	work: "work",
 	think: "waiting",
@@ -21829,18 +21883,19 @@ var nc = 1.5, rc = 26, ic = /^job\.(failed|cancelled|outcome_error)$/, ac = Obje
 	walk: "walk",
 	talk: "talk"
 });
-function oc(e) {
-	return `${e.id}:${Ms(e).pose}`;
+function mc(e) {
+	return `${e.id}:${Ps(e).pose}`;
 }
-function sc({ store: e, scene: t, situation: n, status: r, board: i, progression: a, recentEvents: o, onOpenAgent: s, reducedMotion: c = !1, now: l }) {
+function hc({ store: e, scene: t, situation: n, status: r, board: i, progression: a, recentEvents: o, onOpenAgent: s, reducedMotion: c = !1, now: l }) {
 	let u = (0, _.useRef)(null), d = U(e, (e) => e.guild), f = U(e, (e) => e.idleDialog), p = (0, _.useRef)([]), m = (0, _.useRef)(/* @__PURE__ */ new Map()), h = (0, _.useRef)({
 		x: 0,
 		y: 0,
 		tx: 0,
 		ty: 0
-	}), g = (0, _.useRef)([]), v = (0, _.useRef)(/* @__PURE__ */ new Set()), y = (0, _.useRef)(null), b = (0, _.useRef)({ xpShown: 0 }), x = (0, _.useRef)(0), S = (0, _.useRef)(null), C = (0, _.useRef)(null), w = (0, _.useRef)(""), { pulling: T, pull: E } = Ks({
+	}), g = (0, _.useRef)([]), v = (0, _.useRef)(/* @__PURE__ */ new Set()), y = (0, _.useRef)(null), b = (0, _.useRef)({ xpShown: 0 }), x = (0, _.useRef)(0), S = (0, _.useRef)(null), C = (0, _.useRef)(null), w = (0, _.useRef)(""), { pulling: T, pull: E } = ec({
 		store: e,
 		guild: d,
+		agents: r?.agents || [],
 		progression: a,
 		gachaRef: S
 	}), D = (0, _.useRef)(0), O = (0, _.useRef)(0), k = r?.jobs || [], A = t?.agents || [], j = (0, _.useMemo)(() => {
@@ -21859,7 +21914,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 		return t;
 	}, [a, d]), N = (0, _.useRef)({});
 	(0, _.useEffect)(() => {
-		let e = Date.now(), t = ks({
+		let e = Date.now(), t = js({
 			agents: A.map((e) => ({
 				...e,
 				name: j.get(String(e.role || "").toLowerCase()) || e.name || H(e.role),
@@ -21910,7 +21965,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 		d,
 		f,
 		l
-	]), F = (0, _.useMemo)(() => tc(o || []), [o]);
+	]), F = (0, _.useMemo)(() => lc(o || []), [o]);
 	N.current = {
 		jobs: k,
 		agents: A,
@@ -21924,14 +21979,14 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 		v.current.size > 160 && (v.current = new Set((P || []).map((e) => e.id)));
 	}, [P]), (0, _.useEffect)(() => {
 		let e = (o || []).at(-1);
-		if (!e || !ic.test(String(e.type || ""))) return;
+		if (!e || !fc.test(String(e.type || ""))) return;
 		let t = String(e.id || e.type);
 		t !== w.current && (w.current = t, c || (x.current = 1));
 	}, [o, c]);
 	let I = (e) => {
-		let t = Ms(e).pose, n = oc(e), r = m.current;
+		let t = Ps(e).pose, n = mc(e), r = m.current;
 		if (r.has(n)) return r.get(n);
-		let i = we(e.role), a = io(i, ac[t] || "idle") || Ct(i);
+		let i = we(e.role), a = io(i, pc[t] || "idle") || Ct(i);
 		if (!a) return r.set(n, null), null;
 		let o = new Image();
 		return o.decoding = "async", o.src = a, r.set(n, o), o;
@@ -21940,7 +21995,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 		let e = u.current;
 		if (!e) return;
 		let t = e.getContext("2d", { alpha: !1 }), r = 0, i = () => {
-			let t = e.getBoundingClientRect(), n = Math.min(nc, window.devicePixelRatio || 1), r = Math.max(1, Math.round(t.width * n)), i = Math.max(1, Math.round(t.height * n));
+			let t = e.getBoundingClientRect(), n = Math.min(uc, window.devicePixelRatio || 1), r = Math.max(1, Math.round(t.width * n)), i = Math.max(1, Math.round(t.height * n));
 			return (e.width !== r || e.height !== i) && (e.width = r, e.height = i), {
 				width: r,
 				height: i
@@ -21949,7 +22004,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 			let l = D.current ? Math.min(64, s - D.current) : 16;
 			D.current = s;
 			let { width: u, height: d } = i();
-			js(p.current, l);
+			Ns(p.current, l);
 			let f = h.current;
 			if (f.x += (f.tx - f.x) * Math.min(1, l / 220), f.y += (f.ty - f.y) * Math.min(1, l / 220), !y.current) {
 				let e = g.current.shift() || null;
@@ -21968,7 +22023,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 				});
 			}
 			let _ = y.current;
-			_ && (_.ageMs = s - _.startedAt, _.revealed = Math.min(_.text.length, _.revealed + l / rc), _.revealed >= _.text.length && (_.done = !0, _.ageMs > _.holdMs + 1200 && (y.current = null)));
+			_ && (_.ageMs = s - _.startedAt, _.revealed = Math.min(_.text.length, _.revealed + l / dc), _.revealed >= _.text.length && (_.done = !0, _.ageMs > _.holdMs + 1200 && (y.current = null)));
 			let v = N.current.hud || ee, w = v.xpMax > 0 ? Math.min(1, v.xp / v.xpMax) : 0;
 			b.current.xpShown += (w - b.current.xpShown) * Math.min(1, l / 240), x.current > 0 && (x.current = Math.max(0, x.current - l / 420));
 			let T = S.current;
@@ -21991,7 +22046,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 				};
 			}), A = {};
 			for (let e of p.current) A[e.id] = I(e);
-			let M = N.current, P = Qs({
+			let M = N.current, P = oc({
 				jobs: M.jobs,
 				now: Date.now()
 			}), F = Array.isArray(P?.conflictRoles) ? P.conflictRoles : [];
@@ -22017,7 +22072,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 				}))
 			}));
 			let re = performance.now();
-			Us(t, {
+			Gs(t, {
 				width: u,
 				height: d,
 				time: c ? 0 : s,
@@ -22051,7 +22106,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 		};
 		return r = requestAnimationFrame(a), () => cancelAnimationFrame(r);
 	}, [n, c]);
-	let te = () => Gs(y);
+	let te = () => $s(y);
 	return /* @__PURE__ */ (0, W.jsxs)("section", {
 		className: "leitstand-stage",
 		"aria-label": "Leitstand: Bühne mit Figuren, Raum, Dialog und Fortschritt",
@@ -22094,6 +22149,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 					className: "leitstand-pull",
 					onClick: E,
 					disabled: T,
+					title: "Deckt die Karte des erfahrensten Gildensitzes auf; kein Zufall, kein neuer Agent.",
 					children: T ? "zieht …" : "Ziehen"
 				}), /* @__PURE__ */ (0, W.jsx)("button", {
 					type: "button",
@@ -22127,7 +22183,7 @@ function sc({ store: e, scene: t, situation: n, status: r, board: i, progression
 	});
 }
 // factory/web/ui/stage/StageBoundary.jsx
-var cc = class extends _.Component {
+var gc = class extends _.Component {
 	constructor(e) {
 		super(e), this.state = { error: null };
 	}
@@ -22146,7 +22202,7 @@ var cc = class extends _.Component {
 	}
 };
 // factory/ui/bureau-steps.js
-function lc(e = [], t) {
+function _c(e = [], t) {
 	for (let n = e.length - 1; n >= 0; --n) {
 		let r = e[n];
 		if (r.agentId === t.id || r.role === t.role || r.targetKey === t.id) {
@@ -22159,7 +22215,7 @@ function lc(e = [], t) {
 	return "";
 }
 // factory/web/ui/agent/AgentSprite.jsx
-function uc({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !1, silhouette: a = !1 }) {
+function vc({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !1, silhouette: a = !1 }) {
 	let o = (0, _.useMemo)(() => Ct(t), [t]), [s, c] = (0, _.useState)(!1);
 	return (0, _.useEffect)(() => {
 		c(!1);
@@ -22186,14 +22242,14 @@ function uc({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !
 	});
 }
 // factory/ui/bureau-canvas.js
-var dc = .59;
-function fc(e, t, n, r, i, a) {
+var yc = .59;
+function bc(e, t, n, r, i, a) {
 	e.beginPath(), e.ellipse(t, n, r, i, 0, 0, Math.PI * 2), e.fillStyle = a, e.fill();
 }
-function pc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }) {
+function xc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }) {
 	if (!e || !t || !n) return;
 	e.clearRect(0, 0, t, n);
-	let o = n * dc, s = n - o, c = r?.width || 1060, l = r?.height || 560, u = e.createLinearGradient(0, o, 0, n);
+	let o = n * yc, s = n - o, c = r?.width || 1060, l = r?.height || 560, u = e.createLinearGradient(0, o, 0, n);
 	u.addColorStop(0, "#1d130d"), u.addColorStop(.45, "#130c08"), u.addColorStop(1, "#070402"), e.fillStyle = u, e.fillRect(0, o, t, s);
 	let d = t * .5, f = n * .56;
 	e.save(), e.strokeStyle = "rgba(255, 226, 190, 0.055)", e.lineWidth = Math.max(1, t / 1400);
@@ -22214,11 +22270,11 @@ function pc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }
 	let p = (r?.zones || []).find((e) => e.id === "social");
 	if (p) {
 		let r = (p.x + p.w / 2) / c * t, i = (p.y + p.h * .78) / l * n;
-		fc(e, r, i, p.w / c * t * .46, p.h / l * n * .3, "rgba(92, 32, 30, 0.28)"), e.strokeStyle = "rgba(255, 170, 120, 0.08)", e.lineWidth = 1, e.beginPath(), e.ellipse(r, i, p.w / c * t * .46, p.h / l * n * .3, 0, 0, Math.PI * 2), e.stroke();
+		bc(e, r, i, p.w / c * t * .46, p.h / l * n * .3, "rgba(92, 32, 30, 0.28)"), e.strokeStyle = "rgba(255, 170, 120, 0.08)", e.lineWidth = 1, e.beginPath(), e.ellipse(r, i, p.w / c * t * .46, p.h / l * n * .3, 0, 0, Math.PI * 2), e.stroke();
 	}
 	for (let a of r?.agents || []) {
 		let r = i?.[a.id] || a, o = r.x / c * t, s = r.y / l * n, u = Math.max(10, (a.desk ? a.desk.w : 70) / c * t * .34);
-		fc(e, o, s, u, Math.max(3, u * .22), "rgba(0, 0, 0, 0.38)");
+		bc(e, o, s, u, Math.max(3, u * .22), "rgba(0, 0, 0, 0.38)");
 	}
 	let m = .5 + .5 * Math.sin(a / 4200);
 	e.save(), e.globalCompositeOperation = "lighter";
@@ -22226,7 +22282,7 @@ function pc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }
 	h.addColorStop(0, `rgba(255, 170, 90, ${.035 + m * .02})`), h.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = h, e.fillRect(0, o, t, s), e.restore();
 }
 // factory/web/ui/stage/BureauCanvas.jsx
-function mc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
+function Sc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
 	let i = (0, _.useRef)(null), a = (0, _.useRef)(e), o = (0, _.useRef)(n);
 	return a.current = e, o.current = n, (0, _.useEffect)(() => {
 		let e = i.current;
@@ -22235,7 +22291,7 @@ function mc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
 			let n = e.getBoundingClientRect(), r = Math.min(2, window.devicePixelRatio || 1), i = Math.max(1, Math.round(n.width * r)), s = Math.max(1, Math.round(n.height * r));
 			(e.width !== i || e.height !== s) && (e.width = i, e.height = s);
 			let c = e.getContext("2d");
-			c && (c.setTransform(1, 0, 0, 1, 0, 0), pc(c, {
+			c && (c.setTransform(1, 0, 0, 1, 0, 0), xc(c, {
 				width: i,
 				height: s,
 				scene: a.current,
@@ -22257,8 +22313,8 @@ function mc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
 	});
 }
 // factory/ui/bureau-webgl.js
-var hc = "\nattribute vec2 a_pos;\nvoid main() { gl_Position = vec4(a_pos, 0.0, 1.0); }\n", gc = "\nprecision mediump float;\nuniform vec2 u_res;\nuniform float u_time;\nuniform float u_intensity;\n\nfloat hash(float n) { return fract(sin(n) * 43758.5453123); }\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / u_res;\n  float rain = 0.0;\n  for (int i = 0; i < 3; i++) {\n    float fi = float(i);\n    float column = fract(uv.x * (14.0 + fi * 5.0) + fi * 0.37);\n    float speed = 0.10 + fi * 0.035;\n    float y = fract(uv.y + u_time * speed + hash(fi * 7.0));\n    float streak = smoothstep(0.982, 1.0, column) * smoothstep(0.0, 0.18, y) * (1.0 - smoothstep(0.0, 0.55, y));\n    rain += streak * (0.5 + 0.5 * hash(floor(uv.x * 40.0) + fi));\n  }\n  float fog = smoothstep(0.55, 1.0, uv.y) * 0.055;\n  float vignette = (1.0 - smoothstep(0.35, 0.95, distance(uv, vec2(0.5, 0.45)))) * 0.10;\n  vec3 color = mix(vec3(0.55, 0.72, 0.92), vec3(0.85, 0.9, 1.0), rain);\n  float alpha = (rain * 0.16 + fog + vignette) * u_intensity;\n  gl_FragColor = vec4(color, alpha);\n}\n";
-function _c(e) {
+var Cc = "\nattribute vec2 a_pos;\nvoid main() { gl_Position = vec4(a_pos, 0.0, 1.0); }\n", wc = "\nprecision mediump float;\nuniform vec2 u_res;\nuniform float u_time;\nuniform float u_intensity;\n\nfloat hash(float n) { return fract(sin(n) * 43758.5453123); }\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / u_res;\n  float rain = 0.0;\n  for (int i = 0; i < 3; i++) {\n    float fi = float(i);\n    float column = fract(uv.x * (14.0 + fi * 5.0) + fi * 0.37);\n    float speed = 0.10 + fi * 0.035;\n    float y = fract(uv.y + u_time * speed + hash(fi * 7.0));\n    float streak = smoothstep(0.982, 1.0, column) * smoothstep(0.0, 0.18, y) * (1.0 - smoothstep(0.0, 0.55, y));\n    rain += streak * (0.5 + 0.5 * hash(floor(uv.x * 40.0) + fi));\n  }\n  float fog = smoothstep(0.55, 1.0, uv.y) * 0.055;\n  float vignette = (1.0 - smoothstep(0.35, 0.95, distance(uv, vec2(0.5, 0.45)))) * 0.10;\n  vec3 color = mix(vec3(0.55, 0.72, 0.92), vec3(0.85, 0.9, 1.0), rain);\n  float alpha = (rain * 0.16 + fog + vignette) * u_intensity;\n  gl_FragColor = vec4(color, alpha);\n}\n";
+function Tc(e) {
 	if (!e) return null;
 	let t = e.getContext("webgl", {
 		alpha: !0,
@@ -22269,7 +22325,7 @@ function _c(e) {
 	let n = (e, n) => {
 		let r = t.createShader(e);
 		return t.shaderSource(r, n), t.compileShader(r), t.getShaderParameter(r, t.COMPILE_STATUS) ? r : (t.deleteShader(r), null);
-	}, r = n(t.VERTEX_SHADER, hc), i = n(t.FRAGMENT_SHADER, gc);
+	}, r = n(t.VERTEX_SHADER, Cc), i = n(t.FRAGMENT_SHADER, wc);
 	if (!r || !i) return null;
 	let a = t.createProgram();
 	if (t.attachShader(a, r), t.attachShader(a, i), t.linkProgram(a), !t.getProgramParameter(a, t.LINK_STATUS)) return null;
@@ -22302,11 +22358,11 @@ function _c(e) {
 	};
 }
 // factory/web/ui/stage/BureauWebGL.jsx
-function vc({ enabled: e = !0, intensity: t = 1 }) {
+function Ec({ enabled: e = !0, intensity: t = 1 }) {
 	let n = (0, _.useRef)(null);
 	return (0, _.useEffect)(() => {
 		if (!e) return;
-		let r = n.current, i = _c(r);
+		let r = n.current, i = Tc(r);
 		if (!i) return;
 		let a = 0, o = !0, s = () => {
 			let e = r.getBoundingClientRect();
@@ -22328,8 +22384,8 @@ function vc({ enabled: e = !0, intensity: t = 1 }) {
 	}) : null;
 }
 // factory/web/ui/stage/BureauStage.jsx
-var yc = (e) => `${(e / 10.6).toFixed(2)}%`, bc = (e) => `${(e / 5.6).toFixed(2)}%`;
-function xc({ agents: e, rooms: t }) {
+var Dc = (e) => `${(e / 10.6).toFixed(2)}%`, Oc = (e) => `${(e / 5.6).toFixed(2)}%`;
+function kc({ agents: e, rooms: t }) {
 	let n = e.filter((e) => e.layer === "back");
 	return n.length ? t.map((e) => {
 		let t = n.filter((t) => t.zone === e.id);
@@ -22338,8 +22394,8 @@ function xc({ agents: e, rooms: t }) {
 		return /* @__PURE__ */ (0, W.jsxs)("div", {
 			className: "bureau-longdesk is-segment" + (r ? " is-dim" : ""),
 			style: {
-				left: yc(e.x + 3),
-				width: yc(e.w - 6),
+				left: Dc(e.x + 3),
+				width: Dc(e.w - 6),
 				zIndex: 500
 			},
 			"aria-hidden": "true",
@@ -22358,14 +22414,14 @@ function xc({ agents: e, rooms: t }) {
 		}, "bank-" + e.id);
 	}) : null;
 }
-function Sc({ agent: e }) {
+function Ac({ agent: e }) {
 	let t = e.desk;
 	if (!t) return null;
 	let n = {
-		left: yc(t.x),
-		top: bc(t.y - t.h),
-		width: yc(t.w),
-		height: bc(t.h),
+		left: Dc(t.x),
+		top: Oc(t.y - t.h),
+		width: Dc(t.w),
+		height: Oc(t.h),
 		zIndex: Math.round(e.y + 1)
 	};
 	return t.kind === "lounge" ? /* @__PURE__ */ (0, W.jsxs)("div", {
@@ -22394,7 +22450,7 @@ function Sc({ agent: e }) {
 		]
 	});
 }
-function Cc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSelect: a, onOpen: o, stageBridge: s }) {
+function jc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSelect: a, onOpen: o, stageBridge: s }) {
 	let c = t?.x ?? e.x, l = t?.y ?? e.y, u = t?.y ?? e.y, d = [
 		"work",
 		"review",
@@ -22408,8 +22464,8 @@ function Cc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSe
 		type: "button",
 		className: "bureau-agent is-" + e.state + (e.dimmed ? " is-dim" : "") + (n ? " is-selected" : "") + (r ? " " + r : ""),
 		style: {
-			left: yc(c),
-			top: bc(l),
+			left: Dc(c),
+			top: Oc(l),
 			"--s": e.scale * (i.figure || 1),
 			"--ring": e.accent,
 			zIndex: Math.round(u + (n ? .5 : 0))
@@ -22447,7 +22503,7 @@ function Cc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSe
 					className: "bureau-state-dot",
 					"data-state": e.state,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, W.jsx)(uc, {
+				}), /* @__PURE__ */ (0, W.jsx)(vc, {
 					role: e.role,
 					pool: e.pool,
 					state: e.state,
@@ -22483,12 +22539,12 @@ function Cc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSe
 		]
 	});
 }
-function wc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, schedulerSteps: a = [], onSelect: o, onOpen: s, onFocusRoom: c, onVariant: l, stageBridge: u, now: d, status: f, progression: p, recentEvents: m, reducedMotion: h = !1, store: g, board: v }) {
+function Mc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, schedulerSteps: a = [], onSelect: o, onOpen: s, onFocusRoom: c, onVariant: l, stageBridge: u, now: d, status: f, progression: p, recentEvents: m, reducedMotion: h = !1, store: g, board: v }) {
 	if (t.canvas) return /* @__PURE__ */ (0, W.jsxs)("section", {
 		className: "bureau-stage is-theater",
 		"data-variant": t.id,
 		"aria-label": "Leitstand: Bühne",
-		children: [/* @__PURE__ */ (0, W.jsx)(cc, { children: /* @__PURE__ */ (0, W.jsx)(sc, {
+		children: [/* @__PURE__ */ (0, W.jsx)(gc, { children: /* @__PURE__ */ (0, W.jsx)(hc, {
 			store: g,
 			scene: e,
 			situation: i,
@@ -22560,22 +22616,22 @@ function wc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 							className: "bureau-floor",
 							"aria-hidden": "true"
 						}),
-						/* @__PURE__ */ (0, W.jsx)(mc, {
+						/* @__PURE__ */ (0, W.jsx)(Sc, {
 							scene: e,
 							variant: t,
 							positions: r,
 							animated: t.fx && !h
 						}),
-						/* @__PURE__ */ (0, W.jsx)(vc, { enabled: t.fx && !h }),
+						/* @__PURE__ */ (0, W.jsx)(Ec, { enabled: t.fx && !h }),
 						e.zones.map((e) => /* @__PURE__ */ (0, W.jsxs)("button", {
 							type: "button",
 							className: "bureau-room is-" + e.kind + (e.active ? " is-active" : "") + (e.dimmed ? " is-dim" : ""),
 							"data-room": e.id,
 							style: {
-								left: yc(e.x),
-								top: bc(e.y),
-								width: yc(e.w),
-								height: bc(e.h)
+								left: Dc(e.x),
+								top: Oc(e.y),
+								width: Dc(e.w),
+								height: Oc(e.h)
 							},
 							onClick: () => c?.(e.id),
 							"aria-pressed": e.active,
@@ -22588,16 +22644,16 @@ function wc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 								children: e.count
 							}) : null]
 						}, e.id)),
-						/* @__PURE__ */ (0, W.jsx)(xc, {
+						/* @__PURE__ */ (0, W.jsx)(kc, {
 							agents: e.agents,
 							rooms: e.zones
 						}),
-						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(Sc, { agent: e }, "desk-" + e.id)),
-						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(Cc, {
+						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(Ac, { agent: e }, "desk-" + e.id)),
+						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(jc, {
 							agent: e,
 							position: r?.[e.id],
 							selected: e.id === n,
-							stepClass: lc(y, e),
+							stepClass: _c(y, e),
 							variant: t,
 							onSelect: o,
 							onOpen: s,
@@ -22711,7 +22767,7 @@ function wc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 	});
 }
 // factory/web/ui/stage/BureauContext.jsx
-var Tc = {
+var Nc = {
 	idle: "bereit",
 	work: "arbeitet",
 	walk: "unterwegs",
@@ -22722,14 +22778,14 @@ var Tc = {
 	failed: "Problem",
 	done: "fertig"
 };
-function Ec(e) {
+function Pc(e) {
 	let t = new Date(e || "");
 	return Number.isNaN(t.getTime()) ? "" : t.toLocaleTimeString("de-DE", {
 		hour: "2-digit",
 		minute: "2-digit"
 	});
 }
-function Dc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpenJob: a, recentEvents: o = [], progression: s = null }) {
+function Fc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpenJob: a, recentEvents: o = [], progression: s = null }) {
 	if (!n) return null;
 	let c = e.agents.filter((t) => [
 		"work",
@@ -22774,7 +22830,7 @@ function Dc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 							"data-state": t.state,
 							"aria-hidden": "true"
 						}),
-						/* @__PURE__ */ (0, W.jsx)("b", { children: Tc[t.state] || t.state }),
+						/* @__PURE__ */ (0, W.jsx)("b", { children: Nc[t.state] || t.state }),
 						/* @__PURE__ */ (0, W.jsx)("span", { children: t.roomLabel })
 					]
 				}),
@@ -22829,7 +22885,7 @@ function Dc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 						"done"
 					].map((t) => /* @__PURE__ */ (0, W.jsxs)("span", {
 						"data-state": t,
-						children: [/* @__PURE__ */ (0, W.jsx)("b", { children: e.counts[t] || 0 }), Tc[t]]
+						children: [/* @__PURE__ */ (0, W.jsx)("b", { children: e.counts[t] || 0 }), Nc[t]]
 					}, t))
 				}),
 				/* @__PURE__ */ (0, W.jsxs)("section", {
@@ -22845,7 +22901,7 @@ function Dc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 								"aria-hidden": "true"
 							}),
 							/* @__PURE__ */ (0, W.jsx)("b", { children: e.name }),
-							/* @__PURE__ */ (0, W.jsx)("span", { children: e.task || Tc[e.state] })
+							/* @__PURE__ */ (0, W.jsx)("span", { children: e.task || Nc[e.state] })
 						]
 					}, e.id)) : /* @__PURE__ */ (0, W.jsx)("p", { children: "Keine laufende Arbeit. Die Figuren sind bereit." })]
 				}),
@@ -22854,7 +22910,7 @@ function Dc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 					children: [/* @__PURE__ */ (0, W.jsx)("h4", { children: "Zuletzt" }), u.length ? u.map((e, t) => /* @__PURE__ */ (0, W.jsxs)("p", {
 						className: "bureau-context-event",
 						children: [
-							/* @__PURE__ */ (0, W.jsx)("span", { children: Ec(e.t || e.at) }),
+							/* @__PURE__ */ (0, W.jsx)("span", { children: Pc(e.t || e.at) }),
 							/* @__PURE__ */ (0, W.jsx)("b", { children: String(e.type || "Ereignis") }),
 							e.role ? /* @__PURE__ */ (0, W.jsx)("em", { children: e.role }) : null
 						]
@@ -22865,18 +22921,18 @@ function Dc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 	});
 }
 // factory/ui/bureau-motion.js
-function Oc(e = []) {
+function Ic(e = []) {
 	let t = 0;
 	for (let n = 1; n < e.length; n += 1) t += Math.hypot(e[n].x - e[n - 1].x, e[n].y - e[n - 1].y);
 	return t;
 }
-function kc(e = [], t = 0) {
+function Lc(e = [], t = 0) {
 	if (!e.length) return {
 		x: 0,
 		y: 0
 	};
 	if (e.length === 1) return { ...e[0] };
-	let n = Math.min(1, Math.max(0, Number(t) || 0)), r = Oc(e);
+	let n = Math.min(1, Math.max(0, Number(t) || 0)), r = Ic(e);
 	if (r === 0) return { ...e[e.length - 1] };
 	let i = n * r;
 	for (let t = 1; t < e.length; t += 1) {
@@ -22892,7 +22948,7 @@ function kc(e = [], t = 0) {
 	}
 	return { ...e[e.length - 1] };
 }
-function Ac(e, t = [], n) {
+function Rc(e, t = [], n) {
 	let r = [{
 		x: e.x,
 		y: e.y
@@ -22902,11 +22958,11 @@ function Ac(e, t = [], n) {
 		y: n.y
 	}), r;
 }
-function jc(e = [], t = .22) {
-	return Math.max(420, Math.min(2400, Oc(e) / t));
+function zc(e = [], t = .22) {
+	return Math.max(420, Math.min(2400, Ic(e) / t));
 }
 // factory/web/ui/stage/useBureauMotion.js
-function Mc(e = [], t = !0) {
+function Bc(e = [], t = !0) {
 	let [n, r] = (0, _.useState)(() => {
 		let t = {};
 		for (let n of e) t[n.id] = {
@@ -22942,11 +22998,11 @@ function Mc(e = [], t = !0) {
 				}, o.current.delete(r.id);
 				continue;
 			}
-			let u = Ac(e, r.path || [], i);
+			let u = Rc(e, r.path || [], i);
 			o.current.set(r.id, {
 				path: u,
 				start: performance.now(),
-				duration: jc(u)
+				duration: zc(u)
 			}), s = !0;
 		}
 		s && (i.current = n, r(n));
@@ -22956,7 +23012,7 @@ function Mc(e = [], t = !0) {
 			let n = !1, a = { ...i.current };
 			for (let [e, r] of o.current) {
 				let i = Math.min(1, (t - r.start) / r.duration);
-				a[e] = kc(r.path, i), i >= 1 ? o.current.delete(e) : n = !0;
+				a[e] = Lc(r.path, i), i >= 1 ? o.current.delete(e) : n = !0;
 			}
 			i.current = a, r(a), n && (s.current = requestAnimationFrame(e));
 		};
@@ -22964,15 +23020,15 @@ function Mc(e = [], t = !0) {
 	}, [t, e]), n;
 }
 // factory/web/ui/stage/BureauWorkspace.jsx
-function Nc() {
+function Vc() {
 	let [e, t] = (0, _.useState)(() => Date.now());
 	return (0, _.useEffect)(() => {
 		let e = setInterval(() => t(Date.now()), 15e3);
 		return () => clearInterval(e);
 	}, []), e;
 }
-function Pc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
-	let r = U(e, e.selectors.stage, qe), i = U(e, (e) => !!e.reducedMotion), a = Nc(), [o, s] = (0, _.useState)(() => typeof window < "u" && window.matchMedia?.("(max-width: 620px)")?.matches ? "office" : null), [c, l] = (0, _.useState)(null), [u, d] = (0, _.useState)("theater"), [f, p] = (0, _.useState)(!1), m = r.status || {
+function Hc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
+	let r = U(e, e.selectors.stage, qe), i = U(e, (e) => !!e.reducedMotion), a = Vc(), [o, s] = (0, _.useState)(() => typeof window < "u" && window.matchMedia?.("(max-width: 620px)")?.matches ? "office" : null), [c, l] = (0, _.useState)(null), [u, d] = (0, _.useState)("theater"), [f, p] = (0, _.useState)(!1), m = r.status || {
 		jobs: [],
 		agents: []
 	}, h = (0, _.useMemo)(() => $o({
@@ -22989,7 +23045,7 @@ function Pc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 		r.connection,
 		o,
 		a
-	]), g = ts(u), v = Mc(g.canvas ? [] : h.agents, g.motion && !i), y = $a(new Date(a), m.jobs || []), b = h.agents.find((e) => e.id === c) || null;
+	]), g = ts(u), v = Bc(g.canvas ? [] : h.agents, g.motion && !i), y = $a(new Date(a), m.jobs || []), b = h.agents.find((e) => e.id === c) || null;
 	(0, _.useEffect)(() => {
 		c && !h.agents.some((e) => e.id === c) && l(null);
 	}, [h.agents, c]);
@@ -22999,7 +23055,7 @@ function Pc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 	return /* @__PURE__ */ (0, W.jsxs)("div", {
 		className: "bureau-workspace",
 		"data-variant": g.id,
-		children: [/* @__PURE__ */ (0, W.jsx)(wc, {
+		children: [/* @__PURE__ */ (0, W.jsx)(Mc, {
 			scene: h,
 			variant: g,
 			selectedId: c,
@@ -23022,7 +23078,7 @@ function Pc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 			reducedMotion: i,
 			store: e,
 			board: r.board
-		}), /* @__PURE__ */ (0, W.jsx)(Dc, {
+		}), /* @__PURE__ */ (0, W.jsx)(Fc, {
 			scene: h,
 			selected: b,
 			open: f,
@@ -23037,13 +23093,13 @@ function Pc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 	});
 }
 // factory/web/ui/panels.jsx
-function Fc({ store: e, render: t }) {
+function Uc({ store: e, render: t }) {
 	let n = U(e, (e) => e.selectedSessionId || "");
 	return (0, _.useEffect)(() => {
 		e.setState(E());
 	}, [n, e]), t(n);
 }
-function Ic({ store: e }) {
+function Wc({ store: e }) {
 	let t = U(e, e.selectors.toast);
 	return /* @__PURE__ */ (0, W.jsx)("div", {
 		className: "toast" + (t.visible ? " show" : ""),
@@ -23053,7 +23109,7 @@ function Ic({ store: e }) {
 		children: t.message
 	});
 }
-function Lc() {
+function Gc() {
 	let e = P();
 	return e.set("topbar", {
 		id: "topbar",
@@ -23067,7 +23123,7 @@ function Lc() {
 		order: 10,
 		pane: "full",
 		anchor: "p-chats",
-		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Fc, {
+		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Uc, {
 			store: e,
 			render: (t) => /* @__PURE__ */ (0, W.jsx)(ar, { store: e }, t)
 		})
@@ -23121,7 +23177,7 @@ function Lc() {
 		id: "bureau",
 		label: "Büro",
 		order: 15,
-		mount: ({ store: e, stageBridge: t, schedulerSteps: n }) => /* @__PURE__ */ (0, W.jsx)(Pc, {
+		mount: ({ store: e, stageBridge: t, schedulerSteps: n }) => /* @__PURE__ */ (0, W.jsx)(Hc, {
 			store: e,
 			stageBridge: t,
 			schedulerSteps: n
@@ -23157,15 +23213,15 @@ function Lc() {
 	}), e.add("overlay", {
 		id: "toast",
 		order: 50,
-		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Ic, { store: e })
+		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Wc, { store: e })
 	}), e;
 }
 // factory/web/BuehnenText.jsx
-var Rc = 320, zc = 900, Bc = 240;
-function Vc() {
+var Kc = 320, qc = 900, Jc = 240;
+function Yc() {
 	return typeof window < "u" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
-function Hc({ store: e }) {
+function Xc({ store: e }) {
 	let t = U(e, (e) => e.guild), n = U(e, (e) => e.idleDialog), r = U(e, (e) => e.board), i = U(e, (e) => e.recentEvents), a = U(e, (e) => e.reducedMotion), [o, s] = (0, _.useState)([]), [c, l] = (0, _.useState)(!1), [u, d] = (0, _.useState)([]), [f, p] = (0, _.useState)(null), [m, h] = (0, _.useState)(null), [g, v] = (0, _.useState)(!1), [y, b] = (0, _.useState)(null), [x, S] = (0, _.useState)(null), C = (0, _.useRef)(null), w = (0, _.useRef)(/* @__PURE__ */ new Set()), T = (0, _.useRef)(/* @__PURE__ */ new Set()), E = (0, _.useRef)(0), D = (e, t) => {
 		let n = setTimeout(() => {
 			T.current.delete(n), e();
@@ -23253,14 +23309,14 @@ function Hc({ store: e }) {
 		if (!f) return;
 		let e = E.current + 1;
 		if (E.current = e, O(), v(!1), b(null), c) return () => O();
-		let t = f.durationMs || ga(f.text), n = !!a || Vc(), r = f.toRole ? A(f.toRole, f.toName) : null, i = A(f.role, f.castName) || x;
+		let t = f.durationMs || ga(f.text), n = !!a || Yc(), r = f.toRole ? A(f.toRole, f.toName) : null, i = A(f.role, f.castName) || x;
 		for (let e of [r, i]) e && e.midY === void 0 && (e.midY = e.y);
 		let o = () => {
 			e === E.current && (b(null), v(!1), p(null));
 		};
 		return D(() => {
 			e === E.current && v(!0);
-		}, Math.max(0, t - Rc)), D(() => {
+		}, Math.max(0, t - Kc)), D(() => {
 			e === E.current && (!i || !r ? o() : n ? (b({
 				jump: !0,
 				from: i,
@@ -23269,7 +23325,7 @@ function Hc({ store: e }) {
 				text: f.text,
 				fromName: f.speaker,
 				toName: f.toName
-			}), D(o, Bc)) : (b({
+			}), D(o, Jc)) : (b({
 				jump: !1,
 				from: i,
 				to: r,
@@ -23277,7 +23333,7 @@ function Hc({ store: e }) {
 				text: f.text,
 				fromName: f.speaker,
 				toName: f.toName
-			}), D(o, zc)));
+			}), D(o, qc)));
 		}, t), () => {
 			e === E.current && (E.current += 1), O();
 		};
@@ -23459,25 +23515,25 @@ function Hc({ store: e }) {
 	] });
 }
 // factory/web/GuildHall.jsx
-var Uc = ue, Wc = Object.freeze({
+var Zc = ue, Qc = Object.freeze({
 	shinon: "Orchestration · Ranking · Error-Detection",
 	vannon: "System-Maintainer · Contract · Issue-Reporting",
 	lhytaria: "Offjobs · Hintergrund-Edit",
 	lillith: "Gegenprobe · Inverse Dialoge · Ton-zu-Metrik",
 	jenova: "Skill-Fusion · Kausalitaet · Musterchecks"
 });
-function Gc(e) {
-	return Wc[e?.id] || "Legacy-Agent";
+function $c(e) {
+	return Qc[e?.id] || "Legacy-Agent";
 }
-function Kc(e, t = 190) {
+function el(e, t = 190) {
 	let n = String(e || "").replace(/\s+/g, " ").trim();
 	return n.length > t ? `${n.slice(0, t - 1)}…` : n;
 }
-function qc(e, t) {
+function tl(e, t) {
 	let n = Array.isArray(e?.legacy) ? e.legacy : [];
 	return n.find((e) => e.agentKey === `legacy-${t.id}`) || n.find((e) => e.name === t.name) || null;
 }
-function Jc({ core: e, member: t, index: n, selected: r, onSelect: i }) {
+function nl({ core: e, member: t, index: n, selected: r, onSelect: i }) {
 	let a = !t, o = oo(e.id);
 	return /* @__PURE__ */ (0, W.jsxs)("button", {
 		type: "button",
@@ -23523,7 +23579,7 @@ function Jc({ core: e, member: t, index: n, selected: r, onSelect: i }) {
 		})]
 	});
 }
-function Yc({ skills: e }) {
+function rl({ skills: e }) {
 	let t = Array.isArray(e) ? e : [];
 	return t.length ? /* @__PURE__ */ (0, W.jsx)("ul", {
 		className: "gh-skills",
@@ -23547,19 +23603,19 @@ function Yc({ skills: e }) {
 		children: "Noch kein Skill im Pool. Arbeit fuellt ihn, nicht die Uhr."
 	});
 }
-function Xc({ store: e, open: t, onClose: n }) {
+function il({ store: e, open: t, onClose: n }) {
 	let r = U(e, (e) => e.guild), i = U(e, (e) => !!e.guildLoading), [a, o] = (0, _.useState)(0), s = (0, _.useRef)(null), c = (0, _.useRef)(n);
 	c.current = n, (0, _.useEffect)(() => {
 		if (!t) return;
 		e.loadGuild?.(), o(0);
 		let n = (e) => {
-			e.key === "Escape" ? (e.stopPropagation(), c.current()) : e.key === "ArrowRight" || e.key === "ArrowDown" ? (e.preventDefault(), o((e) => (e + 1) % Uc.length)) : (e.key === "ArrowLeft" || e.key === "ArrowUp") && (e.preventDefault(), o((e) => (e - 1 + Uc.length) % Uc.length));
+			e.key === "Escape" ? (e.stopPropagation(), c.current()) : e.key === "ArrowRight" || e.key === "ArrowDown" ? (e.preventDefault(), o((e) => (e + 1) % Zc.length)) : (e.key === "ArrowLeft" || e.key === "ArrowUp") && (e.preventDefault(), o((e) => (e - 1 + Zc.length) % Zc.length));
 		};
 		return document.addEventListener("keydown", n), requestAnimationFrame(() => s.current?.focus?.()), () => document.removeEventListener("keydown", n);
 	}, [t, e]);
-	let l = (0, _.useMemo)(() => Uc.map((e) => ({
+	let l = (0, _.useMemo)(() => Zc.map((e) => ({
 		core: e,
-		member: qc(r, e)
+		member: tl(r, e)
 	})), [r]);
 	if (!t) return null;
 	let u = l[a] || l[0], d = u?.member || null, f = (r?.team || []).filter((e) => e.role !== u?.core.role).slice(0, 10), p = Array.isArray(r?.identities) ? r.identities.length : 0, m = Number(r?.teamSize) || 12, h = Array.isArray(r?.legacy) ? r.legacy.length : 0;
@@ -23609,7 +23665,7 @@ function Xc({ store: e, open: t, onClose: n }) {
 						}),
 						/* @__PURE__ */ (0, W.jsx)("div", {
 							className: "gh-figures",
-							children: l.map(({ core: e, member: t }, n) => /* @__PURE__ */ (0, W.jsx)(Jc, {
+							children: l.map(({ core: e, member: t }, n) => /* @__PURE__ */ (0, W.jsx)(nl, {
 								core: e,
 								member: t,
 								index: n,
@@ -23687,10 +23743,10 @@ function Xc({ store: e, open: t, onClose: n }) {
 							/* @__PURE__ */ (0, W.jsx)("h4", { children: "Zustand" }),
 							/* @__PURE__ */ (0, W.jsx)("p", {
 								className: "gh-state",
-								children: Kc(d.status || d.statusState || "ruht", 240)
+								children: el(d.status || d.statusState || "ruht", 240)
 							}),
 							/* @__PURE__ */ (0, W.jsx)("h4", { children: "Skills" }),
-							/* @__PURE__ */ (0, W.jsx)(Yc, { skills: d.skills }),
+							/* @__PURE__ */ (0, W.jsx)(rl, { skills: d.skills }),
 							/* @__PURE__ */ (0, W.jsx)("h4", { children: "Belege" }),
 							/* @__PURE__ */ (0, W.jsxs)("dl", {
 								className: "gh-stats",
@@ -23705,7 +23761,7 @@ function Xc({ store: e, open: t, onClose: n }) {
 							className: "gh-note",
 							children: [
 								"Kein Runtime-Agent. Diese Figur hat noch keine Zeile in der Agentenregistrierung.",
-								` ${Gc(u?.core)}`,
+								` ${$c(u?.core)}`,
 								" ist der vorgesehene Systemauftrag, nicht der Nachweis, dass er schon laeuft."
 							]
 						}),
@@ -23724,14 +23780,14 @@ function Xc({ store: e, open: t, onClose: n }) {
 	});
 }
 // factory/web/Letters.jsx
-var Zc = 8200, Qc = 500;
-function $c({ store: e }) {
+var al = 8200, ol = 500;
+function sl({ store: e }) {
 	let t = U(e, (e) => e.board), n = U(e, (e) => e.boardLoaded), r = U(e, (e) => e.recentEvents), i = U(e, (e) => e.guild), a = (0, _.useRef)(/* @__PURE__ */ new Set()), o = (0, _.useRef)(!1), s = (0, _.useRef)(/* @__PURE__ */ new Set()), c = (0, _.useRef)(!1), l = (0, _.useRef)(/* @__PURE__ */ new Set()), [u, d] = (0, _.useState)([]), f = (e) => {
 		if (e.length) {
 			for (let t of e) {
 				let e = setTimeout(() => {
 					l.current.delete(e), d((e) => e.filter((e) => e.key !== t.key));
-				}, Zc);
+				}, al);
 				l.current.add(e);
 			}
 			d((t) => [...t, ...e].slice(-6));
@@ -23747,7 +23803,7 @@ function $c({ store: e }) {
 		}
 		let i = e.filter((e) => !a.current.has(e.key));
 		for (let e of i) a.current.add(e.key);
-		a.current.size > Qc && (a.current = new Set([...a.current].slice(-500))), f(i);
+		a.current.size > ol && (a.current = new Set([...a.current].slice(-500))), f(i);
 	}, [
 		t,
 		n,
@@ -23768,7 +23824,7 @@ function $c({ store: e }) {
 		}
 		let t = e.filter((e) => !s.current.has(e.key));
 		for (let e of t) s.current.add(e.key);
-		s.current.size > Qc && (s.current = new Set([...s.current].slice(-500))), f(t);
+		s.current.size > ol && (s.current = new Set([...s.current].slice(-500))), f(t);
 	}, [i]), (0, _.useEffect)(() => () => {
 		for (let e of l.current) clearTimeout(e);
 		l.current.clear();
@@ -23798,10 +23854,10 @@ function $c({ store: e }) {
 	});
 }
 // factory/web/TeamGrowth.jsx
-function el(e) {
+function cl(e) {
 	return (e?.skills || []).map((e) => e?.name).filter(Boolean).join(", ");
 }
-function tl({ store: e }) {
+function ll({ store: e }) {
 	let t = U(e, (e) => e.guild), n = U(e, (e) => !!e.guildLoading), r = U(e, (e) => e.guildError || ""), i = t?.team || [], a = (0, _.useMemo)(() => Me(i.map((e) => ({
 		id: e.id,
 		role: e.role,
@@ -23832,7 +23888,7 @@ function tl({ store: e }) {
 				i.map((e) => {
 					let t = Math.round(Number(e.score || 0) * 100), n = lt(e.risk), r = [
 						e.reason,
-						el(e) ? `Skills: ${el(e)}` : "",
+						cl(e) ? `Skills: ${cl(e)}` : "",
 						e.latest?.status
 					].filter(Boolean).join("\n");
 					return /* @__PURE__ */ (0, W.jsxs)("div", {
@@ -23896,7 +23952,7 @@ function tl({ store: e }) {
 	});
 }
 // factory/web/StageIsland.jsx
-function nl({ store: e }) {
+function ul({ store: e }) {
 	let t = U(e, (e) => e.status?.board || {}), n = t.delivered || 0, r = t.fetched || 0, i = t.seen || 0, a = t.done || 0;
 	return !n && !r && !i && !a ? /* @__PURE__ */ (0, W.jsx)("div", {
 		className: "legend",
@@ -23941,7 +23997,7 @@ function nl({ store: e }) {
 		]
 	});
 }
-function rl({ store: e }) {
+function dl({ store: e }) {
 	let { jobs: t, runningJobs: n, recentEvents: r } = U(e, (e) => ({
 		jobs: e.status?.jobs || [],
 		runningJobs: e.status?.runningJobs || [],
@@ -23993,7 +24049,7 @@ function rl({ store: e }) {
 		]
 	});
 }
-function il({ store: e }) {
+function fl({ store: e }) {
 	let { status: t, routing: n, board: r, connection: i, healthFilter: a } = U(e, (e) => ({
 		status: e.status,
 		routing: e.routing,
@@ -24067,7 +24123,7 @@ function il({ store: e }) {
 		})]
 	});
 }
-function al({ store: e }) {
+function pl({ store: e }) {
 	let { progression: t, teamSlots: n } = U(e, (e) => ({
 		progression: e.progression,
 		teamSlots: e.teamSlots
@@ -24111,7 +24167,7 @@ function al({ store: e }) {
 		]
 	});
 }
-function ol({ store: e, stages: t, stageView: n }) {
+function ml({ store: e, stages: t, stageView: n }) {
 	return /* @__PURE__ */ (0, W.jsx)("div", {
 		className: "stage-view-switch",
 		role: "tablist",
@@ -24127,7 +24183,7 @@ function ol({ store: e, stages: t, stageView: n }) {
 		}, t.id))
 	});
 }
-function sl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleFocus: i }) {
+function hl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleFocus: i }) {
 	let a = U(e, (e) => e.stageView || "swarm"), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)([]);
 	(0, _.useEffect)(() => {
 		let e = (e) => {
@@ -24153,13 +24209,13 @@ function sl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 								className: "stage-title-dot",
 								"aria-hidden": "true"
 							}), /* @__PURE__ */ (0, W.jsx)("h2", { children: u?.label === "Routing" ? "Routing" : "Bühne" })]
-						}), /* @__PURE__ */ (0, W.jsx)(ol, {
+						}), /* @__PURE__ */ (0, W.jsx)(ml, {
 							store: e,
 							stages: n,
 							stageView: a
 						})]
 					}),
-					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(nl, { store: e }) : null,
+					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(ul, { store: e }) : null,
 					/* @__PURE__ */ (0, W.jsxs)("div", {
 						className: "stage-hud-right",
 						children: [/* @__PURE__ */ (0, W.jsxs)("div", {
@@ -24233,8 +24289,8 @@ function sl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 						stageBridge: t,
 						schedulerSteps: c
 					}) : null,
-					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)($c, { store: e }) : null,
-					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(Hc, { store: e }) : null
+					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(sl, { store: e }) : null,
+					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(Xc, { store: e }) : null
 				]
 			}),
 			a === "swarm" ? /* @__PURE__ */ (0, W.jsxs)("div", {
@@ -24242,13 +24298,13 @@ function sl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 				children: [
 					/* @__PURE__ */ (0, W.jsxs)("div", {
 						className: "stage-bottom-meta",
-						children: [/* @__PURE__ */ (0, W.jsx)(rl, { store: e }), /* @__PURE__ */ (0, W.jsx)(al, { store: e })]
+						children: [/* @__PURE__ */ (0, W.jsx)(dl, { store: e }), /* @__PURE__ */ (0, W.jsx)(pl, { store: e })]
 					}),
-					/* @__PURE__ */ (0, W.jsx)(il, { store: e }),
-					/* @__PURE__ */ (0, W.jsx)(tl, { store: e })
+					/* @__PURE__ */ (0, W.jsx)(fl, { store: e }),
+					/* @__PURE__ */ (0, W.jsx)(ll, { store: e })
 				]
 			}) : null,
-			/* @__PURE__ */ (0, W.jsx)(Xc, {
+			/* @__PURE__ */ (0, W.jsx)(il, {
 				store: e,
 				open: o,
 				onClose: () => s(!1)
@@ -24257,8 +24313,8 @@ function sl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 	});
 }
 // factory/web/App.jsx
-function cl({ store: e, stageBridge: t }) {
-	let n = (0, _.useMemo)(() => Lc(), []), [r, i] = (0, _.useState)(!1), a = (0, _.useCallback)(() => i((e) => !e), []), { activeRailTab: o, activeMonitorTab: s, stageView: c } = U(e, e.selectors.layout), l = U(e, (e) => ({
+function gl({ store: e, stageBridge: t }) {
+	let n = (0, _.useMemo)(() => Gc(), []), [r, i] = (0, _.useState)(!1), a = (0, _.useCallback)(() => i((e) => !e), []), { activeRailTab: o, activeMonitorTab: s, stageView: c } = U(e, e.selectors.layout), l = U(e, (e) => ({
 		openPings: e.status?.board?.pings || 0,
 		jobsTotal: (e.status?.jobs || []).length,
 		liveCount: (e.status?.runningJobs || []).length
@@ -24294,7 +24350,7 @@ function cl({ store: e, stageBridge: t }) {
 			p ? p.mount({ store: e }) : null,
 			/* @__PURE__ */ (0, W.jsxs)("main", { children: [
 				m ? m.mount({ store: e }) : null,
-				/* @__PURE__ */ (0, W.jsx)(sl, {
+				/* @__PURE__ */ (0, W.jsx)(hl, {
 					store: e,
 					stageBridge: t,
 					stages: f,
@@ -24396,20 +24452,20 @@ function cl({ store: e, stageBridge: t }) {
 	});
 }
 // factory/web/main.jsx
-var ll = null;
-function ul(e, { store: t, stageBridge: n }) {
+var _l = null;
+function vl(e, { store: t, stageBridge: n }) {
 	if (!e) throw Error("Mount-Container fehlt");
-	if (ll) try {
-		ll.unmount();
+	if (_l) try {
+		_l.unmount();
 	} catch {}
-	return e.innerHTML = "", ll = (0, v.createRoot)(e), ll.render(/* @__PURE__ */ (0, W.jsx)(cl, {
+	return e.innerHTML = "", _l = (0, v.createRoot)(e), _l.render(/* @__PURE__ */ (0, W.jsx)(gl, {
 		store: t,
 		stageBridge: n
 	})), { unmount: () => {
 		try {
-			ll?.unmount();
+			_l?.unmount();
 		} catch {}
-		ll = null;
+		_l = null;
 	} };
 }
-export { cl as App, ul as mountL4App };
+export { gl as App, vl as mountL4App };
