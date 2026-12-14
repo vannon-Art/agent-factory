@@ -45,6 +45,9 @@ export async function registerRole({ role, prompt, from } = {}) {
     run('INSERT INTO role_extra(role, prompt, created_at) VALUES (?, ?, ?)', name, text, nowIso())
   })
   await trace('role.added', { role: name, von: from || null, zeichen: text.length })
+  // Rollenwechsel sind eine Routing-Entscheidung: die neue Rolle wird in die
+  // Hallen geroutet, nicht nur in der Datenbank notiert.
+  await trace('routing.role_switch', { role: name, action: 'add', von: from || null })
   return { role: name, dynamic: true, zeichen: text.length }
 }
 
@@ -71,6 +74,7 @@ export async function removeRole(role) {
     }
     emitEvent('role.removed', { role })
   })
+  await trace('routing.role_switch', { role, action: 'remove' })
   return { role, entfernt: true }
 }
 
@@ -89,5 +93,6 @@ export async function setRoleMode(role, mode) {
     )
   })
   await trace('orchestrator.adjust', { role, art: 'role_mode', nach: mode, grund: 'manuell' })
+  await trace('routing.role_mode', { role, mode })
   return { role, mode }
 }

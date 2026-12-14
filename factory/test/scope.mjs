@@ -25,7 +25,7 @@ export const AREAS = Object.freeze({
     prefixes: [
       'factory/lib/orchestrator/', 'factory/lib/orchestrator.mjs', 'factory/lib/dispatch.mjs',
       'factory/lib/job-queue.mjs', 'factory/lib/mission.mjs', 'factory/lib/mission/',
-      'factory/lib/self-repair.mjs', 'factory/lib/agent-state.mjs', 'factory/lib/domain/hierarchy.mjs',
+      'factory/lib/self-repair.mjs',       'factory/lib/agent-state.mjs', 'factory/lib/agent-repo.mjs', 'factory/lib/domain/hierarchy.mjs',
       'factory/lib/intake.mjs', 'factory/lib/job-exit.mjs',
     ],
     // `battleMandatory` steht hier, weil die Battle-Dateien unter
