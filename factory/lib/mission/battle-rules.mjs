@@ -268,6 +268,10 @@ export function nextRoundDecision({ outcome, signature, seenSignatures = [], esc
 }
 
 /** Kurzfassung fuer Contract und Trace. Keine Rohdaten. */
-export function floorSummary({ rounds = 0, outcome = '', vetoCount = 0, escalations = 0 } = {}) {
-  return `${rounds} Runde(n), Ausgang ${outcome || 'offen'}, ${vetoCount} gueltige(s) Veto(s), ${escalations} Eskalation(en)`
+export function floorSummary({ rounds = 0, outcome = '', vetoCount = 0, escalations = 0, brake = null } = {}) {
+  const base = `${rounds} Runde(n), Ausgang ${outcome || 'offen'}, ${vetoCount} gueltige(s) Veto(s), ${escalations} Eskalation(en)`
+  // Eine Notbremse steht mit Grund, Zeitstempel und Rundenzahl in der
+  // Kurzfassung, weil sie der Grund ist, warum ein Mensch nachsehen muss.
+  if (!brake) return base
+  return `${base}; Notbremse ${brake.kind}: ${brake.reason} (Runde ${brake.round}, ${brake.at})`
 }

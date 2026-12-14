@@ -13,7 +13,7 @@ Factory_PreRelease ist der zusammengeführte Arbeitsstand der Agent Factory. Der
 
 Die Runtime ist die fachliche Quelle. Die Oberfläche liest ihre Daten über die vorhandenen API-Endpunkte und stellt sie dar. Sie soll keine Zustände erfinden und keine zweite Runtime neben der eigentlichen Runtime führen.
 
-Das Repository enthält außerdem den Büro-2.0-UI-Workstream. Die Bühne, Figuren und Drawer sind Entwicklungsstand, kein Nachweis für Produktionsreife. Die Freigabe von Phase 4 bleibt gemäß [AGENTS.md](AGENTS.md) **BLOCKED**, bis der vollständige Gate-3-Nachweis vorliegt.
+Das Repository enthält außerdem den Büro-2.0-UI-Workstream. Die Bühne, Figuren und Drawer sind Entwicklungsstand, kein Nachweis für Produktionsreife.
 
 ## Der Arbeitsweg
 
@@ -69,7 +69,6 @@ Der HEAD-Commit `7e845e32` trennt die Drawer-Akten aus dem bisherigen `DrawerHos
 
 Aktuelle Grenzen:
 
-- **Phase 4 bleibt BLOCKED**, bis Gate 3 mit Befehl, Exit-Code, vollständigem Lauf ohne Timeout, PASS/FAIL/skip/not_run-Zählern und Zeitstempel nachgewiesen ist.
 - Die 30 zuletzt eingebundenen Porträts sind als Store-Templates dokumentiert, aber nicht pauschal als Produktionsassets freigegeben.
 - Ein UI-Test oder Screenshot belegt nicht automatisch, dass die dargestellten Werte aus einem echten Runtime-Lauf stammen. Die Datenquelle muss jeweils nachvollziehbar sein.
 - Provider- und Modell-Live-Tests benötigen die passende Umgebung und gültige Zugangsdaten. Ein Fixture-Lauf ist kein Live-Provider-Nachweis.
@@ -84,7 +83,7 @@ Aktuelle Grenzen:
 | [CITATION.cff](CITATION.cff) | Zitiermetadaten für den aktuellen Paketstand |
 | [INVENTAR.md](INVENTAR.md) | Struktur- und Funktionsinventar; als datierte Momentaufnahme lesen |
 | [INVENTAR.csv](INVENTAR.csv) | Maschinenlesbare Dateiliste |
-| [Phase-4-Vorbereitung](PHASE4-VORBEREITUNG.md) | Gate-3-Vorbereitung, Baselines, UI- und Asset-Befunde |
+| [Phase-4-Vorbereitung](PHASE4-VORBEREITUNG.md) | Baselines, UI- und Asset-Befunde |
 | [UI-Architektur](docs/UI-ARCHITECTURE.md) | Modulgrenzen der Weboberfläche |
 | [Büro-Vertrag](docs/BUREAU-CONTRACT.md) | Daten- und Darstellungsvertrag der Büro-Bühne |
 | [Asset-Inventar](docs/ASSET-INVENTORY.md) | Sichtung und Herkunft der UI-Assets |
