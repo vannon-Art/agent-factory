@@ -7,7 +7,9 @@ import { assertCredentialTarget } from '../provider-trust.mjs'
 export function buildRequest({ route, keyIndex, messages, toolDefs, finalOnly, config, reasoningEffort = '' }) {
   // Vor dem Header: ein Key geht nur an einen freigegebenen Host. Sonst bricht
   // der Aufruf mit `untrusted_host` ab, statt das Secret an eine fremde
-  // Base-URL zu schicken.
+  // Base-URL zu schicken. Der Aufrufer ruft diese Funktion ausserhalb seines
+  // Netz-`try`: ein gesperrter Host ist ein Client-Fehler (Exit 89) und wird
+  // nicht als Transportfehler wiederholt.
   if (route.model.auth !== 'none') assertCredentialTarget(route.providerId, route.model.baseUrl)
   return {
     url: `${route.model.baseUrl}/chat/completions`,
