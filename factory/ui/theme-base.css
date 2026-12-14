@@ -180,7 +180,11 @@ body {
 header.top {
   position: relative; z-index: 14;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  /* Fuenf Kinder, fuenf Spalten: Marke, Kennzahlen, Uhr, Palette, Freigaben.
+     Mit vier Spalten fiel der Freigaben-Knopf in eine zweite Zeile und die
+     Kopfzeile wuchs von 62 auf 91 px — sichtbar als leerer Balken unter der
+     Marke. */
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: stretch;
   gap: 0;
   border-bottom: var(--edge-w) solid var(--hair);
@@ -2773,6 +2777,10 @@ pre {
   .metric.model { display: flex; flex: none; }
   .clock { grid-area: clock; border-left: 0; padding: 0 10px; font-size: var(--fs-data); }
   .rel { grid-area: rel; margin: 0 10px 0 0; padding: 5px 10px; }
+  /* Der Kopf hat auf dem Telefon drei Bereiche. Das Palettenfeld war keinem
+     zugeordnet und landete allein in einer 62 px hohen Zeile unter den
+     Kennzahlen. Die Wahl bleibt gespeichert und per ?variante= erreichbar. */
+  #palette-select { display: none; }
 
   main {
     display: flex;
@@ -4547,7 +4555,8 @@ code {
 .orch-scope-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 6px;
   min-width: 0;
   font-size: var(--fs-label);
   color: var(--dim);
@@ -4559,6 +4568,10 @@ code {
 }
 .orch-scope-btn {
   max-width: 100%;
+  /* Der Knopf ist eine Handlung, kein Fliesstext: er darf nicht schrumpfen,
+     sonst stand "Kapitel waehlen" als "Kapitel waehl…" im Chat-Kopf. Die
+     Zeile bricht stattdessen um. */
+  flex: 0 0 auto;
   padding: 2px 8px;
   border-radius: 6px;
   font-size: var(--fs-label);
