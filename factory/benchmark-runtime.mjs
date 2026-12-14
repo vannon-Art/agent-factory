@@ -121,6 +121,8 @@ async function runOne(profile, repetition) {
   })
   const lines=stdout.trim().split(/\r?\n/)
   let result=null
+  // Aufraeumen: Logzeilen vor dem Ergebnis sind kein JSON. Der letzte
+  // parsebare Treffer zaehlt; der Rest ist Ausgabe des Benchmarks.
   for(let i=lines.length-1;i>=0;i-=1){try{result=JSON.parse(lines[i]);break}catch{}}
   if(!result) {
     return {
