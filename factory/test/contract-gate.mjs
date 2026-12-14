@@ -265,8 +265,12 @@ try {
 
   // Der Rueckweg: ein blockierender Befund wird als Reparaturjob eingeordnet,
   // mit `replaces_job_id` auf den blockierten Job. Genau einer pro Block.
+  // Weg 2 (Auto-Reparatur) braucht ein Opt-in — sonst entsteht erst eine
+  // Freigabe-Anfrage (Weg 1). Der Pending-Fall steht in job-contract.mjs;
+  // hier wird der sofortige Reparaturweg ueber config.autoRepair geprueft.
   const { createSession } = await import('../lib/session-repo.mjs')
   const { queueBlockedRepairs } = await import('../lib/self-repair.mjs')
+  const { config } = await import('../lib/store.mjs')
   const session = createSession({ name: 'Gate-Repair-Loop' })
   run(
     `INSERT INTO jobs(id, role, task, state, contract, session_id, created_at)
@@ -277,12 +281,17 @@ try {
     parent: 'gate-loop-root',
     contract: JSON.stringify(contract({ role: 'crosscheck', ...blockContract })),
   })
-  const repair = await queueBlockedRepairs('gate-loop-root')
-  ok('loop.blocking_verdict_creates_repair', Boolean(repair?.id), String(repair?.id || repair))
-  const repRow = repair?.id ? get('SELECT parent_id, replaces_job_id, role, task FROM jobs WHERE id = ?', repair.id) : null
-  ok('loop.repair_points_at_blocked_child', repRow?.parent_id === 'gate-loop-root' && repRow?.replaces_job_id === 'gate-loop-child', JSON.stringify(repRow))
-  ok('loop.repair_task_names_the_fix', /Scope mit Dateien und Abnahme schreiben/.test(String(repRow?.task || '')), String(repRow?.task || '').slice(0, 120))
-  ok('loop.one_repair_per_block', (await queueBlockedRepairs('gate-loop-root')) === null)
+  config.autoRepair = true
+  try {
+    const repair = await queueBlockedRepairs('gate-loop-root')
+    ok('loop.blocking_verdict_creates_repair', Boolean(repair?.id), String(repair?.id || repair))
+    const repRow = repair?.id ? get('SELECT parent_id, replaces_job_id, role, task FROM jobs WHERE id = ?', repair.id) : null
+    ok('loop.repair_points_at_blocked_child', repRow?.parent_id === 'gate-loop-root' && repRow?.replaces_job_id === 'gate-loop-child', JSON.stringify(repRow))
+    ok('loop.repair_task_names_the_fix', /Scope mit Dateien und Abnahme schreiben/.test(String(repRow?.task || '')), String(repRow?.task || '').slice(0, 120))
+    ok('loop.one_repair_per_block', (await queueBlockedRepairs('gate-loop-root')) === null)
+  } finally {
+    config.autoRepair = false
+  }
 } finally {
   // Ohne Close haelt SQLite die Datei; unter Windows/OneDrive scheitert das
   // Loeschen dann mit EBUSY, und das Gate wird zufaellig rot.
