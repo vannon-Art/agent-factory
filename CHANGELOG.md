@@ -1,12 +1,47 @@
+## 0.0.36 — Entwicklungsstand vom 14.12.2026
+
+- End-to-End-Test fuer den Statuspfad: ein echter Missionsjob liest nur Dateien und endet mit `partial` plus Freitextfrage. Er endet als `failed` (Exit 88) und startet ein Battle, statt die Mission still zu beenden.
+- Der Test deckte zwei Fehler in der Eskalation auf: `mission_stages` hat keinen `id`-Schluessel, und dem Battle-Job fehlte die Mission-Revision. Beide wurden behoben.
+- Rueckfragen ohne Mission bleiben Wartezustand (`partial`, Exit 96). In einer Mission gibt es keinen Nutzer im Loop; dort eskaliert der fehlende Eingang ins Battle.
+
+## 0.0.35 — Entwicklungsstand vom 14.12.2026
+
+- Gesperrter Zielhost war kein Client-Fehler mehr: `buildRequest` wirft `untrusted_host` (Exit 89), stand aber im selben `try` wie der `fetch`. Der Netz-Zweig fing den Wächter, zählte ihn als Transportfehler, schlief 250 ms und wiederholte ihn dreimal; das Ergebnis war `provider_unavailable` (Exit 90) bei `requests=0`. Repro auf 0.0.34: `transport`, `retry: true`, `maxAttempts: 3`, 851 ms. Jetzt steht der Aufbau vor dem `try`: `untrusted_host`, Exit 89, 0 Requests, 14 ms, kein `versuche`-Zähler. Belege: `factory/test/llm-auth-error.mjs`, `auth.untrusted_host_is_client_error`, `auth.untrusted_host_without_retry`, `auth.allowed_host_calls_normally`, `auth.network_error_stays_transport`.
+- Test-Stubs auf `.localhost`: `stub.invalid` ist kein freigegebener Zielhost. `llm-auth-error.mjs` (16 Fälle), `llm-budget.mjs` und `reasoning.mjs` bauen ihre Modelle jetzt auf `stub.localhost` und `stub-nv.localhost` — Loopback ist immer freigegeben, kein `AGNES_ALLOWED_HOSTS` nötig. `gaps-orchestrator.mjs` bleibt bei `auth: 'none'`; dort greift der Wächter nicht. Ergebnis: `llm-auth-error` von 2/16 auf 22/22 grün.
+
+## 0.0.33 — Entwicklungsstand vom 14.12.2026
+
+- Ziehen ohne Zufall: `factory/web/ui/stage/useStageControls.js` zog per `Math.random()` einen Gildensitz und legte per `POST /api/agents` einen echten Agenten an — ein Klick auf „Ziehen“ war eine Freischaltung per Zufall. Jetzt wählt `factory/web/ui/stage/gacha-logic.js` die Karte deterministisch: belegte Sitze zuerst, dann Job-Zähler absteigend, dann Skill-XP, dann Rolle und Sitz-ID. Kein Netz, kein neuer Agent, kein neuer Sitzplatz. Ein Sitz ohne aktiven Agenten erscheint gesperrt (Schloss, Rolle, „Agenten 0/1“); das Anlegen eines Agenten bleibt der API vorbehalten. Belege: neun Prüfungen in `factory/test/stage-dialog.mjs`; im Browser bei 1024 px 11 Agenten vor und nach zwei Zügen, 0 `POST /api/agents`, belegte und gesperrte Karte gerendert.
+- Drei Layoutfehler in `factory/ui/theme-base.css` behoben, im Browser bei 1024 und 408 px gemessen: Kopfzeile hatte vier Spalten für fünf Kinder (Freigaben-Knopf in zweiter Zeile, Kopf 91 statt 62 px); `.orch-scope-btn` durfte schrumpfen („Kapitel wähl…“); `#palette-select` stand unter 899 px allein in einer eigenen Kopfzeile. Jetzt fünf Spalten, `flex: 0 0 auto` mit Umbruch und `display: none` für die Palette auf dem Telefon. Messung danach: Kopf 63 px, Knopf 94/94 px, Palette `none`.
+
+## 0.0.34 — Entwicklungsstand vom 14.12.2026
+
+- Versionsbump nachgeholt: der Merge `feat/rpg-stage-line` (`2209468`) kam ohne Bump nach `main`, dort stand 0.0.31 gegen die Basis 0.0.31 und `version:check` fiel rot („version: 0.0.31 ist nicht groesser als 0.0.31 (Basis HEAD~1)"). Dieser Branch hebt 0.0.33 -> 0.0.34 in `package.json`, `package-lock.json`, `CITATION.cff`. Beleg: `node factory/tools/version-check.mjs --base origin/main` meldet „0.0.33 -> 0.0.34 — Bump belegt“.
+- Git-Hooks greifen jetzt: `.githooks/pre-commit` und `.githooks/pre-push` waren mit Modus `100644` committet, `core.hooksPath` zeigte auf den Ordner, und Git uebersprang beide still. Jetzt `100755` im Index (`git update-index --chmod=+x`), damit der Modus im Repo ankommt und nicht nur lokal. Beleg: ein Commit mit offener Eskalation im Store wird vom `pre-commit` abgelehnt, eine Datei mit Syntaxfehler vom `pre-push` (`node --check`).
+
+## 0.0.32 — Entwicklungsstand vom 14.12.2026
+
+- Gespeicherte Schluessel sind im Pool sichtbar: `OPENROUTER_API_KEY` ueber `/api/config/key` gespeichert ergibt `keyCount=1`, vier gespeicherte Keys ergeben vier Kandidaten, die Auswahl zieht alle vier (Zuege 0,1,2,3,0,1). Der Verdacht "der Router liest nur Umgebungsvariablen" ist widerlegt: `keyLayers` liest Overlay, Projektdatei und `process.env` in einer Liste. Beleg: `factory/test/pool-keys-live.mjs`, `keys.stored_key_chosen`, `keys.both_sources_two`.
+- Modell-Pin ueber die Provider-Grenze: `chooseRoute()` loeste ein gepinntes Modell nur gegen den aktiven Provider auf. Ein Modell mit Gewicht 1 und gueltigem Key bei einem anderen Provider ergab `no_pool_model` (Exit 94) — der Job starb, ohne den Provider zu fragen. Der Pin laeuft jetzt ueber alle routbaren Provider. Beleg: `keys.pin_cross_provider`, vorher `failed/94`, jetzt `complete/0` auf dem gepinnten Modell.
+- `routing.fallback` nennt den Grund aus Fakten: `no_key` stand als Default im Trace, auch wenn der Pin zwei gueltige Schluessel hatte. Jetzt entscheiden Schluesselzahl, Rangfolge und Modellwunsch (`no_key`, `pin_elsewhere`, `route_ranked`); das Ereignis traegt `schluessel`, `pinInRangfolge` und `reihenfolge`.
+- `kein routbares Pool-Modell` nennt den Grund: `routing/no-route.mjs` prueft je Provider Schluessel, Pool-Aufnahme, Gewicht, stale, Kontextfenster und freie Slots. Beispiel: `kein routbares Pool-Modell (pin_paused): Pin muse-ember-1.1:free; openrouter: muse-ember-1.1:free hat Gewicht 0 (pausiert)`.
+- Reserve ist kein Loch: `Atem 0/5` heisst 0 von 5 verbraucht, `phase: reserve` heisst "noch kein Sample". Nach einem Aufruf steht `1/6`. Zwei gesunde Keys werden beide gezogen (`keys.reserve_is_idle`).
+- Ein toter Schluessel toetet den Lauf nicht: 401 auf Key 0, Key 1 antwortet, der Job endet `complete/0` mit zwei `routing.pick` (`keys.dead_key_dropped`).
+
+## 0.0.30 — Entwicklungsstand vom 14.12.2026
+
+- RPG-Slice 1 und 2: reine Projektion aus Status/Progression (`factory/ui/rpg/projection.mjs`) und Novellen-Zeile aus dem Ereignisstrom (`factory/ui/rpg/novel.mjs`), Satz aus ereignis-sprache. Tests `rpg-projection`, `rpg-novel`.
+
 # Changelog
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
-## 0.0.30 — Entwicklungsstand vom 14.12.2026
 
-- End-to-End-Test fuer den Statuspfad: ein echter Missionsjob liest nur Dateien und endet mit `partial` plus Freitextfrage. Er endet als `failed` (Exit 88) und startet ein Battle, statt die Mission stehen zu lassen (Beleg: `factory/test/result-escalation-e2e.mjs`, 8/8 PASS).
-- Der Test deckte zwei Fehler in der Eskalation auf: `mission_stages` hat keinen `id`-Schluessel, und dem Battle-Job fehlte die Mission-Revision. Beide wurden behoben.
-- Rueckfragen ohne Mission bleiben Wartezustand (`partial`, Exit 96). In einer Mission gibt es keinen Nutzer im Loop; dort eskaliert der fehlende Eingang ins Battle.
+
+## 0.0.31 — Entwicklungsstand vom 14.12.2026
+
+- Runden-Schleife: Wall-Clock-Notbremse statt Endlosschleife. Ohne Freigabe endet die laufende Runde jetzt sauber als `escalated`, sobald 20 Minuten Wanduhr (`BATTLE_LIMITS.wallClockMs`) oder 16 Runden ohne Ergebnis (`BATTLE_LIMITS.roundsWithoutResult`) erreicht sind. Grund, Zeitstempel und Rundenzahl stehen in `floor.brake`, in `floor.reason` und in der Kurzfassung; der Battle bleibt `awaiting_approval` und wird als Stufe im Board sichtbar. Beide Grenzen sind ueber `limits` einstellbar, `0` schaltet die jeweilige Grenze ab. `maxRounds` bleibt abgeschafft, `exhausted` nach identischen Runden unveraendert (Beleg: `factory/test/battle-mandatory.mjs`, `floor.wall_clock_brake_escalates`, `floor.round_brake_escalates`, `floor.normal_round_unchanged_with_limits`, `floor.exhaustion_is_the_only_block`).
+- CI: `test:rpm-window` und `test:rpm-wave` laufen im heavy-Job ohne `|| true`. Beide Suiten waren vor dem Entfernen lokal gruen (13 bzw. 6 Faelle).
 
 ## 0.0.29 — Entwicklungsstand vom 14.12.2026
 

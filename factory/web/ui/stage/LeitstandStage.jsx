@@ -7,6 +7,8 @@ import { deriveDialogues, readingMs } from '/ui/l4-selectors.js'
 import { buildActors, poseOf, stepActors } from '/ui/leitstand-actors.js'
 import { deriveDirection } from '/ui/leitstand-direction.js'
 import { drawLeitstand } from '/ui/leitstand-scene.js'
+import { RpgNovelLine } from './RpgNovelLine.jsx'
+import { latestNovelLine } from '/ui/rpg/novel.mjs'
 import { BUREAU_STATIONS } from '/ui/bureau-layout.js'
 import { useStoreSelector } from '../../useStoreSelector.js'
 
@@ -14,8 +16,9 @@ import { useStoreSelector } from '../../useStoreSelector.js'
 //
 // Der Zustand kommt aus der Laufzeit: Figuren aus /api/status, ihre Pose aus
 // den Jobs, Dialoge aus Board und Events, Kopfzahlen aus /api/progression und
-// /api/guild, Ziehung aus POST /api/agents. Diese Datei rechnet Darstellung
-// (Pose, Weg, Typewriter, Kamera) und schreibt nur beim Ziehen in die Runtime.
+// /api/guild. Die Ziehung deckt eine Karte aus vorhandenen Zaehlern auf. Diese
+// Datei rechnet Darstellung (Pose, Weg, Typewriter, Kamera) und schreibt nur
+// beim Ziehen in den Kartenzustand, nie in die Runtime.
 const DPR_CAP = 1.5
 const TYPE_MS_PER_CHAR = 26
 const FAIL_EVENT = /^job\.(failed|cancelled|outcome_error)$/
@@ -44,7 +47,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
   const gachaRef = useRef(null)
   const particlesRef = useRef(null)
   const lastFailRef = useRef('')
-  const { pulling, pull } = useGachaPull({ store, guild, progression, gachaRef })
+  const { pulling, pull } = useGachaPull({ store, guild, agents: status?.agents || [], progression, gachaRef })
   const lastTickRef = useRef(0)
   const drawRef = useRef(0)
 
@@ -122,6 +125,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
   }, [progression, guild])
 
   const turns = useMemo(() => deriveDialogues({ board, recentEvents, guild, idleDialog, now }), [board, recentEvents, guild, idleDialog, now])
+  const rpgNovelLine = useMemo(() => latestNovelLine(recentEvents || []), [recentEvents])
 
   // Erst nach allen Ableitungen: ein Zugriff davor waere ein Zugriff auf eine
   // noch nicht initialisierte Konstante — und die Bühne reisst die App mit.
@@ -168,17 +172,23 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
     const ctx = canvas.getContext('2d', { alpha: false })
     let raf = 0
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect()
+    // Groesse nur bei Aenderung lesen, nicht in jedem Frame: vermeidet
+    // erzwungenes Reflow. ResizeObserver liefert die Masse asynchron.
+    let size = { width: Math.max(1, canvas.width || 1), height: Math.max(1, canvas.height || 1) }
+    const resize = () => size
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries && entries[0]
+      if (!entry) return
       const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1)
-      const w = Math.max(1, Math.round(rect.width * dpr))
-      const h = Math.max(1, Math.round(rect.height * dpr))
+      const w = Math.max(1, Math.round(entry.contentRect.width * dpr))
+      const h = Math.max(1, Math.round(entry.contentRect.height * dpr))
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
       }
-      return { width: w, height: h }
-    }
+      size = { width: w, height: h }
+    })
+    try { ro.observe(canvas) } catch { /* bestand */ }
 
     const loop = (time) => {
       const dt = lastTickRef.current ? Math.min(64, time - lastTickRef.current) : 16
@@ -332,7 +342,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
     }
 
     raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    return () => { cancelAnimationFrame(raf); try { ro.disconnect() } catch { /* bestand */ } }
   }, [situation, reducedMotion])
 
   const advance = () => advanceDialogue(activeRef)
@@ -375,12 +385,13 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
           data-testid="leitstand-canvas"
         />
         <div className="leitstand-actions">
-          <button type="button" className="leitstand-pull" onClick={pull} disabled={pulling}>
+          <button type="button" className="leitstand-pull" onClick={pull} disabled={pulling} title="Deckt die Karte des erfahrensten Gildensitzes auf; kein Zufall, kein neuer Agent.">
             {pulling ? 'zieht …' : 'Ziehen'}
           </button>
           <button type="button" className="leitstand-next" onClick={advance}>Weiter</button>
         </div>
       </div>
+      <RpgNovelLine line={rpgNovelLine} />
     </section>
   )
 }

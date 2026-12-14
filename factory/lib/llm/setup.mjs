@@ -7,6 +7,7 @@ import { toolDefsFor } from '../tools.mjs'
 import { contractOrNull, resolveCapabilities } from '../tools/defs.mjs'
 import { phaseForJob } from '../tools/job-phase.mjs'
 import { createAdvance, resolveRoutes } from './keys.mjs'
+import { fallbackReasonFor } from './fallback-reason.mjs'
 import { guardRouteTools } from './tool-guard.mjs'
 
 // Eine Zeile, damit llm.mjs und die Provider-Schicht dieselbe Aufloesung sehen.
@@ -57,16 +58,21 @@ export async function prepareChat({
   routes = await guardRouteTools({ routes, needsTools: toolDefs.length > 0, role, jobId })
 
   if (routes[0].providerId !== pinnedProvider) {
-    // Der Grund kommt vom Aufrufer: nach einem Contract-Advance ist die Route
-    // gewechselt, weil das Modell keinen gueltigen Contract geliefert hat, und
-    // nicht, weil ein Schluessel fehlt. Hartkodiertes 'no_key' war eine Luege
-    // im Trace, kein Detail.
+    // Der Grund kommt aus Fakten, nicht aus einem Default: gepinnte Provider
+    // ohne Schluessel heissen `no_key`, ein Modellwunsch woanders heisst
+    // `pin_elsewhere`, sonst hat die Rangfolge entschieden (`route_ranked`).
+    // Ein Contract-Advance reicht seinen eigenen Grund durch. Vorher stand hier
+    // hartkodiert 'no_key' — auch bei zwei gueltigen Schluesseln.
+    const reason = fallbackReasonFor({ pinnedProvider, routes, wantedModel, given: fallbackReason })
     await trace('routing.fallback', {
       jobId,
       role,
       von: pinnedProvider,
       nach: routes[0].providerId,
-      grund: fallbackReason || 'no_key',
+      grund: reason.grund,
+      schluessel: reason.schluessel,
+      pinInRangfolge: reason.inRoutes,
+      reihenfolge: reason.reihenfolge,
     })
   }
 

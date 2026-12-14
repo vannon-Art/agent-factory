@@ -1,6 +1,6 @@
 // Kopf und Karte der Bühne: Rang, Stufe, Erfahrung, Ziehung.
 // Diese Datei kennt nur Zahlen, die ihr die Laufzeit gibt (/api/progression,
-// /api/guild, POST /api/agents). Sie erfindet keine Stufe und keine Seltenheit.
+// /api/guild, /api/agents). Sie erfindet keine Stufe und keine Seltenheit.
 const FONT_UI = '"Inter", "Segoe UI", system-ui, sans-serif'
 
 export const RARITY = Object.freeze({
@@ -194,6 +194,63 @@ export function drawSeatChip(ctx, { x, y, name, roleLabel, level, progressPct, a
   return rect
 }
 
+// Zwei Zeilen fuer den Hinweis am gesperrten Sitz. Der Text nennt Rolle und
+// fehlenden Zaehler; abgeschnitten wird erst nach dem Umbruch.
+function wrapTwoLines(ctx, text, maxWidth) {
+  const words = String(text || '').split(/\s+/).filter(Boolean)
+  const lines = []
+  let line = ''
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word
+    if (ctx.measureText(next).width <= maxWidth || !line) {
+      line = next
+      continue
+    }
+    lines.push(line)
+    line = word
+  }
+  if (line) lines.push(line)
+  return lines.slice(0, 2)
+}
+
+// Ein gesperrter Sitz: Schloss, Rolle und der fehlende Zaehler. Kein Gesicht,
+// das zu einer anderen Figur gehoeren wuerde.
+function drawLockedCard(ctx, { card, cardW, cardH }) {
+  const lockW = cardW * 0.2
+  const lockH = lockW * 0.78
+  const lockY = -cardH * 0.08
+  ctx.save()
+  ctx.strokeStyle = '#8d8578'
+  ctx.fillStyle = 'rgba(141,133,120,0.16)'
+  ctx.lineWidth = Math.max(2, lockW * 0.09)
+  ctx.beginPath()
+  ctx.arc(0, lockY, lockW * 0.3, Math.PI, 0)
+  ctx.stroke()
+  roundRect(ctx, -lockW / 2, lockY, lockW, lockH, 7)
+  ctx.fill()
+  ctx.stroke()
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'top'
+  ctx.font = `500 ${Math.round(cardW * 0.055)}px ${FONT_UI}`
+  ctx.fillStyle = 'rgba(255,226,190,0.58)'
+  ctx.fillText('Sitz', 0, lockY + lockH + 18)
+  ctx.font = `700 ${Math.round(cardW * 0.105)}px ${FONT_UI}`
+  ctx.fillStyle = '#f8efe0'
+  ctx.fillText(shorten(ctx, String(card.roleLabel || card.role || ''), cardW * 0.84), 0, lockY + lockH + 38)
+  ctx.font = `600 ${Math.round(cardW * 0.088)}px ${FONT_UI}`
+  ctx.fillStyle = '#8d8578'
+  ctx.fillText(shorten(ctx, String(card.name || ''), cardW * 0.84), 0, lockY + lockH + 66)
+  ctx.font = `500 ${Math.round(cardW * 0.05)}px ${FONT_UI}`
+  ctx.fillStyle = 'rgba(248,240,228,0.52)'
+  const hintLines = wrapTwoLines(ctx, card.hint || '', cardW * 0.86)
+  hintLines.forEach((line, index) => {
+    ctx.fillText(line, 0, lockY + lockH + 96 + index * Math.round(cardW * 0.062))
+  })
+  ctx.fillStyle = 'rgba(248,240,228,0.42)'
+  ctx.fillText(shorten(ctx, String(card.note || ''), cardW * 0.86), 0, cardH / 2 - Math.round(cardW * 0.09))
+  ctx.restore()
+}
+
 // Eine Ziehung: Karte mit Seltenheit, Porträt und Klappe. Rolle, Name und
 // Stufe stehen vorher fest und werden nur aufgedeckt.
 export function drawGacha(ctx, { width, height, gacha, images = {} }) {
@@ -223,18 +280,27 @@ export function drawGacha(ctx, { width, height, gacha, images = {} }) {
   bg.addColorStop(1, 'rgba(10, 7, 5, 0.99)')
   ctx.fillStyle = bg
   ctx.fill()
+  const locked = !!card.locked
   ctx.lineWidth = 2
-  ctx.strokeStyle = rarity.color
-  ctx.shadowColor = rarity.glow
-  ctx.shadowBlur = 28
+  ctx.strokeStyle = locked ? 'rgba(141,133,120,0.55)' : rarity.color
+  ctx.shadowColor = locked ? 'rgba(0,0,0,0)' : rarity.glow
+  ctx.shadowBlur = locked ? 0 : 28
   ctx.stroke()
   ctx.shadowBlur = 0
 
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
   ctx.font = `700 ${Math.round(cardW * 0.075)}px ${FONT_UI}`
-  ctx.fillStyle = rarity.color
-  ctx.fillText(rarity.label.toUpperCase(), 0, -cardH / 2 + 13)
+  ctx.fillStyle = locked ? '#8d8578' : rarity.color
+  ctx.fillText(locked ? 'GESPERRT' : rarity.label.toUpperCase(), 0, -cardH / 2 + 13)
+
+  // Gesperrter Sitz: kein Portraet, kein Name einer fremden Figur. Das Schloss
+  // und der genannte Zaehler sagen, was fehlt.
+  if (locked) {
+    drawLockedCard(ctx, { card, cardW, cardH })
+    ctx.restore()
+    return
+  }
 
   // Porträt: das Gesicht der Rolle, kein Platzhalter. Fehlt es, bleibt die
   // Fläche leer statt ein fremdes Gesicht zu zeigen.

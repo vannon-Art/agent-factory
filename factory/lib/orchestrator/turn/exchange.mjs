@@ -28,8 +28,10 @@ export async function exchangeTurn(turn) {
   turn.attemptHistory = []
   // Warum die naechste Runde auf einer anderen Route laeuft. Der Trace darf
   // nicht behaupten, ein Schluessel habe gefehlt, wenn in Wahrheit der
-  // Contract kaputt war.
-  turn.routeReason = 'no_key'
+  // Contract kaputt war. Deshalb kein Startwert: `null` heisst "noch kein
+  // Grund", und `prepareChat` leitet ihn aus Schluesseln und Rangfolge ab.
+  // Ein einmal gesetzter Grund (Contract-Advance) bleibt fuer den Job stehen.
+  if (turn.routeReason === undefined) turn.routeReason = null
   const retries = Number(config.contractRetries || 1)
   for (let attempt = 0; attempt <= retries; attempt++) {
     const response = await callModel(turn, attempt)

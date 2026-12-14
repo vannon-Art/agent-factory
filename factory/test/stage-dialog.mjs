@@ -195,6 +195,67 @@ ok('dialog.debris_becomes_cozy',
   dirtyTurns.length === 1 && !dirtyTurns[0].text.includes('ENOENT') && !dirtyTurns[0].text.includes('/') && dirtyTurns[0].text.includes('drei'),
   dirtyTurns[0]?.text)
 
+// --- 4. Ziehung ohne Zufall ----------------------------------------------
+// Erwartung vorab: die Karte steht vor dem Druck fest. Zwei Zuege bei gleicher
+// Lage ergeben dieselbe Karte, kein Zug legt einen Agenten an, und ein Sitz
+// ohne aktiven Agenten ist gesperrt und nennt den fehlenden Zaehler.
+const { pickPullCard } = await import('../web/ui/stage/gacha-logic.js')
+const seatOf = (role, name, id, xp = 0) => ({ id, role, roleLabel: role, name, skills: [{ key: 's', xp }] })
+const guildOf = (...seats) => ({ identities: seats })
+const agentsOf = () => [
+  { id: 'ag-a', role: 'analyst', state: 'active', jobs: 3 },
+  { id: 'ag-b', role: 'editor', state: 'active', jobs: 9 },
+]
+
+const state = {
+  guild: guildOf(seatOf('analyst', 'Pyreth', 'gld_a', 10), seatOf('editor', 'Vannon', 'gld_b', 10)),
+  agents: agentsOf(),
+}
+const pullA = pickPullCard(state)
+const pullB = pickPullCard(state)
+ok('gacha.job_zaehler_gewinnt', pullA.kind === 'card' && pullA.card.role === 'editor',
+  `${pullA.card?.role} · ${pullA.card?.jobs} Jobs`)
+ok('gacha.zwei_zuege_gleiche_karte', JSON.stringify(pullA) === JSON.stringify(pullB),
+  `${pullA.card?.role} = ${pullB.card?.role} · ${pullA.card?.note}`)
+
+const controlSrc = fs.readFileSync(new URL('../web/ui/stage/useStageControls.js', import.meta.url), 'utf8')
+const logicSrc = fs.readFileSync(new URL('../web/ui/stage/gacha-logic.js', import.meta.url), 'utf8')
+ok('gacha.kein_netz_und_kein_wurf', !/Math\.random|fetch\(|api\/agents/.test(controlSrc + logicSrc),
+  'useStageControls + gacha-logic: kein Math.random, kein fetch, kein /api/agents')
+
+const noAgent = pickPullCard({ guild: guildOf(seatOf('tester', 'Nox', 'gld_c')), agents: agentsOf() })
+ok('gacha.gesperrt_ohne_agent',
+  noAgent.kind === 'card' && noAgent.card.locked === true && noAgent.card.agentsInRole === 0 && /kein laufender Agent/i.test(noAgent.card.hint),
+  noAgent.card?.hint)
+
+const mixed = pickPullCard({
+  guild: guildOf(seatOf('atomizer', 'Pyrion', 'gld_z', 900), seatOf('editor', 'Vannon', 'gld_b', 0)),
+  agents: [{ id: 'ag-e', role: 'editor', state: 'active', jobs: 1 }],
+})
+ok('gacha.belegter_sitz_vor_gesperrtem', mixed.card.locked === false && mixed.card.role === 'editor',
+  `${mixed.card?.role} · ${mixed.card?.note}`)
+
+const retired = pickPullCard({
+  guild: guildOf(seatOf('tester', 'Nox', 'gld_c', 99)),
+  agents: [{ id: 'ag-x', role: 'tester', state: 'retired', jobs: 50 }],
+})
+ok('gacha.stillgelegter_agent_zaehlt_nicht', retired.card.locked === true, retired.card?.hint)
+
+const tie = pickPullCard({
+  guild: guildOf(seatOf('zulu', 'Z', 'gld_z', 5), seatOf('alpha', 'A', 'gld_a', 5)),
+  agents: [{ id: 'a1', role: 'zulu', state: 'active', jobs: 2 }, { id: 'a2', role: 'alpha', state: 'active', jobs: 2 }],
+})
+ok('gacha.gleichstand_stabile_reihenfolge', tie.card.role === 'alpha', `Rolle ${tie.card?.role} bei gleichem Zaehler`)
+
+const leveled = pickPullCard({
+  guild: guildOf(seatOf('analyst', 'P', 'gld_a')),
+  agents: [{ id: 'ag', role: 'analyst', state: 'active', jobs: 1 }],
+  progression: { roles: { analyst: { level: 5 } } },
+})
+ok('gacha.stufe_aus_progression', leveled.card.level === 5, `Stufe ${leveled.card?.level}`)
+
+ok('gacha.ohne_sitze_leer', pickPullCard({ guild: {}, agents: [] }).kind === 'empty', 'kein Sitz, keine Karte')
+
 if (failed) {
   console.log(`Buehnen-Dialog rot: ${failed} FAIL`)
   process.exitCode = 1

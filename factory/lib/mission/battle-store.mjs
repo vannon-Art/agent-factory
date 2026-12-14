@@ -120,10 +120,16 @@ async function markAwaiting(battle, job, floor = null) {
        WHERE mission_id = ? AND stage = ?`,
       job.id, at, missionId, stage,
     )
+    // `exhausted` und `escalated` sind beide kein Ergebnis: der Lauf steht und
+    // wartet auf einen Menschen. Der Bericht nennt beim Escalate den Grund mit
+    // Zeitstempel und Rundenzahl, damit der Fall im Board lesbar ist.
+    const escalated = floor?.outcome === 'escalated'
     await reportStage(
       missionId,
       stage,
-      `Battle ${battle.id} erschoepft: ${floor?.summary || 'kein Ergebnis'} nach ${floor?.rounds || 0} Runde(n). ${battle.answers.length} Antworten, ${battle.vote.ballots.length} Stimmen. Kein Weiterkommen ohne neue Besetzung.`,
+      escalated
+        ? `Battle ${battle.id} eskaliert (Notbremse): ${floor?.reason || 'Grenze erreicht'} — Runde ${floor?.rounds || 0}, ${floor?.at || at}. ${floor?.summary || ''}`
+        : `Battle ${battle.id} erschoepft: ${floor?.summary || 'kein Ergebnis'} nach ${floor?.rounds || 0} Runde(n). ${battle.answers.length} Antworten, ${battle.vote.ballots.length} Stimmen. Kein Weiterkommen ohne neue Besetzung.`,
       'runtime',
       job.id,
     )
@@ -313,6 +319,9 @@ export async function executeTeamMeetingJob(job, deps = {}) {
         jobId: job.id,
         sessionId: sessionIdOf(job),
       },
+      // Die Notbremse ist einstellbar; ohne Angabe gelten die Defaults aus
+      // `battle-floor.mjs` (20 Minuten Wanduhr, 16 Runden ohne Freigabe).
+      limits: deps.battleLimits || {},
     })
     saveBattle(floor.battle, { jobId: job.id, sessionId: sessionIdOf(job) })
     if (floor.outcome === 'approved') {
