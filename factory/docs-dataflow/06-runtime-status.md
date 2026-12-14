@@ -1,6 +1,6 @@
 # 06 — Runtime-Status Phase 4A
 
-Stand: 2026-12-13, Branch `main`, Basis `730b911`. Geprüft ist die Runtime
+Stand: 2026-12-14, Branch `main`, Basis `7e845e3`. Geprüft ist die Runtime
 (`factory/lib/`, `factory/server/`, `factory/shared/`, `factory/test/`,
 `factory/tools/`). `factory/web/`, `factory/ui/` und `factory/ui-dist/` gehören
 dem parallelen UI-Workstream und wurden nicht geändert.
@@ -140,15 +140,35 @@ Liste baut, die auch der Aufrufpfad nutzt.
    wurde im Worktree geändert, ohne dass der Bundle-Stand dazu passt. UI-Build.
 4. **`mission` (`mission.release_ready`)** — `awaiting_release/blocked
    (Repo ohne Remote)`. Ohne Remote gibt es keinen Release-Pfad.
-5. **`model-pool`** (`pool.http_empty_pool_blocks_job`, vorbestehend) — der
-   Job bleibt nach dem Leeren des Pools 12 s `running` statt `failed/94`. Am
-   HEAD `051527d` in einem sauberen Archiv reproduziert (dort zusaetzlich
-   `pool.http_stale_template_protected`), also keine Regression aus Lauf 6.
-   Die Ursache liegt im Leer-Pool-Pfad, nicht in den Provider-Templates.
-6. **`baselineGate`** — im Worktree rot an drei Stellen:
+5. **`baselineGate`** — im Worktree rot an drei Stellen:
    `.gitignore: 500/505`, `AGENTS.md: 3213/3271` (CRLF gegen die Checkout-Form)
    und `docs/ASSET-INVENTORY.md: 7088/6020` (fremde, uncommittete Änderung).
    Die CSV ist commit-konsistent; ein sauberer Checkout ist grün (Abschnitt 2).
+
+## 3a. Modell-Pool: Befund korrigiert
+
+Der fruehere Befund `pool.http_empty_pool_blocks_job` war **kein
+Produktfehler**. Der HTTP-Test leerte nur den aktiven Provider und erbte
+Provider-Keys aus der Shell; der Router wich auf einen anderen Provider aus,
+und der Job wartete dort. Mit `stripProviderKeys` und einem global geleerten
+Pool endet derselbe Job korrekt als `failed/94`.
+
+Der Test leert jetzt vor der HTTP-Phase den **globalen** Pool (der Daemon
+bootstrapped eine frische DB mit Template-Modellen) und nutzt denselben
+Provider-Filter wie die uebrigen Daemon-Suiten. `node
+factory/test/model-pool.mjs` ist gruen; die Produktregel ist unveraendert.
+
+## 3b. Agentensystem und UI-Vertrag (geprueft)
+
+- **Identitaetsquelle.** `factory/lib/identities.mjs` liest Name, Ton, Akzent
+  und Portraet aus `factory/ui/cast.js`. Der Umbau dieser Kopplung braucht die
+  Zustimmung des UI-Workstreams; die Runtime fuehrt keine zweite Namensliste.
+- **Fuenf Kernnamen.** `cast-consistency` prueft Shinon, Vannon, Lhytaria,
+  Lillith und Jenova als fuenf Rollen mit fuenf Namen (12/12 PASS).
+- **`agent_key`.** `identities` prueft, dass ein Modellwechsel den Agenten-Key
+  nicht aendert und dass kein XP/Skill ohne Event entsteht (46/46 PASS).
+- **UI-Vertrag.** `ui-runtime-contract` liest `docs-dataflow/07` und prueft die
+  Routen gegen `server.mjs`/`routes/*` (35 dokumentierte Routen, 67 Handler).
 
 ## 4. Lokale Zugänge (Overlay)
 

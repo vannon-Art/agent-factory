@@ -1,7 +1,8 @@
 #!/bin/sh
-# Pre-Push-Gate: die Bereiche, die dieser Push anfasst, mit den schnellen
-# Suiten. Der volle Lauf bleibt `npm run test:full` (oder die CI auf main).
-# Basis ist der Merge-Base gegen origin/main; ohne Remote der letzte Commit.
+# Pre-Push: erst das Eskalations-Gate, dann die Bereiche des Pushes mit den
+# schnellen Suiten. Der Commit hat nur das Eskalations-Gate gesehen; die Tests
+# laufen hier vor dem Remote, nicht als Warten nach dem Push.
 set -e
+node factory/tools/commit-gate.mjs
 base=$(git merge-base HEAD origin/main 2>/dev/null || git rev-parse HEAD~1)
 exec node factory/test/verify.mjs --scope auto --base "$base" --fast
