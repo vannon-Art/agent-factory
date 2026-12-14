@@ -19,7 +19,7 @@ import { childFailureReason, markManagerIdle, maxDelegationRounds } from '../man
 import { JOB_EXIT } from '../../job-exit.mjs'
 import { dispatchOutbox } from '../heartbeat.mjs'
 import { adjustRole } from '../role-mode.mjs'
-import { escalateForJob } from './escalate.mjs'
+import { escalateForJob, escalateResultFailure } from './escalate.mjs'
 import { checkTurnSkills } from './skill-check.mjs'
 import {
   queueFollowUpOutjob, recordOutcomeScore, recordTurnTelemetry, syncTurnSkills, writeSessionNotes,
@@ -29,6 +29,10 @@ export async function finishTurn(turn) {
   const { job } = turn
   const decision = await decideManagerOutcome(turn)
   if (decision.parked) return decision.result
+  // Kein Ergebnis ist kein Abschluss: erst nach oben eskalieren, dann den
+  // Ausgang schreiben. Das Battle uebernimmt den Streit; nur ohne Mission
+  // (oder ohne aufstellbares Panel) bleibt der Job ein Fehlschlag.
+  await escalateResultFailure(turn)
   const outcome = computeOutcome(turn)
   // Die Markdown-Skills sind Pruefregeln, nicht nur Prompt-Text: hier laufen
   // ihre Skripte gegen die echte Ausgabe. Ein Verstoss ist ein Befund im Trace,
@@ -177,21 +181,30 @@ async function parkManagerTurn(turn, { round, limit, active }) {
 
 // Reine Abbildung Vertrag -> Ausgang, damit die Unterscheidung ohne Modell
 // und ohne Datenbank pruefbar ist.
-export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, contractStatus = '', battleStarted = false } = {}) {
+export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, contractStatus = '', battleStarted = false, resultFailure = null } = {}) {
   const limitReached = /Delegationslimit/.test(contractError || '')
   // Ein gestartetes Battle ist der Weiterweg: der Einwand ist damit nicht
   // erledigt, aber er blockiert den Lauf nicht mehr.
   const failedChild = !contractError && Boolean(childFailure)
+  // Ein fehlendes Ergebnis ist ein Fehlschlag (`failed`), keine halbe Abgabe
+  // (`partial`) und kein kaputter Contract (`invalid_contract`). Nur ein
+  // gestartetes Battle nimmt ihm den Grabstein.
+  const noResult = Boolean(resultFailure) && !battleStarted
   const status = cancelled ? 'cancelled'
-    : battleStarted && !contractError ? 'complete_with_warnings'
-      : limitReached || failedChild ? 'blocked'
-        : contractError ? 'invalid_contract' : contractStatus || 'blocked'
+    : battleStarted ? 'complete_with_warnings'
+      : noResult ? 'failed'
+        : limitReached || failedChild ? 'blocked'
+          : contractError ? 'invalid_contract' : contractStatus || 'blocked'
   const exit = cancelled ? 98
-    : battleStarted && !contractError ? 0
-      : limitReached || failedChild ? 96
-        : contractError ? JOB_EXIT.contractInvalid : statusToExit(contractStatus)
-  const jobState = cancelled ? 'cancelled' : exit === 0 ? 'complete' : status === 'blocked' ? 'blocked' : 'complete_with_errors'
-  return { status, exit, jobState, error: contractError || childFailure || null }
+    : battleStarted ? 0
+      : noResult ? JOB_EXIT.noResult
+        : limitReached || failedChild ? 96
+          : contractError ? JOB_EXIT.contractInvalid : statusToExit(contractStatus)
+  const jobState = cancelled ? 'cancelled'
+    : battleStarted ? 'complete'
+      : noResult ? 'failed'
+        : exit === 0 ? 'complete' : status === 'blocked' ? 'blocked' : 'complete_with_errors'
+  return { status, exit, jobState, error: noResult ? resultFailure : contractError || childFailure || null }
 }
 
 function computeOutcome(turn) {
@@ -200,7 +213,7 @@ function computeOutcome(turn) {
   // Ein Abbruchwunsch ist verbindlich: der Job endet als cancelled, nicht als
   // complete, nur weil das Modell noch geantwortet hat.
   const cancelled = Number(get('SELECT cancel_requested FROM jobs WHERE id = ?', job.id)?.cancel_requested || 0) === 1
-  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted) })
+  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure })
   const usage = turn.result?.usage || null
   const tokens = (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0)
   return { finishedAt, cancelled, ...mapped, usage, tokens }
@@ -213,7 +226,7 @@ async function recordTurnStatus(turn, outcome) {
   // der Agent auf "done", waehrend der Job invalid ist. Ein Kind-Fehler zaehlt
   // wie ein Vertragsfehler: der Manager meldet `done`, der Job ist `blocked`.
   // Genau dieser Zustand war der Defekt, gegen den der Kommentar warnte.
-  const failed = turn.contractError || turn.childFailure
+  const failed = turn.contractError || turn.childFailure || (turn.resultFailure && !turn.battleStarted ? turn.resultFailure : null)
   saveAgentStatus(agent, statusForContract(
     failed ? null : contract,
     failed ? 'blocked' : outcome.jobState === 'complete' ? 'idle' : 'blocked',
