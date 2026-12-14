@@ -155,13 +155,19 @@ async function boot({ openrouterKey }) {
   const routing = async () => (await json('/api/routing')).data
   // Nur diese Modelle bleiben im Pool. Alles andere wird auf Gewicht 0
   // gepausiert: sonst gewinnt der aktive Provider ueber die Template-Auswahl,
-  // und der Fall misst die falsche Route.
+  // und der Fall misst die falsche Route. Eintraege, die schon im Zielzustand
+  // sind (pool=true und Zielgewicht), werden nicht erneut gepostet: der
+  // Endzustand ist derselbe, nur ohne die ~55 No-op-Posts der Folgeaufrufe
+  // (jeder POST kostet den Daemon ~300 ms; gemessen 14.12.2026).
   const onlyPool = async (keep) => {
     const pool = (await json('/api/pool')).data
     const keepSet = new Set(keep.map((entry) => `${entry.provider}::${entry.model}`))
     for (const entry of pool?.models || []) {
       const wanted = keepSet.has(`${entry.provider}::${entry.model}`)
-      await post('/api/config/models', { provider: entry.provider, model: entry.model, pool: true, weight: wanted ? 1 : 0 })
+      const wantedWeight = wanted ? 1 : 0
+      const inPool = entry.pool === true || entry.pool === 1
+      if (inPool && Number(entry.weight) === wantedWeight) continue
+      await post('/api/config/models', { provider: entry.provider, model: entry.model, pool: true, weight: wantedWeight })
     }
     return keep.length
   }
