@@ -28,13 +28,19 @@ export const AREAS = Object.freeze({
       'factory/lib/self-repair.mjs', 'factory/lib/agent-state.mjs', 'factory/lib/domain/hierarchy.mjs',
       'factory/lib/intake.mjs', 'factory/lib/job-exit.mjs',
     ],
-    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun', 'handoffIntegrity'],
+    // `battleMandatory` steht hier, weil die Battle-Dateien unter
+    // `factory/lib/mission/` liegen: aendert sie jemand, muss der Test, der die
+    // Pflicht-Abstimmung belegt, im selben Lauf mitlaufen.
+    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun', 'handoffIntegrity', 'battleMandatory'],
   },
   router: {
     prefixes: [
       'factory/lib/router.mjs', 'factory/lib/llm.mjs', 'factory/lib/llm/', 'factory/lib/providers.mjs',
       'factory/lib/provider-', 'factory/providers/', 'factory/lib/model-router.mjs', 'factory/lib/weighting.mjs',
       'factory/lib/capability-store.mjs', 'factory/lib/router/', 'factory/lib/routing-policy.mjs',
+      // Browser-taugliche Haelfte der Gewichte: `weighting.mjs` laedt daraus.
+      // Eine Aenderung hier ist eine Aenderung an der Gewichtung.
+      'factory/lib/weighting-core.mjs',
     ],
     suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'smartRouterMetrics', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt', 'externalProviders'],
   },
@@ -78,7 +84,9 @@ export const AREAS = Object.freeze({
     suites: ['github', 'fremdRepo'],
   },
   skills: {
-    prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/progression.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'skill/'],
+    // `factory/skill/` sind die Markdown-Anleitungen; die Laufzeit-Skripte
+    // lesen sie als Eingabe. Ein Tippfehler dort ist ein Skill-Fehler.
+    prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/progression.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'skill/', 'factory/skill/'],
     suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'skillScripts', 'rankingQualityRisk', 'rankingCostRisk'],
   },
   analytics: {
@@ -96,7 +104,9 @@ export const AREAS = Object.freeze({
     suites: ['baselineGate'],
   },
   identity: {
-    prefixes: ['factory/lib/identities.mjs', 'factory/lib/roles.mjs', 'factory/lib/forum/', 'factory/lib/prompt', 'factory/lib/legacy-team.mjs', 'factory/lib/review-independence.mjs'],
+    // `factory/roles/` sind die Rollen-Prompts selbst; `promptPlan` misst ihre
+    // Bytes, also gehoeren sie hierher und nicht zum Orchestrator.
+    prefixes: ['factory/lib/identities.mjs', 'factory/lib/roles.mjs', 'factory/lib/forum/', 'factory/lib/prompt', 'factory/lib/legacy-team.mjs', 'factory/lib/review-independence.mjs', 'factory/roles/'],
     suites: ['identities', 'legacyTeam', 'forum', 'promptPlan', 'reviewIndependence', 'preflight'],
   },
   domain: {
