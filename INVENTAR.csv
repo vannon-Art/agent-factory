@@ -644,7 +644,7 @@
 "factory/test/release-local.mjs","factory/test","11481","196","mjs","Stage 7 ohne Remote: Ein lokales Projekt hat nichts zu pushen, aber sehr"
 "factory/test/release-lock.mjs","factory/test","13697","327","mjs","Der Release-Snapshot machte sechs bis zehn `spawnSync('git', …)` unter dem"
 "factory/test/releases.mjs","factory/test","13840","226","mjs","Release-Gate ohne echten Remote: temporaeres Repo, echtes Commit/Push in ein"
-"factory/test/responsive-ui.mjs","factory/test","26900","507","mjs","Layout im echten Chromium: ein Einstieg, drei Breiten."
+"factory/test/responsive-ui.mjs","factory/test","8646","178","mjs","Layout im echten Chromium: ein Einstieg, drei Breiten."
 "factory/test/restart-resume.mjs","factory/test","10357","203","mjs","Wiederaufnahme nach einem Neustart. Erwartungen stehen VOR dem Lauf:"
 "factory/test/result-escalation-e2e.mjs","factory/test","8551","194","mjs","End-to-End: Ein echter Missionsjob liest nur Dateien und meldet `partial`"
 "factory/test/result-evidence.mjs","factory/test","11047","159","mjs","Der Statuspfad als Regel: `partial` braucht einen Eingang, Erkundung braucht"
