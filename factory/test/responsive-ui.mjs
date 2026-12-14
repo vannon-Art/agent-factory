@@ -296,6 +296,56 @@ async function motionProbe() {
   }
 }
 
+// Jenova hat keinen Store-Lock. Diese Probe legt einen echten crosscheck-Agenten
+// an, waehlt ihn und prueft Etikett, Tag und Kontext. Danach blockiert sie nur
+// das Portraet, damit die CSS-Silhouette wirklich im DOM sichtbar wird.
+async function crosscheckProbe() {
+  const created = await apiJson('/api/agents', {
+    method: 'POST',
+    body: JSON.stringify({ role: 'crosscheck', owner: 'main', parallel: true }),
+  })
+  const page = await browser.newPage({ width: 1920, height: 1080 })
+  const errors = pageErrors(page)
+  try {
+    await gotoBureau(page)
+    const actor = page.locator('.bureau-agent[data-role="crosscheck"]').first()
+    await actor.waitFor({ state: 'visible', timeout: 10000 })
+    await actor.click({ force: true })
+    await page.waitForFunction(() => document.querySelector('.bureau-agent[data-role="crosscheck"]')?.classList.contains('is-selected'), null, { timeout: 10000 })
+    const normal = await actor.evaluate((node) => {
+      const lock = node.querySelector('.bureau-lock')
+      const tag = node.querySelector('.bureau-tag .is-lock')
+      const rect = lock?.getBoundingClientRect()
+      return {
+        lock: lock?.textContent.trim() || '',
+        lockVisible: Boolean(rect && rect.width > 0 && rect.height > 0 && rect.top >= 0 && rect.bottom <= innerHeight),
+        tag: tag?.textContent.trim() || '',
+        selected: node.classList.contains('is-selected'),
+      }
+    })
+    const context = await page.evaluate(() => {
+      const dt = [...document.querySelectorAll('.bureau-context-facts dt')].find((node) => node.textContent.trim() === 'Lock')
+      return { label: dt?.textContent.trim() || '', value: dt?.nextElementSibling?.textContent.trim() || '' }
+    })
+    await page.screenshot({ path: path.join(ROOT, 'artifacts', 'responsive', 'bureau-crosscheck.png') })
+
+    // Nur das Portraet scheitern lassen. Der Rest der Szene bleibt echt.
+    await page.route('**/ui/agent-jenova.png', (route) => route.abort())
+    await gotoBureau(page)
+    const fallbackActor = page.locator('.bureau-agent[data-role="crosscheck"]').first()
+    await fallbackActor.waitFor({ state: 'visible', timeout: 10000 })
+    const fallback = await fallbackActor.evaluate((node) => ({
+      silhouette: Boolean(node.querySelector('.bureau-silhouette')),
+      portrait: Boolean(node.querySelector('.bureau-sprite')),
+      lock: node.querySelector('.bureau-lock')?.textContent.trim() || '',
+    }))
+    await page.screenshot({ path: path.join(ROOT, 'artifacts', 'responsive', 'bureau-crosscheck-silhouette.png') })
+    return { created: Boolean(created?.id || created?.agent?.id), normal, context, fallback, errors: realErrors(errors) }
+  } finally {
+    await page.close()
+  }
+}
+
 const probe = async (width, height) => {
   const page = await browser.newPage({ width, height })
   const errors = pageErrors(page)
@@ -402,6 +452,16 @@ try {
   ok('bureau.rueckweg_endet_am_platz', motion.dHome <= 0.35,
     `Abweichung ${motion.dHome.toFixed(2)}% (${motion.returned.left.toFixed(2)}/${motion.returned.top.toFixed(2)} statt ${motion.home.left.toFixed(2)}/${motion.home.top.toFixed(2)}; Folge ${motion.samples.map((s) => s.state + ':' + s.top).join(' ')})`)
   ok('bureau.bewegung_keine_pageerror', motion.errors.length === 0, motion.errors.slice(0, 2).join(' | ') || '0')
+
+  const crosscheck = await crosscheckProbe()
+  ok('bureau.crosscheck_angelegt', crosscheck.created, 'echter crosscheck-Agent im Status')
+  ok('bureau.crosscheck_lock', crosscheck.normal.lock === 'Lock fehlt' && crosscheck.normal.lockVisible && crosscheck.normal.selected,
+    `${crosscheck.normal.lock || 'kein Etikett'} · sichtbar=${crosscheck.normal.lockVisible} · gewaehlt=${crosscheck.normal.selected}`)
+  ok('bureau.crosscheck_tag', crosscheck.normal.tag === 'Lock fehlt', crosscheck.normal.tag || 'kein Tag')
+  ok('bureau.crosscheck_kontext', crosscheck.context.label === 'Lock' && crosscheck.context.value === 'fehlt', `${crosscheck.context.label || '-'}: ${crosscheck.context.value || '-'}`)
+  ok('bureau.crosscheck_silhouette', crosscheck.fallback.silhouette && !crosscheck.fallback.portrait && crosscheck.fallback.lock === 'Lock fehlt',
+    `Silhouette=${crosscheck.fallback.silhouette} · Portraet=${crosscheck.fallback.portrait}`)
+  ok('bureau.crosscheck_keine_pageerror', crosscheck.errors.length === 0, crosscheck.errors.slice(0, 2).join(' | ') || '0')
 } catch (error) {
   console.log(`FAIL  responsive.lauf — ${error.message}`)
   failed += 1

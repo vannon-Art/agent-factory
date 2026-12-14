@@ -151,6 +151,13 @@ export function renderPipeline(plan, { fast = false } = {}) {
   return [
     '# Erzeugt von factory/tools/ci-plan.mjs. Nicht von Hand bearbeiten.',
     `# Bereiche: ${areas.join(', ') || 'keine (Doku)'} · Suiten: ${plan.suites.length}${fast ? ' · nur schnelle Suiten' : ''}`,
+    // GitLab-Bug: Eine Child-Pipeline aus einem MR-Parent erbt `merge_request`
+    // und damit das implizite `only: [branches, tags]`; ohne Workflow-Regel
+    // faellt jeder Job heraus und die Pipeline wird nie erzeugt. Die Regel
+    // entfernt das implizite `only` (siehe gitlab-org/gitlab#594093).
+    'workflow:',
+    '  rules:',
+    '    - if: \'$CI_PIPELINE_SOURCE == "parent_pipeline"\'',
     'stages:',
     '  - test',
     '',

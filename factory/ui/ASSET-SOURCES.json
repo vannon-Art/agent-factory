@@ -656,12 +656,13 @@
     },
     {
       "local": "bureau-office-plate.png",
-      "source": "inbox/workshop-desk-wide.jpg",
-      "sourceSha256": "0009090a9efcb954e5dee226c602bedc49460ac425c457480c4671fed2dbcce6",
+      "source": "generated:phase4b-cutaway",
       "kind": "stage-plate",
-      "status": "store-unindexed",
+      "status": "generated-local",
       "size": "1060x560",
-      "license": "CC-BY-4.0"
+      "license": "project-local",
+      "sha256": "11f5ec5a312812b5e85e477db691ec421082ccf545394f95de19bdac177b9f4d",
+      "bytes": 1390571
     },
     {
       "local": "room-morning-stage.png",
@@ -669,7 +670,9 @@
       "kind": "derived-stage",
       "status": "generated-local",
       "situation": "morning",
-      "size": "1060x560"
+      "size": "1060x560",
+      "sha256": "11f5ec5a312812b5e85e477db691ec421082ccf545394f95de19bdac177b9f4d",
+      "bytes": 1390571
     },
     {
       "local": "room-midday-stage.png",
@@ -677,7 +680,9 @@
       "kind": "derived-stage",
       "status": "generated-local",
       "situation": "midday",
-      "size": "1060x560"
+      "size": "1060x560",
+      "sha256": "209d33fe6ccf125e4121a14b4a8f39f8589bdce866924e57fe025f04a5da0d30",
+      "bytes": 1379929
     },
     {
       "local": "room-dusk-stage.png",
@@ -685,7 +690,9 @@
       "kind": "derived-stage",
       "status": "generated-local",
       "situation": "dusk",
-      "size": "1060x560"
+      "size": "1060x560",
+      "sha256": "e87d6b929ab531ce5621db52a78a4ccb35e024d71920113a028438b6ebffbf7e",
+      "bytes": 1341470
     },
     {
       "local": "room-night-stage.png",
@@ -693,7 +700,9 @@
       "kind": "derived-stage",
       "status": "generated-local",
       "situation": "night",
-      "size": "1060x560"
+      "size": "1060x560",
+      "sha256": "3b27c59209801c6ff305209453ff4f7a1edd47faf60890057c5fce584545cf60",
+      "bytes": 1245710
     },
     {
       "local": "room-storm-stage.png",
@@ -701,7 +710,9 @@
       "kind": "derived-stage",
       "status": "generated-local",
       "situation": "storm",
-      "size": "1060x560"
+      "size": "1060x560",
+      "sha256": "a44fe5619f15ab12c9f9b7ae1da1b87482ea4f1ba44ad61390ef76fe3677f03e",
+      "bytes": 1119341
     },
     {
       "local": "room-deepnight-stage.png",
@@ -709,7 +720,9 @@
       "kind": "derived-stage",
       "status": "generated-local",
       "situation": "deepnight",
-      "size": "1060x560"
+      "size": "1060x560",
+      "sha256": "652b310949efab59f0cd269e43c430434e38f464d3d977dc13b311b6f7d55062",
+      "bytes": 1120231
     },
     {
       "local": "guild-shinon-a.png",

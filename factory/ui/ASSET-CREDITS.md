@@ -9,8 +9,13 @@ Die 30 Agenten-Porträts kommen aus den Store-Templates
 geführt. Die vier Kernfiguren Shinon, Vannon, Lhytaria und Lillith haben
 zusätzlich ihre neun freigegebenen Zustandsbilder (36 Posen, Status `keep`).
 
-Die Buehnenplatte `bureau-office-plate.png` ist ein auf 1060x560
-beschnittener Import aus `inbox/workshop-desk-wide.jpg` und **kein** registriertes
-Store-`keep`. Die sechs Raumvarianten sind Farbableitungen davon.
+Die Buehnenplatte `bureau-office-plate.png` ist ein lokal generiertes
+Cutaway-Panorama (Status `generated-local`, Lizenz `project-local`) und **kein**
+Store-Asset. Die sieben Zonen sind im Bild angelegt. Die sechs
+Raumvarianten sind Farbableitungen derselben Platte.
+
+Jenova hat keinen Store-Lock. Das Etikett „Lock fehlt“ bleibt sichtbar; das
+Template-Porträt ist ein Prototyp. Fällt es aus, zeigt die Bühne eine
+Silhouette.
 
 Details und Hashes: `ASSET-SOURCES.json`.

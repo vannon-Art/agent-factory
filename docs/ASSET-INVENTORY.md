@@ -62,7 +62,8 @@ Maßen und SHA-256. Die Tabelle hier ist die lesbare Zusammenfassung.
 Manifest-Vertrag nicht drin (dort: vannon, lillith, shinon, lhytaria, vex,
 morrow). Die Bühne nutzt für sie das Store-Template-Porträt
 `proto-cast-agent-jenova-cut.png`; das ist ein Prototyp, kein freigegebenes
-Lock. Das Etikett „Lock fehlt“ entfällt, weil ein echtes Bild vorhanden ist.
+Lock. Das Etikett „Lock fehlt“ bleibt sichtbar. Fällt das Bild aus, zeigt die
+Bühne eine Silhouette, kein geliehenes Gesicht.
 
 ## Green-Screen-Bestand
 
@@ -118,9 +119,9 @@ und schneidet nicht still ab. Ruhende Agenten bleiben als `idle` sichtbar.
 ## Büro 2.0
 
 Die dritte Bühne (`bureau`) zeigt ein Panorama mit sieben Räumen und den
-Agenten als Figuren. Die Platte ist ein Inbox-Schnitt, keine Store-`keep`-
-Datei. Hinten liegt eine lange Arbeitsbank vor den Beinen, vorne Lounge und
-Schmiedebank. Die Figuren sind DOM-Elemente; Boden und Atmosphäre kommen aus
+Agenten als Figuren. Die Platte ist ein lokal generiertes Cutaway-Panorama
+(`generated-local`), keine Store-`keep`-Datei. Hinten liegt eine lange
+Arbeitsbank vor den Beinen, vorne Lounge und Schmiedebank. Die Figuren sind DOM-Elemente; Boden und Atmosphäre kommen aus
 Canvas und WebGL.
 
 - 9 Zustände aus echten Signalen: idle, work, walk, talk, review, cheer,
