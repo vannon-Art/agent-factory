@@ -5,16 +5,18 @@ Stand: 2026-12-13 · Status: **BLOCKED – PHASE 4 IMPLEMENTATION**
 Gate-3-Nachweis im Workspace. Erlaubt bis dahin: Rekonstruktion,
 Asset-Prüfung, Konzepte, Schnittstellen, Konfliktkarte.)
 
-## Git (lokal, kein Remote)
-- `git init -b main` nur als lokaler Snapshot. Baseline-Root-Commit
-  `3acf907` („baseline: local snapshot before Phase 4 UI work (local only,
-  no remote)“), 742 Dateien. Keine Remotes, kein Push.
-- `.freebuff/` bewusst nicht im Snapshot. Ausgeschlossen per `.gitignore`:
-  `node_modules/`, `factory/.env*` (außer `*.example`-Templates),
+## Git (GitLab Pre-Release)
+- Gemeinsames Repo ist das private GitLab-Projekt
+  `solo-group3550250/factory-prerelease`; `main` ist der gemeinsame Stand.
+  Der fruehere lokale Snapshot (`3acf907`) ist nur noch Historie.
+- Aenderungen gehen auf einen Themenbranch und durch einen Merge Request.
+  Kein Force-Push, keine Arbeits-Commits direkt auf `main`.
+- `.freebuff/` ist bewusst nicht im Repo. Ausgeschlossen per `.gitignore`:
+  `node_modules/`, `factory/.env` (außer `.env.example`),
   `factory/data/`, `factory/state/`, `factory/secrets/`.
-- Späteres Release: historienfrei, einzelner Root-Commit auf leerem
-  `vannon-Art`-Repo, Tag `rc-0.0.1-alpha` — nur nach gesonderter Freigabe.
-  Siehe `AGENTS.md`.
+- Oeffentliches Release bleibt historienfrei: einzelner Root-Commit auf
+  leerem `vannon-Art`-Repo, Tag `rc-0.0.1-alpha` — nur nach gesonderter
+  Freigabe. Siehe `AGENTS.md`.
 
 ## SHA-256-Baselines der UI-Eigentümer-/Konfliktdateien (2026-12-13)
 Vor Änderungen gegen diese Werte prüfen; bei Abweichung Datei neu lesen
