@@ -240,6 +240,12 @@ npm run test:benchmark      # Benchmark-Suite (factory/test/benchmark-metric.mjs
   97 Rolle unbekannt, 99 Laufzeitfehler, 3 keine Keys (Details:
   `factory/README.md` „Exit-Codes der Jobs“). Contract prüft Struktur, nicht
   inhaltliche Wahrheit.
+  96 ist nur als `partial` **offen, nicht gescheitert**: `isOpenJob`
+  (`domain/hierarchy.mjs`) trennt „wartet auf Eingang“ von „blockiert“ — ein
+  wartendes Kind zählt im Kind-Urteil und im Missionsbaum als `open` und macht
+  den Parent `complete_with_warnings` (Exit 0), ein `blocked`-Kind blockiert
+  weiter; wer 96 als Fehlschlag liest, killt den Stamm an einem Blatt, das
+  lediglich wartet.
 - **Daten nie anfassen:** `factory/data/`, `factory/state/`, `factory/secrets/`
   und `factory/.env*` sind gitignored und Laufzeitstand. Nichts von dort
   lesen, um „Testdaten“ zu erfinden — Neutrale Darstellung statt Erfindung.

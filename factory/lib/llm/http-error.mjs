@@ -4,10 +4,11 @@ import { keyId, observe } from '../router.mjs'
 import { noteModelCall } from '../routing/model-health.mjs'
 import { trace } from '../trace.mjs'
 import { badRequest } from './errors.mjs'
+import { isOrphanToolCallError, repairOrphansOnce } from './tool-repair.mjs'
 
 export async function handleHttpError({
   route, status, rawBody, rule, started, limitRpm, jobId, role,
-  routes, state, advance, failedAttempt, noteTransportFailure, sleep, keyIndex,
+  routes, state, advance, failedAttempt, noteTransportFailure, sleep, keyIndex, messages = null,
 }) {
   // `park: false`: ein 5xx gehoert dem Provider, nicht dem Schluessel. Ohne
   // das parkte der Key 1500 ms, `pickKey` warf `keys_busy`, und der Job
@@ -38,6 +39,21 @@ export async function handleHttpError({
   // 400/404/422: der Request ist falsch, nicht der Provider. Wiederholen
   // wiederholt nur den Fehler, und ein Cooldown macht daraus ein Limit —
   // genau die Verwechslung, die fuer 401 behoben wurde, eine Klasse daneben.
+  // Ein verwaister Tool-Call ist unsere Nachrichtenliste, nicht der Auftrag:
+  // genau eine Bereinigung und ein neuer Versuch, statt Job-Tod mit 89.
+  if (isOrphanToolCallError(status, rawBody)) {
+    const repair = repairOrphansOnce(messages)
+    await trace('llm.tool_call_repair', {
+      jobId,
+      role,
+      provider: route.providerId,
+      status,
+      entfernt: repair.removed.length,
+      ids: repair.removed.slice(0, 5),
+      wiederholt: repair.changed,
+    })
+    if (repair.changed) return 'repaired'
+  }
   if (rule.action === 'fail') {
     // Nicht jede Ablehnung ist ein 4xx: was die Tabelle nicht kennt (3xx, 1xx),
     // wirft `unexpected` mit Exit 99 — sonst behauptet der Aufruf

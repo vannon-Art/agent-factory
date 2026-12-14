@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto'
 import { get } from './db.mjs'
 import { assertSessionActive } from './session-repo.mjs'
-import { HIERARCHY, MANAGER_ROLES, isFailedJob } from './domain/hierarchy.mjs'
+import { HIERARCHY, MANAGER_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
 import { blockingFindings } from './domain/contract.mjs'
 import { STAGE_ROLES } from './mission/stages.mjs'
 
@@ -102,7 +102,9 @@ function validateReplacements(context, entries) {
     // Ein blockierender Review ist `complete`, nicht `failed`. Er ist trotzdem
     // ein Reparaturgrund; sonst haette genau dieser Fall einen zweiten
     // Kind-Pfad an dispatch vorbei gebraucht.
-    if (!isFailedJob(old) && !blockingFindings(oldContract).length) {
+    // Ein offenes Kind (Exit 96) ist nicht gescheitert, aber reparierbar: es
+    // wartet auf Arbeit. Ohne `isOpenJob` waere genau dieser Fall gesperrt.
+    if (!isFailedJob(old) && !isOpenJob(old) && !blockingFindings(oldContract).length) {
       throw new Error(`dispatch: replaces_job_id ${old.id} ist weder fehlgeschlagen noch blockiert (${old.state}/${old.exit ?? '-'})`)
     }
   }

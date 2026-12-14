@@ -15,7 +15,7 @@ import { statusToExit } from '../../domain/contract.mjs'
 import { jobSucceeded } from '../../job-ledger.mjs'
 import { transition } from '../../domain/transitions.mjs'
 import { activeChildren, clearWait } from '../prompt.mjs'
-import { childFailureReason, markManagerIdle, maxDelegationRounds } from '../manager.mjs'
+import { childFailureReason, markManagerIdle, maxDelegationRounds, openChildReason } from '../manager.mjs'
 import { JOB_EXIT } from '../../job-exit.mjs'
 import { dispatchOutbox } from '../heartbeat.mjs'
 import { adjustRole } from '../role-mode.mjs'
@@ -95,6 +95,8 @@ async function decideManagerOutcome(turn) {
   const completeStatus = ['complete', 'complete_with_warnings'].includes(turn.contract?.status)
   // Den Kind-Fehler nur lesen, wenn der Manager ohne aktive Kinder abschliesst.
   const childFailure = manager && !active.length && !turn.contractError && completeStatus ? childFailureReason(job.id) : null
+  // Ein offenes Kind (Exit 96) ist kein Fehlschlag, sondern eine Warnung am Job.
+  turn.childOpen = manager && !active.length && !turn.contractError && completeStatus ? openChildReason(job.id) : null
   const step = decideLoop('manager_turn', {
     manager, activeChildren: active.length, rounds: round,
     maxRounds: limit, contractStatus: turn.contract?.status, contractError: Boolean(turn.contractError), childFailure,
@@ -181,7 +183,7 @@ async function parkManagerTurn(turn, { round, limit, active }) {
 
 // Reine Abbildung Vertrag -> Ausgang, damit die Unterscheidung ohne Modell
 // und ohne Datenbank pruefbar ist.
-export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, contractStatus = '', battleStarted = false, resultFailure = null, needsInput = false } = {}) {
+export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, childOpen = null, contractStatus = '', battleStarted = false, resultFailure = null, needsInput = false } = {}) {
   const limitReached = /Delegationslimit/.test(contractError || '')
   // Ein gestartetes Battle ist der Weiterweg: der Einwand ist damit nicht
   // erledigt, aber er blockiert den Lauf nicht mehr.
@@ -194,12 +196,16 @@ export function outcomeFor({ cancelled = false, contractError = null, childFailu
   // aber auch kein Fehlschlag: der Job hat geliefert und wartet auf den
   // Nutzer. Vorher endete er mit Exit 88 als Grabstein, und die Frage war weg.
   const waiting = needsInput && !cancelled && !battleStarted && !noResult
+  // Ein offenes Kind ist ein Vermerk, kein Grabstein: `complete_with_warnings`
+  // mit Exit 0 haelt es sichtbar, ohne den Stamm zu toeten.
+  const openChild = !cancelled && !battleStarted && !noResult && !waiting && !limitReached && !failedChild && Boolean(childOpen)
   const status = cancelled ? 'cancelled'
     : battleStarted ? 'complete_with_warnings'
       : noResult ? 'failed'
         : waiting ? 'partial'
           : limitReached || failedChild ? 'blocked'
-            : contractError ? 'invalid_contract' : contractStatus || 'blocked'
+            : openChild ? 'complete_with_warnings'
+              : contractError ? 'invalid_contract' : contractStatus || 'blocked'
   const exit = cancelled ? 98
     : battleStarted ? 0
       : noResult ? JOB_EXIT.noResult
@@ -224,7 +230,7 @@ function computeOutcome(turn) {
   // gesetzt, wenn der Job wirklich auf `partial` steht; ein `complete` ohne
   // Beleg bleibt ein Fehlschlag (Exit 88).
   const needsInput = Boolean(turn.inputFailure) && turn.contract?.status === 'partial'
-  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure, needsInput })
+  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, childOpen: turn.childOpen, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure, needsInput })
   const usage = turn.result?.usage || null
   const tokens = (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0)
   return { finishedAt, cancelled, ...mapped, usage, tokens }
