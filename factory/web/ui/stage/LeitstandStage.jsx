@@ -1,65 +1,40 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { roomSrc } from '../assets.js'
-import { resolveAgentVisual } from '/ui/agent-visuals.js'
+import React, { useEffect, useMemo, useRef } from 'react'
+import { roomSrc, stateCutForPool } from '../assets.js'
+import { portraitArtSrc } from '/ui/agent-visuals.js'
+import { poolIdFor, nameFor } from '/ui/cast.js'
+import { advanceDialogue, useGachaPull } from './useStageControls.js'
 import { deriveDialogues, readingMs } from '/ui/l4-selectors.js'
-import { drawLeitstand, rarityForLevel } from '/ui/leitstand-scene.js'
-import { nameFor } from '/ui/cast.js'
+import { buildActors, poseOf, stepActors } from '/ui/leitstand-actors.js'
+import { drawLeitstand } from '/ui/leitstand-scene.js'
+import { BUREAU_STATIONS } from '/ui/bureau-layout.js'
 import { useStoreSelector } from '../../useStoreSelector.js'
 
 // Die szenische Bühne. Ein Canvas, ein Frame-Loop, keine React-Arbeit pro Bild.
 //
-// Der Zustand kommt aus der Laufzeit: Figuren aus der Szene (Agenten mit Job),
-// Dialoge aus Board, Events und Gilden-Stimmen, Kopfzahlen aus /api/progression
-// und /api/guild, Ziehung aus POST /api/agents. Diese Datei rechnet nur
-// Darstellung (Position, Typewriter, Balken) und schreibt nie in die Runtime,
-// ausser wenn der Nutzer zieht.
+// Der Zustand kommt aus der Laufzeit: Figuren aus /api/status, ihre Pose aus
+// den Jobs, Dialoge aus Board und Events, Kopfzahlen aus /api/progression und
+// /api/guild, Ziehung aus POST /api/agents. Diese Datei rechnet Darstellung
+// (Pose, Weg, Typewriter, Kamera) und schreibt nur beim Ziehen in die Runtime.
 const DPR_CAP = 1.5
-const TYPE_MS_PER_CHAR = 28
-const PULL_MS = 2600
+const TYPE_MS_PER_CHAR = 26
 const FAIL_EVENT = /^job\.(failed|cancelled|outcome_error)$/
+const POSE_STATE = Object.freeze({
+  idle: 'idle', work: 'work', think: 'waiting', overload: 'review',
+  failed: 'failed', cheer: 'cheer', walk: 'walk', talk: 'talk',
+})
 
-function useImages(scene, situation) {
-  const cache = useRef(new Map())
-  const [version, setVersion] = useState(0)
-  const list = useMemo(() => {
-    const wanted = [{ key: 'room', src: roomSrc(situation) }]
-    for (const agent of scene?.agents || []) {
-      const visual = resolveAgentVisual(agent.role, agent.pool, agent.pool === 'jenova' ? 'portrait' : 'auto')
-      if (visual.face) wanted.push({ key: agent.id, src: visual.face })
-    }
-    return wanted
-  }, [scene?.agents, situation])
-
-  useEffect(() => {
-    let alive = true
-    let pending = 0
-    for (const entry of list) {
-      const known = cache.current.get(entry.key)
-      if (known && known.src.endsWith(entry.src)) continue
-      pending += 1
-      const img = new Image()
-      img.decoding = 'async'
-      img.src = entry.src
-      img.onload = () => { if (alive) { pending -= 1; if (pending <= 0) setVersion((v) => v + 1) } }
-      img.onerror = () => { if (alive) pending -= 1 }
-      cache.current.set(entry.key, img)
-    }
-    return () => { alive = false }
-  }, [list])
-  return { cache: cache.current, version }
+function actorKey(actor) {
+  return `${actor.id}:${poseOf(actor).pose}`
 }
 
-export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMotion = false, now }) {
+export function LeitstandStage({ store, scene, situation, status, board, progression, recentEvents, onOpenAgent, reducedMotion = false, now }) {
   const canvasRef = useRef(null)
-  const wrapRef = useRef(null)
   const guild = useStoreSelector(store, (s) => s.guild)
-  const progression = useStoreSelector(store, (s) => s.progression)
-  const board = useStoreSelector(store, (s) => s.board)
-  const recentEvents = useStoreSelector(store, (s) => s.recentEvents)
   const idleDialog = useStoreSelector(store, (s) => s.idleDialog)
 
-  const { cache, version } = useImages(scene, situation)
-  const stateRef = useRef({})
+  const actorsRef = useRef([])
+  const imagesRef = useRef(new Map())
+  const camRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 })
   const queueRef = useRef([])
   const seenRef = useRef(new Set())
   const activeRef = useRef(null)
@@ -68,10 +43,54 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
   const gachaRef = useRef(null)
   const particlesRef = useRef(null)
   const lastFailRef = useRef('')
-  const [pulling, setPulling] = useState(false)
+  const { pulling, pull } = useGachaPull({ store, guild, progression, gachaRef })
+  const lastTickRef = useRef(0)
 
-  // Kopfzahlen aus der Laufzeit. Rang kommt aus den kalibrierten Schwellen,
-  // nicht aus einer Wunschzahl; fehlt die Kalibrierung, bleibt es bei Stufe 1.
+  const jobs = status?.jobs || []
+  const agents = scene?.agents || []
+
+  // Gildensitz-Namen sind die Namen der Laufzeit. Ein Cast-Name neben einer
+  // echten Zeile wäre genau die Attrappe, die hier nicht stehen soll.
+  const seatNames = useMemo(() => {
+    const map = new Map()
+    for (const seat of [...(guild?.team || []), ...(guild?.identities || [])]) {
+      if (seat?.role && seat?.name) map.set(String(seat.role).toLowerCase(), seat.name)
+    }
+    return map
+  }, [guild])
+
+  const levels = useMemo(() => {
+    const map = new Map()
+    for (const [role, prof] of Object.entries(progression?.roles || {})) map.set(String(role), Number(prof?.level) || 1)
+    return map
+  }, [progression])
+
+  // Daten in einer Referenz: der Frame-Loop liest sie, ohne dass ein Poll ihn
+  // neu startet. Genau das war der Grund, warum die Bühne unter Last auf
+  // 20 fps fiel — jeder Status-Poll brach den Loop ab und baute ihn neu.
+  const dataRef = useRef({})
+
+  // Figuren entstehen aus Status, Jobs und Board — nicht aus einer Liste.
+  useEffect(() => {
+    const time = Date.now()
+    const built = buildActors({
+      agents: agents.map((agent) => ({
+        ...agent,
+        name: seatNames.get(String(agent.role || '').toLowerCase()) || agent.name || nameFor(agent.role),
+        level: levels.get(String(agent.role)) || 1,
+      })),
+      jobs,
+      board,
+      now: time,
+    })
+    const known = new Map(actorsRef.current.map((actor) => [actor.id, actor]))
+    actorsRef.current = built.map((actor) => {
+      const old = known.get(actor.id)
+      // Position halten: ein Status-Poll ist kein Teleport.
+      return old ? { ...actor, x: old.x, y: old.y, facing: old.facing, traveled: old.traveled, path: old.path } : actor
+    })
+  }, [agents, jobs, board, seatNames, levels])
+
   const hud = useMemo(() => {
     const swarm = progression?.swarm || {}
     const thresholds = Array.isArray(progression?.calibration?.thresholds) ? progression.calibration.thresholds : []
@@ -82,16 +101,17 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
       rank,
       level: Number(swarm.avgLevel) || 1,
       xp,
-      xpMax: xpMax || Number(swarm.totalXp) || 0,
+      xpMax: xpMax || xp,
       teamSize: Number(guild?.teamSize) || 0,
       teamTarget: Number(guild?.target) || 0,
     }
   }, [progression, guild])
 
-  // Dialoge aus echtem Geschehen: Board, Events, Gilden-Stimmen.
-  const turns = useMemo(() => deriveDialogues({
-    board, recentEvents, guild, idleDialog, now,
-  }), [board, recentEvents, guild, idleDialog, now])
+  const turns = useMemo(() => deriveDialogues({ board, recentEvents, guild, idleDialog, now }), [board, recentEvents, guild, idleDialog, now])
+
+  // Erst nach allen Ableitungen: ein Zugriff davor waere ein Zugriff auf eine
+  // noch nicht initialisierte Konstante — und die Bühne reisst die App mit.
+  dataRef.current = { jobs, agents, board, hud, seatNames, levels, now }
 
   useEffect(() => {
     for (const turn of turns || []) {
@@ -99,68 +119,40 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
       seenRef.current.add(turn.id)
       queueRef.current.push(turn)
     }
-    if (seenRef.current.size > 120) {
-      const keep = [...(turns || [])].map((t) => t.id)
-      seenRef.current = new Set(keep)
-    }
+    if (seenRef.current.size > 160) seenRef.current = new Set((turns || []).map((t) => t.id))
   }, [turns])
 
-  // Fehlschlag-Ereignis: kurzer, begruendeter Screenshake plus rote Partikel.
+  // Fehlschlag: kurzer, begründeter Screenshake. Sturm zieht das Licht herunter.
   useEffect(() => {
     const last = (recentEvents || []).at(-1)
     if (!last || !FAIL_EVENT.test(String(last.type || ''))) return
     const key = String(last.id || last.type)
     if (key === lastFailRef.current) return
     lastFailRef.current = key
-    if (reducedMotion) return
-    shakeRef.current = 1
+    if (!reducedMotion) shakeRef.current = 1
   }, [recentEvents, reducedMotion])
 
-  // Gildensitz-Namen sind die Namen, die die Laufzeit selbst benutzt. Ein
-  // erfundener Cast-Name neben einer echten Zeile („Zephen hebt eine
-  // Augenbraue“) wäre genau die Attrappe, die hier nicht stehen soll.
-  const seatNames = useMemo(() => {
-    const map = new Map()
-    for (const seat of [...(guild?.team || []), ...(guild?.identities || [])]) {
-      if (seat?.role && seat?.name) map.set(String(seat.role).toLowerCase(), seat.name)
-    }
-    return map
-  }, [guild])
+  // Bild je Pose. Kerne haben Zustands-Cutouts, alle anderen ihr Porträt.
+  const imageFor = (actor) => {
+    const pose = poseOf(actor).pose
+    const key = actorKey(actor)
+    const cache = imagesRef.current
+    if (cache.has(key)) return cache.get(key)
+    const pool = poolIdFor(actor.role)
+    const src = stateCutForPool(pool, POSE_STATE[pose] || 'idle') || portraitArtSrc(pool)
+    if (!src) { cache.set(key, null); return null }
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = src
+    cache.set(key, img)
+    return img
+  }
 
-  const figures = useMemo(() => {
-    const agents = [...(scene?.agents || [])]
-    const speaking = activeRef.current
-    // Keine willkürliche Kappung: die Bühne zeigt fünf Figuren, aber die
-    // sprechende Rolle muss dabei sein — auch wenn sie weit hinten steht.
-    return agents.map((agent, index) => {
-      const level = Number(progression?.roles?.[agent.role]?.level) || Number(progression?.agents?.[agent.id]?.level) || 1
-      return {
-        id: agent.id,
-        role: agent.role,
-        name: seatNames.get(String(agent.role || '').toLowerCase()) || agent.name || nameFor(agent.role),
-        // Die Buehne setzt die Figuren selbst in eine Reihe. Die Laufposition
-        // der alten DOM-Buehne wird nicht mehr uebernommen: sie wuerde den
-        // Frame-Loop bei jeder Bewegung neu starten.
-        x: agent.x,
-        y: agent.y,
-        scale: agent.scale || 1,
-        accent: agent.accent || '#ffcf5c',
-        level,
-        phase: index * 0.9,
-        dimmed: Boolean(agent.dimmed) || agent.state === 'idle',
-        speaking: speaking ? speaking.id === agent.id : false,
-        state: agent.state,
-      }
-    })
-  }, [scene?.agents, progression, seatNames])
-
-  // Ein Frame-Loop für alles: Zeichnen, Typewriter, Balken, Partikel, Gacha.
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return undefined
     const ctx = canvas.getContext('2d', { alpha: false })
     let raf = 0
-    let last = performance.now()
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
@@ -171,15 +163,20 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
         canvas.width = w
         canvas.height = h
       }
-      return { width: w, height: h, cssW: rect.width, cssH: rect.height }
+      return { width: w, height: h }
     }
 
     const loop = (time) => {
-      const dt = Math.min(64, time - last)
-      last = time
+      const dt = lastTickRef.current ? Math.min(64, time - lastTickRef.current) : 16
+      lastTickRef.current = time
       const { width, height } = resize()
 
-      // Sprechblase: Queue vorne nehmen, sobald frei.
+      // Regie: Bewegung, Posen, Kamera.
+      stepActors(actorsRef.current, dt)
+      const cam = camRef.current
+      cam.x += (cam.tx - cam.x) * Math.min(1, dt / 220)
+      cam.y += (cam.ty - cam.y) * Math.min(1, dt / 220)
+
       if (!activeRef.current) {
         const next = queueRef.current.shift() || null
         if (next) {
@@ -187,8 +184,8 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
             id: next.id,
             name: next.speaker || seatNames.get(String(next.role || '').toLowerCase()) || next.castName || nameFor(next.role) || 'Konsole',
             role: next.role || '',
-            accent: next.accent || '#ffcf5c',
-            level: Number(next.level) || Number(progression?.roles?.[next.role]?.level) || 1,
+            accent: '#ffcf5c',
+            level: Number(next.level) || levels.get(String(next.role)) || 1,
             text: String(next.text || ''),
             revealed: 0,
             startedAt: time,
@@ -201,40 +198,16 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
       const active = activeRef.current
       if (active) {
         active.ageMs = time - active.startedAt
-        if (active.revealed < active.text.length) {
-          active.revealed = Math.min(active.text.length, active.revealed + (dt / TYPE_MS_PER_CHAR))
-        } else {
+        active.revealed = Math.min(active.text.length, active.revealed + dt / TYPE_MS_PER_CHAR)
+        if (active.revealed >= active.text.length) {
           active.done = true
           if (active.ageMs > active.holdMs + 1200) activeRef.current = null
         }
       }
 
-      // Figuren: Sprecher wird hell, alle anderen treten zurueck.
-      const activeRole = active?.role || ''
-      for (const figure of figures) {
-        figure.speaking = Boolean(activeRole) && figure.role === activeRole
-        // Wer spricht, traegt den Namen der Stimme aus der Zeile. Zwei Namen
-        // fuer dieselbe Figur waeren zwei Wahrheiten.
-        if (figure.speaking && active?.name) figure.name = active.name
-      }
-
-      // Erfahrungsbalken laufen auf den echten Wert; nie zurück ohne Grund.
-      const target = hud.xpMax > 0 ? Math.min(1, hud.xp / hud.xpMax) : 0
+      const liveHud = dataRef.current.hud || hud
+      const target = liveHud.xpMax > 0 ? Math.min(1, liveHud.xp / liveHud.xpMax) : 0
       hudRef.current.xpShown += (target - hudRef.current.xpShown) * Math.min(1, dt / 240)
-
-      // Partikel einmal aufbauen, danach nur bewegen.
-      if (!particlesRef.current) {
-        particlesRef.current = Array.from({ length: 26 }, (_, i) => ({
-          x: Math.random(),
-          y: Math.random(),
-          r: 0.6 + Math.random() * 1.7,
-          speed: 0.004 + Math.random() * 0.012,
-          phase: i * 0.7,
-          alpha: 0.12 + Math.random() * 0.22,
-          color: i % 5 === 0 ? 'rgba(255,190,110,0.8)' : 'rgba(255,232,200,0.55)',
-        }))
-      }
-
       if (shakeRef.current > 0) shakeRef.current = Math.max(0, shakeRef.current - dt / 420)
       const gacha = gachaRef.current
       if (gacha) {
@@ -242,39 +215,99 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
         if (gacha.ageMs > gacha.durationMs) gachaRef.current = null
       }
 
+      if (!particlesRef.current) {
+        particlesRef.current = Array.from({ length: 22 }, (_, i) => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: 0.6 + Math.random() * 1.6,
+          speed: 0.004 + Math.random() * 0.01,
+          phase: i * 0.7,
+          alpha: 0.10 + Math.random() * 0.2,
+          color: i % 5 === 0 ? 'rgba(255,190,110,0.8)' : 'rgba(255,232,200,0.5)',
+        }))
+      }
+
+      // Tische: Licht, wo gearbeitet wird.
+      const byStation = new Map(actorsRef.current.filter((actor) => actor.station).map((actor) => [actor.station.id, actor]))
+      const desks = BUREAU_STATIONS.filter((station) => byStation.has(station.id)).map((station) => {
+        const actor = byStation.get(station.id)
+        return {
+          station,
+          active: actor?.activity === 'work' || actor?.activity === 'overload',
+          hot: actor?.activity === 'overload',
+          broken: actor?.activity === 'failed',
+        }
+      })
+
+      const faces = {}
+      for (const actor of actorsRef.current) faces[actor.id] = imageFor(actor)
+
+      const live = dataRef.current
+      const failures = (live.jobs || []).filter((job) => job.exit !== undefined && job.exit !== null && Number(job.exit) !== 0).length
+      const doorOpen = (live.agents || []).some((agent) => {
+        const at = agent.createdAt ? Date.parse(agent.createdAt) : 0
+        return at > 0 && Date.now() - at < 90_000
+      })
+
+      // Zwei Mal pro Sekunde ein kurzer Zustandsabdruck ans Canvas: damit ist
+      // im Browser ablesbar, welche Figur was tut — ohne DOM-Baum und ohne
+      // Raten. Kein Bildinhalt, nur Laufzustand.
+      if (time - (canvas.dataset.stampMs * 1 || 0) > 500) {
+        canvas.dataset.stampMs = String(time)
+        canvas.dataset.scene = JSON.stringify({
+          speaking: active?.name || '',
+          desksOn: desks.filter((desk) => desk.active).length,
+          actors: actorsRef.current.map((actor) => ({ role: actor.role, activity: actor.activity, x: Math.round(actor.x) })),
+        })
+      }
+
       drawLeitstand(ctx, {
         width,
         height,
         time: reducedMotion ? 0 : time,
+        cam,
         images: {
-          room: cache.get('room'),
-          faces: Object.fromEntries(figures.map((f) => [f.id, cache.get(f.id)])),
+          room: imagesRef.current.get('room') || loadRoom(),
+          faces,
           gachaFace: gachaRef.current?.card?.face || null,
         },
-        scene: { figures, width: 1060, height: 560 },
-        dialogue: active ? { ...active, accent: active.accent } : null,
-        hud: { ...hud, xpShown: hudRef.current.xpShown },
-        gacha: gacha ? { ...gacha } : null,
+        actors: actorsRef.current,
+        desks,
+        dialogue: active,
+        speakingRole: active?.role || '',
+        hud: { ...liveHud, xpShown: hudRef.current.xpShown },
+        gacha: gachaRef.current,
         particles: reducedMotion ? [] : particlesRef.current,
         shake: shakeRef.current,
         mood: situation === 'storm' ? 'storm' : 'warm',
+        failures,
+        doorOpen,
       })
       raf = requestAnimationFrame(loop)
     }
+
+    const loadRoom = () => {
+      const key = 'room'
+      const cached = imagesRef.current.get(key)
+      if (cached) return cached
+      const img = new Image()
+      img.src = roomSrc(situation)
+      imagesRef.current.set(key, img)
+      return img
+    }
+
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [figures, hud, cache, situation, reducedMotion, progression, version])
+  }, [situation, reducedMotion])
 
-  const advance = () => {
-    const active = activeRef.current
-    if (!active) return
-    if (!active.done) {
-      active.revealed = active.text.length
-      active.done = true
-      active.holdMs = 900
-      return
-    }
-    activeRef.current = null
+  const advance = () => advanceDialogue(activeRef)
+
+  const onPointer = (event) => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const rect = canvas.getBoundingClientRect()
+    camRef.current.tx = ((event.clientX - rect.left) / rect.width - 0.5) * 2
+    camRef.current.ty = ((event.clientY - rect.top) / rect.height - 0.5) * 2
   }
 
   const clickFigure = (event) => {
@@ -285,68 +318,27 @@ export function LeitstandStage({ store, scene, situation, onOpenAgent, reducedMo
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
     let best = null
-    for (const figure of figures) {
-      const fx = figure.x / 1060
-      const fy = figure.y / 560
-      const dist = Math.hypot(fx - x, fy - y)
-      if (dist < 0.09 && (!best || dist < best.dist)) best = { figure, dist }
+    for (const actor of actorsRef.current) {
+      const ax = actor.x / 1060
+      const ay = actor.y / 560
+      const dist = Math.hypot(ax - x, (ay - y) * 0.8)
+      if (dist < 0.08 && (!best || dist < best.dist)) best = { actor, dist }
     }
-    if (best) {
-      onOpenAgent?.(best.figure.id)
-      return
-    }
-    advance()
-  }
-
-  // Ziehung: echte Rolle aus dem Gildensitz, echter Agent in der Laufzeit.
-  const pull = async () => {
-    if (pulling) return
-    const seats = Array.isArray(guild?.identities) ? guild.identities : []
-    if (!seats.length) {
-      store.showToast?.('Kein Gildensitz vorhanden — Ziehung braucht echte Sitze.')
-      return
-    }
-    setPulling(true)
-    const seat = seats[Math.floor(Math.random() * seats.length)]
-    try {
-      const res = await fetch('/api/agents', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: seat.role, owner: 'main', parallel: true }),
-      })
-      const created = await res.json()
-      if (!res.ok) throw new Error(created?.error || `HTTP ${res.status}`)
-      const level = Number(progression?.roles?.[seat.role]?.level) || 1
-      const visual = resolveAgentVisual(seat.role)
-      const face = visual.face ? new Image() : null
-      if (face) { face.src = visual.face }
-      gachaRef.current = {
-        phase: 'reveal',
-        durationMs: PULL_MS,
-        startedAt: performance.now(),
-        ageMs: 0,
-        card: {
-          face,
-          role: seat.role,
-          roleLabel: seat.roleLabel || seat.role,
-          name: seat.name || nameFor(seat.role) || seat.role,
-          level,
-          rarity: rarityForLevel(level),
-          note: created?.id ? `im Team · ${created.id}` : 'im Team',
-        },
-      }
-      store.refreshAll?.().catch?.(() => {})
-    } catch (error) {
-      store.showToast?.('Ziehung fehlgeschlagen: ' + (error?.message || 'unbekannt'))
-    } finally {
-      setPulling(false)
-    }
+    if (best) onOpenAgent?.(best.actor.id)
+    else advance()
   }
 
   return (
-    <section className="leitstand-stage" aria-label="Leitstand: Bühne mit Figuren, Dialog und Fortschritt">
-      <div className="leitstand-viewport" ref={wrapRef}>
-        <canvas ref={canvasRef} className="leitstand-canvas" onClick={clickFigure} data-testid="leitstand-canvas" />
+    <section className="leitstand-stage" aria-label="Leitstand: Bühne mit Figuren, Raum, Dialog und Fortschritt">
+      <div className="leitstand-viewport">
+        <canvas
+          ref={canvasRef}
+          className="leitstand-canvas"
+          onClick={clickFigure}
+          onPointerMove={onPointer}
+          onPointerLeave={() => { camRef.current.tx = 0; camRef.current.ty = 0 }}
+          data-testid="leitstand-canvas"
+        />
         <div className="leitstand-actions">
           <button type="button" className="leitstand-pull" onClick={pull} disabled={pulling}>
             {pulling ? 'zieht …' : 'Ziehen'}

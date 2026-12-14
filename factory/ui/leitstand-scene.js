@@ -1,20 +1,27 @@
-// Die Bühne als Szene, nicht als Formular: Hintergrund, Figuren, Sprechblase.
+// Die Bühne als Szene: Raum mit Tiefe, Figuren mit Pose, Sprechblase.
 //
-// Warum Canvas: Der DOM-Aufbau der Bühne brachte 1407 Knoten, 52 CSS-Filter
-// (23 Porträts mit drop-shadow) und 15 Backdrop-Filter auf den Compositor.
-// Gemessen: 10,1 fps bei p50 = 100 ms; dieselbe Seite ohne Bühne 60 fps.
-// Ein Filter je Figur ist eine eigene Compositing-Ebene — das ist der Preis,
-// den wir hier nicht mehr zahlen. Gezeichnet wird Bild für Bild aus echten
-// Daten; nichts in dieser Datei erfindet einen Namen, eine Zahl oder einen
-// Satz. Sie bekommt einen Zustand und malt ihn.
-import { BUREAU_H } from '/ui/bureau-layout.js'
+// Warum Canvas: Der DOM-Aufbau brachte 1407 Knoten, 52 CSS-Filter und 15
+// Backdrop-Filter auf den Compositor — gemessen 10,1 fps bei p50 100 ms.
+// Ein Filter je Figur ist eine eigene Compositing-Ebene. Diese Datei malt
+// stattdessen Bild für Bild aus dem Laufzustand; sie erfindet nichts.
 import { drawGacha, drawHud, roundRect } from '/ui/leitstand-hud.js'
+import { drawBackdrop, drawDesk, drawDoor, drawFloorClutter, drawForeground, parallax, toPx, windowRects } from '/ui/leitstand-room.js'
+import { moodOf, poseOf } from '/ui/leitstand-actors.js'
 
 export { RARITY, rarityForLevel } from '/ui/leitstand-hud.js'
 
 const TAU = Math.PI * 2
 const FONT_UI = '"Inter", "Segoe UI", system-ui, sans-serif'
 const FONT_VN = '"Spectral", "Iowan Old Style", Georgia, serif'
+
+const MOOD_TINT = Object.freeze({
+  focus: 'rgba(126, 214, 255, 0.26)',
+  hot: 'rgba(255, 120, 70, 0.26)',
+  alarm: 'rgba(255, 70, 60, 0.24)',
+  warm: 'rgba(255, 196, 120, 0.24)',
+  cool: 'rgba(150, 170, 255, 0.20)',
+  calm: 'rgba(255, 200, 150, 0.14)',
+})
 
 function wrap(ctx, text, maxWidth, maxLines = 4) {
   const words = String(text || '').split(/\s+/).filter(Boolean)
@@ -30,23 +37,9 @@ function wrap(ctx, text, maxWidth, maxLines = 4) {
     }
   }
   if (line && lines.length < maxLines) lines.push(line)
-  if (lines.length === maxLines) {
-    const last = lines[maxLines - 1]
-    if (last && wordsJoin(text).length > lines.join(' ').length) {
-      let cut = last
-      while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1)
-      lines[maxLines - 1] = `${cut}…`
-    }
-  }
   return lines
 }
 
-function wordsJoin(text) {
-  return String(text || '').split(/\s+/).filter(Boolean).join(' ')
-}
-
-// Sprechblase: Typewriter entsteht hier, nicht im DOM. `revealed` ist die Zahl
-// der Zeichen, die dieser Frame zeigt.
 function drawDialogue(ctx, { width, height, dialogue }) {
   if (!dialogue || !dialogue.text) return
   const pad = Math.round(width * 0.028)
@@ -55,23 +48,20 @@ function drawDialogue(ctx, { width, height, dialogue }) {
   const y = height - boxH - pad
   const w = width - pad * 2
   const accent = dialogue.accent || '#ffcf5c'
+  const fade = Math.min(1, Math.max(0, (dialogue.ageMs || 0) / 220))
 
   ctx.save()
-  // Weiche Einblendung statt harter Kante.
-  const fade = Math.min(1, Math.max(0, (dialogue.ageMs || 0) / 220))
   ctx.globalAlpha = fade
-
   const grad = ctx.createLinearGradient(0, y, 0, y + boxH)
   grad.addColorStop(0, 'rgba(12, 9, 7, 0.82)')
   grad.addColorStop(1, 'rgba(6, 4, 3, 0.94)')
   roundRect(ctx, x, y, w, boxH, Math.round(boxH * 0.06))
   ctx.fillStyle = grad
   ctx.fill()
-  ctx.lineWidth = 1
   ctx.strokeStyle = 'rgba(255, 226, 190, 0.16)'
+  ctx.lineWidth = 1
   ctx.stroke()
 
-  // Namensschild sitzt auf der Kante, wie in einem Visual Novel.
   const plateH = Math.round(boxH * 0.26)
   ctx.font = `600 ${Math.round(plateH * 0.5)}px ${FONT_UI}`
   const plateW = Math.min(w * 0.62, Math.max(w * 0.24, ctx.measureText(dialogue.name || '').width + 104))
@@ -95,17 +85,16 @@ function drawDialogue(ctx, { width, height, dialogue }) {
   }
   ctx.restore()
 
-  // Text
   const size = Math.max(13, Math.round(boxH * 0.155))
   ctx.font = `400 ${size}px ${FONT_VN}`
   ctx.fillStyle = 'rgba(248, 240, 228, 0.94)'
   ctx.textBaseline = 'top'
   const shown = String(dialogue.text).slice(0, Math.max(0, Math.floor(dialogue.revealed || 0)))
-  const lines = wrap(ctx, shown, w - pad * 2.2, 3)
   const lineH = Math.round(size * 1.42)
-  lines.forEach((line, index) => ctx.fillText(line, x + pad * 1.1, y + pad * 0.95 + index * lineH))
+  wrap(ctx, shown, w - pad * 2.2, 3).forEach((line, index) => {
+    ctx.fillText(line, x + pad * 1.1, y + pad * 0.95 + index * lineH)
+  })
 
-  // Weiterschalten: kleiner Pfeil, der atmet.
   if (dialogue.done) {
     const bob = Math.sin(Date.now() / 380) * 2
     ctx.fillStyle = accent
@@ -122,158 +111,180 @@ function drawDialogue(ctx, { width, height, dialogue }) {
   ctx.restore()
 }
 
-// Wer steht wo: eine flache Bühnenreihe statt eines Stapels. Der Sprecher
-// bleibt immer sichtbar; bei vielen Agenten treten die anderen zurück, damit
-// keine Namensschilder übereinander liegen. Reine Anordnung, keine Daten.
-export function layoutFigures(figures = [], width = 800, height = 450, floor = height * 0.62) {
-  const list = [...figures]
-  if (!list.length) return []
-  const speaking = list.find((figure) => figure.speaking) || null
-  const maxVisible = width < 500 ? 3 : width < 620 ? 4 : 5
-  let visible = list.slice(0, maxVisible)
-  if (speaking && !visible.includes(speaking)) {
-    visible = [speaking, ...visible.slice(0, maxVisible - 1)]
-  }
-  visible.sort((left, right) => (left.x || 0) - (right.x || 0))
-  const slot = (width * 0.86) / Math.max(1, visible.length)
-  const baseH = Math.min(height * 0.36, slot / 0.66)
-  return visible.map((figure, index) => {
-    const depth = Math.max(0.55, Math.min(1, (figure.y || 300) / BUREAU_H))
-    const h = baseH * (0.86 + depth * 0.18) * (figure.scale || 1)
-    const natural = height * 0.44 + h * 0.44 + (depth - 0.55) * height * 0.06
-    return {
-      ...figure,
-      x: width * 0.07 + slot * (index + 0.5),
-      // Nie hinter die Sprechblase rutschen: das Namensschild muss lesbar
-      // bleiben, auch wenn die Bühne kurz ist (Handy im Querformat).
-      y: Math.min(natural, floor),
-      height: h,
-      showPlate: Boolean(figure.speaking),
-    }
-  })
-}
-
-// Eine Figur: Büste, Schatten, Namensschild. Der Ring ist der Akzent der Rolle.
-function drawFigure(ctx, figure, width, height) {
-  const x = figure.x
-  const y = figure.y
-  const baseH = figure.height || Math.max(96, height * 0.34) * (figure.scale || 1)
-  const speaking = figure.speaking
-  const dim = figure.dimmed && !speaking
-  const bob = Math.sin((Date.now() / 900) + (figure.phase || 0)) * (speaking ? 2.2 : 1.1)
+// Eine Figur mit Pose. `seated` kürzt die Büste und senkt sie hinter die
+// Tischkante; `walk` nimmt den Körper in Bewegung; `failed` lässt ihn hängen.
+function drawActor(ctx, actor, { width, height, cam, image, speaking, time }) {
+  const depth = actor.layer === 'front' ? 1.15 : 0.9
+  const off = parallax(cam, depth)
+  const computed = toPx(actor.x, actor.y, width, height)
+  const px = Number.isFinite(actor.px) ? actor.px : computed.px
+  const py = Number.isFinite(actor.py) ? actor.py : computed.py
+  const { pose, seated } = poseOf(actor)
+  const mood = moodOf(actor)
+  // Die hintere Reihe ist kleiner: das ist die Tiefe, die der flache Aufbau
+  // vorher nicht hatte. Der Faktor kommt aus der Platzordnung, nicht aus Zufall.
+  // Zwei Plätze liegen im Raum nur ~90 Einheiten auseinander. Die hintere
+  // Reihe muss deshalb kleiner bleiben, sonst steht Figur auf Figur.
+  const depthScale = actor.layer === 'front' ? 1.05 : 0.72
+  const baseH = Math.max(80, height * 0.30) * (actor.scale || 0.8) * depthScale
+  const h = seated ? baseH * 0.82 : baseH
+  const bobAmp = pose === 'cheer' ? 5 : pose === 'walk' ? 2.4 : 1.1
+  const bobSpeed = pose === 'walk' ? 220 : pose === 'work' ? 700 : 1200
+  const bob = Math.sin(time / bobSpeed + actor.phase) * bobAmp
+  const tilt = pose === 'work' ? -0.02 : pose === 'failed' ? 0.05 : pose === 'talk' ? 0.01 : 0
+  const jitter = pose === 'overload' ? (Math.random() - 0.5) * 2.4 : 0
+  const x = px + off.x + jitter
+  // Die Sprechblase ist die Unterkante der Bühne. Wer davor steht, wird an
+  // ihr gestoppt, statt hinter ihr zu verschwinden.
+  const boxH = Math.max(104, Math.round(height * 0.235))
+  const floor = height - boxH - Math.round(width * 0.028) - 18
+  const y = Math.min(py + off.y, floor)
+  // Freisteller sind hoch und schmal, Porträts fast quadratisch. Beide auf
+  // dieselbe Höhe zu ziehen macht aus einer Büste einen Riesen.
+  const isCut = Boolean(image) && image.height > image.width * 1.15
+  const heightFactor = isCut ? 1 : 0.82
+  const drawH = h * heightFactor
+  const drawW = image ? Math.min(drawH * (image.width / Math.max(1, image.height)), drawH * 0.9) : drawH * 0.6
+  const top = y - drawH + bob
 
   ctx.save()
-  ctx.globalAlpha = dim ? 0.55 : 1
+  ctx.globalAlpha = pose === 'idle' && !speaking ? 0.9 : 1
 
-  // Bodenschatten, perspektivisch.
-  ctx.save()
-  const shadowR = baseH * 0.24
+  // Bodenschatten
+  const shadowR = h * 0.22
   const sg = ctx.createRadialGradient(x, y, 0, x, y, shadowR)
   sg.addColorStop(0, 'rgba(0,0,0,0.5)')
   sg.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = sg
   ctx.beginPath()
-  ctx.ellipse(x, y, shadowR, shadowR * 0.36, 0, 0, TAU)
+  ctx.ellipse(x, y, shadowR, shadowR * 0.34, 0, 0, TAU)
   ctx.fill()
-  ctx.restore()
 
-  const img = figure.image
-  const drawH = baseH
-  const drawW = img ? Math.min(baseH * (img.width / Math.max(1, img.height)), baseH * 0.92) : baseH * 0.62
-  const top = y - drawH + bob
+  // Stimmung als Licht hinter der Figur, nicht als Farbfilter auf dem Bild.
+  if (image && mood !== 'calm') {
+    const glowR = drawW * 0.9
+    const glow = ctx.createRadialGradient(x, top + h * 0.45, glowR * 0.1, x, top + h * 0.45, glowR)
+    glow.addColorStop(0, MOOD_TINT[mood] || MOOD_TINT.calm)
+    glow.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = glow
+    ctx.fillRect(x - glowR, top - glowR * 0.2, glowR * 2, h + glowR * 0.4)
+  }
 
-  if (img) {
-    // Kein `shadowBlur` auf dem Bild: Canvas rechnet den Weichzeichner pro
-    // Frame neu, und das war der teuerste Posten der Bühne. Der Sprecher
-    // bekommt stattdessen ein radiales Licht hinter der Büste — ein
-    // Farbverlauf, kein Filter.
-    if (speaking) {
-      const glowR = drawW * 0.85
-      const glow = ctx.createRadialGradient(x, top + drawH * 0.5, glowR * 0.15, x, top + drawH * 0.5, glowR)
-      glow.addColorStop(0, 'rgba(255, 196, 120, 0.30)')
-      glow.addColorStop(0.6, 'rgba(255, 160, 80, 0.12)')
-      glow.addColorStop(1, 'rgba(255, 160, 80, 0)')
-      ctx.fillStyle = glow
-      ctx.fillRect(x - glowR, top - glowR * 0.2, glowR * 2, drawH + glowR * 0.4)
-    }
-    ctx.drawImage(img, x - drawW / 2, top, drawW, drawH)
-    // Die Büste endet sonst als harte Schnittkante in der Luft. Der untere
-    // Rand läuft in den Boden aus, wie ein Lichtkegel, der unten dunkel wird.
-    const fadeH = drawH * 0.18
-    const fade = ctx.createLinearGradient(0, top + drawH - fadeH, 0, top + drawH)
-    fade.addColorStop(0, 'rgba(7,5,4,0)')
-    fade.addColorStop(1, 'rgba(7,5,4,0.94)')
-    ctx.fillStyle = fade
-    ctx.fillRect(x - drawW * 0.62, top + drawH - fadeH, drawW * 1.24, fadeH)
-  } else {
-    // Ohne Porträt keine Attrappe: eine Silhouette mit dem Rollenbuchstaben.
+  if (image) {
     ctx.save()
+    ctx.translate(x, top + h)
+    ctx.rotate(tilt)
+    if (actor.facing < 0) ctx.scale(-1, 1)
+    ctx.drawImage(image, -drawW / 2, -drawH, drawW, drawH)
+    ctx.restore()
+    // Nur Porträts brauchen den Auslauf. Ein Freisteller hat seinen eigenen
+    // Abschluss; ein zweiter Verlauf würde ihn in den Boden drücken.
+    if (!isCut) {
+      const fadeH = drawH * 0.16
+      const fade = ctx.createLinearGradient(0, top + drawH - fadeH, 0, top + drawH)
+      fade.addColorStop(0, 'rgba(7,5,4,0)')
+      fade.addColorStop(1, 'rgba(7,5,4,0.94)')
+      ctx.fillStyle = fade
+      ctx.fillRect(x - drawW * 0.62, top + drawH - fadeH, drawW * 1.24, fadeH)
+    }
+  } else {
     ctx.fillStyle = 'rgba(24, 17, 12, 0.92)'
-    roundRect(ctx, x - drawW / 2, top, drawW, drawH, drawW * 0.28)
+    roundRect(ctx, x - drawW / 2, top, drawW, h, drawW * 0.26)
     ctx.fill()
-    ctx.strokeStyle = figure.accent || 'rgba(255,226,190,0.5)'
+    ctx.strokeStyle = actor.accent || 'rgba(255,226,190,0.45)'
     ctx.lineWidth = 2
     ctx.stroke()
     ctx.fillStyle = 'rgba(255,226,190,0.7)'
-    ctx.font = `700 ${Math.round(drawW * 0.42)}px ${FONT_UI}`
+    ctx.font = `700 ${Math.round(drawW * 0.4)}px ${FONT_UI}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(String(figure.initial || '?').slice(0, 1).toUpperCase(), x, top + drawH * 0.45)
+    ctx.fillText(String(actor.name || '?').slice(0, 1).toUpperCase(), x, top + h * 0.42)
     ctx.textAlign = 'left'
-    ctx.restore()
   }
 
-  // Namensschild nur für den Sprecher: fünf Schilder auf einer Reihe lesen
-  // sich wie ein Formular, ein Schild wie eine Szene.
-  if (!figure.showPlate) { ctx.restore(); return }
-  const plateY = y + 6
-  ctx.font = `600 ${Math.max(10, Math.round(baseH * 0.11))}px ${FONT_UI}`
-  let label = String(figure.name || figure.role || '')
+  if (!speaking) { ctx.restore(); return }
+
+  // Namensschild nur für den Sprecher.
+  const plateY = y + 4
+  ctx.font = `600 ${Math.max(10, Math.round(h * 0.1))}px ${FONT_UI}`
+  let label = String(actor.name || actor.role || '')
   const maxLabel = width * 0.24
   while (label.length > 2 && ctx.measureText(label + '…').width > maxLabel) label = label.slice(0, -1)
-  if (label !== String(figure.name || '')) label += '…'
   const lw = ctx.measureText(label).width
-  const plateW = lw + (figure.level ? 46 : 28)
-  roundRect(ctx, x - plateW / 2, plateY, plateW, Math.max(16, baseH * 0.15), 4)
-  ctx.fillStyle = speaking ? 'rgba(28, 18, 12, 0.95)' : 'rgba(14, 10, 8, 0.82)'
+  const plateH = Math.max(16, h * 0.13)
+  const plateW = lw + (actor.level ? 44 : 26)
+  roundRect(ctx, x - plateW / 2, plateY, plateW, plateH, 4)
+  ctx.fillStyle = 'rgba(28, 18, 12, 0.95)'
   ctx.fill()
-  ctx.strokeStyle = speaking ? (figure.accent || '#ffcf5c') : 'rgba(255,226,190,0.18)'
+  ctx.strokeStyle = actor.accent || '#ffcf5c'
   ctx.lineWidth = 1
   ctx.stroke()
-  ctx.fillStyle = speaking ? '#f8efe0' : 'rgba(248,240,228,0.72)'
+  ctx.fillStyle = '#f8efe0'
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'center'
-  ctx.fillText(label, x + 2, plateY + Math.max(16, baseH * 0.15) / 2)
-  if (figure.level) {
-    ctx.font = `600 ${Math.max(8, Math.round(baseH * 0.085))}px ${FONT_UI}`
-    ctx.fillStyle = figure.accent || '#ffcf5c'
-    ctx.fillText(`Lv ${figure.level}`, x, plateY + Math.max(16, baseH * 0.15) + 8)
+  ctx.fillText(label, x + 2, plateY + plateH / 2)
+  if (actor.level) {
+    ctx.font = `600 ${Math.max(8, Math.round(h * 0.075))}px ${FONT_UI}`
+    ctx.fillStyle = actor.accent || '#ffcf5c'
+    ctx.fillText(`Lv ${actor.level}`, x, plateY + plateH + 8)
   }
   ctx.textAlign = 'left'
   ctx.restore()
 }
 
-// Partikel: Staub im Licht. Menge ist begrenzt, damit die Bühne nicht zum
-// Effektgewitter wird.
-function drawParticles(ctx, { width, height, particles, time }) {
+// Staub nur in den Fensterflächen: FX-Layer bleibt maskiert.
+function drawWindowDust(ctx, { width, height, particles, time }) {
   if (!particles?.length) return
+  const windows = windowRects(width, height)
   ctx.save()
-  for (const p of particles) {
-    const drift = Math.sin(time / 2400 + p.phase) * 12
-    const x = p.x * width + drift
-    const y = ((p.y - (time / 1000) * p.speed) % 1 + 1) % 1 * height
-    ctx.globalAlpha = p.alpha * (0.35 + 0.65 * Math.abs(Math.sin(time / 1600 + p.phase)))
-    ctx.fillStyle = p.color
+  for (const rect of windows) {
+    ctx.save()
     ctx.beginPath()
-    ctx.arc(x, y, p.r, 0, TAU)
-    ctx.fill()
+    ctx.rect(rect.x, rect.y, rect.w, rect.h)
+    ctx.clip()
+    for (const p of particles) {
+      const x = rect.x + ((p.x + Math.sin(time / 2600 + p.phase) * 0.02) % 1) * rect.w
+      const y = rect.y + (((p.y - (time / 1000) * p.speed) % 1) + 1) % 1 * rect.h
+      ctx.globalAlpha = p.alpha * (0.35 + 0.65 * Math.abs(Math.sin(time / 1600 + p.phase)))
+      ctx.fillStyle = p.color
+      ctx.beginPath()
+      ctx.arc(x, y, p.r, 0, TAU)
+      ctx.fill()
+    }
+    ctx.restore()
   }
   ctx.restore()
 }
 
-// Die Szene. Ein Aufruf pro Frame, keine React-Arbeit, kein Layout.
+// Funken am arbeitenden Monitor, ebenfalls maskiert.
+function drawMonitorSparks(ctx, { width, height, desks, time }) {
+  for (const desk of desks) {
+    if (!desk.active) continue
+    const { px, py } = toPx(desk.station.x, desk.station.y, width, height)
+    const mw = Math.max(40, width * 0.062) * (desk.station.scale || 0.9) * 0.46
+    const mh = mw * 0.6
+    const mx = px - mw / 2
+    const my = py - Math.max(14, height * 0.03) - mh
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(mx, my, mw, mh)
+    ctx.clip()
+    for (let i = 0; i < 3; i += 1) {
+      const t = (time / 900 + i * 0.37) % 1
+      ctx.globalAlpha = (1 - t) * 0.7
+      ctx.fillStyle = desk.hot ? 'rgba(255,150,90,0.9)' : 'rgba(150,230,255,0.9)'
+      ctx.fillRect(mx + 4 + t * (mw - 10), my + 4 + i * (mh / 4), 6, 1.4)
+    }
+    ctx.restore()
+  }
+}
+
 export function drawLeitstand(ctx, state) {
-  const { width, height, time = 0, images = {}, scene = null, dialogue = null, hud = null, gacha = null, particles = [], shake = 0, mood = 'warm' } = state
+  const {
+    width, height, time = 0, cam = { x: 0, y: 0 }, images = {}, actors = [], desks = [],
+    dialogue = null, hud = null, gacha = null, particles = [], shake = 0, mood = 'warm',
+    speakingRole = '', failures = 0, doorOpen = false,
+  } = state
   if (!ctx || !width || !height) return
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, width, height)
@@ -282,56 +293,42 @@ export function drawLeitstand(ctx, state) {
   ctx.save()
   ctx.translate(shift, Math.random() * shake * 6 * 0.3)
 
-  // Hintergrund: der echte Raum, beschnitten auf die Fläche.
-  const room = images.room
-  if (room && room.complete !== false) {
-    const scale = Math.max(width / room.width, height / room.height)
-    const dw = room.width * scale
-    const dh = room.height * scale
-    ctx.drawImage(room, (width - dw) / 2, (height - dh) / 2, dw, dh)
-  } else {
-    const bg = ctx.createLinearGradient(0, 0, 0, height)
-    bg.addColorStop(0, mood === 'storm' ? '#141a1f' : '#221710')
-    bg.addColorStop(1, '#060403')
-    ctx.fillStyle = bg
-    ctx.fillRect(0, 0, width, height)
+  drawBackdrop(ctx, { width, height, image: images.room, cam, mood })
+  drawDoor(ctx, { width, height, cam, open: doorOpen, time })
+  drawWindowDust(ctx, { width, height, particles, time })
+  drawFloorClutter(ctx, { width, height, failures, cam })
+
+  // Tische hinten zuerst; Figuren danach nach Tiefe sortiert.
+  for (const desk of [...desks].sort((a, b) => a.station.y - b.station.y)) {
+    drawDesk(ctx, { width, height, station: desk.station, cam, active: desk.active, hot: desk.hot, broken: desk.broken, time })
   }
 
-  // Licht und Vignette: warm in der Mitte, dunkel an den Rändern.
-  const light = ctx.createRadialGradient(width * 0.5, height * 0.34, 0, width * 0.5, height * 0.34, width * 0.72)
-  light.addColorStop(0, mood === 'storm' ? 'rgba(120,160,200,0.10)' : 'rgba(255,186,110,0.14)')
-  light.addColorStop(1, 'rgba(0,0,0,0)')
-  ctx.fillStyle = light
-  ctx.fillRect(0, 0, width, height)
-  const vig = ctx.createRadialGradient(width * 0.5, height * 0.5, height * 0.25, width * 0.5, height * 0.5, height * 0.95)
-  vig.addColorStop(0, 'rgba(0,0,0,0)')
-  vig.addColorStop(1, 'rgba(0,0,0,0.62)')
-  ctx.fillStyle = vig
-  ctx.fillRect(0, 0, width, height)
-
-  drawParticles(ctx, { width, height, particles, time })
-
-  // Figuren: erst die Zurückgetretenen, der Sprecher zuletzt und damit oben.
-  const boxH = Math.max(104, Math.round(height * 0.235))
-  const floor = height - boxH - Math.round(width * 0.028) - 22
-  const placed = layoutFigures(scene?.figures || [], width, height, floor)
-  const ordered = [...placed].sort((a, b) => Number(a.speaking) - Number(b.speaking))
-  for (const figure of ordered) {
-    drawFigure(ctx, { ...figure, image: images.faces?.[figure.id] || null }, width, height)
+  const ordered = [...actors].sort((a, b) => a.y - b.y)
+  // Zwei Nachbarplätze liegen im Raum dicht beieinander. Ohne Mindestabstand
+  // steht Figur auf Figur; die Bühne schiebt sie auseinander, statt sie zu
+  // verstecken.
+  const minGap = Math.max(60, width * 0.085)
+  const byRow = new Map()
+  for (const actor of ordered) {
+    const { px, py } = toPx(actor.x, actor.y, width, height)
+    const row = Math.round(py / 40)
+    const list = byRow.get(row) || []
+    const clash = list.find((entry) => Math.abs(entry.px - px) < minGap)
+    actor.px = clash ? clash.px + minGap : px
+    actor.py = py
+    list.push({ px: actor.px })
+    byRow.set(row, list)
   }
+  for (const actor of ordered) {
+    const speaking = Boolean(speakingRole) && actor.role === speakingRole
+    drawActor(ctx, actor, { width, height, cam, image: images.faces?.[actor.id] || null, speaking, time })
+  }
+
+  drawMonitorSparks(ctx, { width, height, desks, time })
+  drawForeground(ctx, { width, height, cam, time })
   ctx.restore()
 
   drawHud(ctx, { width, height, hud })
   drawDialogue(ctx, { width, height, dialogue })
   drawGacha(ctx, { width, height, gacha, images })
-}
-
-// Nur für Tests: dieselbe Auswahl wie im Bild, ohne Canvas.
-export function figureSlots(figures = [], width = 800, height = 450) {
-  return layoutFigures(figures, width, height).map((figure) => ({
-    id: figure.id,
-    x: Math.round(figure.x),
-    y: Math.round(figure.y),
-    plate: figure.showPlate,
-  }))
 }

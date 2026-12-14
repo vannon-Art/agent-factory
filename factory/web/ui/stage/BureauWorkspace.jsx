@@ -90,6 +90,7 @@ export function BureauWorkspace({ store, stageBridge, schedulerSteps = [] }) {
         recentEvents={view.recentEvents}
         reducedMotion={reducedMotion}
         store={store}
+        board={view.board}
       />
       <BureauContext
         scene={scene}

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react'
 import { LeitstandStage } from './LeitstandStage.jsx'
+import { StageBoundary } from './StageBoundary.jsx'
 import { propSrc, roomSrc, SITUATION_META } from '../assets.js'
 import { BUREAU_VIEWS } from '/ui/bureau-views.js'
 import { stepClassFor } from '/ui/bureau-steps.js'
@@ -149,6 +150,7 @@ export function BureauStage({
   recentEvents,
   reducedMotion = false,
   store,
+  board,
 }) {
   // Die szenische Variante ersetzt die DOM-Bühne vollständig durch ein Canvas.
   // Der Umschalter bleibt oben stehen, damit die alten Ansichten erreichbar
@@ -156,15 +158,20 @@ export function BureauStage({
   if (variant.canvas) {
     return (
       <section className="bureau-stage is-theater" data-variant={variant.id} aria-label="Leitstand: Bühne">
+        <StageBoundary>
         <LeitstandStage
           store={store}
           scene={scene}
           situation={situation}
-          positions={positions}
+          status={status}
+          board={board}
+          progression={progression}
+          recentEvents={recentEvents}
           now={now}
           reducedMotion={reducedMotion}
           onOpenAgent={onOpen}
         />
+        </StageBoundary>
         <header className="bureau-top">
           <div className="bureau-brand">
             <span>Büro</span><em>2.0</em>
