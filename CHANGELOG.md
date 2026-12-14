@@ -2,6 +2,10 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.29 — Entwicklungsstand vom 14.12.2026
+
+- Vollständiger Testlauf belegt: `npm run test:full` auf `ab22c85` (0.0.26) endet mit Exit 0, `PASS=985 FAIL=0 missing=0 required=985 not_run=0`, `run=complete`, 49,2 s. Beleg: `docs/testlauf-2026-12-14-voll.md`, Rohlog `factory/test/.testlauf-full.log`. Der Tiefenlauf (`test:deep`) und die Live-E2E-Kette waren nicht Teil des Laufs und werden nicht behauptet.
+
 ## 0.0.28 — Entwicklungsstand vom 14.12.2026
 
 - RPM-Bremse kann wieder steigen: ein einzelner 429 ist nur noch ein Verdacht, die Bremse gilt nach dem zweiten 429 im 30-s-Fenster. Nach 10 Minuten ohne 429 rückt `brakeRpm` eine Stufe die halbe Reststrecke zum Provider-Deckel hoch; damit friert ein geteilter Key oder ein zweiter Client den Key nicht mehr ein (vorher: `learnedLimit` 2 nach 10.000 Erfolgen, persistiert in SQLite). Belege: `factory/test/rpm-calibration.mjs`, `brake.single_429_leaves_no_brake`, `brake.recovers_after_quiet_phase`, `brake.follows_raised_limit`, `brake.two_fast_429_lower_immediately`.
