@@ -119,7 +119,7 @@ function drawDialogue(ctx, { width, height, dialogue }) {
 
 // Eine Figur mit Pose. `seated` kürzt die Büste und senkt sie hinter die
 // Tischkante; `walk` nimmt den Körper in Bewegung; `failed` lässt ihn hängen.
-function drawActor(ctx, actor, { width, height, cam, image, speaking, time }) {
+function drawActor(ctx, actor, { width, height, cam, image, speaking, time, chips }) {
   const depth = actor.layer === 'front' ? 1.15 : 0.9
   const off = parallax(cam, depth)
   const computed = toPx(actor.x, actor.y, width, height)
@@ -209,11 +209,17 @@ function drawActor(ctx, actor, { width, height, cam, image, speaking, time }) {
   }
 
   if (!speaking) {
-    // Klasse und Stufe stehen an jedem Platz, nicht nur beim Sprecher.
-    drawSeatChip(ctx, {
-      x, y: y + 4, name: actor.name, roleLabel: actor.roleLabel,
-      level: actor.level, progressPct: actor.progressPct, accent: actor.accent,
-    })
+    // Auf schmalen Bühnen stehen die Plätze enger: dort tragen nur die
+    // Figuren ein Schild, die gerade etwas tun oder neu sind. Sonst
+    // überdecken sich die Schilder und verstecken die Namen.
+    const narrow = width < 560
+    if (!narrow || actor.activity !== 'idle' || actor.isNew) {
+      drawSeatChip(ctx, {
+        x, y: y + 4, name: actor.name, roleLabel: actor.roleLabel,
+        level: actor.level, progressPct: actor.progressPct, accent: actor.accent,
+        occupied: chips,
+      })
+    }
     if (actor.isNew) {
       ctx.fillStyle = 'rgba(255, 207, 92, 0.9)'
       ctx.font = `700 ${Math.max(9, Math.round(h * 0.07))}px ${FONT_UI}`
@@ -229,11 +235,20 @@ function drawActor(ctx, actor, { width, height, cam, image, speaking, time }) {
   const plateY = y + 4
   ctx.font = `600 ${Math.max(10, Math.round(h * 0.1))}px ${FONT_UI}`
   let label = String(actor.name || actor.role || '')
-  const maxLabel = width * 0.24
+  const maxLabel = width * (width < 560 ? 0.4 : 0.24)
   while (label.length > 2 && ctx.measureText(label + '…').width > maxLabel) label = label.slice(0, -1)
   const lw = ctx.measureText(label).width
   const plateH = Math.max(16, h * 0.13)
   const plateW = lw + (actor.level ? 44 : 26)
+  // Auch das Sprecher-Schild weicht, wenn dort schon ein anderes steht.
+  const plate = { x0: x - plateW / 2, x1: x + plateW / 2, y0: plateY, y1: plateY + plateH + 14 }
+  if (Array.isArray(chips)) {
+    if (chips.some((r) => plate.x0 < r.x1 + 4 && plate.x1 > r.x0 - 4 && plate.y0 < r.y1 && plate.y1 > r.y0)) {
+      ctx.restore()
+      return
+    }
+    chips.push(plate)
+  }
   roundRect(ctx, x - plateW / 2, plateY, plateW, plateH, 4)
   ctx.fillStyle = 'rgba(28, 18, 12, 0.95)'
   ctx.fill()
@@ -350,9 +365,10 @@ export function drawLeitstand(ctx, state) {
       actor.px = Math.max(actor.wPx / 2, Math.min(width - actor.wPx / 2, actor.px))
     }
   }
+  const chips = []
   for (const actor of ordered) {
     const speaking = Boolean(speakingRole) && actor.role === speakingRole
-    drawActor(ctx, actor, { width, height, cam, image: images.faces?.[actor.id] || null, speaking, time })
+    drawActor(ctx, actor, { width, height, cam, image: images.faces?.[actor.id] || null, speaking, time, chips })
   }
 
   drawMonitorSparks(ctx, { width, height, desks, time })
