@@ -2,12 +2,16 @@
 <html lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#08070e" />
-  <title>Agent Factory · Chat und Bühne</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308070e'/%3E%3Cpath d='M16 6a10 10 0 1 0 10 10h-6a4 4 0 1 1-4-4z' fill='%237cf5cf'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2308070e'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#110d0a" />
+  <title>Agent Factory · L4-Bühne</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23110d0a'/%3E%3Cpath d='M16 6a10 10 0 1 0 10 10h-6a4 4 0 1 1-4-4z' fill='%23e8a33d'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23110d0a'/%3E%3C/svg%3E" />
+  <script>try{document.documentElement.dataset.variante = new URLSearchParams(location.search).get('variante') || localStorage.getItem('factory-palette') || 'warm'}catch(e){document.documentElement.dataset.variante = new URLSearchParams(location.search).get('variante') || 'warm'}</script>
   <link rel="stylesheet" href="/ui/fonts.css" />
+  <!-- Der gebaute Stand der Oberflaeche. Vorher stand hier nur theme-l4.css:
+       die gebaute l4-app.css (Chat, Buehne, Karten) wurde nie geladen, die
+       Seite erschien als ungestylte Liste auf Schwarz (Befund 2026-12-14). -->
   <link rel="stylesheet" href="/ui-dist/l4-app.css" />
 </head>
 <body>

@@ -1,0 +1,24 @@
+/* Farbwerte der Bühne — eine Quelle, keine verstreuten Hex-Werte.
+   Dunkle Bühne, leuchtende Akzente. Die Zustandsfarben tragen nie allein die
+   Bedeutung: jede Stelle zeigt Symbol und Text dazu (siehe neu.css/stage.css). */
+:root {
+  --stage-void: #0b0e1a;
+  --stage-floor: #141a2e;
+  --stage-panel: #1c2440;
+  --stage-line: #2c3760;
+  --ink-primary: #f2f4ff;
+  --ink-secondary: #a8b2d8;
+  --ink-faint: #7c86ad;
+  --accent-shinon: #ff4fa3;
+  --accent-violet: #8b5cf6;
+  --accent-cyan: #22d3ee;
+  --state-waiting: #94a3b8;
+  --state-running: #22d3ee;
+  --state-blocked: #f59e0b;
+  --state-done: #34d399;
+  --state-failed: #f87171;
+  --gold-xp: #fbbf24;
+  --shadow-stage: 0 18px 48px rgba(4, 6, 14, .55);
+  --radius-card: 14px;
+  --tap: 44px;
+}

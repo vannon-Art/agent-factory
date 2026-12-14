@@ -14,20 +14,49 @@
 // In allen Kontexten gilt: package.json, package-lock.json und CITATION.cff
 // tragen dieselbe Zahl.
 
-export const SEMVER = /^\d+\.\d+\.\d+$/
+// Pre-Release-Stand: `0.0.1-alpha` ist ein gueltiger Stand, aber kleiner als
+// `0.0.1`. Ohne Suffix bleibt das alte Verhalten (x.y.z) unveraendert.
+export const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
 
 export function parseVersion(text) {
   const version = String(text || '').trim()
-  if (!SEMVER.test(version)) throw new Error(`"${version}" ist kein x.y.z`)
+  if (!SEMVER.test(version)) throw new Error(`"${version}" ist kein x.y.z (Pre-Release erlaubt)`)
   return version
 }
 
-// -1, 0 oder 1. Ungueltige Eingaben werfen, statt still 0 zu liefern.
+// Zerlegt in Kern und Pre-Release-Kennungen. `parseVersion` wirft davor.
+function versionParts(text) {
+  const match = parseVersion(text).match(SEMVER)
+  return {
+    core: [Number(match[1]), Number(match[2]), Number(match[3])],
+    pre: match[4] ? match[4].split('.') : [],
+  }
+}
+
+// -1, 0 oder 1 nach Semver-Vorrang. Ungueltige Eingaben werfen, statt still 0
+// zu liefern. Ein Stand ohne Suffix ist groesser als derselbe mit Suffix.
 export function compareVersions(a, b) {
-  const left = parseVersion(a).split('.').map(Number)
-  const right = parseVersion(b).split('.').map(Number)
+  const left = versionParts(a)
+  const right = versionParts(b)
   for (let i = 0; i < 3; i += 1) {
-    if (left[i] !== right[i]) return left[i] > right[i] ? 1 : -1
+    if (left.core[i] !== right.core[i]) return left.core[i] > right.core[i] ? 1 : -1
+  }
+  if (!left.pre.length && !right.pre.length) return 0
+  if (!left.pre.length) return 1
+  if (!right.pre.length) return -1
+  const length = Math.max(left.pre.length, right.pre.length)
+  for (let i = 0; i < length; i += 1) {
+    if (left.pre[i] === undefined) return -1
+    if (right.pre[i] === undefined) return 1
+    const leftNumber = /^\d+$/.test(left.pre[i])
+    const rightNumber = /^\d+$/.test(right.pre[i])
+    if (leftNumber && rightNumber) {
+      if (Number(left.pre[i]) !== Number(right.pre[i])) return Number(left.pre[i]) > Number(right.pre[i]) ? 1 : -1
+    } else if (leftNumber !== rightNumber) {
+      return leftNumber ? -1 : 1
+    } else if (left.pre[i] !== right.pre[i]) {
+      return left.pre[i] > right.pre[i] ? 1 : -1
+    }
   }
   return 0
 }

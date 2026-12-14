@@ -55,9 +55,6 @@ export default defineConfig(({ command }) => {
       outDir: path.resolve(ROOT, 'factory/ui-dist'),
       emptyOutDir: true,
       cssCodeSplit: false,
-      // Kein Base64 im Stylesheet: das Bühnenbild ist 1,2 MB und gehört als
-      // eigene, cachebare Datei ausgeliefert, nicht in 1,6 MB CSS gepackt.
-      assetsInlineLimit: 0,
       minify: true,
       sourcemap: false,
       lib: {

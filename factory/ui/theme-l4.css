@@ -1,0 +1,7 @@
+/* Basis für die neue Oberfläche. Keine alten Bühnen-Regeln, keine zweite
+   Palette: die Ansicht bringt ihre Tokens in `neu.css` mit. */
+:root { color-scheme: dark; }
+html, body { margin: 0; padding: 0; background: #0d0805; color: #f6f0e7; }
+body { min-height: 100dvh; }
+.l4-boot-error { display: grid; gap: .4rem; padding: 1.2rem; font-family: system-ui, sans-serif; }
+.l4-boot-error b { color: #ff6961; }

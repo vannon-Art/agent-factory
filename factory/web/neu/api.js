@@ -1,7 +1,7 @@
 // Datenschicht der Oberfläche. Keine erfundenen Werte: was die API nicht
-// liefert, bleibt `null` und wird als "unbekannt" angezeigt. Ein Polling für
-// Status, Progression, Board und Gilde; die Ansicht entscheidet, was sie zeigt.
-import { useEffect, useState } from 'react'
+// liefert, bleibt `null` und wird als "unbekannt" angezeigt.
+// Ein Polling je Quelle; die Szene entscheidet, was sie zeigt.
+import { useEffect, useRef, useState } from 'react'
 
 export async function req(path, options = {}) {
   const response = await fetch(path, {
@@ -9,22 +9,8 @@ export async function req(path, options = {}) {
     ...options,
   })
   const text = await response.text()
-  const type = String(response.headers.get('content-type') || '')
   let data = null
-  if (text) {
-    // Ein HTML-Fehler des Proxys ist kein gültiger API-Erfolg. Vorher wurde
-    // `{error: "<html>"}` als "live" gelesen und die Ansicht zeigte Nullen.
-    if (!type.includes('json')) {
-      const error = new Error('Antwort ist kein JSON (HTTP ' + response.status + ').')
-      error.code = 'bad_response'
-      throw error
-    }
-    try { data = JSON.parse(text) } catch {
-      const error = new Error('Antwort ist kein gültiges JSON (HTTP ' + response.status + ').')
-      error.code = 'bad_response'
-      throw error
-    }
-  }
+  try { data = text ? JSON.parse(text) : null } catch { data = { error: text.slice(0, 300) } }
   if (!response.ok) {
     const error = new Error(data?.error || `HTTP ${response.status}`)
     error.code = data?.code || String(response.status)
@@ -34,70 +20,77 @@ export async function req(path, options = {}) {
   return data
 }
 
-function usePoll(path, intervalMs = 3000) {
+function usePoll(path, intervalMs = 3000, enabled = true) {
   const [state, setState] = useState({ data: null, error: null, loading: true })
-  const [tick, setTick] = useState(0)
+  const alive = useRef(true)
   useEffect(() => {
-    let alive = true
+    alive.current = true
     let timer = null
+    if (!enabled || !path) { setState((prev) => ({ ...prev, loading: false })); return () => { alive.current = false } }
     const load = async () => {
-      // Ein versteckter Tab fragt nicht weiter: die Daten sind beim Zurück-
-      // kommen sofort wieder frisch, und der Server sieht keinen Dauerlärm.
-      if (typeof document !== 'undefined' && document.hidden) {
-        timer = setTimeout(load, intervalMs)
-        return
-      }
       try {
         const data = await req(path)
-        if (alive) setState({ data, error: null, loading: false })
+        if (alive.current) setState({ data, error: null, loading: false })
       } catch (error) {
-        if (alive) setState((prev) => ({ data: prev.data, error: error.message, loading: false }))
+        if (alive.current) setState((prev) => ({ data: prev.data, error: error.message, loading: false }))
       }
-      if (alive) timer = setTimeout(load, intervalMs)
+      if (alive.current) timer = setTimeout(load, intervalMs)
     }
     load()
-    return () => { alive = false; clearTimeout(timer) }
-  }, [path, intervalMs, tick])
-  return { ...state, reload: () => setTick((value) => value + 1) }
+    return () => { alive.current = false; clearTimeout(timer) }
+  }, [path, intervalMs, enabled])
+  return state
 }
 
-export const useStatus = () => usePoll('/api/status', 2500)
+const withSession = (path, sessionId) =>
+  sessionId ? `${path}${path.includes('?') ? '&' : '?'}sessionId=${encodeURIComponent(sessionId)}` : path
+
+export const useHealth = () => usePoll('/api/health', 8000)
+export const useStatus = (sessionId) => usePoll(withSession('/api/status', sessionId), 2500)
 export const useProgression = () => usePoll('/api/progression', 5000)
-export const useBoard = () => usePoll('/api/board', 5000)
-export const useGuild = () => usePoll('/api/guild', 12000)
+export const useBoard = (sessionId) => usePoll(withSession('/api/board', sessionId), 5000)
+export const useForum = () => usePoll('/api/forum?limit=12', 9000)
+export const useAgents = () => usePoll('/api/agents', 9000)
+export const useEscalations = () => usePoll('/api/escalations?state=open', 6000)
 
+export const jobDetail = (id) => req('/api/jobs/' + encodeURIComponent(id))
+export const createSession = (name) => req('/api/sessions', { method: 'POST', body: JSON.stringify({ name, project: 'factory' }) })
 export const enqueueJob = (body) => req('/api/jobs', { method: 'POST', body: JSON.stringify(body) })
-export const getJob = (id) => req('/api/jobs/' + encodeURIComponent(id))
-export const setPriority = (id, priority) => req('/api/jobs/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ priority }) })
-export const setTask = (id, task) => req('/api/jobs/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ task }) })
-export const fuseSkills = (agentId, skillIds) => req('/api/agents/' + encodeURIComponent(agentId) + '/skills/fuse', { method: 'POST', body: JSON.stringify({ skillIds }) })
-export const postForum = (body) => req('/api/board', { method: 'POST', body: JSON.stringify({ author: 'user', body }) })
+export const setPriority = (id, priority) =>
+  req('/api/jobs/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ priority }) })
+export const setTask = (id, task) =>
+  req('/api/jobs/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ task }) })
+export const messageJob = (id, body) =>
+  req('/api/jobs/' + encodeURIComponent(id) + '/message', { method: 'POST', body: JSON.stringify({ body, kind: 'answer' }) })
+export const cancelJob = (id, reason) =>
+  req('/api/jobs/' + encodeURIComponent(id) + '/cancel', { method: 'POST', body: JSON.stringify({ reason }) })
+export const fuseSkills = (agentId, skillIds) =>
+  req('/api/agents/' + encodeURIComponent(agentId) + '/skills/fuse', { method: 'POST', body: JSON.stringify({ skillIds }) })
+export const postThread = (payload) => req('/api/board', { method: 'POST', body: JSON.stringify(payload) })
 
-const ACTIVE = new Set(['running', 'claimed'])
-const WAITING = new Set(['queued', 'waiting'])
-const DONE = new Set(['complete', 'done', 'complete_with_warnings', 'retired'])
-const BAD = new Set(['blocked', 'failed', 'cancelled', 'complete_with_errors'])
+// Die Job-Zustaende der Runtime, in der Reihenfolge, in der sie auf dem
+// Bildschirm eine Rolle spielen. Alles andere bleibt "sonstig".
+export const ACTIVE = new Set(['running', 'claimed'])
+export const WAITING = new Set(['queued', 'waiting'])
+export const TERMINAL = new Set(['complete', 'done', 'failed', 'blocked', 'cancelled'])
 
-// Ein Zustand, ein Wort, ein Zeichen, ein Ton. Farbe ist nie das einzige
-// Merkmal: jede Anzeige trägt Text und Symbol.
-const STATE = Object.freeze({
-  queued: { label: 'wartet', icon: '◷', tone: 'wait' },
-  waiting: { label: 'wartet auf Eingang', icon: '◷', tone: 'wait' },
-  claimed: { label: 'beansprucht', icon: '◆', tone: 'run' },
-  running: { label: 'arbeitet', icon: '▶', tone: 'run' },
-  complete: { label: 'fertig', icon: '✓', tone: 'done' },
-  done: { label: 'fertig', icon: '✓', tone: 'done' },
-  complete_with_warnings: { label: 'fertig mit Hinweis', icon: '!', tone: 'done' },
-  complete_with_errors: { label: 'fertig mit Fehler', icon: '!', tone: 'bad' },
-  blocked: { label: 'blockiert', icon: '⛔', tone: 'bad' },
-  failed: { label: 'gescheitert', icon: '✕', tone: 'bad' },
-  cancelled: { label: 'abgebrochen', icon: '⊘', tone: 'bad' },
-  retired: { label: 'stillgelegt', icon: '·', tone: 'idle' },
+// Die Runtime spricht Englisch, der Bildschirm nicht. Rohe Zustaende wie
+// `queued` gehoeren in den Technik-Schrank, nicht in die Liste.
+const STATE_WORDS = Object.freeze({
+  queued: 'wartet',
+  waiting: 'wartet auf Antwort',
+  claimed: 'beansprucht',
+  running: 'arbeitet',
+  complete: 'fertig',
+  done: 'fertig',
+  blocked: 'blockiert',
+  failed: 'gescheitert',
+  cancelled: 'abgebrochen',
 })
 
-export function stateOf(state) {
+export function stateLabel(state) {
   const key = String(state || '')
-  return STATE[key] || { label: key ? 'unbekannt (' + key + ')' : 'unbekannt', icon: '?', tone: 'idle' }
+  return STATE_WORDS[key] || (key ? 'unbekannt (' + key + ')' : 'unbekannt')
 }
 
 export function jobGroup(state) {
@@ -105,8 +98,8 @@ export function jobGroup(state) {
   if (ACTIVE.has(value)) return 'laeuft'
   if (WAITING.has(value)) return 'wartet'
   if (value === 'blocked') return 'blockiert'
-  if (DONE.has(value)) return 'fertig'
-  if (BAD.has(value)) return 'fehler'
+  if (value === 'complete' || value === 'done') return 'fertig'
+  if (value === 'failed' || value === 'cancelled') return 'fehler'
   return 'sonstig'
 }
 
@@ -115,8 +108,4 @@ export function shortTime(value) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
   return date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
-}
-
-export function taskOf(job, max = 120) {
-  return String(job?.task || 'Auftragstext fehlt').slice(0, max)
 }

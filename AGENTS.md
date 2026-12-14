@@ -1,0 +1,271 @@
+# AGENTS.md — Factory_PreRelease (Arbeitsregeln)
+
+## Git und Release — wichtig
+- Das gemeinsame Pre-Release-Repository ist das private GitLab-Projekt
+  `solo-group3550250/factory-prerelease` (Remote `origin`); `main` ist der
+  gemeinsame Stand. Die frühere Annahme „kein Remote, nur lokaler Snapshot“
+  ist für dieses Repository nicht mehr aktuell.
+- Menschliche und agentische Änderungen gehen auf einen Themenbranch und
+  werden über einen Merge Request geprüft. Keine Force-Pushes und keine
+  direkten Arbeits-Commits auf `main`. Der automatische Versions-Bump in
+  der CI ist eine eng begrenzte Ausnahme, kein allgemeines Schreibrecht.
+  Die Version hebt nur ein Release (Zweig `release/*` oder Tag `rc-*`, mit
+  CHANGELOG-Abschnitt); normale Merges bumpen nicht, und auf `main` darf die
+  Version nie fallen (`version:check`).
+- Der öffentliche Release unter `vannon-Art` bleibt **historienfrei** geplant:
+  ein einzelner Root-Commit auf einem leeren Repository, Tag
+  `rc-0.0.1-alpha`. Die GitLab-Pre-Release-Historie geht dort bewusst **nicht**
+  mit. Neues Repo, Push und Tag nur nach gesonderter Freigabe.
+- Hooks (`npm run hooks:install` → `.githooks/`): pre-commit = Eskalations-
+  Gate (`commit-gate --normalize`); pre-push = Eskalations-Gate + nur
+  Syntaxprüfung geänderter `.mjs/.js`. Die echten Suiten laufen in der CI
+  (`.gitlab-ci.yml`); lokal `npm test` (Scope) bzw. `test:full` (voll).
+
+## Workstreams (parallel)
+- Es gibt zwei Workstreams: **Runtime** (Phase 3/Härtung) und **UI**
+  (Phase 4 „Büro 2.0“). Dieser Ordner wird von beiden parallel bearbeitet.
+- Der UI-Workstream fasst **nur** UI-Dateien an (`factory/web/`,
+  `factory/ui/` inkl. `factory/ui/scheduler.js` = UI-Animationsscheduler).
+  Runtime-Dateien (`factory/lib/`, `factory/server/`, `factory/shared/`)
+  gehören dem Runtime-Agenten.
+- Vor jeder Änderung an einer Datei, die der andere Workstream geändert
+  haben könnte: **SHA-256 der Arbeitskopie prüfen und Datei erneut lesen**.
+  Keine stillen Überschreibungen, keine gleichzeitigen Schreibzugriffe auf
+  dieselbe Datei.
+- Fan-out nur über Subagents: max. 4 gleichzeitig, enge Aufträge, knappe
+  Rückgabe ohne lange Ergebnisse im Hauptkontext.
+
+## Was das ist
+
+Lokaler Agenten-Daemon (Node ≥24.15, ESM, kein Framework): ein HTTP-Prozess,
+Worker-Pool (Default 3, bis 8), SQLite je Workspace via `node:sqlite`
+(WAL, `synchronous=FULL`), MCP über stdio. Standardadresse
+`http://127.0.0.1:7717`. Einzige Runtime-Dep ausser Node ist nichts — React 19
+und Vite 8 sind nur für die UI (`factory/web/` → `factory/ui-dist/`).
+Betreiber-Handbuch mit allen Details: `factory/README.md` (nicht hier
+wiederholen, dort nachschlagen).
+
+**Einstiegspunkte:** `factory/server.mjs` (Bootstrap, Auth-Gates, Routenfolge),
+`factory/lib/orchestrator/` (Pump, Heartbeat, Turn-Ausführung, Wiederaufnahme),
+`factory/mcp.mjs` (MCP, startet Daemon bei Bedarf mit `--ensure`),
+`factory/web/main.jsx` (UI-Entry, gebaut nach `factory/ui-dist/l4-app.js`).
+
+## Wesentliche Befehle
+
+```bash
+npm start                 # Daemon detached (--ensure), wartet auf /api/health
+npm run daemon            # Daemon im Vordergrund
+npm run daemon:restart    # Daemon neu starten (factory/tools/daemon-restart.mjs)
+npm run mcp               # MCP-Server über stdio
+npm run build:ui          # Vite-Build → factory/ui-dist (wird vom Daemon ausgeliefert)
+npm run dev:ui            # Vite-Dev-Server, proxyt /api + /ui auf 127.0.0.1:7717
+npm run bootstrap         # einmaliges Setup (factory/tools/bootstrap.mjs)
+npm run hooks:install     # git config core.hooksPath .githooks (pre-push-Gate)
+npm run assets:check      # Asset-Store-Prüfung (factory/tools/assets-check.mjs)
+```
+
+Konfiguration: `factory/config.json` (Port, Worker, Budgets) und
+`factory/.env` (Vorlage `factory/.env.example`, per `.gitignore` ausgeschlossen;
+Schlüssel-Reihenfolge process → data-Overlay → project → `/run/secrets/<NAME>`).
+Niemals Keys loggen, tracken oder zurückgeben — sichtbar sind nur Name, Quelle,
+Anzahl und `provider#key#n`.
+
+## Architektur und Datenfluss
+
+```
+UI (factory/web/*.jsx, factory/ui/*.js)
+  └─ HTTP (/api/*, SSE /api/events) ──> factory/server.mjs
+        ├─ server/shared.mjs   Bindung, Token-, Host-, Origin-Gates
+        ├─ server/static.mjs   liefert factory/ui-dist aus
+        └─ server/routes/{system,agents,flow,github}.mjs
+              └─> factory/lib/orchestrator/  (Pump/Heartbeat/Turn)
+                    ├─ lib/intake.mjs + lib/intake/classify.mjs  Leiter: chat | quick | Mission (7 Stufen)
+                    ├─ lib/router.mjs, lib/llm/, lib/routing*    Provider-/Modellwahl, Fallback, RPM
+                    ├─ lib/db/ + stores.mjs                     SQLite-Routing (AsyncLocalStorage)
+                    └─ lib/tools/, lib/github/, lib/release/   Werkzeuge, Konnektor, Releases
+```
+
+- **Persistenz:** Ein Store je Workspace. Global (`factory/data/factory.db`):
+  Registry, Schlüssel-Overlay, Gilde, Events. Pro Session/Workspace:
+  `factory/data/stores/<id>/factory.db` (Sessions, Jobs, Missionen,
+  Eskalationen). Geroutet über `factory/lib/db/stores.mjs` (Default global);
+  Altbestand migriert beim Start idempotent (`migrateWorkspaceStores`).
+  Ein Schreiber: der Daemon. UI nur HTTP, MCP startet den Daemon.
+  Schema/Output-Contract sind global v1 und werden nur additiv erweitert.
+- **Gemeinsame Wahrheit UI↔Runtime:** reine Regeln in `factory/shared/`
+  (`domain.mjs`, `ereignis-sprache.mjs` für sichtbare Sätze — nie Rohtext des
+  Modells, `guild-icons.mjs`, `runtime-mode.mjs`). Runtime- und UI-Code teilen
+  sich diese Dateien; `factory/shared/` gehört damit beiden Workstreams
+  (Scope-Zuordnung `ui` in `factory/test/scope.mjs`, siehe Tests).
+- **Rollen/Skills/Contracts:** Rollen als Textprofile in `factory/roles/*.txt`,
+  Skills in `factory/skill/*.md` (+ `factory/skill/factory-daemon/`), Contracts
+  in `factory/contracts/` (7 Stufen `stage-1`…`stage-7` + `output.json`),
+  Providerprofile versioniert in `factory/providers/index.json`, gelernte
+  Modelle/Scores im DB-Overlay (`provider_models` — Capability-Fakten und
+  Scores sind getrennte Tabellen, nie vermischen).
+- **Benchmarks:** `factory/bench/` (Engine/Judge/Mechanismen/Preise/Report);
+  gepaarte Läufe, keine zweiten Messstände — Zahlen aus `bench/README.md` und
+  `docs-dataflow/08-benchmark-metric.md`.
+- **Sandbox-Pfad:** Arbeit läuft in Workspace-Git-Worktrees; Änderungen nur als
+  Patches über `factory/patch.mjs` (JSON, Ziel nur unter `FACTORY_PATCH_ROOT`)
+  und nur mit Freigabe übernehmen. Originalcode nie direkt anfassen.
+
+## UI-Wahrheit
+
+- Genau eine Stage-Registry (`factory/web/ui/panels.jsx`), genau eine neue
+  Stage `bureau` (`panels.jsx:119`). Bestehende Ansichten (swarm, router,
+  Guild Hall, Missionen, Releases, Approvals, Trace, Sessions, Agentenakten,
+  Vorgänge) bleiben erhalten. Neue Panels werden dort registriert, nicht
+  in `App.jsx` verdrahtet.
+- Nur echte Runtime-Daten über die bestehenden Endpunkte
+  (`/api/status`, `/api/jobs/:id`, `/api/board`, `/api/forum`, `/api/events`,
+  `/api/trace`, `/api/progression`, `/api/guild`, `/api/relation`,
+  `/api/skills/activations`, `/api/routing`). Chat, Board und Forum getrennt.
+  `/api/status` ist session-scharf (`?sessionId=`), `/api/board` ebenso; ohne
+  Parameter der globale Bestand.
+- Animationen nur über den zentralen Scheduler (`factory/ui/scheduler.js`);
+  `RoomStage.jsx` darüber wiederverwenden, keine zweite Animationslogik.
+- Modulgrenze ist verbindlich in `docs/UI-ARCHITECTURE.md` (eine Datei = eine
+  Verantwortung, Abhängigkeitsrichtung Runtime → Adapter → Szene →
+  Darstellung/Interaktion) und `docs/BUREAU-CONTRACT.md` (Bureau-Eingang,
+  Verbindungzustände live/stale/reconnecting/offline/replay/truncated/missing).
+  Darstellung liest keine Runtime-Interna; Animation ändert kein fachliches
+  Ereignis.
+- Vite-Aliase (`vite.config.js`) sind Teil der Wahrheit: `/ui/domain.js` →
+  `factory/shared/domain.mjs`, `/ui/release-domain.js` → `lib/domain/release.mjs`,
+  `/ui/weights.js` → `lib/weighting.mjs`, `/ui/guild-icons.js` →
+  `shared/guild-icons.mjs`, Rest `/ui/*` → `factory/ui/*`. Im Dev-Server lädt
+  der Boot die Quellen statt des Bundles. Proxy ohne `changeOrigin` (sonst
+  403 auf Schreibrouten); Dev-Origin muss der Daemon in `FACTORY_EXTRA_ORIGINS`
+  führen.
+
+## Assets
+
+- Einzige Quelle: `https://github.com/vannon-Art/factory-assets`,
+  Referenz-Commit `497a76c8a045113669d58f8278d0b2d52ccfbae1`.
+- Nur Manifest-Einträge mit Status `keep` sind Produktionskandidaten.
+  `prototype`/`regenerate`/`superseded`/`drop` und Nicht-Manifest-Einträge
+  nicht verwenden.
+- `MANIFEST.json` nie handeditieren (generiert). Neue Assets nach der
+  `AGENTS.md` des Stores registrieren.
+- Attribution: Vannon (vannon-Art), CC BY 4.0.
+- Fehlendes Asset = neutrale Darstellung. Nichts erfinden: keine Agenten,
+  Jobs, XP, Drops oder Character-Locks, die es in den echten Daten nicht gibt
+  (Jenova hat aktuell keinen Character-Lock im Store).
+- Erwartete Namen kommen aus `factory/ui/cast.js` und `factory/web/ui/assets.js`
+  (`agent-*`, `state-*`, `room-*`, `prop-*`, `guild-*`); Cast-Wahrheit ist
+  `cast.js` (`CORE`: Shinon/Vannon/Lhytaria/Lillith/Jenova) — keine zweite
+  Namensliste. Nach Abruf: `npm run assets:check` muss 0 Verstösse zeigen.
+
+## Tests — wie das Gate wirklich läuft
+
+Kein Testframework, keine Jest/Vitest-Konfig: jede Suite ist ein eigenständiges
+Node-Skript unter `factory/test/*.mjs` (185 Dateien), getrieben von
+`factory/test/verify.mjs` mit begrenztem Worker-Pool. Die Kette (Suiten,
+`estMs`, Sperren) steht als reine Daten in `factory/test/suites.mjs`; welche
+Fälle Pflicht sind, in `factory/test/checks.mjs` (geschrieben von
+`npm run checks:record` aus echten Läufen — fehlender Pflichtfall = rot,
+neuer Fall = Warnung). **Nie eine zweite Suite-Liste erfinden.**
+
+```bash
+npm test                    # Gate: nur eigene Änderungen, nur schnelle Suiten
+                            # (= verify.mjs --scope auto --base HEAD --fast)
+                            # danach seriell+ohne Wanduhr: separated-Block
+npm run test:scope          # betroffene Bereiche, alle Suiten (kein --fast)
+npm run test:scope:auto     # Bereiche aus Diff gegen origin/main
+npm run test:full           # volles Gate (gate-probe, model-health, l4, cast, verify)
+npm run test:separated      # nur der serialisierte Block (Mission/Release/Progression/Delegation/poolKeys; echte Daemons, Git, HTTP)
+npm run test:native         # fast-Pool allein (--pool-only)
+npm run test:deep           # gate-probe + verify --deep | test:deep:e2e, test:e2e:live separat
+npm run test:ui             # Bureau/Layout/Projektion/Assets/Scheduler/Klick (BRAUCHT Chromium)
+npm run test:ui:install     # einmalig: Playwright-Chromium installieren
+npm run test:ui:libs        # einmalig: Browser-Libs (factory/tools/browser-libs.mjs)
+npm run gate:commit         # Eskalations-Gate mechanisch prüfen (Pre-Push-Kern)
+npm run bench:metric        # Benchmark-Metrik-Lauf (factory/bench/run.mjs)
+npm run test:benchmark      # Benchmark-Suite (factory/test/benchmark-metric.mjs)
+```
+
+- **Bereichs-Zuordnung:** `factory/test/scope.mjs` mappt Pfade (und Import-Graph)
+  auf Bereiche und Suiten (`orchestrator`, `router`, `ui`, `mission`, `db`,
+  `tools`, `patches`, `session`, `release`, `github`, `skills`, …). Eine Datei
+  ohne Bereich bricht den Lauf ab — sie wird benannt, nicht still alles
+  gefahren. Neuer Bereich muss dort explizit eingetragen werden
+  (`gate-budget-scope.mjs` prüft, dass jede Gate-Suite einem Bereich gehört).
+- **Zeitbudget ist kein weicher Fehler:** Reiss „testzeit“ → benannter FAIL,
+  kein `--no-verify`. `--fast` gilt nur mit `--scope`, sonst Exit 1.
+  `--jobs N` / `FACTORY_TEST_JOBS` überschreibt (Default Windows 2, sonst 4);
+  fremde Läufe senken automatisch (`FACTORY_TEST_YIELD`, Default auto).
+  Suiten mit gemeinsamem Zustand tragen in `suites.mjs` eine Sperre (`tmp-root`,
+  `port-7814`) und laufen nie parallel.
+- **Vor Push** laufen nur Eskalations-Gate (`factory/tools/commit-gate.mjs`,
+  `npm run gate:commit`) und Syntaxprüfung der geänderten JS/MJS-Dateien
+  (`.githooks/pre-push`); die echten Suiten laufen in der GitLab-CI. Lokal
+  denselben Scope mit `npm test` fahren, voll mit `test:full`. Ein roter
+  Budget- oder Pflichtfall ist ein Befund an der Änderung, nicht am Gate.
+- **Einzel-Suiten** direkt mit `node factory/test/<name>.mjs` fahren (z. B.
+  `npm run test:routing`, `test:patches`, `test:exit-codes`). Neue Prüfungen in
+  bestehende Suiten einbauen und per `checks:record` ins Manifest eintragen,
+  statt neue Aufrufer zu erfinden (siehe `factory/README.md` „Testmatrix“).
+- CI (`.gitlab-ci.yml`) ist mechanischer Plan aus `scope.mjs` (`ci:plan`), kein
+  LLM: `plan → scope (Child-Pipeline)`, auf Main `gate` + `separated` seriell,
+  `heavy` (Benchmarks, `allow_failure` ausser `test:performance`/`test:scheduler`)
+  async; `FACTORY_STRICT_REQUIRED=1` — fehlende Pflichtfälle werden sofort rot,
+  keine stillen Skips. Node-26-Image wegen `node:sqlite`; Chromium kommt aus
+  dem Lockfile/Pin (`browser-pin.json`), nicht aus dem Playwright-Image.
+
+## Konventionen und Gotchas
+
+- **Sprache/Stil:** Code-Kommentare und Doku sind deutsch, kurz und begründen
+  das *Warum* (siehe die Kopfkommentare in `verify.mjs`, `vite.config.js`,
+  `server.mjs`). Identifikatoren und Dateinamen sind der Bestand — Suiten,
+  `checks.mjs` und Scope-Tabellen hängen an exakten Namen (`test:cast` vs.
+  `test:identities` sind verschiedene Dinge). Keine Umbenennung ohne
+  Scope-/Suite-Nachzug.
+- **ESM überall** (`"type": "module"`), Imports mit voller Endung (`.mjs`/`.js`).
+  Keine Build-Schritte für Runtime; nur die UI wird via Vite gebaut.
+- **Längen-Wächter:** `factory/test/loc-limit.mjs` — max. 400 physische Zeilen
+  je Datei (`factory/lib`, `factory/ui`, `factory/web`; Tests ausgenommen).
+  Bestand steht in `factory/test/loc-baseline.json` als Ratchet: eine gelistete
+  Datei darf weder wachsen noch schrumpfen ohne `--write`
+  (`node factory/test/loc-limit.mjs --write`, verweigert Zuwachs). Dazu:
+  keine Datei über 300 / Funktion über 60 Zeilen im Orchestrator-Schnitt
+  (`orchestrator-module.mjs`). Neue Monsterdatei = rot.
+- **Kein leerer Catch ohne Grund:** `catch-hygiene`/`catch-logs`-Suiten fordern
+  Begründung oder Trace. Fehlerform der API ist immer
+  `{ error, code, feld?, nextAction? }`.
+- **Auth ist eine Wand, keine Liste:** auf exponierter Bindung gilt der Token
+  für *jede* `/api`-Route (Ausnahmen: `/api/health`, GitHub-OAuth-Callback);
+  zuerst Host-Check, dann Token, dann (nur mutierend) Same-Origin. Loopback
+  ist frei, Wildcard-Bindings werden abgewiesen. `requireToken` auf Loopback
+  ist No-op — Tests, die Auth prüfen, müssen exponiert binden.
+- **Job-Exit-Codes** sind Vertrags-Semantik, keine Shell-Konvention:
+  0 gültig, 95 Contract fehlt/ungültig, 96 gültig aber blocked/partial,
+  97 Rolle unbekannt, 99 Laufzeitfehler, 3 keine Keys (Details:
+  `factory/README.md` „Exit-Codes der Jobs“). Contract prüft Struktur, nicht
+  inhaltliche Wahrheit.
+  96 ist nur als `partial` **offen, nicht gescheitert**: `isOpenJob`
+  (`domain/hierarchy.mjs`) trennt „wartet auf Eingang“ von „blockiert“ — ein
+  wartendes Kind zählt im Kind-Urteil und im Missionsbaum als `open` und macht
+  den Parent `complete_with_warnings` (Exit 0), ein `blocked`-Kind blockiert
+  weiter; wer 96 als Fehlschlag liest, killt den Stamm an einem Blatt, das
+  lediglich wartet.
+- **Daten nie anfassen:** `factory/data/`, `factory/state/`, `factory/secrets/`
+  und `factory/.env*` sind gitignored und Laufzeitstand. Nichts von dort
+  lesen, um „Testdaten“ zu erfinden — Neutrale Darstellung statt Erfindung.
+- **Windows-Host:** Prozessstart ist der Flaschenhass (Test-Jobs Default 2);
+  SQLite-Handles in Test-Tmp-Bäumen (`factory/test/.routing-*` u. a.) bleiben
+  kurz nach dem Lauf gesperrt. Pfade in Befehlen mit Forward-Slashes.
+
+## Wohin mit was (kanonische Doku statt Kopie)
+
+| Frage | Wahrheit steht in |
+|---|---|
+| Betrieb, Start, HTTP, Grenzen, Exit-Codes | `factory/README.md` |
+| Providerprofile und Modelle | `factory/providers/README.md` |
+| Interne Hooks und Rechte | `factory/hooks/README.md` |
+| Leitstand-/UI-Design und Modulgrenze | `docs/UI-ARCHITECTURE.md`, `factory/ui/DESIGN.md` |
+| Bureau-Vertrag (Eingang, Zustände) | `docs/BUREAU-CONTRACT.md` |
+| Skill-Format | `factory/skill/README.md` |
+| Besetzung, Rollen, Identitäten | `factory/identities.csv`, `factory/ui/cast.js` |
+| Phase-4-Vorbereitung, SHA-Baselines, Befunde | `PHASE4-VORBEREITUNG.md`, `INVENTAR.md` |
+| Testkette, Bereiche, Pflichtfälle | `factory/test/suites.mjs`, `scope.mjs`, `checks.mjs`, `budgets.mjs` |

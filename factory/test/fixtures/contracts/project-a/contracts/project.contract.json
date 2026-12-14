@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "schema": "./schemas/project.v1.schema.json",
+  "catalog": {
+    "version": 1,
+    "allowedStatus": ["complete", "blocked"],
+    "boardStates": ["working", "done"],
+    "requiredByRole": {}
+  }
+}

@@ -1,155 +1,135 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { fuseSkills } from './api.js'
-import { nameFor } from '/ui/cast.js'
 
-// Fusion: der Unterschied steht VOR dem Auslösen. Quelle, Ziel, Stufe, Kraft,
-// freigewordene Plätze und Grund kommen aus `skillPool.fusionCandidates` der
-// Progression; die Quellwerte werden gegen `pool.skills` aufgelöst. Es gibt
-// keine zweite Rechnung und keine erfundenen Zahlen.
-const DONE_STORE = 'af-fusion-done-v1'
-
-function loadDone() {
-  try {
-    const rows = JSON.parse(sessionStorage.getItem(DONE_STORE))
-    return Array.isArray(rows) ? rows.slice(-20) : []
-  } catch { return [] }
-}
-
+// Fusion: der Unterschied steht VOR dem Ausloesen da — Quelle, Ziel, Stufe,
+// Kraft, freigewordene Plaetze, Grund. Alles aus `skillPool.fusionCandidates`
+// des Backends; nichts wird hier berechnet oder erfunden. Ist das Delta
+// unbekannt, wird die Fusion nicht angeboten.
 function poolsOf(progression) {
+  const roles = progression?.roles
   const rows = []
-  for (const [key, entry] of Object.entries(progression?.agents || {})) {
-    const pool = entry?.skillPool
-    if (!pool?.agentId || !Array.isArray(pool.fusionCandidates) || !pool.fusionCandidates.length) continue
-    rows.push({ key, role: entry.role || pool.role || key, agentId: pool.agentId, pool })
+  if (roles && typeof roles === 'object') {
+    for (const [key, value] of Object.entries(roles)) {
+      const pool = value?.skillPool
+      if (pool) rows.push({ key, role: value?.role || key, agentId: pool.agentId || null, pool })
+    }
   }
   return rows
 }
 
-function sourcesOf(pool, candidate) {
-  const skills = new Map((pool.skills || []).map((skill) => [skill.id, skill]))
-  return (candidate.skillIds || []).map((id) => skills.get(id)).filter(Boolean)
-}
+const num = (value) => (value === null || value === undefined ? 'unbekannt' : String(value))
 
-function levelsText(sources, fallback) {
-  if (!sources.length) return fallback || 'unbekannt'
-  return sources.map((skill) => 'Stufe ' + skill.level + ' · Kraft ' + skill.powerValue).join(' + ')
-}
+// Quellstufen aus dem echten Pool lesen, wenn der Kandidat sie nicht nennt.
+const levelOf = (skills, name) => skills.find((skill) => skill.name === name)?.level
 
-function Candidate({ candidate, pool, agentId, onDone }) {
-  const [busy, setBusy] = useState(false)
+function DiffRow({ candidate, agentId, skills = [], onDone }) {
+  const [state, setState] = useState('idle') // idle | fusing | fused | error
   const [error, setError] = useState(null)
   const [result, setResult] = useState(null)
-  const sources = sourcesOf(pool, candidate)
-  const names = Array.isArray(candidate.sourceNames) && candidate.sourceNames.length
-    ? candidate.sourceNames
-    : sources.map((skill) => skill.name)
-  const freed = Number(candidate.freedSlots) || 0
-  const fused = Boolean(result)
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
 
-  const run = async () => {
-    if (!agentId) { setError('Agent-Kennung fehlt'); return }
-    if (busy) return
-    setBusy(true)
+  const known = candidate.resultingLevel !== null && candidate.resultingLevel !== undefined
+  const fuse = async () => {
+    if (!agentId) { setError('Agent-Kennung fehlt im Snapshot'); setState('error'); return }
+    setState('fusing')
     setError(null)
     try {
       const answer = await fuseSkills(agentId, candidate.skillIds)
       setResult(answer)
-      onDone({ candidate, result: answer, names })
+      // Die Animation endet mit dem echten Vorgang: kurz nach dem Ergebnis,
+      // nicht laenger, damit der Nutzer nicht auf Optik wartet.
+      timer.current = setTimeout(() => {
+        setState('fused')
+        onDone({ candidate, result: answer })
+      }, 260)
     } catch (failure) {
       setError(failure.message)
+      setState('error')
     }
-    setBusy(false)
   }
 
   return (
-    <li className={'x-fusion' + (fused ? ' is-fused' : '')}>
-      <div className="x-fusion-pair">
-        <div className="x-fusion-side">
-          <span className="x-kicker">Vorher</span>
-          <b>{names.join(' + ') || 'Quelle unbekannt'}</b>
-          <small>{levelsText(sources, candidate.sourceLevels?.join(' + '))}</small>
-        </div>
-        <div className="x-fusion-beam" aria-hidden="true"><i /><span>wird zu</span></div>
-        <div className="x-fusion-side">
-          <span className="x-kicker">Nachher</span>
-          <b>{result?.skill?.name || candidate.targetName}</b>
+    <li className={'n-fusion' + (state === 'fusing' ? ' is-fusing' : '') + (state === 'fused' ? ' is-fused' : '')}>
+      <div className="n-fusion-pair">
+        <div className="n-fusion-side">
+          <span>Vorher</span>
+          <b>{(candidate.sourceNames || []).join(' + ') || 'unbekannt'}</b>
           <small>
-            Stufe {result?.skill?.level ?? candidate.resultingLevel ?? 'unbekannt'}
-            {' · '}Kraft {result?.skill?.powerValue ?? candidate.resultingPower ?? 'unbekannt'}
-            {' · '}{freed} Platz{freed === 1 ? '' : 'e'} frei
+            Stufe {(candidate.sourceLevels || (candidate.sourceNames || []).map((name) => levelOf(skills, name))).map(num).join(' + ')}
+            {' · '}Kraft {(candidate.sourcePowers || []).map(num).join(' + ')}
           </small>
         </div>
+        <div className="n-fusion-arrow" aria-hidden="true">→</div>
+        <div className="n-fusion-side is-after">
+          <span>Nachher</span>
+          <b>{candidate.targetIcon || '◆'} {candidate.targetName || 'unbekannt'}</b>
+          <small>Stufe {num(candidate.resultingLevel)} · Kraft {num(candidate.resultingPower)} · {num(candidate.freedSlots)} Platz frei</small>
+        </div>
       </div>
-      <p className="x-reason">{candidate.reason || 'Kein Grund genannt.'}</p>
-      <button type="button" className="x-primary" disabled={busy || fused} onClick={run}>
-        {fused ? '✓ Fusion eingetreten' : busy ? 'Fusion läuft …' : 'Fusion auslösen'}
-      </button>
-      {error ? <p className="x-note x-note-bad" role="status">Fusion abgelehnt: {error}</p> : null}
-      {fused ? <p className="x-note x-note-ok" role="status">{result.summary || 'Fusion eingetreten.'}</p> : null}
+      <p className="n-fusion-reason">{candidate.reason || 'Kein Grund genannt.'}{candidate.isRedundant ? ' (Redundanz)' : ''}</p>
+      <div className="n-row">
+        <button type="button" className="n-primary" disabled={state === 'fusing' || state === 'fused' || !known} onClick={fuse}>
+          {state === 'fusing' ? 'Fusion läuft …' : state === 'fused' ? 'Verschmolzen' : 'Fusion auslösen'}
+        </button>
+        {!known ? <span className="n-note n-note-wait">Ergebnis unbekannt — keine Fusion ohne sichtbaren Unterschied.</span> : null}
+        {state === 'fused' && result ? (
+          <span className="n-note n-note-ok" role="status">
+            ✓ {result.skill?.name || candidate.targetName} · Lv.{num(result.skill?.level)}
+          </span>
+        ) : null}
+      </div>
+      {error ? <p className="n-note n-note-bad" role="status">Fusion abgelehnt: {error}</p> : null}
     </li>
   )
 }
 
-export function Fusion({ progression, loading, error, onFused }) {
+export function Fusion({ progression, loading, error }) {
   const pools = useMemo(() => poolsOf(progression), [progression])
-  const [done, setDone] = useState(loadDone)
-  const candidates = pools.reduce((sum, entry) => sum + entry.pool.fusionCandidates.length, 0)
-
-  useEffect(() => {
-    try { sessionStorage.setItem(DONE_STORE, JSON.stringify(done.slice(-20))) } catch { /* privater Modus */ }
-  }, [done])
+  const [done, setDone] = useState([])
 
   return (
-    <section className="x-view" aria-label="Fusion">
-      <header className="x-view-head">
-        <div>
-          <span className="x-kicker">Fusion</span>
-          <h1>Was sich wirklich ändert</h1>
-        </div>
-        <p className="x-muted">{candidates} Paar{candidates === 1 ? '' : 'e'} bereit · {done.length} eingetreten</p>
-      </header>
+    <div className="n-view">
+      <section className="n-card">
+        <h2>Fusion <small>Unterschied vor dem Auslösen</small></h2>
+        {error ? <p className="n-note n-note-bad" role="status">Progression nicht lesbar: {error}</p> : null}
+        {loading ? <p className="n-empty">Lade Skill-Pools …</p> : null}
+        {!loading && !pools.length ? (
+          <p className="n-empty">Keine Skill-Pools in dieser Laufzeit. Ohne echte Fähigkeiten gibt es keinen Fusionsunterschied zu zeigen.</p>
+        ) : null}
+        {pools.map((entry) => (
+          <div key={entry.key} className="n-pool">
+            <h3>{entry.role} <small>{num(entry.pool.used)} / {num(entry.pool.capacity)} Plätze · {entry.pool.fusionReady ? 'Fusion möglich' : 'Fusion noch nicht möglich'}</small></h3>
+            {(entry.pool.fusionCandidates || []).length ? (
+              <ul className="n-queue">
+                {entry.pool.fusionCandidates.map((candidate) => (
+                  <DiffRow
+                    key={entry.key + ':' + candidate.id}
+                    candidate={candidate}
+                    agentId={entry.agentId}
+                    skills={entry.pool.skills || []}
+                    onDone={(payload) => setDone((rows) => [...rows, payload])}
+                  />
+                ))}
+              </ul>
+            ) : <p className="n-empty">Keine passenden Paare. Für eine Fusion braucht die Figur zwei Fähigkeiten aus verschiedenen Bereichen.</p>}
+          </div>
+        ))}
+      </section>
 
-      {error ? <p className="x-note x-note-bad" role="status">Progression nicht lesbar: {error}</p> : null}
-      {loading ? <p className="x-muted">Lade Skill-Pools …</p> : null}
-      {!loading && !error && !candidates ? (
-        <p className="x-empty">Keine Fusion möglich: entweder fehlen Skill-Pools in dieser Laufzeit, oder die Paare passen nicht zusammen.</p>
-      ) : null}
-
-      {pools.map((entry) => (
-        <div className="x-block" key={entry.key}>
-          <h2>{nameFor(entry.role)} <small>{entry.role} · {entry.pool.used ?? '?'} / {entry.pool.capacity ?? '?'} Plätze</small></h2>
-          <ul className="x-fusions">
-            {entry.pool.fusionCandidates.map((candidate) => (
-              <Candidate
-                key={entry.key + ':' + candidate.id}
-                candidate={candidate}
-                pool={entry.pool}
-                agentId={entry.agentId}
-                onDone={(payload) => {
-                  setDone((rows) => [...rows, payload])
-                  // Der Kandidat ist verbraucht. Sofort neu lesen statt bis zum
-                  // nächsten Poll „1 Paar bereit“ neben „1 eingetreten“ zeigen.
-                  onFused?.()
-                }}
-              />
-            ))}
-          </ul>
-        </div>
-      ))}
-
-      <div className="x-block">
-        <h2>Eingetreten <small>in dieser Sitzung</small></h2>
+      <section className="n-card">
+        <h2>Eingetreten <small>{done.length} in dieser Sitzung</small></h2>
         {done.length ? (
-          <ul className="x-done">
+          <ul className="n-done-list">
             {done.map((row, index) => (
               <li key={index}>
-                <b>{row.result?.skill?.name || row.candidate?.targetName}</b>
-                <span> Stufe {row.result?.skill?.level ?? 'unbekannt'} · Kraft {row.result?.skill?.powerValue ?? 'unbekannt'} · aus {(row.names || row.candidate?.sourceNames || []).join(' + ')}</span>
+                <b>{row.result?.skill?.name || row.candidate.targetName}</b>
+                <span> Stufe {num(row.result?.skill?.level)} · aus {(row.candidate.sourceNames || []).join(' + ')}</span>
               </li>
             ))}
           </ul>
-        ) : <p className="x-muted">Noch keine Fusion ausgelöst.</p>}
-      </div>
-    </section>
+        ) : <p className="n-empty">Noch keine Fusion in dieser Sitzung ausgelöst.</p>}
+      </section>
+    </div>
   )
 }

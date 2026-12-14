@@ -1,15 +1,35 @@
 node_modules/
+.npm/
 .factory-release/
 .factory-release-tmp/
 
 factory/.env
 factory/.env.*
 !factory/.env.example
-
 factory/data/
 factory/state/
 factory/secrets/
 
+factory/test/.tmp*
+factory/test/.ui-klick/
+factory/test/.responsive-ui/
+factory/test/.browser-target/
+factory/test/.debug390/
+factory/test/.browser-libs/
+factory/test/.last-run*
+factory/test/.restart-*
+factory/test/.resume*
+factory/test/.runtime-probe/
+
+artifacts/
 *.log
 *.tmp
 .DS_Store
+
+# Test-Temp-Baeume: SQLite-Handles, auf Windows nach dem Lauf kurz gesperrt.
+factory/test/.routing-*/
+factory/test/.route-provenance/
+factory/test/.prose-*/
+
+# Laufzeitdaten der Suiten: entstehen beim Test, gehoeren nicht in den Index.
+factory/test/.*/

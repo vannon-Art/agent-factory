@@ -1,28 +1,15 @@
 import React, { useState } from 'react'
-import { postForum, shortTime } from './api.js'
-import { nameFor } from '/ui/cast.js'
+import { postThread, shortTime } from './api.js'
 
-// Forum: lesen und schreiben an einer Stelle. Auf dem Handy steht das Feld
-// direkt unter der Liste und bleibt über der Navigation erreichbar.
-function authorLabel(author) {
-  if (!author) return 'Unbekannt'
-  if (author === 'user') return 'Du'
-  return nameFor(author)
-}
-
-function statusOf(thread) {
-  if (thread.status === 'open') return { label: 'offen', icon: '◷', tone: 'wait' }
-  if (thread.status === 'closed') return { label: 'geschlossen', icon: '✓', tone: 'idle' }
-  return { label: String(thread.status || 'unbekannt'), icon: '?', tone: 'idle' }
-}
-
-export function Forum({ board }) {
+// Forum: lesen und schreiben an einer Stelle. Das Feld steht direkt unter der
+// Liste, nicht hinter einem Drawer und nicht am Seitenende — auch auf dem
+// Handy mit offener Tastatur erreichbar.
+export function Forum({ board, forum, sessionId }) {
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)
   const threads = Array.isArray(board.data?.threads) ? board.data.threads : []
-  const loading = Boolean(board.loading && !board.data)
-  const failed = Boolean(board.error)
+  const posts = Array.isArray(forum.data?.posts) ? forum.data.posts : []
 
   const send = async (event) => {
     event.preventDefault()
@@ -31,79 +18,67 @@ export function Forum({ board }) {
     setBusy(true)
     setNote(null)
     try {
-      await postForum(text)
+      await postThread({ author: 'user', role: 'main', title: text.split('\n')[0].slice(0, 80), body: text, sessionId })
       setBody('')
       setNote({ tone: 'ok', text: 'Beitrag steht im Forum.' })
-      board.reload?.()
     } catch (error) {
       setNote({ tone: 'bad', text: 'Nicht gesendet: ' + error.message })
     }
     setBusy(false)
   }
 
-  // Neuester Faden zuerst. Vorher wurden die ersten 20 genommen und der
-  // 21. Beitrag war gespeichert, aber nie sichtbar.
-  const ordered = [...threads].reverse()
-
   return (
-    <section className="x-view" aria-label="Forum">
-      <header className="x-view-head">
-        <div>
-          <span className="x-kicker">Forum</span>
-          <h1>Offene Punkte</h1>
-        </div>
-        <p className="x-muted">{threads.length === 1 ? '1 Faden' : threads.length + ' Fäden'}</p>
-      </header>
-
-      {failed ? <p className="x-note x-note-bad" role="status">Forum nicht lesbar: {board.error}</p> : null}
-      {loading ? <p className="x-muted">Lade Beiträge …</p> : null}
-
-      {ordered.length ? (
-        <ul className="x-threads">
-          {ordered.map((thread) => {
-            const comments = Array.isArray(thread.comments) ? thread.comments : []
-            const last = comments[comments.length - 1]
-            const state = statusOf(thread)
-            return (
-              <li key={thread.id} className="x-thread">
-                <div className="x-thread-head">
-                  <b>{thread.title || 'ohne Titel'}</b>
-                  <span className={'x-state x-tone-' + state.tone}>
-                    <i aria-hidden="true">{state.icon}</i> {state.label}
-                  </span>
-                </div>
-                <small>
-                  {comments.length === 1 ? '1 Beitrag' : comments.length + ' Beiträge'}
-                  {last?.at || last?.createdAt ? ' · zuletzt ' + shortTime(last.at || last.createdAt) : ''}
-                </small>
-                {last && comments.length > 1
-                  ? <p><b>{authorLabel(last.author)}:</b> {String(last.body || '').slice(0, 220)}</p>
+    <div className="n-view">
+      <section className="n-card">
+        <h2>Forum <small>{threads.length} Fäden · {posts.length} Chronik-Beiträge</small></h2>
+        {board.error ? <p className="n-note n-note-bad" role="status">Forum nicht lesbar: {board.error}</p> : null}
+        {threads.length ? (
+          <ul className="n-threads">
+            {threads.slice(0, 8).map((thread) => (
+              <li key={thread.id}>
+                <b>{thread.title || 'ohne Titel'}</b>
+                <small>{thread.status === 'open' ? 'offen' : 'geschlossen'} · {(thread.comments || []).length} Beiträge · {shortTime(thread.createdAt) || 'Zeit unbekannt'}</small>
+                {(thread.comments || []).length
+                  ? <p>{String(thread.comments[thread.comments.length - 1].body || '').slice(0, 200)}</p>
                   : null}
               </li>
-            )
-          })}
-        </ul>
-      ) : null}
+            ))}
+          </ul>
+        ) : <p className="n-empty">Noch kein Faden. Schreib den ersten Beitrag unten.</p>}
+        {posts.length ? (
+          <>
+            <h3>Chronik der Figuren</h3>
+            <ul className="n-threads">
+              {posts.slice(0, 6).map((post) => (
+                <li key={post.id}>
+                  <b>{post.figure?.name || 'Figur unbekannt'} <small>{post.figure?.role || 'Rolle unbekannt'} · {post.kind || 'Beitrag'}</small></b>
+                  <small>{shortTime(post.occurredAt) || 'Zeit unbekannt'}</small>
+                  <p>{String(post.body || '').slice(0, 220)}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+      </section>
 
-      {!loading && !failed && !threads.length ? (
-        <p className="x-empty">Noch kein Beitrag. Das Forum ist leer, nicht kaputt.</p>
-      ) : null}
-
-      <form className="x-forum-form" onSubmit={send}>
-        <label className="x-sr" htmlFor="x-forum">Beitrag</label>
-        <textarea
-          id="x-forum"
-          rows={3}
-          value={body}
-          maxLength={4000}
-          placeholder="Was ist offen?"
-          onChange={(event) => setBody(event.target.value)}
-        />
-        <div className="x-forum-actions">
-          <button type="submit" className="x-primary" disabled={!body.trim() || busy}>{busy ? 'Sendet …' : 'Beitrag senden'}</button>
-          {note ? <p className={'x-note x-note-' + note.tone} role="status">{note.text}</p> : null}
-        </div>
-      </form>
-    </section>
+      <section className="n-card">
+        <h2>Beitrag schreiben</h2>
+        <form onSubmit={send}>
+          <label className="n-sr" htmlFor="n-forum">Beitrag</label>
+          <textarea
+            id="n-forum"
+            rows={3}
+            value={body}
+            maxLength={4000}
+            placeholder="Offener Punkt ins Forum"
+            onChange={(event) => setBody(event.target.value)}
+          />
+          <div className="n-row">
+            <button type="submit" className="n-primary" disabled={!body.trim() || busy}>{busy ? 'Sendet …' : 'Senden'}</button>
+          </div>
+        </form>
+        {note ? <p className={'n-note n-note-' + note.tone} role="status">{note.text}</p> : null}
+      </section>
+    </div>
   )
 }

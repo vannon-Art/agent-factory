@@ -1,0 +1,39 @@
+#!/bin/sh
+# Pre-Push: erst das Eskalations-Gate (mechanisch, ohne LLM), dann nur eine
+# Syntaxprüfung der geänderten .mjs/.js-Dateien. Die echten Suiten laufen in
+# der CI (siehe .gitlab-ci.yml).
+#
+# Wer lokal doch einen Scope-Lauf will: `npm test`.
+# Wer das volle Gate will: `npm run test:full`.
+set -e
+node factory/tools/commit-gate.mjs
+
+# Basis ist der echte Upstream des Branches. Der Name des Remotes ist nicht
+# festgelegt (origin, gitlab, ...), und ein geratener Name fällt still auf
+# HEAD~1 zurück — dann prüft der Hook nur den letzten Commit.
+base=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null || echo '')
+if [ -n "$base" ]; then
+  base=$(git merge-base HEAD "$base" 2>/dev/null || echo '')
+fi
+if [ -z "$base" ]; then
+  base=$(git merge-base HEAD origin/main 2>/dev/null \
+    || git merge-base HEAD gitlab/main 2>/dev/null \
+    || git rev-parse HEAD~1 2>/dev/null \
+    || echo '')
+fi
+if [ -z "$base" ]; then
+  exit 0
+fi
+
+files=$(git diff --name-only "$base" -- '*.mjs' '*.js' 2>/dev/null | tr '\n' ' ')
+if [ -z "$files" ]; then
+  exit 0
+fi
+
+for f in $files; do
+  if [ -f "$f" ]; then
+    node --check "$f" || exit 1
+  fi
+done
+
+exit 0

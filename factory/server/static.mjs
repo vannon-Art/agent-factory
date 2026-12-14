@@ -40,6 +40,9 @@ export async function serveStatic({ req, res, route }) {
   if (route === '/' || route === '/index.html') {
     const html = await readFile(UI_L4, 'utf8')
       .then((s) => s.replace('/ui/l4-boot.js', `/ui/l4-boot.js?v=${bundleVersion()}`))
+      // Dasselbe Versions-Token fuer das gebaute Stylesheet: der Pfad bleibt,
+      // der Cache-Schluessel wechselt mit dem Build.
+      .then((s) => s.replace('/ui-dist/l4-app.css', `/ui-dist/l4-app.css?v=${bundleVersion()}`))
     const missing = missingEntryAssets(html)
     if (missing.length) {
       // 503 statt leerer Seite: der Fehler ist der fehlende Build, nicht der Nutzer.
