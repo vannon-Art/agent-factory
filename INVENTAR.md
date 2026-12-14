@@ -10,8 +10,8 @@ Werkzeugen.
 
 Inhalt:
 
-- **Env-Daten:** `.env.example`, `.env.docker.example`, `config.json`,
-  Schlüsselquellen und Provider-Profile.
+- **Env-Daten:** `.env.example`, `config.json`, Schlüsselquellen und
+  Provider-Profile.
 - **Harness:** `factory/test/`, `factory/tools/`, Suiten, Fixtures, Baselines.
 - **UI:** `factory/web/` (React), `factory/ui/` (Module, CSS, Fonts),
   `factory/ui-dist/l4-app.js` (gebaut).
@@ -131,7 +131,7 @@ Standardadresse: `http://127.0.0.1:7717`. Port, Worker und Grenzen stehen in
 
 - Env-Quellen: `process` → `data` (Overlay) → `project` (`factory/.env`) →
   `secret` (`/run/secrets/<ENV_NAME>`). Vorlagen:
-  `factory/.env.example`, `factory/.env.docker.example`.
+  `factory/.env.example`.
 - Provider und Modelle: `factory/providers/index.json`, Overlay in SQLite.
 - Release-Identity: standardmäßig leer. Der Commit nutzt dann die
   Git-Konfiguration des Repos. Eine halbe Identity ist ein Fehler, kein

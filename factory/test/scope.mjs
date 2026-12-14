@@ -105,7 +105,7 @@ export const AREAS = Object.freeze({
   tests: {
     // `uiBundleFresh` steht hier, weil `.gitattributes` und der Build die Bytes
     // der UI pruefen; die uebrigen UI-Suiten brauchen diesen Anlass nicht.
-    prefixes: ['factory/test/', 'factory/tools/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/'],
+    prefixes: ['factory/test/', 'factory/tools/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
     suites: ['catchHygiene', 'catchLogs', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate'],
   },
   metrics: {
