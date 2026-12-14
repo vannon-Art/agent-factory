@@ -3,9 +3,11 @@
 // Session-Notizgewicht, Byte-Budget und Contract-Retries. Niemand konnte
 // sagen, ob 0.5 dasselbe bedeutet wie 5. Dieses Modul ist die Antwort:
 // jede Skala hat Einheit, Bereich, Neutralwert, Besitzer und Verbraucher.
-// Reine Funktionen, keine DB, kein Netz, kein Secret und keine Importkante
+// Deterministische Funktionen; ihre Tuningwerte kommen aus dem zentralen Profil.
+// Kein DB-Zugriff, kein Netz, kein Secret und keine Importkante
 // zur Routing-Politik (die importiert naemlich dieses Modul).
 
+import { config } from './store.mjs'
 export const WEIGHT_SCALES = Object.freeze([
   {
     id: 'vector',
@@ -111,8 +113,8 @@ export function preferenceLabel(weight) {
 
 // ---------------- Session-Notizen -----------------------------------------
 
-export const NOTE_WEIGHTS = Object.freeze({ outcome: 0.75, recency: 0.15, evidence: 0.1 })
-export const NOTE_HALF_LIFE_MS = 7 * 24 * 60 * 60 * 1000
+export const NOTE_WEIGHTS = Object.freeze({ ...config.optimization.scoring.noteWeights })
+export const NOTE_HALF_LIFE_MS = Number(config.optimization.scoring.noteHalfLifeMs)
 
 // Eine Notiz ist nicht nur ihr Status. Ohne Rezenz verliert eine alte
 // tragende Entscheidung gegen eine neue Notiz mit gleichem Gewicht; ohne
@@ -137,11 +139,14 @@ export function noteScore({ weight = 0.5, ageMs = 0, hasEvidence = false, halfLi
 // Modell-Input-Budget gekappt (sessionDigest + capabilityInputBytes). Eine
 // P3-Tier waere ein zweites Budget fuer dieselbe Groesse — deklariert, aber
 // nie verdrahtet. Deshalb gestrichen statt scheinbar benutzt.
-export const PROMPT_TIERS = Object.freeze([
-  { id: 'P0', share: 0.35, meaning: 'Mission, Scope, Abnahme, Contract' },
-  { id: 'P1', share: 0.35, meaning: 'Rollenauftrag' },
-  { id: 'P2', share: 0.30, meaning: 'Skills' },
-])
+const PROMPT_TIER_MEANINGS = {
+  P0: 'Mission, Scope, Abnahme, Contract',
+  P1: 'Rollenauftrag',
+  P2: 'Skills',
+}
+export const PROMPT_TIERS = Object.freeze(['P0','P1','P2'].map((id)=>Object.freeze({
+  id, share:Number(config.optimization.prompt.tierShares[id]), meaning:PROMPT_TIER_MEANINGS[id],
+})))
 
 // Bytes/4 ist eine Schaetzung, kein Tokenizer. Sie ist absichtlich an einer
 // Stelle definiert, damit Report und Budget dieselbe Zahl benutzen.

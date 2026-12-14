@@ -126,6 +126,7 @@
     "test:performance": "node factory/test/performance.mjs",
     "test:scheduler": "node factory/test/scheduler.mjs",
     "benchmark:live": "node factory/benchmark-live.mjs",
+    "benchmark:runtime": "node factory/benchmark-runtime.mjs",
     "bench:harness": "node factory/tools/harness-bench.mjs",
     "bench:metric": "node factory/bench/run.mjs",
     "bench:metric:live": "node factory/bench/run.mjs --mode live",
