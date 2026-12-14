@@ -2,6 +2,11 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.30 — Entwicklungsstand vom 14.12.2026
+
+- Ziehen ohne Zufall: `factory/web/ui/stage/useStageControls.js` zog per `Math.random()` einen Gildensitz und legte per `POST /api/agents` einen echten Agenten an — ein Klick auf „Ziehen“ war eine Freischaltung per Zufall. Jetzt wählt `factory/web/ui/stage/gacha-logic.js` die Karte deterministisch: belegte Sitze zuerst, dann Job-Zähler absteigend, dann Skill-XP, dann Rolle und Sitz-ID. Kein Netz, kein neuer Agent, kein neuer Sitzplatz. Ein Sitz ohne aktiven Agenten erscheint gesperrt (Schloss, Rolle, „Agenten 0/1“); das Anlegen eines Agenten bleibt der API vorbehalten. Belege: neun Prüfungen in `factory/test/stage-dialog.mjs`; im Browser bei 1024 px 11 Agenten vor und nach zwei Zügen, 0 `POST /api/agents`, belegte und gesperrte Karte gerendert.
+- Drei Layoutfehler in `factory/ui/theme-base.css` behoben, im Browser bei 1024 und 408 px gemessen: Kopfzeile hatte vier Spalten für fünf Kinder (Freigaben-Knopf in zweiter Zeile, Kopf 91 statt 62 px); `.orch-scope-btn` durfte schrumpfen („Kapitel wähl…“); `#palette-select` stand unter 899 px allein in einer eigenen Kopfzeile. Jetzt fünf Spalten, `flex: 0 0 auto` mit Umbruch und `display: none` für die Palette auf dem Telefon. Messung danach: Kopf 63 px, Knopf 94/94 px, Palette `none`.
+
 ## 0.0.29 — Entwicklungsstand vom 14.12.2026
 
 - Vollständiger Testlauf belegt: `npm run test:full` auf `ab22c85` (0.0.26) endet mit Exit 0, `PASS=985 FAIL=0 missing=0 required=985 not_run=0`, `run=complete`, 49,2 s. Beleg: `docs/testlauf-2026-12-14-voll.md`, Rohlog `factory/test/.testlauf-full.log`. Der Tiefenlauf (`test:deep`) und die Live-E2E-Kette waren nicht Teil des Laufs und werden nicht behauptet.
