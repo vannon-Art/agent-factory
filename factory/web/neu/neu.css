@@ -194,6 +194,10 @@ body { min-height: 100dvh; }
 
 @media (min-width: 720px) {
   .n-head { grid-template-columns: auto 1fr auto; }
+  /* Der Technik-Knopf gehoert in die dritte Spalte. Vorher stand er wie die
+     Lage in Spalte 2: beide lagen uebereinander, der Knopf war 1208 px breit
+     und nicht mehr treffbar. */
+  .n-tech-toggle { grid-row: 1; grid-column: 3; }
   .n-situation { grid-row: 1; grid-column: 2; justify-content: center; }
   .n-msgs { max-height: 60dvh; }
 }

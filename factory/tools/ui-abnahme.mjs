@@ -200,16 +200,21 @@ for (const label of TABS) {
   })
 }
 
-// 3. Technik-Schrank: oeffnen, schliessen, wieder oeffnen.
+// 3. Technik-Schrank: Treffer pruefen, oeffnen, schliessen. Der Knopf muss an
+// seiner Mitte auch wirklich der Knopf sein — nicht ein Chip darueber.
 await step('technik', async () => {
   const toggle = page.locator('.n-tech-toggle').first()
-  await toggle.click()
-  await page.waitForTimeout(350)
-  const open = await page.locator('.n-tech, [class*="tech"]').count()
-  if (!open) throw new Error('Technik-Panel nicht gefunden')
-  await toggle.click()
-  await page.waitForTimeout(200)
-  return 'geoeffnet und geschlossen'
+  const hit = await toggle.evaluate((node) => {
+    const box = node.getBoundingClientRect()
+    const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+    return { self: top === node || node.contains(top), width: Math.round(box.width), tag: top?.tagName, cls: String(top?.className || '') }
+  })
+  if (!hit.self) throw new Error('Technik-Knopf verdeckt von ' + hit.tag + '.' + hit.cls + ' (' + hit.width + ' px breit)')
+  await toggle.click({ timeout: 5000 })
+  await page.waitForSelector('.n-tech', { timeout: 3000 })
+  await page.locator('.n-tech-head button').click({ timeout: 5000 })
+  await page.waitForSelector('.n-tech', { state: 'detached', timeout: 3000 })
+  return 'treffbar (' + hit.width + ' px), geoeffnet und geschlossen'
 })
 
 // 4. Chat bleibt der Eingang: ein Eingabefeld, ein Sendeknopf.

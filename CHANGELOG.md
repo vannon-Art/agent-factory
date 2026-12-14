@@ -2,6 +2,8 @@
 
 - Neuer, historienfreier Stand: der Baum wird als einzelner Root-Commit auf dem Zweig `rc-0.0.1-alpha` veroeffentlicht. Das fruehere Tag `v1.0.0` war falsch; dieser Stand ist Pre-Release `0.0.1-alpha`, keine 1.0.0. `main` bleibt unveraendert, kein Force-Push.
 - Version `0.0.1-alpha` in `package.json`, `package-lock.json` und `CITATION.cff` gleich gefuehrt, Pre-Release-Suffix in `factory/lib/version/rule.mjs` erlaubt.
+- Kopfzeile ab 720 px repariert: Lage-Chips und Technik-Knopf standen in derselben Grid-Zelle (Spalte 2). Der Knopf war 1208 px breit und von den Chips verdeckt; ein Klick lief in einen Timeout, und der geoeffnete Technik-Schrank blockierte danach auch die Navigation. Jetzt sitzt der Knopf in Spalte 3. Beleg: `factory/tools/ui-abnahme.mjs --block-api` und live, je 9/9 Schritte gruen; vorher 2 Timeouts (`docs/evidence/abnahme-2026-12-14/`).
+- Debug-Werkzeug `factory/tools/ui-abnahme.mjs`: laeuft die fuenf Ansichten und den Technik-Schrank ab, schreibt `abnahme.jsonl` (Schritt, API-Aufruf, Konsole, Fehler) und `bericht.json` mit Screenshots und dem Arbeitsbaum-Pfad. Mit `--block-api` bricht es jeden `/api/**`-Aufruf vor dem Netz ab, damit die erste Sicht ohne API belegt ist.
 
 ## 0.0.36 — Entwicklungsstand vom 14.12.2026
 
