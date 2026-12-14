@@ -14,8 +14,9 @@ import { useStoreSelector } from '../../useStoreSelector.js'
 //
 // Der Zustand kommt aus der Laufzeit: Figuren aus /api/status, ihre Pose aus
 // den Jobs, Dialoge aus Board und Events, Kopfzahlen aus /api/progression und
-// /api/guild, Ziehung aus POST /api/agents. Diese Datei rechnet Darstellung
-// (Pose, Weg, Typewriter, Kamera) und schreibt nur beim Ziehen in die Runtime.
+// /api/guild. Die Ziehung deckt eine Karte aus vorhandenen Zaehlern auf. Diese
+// Datei rechnet Darstellung (Pose, Weg, Typewriter, Kamera) und schreibt nur
+// beim Ziehen in den Kartenzustand, nie in die Runtime.
 const DPR_CAP = 1.5
 const TYPE_MS_PER_CHAR = 26
 const FAIL_EVENT = /^job\.(failed|cancelled|outcome_error)$/
@@ -44,7 +45,9 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
   const gachaRef = useRef(null)
   const particlesRef = useRef(null)
   const lastFailRef = useRef('')
-  const { pulling, pull } = useGachaPull({ store, guild, progression, gachaRef })
+  // Echte Agentenzeilen aus /api/status: sie tragen den Job-Zaehler. Die
+  // Buehnenfiguren sind daraus abgeleitet und fuehren ihn nicht mehr mit.
+  const { pulling, pull } = useGachaPull({ store, guild, agents: status?.agents || [], progression, gachaRef })
   const lastTickRef = useRef(0)
   const drawRef = useRef(0)
 
@@ -375,7 +378,13 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
           data-testid="leitstand-canvas"
         />
         <div className="leitstand-actions">
-          <button type="button" className="leitstand-pull" onClick={pull} disabled={pulling}>
+          <button
+            type="button"
+            className="leitstand-pull"
+            onClick={pull}
+            disabled={pulling}
+            title="Deckt die Karte des erfahrensten Gildensitzes auf. Kein Zufall, kein neuer Agent."
+          >
             {pulling ? 'zieht …' : 'Ziehen'}
           </button>
           <button type="button" className="leitstand-next" onClick={advance}>Weiter</button>
