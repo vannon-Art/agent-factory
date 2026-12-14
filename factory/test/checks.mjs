@@ -2179,4 +2179,17 @@ export const REQUIRED = {
     "rpg.partial_missing_true",
     "rpg.replay_stable",
   ],
+  "signalBatch": [
+    "signal.coalesce_kept",
+    "signal.coalesce_dropped",
+    "signal.coalesce_summary",
+    "signal.coalesce_keeps_latest",
+    "signal.small_no_drop",
+    "signal.empty",
+  ],
+  "bureauOverlap": [
+    "overlap.none",
+    "overlap.some",
+    "overlap.real_stations",
+  ],
 }
