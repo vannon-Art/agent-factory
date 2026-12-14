@@ -95,7 +95,6 @@ async function decideManagerOutcome(turn) {
   const completeStatus = ['complete', 'complete_with_warnings'].includes(turn.contract?.status)
   // Den Kind-Fehler nur lesen, wenn der Manager ohne aktive Kinder abschliesst.
   const childFailure = manager && !active.length && !turn.contractError && completeStatus ? childFailureReason(job.id) : null
-  // Ein offenes Kind (Exit 96) ist kein Fehlschlag, sondern eine Warnung am Job.
   turn.childOpen = manager && !active.length && !turn.contractError && completeStatus ? openChildReason(job.id) : null
   const step = decideLoop('manager_turn', {
     manager, activeChildren: active.length, rounds: round,
@@ -188,17 +187,15 @@ export function outcomeFor({ cancelled = false, contractError = null, childFailu
   // Ein gestartetes Battle ist der Weiterweg: der Einwand ist damit nicht
   // erledigt, aber er blockiert den Lauf nicht mehr.
   const failedChild = !contractError && Boolean(childFailure)
-  // (`partial`) und kein kaputter Contract (`invalid_contract`). Ein Battle
-  // startet den Weiterweg, aber es macht diesen Job nicht gruen: der Job hat
-  // kein Ergebnis geliefert, und der Trace soll das nicht ueberschreiben.
+  // Ein fehlendes Ergebnis bleibt ein Fehlschlag (`failed`, Exit 88), auch wenn
+  // ein Battle den Weiterweg startet: der Trace soll das nicht ueberschreiben.
   const noResult = Boolean(resultFailure)
   // Eine Rueckfrage ohne benannten Eingang ist kein abgeschlossenes Ergebnis,
   // aber auch kein Fehlschlag: der Job hat geliefert und wartet auf den
   // Nutzer. Das gilt nur fuer Jobs ohne Mission; ein Missionsjob hat keinen
   // Nutzer im Loop, dort eskaliert der fehlende Eingang ins Battle.
   const waiting = needsInput && !cancelled && !battleStarted && !noResult
-  // Ein offenes Kind ist ein Vermerk, kein Grabstein: `complete_with_warnings`
-  // mit Exit 0 haelt es sichtbar, ohne den Stamm zu toeten.
+  // Offenes Kind = Vermerk, kein Grabstein: `complete_with_warnings` mit Exit 0.
   const openChild = !cancelled && !battleStarted && !noResult && !waiting && !limitReached && !failedChild && Boolean(childOpen)
   const status = cancelled ? 'cancelled'
     : noResult ? 'failed'

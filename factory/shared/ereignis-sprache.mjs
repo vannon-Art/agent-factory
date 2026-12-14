@@ -190,6 +190,22 @@ const RULES = [
     say: (d) => ({ was: `${actor(d.role)} hat das Ergebnis in die vereinbarte Form gebracht.` }),
   },
   {
+    test: (t) => t === 'job.contract_repair',
+    say: (d) => ({
+      was: `${actor(d.role)} hat ein Ergebnis mit einem unvollständigen Feld abgegeben und bekommt eine gezielte Nachbesserung.`,
+      warum: `Das Feld ${d.feld || 'im Vertrag'} fehlt oder ist unbrauchbar.`,
+      dann: 'Warte auf die nachgebesserte Abgabe.',
+    }),
+  },
+  {
+    test: (t) => t === 'llm.tool_call_repair',
+    say: (d) => ({
+      was: `Der Aufruf bei ${d.provider || 'dem Anbieter'} wurde wegen einer verwaisten Werkzeugantwort bereinigt und wiederholt.`,
+      warum: 'Eine Werkzeugantwort ohne zugehörigen Aufruf nimmt der Anbieter nicht an.',
+      dann: 'Kein Eingriff nötig, der Lauf geht weiter.',
+    }),
+  },
+  {
     test: (t) => t === 'job.result_refused',
     say: (d) => ({
       was: `${actor(d.role)} hat ein Ergebnis abgegeben, das keinen Diff und keine gemessene Zahl trägt.`,
