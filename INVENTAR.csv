@@ -462,7 +462,7 @@
 "factory/server/shared.mjs","factory/server","8556","169","mjs","Gemeinsame Ableitungen des Daemons: Bindung, Token-Gate, Same-Origin,"
 "factory/server/static.mjs","factory/server","7281","151","mjs","Statische Auslieferung des Leitstands. Getrennt vom REST-Router, weil hier"
 "factory/shared/domain.mjs","factory/shared","8042","173","mjs","Gemeinsame, reine Domaenenlogik fuer Server, UI und Tests. Keine Node-API,"
-"factory/shared/ereignis-sprache.mjs","factory/shared","43598","1076","mjs","Ereignis -> Sprache. Ein Ereignis bekommt hier seinen Satz, bevor ihn eine"
+"factory/shared/ereignis-sprache.mjs","factory/shared","44475","1100","mjs","Ereignis -> Sprache. Ein Ereignis bekommt hier seinen Satz, bevor ihn eine"
 "factory/shared/guild-icons.mjs","factory/shared","2803","82","mjs","Eine kleine, eigene Icon-Familie fuer die Gilden-Identitaeten. Die Pfade"
 "factory/shared/runtime-mode.mjs","factory/shared","5625","125","mjs","Entwicklungs- und Produktionsmodus: EINE Stelle entscheidet, was sich"
 "factory/skill/acceptance-contract.md","factory/skill","1891","46","md","Skill: Acceptance Contract"
