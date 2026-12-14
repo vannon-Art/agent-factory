@@ -454,6 +454,18 @@ export function normalizeContract(contract, schema) {
     changed.push('board.state:complete->done')
     contract.board.state = 'done'
   }
+  // Modelle liefern scope/acceptance gern als Liste. Der Katalog verlangt
+  // einen String, und alle nachgelagerten Verbraucher lesen einen String —
+  // also wird die Liste hier, vor der Validierung, zu einem String gefuegt.
+  // Leere Eintraege fallen weg; bleibt nichts, bleibt das Feld unveraendert
+  // leer, damit die Validierung den Fehler nennt statt dieses Umweg.
+  for (const key of ['scope', 'acceptance']) {
+    if (!Array.isArray(contract[key])) continue
+    const text = contract[key].map((entry) => String(entry ?? '').trim()).filter(Boolean).join('; ')
+    if (!text) continue
+    changed.push(`${key}:array->string`)
+    contract[key] = text
+  }
   // Die Buehne ist ein optionaler Zusatz, kein Pflichtfeld: ein Vertrag ohne
   // stageText bleibt gueltig. Wer ihn setzt, bekommt einen kurzen Text, der
   // den Turn auf der Buehne beschreibt, statt ihn aus dem Ergebnis zu raten.
