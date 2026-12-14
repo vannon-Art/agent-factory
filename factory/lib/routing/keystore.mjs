@@ -101,6 +101,10 @@ export const fresh = (limit) => ({
   lastStatus: null,
   lastObservedAt: null,
   lastBrakeAt: null,
+  // Bremse gilt erst nach zwei 429 im Fenster: der erste ist ein Verdacht.
+  brakeStreak: 0,
+  brakePendingAt: null,
+  brakePendingRpm: null,
   nextProbeAt: null,
 })
 

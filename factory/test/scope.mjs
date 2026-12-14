@@ -37,7 +37,7 @@ export const AREAS = Object.freeze({
     prefixes: [
       'factory/lib/router.mjs', 'factory/lib/llm.mjs', 'factory/lib/llm/', 'factory/lib/providers.mjs',
       'factory/lib/provider-', 'factory/providers/', 'factory/lib/model-router.mjs', 'factory/lib/weighting.mjs',
-      'factory/lib/capability-store.mjs', 'factory/lib/router/', 'factory/lib/routing-policy.mjs',
+      'factory/lib/capability-store.mjs', 'factory/lib/router/', 'factory/lib/routing/', 'factory/lib/routing-policy.mjs',
       // Browser-taugliche Haelfte der Gewichte: `weighting.mjs` laedt daraus.
       // Eine Aenderung hier ist eine Aenderung an der Gewichtung.
       'factory/lib/weighting-core.mjs',
