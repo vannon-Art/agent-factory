@@ -21849,13 +21849,38 @@ Object.freeze({
 	RESULT_MS: nc,
 	ESCALATION_MS: rc
 });
+// factory/web/ui/stage/RpgNovelLine.jsx
+function sc({ line: e }) {
+	return e ? /* @__PURE__ */ (0, W.jsxs)("div", {
+		className: "leitstand-rpg-novel",
+		"data-testid": "rpg-novel-line",
+		style: {
+			position: "absolute",
+			left: 12,
+			bottom: 12,
+			zIndex: 5,
+			padding: "6px 10px",
+			background: "rgba(0,0,0,.6)",
+			color: "#fff",
+			borderRadius: 6,
+			maxWidth: "60%"
+		},
+		children: [/* @__PURE__ */ (0, W.jsx)("span", {
+			className: "leitstand-rpg-speaker",
+			children: e.speaker
+		}), /* @__PURE__ */ (0, W.jsx)("span", {
+			className: "leitstand-rpg-text",
+			children: e.text
+		})]
+	}) : null;
+}
 // factory/ui/rpg/novel.mjs
-var sc = (e) => typeof e == "string" ? e.trim() : e == null ? "" : String(e).trim();
-function cc(e = null) {
+var cc = (e) => typeof e == "string" ? e.trim() : e == null ? "" : String(e).trim();
+function lc(e = null) {
 	if (!e || typeof e != "object") return null;
-	let t = sc(e.type);
+	let t = cc(e.type);
 	if (!t || Er(e).gap) return null;
-	let n = sc(e.role || e.author || e.von);
+	let n = cc(e.role || e.author || e.von);
 	return {
 		speaker: n ? cr(n) : "",
 		time: e.t || e.createdAt || e.created_at || e.time || null,
@@ -21864,16 +21889,16 @@ function cc(e = null) {
 		gap: !1
 	};
 }
-function lc(e = []) {
+function uc(e = []) {
 	let t = Array.isArray(e) ? e : [];
 	for (let e = t.length - 1; e >= 0; --e) {
-		let n = cc(t[e]);
+		let n = lc(t[e]);
 		if (n) return n;
 	}
 	return null;
 }
 // factory/web/ui/stage/LeitstandStage.jsx
-var uc = 1.5, dc = 26, fc = /^job\.(failed|cancelled|outcome_error)$/, pc = Object.freeze({
+var dc = 1.5, fc = 26, pc = /^job\.(failed|cancelled|outcome_error)$/, mc = Object.freeze({
 	idle: "idle",
 	work: "work",
 	think: "waiting",
@@ -21883,10 +21908,10 @@ var uc = 1.5, dc = 26, fc = /^job\.(failed|cancelled|outcome_error)$/, pc = Obje
 	walk: "walk",
 	talk: "talk"
 });
-function mc(e) {
+function hc(e) {
 	return `${e.id}:${Ps(e).pose}`;
 }
-function hc({ store: e, scene: t, situation: n, status: r, board: i, progression: a, recentEvents: o, onOpenAgent: s, reducedMotion: c = !1, now: l }) {
+function gc({ store: e, scene: t, situation: n, status: r, board: i, progression: a, recentEvents: o, onOpenAgent: s, reducedMotion: c = !1, now: l }) {
 	let u = (0, _.useRef)(null), d = U(e, (e) => e.guild), f = U(e, (e) => e.idleDialog), p = (0, _.useRef)([]), m = (0, _.useRef)(/* @__PURE__ */ new Map()), h = (0, _.useRef)({
 		x: 0,
 		y: 0,
@@ -21965,7 +21990,7 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 		d,
 		f,
 		l
-	]), F = (0, _.useMemo)(() => lc(o || []), [o]);
+	]), F = (0, _.useMemo)(() => uc(o || []), [o]);
 	N.current = {
 		jobs: k,
 		agents: A,
@@ -21979,14 +22004,14 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 		v.current.size > 160 && (v.current = new Set((P || []).map((e) => e.id)));
 	}, [P]), (0, _.useEffect)(() => {
 		let e = (o || []).at(-1);
-		if (!e || !fc.test(String(e.type || ""))) return;
+		if (!e || !pc.test(String(e.type || ""))) return;
 		let t = String(e.id || e.type);
 		t !== w.current && (w.current = t, c || (x.current = 1));
 	}, [o, c]);
 	let I = (e) => {
-		let t = Ps(e).pose, n = mc(e), r = m.current;
+		let t = Ps(e).pose, n = hc(e), r = m.current;
 		if (r.has(n)) return r.get(n);
-		let i = we(e.role), a = io(i, pc[t] || "idle") || Ct(i);
+		let i = we(e.role), a = io(i, mc[t] || "idle") || Ct(i);
 		if (!a) return r.set(n, null), null;
 		let o = new Image();
 		return o.decoding = "async", o.src = a, r.set(n, o), o;
@@ -21994,19 +22019,28 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 	(0, _.useEffect)(() => {
 		let e = u.current;
 		if (!e) return;
-		let t = e.getContext("2d", { alpha: !1 }), r = 0, i = () => {
-			let t = e.getBoundingClientRect(), n = Math.min(uc, window.devicePixelRatio || 1), r = Math.max(1, Math.round(t.width * n)), i = Math.max(1, Math.round(t.height * n));
-			return (e.width !== r || e.height !== i) && (e.width = r, e.height = i), {
-				width: r,
-				height: i
+		let t = e.getContext("2d", { alpha: !1 }), r = 0, i = {
+			width: Math.max(1, e.width || 1),
+			height: Math.max(1, e.height || 1)
+		}, a = () => i, o = new ResizeObserver((t) => {
+			let n = t && t[0];
+			if (!n) return;
+			let r = Math.min(dc, window.devicePixelRatio || 1), a = Math.max(1, Math.round(n.contentRect.width * r)), o = Math.max(1, Math.round(n.contentRect.height * r));
+			(e.width !== a || e.height !== o) && (e.width = a, e.height = o), i = {
+				width: a,
+				height: o
 			};
-		}, a = (s) => {
-			let l = D.current ? Math.min(64, s - D.current) : 16;
-			D.current = s;
-			let { width: u, height: d } = i();
-			Ns(p.current, l);
+		});
+		try {
+			o.observe(e);
+		} catch {}
+		let s = (i) => {
+			let o = D.current ? Math.min(64, i - D.current) : 16;
+			D.current = i;
+			let { width: u, height: d } = a();
+			Ns(p.current, o);
 			let f = h.current;
-			if (f.x += (f.tx - f.x) * Math.min(1, l / 220), f.y += (f.ty - f.y) * Math.min(1, l / 220), !y.current) {
+			if (f.x += (f.tx - f.x) * Math.min(1, o / 220), f.y += (f.ty - f.y) * Math.min(1, o / 220), !y.current) {
 				let e = g.current.shift() || null;
 				e && (y.current = {
 					id: e.id,
@@ -22016,18 +22050,18 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 					level: Number(e.level) || levels.get(String(e.role)) || 1,
 					text: String(e.text || ""),
 					revealed: 0,
-					startedAt: s,
+					startedAt: i,
 					ageMs: 0,
 					done: !1,
 					holdMs: Math.max(1600, ga(String(e.text || "")))
 				});
 			}
 			let _ = y.current;
-			_ && (_.ageMs = s - _.startedAt, _.revealed = Math.min(_.text.length, _.revealed + l / dc), _.revealed >= _.text.length && (_.done = !0, _.ageMs > _.holdMs + 1200 && (y.current = null)));
+			_ && (_.ageMs = i - _.startedAt, _.revealed = Math.min(_.text.length, _.revealed + o / fc), _.revealed >= _.text.length && (_.done = !0, _.ageMs > _.holdMs + 1200 && (y.current = null)));
 			let v = N.current.hud || ee, w = v.xpMax > 0 ? Math.min(1, v.xp / v.xpMax) : 0;
-			b.current.xpShown += (w - b.current.xpShown) * Math.min(1, l / 240), x.current > 0 && (x.current = Math.max(0, x.current - l / 420));
+			b.current.xpShown += (w - b.current.xpShown) * Math.min(1, o / 240), x.current > 0 && (x.current = Math.max(0, x.current - o / 420));
 			let T = S.current;
-			T && (T.ageMs = s - T.startedAt, T.ageMs > T.durationMs && (S.current = null)), C.current ||= Array.from({ length: 22 }, (e, t) => ({
+			T && (T.ageMs = i - T.startedAt, T.ageMs > T.durationMs && (S.current = null)), C.current ||= Array.from({ length: 22 }, (e, t) => ({
 				x: Math.random(),
 				y: Math.random(),
 				r: .6 + Math.random() * 1.6,
@@ -22059,7 +22093,7 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 				let t = e.createdAt ? Date.parse(e.createdAt) : 0;
 				return t > 0 && Date.now() - t < 9e4;
 			});
-			s - (+e.dataset.stampMs || 0) > 500 && (e.dataset.stampMs = String(s), e.dataset.scene = JSON.stringify({
+			i - (+e.dataset.stampMs || 0) > 500 && (e.dataset.stampMs = String(i), e.dataset.scene = JSON.stringify({
 				speaking: _?.name || "",
 				phase: P.phase,
 				phaseLabel: P.label,
@@ -22075,10 +22109,10 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 			Gs(t, {
 				width: u,
 				height: d,
-				time: c ? 0 : s,
+				time: c ? 0 : i,
 				cam: f,
 				images: {
-					room: m.current.get("room") || o(),
+					room: m.current.get("room") || l(),
 					faces: A,
 					gachaFace: S.current?.card?.face || null
 				},
@@ -22097,14 +22131,19 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 				failures: te,
 				doorOpen: ne,
 				direction: P
-			}), O.current = performance.now() - re, r = requestAnimationFrame(a);
-		}, o = () => {
+			}), O.current = performance.now() - re, r = requestAnimationFrame(s);
+		}, l = () => {
 			let e = "room", t = m.current.get(e);
 			if (t) return t;
 			let r = new Image();
 			return r.src = Za(n), m.current.set(e, r), r;
 		};
-		return r = requestAnimationFrame(a), () => cancelAnimationFrame(r);
+		return r = requestAnimationFrame(s), () => {
+			cancelAnimationFrame(r);
+			try {
+				o.disconnect();
+			} catch {}
+		};
 	}, [n, c]);
 	let te = () => $s(y);
 	return /* @__PURE__ */ (0, W.jsxs)("section", {
@@ -22158,32 +22197,11 @@ function hc({ store: e, scene: t, situation: n, status: r, board: i, progression
 					children: "Weiter"
 				})]
 			})]
-		}), F ? /* @__PURE__ */ (0, W.jsxs)("div", {
-			className: "leitstand-rpg-novel",
-			"data-testid": "rpg-novel-line",
-			style: {
-				position: "absolute",
-				left: 12,
-				bottom: 12,
-				zIndex: 5,
-				padding: "6px 10px",
-				background: "rgba(0,0,0,.6)",
-				color: "#fff",
-				borderRadius: 6,
-				maxWidth: "60%"
-			},
-			children: [/* @__PURE__ */ (0, W.jsx)("span", {
-				className: "leitstand-rpg-speaker",
-				children: F.speaker
-			}), /* @__PURE__ */ (0, W.jsx)("span", {
-				className: "leitstand-rpg-text",
-				children: F.text
-			})]
-		}) : null]
+		}), /* @__PURE__ */ (0, W.jsx)(sc, { line: F })]
 	});
 }
 // factory/web/ui/stage/StageBoundary.jsx
-var gc = class extends _.Component {
+var _c = class extends _.Component {
 	constructor(e) {
 		super(e), this.state = { error: null };
 	}
@@ -22202,7 +22220,7 @@ var gc = class extends _.Component {
 	}
 };
 // factory/ui/bureau-steps.js
-function _c(e = [], t) {
+function vc(e = [], t) {
 	for (let n = e.length - 1; n >= 0; --n) {
 		let r = e[n];
 		if (r.agentId === t.id || r.role === t.role || r.targetKey === t.id) {
@@ -22215,7 +22233,7 @@ function _c(e = [], t) {
 	return "";
 }
 // factory/web/ui/agent/AgentSprite.jsx
-function vc({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !1, silhouette: a = !1 }) {
+function yc({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !1, silhouette: a = !1 }) {
 	let o = (0, _.useMemo)(() => Ct(t), [t]), [s, c] = (0, _.useState)(!1);
 	return (0, _.useEffect)(() => {
 		c(!1);
@@ -22242,14 +22260,14 @@ function vc({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !
 	});
 }
 // factory/ui/bureau-canvas.js
-var yc = .59;
-function bc(e, t, n, r, i, a) {
+var bc = .59;
+function xc(e, t, n, r, i, a) {
 	e.beginPath(), e.ellipse(t, n, r, i, 0, 0, Math.PI * 2), e.fillStyle = a, e.fill();
 }
-function xc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }) {
+function Sc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }) {
 	if (!e || !t || !n) return;
 	e.clearRect(0, 0, t, n);
-	let o = n * yc, s = n - o, c = r?.width || 1060, l = r?.height || 560, u = e.createLinearGradient(0, o, 0, n);
+	let o = n * bc, s = n - o, c = r?.width || 1060, l = r?.height || 560, u = e.createLinearGradient(0, o, 0, n);
 	u.addColorStop(0, "#1d130d"), u.addColorStop(.45, "#130c08"), u.addColorStop(1, "#070402"), e.fillStyle = u, e.fillRect(0, o, t, s);
 	let d = t * .5, f = n * .56;
 	e.save(), e.strokeStyle = "rgba(255, 226, 190, 0.055)", e.lineWidth = Math.max(1, t / 1400);
@@ -22270,11 +22288,11 @@ function xc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }
 	let p = (r?.zones || []).find((e) => e.id === "social");
 	if (p) {
 		let r = (p.x + p.w / 2) / c * t, i = (p.y + p.h * .78) / l * n;
-		bc(e, r, i, p.w / c * t * .46, p.h / l * n * .3, "rgba(92, 32, 30, 0.28)"), e.strokeStyle = "rgba(255, 170, 120, 0.08)", e.lineWidth = 1, e.beginPath(), e.ellipse(r, i, p.w / c * t * .46, p.h / l * n * .3, 0, 0, Math.PI * 2), e.stroke();
+		xc(e, r, i, p.w / c * t * .46, p.h / l * n * .3, "rgba(92, 32, 30, 0.28)"), e.strokeStyle = "rgba(255, 170, 120, 0.08)", e.lineWidth = 1, e.beginPath(), e.ellipse(r, i, p.w / c * t * .46, p.h / l * n * .3, 0, 0, Math.PI * 2), e.stroke();
 	}
 	for (let a of r?.agents || []) {
 		let r = i?.[a.id] || a, o = r.x / c * t, s = r.y / l * n, u = Math.max(10, (a.desk ? a.desk.w : 70) / c * t * .34);
-		bc(e, o, s, u, Math.max(3, u * .22), "rgba(0, 0, 0, 0.38)");
+		xc(e, o, s, u, Math.max(3, u * .22), "rgba(0, 0, 0, 0.38)");
 	}
 	let m = .5 + .5 * Math.sin(a / 4200);
 	e.save(), e.globalCompositeOperation = "lighter";
@@ -22282,7 +22300,7 @@ function xc(e, { width: t, height: n, scene: r, positions: i = {}, time: a = 0 }
 	h.addColorStop(0, `rgba(255, 170, 90, ${.035 + m * .02})`), h.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = h, e.fillRect(0, o, t, s), e.restore();
 }
 // factory/web/ui/stage/BureauCanvas.jsx
-function Sc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
+function Cc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
 	let i = (0, _.useRef)(null), a = (0, _.useRef)(e), o = (0, _.useRef)(n);
 	return a.current = e, o.current = n, (0, _.useEffect)(() => {
 		let e = i.current;
@@ -22291,7 +22309,7 @@ function Sc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
 			let n = e.getBoundingClientRect(), r = Math.min(2, window.devicePixelRatio || 1), i = Math.max(1, Math.round(n.width * r)), s = Math.max(1, Math.round(n.height * r));
 			(e.width !== i || e.height !== s) && (e.width = i, e.height = s);
 			let c = e.getContext("2d");
-			c && (c.setTransform(1, 0, 0, 1, 0, 0), xc(c, {
+			c && (c.setTransform(1, 0, 0, 1, 0, 0), Sc(c, {
 				width: i,
 				height: s,
 				scene: a.current,
@@ -22313,8 +22331,8 @@ function Sc({ scene: e, variant: t, positions: n = {}, animated: r = !0 }) {
 	});
 }
 // factory/ui/bureau-webgl.js
-var Cc = "\nattribute vec2 a_pos;\nvoid main() { gl_Position = vec4(a_pos, 0.0, 1.0); }\n", wc = "\nprecision mediump float;\nuniform vec2 u_res;\nuniform float u_time;\nuniform float u_intensity;\n\nfloat hash(float n) { return fract(sin(n) * 43758.5453123); }\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / u_res;\n  float rain = 0.0;\n  for (int i = 0; i < 3; i++) {\n    float fi = float(i);\n    float column = fract(uv.x * (14.0 + fi * 5.0) + fi * 0.37);\n    float speed = 0.10 + fi * 0.035;\n    float y = fract(uv.y + u_time * speed + hash(fi * 7.0));\n    float streak = smoothstep(0.982, 1.0, column) * smoothstep(0.0, 0.18, y) * (1.0 - smoothstep(0.0, 0.55, y));\n    rain += streak * (0.5 + 0.5 * hash(floor(uv.x * 40.0) + fi));\n  }\n  float fog = smoothstep(0.55, 1.0, uv.y) * 0.055;\n  float vignette = (1.0 - smoothstep(0.35, 0.95, distance(uv, vec2(0.5, 0.45)))) * 0.10;\n  vec3 color = mix(vec3(0.55, 0.72, 0.92), vec3(0.85, 0.9, 1.0), rain);\n  float alpha = (rain * 0.16 + fog + vignette) * u_intensity;\n  gl_FragColor = vec4(color, alpha);\n}\n";
-function Tc(e) {
+var wc = "\nattribute vec2 a_pos;\nvoid main() { gl_Position = vec4(a_pos, 0.0, 1.0); }\n", Tc = "\nprecision mediump float;\nuniform vec2 u_res;\nuniform float u_time;\nuniform float u_intensity;\n\nfloat hash(float n) { return fract(sin(n) * 43758.5453123); }\n\nvoid main() {\n  vec2 uv = gl_FragCoord.xy / u_res;\n  float rain = 0.0;\n  for (int i = 0; i < 3; i++) {\n    float fi = float(i);\n    float column = fract(uv.x * (14.0 + fi * 5.0) + fi * 0.37);\n    float speed = 0.10 + fi * 0.035;\n    float y = fract(uv.y + u_time * speed + hash(fi * 7.0));\n    float streak = smoothstep(0.982, 1.0, column) * smoothstep(0.0, 0.18, y) * (1.0 - smoothstep(0.0, 0.55, y));\n    rain += streak * (0.5 + 0.5 * hash(floor(uv.x * 40.0) + fi));\n  }\n  float fog = smoothstep(0.55, 1.0, uv.y) * 0.055;\n  float vignette = (1.0 - smoothstep(0.35, 0.95, distance(uv, vec2(0.5, 0.45)))) * 0.10;\n  vec3 color = mix(vec3(0.55, 0.72, 0.92), vec3(0.85, 0.9, 1.0), rain);\n  float alpha = (rain * 0.16 + fog + vignette) * u_intensity;\n  gl_FragColor = vec4(color, alpha);\n}\n";
+function Ec(e) {
 	if (!e) return null;
 	let t = e.getContext("webgl", {
 		alpha: !0,
@@ -22325,7 +22343,7 @@ function Tc(e) {
 	let n = (e, n) => {
 		let r = t.createShader(e);
 		return t.shaderSource(r, n), t.compileShader(r), t.getShaderParameter(r, t.COMPILE_STATUS) ? r : (t.deleteShader(r), null);
-	}, r = n(t.VERTEX_SHADER, Cc), i = n(t.FRAGMENT_SHADER, wc);
+	}, r = n(t.VERTEX_SHADER, wc), i = n(t.FRAGMENT_SHADER, Tc);
 	if (!r || !i) return null;
 	let a = t.createProgram();
 	if (t.attachShader(a, r), t.attachShader(a, i), t.linkProgram(a), !t.getProgramParameter(a, t.LINK_STATUS)) return null;
@@ -22358,11 +22376,11 @@ function Tc(e) {
 	};
 }
 // factory/web/ui/stage/BureauWebGL.jsx
-function Ec({ enabled: e = !0, intensity: t = 1 }) {
+function Dc({ enabled: e = !0, intensity: t = 1 }) {
 	let n = (0, _.useRef)(null);
 	return (0, _.useEffect)(() => {
 		if (!e) return;
-		let r = n.current, i = Tc(r);
+		let r = n.current, i = Ec(r);
 		if (!i) return;
 		let a = 0, o = !0, s = () => {
 			let e = r.getBoundingClientRect();
@@ -22384,8 +22402,8 @@ function Ec({ enabled: e = !0, intensity: t = 1 }) {
 	}) : null;
 }
 // factory/web/ui/stage/BureauStage.jsx
-var Dc = (e) => `${(e / 10.6).toFixed(2)}%`, Oc = (e) => `${(e / 5.6).toFixed(2)}%`;
-function kc({ agents: e, rooms: t }) {
+var Oc = (e) => `${(e / 10.6).toFixed(2)}%`, kc = (e) => `${(e / 5.6).toFixed(2)}%`;
+function Ac({ agents: e, rooms: t }) {
 	let n = e.filter((e) => e.layer === "back");
 	return n.length ? t.map((e) => {
 		let t = n.filter((t) => t.zone === e.id);
@@ -22394,8 +22412,8 @@ function kc({ agents: e, rooms: t }) {
 		return /* @__PURE__ */ (0, W.jsxs)("div", {
 			className: "bureau-longdesk is-segment" + (r ? " is-dim" : ""),
 			style: {
-				left: Dc(e.x + 3),
-				width: Dc(e.w - 6),
+				left: Oc(e.x + 3),
+				width: Oc(e.w - 6),
 				zIndex: 500
 			},
 			"aria-hidden": "true",
@@ -22414,14 +22432,14 @@ function kc({ agents: e, rooms: t }) {
 		}, "bank-" + e.id);
 	}) : null;
 }
-function Ac({ agent: e }) {
+function jc({ agent: e }) {
 	let t = e.desk;
 	if (!t) return null;
 	let n = {
-		left: Dc(t.x),
-		top: Oc(t.y - t.h),
-		width: Dc(t.w),
-		height: Oc(t.h),
+		left: Oc(t.x),
+		top: kc(t.y - t.h),
+		width: Oc(t.w),
+		height: kc(t.h),
 		zIndex: Math.round(e.y + 1)
 	};
 	return t.kind === "lounge" ? /* @__PURE__ */ (0, W.jsxs)("div", {
@@ -22450,7 +22468,7 @@ function Ac({ agent: e }) {
 		]
 	});
 }
-function jc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSelect: a, onOpen: o, stageBridge: s }) {
+function Mc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSelect: a, onOpen: o, stageBridge: s }) {
 	let c = t?.x ?? e.x, l = t?.y ?? e.y, u = t?.y ?? e.y, d = [
 		"work",
 		"review",
@@ -22464,8 +22482,8 @@ function jc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSe
 		type: "button",
 		className: "bureau-agent is-" + e.state + (e.dimmed ? " is-dim" : "") + (n ? " is-selected" : "") + (r ? " " + r : ""),
 		style: {
-			left: Dc(c),
-			top: Oc(l),
+			left: Oc(c),
+			top: kc(l),
 			"--s": e.scale * (i.figure || 1),
 			"--ring": e.accent,
 			zIndex: Math.round(u + (n ? .5 : 0))
@@ -22503,7 +22521,7 @@ function jc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSe
 					className: "bureau-state-dot",
 					"data-state": e.state,
 					"aria-hidden": "true"
-				}), /* @__PURE__ */ (0, W.jsx)(vc, {
+				}), /* @__PURE__ */ (0, W.jsx)(yc, {
 					role: e.role,
 					pool: e.pool,
 					state: e.state,
@@ -22539,12 +22557,12 @@ function jc({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSe
 		]
 	});
 }
-function Mc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, schedulerSteps: a = [], onSelect: o, onOpen: s, onFocusRoom: c, onVariant: l, stageBridge: u, now: d, status: f, progression: p, recentEvents: m, reducedMotion: h = !1, store: g, board: v }) {
+function Nc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, schedulerSteps: a = [], onSelect: o, onOpen: s, onFocusRoom: c, onVariant: l, stageBridge: u, now: d, status: f, progression: p, recentEvents: m, reducedMotion: h = !1, store: g, board: v }) {
 	if (t.canvas) return /* @__PURE__ */ (0, W.jsxs)("section", {
 		className: "bureau-stage is-theater",
 		"data-variant": t.id,
 		"aria-label": "Leitstand: Bühne",
-		children: [/* @__PURE__ */ (0, W.jsx)(gc, { children: /* @__PURE__ */ (0, W.jsx)(hc, {
+		children: [/* @__PURE__ */ (0, W.jsx)(_c, { children: /* @__PURE__ */ (0, W.jsx)(gc, {
 			store: g,
 			scene: e,
 			situation: i,
@@ -22616,22 +22634,22 @@ function Mc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 							className: "bureau-floor",
 							"aria-hidden": "true"
 						}),
-						/* @__PURE__ */ (0, W.jsx)(Sc, {
+						/* @__PURE__ */ (0, W.jsx)(Cc, {
 							scene: e,
 							variant: t,
 							positions: r,
 							animated: t.fx && !h
 						}),
-						/* @__PURE__ */ (0, W.jsx)(Ec, { enabled: t.fx && !h }),
+						/* @__PURE__ */ (0, W.jsx)(Dc, { enabled: t.fx && !h }),
 						e.zones.map((e) => /* @__PURE__ */ (0, W.jsxs)("button", {
 							type: "button",
 							className: "bureau-room is-" + e.kind + (e.active ? " is-active" : "") + (e.dimmed ? " is-dim" : ""),
 							"data-room": e.id,
 							style: {
-								left: Dc(e.x),
-								top: Oc(e.y),
-								width: Dc(e.w),
-								height: Oc(e.h)
+								left: Oc(e.x),
+								top: kc(e.y),
+								width: Oc(e.w),
+								height: kc(e.h)
 							},
 							onClick: () => c?.(e.id),
 							"aria-pressed": e.active,
@@ -22644,16 +22662,16 @@ function Mc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 								children: e.count
 							}) : null]
 						}, e.id)),
-						/* @__PURE__ */ (0, W.jsx)(kc, {
+						/* @__PURE__ */ (0, W.jsx)(Ac, {
 							agents: e.agents,
 							rooms: e.zones
 						}),
-						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(Ac, { agent: e }, "desk-" + e.id)),
-						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(jc, {
+						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(jc, { agent: e }, "desk-" + e.id)),
+						e.agents.map((e) => /* @__PURE__ */ (0, W.jsx)(Mc, {
 							agent: e,
 							position: r?.[e.id],
 							selected: e.id === n,
-							stepClass: _c(y, e),
+							stepClass: vc(y, e),
 							variant: t,
 							onSelect: o,
 							onOpen: s,
@@ -22767,7 +22785,7 @@ function Mc({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 	});
 }
 // factory/web/ui/stage/BureauContext.jsx
-var Nc = {
+var Pc = {
 	idle: "bereit",
 	work: "arbeitet",
 	walk: "unterwegs",
@@ -22778,14 +22796,14 @@ var Nc = {
 	failed: "Problem",
 	done: "fertig"
 };
-function Pc(e) {
+function Fc(e) {
 	let t = new Date(e || "");
 	return Number.isNaN(t.getTime()) ? "" : t.toLocaleTimeString("de-DE", {
 		hour: "2-digit",
 		minute: "2-digit"
 	});
 }
-function Fc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpenJob: a, recentEvents: o = [], progression: s = null }) {
+function Ic({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpenJob: a, recentEvents: o = [], progression: s = null }) {
 	if (!n) return null;
 	let c = e.agents.filter((t) => [
 		"work",
@@ -22830,7 +22848,7 @@ function Fc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 							"data-state": t.state,
 							"aria-hidden": "true"
 						}),
-						/* @__PURE__ */ (0, W.jsx)("b", { children: Nc[t.state] || t.state }),
+						/* @__PURE__ */ (0, W.jsx)("b", { children: Pc[t.state] || t.state }),
 						/* @__PURE__ */ (0, W.jsx)("span", { children: t.roomLabel })
 					]
 				}),
@@ -22885,7 +22903,7 @@ function Fc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 						"done"
 					].map((t) => /* @__PURE__ */ (0, W.jsxs)("span", {
 						"data-state": t,
-						children: [/* @__PURE__ */ (0, W.jsx)("b", { children: e.counts[t] || 0 }), Nc[t]]
+						children: [/* @__PURE__ */ (0, W.jsx)("b", { children: e.counts[t] || 0 }), Pc[t]]
 					}, t))
 				}),
 				/* @__PURE__ */ (0, W.jsxs)("section", {
@@ -22901,7 +22919,7 @@ function Fc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 								"aria-hidden": "true"
 							}),
 							/* @__PURE__ */ (0, W.jsx)("b", { children: e.name }),
-							/* @__PURE__ */ (0, W.jsx)("span", { children: e.task || Nc[e.state] })
+							/* @__PURE__ */ (0, W.jsx)("span", { children: e.task || Pc[e.state] })
 						]
 					}, e.id)) : /* @__PURE__ */ (0, W.jsx)("p", { children: "Keine laufende Arbeit. Die Figuren sind bereit." })]
 				}),
@@ -22910,7 +22928,7 @@ function Fc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 					children: [/* @__PURE__ */ (0, W.jsx)("h4", { children: "Zuletzt" }), u.length ? u.map((e, t) => /* @__PURE__ */ (0, W.jsxs)("p", {
 						className: "bureau-context-event",
 						children: [
-							/* @__PURE__ */ (0, W.jsx)("span", { children: Pc(e.t || e.at) }),
+							/* @__PURE__ */ (0, W.jsx)("span", { children: Fc(e.t || e.at) }),
 							/* @__PURE__ */ (0, W.jsx)("b", { children: String(e.type || "Ereignis") }),
 							e.role ? /* @__PURE__ */ (0, W.jsx)("em", { children: e.role }) : null
 						]
@@ -22921,18 +22939,18 @@ function Fc({ scene: e, selected: t, open: n, onClose: r, onOpenAgent: i, onOpen
 	});
 }
 // factory/ui/bureau-motion.js
-function Ic(e = []) {
+function Lc(e = []) {
 	let t = 0;
 	for (let n = 1; n < e.length; n += 1) t += Math.hypot(e[n].x - e[n - 1].x, e[n].y - e[n - 1].y);
 	return t;
 }
-function Lc(e = [], t = 0) {
+function Rc(e = [], t = 0) {
 	if (!e.length) return {
 		x: 0,
 		y: 0
 	};
 	if (e.length === 1) return { ...e[0] };
-	let n = Math.min(1, Math.max(0, Number(t) || 0)), r = Ic(e);
+	let n = Math.min(1, Math.max(0, Number(t) || 0)), r = Lc(e);
 	if (r === 0) return { ...e[e.length - 1] };
 	let i = n * r;
 	for (let t = 1; t < e.length; t += 1) {
@@ -22948,7 +22966,7 @@ function Lc(e = [], t = 0) {
 	}
 	return { ...e[e.length - 1] };
 }
-function Rc(e, t = [], n) {
+function zc(e, t = [], n) {
 	let r = [{
 		x: e.x,
 		y: e.y
@@ -22958,11 +22976,11 @@ function Rc(e, t = [], n) {
 		y: n.y
 	}), r;
 }
-function zc(e = [], t = .22) {
-	return Math.max(420, Math.min(2400, Ic(e) / t));
+function Bc(e = [], t = .22) {
+	return Math.max(420, Math.min(2400, Lc(e) / t));
 }
 // factory/web/ui/stage/useBureauMotion.js
-function Bc(e = [], t = !0) {
+function Vc(e = [], t = !0) {
 	let [n, r] = (0, _.useState)(() => {
 		let t = {};
 		for (let n of e) t[n.id] = {
@@ -22998,11 +23016,11 @@ function Bc(e = [], t = !0) {
 				}, o.current.delete(r.id);
 				continue;
 			}
-			let u = Rc(e, r.path || [], i);
+			let u = zc(e, r.path || [], i);
 			o.current.set(r.id, {
 				path: u,
 				start: performance.now(),
-				duration: zc(u)
+				duration: Bc(u)
 			}), s = !0;
 		}
 		s && (i.current = n, r(n));
@@ -23012,7 +23030,7 @@ function Bc(e = [], t = !0) {
 			let n = !1, a = { ...i.current };
 			for (let [e, r] of o.current) {
 				let i = Math.min(1, (t - r.start) / r.duration);
-				a[e] = Lc(r.path, i), i >= 1 ? o.current.delete(e) : n = !0;
+				a[e] = Rc(r.path, i), i >= 1 ? o.current.delete(e) : n = !0;
 			}
 			i.current = a, r(a), n && (s.current = requestAnimationFrame(e));
 		};
@@ -23020,15 +23038,15 @@ function Bc(e = [], t = !0) {
 	}, [t, e]), n;
 }
 // factory/web/ui/stage/BureauWorkspace.jsx
-function Vc() {
+function Hc() {
 	let [e, t] = (0, _.useState)(() => Date.now());
 	return (0, _.useEffect)(() => {
 		let e = setInterval(() => t(Date.now()), 15e3);
 		return () => clearInterval(e);
 	}, []), e;
 }
-function Hc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
-	let r = U(e, e.selectors.stage, qe), i = U(e, (e) => !!e.reducedMotion), a = Vc(), [o, s] = (0, _.useState)(() => typeof window < "u" && window.matchMedia?.("(max-width: 620px)")?.matches ? "office" : null), [c, l] = (0, _.useState)(null), [u, d] = (0, _.useState)("theater"), [f, p] = (0, _.useState)(!1), m = r.status || {
+function Uc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
+	let r = U(e, e.selectors.stage, qe), i = U(e, (e) => !!e.reducedMotion), a = Hc(), [o, s] = (0, _.useState)(() => typeof window < "u" && window.matchMedia?.("(max-width: 620px)")?.matches ? "office" : null), [c, l] = (0, _.useState)(null), [u, d] = (0, _.useState)("theater"), [f, p] = (0, _.useState)(!1), m = r.status || {
 		jobs: [],
 		agents: []
 	}, h = (0, _.useMemo)(() => $o({
@@ -23045,7 +23063,7 @@ function Hc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 		r.connection,
 		o,
 		a
-	]), g = ts(u), v = Bc(g.canvas ? [] : h.agents, g.motion && !i), y = $a(new Date(a), m.jobs || []), b = h.agents.find((e) => e.id === c) || null;
+	]), g = ts(u), v = Vc(g.canvas ? [] : h.agents, g.motion && !i), y = $a(new Date(a), m.jobs || []), b = h.agents.find((e) => e.id === c) || null;
 	(0, _.useEffect)(() => {
 		c && !h.agents.some((e) => e.id === c) && l(null);
 	}, [h.agents, c]);
@@ -23055,7 +23073,7 @@ function Hc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 	return /* @__PURE__ */ (0, W.jsxs)("div", {
 		className: "bureau-workspace",
 		"data-variant": g.id,
-		children: [/* @__PURE__ */ (0, W.jsx)(Mc, {
+		children: [/* @__PURE__ */ (0, W.jsx)(Nc, {
 			scene: h,
 			variant: g,
 			selectedId: c,
@@ -23078,7 +23096,7 @@ function Hc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 			reducedMotion: i,
 			store: e,
 			board: r.board
-		}), /* @__PURE__ */ (0, W.jsx)(Fc, {
+		}), /* @__PURE__ */ (0, W.jsx)(Ic, {
 			scene: h,
 			selected: b,
 			open: f,
@@ -23093,13 +23111,13 @@ function Hc({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 	});
 }
 // factory/web/ui/panels.jsx
-function Uc({ store: e, render: t }) {
+function Wc({ store: e, render: t }) {
 	let n = U(e, (e) => e.selectedSessionId || "");
 	return (0, _.useEffect)(() => {
 		e.setState(E());
 	}, [n, e]), t(n);
 }
-function Wc({ store: e }) {
+function Gc({ store: e }) {
 	let t = U(e, e.selectors.toast);
 	return /* @__PURE__ */ (0, W.jsx)("div", {
 		className: "toast" + (t.visible ? " show" : ""),
@@ -23109,7 +23127,7 @@ function Wc({ store: e }) {
 		children: t.message
 	});
 }
-function Gc() {
+function Kc() {
 	let e = P();
 	return e.set("topbar", {
 		id: "topbar",
@@ -23123,7 +23141,7 @@ function Gc() {
 		order: 10,
 		pane: "full",
 		anchor: "p-chats",
-		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Uc, {
+		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Wc, {
 			store: e,
 			render: (t) => /* @__PURE__ */ (0, W.jsx)(ar, { store: e }, t)
 		})
@@ -23177,7 +23195,7 @@ function Gc() {
 		id: "bureau",
 		label: "Büro",
 		order: 15,
-		mount: ({ store: e, stageBridge: t, schedulerSteps: n }) => /* @__PURE__ */ (0, W.jsx)(Hc, {
+		mount: ({ store: e, stageBridge: t, schedulerSteps: n }) => /* @__PURE__ */ (0, W.jsx)(Uc, {
 			store: e,
 			stageBridge: t,
 			schedulerSteps: n
@@ -23213,15 +23231,15 @@ function Gc() {
 	}), e.add("overlay", {
 		id: "toast",
 		order: 50,
-		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Wc, { store: e })
+		mount: ({ store: e }) => /* @__PURE__ */ (0, W.jsx)(Gc, { store: e })
 	}), e;
 }
 // factory/web/BuehnenText.jsx
-var Kc = 320, qc = 900, Jc = 240;
-function Yc() {
+var qc = 320, Jc = 900, Yc = 240;
+function Xc() {
 	return typeof window < "u" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
-function Xc({ store: e }) {
+function Zc({ store: e }) {
 	let t = U(e, (e) => e.guild), n = U(e, (e) => e.idleDialog), r = U(e, (e) => e.board), i = U(e, (e) => e.recentEvents), a = U(e, (e) => e.reducedMotion), [o, s] = (0, _.useState)([]), [c, l] = (0, _.useState)(!1), [u, d] = (0, _.useState)([]), [f, p] = (0, _.useState)(null), [m, h] = (0, _.useState)(null), [g, v] = (0, _.useState)(!1), [y, b] = (0, _.useState)(null), [x, S] = (0, _.useState)(null), C = (0, _.useRef)(null), w = (0, _.useRef)(/* @__PURE__ */ new Set()), T = (0, _.useRef)(/* @__PURE__ */ new Set()), E = (0, _.useRef)(0), D = (e, t) => {
 		let n = setTimeout(() => {
 			T.current.delete(n), e();
@@ -23309,14 +23327,14 @@ function Xc({ store: e }) {
 		if (!f) return;
 		let e = E.current + 1;
 		if (E.current = e, O(), v(!1), b(null), c) return () => O();
-		let t = f.durationMs || ga(f.text), n = !!a || Yc(), r = f.toRole ? A(f.toRole, f.toName) : null, i = A(f.role, f.castName) || x;
+		let t = f.durationMs || ga(f.text), n = !!a || Xc(), r = f.toRole ? A(f.toRole, f.toName) : null, i = A(f.role, f.castName) || x;
 		for (let e of [r, i]) e && e.midY === void 0 && (e.midY = e.y);
 		let o = () => {
 			e === E.current && (b(null), v(!1), p(null));
 		};
 		return D(() => {
 			e === E.current && v(!0);
-		}, Math.max(0, t - Kc)), D(() => {
+		}, Math.max(0, t - qc)), D(() => {
 			e === E.current && (!i || !r ? o() : n ? (b({
 				jump: !0,
 				from: i,
@@ -23325,7 +23343,7 @@ function Xc({ store: e }) {
 				text: f.text,
 				fromName: f.speaker,
 				toName: f.toName
-			}), D(o, Jc)) : (b({
+			}), D(o, Yc)) : (b({
 				jump: !1,
 				from: i,
 				to: r,
@@ -23333,7 +23351,7 @@ function Xc({ store: e }) {
 				text: f.text,
 				fromName: f.speaker,
 				toName: f.toName
-			}), D(o, qc)));
+			}), D(o, Jc)));
 		}, t), () => {
 			e === E.current && (E.current += 1), O();
 		};
@@ -23515,25 +23533,25 @@ function Xc({ store: e }) {
 	] });
 }
 // factory/web/GuildHall.jsx
-var Zc = ue, Qc = Object.freeze({
+var Qc = ue, $c = Object.freeze({
 	shinon: "Orchestration · Ranking · Error-Detection",
 	vannon: "System-Maintainer · Contract · Issue-Reporting",
 	lhytaria: "Offjobs · Hintergrund-Edit",
 	lillith: "Gegenprobe · Inverse Dialoge · Ton-zu-Metrik",
 	jenova: "Skill-Fusion · Kausalitaet · Musterchecks"
 });
-function $c(e) {
-	return Qc[e?.id] || "Legacy-Agent";
+function el(e) {
+	return $c[e?.id] || "Legacy-Agent";
 }
-function el(e, t = 190) {
+function tl(e, t = 190) {
 	let n = String(e || "").replace(/\s+/g, " ").trim();
 	return n.length > t ? `${n.slice(0, t - 1)}…` : n;
 }
-function tl(e, t) {
+function nl(e, t) {
 	let n = Array.isArray(e?.legacy) ? e.legacy : [];
 	return n.find((e) => e.agentKey === `legacy-${t.id}`) || n.find((e) => e.name === t.name) || null;
 }
-function nl({ core: e, member: t, index: n, selected: r, onSelect: i }) {
+function rl({ core: e, member: t, index: n, selected: r, onSelect: i }) {
 	let a = !t, o = oo(e.id);
 	return /* @__PURE__ */ (0, W.jsxs)("button", {
 		type: "button",
@@ -23579,7 +23597,7 @@ function nl({ core: e, member: t, index: n, selected: r, onSelect: i }) {
 		})]
 	});
 }
-function rl({ skills: e }) {
+function il({ skills: e }) {
 	let t = Array.isArray(e) ? e : [];
 	return t.length ? /* @__PURE__ */ (0, W.jsx)("ul", {
 		className: "gh-skills",
@@ -23603,19 +23621,19 @@ function rl({ skills: e }) {
 		children: "Noch kein Skill im Pool. Arbeit fuellt ihn, nicht die Uhr."
 	});
 }
-function il({ store: e, open: t, onClose: n }) {
+function al({ store: e, open: t, onClose: n }) {
 	let r = U(e, (e) => e.guild), i = U(e, (e) => !!e.guildLoading), [a, o] = (0, _.useState)(0), s = (0, _.useRef)(null), c = (0, _.useRef)(n);
 	c.current = n, (0, _.useEffect)(() => {
 		if (!t) return;
 		e.loadGuild?.(), o(0);
 		let n = (e) => {
-			e.key === "Escape" ? (e.stopPropagation(), c.current()) : e.key === "ArrowRight" || e.key === "ArrowDown" ? (e.preventDefault(), o((e) => (e + 1) % Zc.length)) : (e.key === "ArrowLeft" || e.key === "ArrowUp") && (e.preventDefault(), o((e) => (e - 1 + Zc.length) % Zc.length));
+			e.key === "Escape" ? (e.stopPropagation(), c.current()) : e.key === "ArrowRight" || e.key === "ArrowDown" ? (e.preventDefault(), o((e) => (e + 1) % Qc.length)) : (e.key === "ArrowLeft" || e.key === "ArrowUp") && (e.preventDefault(), o((e) => (e - 1 + Qc.length) % Qc.length));
 		};
 		return document.addEventListener("keydown", n), requestAnimationFrame(() => s.current?.focus?.()), () => document.removeEventListener("keydown", n);
 	}, [t, e]);
-	let l = (0, _.useMemo)(() => Zc.map((e) => ({
+	let l = (0, _.useMemo)(() => Qc.map((e) => ({
 		core: e,
-		member: tl(r, e)
+		member: nl(r, e)
 	})), [r]);
 	if (!t) return null;
 	let u = l[a] || l[0], d = u?.member || null, f = (r?.team || []).filter((e) => e.role !== u?.core.role).slice(0, 10), p = Array.isArray(r?.identities) ? r.identities.length : 0, m = Number(r?.teamSize) || 12, h = Array.isArray(r?.legacy) ? r.legacy.length : 0;
@@ -23665,7 +23683,7 @@ function il({ store: e, open: t, onClose: n }) {
 						}),
 						/* @__PURE__ */ (0, W.jsx)("div", {
 							className: "gh-figures",
-							children: l.map(({ core: e, member: t }, n) => /* @__PURE__ */ (0, W.jsx)(nl, {
+							children: l.map(({ core: e, member: t }, n) => /* @__PURE__ */ (0, W.jsx)(rl, {
 								core: e,
 								member: t,
 								index: n,
@@ -23743,10 +23761,10 @@ function il({ store: e, open: t, onClose: n }) {
 							/* @__PURE__ */ (0, W.jsx)("h4", { children: "Zustand" }),
 							/* @__PURE__ */ (0, W.jsx)("p", {
 								className: "gh-state",
-								children: el(d.status || d.statusState || "ruht", 240)
+								children: tl(d.status || d.statusState || "ruht", 240)
 							}),
 							/* @__PURE__ */ (0, W.jsx)("h4", { children: "Skills" }),
-							/* @__PURE__ */ (0, W.jsx)(rl, { skills: d.skills }),
+							/* @__PURE__ */ (0, W.jsx)(il, { skills: d.skills }),
 							/* @__PURE__ */ (0, W.jsx)("h4", { children: "Belege" }),
 							/* @__PURE__ */ (0, W.jsxs)("dl", {
 								className: "gh-stats",
@@ -23761,7 +23779,7 @@ function il({ store: e, open: t, onClose: n }) {
 							className: "gh-note",
 							children: [
 								"Kein Runtime-Agent. Diese Figur hat noch keine Zeile in der Agentenregistrierung.",
-								` ${$c(u?.core)}`,
+								` ${el(u?.core)}`,
 								" ist der vorgesehene Systemauftrag, nicht der Nachweis, dass er schon laeuft."
 							]
 						}),
@@ -23780,14 +23798,14 @@ function il({ store: e, open: t, onClose: n }) {
 	});
 }
 // factory/web/Letters.jsx
-var al = 8200, ol = 500;
-function sl({ store: e }) {
+var ol = 8200, sl = 500;
+function cl({ store: e }) {
 	let t = U(e, (e) => e.board), n = U(e, (e) => e.boardLoaded), r = U(e, (e) => e.recentEvents), i = U(e, (e) => e.guild), a = (0, _.useRef)(/* @__PURE__ */ new Set()), o = (0, _.useRef)(!1), s = (0, _.useRef)(/* @__PURE__ */ new Set()), c = (0, _.useRef)(!1), l = (0, _.useRef)(/* @__PURE__ */ new Set()), [u, d] = (0, _.useState)([]), f = (e) => {
 		if (e.length) {
 			for (let t of e) {
 				let e = setTimeout(() => {
 					l.current.delete(e), d((e) => e.filter((e) => e.key !== t.key));
-				}, al);
+				}, ol);
 				l.current.add(e);
 			}
 			d((t) => [...t, ...e].slice(-6));
@@ -23803,7 +23821,7 @@ function sl({ store: e }) {
 		}
 		let i = e.filter((e) => !a.current.has(e.key));
 		for (let e of i) a.current.add(e.key);
-		a.current.size > ol && (a.current = new Set([...a.current].slice(-500))), f(i);
+		a.current.size > sl && (a.current = new Set([...a.current].slice(-500))), f(i);
 	}, [
 		t,
 		n,
@@ -23824,7 +23842,7 @@ function sl({ store: e }) {
 		}
 		let t = e.filter((e) => !s.current.has(e.key));
 		for (let e of t) s.current.add(e.key);
-		s.current.size > ol && (s.current = new Set([...s.current].slice(-500))), f(t);
+		s.current.size > sl && (s.current = new Set([...s.current].slice(-500))), f(t);
 	}, [i]), (0, _.useEffect)(() => () => {
 		for (let e of l.current) clearTimeout(e);
 		l.current.clear();
@@ -23854,10 +23872,10 @@ function sl({ store: e }) {
 	});
 }
 // factory/web/TeamGrowth.jsx
-function cl(e) {
+function ll(e) {
 	return (e?.skills || []).map((e) => e?.name).filter(Boolean).join(", ");
 }
-function ll({ store: e }) {
+function ul({ store: e }) {
 	let t = U(e, (e) => e.guild), n = U(e, (e) => !!e.guildLoading), r = U(e, (e) => e.guildError || ""), i = t?.team || [], a = (0, _.useMemo)(() => Me(i.map((e) => ({
 		id: e.id,
 		role: e.role,
@@ -23888,7 +23906,7 @@ function ll({ store: e }) {
 				i.map((e) => {
 					let t = Math.round(Number(e.score || 0) * 100), n = lt(e.risk), r = [
 						e.reason,
-						cl(e) ? `Skills: ${cl(e)}` : "",
+						ll(e) ? `Skills: ${ll(e)}` : "",
 						e.latest?.status
 					].filter(Boolean).join("\n");
 					return /* @__PURE__ */ (0, W.jsxs)("div", {
@@ -23952,7 +23970,7 @@ function ll({ store: e }) {
 	});
 }
 // factory/web/StageIsland.jsx
-function ul({ store: e }) {
+function dl({ store: e }) {
 	let t = U(e, (e) => e.status?.board || {}), n = t.delivered || 0, r = t.fetched || 0, i = t.seen || 0, a = t.done || 0;
 	return !n && !r && !i && !a ? /* @__PURE__ */ (0, W.jsx)("div", {
 		className: "legend",
@@ -23997,7 +24015,7 @@ function ul({ store: e }) {
 		]
 	});
 }
-function dl({ store: e }) {
+function fl({ store: e }) {
 	let { jobs: t, runningJobs: n, recentEvents: r } = U(e, (e) => ({
 		jobs: e.status?.jobs || [],
 		runningJobs: e.status?.runningJobs || [],
@@ -24049,7 +24067,7 @@ function dl({ store: e }) {
 		]
 	});
 }
-function fl({ store: e }) {
+function pl({ store: e }) {
 	let { status: t, routing: n, board: r, connection: i, healthFilter: a } = U(e, (e) => ({
 		status: e.status,
 		routing: e.routing,
@@ -24123,7 +24141,7 @@ function fl({ store: e }) {
 		})]
 	});
 }
-function pl({ store: e }) {
+function ml({ store: e }) {
 	let { progression: t, teamSlots: n } = U(e, (e) => ({
 		progression: e.progression,
 		teamSlots: e.teamSlots
@@ -24167,7 +24185,7 @@ function pl({ store: e }) {
 		]
 	});
 }
-function ml({ store: e, stages: t, stageView: n }) {
+function hl({ store: e, stages: t, stageView: n }) {
 	return /* @__PURE__ */ (0, W.jsx)("div", {
 		className: "stage-view-switch",
 		role: "tablist",
@@ -24183,7 +24201,7 @@ function ml({ store: e, stages: t, stageView: n }) {
 		}, t.id))
 	});
 }
-function hl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleFocus: i }) {
+function gl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleFocus: i }) {
 	let a = U(e, (e) => e.stageView || "swarm"), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)([]);
 	(0, _.useEffect)(() => {
 		let e = (e) => {
@@ -24209,13 +24227,13 @@ function hl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 								className: "stage-title-dot",
 								"aria-hidden": "true"
 							}), /* @__PURE__ */ (0, W.jsx)("h2", { children: u?.label === "Routing" ? "Routing" : "Bühne" })]
-						}), /* @__PURE__ */ (0, W.jsx)(ml, {
+						}), /* @__PURE__ */ (0, W.jsx)(hl, {
 							store: e,
 							stages: n,
 							stageView: a
 						})]
 					}),
-					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(ul, { store: e }) : null,
+					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(dl, { store: e }) : null,
 					/* @__PURE__ */ (0, W.jsxs)("div", {
 						className: "stage-hud-right",
 						children: [/* @__PURE__ */ (0, W.jsxs)("div", {
@@ -24289,8 +24307,8 @@ function hl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 						stageBridge: t,
 						schedulerSteps: c
 					}) : null,
-					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(sl, { store: e }) : null,
-					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(Xc, { store: e }) : null
+					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(cl, { store: e }) : null,
+					a === "swarm" ? /* @__PURE__ */ (0, W.jsx)(Zc, { store: e }) : null
 				]
 			}),
 			a === "swarm" ? /* @__PURE__ */ (0, W.jsxs)("div", {
@@ -24298,13 +24316,13 @@ function hl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 				children: [
 					/* @__PURE__ */ (0, W.jsxs)("div", {
 						className: "stage-bottom-meta",
-						children: [/* @__PURE__ */ (0, W.jsx)(dl, { store: e }), /* @__PURE__ */ (0, W.jsx)(pl, { store: e })]
+						children: [/* @__PURE__ */ (0, W.jsx)(fl, { store: e }), /* @__PURE__ */ (0, W.jsx)(ml, { store: e })]
 					}),
-					/* @__PURE__ */ (0, W.jsx)(fl, { store: e }),
-					/* @__PURE__ */ (0, W.jsx)(ll, { store: e })
+					/* @__PURE__ */ (0, W.jsx)(pl, { store: e }),
+					/* @__PURE__ */ (0, W.jsx)(ul, { store: e })
 				]
 			}) : null,
-			/* @__PURE__ */ (0, W.jsx)(il, {
+			/* @__PURE__ */ (0, W.jsx)(al, {
 				store: e,
 				open: o,
 				onClose: () => s(!1)
@@ -24313,8 +24331,8 @@ function hl({ store: e, stageBridge: t, stages: n = [], focus: r = !1, onToggleF
 	});
 }
 // factory/web/App.jsx
-function gl({ store: e, stageBridge: t }) {
-	let n = (0, _.useMemo)(() => Gc(), []), [r, i] = (0, _.useState)(!1), a = (0, _.useCallback)(() => i((e) => !e), []), { activeRailTab: o, activeMonitorTab: s, stageView: c } = U(e, e.selectors.layout), l = U(e, (e) => ({
+function _l({ store: e, stageBridge: t }) {
+	let n = (0, _.useMemo)(() => Kc(), []), [r, i] = (0, _.useState)(!1), a = (0, _.useCallback)(() => i((e) => !e), []), { activeRailTab: o, activeMonitorTab: s, stageView: c } = U(e, e.selectors.layout), l = U(e, (e) => ({
 		openPings: e.status?.board?.pings || 0,
 		jobsTotal: (e.status?.jobs || []).length,
 		liveCount: (e.status?.runningJobs || []).length
@@ -24350,7 +24368,7 @@ function gl({ store: e, stageBridge: t }) {
 			p ? p.mount({ store: e }) : null,
 			/* @__PURE__ */ (0, W.jsxs)("main", { children: [
 				m ? m.mount({ store: e }) : null,
-				/* @__PURE__ */ (0, W.jsx)(hl, {
+				/* @__PURE__ */ (0, W.jsx)(gl, {
 					store: e,
 					stageBridge: t,
 					stages: f,
@@ -24452,20 +24470,20 @@ function gl({ store: e, stageBridge: t }) {
 	});
 }
 // factory/web/main.jsx
-var _l = null;
-function vl(e, { store: t, stageBridge: n }) {
+var vl = null;
+function yl(e, { store: t, stageBridge: n }) {
 	if (!e) throw Error("Mount-Container fehlt");
-	if (_l) try {
-		_l.unmount();
+	if (vl) try {
+		vl.unmount();
 	} catch {}
-	return e.innerHTML = "", _l = (0, v.createRoot)(e), _l.render(/* @__PURE__ */ (0, W.jsx)(gl, {
+	return e.innerHTML = "", vl = (0, v.createRoot)(e), vl.render(/* @__PURE__ */ (0, W.jsx)(_l, {
 		store: t,
 		stageBridge: n
 	})), { unmount: () => {
 		try {
-			_l?.unmount();
+			vl?.unmount();
 		} catch {}
-		_l = null;
+		vl = null;
 	} };
 }
-export { gl as App, vl as mountL4App };
+export { _l as App, yl as mountL4App };

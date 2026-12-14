@@ -214,3 +214,21 @@ export function figureSilhouette(station, { height = 168 } = {}) {
     p(-0.125, -0.78), p(-0.075, -0.86), p(-0.048, -0.9), p(-0.062, -0.95),
   ]
 }
+
+// Ueberlappungsrechnung fuer Figuren. Die Plaetze sind bekannt; die
+// Bildbreite wird in Bühnenkoordinaten angegeben. Gibt die Zahl
+// ueberlappender Paare zurueck (0 = keine Ueberlappung).
+export function bureauOverlap(stations = [], imageWidth = 72, imageHeight = 96) {
+  const list = Array.isArray(stations) ? stations : []
+  let count = 0
+  for (let i = 0; i < list.length; i += 1) {
+    for (let j = i + 1; j < list.length; j += 1) {
+      const a = list[i]
+      const b = list[j]
+      const dx = Math.abs(Number(a.x) - Number(b.x))
+      const dy = Math.abs(Number(a.y) - Number(b.y))
+      if (dx < imageWidth && dy < imageHeight) count += 1
+    }
+  }
+  return count
+}

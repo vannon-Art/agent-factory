@@ -7,6 +7,7 @@ import { deriveDialogues, readingMs } from '/ui/l4-selectors.js'
 import { buildActors, poseOf, stepActors } from '/ui/leitstand-actors.js'
 import { deriveDirection } from '/ui/leitstand-direction.js'
 import { drawLeitstand } from '/ui/leitstand-scene.js'
+import { RpgNovelLine } from './RpgNovelLine.jsx'
 import { latestNovelLine } from '/ui/rpg/novel.mjs'
 import { BUREAU_STATIONS } from '/ui/bureau-layout.js'
 import { useStoreSelector } from '../../useStoreSelector.js'
@@ -171,17 +172,23 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
     const ctx = canvas.getContext('2d', { alpha: false })
     let raf = 0
 
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect()
+    // Groesse nur bei Aenderung lesen, nicht in jedem Frame: vermeidet
+    // erzwungenes Reflow. ResizeObserver liefert die Masse asynchron.
+    let size = { width: Math.max(1, canvas.width || 1), height: Math.max(1, canvas.height || 1) }
+    const resize = () => size
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries && entries[0]
+      if (!entry) return
       const dpr = Math.min(DPR_CAP, window.devicePixelRatio || 1)
-      const w = Math.max(1, Math.round(rect.width * dpr))
-      const h = Math.max(1, Math.round(rect.height * dpr))
+      const w = Math.max(1, Math.round(entry.contentRect.width * dpr))
+      const h = Math.max(1, Math.round(entry.contentRect.height * dpr))
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
       }
-      return { width: w, height: h }
-    }
+      size = { width: w, height: h }
+    })
+    try { ro.observe(canvas) } catch { /* bestand */ }
 
     const loop = (time) => {
       const dt = lastTickRef.current ? Math.min(64, time - lastTickRef.current) : 16
@@ -335,7 +342,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
     }
 
     raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    return () => { cancelAnimationFrame(raf); try { ro.disconnect() } catch { /* bestand */ } }
   }, [situation, reducedMotion])
 
   const advance = () => advanceDialogue(activeRef)
@@ -384,12 +391,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
           <button type="button" className="leitstand-next" onClick={advance}>Weiter</button>
         </div>
       </div>
-      {rpgNovelLine ? (
-        <div className="leitstand-rpg-novel" data-testid="rpg-novel-line" style={{ position: 'absolute', left: 12, bottom: 12, zIndex: 5, padding: '6px 10px', background: 'rgba(0,0,0,.6)', color: '#fff', borderRadius: 6, maxWidth: '60%' }}>
-          <span className="leitstand-rpg-speaker">{rpgNovelLine.speaker}</span>
-          <span className="leitstand-rpg-text">{rpgNovelLine.text}</span>
-        </div>
-      ) : null}
+      <RpgNovelLine line={rpgNovelLine} />
     </section>
   )
 }
