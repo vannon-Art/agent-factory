@@ -13,7 +13,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { budgetNote, measuredFallbackMs, readGateMs, suiteBudget, totalBudget, writeGateMs } from './budgets.mjs'
 import { pendingAfterResume, shouldRetrySpawn } from './runner-gate.mjs'
-import { AREAS, FULL_RUN_ONLY, areasForFile, areasForFiles, dependentsOf, planScope, suitesForAreas } from './scope.mjs'
+import { ALWAYS_SUITES, AREAS, FULL_RUN_ONLY, areasForFile, areasForFiles, dependentsOf, planScope, suitesForAreas } from './scope.mjs'
 import { NATIVE_SUITES } from './suites.mjs'
 import { acquireScopeLock, liveRuns, registerRun, releaseScopeLock, scopeLockPath, timeoutIsLoad, unregisterRun } from './run-load.mjs'
 
@@ -130,6 +130,20 @@ ok('scope.every_suite_mapped_or_full_run', unmappedAll.length === 0, unmappedAll
 const known = new Set(NATIVE_SUITES.map((suite) => suite.key))
 const ghosts = [...mapped].filter((key) => !known.has(key))
 ok('scope.no_ghost_suites', ghosts.length === 0, ghosts.join(',') || 'keine')
+
+// --- 9. Baum-Suiten laufen in jedem Bereichslauf ----------------------------
+// Diese Suiten pruefen den ganzen Baum, nicht einen Bereich. Wuerden sie an
+// einer Bereichsliste haengen, waere ein MR gruen und dieselbe Regel auf main
+// rot — der Zeilenwaechter lief genau so an !12 vorbei.
+const fastKeys = new Set(NATIVE_SUITES.filter((suite) => suite.fast).map((suite) => suite.key))
+const unregistered = ALWAYS_SUITES.filter((key) => !fastKeys.has(key))
+ok('scope.always_suites_are_fast', unregistered.length === 0,
+  unregistered.join(',') || `${ALWAYS_SUITES.length} Baum-Suiten im Fast-Pool: ${ALWAYS_SUITES.join(', ')}`)
+// Der Beweis am Fall: eine Aenderung im Router-Zweig zieht die Baum-Suiten mit.
+const routerPlan = planScope({ files: ['factory/lib/router.mjs'], includeDependents: false })
+const missing = ALWAYS_SUITES.filter((key) => !routerPlan.suites.includes(key))
+ok('scope.always_suites_in_plan', missing.length === 0,
+  missing.length ? missing.join(',') : `Router-Aenderung plant ${routerPlan.suites.length} Suiten inkl. ${ALWAYS_SUITES.join(', ')}`)
 
 if (failed) {
   console.log(`Budget/Scope/Load rot: ${failed} FAIL`)
