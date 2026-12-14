@@ -16,12 +16,17 @@ import { activeProviderId, getProvider, providerModel } from '../providers.mjs'
 import { isAgnesFlashModel } from '../model-policy.mjs'
 import { VECTOR_DIMENSIONS } from '../routing-policy.mjs'
 import { assertCatalogApproved, validateCatalog, voteQuestions } from '../intake/question-catalog.mjs'
+import { BATTLE_OF, BATTLE_PANEL, BATTLE_PANEL_ROLES } from './battle-panel.mjs'
 import { withBattleSlot } from './battle-capacity.mjs'
 
 export { battleInflightTotal } from './battle-capacity.mjs'
 
 export const BATTLE_VERSION = 1
-export const BATTLE_OF = 5
+// Die Besetzung und ihre Zahl stehen in `battle-panel.mjs`: eine Stelle fuer
+// Sitze, Sicht und Veto-Recht. Hier nur der Weg nach aussen.
+export {
+  BATTLE_OF, BATTLE_PANEL, BATTLE_PANEL_ROLES, BATTLE_SEATS, TEAM_LEAD_ROLES, hasVetoRight,
+} from './battle-panel.mjs'
 export const BATTLE_STATUS = Object.freeze(['awaiting_approval', 'approved', 'vetoed'])
 export const VOTE_VALUES = Object.freeze(['approve', 'reject', 'abstain'])
 export const PIN_VERSION = 1
@@ -30,24 +35,11 @@ export const PIN_VERSION = 1
 // Position in MISSION_STAGES; `mission/stages.mjs` re-exportiert sie nur.
 export const BATTLE_STAGE = Object.freeze({
   id: 'team-meeting',
-  title: 'Team-Meeting (optional)',
+  title: 'Team-Meeting (verbindlich)',
   jobKind: 'team_meeting',
-  panel: Object.freeze(['thinker', 'evil-twin', 'red-team', 'static-analyst', 'crosscheck']),
-  instruction: 'Fuenf unabhaengige Antworten auf den freigegebenen Fragenkatalog, ein Overlay-Protokoll mit n/5 und Differenzen, ein Vote mit fuenf Stimmen. Der Nutzer gibt frei oder legt Veto ein; bei Gleichstand entscheidet der Nutzer. Ohne Freigabe startet kein Folgejob.',
+  panel: BATTLE_PANEL_ROLES,
+  instruction: `${BATTLE_OF} unabhaengige Antworten auf den freigegebenen Fragenkatalog, ein Overlay-Protokoll mit n/${BATTLE_OF} und Differenzen, ein Vote mit ${BATTLE_OF} Stimmen. Zwei Team-Lead-Vetos stoppen den Kauf und eskalieren den Battle; sonst entscheidet die Mehrheit. Kein Folgejob ohne Ergebnis der Abstimmung.`,
 })
-
-const LENSES = {
-  thinker: 'Strategie und Zielbild',
-  'evil-twin': 'Falsifikation und unbelegte Annahmen',
-  'red-team': 'Risiko, Missbrauch und Nebenwirkungen',
-  'static-analyst': 'Evidenz, Belege und Konsistenz',
-  crosscheck: 'Gegenpruefung und Widersprueche',
-}
-
-export const BATTLE_PANEL = Object.freeze(BATTLE_STAGE.panel.map((role) => Object.freeze({
-  role,
-  lens: LENSES[role] || 'unabhaengige Pruefung',
-})))
 
 function nowIso() {
   return new Date().toISOString()

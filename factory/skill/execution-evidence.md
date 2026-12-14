@@ -11,7 +11,7 @@ Dokumentiere exakt, was tatsächlich passiert ist, und unterscheide eigene Ausf�
 5. Verweise bei gekürzter Ausgabe auf das vollständige Protokoll.
 
 ## Harte Constraints
-- Kein Ausführungswerkzeug, keine Freigabe ersetzt eines. Ohne Werkzeug bleibt der Lauf `not_run`/`blocked`.
+- Ohne Werkzeug bleibt der Lauf `not_run`/`blocked`.
 - Kein nicht beauftragter Schreib-, Lösch-, Commit-, Push-, Reset- oder Installationsbefehl.
 - Fehlgeschlagene Befehle nicht stillschweigend durch andere ersetzen.
 - Keine Testresultate, Exit-Codes oder Ausgaben erfinden.

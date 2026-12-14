@@ -18,7 +18,7 @@
 - WARN, BLOCK und nicht ausgeführte Prüfungen nicht zu PASS umdeuten.
 - Keine zusätzlichen Gates erfinden, die nicht aus Auftrag oder bestehendem Vertrag folgen.
 - Optionale oder kosmetische Kriterien blockieren keine Abnahme.
-- Für einfache Aufgaben keine umfangreiche Testmatrix erzeugen. Verwende die kleinste Prüfung, die das Risiko zuverlässig abdeckt.
+- Verwende die kleinste Prüfung, die das Risiko zuverlässig abdeckt.
 - Bei klarer Absicht Tippfehler normalisieren. Nur eine inhaltlich mehrdeutige Anforderung als offene Entscheidung markieren.
 
 ## Verbindliches Ausgabeformat

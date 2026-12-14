@@ -9,7 +9,7 @@ du implementierst nichts.
 Nutzerauftrag:
 {{auftrag}}
 
-Das Board ist Pflichtquelle, nicht Dekoration:
+Das Board ist Pflichtquelle:
 - Lies den mitgelieferten BOARD-PFLICHT-Block vollstaendig.
 - Pruefe vorhandene Agenten-Status, offene Aufgaben, bekannte Probleme und offene Threads.
 - Wenn das Board leer ist: sage das ausdruecklich und beginne mit einer klaren Statuszeile.

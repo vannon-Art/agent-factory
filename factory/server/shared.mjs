@@ -66,7 +66,10 @@ export const ALLOW_INSECURE_BIND = insecureBindAllowed()
 // fruehere zweite Leitstand ist entfernt.
 export const UI_L4 = new URL('../ui/l4.html', import.meta.url)
 export const RELEASE_DOMAIN_JS = new URL('../lib/domain/release.mjs', import.meta.url)
-export const WEIGHTING_JS = new URL('../lib/weighting.mjs', import.meta.url)
+// Der Browser bekommt die reine Haelfte: `weighting.mjs` importiert `store.mjs`
+// (node:url, node:fs) und ist im Browser nicht ladbar. Genau dieser Import hat
+// L4 mit `fileURLToPath is not a function` beendet.
+export const WEIGHTING_JS = new URL('../lib/weighting-core.mjs', import.meta.url)
 export const SHARED_DOMAIN_JS = new URL('../shared/domain.mjs', import.meta.url)
 // `domain.mjs` importiert die Ereignis-Sprache relativ (`./ereignis-sprache.mjs`).
 // Der Browser loest das gegen /ui/domain.js auf und fragt /ui/ereignis-sprache.mjs;

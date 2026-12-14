@@ -18,7 +18,6 @@ Erstelle einen belegten Graphen von Funktionen und ihren Beziehungen. Standardm�
 - Rekursion und Zyklen erhalten; nicht künstlich zu einem Baum umformen.
 - Externe Bibliotheksziele als extern markieren.
 - Standardmäßig maximal 100 eindeutige Knoten ausgeben. Bei Erreichen der Grenze `truncated: true` setzen und die noch offene Graph-Frontier nennen. Ein ausdrücklich angeforderter vollständiger Graph darf mehr Knoten enthalten; trotzdem Zyklen erkennen und die Traversierung auf den Auftragsscope begrenzen.
-- Keine unbeschränkte Rekursion und keine vollständige Repo-Graph-Erstellung, wenn nur ein Einstieg oder Modul gefragt ist.
 - Tippfehler bei Symbolnamen anhand tatsächlicher Definitionen korrigieren, wenn eindeutig; sonst als nicht aufgelöst markieren, nicht blockieren.
 
 ## Verbindliches Ausgabeformat

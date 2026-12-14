@@ -45,5 +45,3 @@ Regeln:
   `contractRetries` Mal (Default 2, also drei Versuche); die Analyse wird nicht
   wiederholt.
 
-Der Vertrag ist hersteller- und modellneutral. Er beschreibt die Ausgabe, nicht
-den Weg dorthin.
