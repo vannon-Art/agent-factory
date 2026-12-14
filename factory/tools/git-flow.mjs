@@ -117,8 +117,10 @@ function status() {
   } else {
     console.log(`${SAMMEL} fehlt lokal — \`start\` legt ihn an.`)
   }
+  // `archive/*` sind lokale Sicherungen alter Historien, keine Arbeit.
   const branches = out(['for-each-ref', '--format=%(refname:short)', 'refs/heads'])
-    .split('\n').filter((name) => name && name !== MAIN && name !== SAMMEL)
+    .split('\n')
+    .filter((name) => name && name !== MAIN && name !== SAMMEL && !name.startsWith('archive/'))
   if (branches.length && exists(`refs/heads/${SAMMEL}`)) {
     const open = branches.filter((name) => count(`${SAMMEL}..${name}`) !== '0')
     if (open.length) console.log(`offen gegen ${SAMMEL}: ${open.join(', ')}`)
