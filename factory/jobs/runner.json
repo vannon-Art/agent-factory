@@ -1,0 +1,5 @@
+{
+  "role": "runner",
+  "task": "Erledige diesen einzelnen Auftrag als Reserveplatz: genau ein Ziel, kein Delegieren, kein erfundener Erfolg. Belege jeden Befund mit Pfad:Zeile und schliesse mit dem CONTRACT-Block ab.",
+  "context": "Auftrag: <Ziel, Grenzen, Abnahme>"
+}

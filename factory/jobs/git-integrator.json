@@ -1,0 +1,5 @@
+{
+  "role": "git-integrator",
+  "task": "Pruefe die Integrationsreihenfolge der Wellen und melde je Welle Risiko, Abhaengigkeit und Abbruchgrund. Du mergest nicht und pushst nicht.",
+  "context": "Wellen: <Branches in Reihenfolge>\nZiel: <Branch>"
+}

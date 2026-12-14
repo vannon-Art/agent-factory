@@ -1,0 +1,7 @@
+#!/bin/sh
+# Commit-Gate: offene Eskalationen blockieren den naechsten Commit, bis sie
+# normalisiert und ausdruecklich geloest sind. Die schnellen Bereichstests
+# bleiben am Pre-Push; sie sind keine Eskalation und sollen den Commit nicht
+# mit fremden UI-Aenderungen im Worktree blockieren.
+set -e
+exec node factory/tools/commit-gate.mjs --normalize

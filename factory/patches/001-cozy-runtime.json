@@ -1,0 +1,91 @@
+{
+  "id": "001-cozy-runtime",
+  "title": "Cozy-Runtime: Delegationsgraph, Rollen-Identitaet, Job-Felder",
+  "reason": "Der Graph kannte nur Forum-Kanten; status.jobs verschluckte parentId/provider/replacesJobId. Ohne diese Felder ist keine Delegation sichtbar.",
+  "deviations": [
+    "characters.js nutzt hue() aus format.js statt einer zweiten Hashfunktion; eine Farbwahrheit, kein Doppelstandard.",
+    "Die Delegationskante liegt relativ zur Agentenspalte (x 326..390) statt mit kopierten Absolutwerten.",
+    "Parent ausserhalb der 50er-Statusliste bleibt unsichtbar statt erfunden.",
+    "Review-Nachbesserung eingefaltet: identity() nennt Kuro/Aoi im Graph-Tooltip; die Rolle bleibt das sichtbare Label.",
+    "Anker nach der Modularisierung (M2-M4) neu gesetzt: Job-Felder liegen in orchestrator/status.mjs, die Graph-Szene in ui/graph-scene.js; characters.js zieht Identitaet aus cast.js statt aus hue()."
+  ],
+  "files": [
+    {
+      "path": "factory/lib/orchestrator/status.mjs",
+      "sha256": "dc4b171fe8056381de55a1bd1ac33896c2820d977b3f8173f2dffe9b8757cf36",
+      "edits": [
+        {
+          "find": "  const runningJobs = all(`SELECT id, role, started_at FROM jobs WHERE state = 'running' ORDER BY started_at ASC`)\n    .map((row) => ({ id: row.id, role: row.role, startedAt: row.started_at }))\n  const waitingJobs = all(`SELECT id, role, started_at FROM jobs WHERE state = 'waiting' ORDER BY started_at ASC`)\n    .map((row) => ({ id: row.id, role: row.role, startedAt: row.started_at }))",
+          "replace": "  // parentId wird fuer den Delegationsgraphen gebraucht: laufende und wartende\n  // Manager sind sonst als Kante unsichtbar, obwohl der Baum sie kennt.\n  const runningJobs = all(`SELECT id, role, parent_id, started_at FROM jobs WHERE state = 'running' ORDER BY started_at ASC`)\n    .map((row) => ({ id: row.id, role: row.role, parentId: row.parent_id || null, startedAt: row.started_at }))\n  const waitingJobs = all(`SELECT id, role, parent_id, started_at FROM jobs WHERE state = 'waiting' ORDER BY started_at ASC`)\n    .map((row) => ({ id: row.id, role: row.role, parentId: row.parent_id || null, startedAt: row.started_at }))"
+        },
+        {
+          "find": "      id: j.id,\n      role: j.role,\n      sessionId: j.sessionId || null,",
+          "replace": "      id: j.id,\n      role: j.role,\n      parentId: j.parentId || null,\n      provider: j.provider || null,\n      replacesJobId: j.replacesJobId || null,\n      sessionId: j.sessionId || null,"
+        }
+      ]
+    },
+    {
+      "path": "factory/ui/graph.js",
+      "sha256": "159135e684d59e2b7cdbeba86a0c1b35db548c8e5d756ad857987b162dd7569a",
+      "edits": [
+        {
+          "find": "  const rank = { open: 3, seen: 2, done: 1 }",
+          "replace": "  const rank = { open: 4, fetched: 3, seen: 2, done: 1 }"
+        },
+        {
+          "find": "      const st = p.state === 'open' ? 'open' : p.state === 'seen' ? 'seen' : 'done'\n      if ((rank[st] || 0) > (rank[pingState.get(p.role)] || 0)) pingState.set(p.role, st)",
+          "replace": "      const st = rank[p.state] ? p.state : 'done'\n      if ((rank[st] || 0) > (rank[pingState.get(p.role)] || 0)) pingState.set(p.role, st)"
+        },
+        {
+          "find": "          const st = p.state === 'open' ? 'open' : p.state === 'seen' ? 'seen' : 'done'",
+          "replace": "          const st = rank[p.state] ? p.state : 'done'"
+        },
+        {
+          "find": "    view.focusAgent, view.focusKey,",
+          "replace": "    view.focusAgent, view.focusKey,\n    jobs.map((j) => [j.id, j.parentId || null, j.provider || null, j.state, j.finishedAt || null]),"
+        }
+      ]
+    },
+    {
+      "path": "factory/ui/graph-scene.js",
+      "sha256": "c6c023c89c5d7fcf22a7a4cb2254d91bcb80cca57ce0c0fae09e226d9d6430c6",
+      "edits": [
+        {
+          "find": "import { $, esc } from '/ui/core.js'\nimport { fmtNum, hue } from '/ui/format.js'",
+          "replace": "import { glyphFor, identity } from '/ui/characters.js'\nimport { esc } from '/ui/core.js'"
+        },
+        {
+          "find": "    const col = edge.state === 'open' ? 'var(--warn)' : edge.state === 'seen' ? 'var(--paper)' : 'var(--signal)'",
+          "replace": "    const col = edge.state === 'open' ? 'var(--warn)' : edge.state === 'fetched' ? '#9fd4ff' : edge.state === 'seen' ? 'var(--paper)' : 'var(--signal)'"
+        },
+        {
+          "find": "  nodes.forEach((agent) => {",
+          "replace": "    if (!job.parentId) continue\n    const parentRole = roleOfJob.get(job.parentId)"
+        },
+        {
+          "find": "esc(role.slice(0, 2).toUpperCase())",
+          "replace": "      '<text class=\"glyph\" aria-hidden=\"true\" x=\"' + x + '\" y=\"' + (y + 4) + '\" text-anchor=\"middle\" fill=\"' + ring + '\">' + esc(glyphFor(role)) + '</text>' +\n      '<image class=\"portrait\" href=\"' + person.portrait + '\" x=\"' + (x - 30) + '\" y=\"' + (y - 30) + '\" width=\"60\" height=\"60\" preserveAspectRatio=\"xMidYMid slice\" clip-path=\"url(#' + clip + ')\"/>' +"
+        },
+        {
+          "find": "import { $, esc } from '/ui/core.js'",
+          "replace": "import { glyphFor, identity } from '/ui/characters.js'\nimport { esc } from '/ui/core.js'\nimport { fmtNum } from '/ui/format.js'",
+          "count": 1
+        },
+        {
+          "find": "    const role = agent.role\n    const y = yOf.get(agent.id)",
+          "replace": "    const role = agent.role\n    // Kuro/Aoi sind Namen, keine zweite Knotenfarbe: der Tooltip nennt sie,\n    // das sichtbare Label bleibt die Rolle. Zwei Instanzen teilen den Namen.\n    const person = identity(role)",
+          "count": 1
+        },
+        {
+          "find": "      '<title>' + esc(agent.role + ' · ' + agent.owner + ' · ' + (agent.jobs || 0) + ' jobs · ' + fmtNum(agent.tokens || 0) + ' tok') + '</title>' +",
+          "replace": "      '<title>' + esc(agent.role + (person.name !== agent.role ? ' · ' + person.name : '') + ' · ' + agent.owner + ' · ' + (agent.jobs || 0) + ' jobs · ' + fmtNum(agent.tokens || 0) + ' tok' + (agent.state === 'declared' ? ' · deklariert' : '')) + '</title>' +\n      handoff +",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "factory/ui/characters.js",
+      "create": "// Stabile Rollen-Identitaet, unabhaengig von der Agenten-Instanz. Zwei\n// Instanzen derselben Rolle teilen Gesicht und Glyph, bleiben aber getrennte\n// Knoten. Kein Math.random: derselbe Reload zeigt dieselbe Identitaet.\nimport { accentFor, nameFor, portraitSrc, slotFor } from '/ui/cast.js'\n\n// Monogramme, die aus dem Charakterblatt stammen: Kuro und Aoi behalten ihre\n// zwei Buchstaben, alle anderen Rollen nehmen die ersten zwei Zeichen.\nconst GLYPH = { orchestrator: 'KR', 'department-manager': 'AO' }\n\nexport function identity(role) {\n  const key = String(role || '')\n  const compact = key.replace(/[^a-z0-9]/gi, '')\n  return {\n    role: key,\n    // Kuro und Aoi sind Namen, keine zweite Farbe. Alle anderen Rollen tragen\n    // ihren eigenen Namen nur, wenn das Charakterblatt einen kennt.\n    name: nameFor(key),\n    glyph: GLYPH[key] || (compact.slice(0, 2) || '??').toUpperCase(),\n    accent: accentFor(key),\n    portrait: portraitSrc(key),\n  }\n}\n\nexport function glyphFor(role) {\n  return identity(role).glyph\n}\n"
+    }
+  ]
+}

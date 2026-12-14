@@ -1,0 +1,5 @@
+{
+  "role": "synthesize",
+  "task": "Verdichte das Material zu einem Dossier mit Belegen, ohne neue Fakten.",
+  "context": "Material: <Quellen>"
+}

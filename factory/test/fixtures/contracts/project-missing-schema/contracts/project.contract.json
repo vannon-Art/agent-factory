@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "schema": "./schemas/fehlt.schema.json",
+  "catalog": { "version": 1, "allowedStatus": ["complete"], "boardStates": ["done"] }
+}

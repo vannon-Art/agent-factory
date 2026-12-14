@@ -1,0 +1,217 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { buildAgentCard, readHistory, writeHistory } from './agent-card-model.mjs'
+import { shortTime } from './api.js'
+
+// Eine Wahrheit je Figur: dieselbe Karte oeffnet aus Graph, Legende und
+// Figuren-Szene. Werte stehen oben und getrennt von der Lore; was die Runtime
+// nicht meldet, steht als "unbekannt" da. Schreiben geht nur ueber einen echten
+// Auftrag, sonst nennt die Karte den Grund statt die Nachricht zu schlucken.
+function Gallery({ tiles }) {
+  const [index, setIndex] = useState(0)
+  const [broken, setBroken] = useState({})
+  const tile = tiles[index]
+  const step = (delta) => setIndex((value) => (value + delta + tiles.length) % tiles.length)
+  return (
+    <section className="n-card-gallery" aria-label="Bilder der Figur">
+      <div className="n-shot">
+        {tile.src && !broken[tile.key]
+          ? <img src={tile.src} alt={tile.caption} loading="lazy" decoding="async" onError={() => setBroken((prev) => ({ ...prev, [tile.key]: true }))} />
+          : (
+            <div className="n-shot-missing" role="img" aria-label={tile.situation + ': kein Bild im Store'}>
+              <span className="n-shot-mark" aria-hidden="true">◍</span>
+              <b>{tile.situation}</b>
+              <p>{tile.missing || tile.caption}</p>
+            </div>
+          )}
+        <span className="n-shot-tag">{tile.situation}</span>
+      </div>
+      <div className="n-shot-bar">
+        <button type="button" className="n-ghost n-shot-step" onClick={() => step(-1)} aria-label="Vorheriges Bild">‹</button>
+        <span className="n-shot-note">{tile.caption}</span>
+        <button type="button" className="n-ghost n-shot-step" onClick={() => step(1)} aria-label="Nächstes Bild">›</button>
+      </div>
+      <div className="n-shot-dots" role="tablist" aria-label="Bild wählen">
+        {tiles.map((entry, position) => (
+          <button
+            key={entry.key}
+            type="button"
+            role="tab"
+            aria-selected={position === index}
+            className={'n-dot' + (position === index ? ' is-on' : '')}
+            onClick={() => setIndex(position)}
+          >{entry.situation}</button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function AgentCard({ role, jobs, progression, agents, onClose, onMessage, onPrefill }) {
+  const card = useMemo(() => buildAgentCard({ role, jobs, progression, agents }), [role, jobs, progression, agents])
+  const [history, setHistory] = useState(() => readHistory(typeof window !== 'undefined' ? window.localStorage : null, role))
+  const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState(null)
+  const [techOpen, setTechOpen] = useState(false)
+  const closeRef = useRef(null)
+  const boxRef = useRef(null)
+
+  useEffect(() => {
+    closeRef.current?.focus()
+    const onKey = (event) => { if (event.key === 'Escape') { event.preventDefault(); onClose() } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const store = (rows) => {
+    setHistory(rows)
+    writeHistory(typeof window !== 'undefined' ? window.localStorage : null, role, rows)
+  }
+
+  const send = async (value) => {
+    const body = String(value || '').trim()
+    if (!body || sending || !card.canWrite) return
+    const row = { id: 'm-' + Date.now(), at: new Date().toISOString(), text: body, status: 'sending', jobId: card.job?.id || null }
+    store([...history, row])
+    setText('')
+    setError(null)
+    setSending(true)
+    try {
+      await onMessage(card.job.id, body)
+      store([...readHistory(window.localStorage, role).filter((entry) => entry.id !== row.id), { ...row, status: 'sent' }])
+    } catch (failure) {
+      store([...readHistory(window.localStorage, role).filter((entry) => entry.id !== row.id), { ...row, status: 'failed', error: failure.message }])
+      setError('Nicht zugestellt: ' + failure.message)
+    }
+    setSending(false)
+  }
+
+  const retry = (row) => send(row.text)
+
+  return (
+    <div className="n-card-veil" role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+      <section className="n-agentcard" role="dialog" aria-modal="true" aria-label={'Charakter-Karte ' + card.name} ref={boxRef} style={{ '--fig-accent': card.accent }}>
+        <header className="n-card-head">
+          <img className="n-card-face" src={card.gallery[0].src} alt="" width={64} height={64} />
+          <div>
+            <h2>{card.name}</h2>
+            <p className="n-card-role">{card.role}{card.guild ? ' · ' + card.guild : ' · Gilde unbekannt'}</p>
+            <p className={'n-state-chip s-' + card.state.group}><span aria-hidden="true">{card.state.symbol}</span> {card.state.word}</p>
+          </div>
+          <button type="button" className="n-ghost n-card-close" onClick={onClose} ref={closeRef} aria-label="Karte schließen">Schließen</button>
+        </header>
+
+        <Gallery tiles={card.gallery} />
+
+        <section className="n-card-stats" aria-label="Fortschritt">
+          <div className="n-card-xp">
+            <div className="n-xp-bar" role="img" aria-label={card.progress === null ? 'Erfahrung unbekannt' : 'Erfahrung ' + card.xp + ' von ' + card.next}>
+              <i style={{ width: (card.progress ?? 0) + '%' }} />
+            </div>
+            <div className="n-xp-line">
+              <span>{card.level === null ? 'Level unbekannt' : 'Level ' + card.level}</span>
+              <span>{card.xp === null || card.next === null ? 'Erfahrung unbekannt' : card.xp + ' / ' + card.next + ' XP'}</span>
+            </div>
+            {card.level === null ? <p className="n-card-note">Die Runtime meldet für diese Rolle noch keinen Fortschritt.</p> : null}
+          </div>
+          <div className="n-card-job">
+            <b>Auftrag</b>
+            {card.job
+              ? <p>{card.job.task || 'Auftragstext fehlt'} <small>· {card.job.id}</small></p>
+              : <p className="n-card-note">Kein Auftrag gemeldet. Die Figur ruht, nicht „bereit“.</p>}
+          </div>
+        </section>
+
+        <section className="n-card-lore" aria-label="Lore">
+          <h3>Lore <small>Erzähltext, keine Messwerte</small></h3>
+          <p>{card.lore.join(' ')}</p>
+        </section>
+
+        <section className="n-card-skills" aria-label="Fähigkeiten">
+          <h3>Fähigkeiten <small>{card.skills.length ? card.skills.length + ' gemeldet' : 'keine gemeldet'}</small></h3>
+          {card.skills.length ? (
+            <ul className="n-skill-list">
+              {card.skills.map((skill) => (
+                <li key={skill.id}>
+                  <b>{skill.name}</b>
+                  <span>{skill.level === null ? 'Stufe unbekannt' : 'Stufe ' + skill.level}</span>
+                  <p>{skill.effect || 'Wirkung nicht gemeldet — als wirkungslos gekennzeichnet, bis die Runtime sie belegt.'}</p>
+                  {skill.lastUsed ? <small>zuletzt {shortTime(skill.lastUsed) || skill.lastUsed}</small> : null}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="n-card-note">Noch keine Fähigkeit. Sie entsteht aus geprüften Ergebnissen.</p>}
+        </section>
+
+        <section className="n-card-write" aria-label={'Schreiben an ' + card.name}>
+          <h3>An {card.name} schreiben <small>geht an Auftrag {card.job?.id || '—'}</small></h3>
+          {card.canWrite ? (
+            <>
+              <ul className="n-agent-msgs" aria-live="polite">
+                {history.length ? history.map((row) => (
+                  <li key={row.id} className={'n-agent-msg is-' + row.status}>
+                    <span className="n-agent-who">Du</span>
+                    <p>{row.text}</p>
+                    <small>
+                      {row.status === 'sent' ? 'zugestellt' : row.status === 'failed' ? 'nicht zugestellt' : 'wird gesendet'} · {shortTime(row.at) || 'Zeit unbekannt'}
+                    </small>
+                    {row.status === 'failed' ? <button type="button" className="n-ghost" onClick={() => retry(row)}>Wiederholen</button> : null}
+                  </li>
+                )) : <li className="n-card-note">Noch keine Nachricht an diese Figur. Der Verlauf bleibt auf diesem Gerät gespeichert.</li>}
+              </ul>
+              <div className="n-chips">
+                <button type="button" className="n-ghost" onClick={() => send('Kurzer Stand bitte: was ist erledigt, was fehlt?')}>Stand abfragen</button>
+                <button type="button" className="n-ghost" onClick={() => send('Freigabe erteilt. Bitte so umsetzen und Beleg nennen.')}>Freigeben</button>
+                <button type="button" className="n-ghost" onClick={() => send('Veto: bitte stoppen und begründen, warum.')}>Veto</button>
+              </div>
+              <form className="n-composer" onSubmit={(event) => { event.preventDefault(); send(text) }}>
+                <div className="n-composer-row">
+                  <div>
+                    <label htmlFor="n-agent-task">Nachricht an {card.name}</label>
+                    <textarea
+                      id="n-agent-task"
+                      rows={2}
+                      maxLength={4000}
+                      value={text}
+                      placeholder={'Kontext: ' + (card.job ? card.job.task.slice(0, 60) : 'kein Auftrag')}
+                      onChange={(event) => setText(event.target.value)}
+                    />
+                  </div>
+                  <button type="submit" className="n-primary n-send" disabled={!text.trim() || sending}>{sending ? '…' : 'Senden'}</button>
+                </div>
+                <p className="n-hint">Geht an genau diesen Auftrag. Antworten erscheinen im Chat und im Verlauf dieser Figur.</p>
+                {error ? <p className="n-note n-note-bad" role="status">{error}</p> : null}
+              </form>
+            </>
+          ) : (
+            <div className="n-card-blocked">
+              <p>{card.writeBlockedReason}</p>
+              <button type="button" className="n-primary" onClick={() => onPrefill('Auftrag für ' + card.name + ': ')}>Im Chat beauftragen</button>
+            </div>
+          )}
+        </section>
+
+        <section className="n-card-foot">
+          <button type="button" className="n-ghost" aria-expanded={techOpen} onClick={() => setTechOpen((open) => !open)}>Technik</button>
+          {techOpen ? (
+            <dl className="n-card-tech">
+              <div><dt>Agent</dt><dd>{card.provider.agentId || 'nicht gemeldet'}</dd></div>
+              <div><dt>Provider</dt><dd>{card.provider.provider || 'nicht gemeldet'}</dd></div>
+              <div><dt>Modell</dt><dd>{card.provider.model || 'nicht gemeldet'}</dd></div>
+              <div><dt>Auftrag</dt><dd>{card.job ? card.job.id + ' · ' + card.job.state : 'kein Auftrag'}</dd></div>
+              <div><dt>Priorität</dt><dd>{card.job?.priority ?? 'unbekannt'}</dd></div>
+              <div><dt>Rolle (roh)</dt><dd>{card.role}</dd></div>
+            </dl>
+          ) : null}
+          {card.evidence.length ? (
+            <ul className="n-card-evidence">
+              {card.evidence.map((row, index) => (
+                <li key={index}>{row.category} · {row.reason || 'ohne Grund'} · {row.xp > 0 ? '+' + row.xp + ' XP' : 'keine XP'}</li>
+              ))}
+            </ul>
+          ) : <p className="n-card-note">Keine geprüften Ergebnisse im Verlauf gemeldet.</p>}
+        </section>
+      </section>
+    </div>
+  )
+}

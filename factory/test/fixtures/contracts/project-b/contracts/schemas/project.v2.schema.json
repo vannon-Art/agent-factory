@@ -1,0 +1,13 @@
+{
+  "$id": "project-b-v2",
+  "version": 2,
+  "type": "object",
+  "required": ["version", "allowedStatus", "boardStates", "requiredByRole"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 2 },
+    "allowedStatus": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+    "boardStates": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+    "requiredByRole": { "type": "object" }
+  },
+  "additionalProperties": true
+}

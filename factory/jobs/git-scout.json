@@ -1,0 +1,5 @@
+{
+  "role": "git-scout",
+  "task": "Lies Branches, Diffs und Commits und liefere die Inventur mit Divergenz je Branch. Du aenderst nichts, du pushst nichts.",
+  "context": "Repo: <Pfad>\nZeitraum: <Satz oder Datum>"
+}
