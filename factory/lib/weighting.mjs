@@ -7,7 +7,18 @@
 // Kein DB-Zugriff, kein Netz, kein Secret und keine Importkante
 // zur Routing-Politik (die importiert naemlich dieses Modul).
 
-import { config } from './store.mjs'
+import rawConfig from '../config.json' with { type: 'json' }
+
+// Dieselbe Profil-Aufloesung wie `store.mjs` (dort mit Validierung): aktives
+// Profil aus der Umgebung, sonst aus der Datei. Im Browser gibt es kein
+// `process`; dort gilt die Datei.
+const profileId = String(
+  (typeof process !== 'undefined' && process.env && process.env.FACTORY_OPTIMIZATION_PROFILE)
+  || rawConfig.optimization?.activeProfile
+  || 'baseline',
+)
+const profile = rawConfig.optimization?.profiles?.[profileId] || {}
+const config = { ...rawConfig, optimization: profile }
 export const WEIGHT_SCALES = Object.freeze([
   {
     id: 'vector',

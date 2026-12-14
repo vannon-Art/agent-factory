@@ -190,6 +190,17 @@ const RULES = [
     say: (d) => ({ was: `${actor(d.role)} hat das Ergebnis in die vereinbarte Form gebracht.` }),
   },
   {
+    test: (t) => t === 'job.evidence_gate',
+    // Ein Beleg mit Datei und Zeile wird gegen den Arbeitsbaum geprueft. Der
+    // Satz nennt den Grund, nicht die Regel: der Leser will wissen, was fehlt.
+    say: (d) => (d.ok
+      ? { was: `${actor(d.role)} hat ${d.eintraege || 0} Beleg(e) mit Datei und Zeile abgegeben; sie stimmen.` }
+      : {
+        was: `${actor(d.role)} hat einen Beleg angeführt, den der Arbeitsbaum nicht hergibt.`,
+        dann: String(d.problem || 'Lass die Rolle den Beleg gegen die echte Datei prüfen.'),
+      }),
+  },
+  {
     test: (t) => t === 'job.inbox_delivered',
     say: (d) => ({
       was: `${actor(d.role)} hat eine neue Nachricht erhalten.`,

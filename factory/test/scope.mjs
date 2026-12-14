@@ -10,6 +10,9 @@
 // Eine Datei ohne Bereich ist kein „dann eben alles“: der Lauf nennt sie und
 // bricht ab. Alles laufen zu lassen, was niemand zuordnen kann, wäre der volle
 // Lauf mit einem schöneren Namen.
+//
+// Ausnahme sind die Suiten in `ALWAYS_SUITES`: sie prüfen den ganzen Baum und
+// gehören deshalb keinem Bereich allein. Sie laufen in jedem Bereichslauf mit.
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -121,6 +124,17 @@ export const AREAS = Object.freeze({
 // explizit, damit die Luecke eine Entscheidung bleibt und kein Versehen wird.
 export const FULL_RUN_ONLY = Object.freeze(['e2e', 'e2eLive'])
 
+// Suiten, die den ganzen Baum pruefen: Zeilenwaechter, stumme Catches, Gate 0
+// (Inventar-Bytes, Pfade, Store-Integritaet) und der eingecheckte UI-Build.
+// Ihr Ergebnis kippt durch jede Datei, egal welchem Bereich sie zugeordnet ist
+// — im MR-Lauf aber nicht durch eine Datei aus einem fremden Bereich.
+//
+// Genau so kam es: der Zeilenwaechter gehoerte nur zum Bereich `patches` und
+// lief deshalb in einem MR nicht, der `factory/lib/llm.mjs` anfasste. Der MR
+// war gruen, `main` danach rot. Deshalb laufen diese Suiten in jedem
+// Bereichslauf mit, unabhaengig von den geaenderten Pfaden.
+export const ALWAYS_SUITES = Object.freeze(['baselineGate', 'catchHygiene', 'catchLogs', 'locLimit', 'uiBundleFresh'])
+
 const AREA_KEYS = Object.keys(AREAS)
 
 // Alle Bereiche eines Pfads. Ein Pfad, der zwei Präfixe trifft, gehört beiden:
@@ -220,9 +234,12 @@ export function planScope({ files = [], areas = [], includeDependents = true, ro
   const dependents = includeDependents && files.length ? dependentsOf(files, { root }) : []
   const viaGraph = areasForFiles(dependents)
   const merged = [...new Set([...direct.areas, ...viaGraph.areas])].sort()
+  // Die Baum-Suiten zuerst dazu: sie haengen an keiner Bereichsliste, sonst
+  // waere der Bereichslauf wieder nur ein Ausschnitt des Gates.
+  const suites = [...new Set([...ALWAYS_SUITES, ...suitesForAreas(merged)])].sort()
   return {
     areas: merged,
-    suites: suitesForAreas(merged),
+    suites,
     unknown: direct.unknown,
     dependents,
   }
