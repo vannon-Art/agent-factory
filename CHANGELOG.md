@@ -3,6 +3,11 @@
 - Ziehen ohne Zufall: `factory/web/ui/stage/useStageControls.js` zog per `Math.random()` einen Gildensitz und legte per `POST /api/agents` einen echten Agenten an — ein Klick auf „Ziehen“ war eine Freischaltung per Zufall. Jetzt wählt `factory/web/ui/stage/gacha-logic.js` die Karte deterministisch: belegte Sitze zuerst, dann Job-Zähler absteigend, dann Skill-XP, dann Rolle und Sitz-ID. Kein Netz, kein neuer Agent, kein neuer Sitzplatz. Ein Sitz ohne aktiven Agenten erscheint gesperrt (Schloss, Rolle, „Agenten 0/1“); das Anlegen eines Agenten bleibt der API vorbehalten. Belege: neun Prüfungen in `factory/test/stage-dialog.mjs`; im Browser bei 1024 px 11 Agenten vor und nach zwei Zügen, 0 `POST /api/agents`, belegte und gesperrte Karte gerendert.
 - Drei Layoutfehler in `factory/ui/theme-base.css` behoben, im Browser bei 1024 und 408 px gemessen: Kopfzeile hatte vier Spalten für fünf Kinder (Freigaben-Knopf in zweiter Zeile, Kopf 91 statt 62 px); `.orch-scope-btn` durfte schrumpfen („Kapitel wähl…“); `#palette-select` stand unter 899 px allein in einer eigenen Kopfzeile. Jetzt fünf Spalten, `flex: 0 0 auto` mit Umbruch und `display: none` für die Palette auf dem Telefon. Messung danach: Kopf 63 px, Knopf 94/94 px, Palette `none`.
 
+## 0.0.34 — Entwicklungsstand vom 14.12.2026
+
+- Versionsbump nachgeholt: der Merge `feat/rpg-stage-line` (`2209468`) kam ohne Bump nach `main`, dort stand 0.0.31 gegen die Basis 0.0.31 und `version:check` fiel rot („version: 0.0.31 ist nicht groesser als 0.0.31 (Basis HEAD~1)"). Dieser Branch hebt 0.0.33 -> 0.0.34 in `package.json`, `package-lock.json`, `CITATION.cff`. Beleg: `node factory/tools/version-check.mjs --base origin/main` meldet „0.0.33 -> 0.0.34 — Bump belegt“.
+- Git-Hooks greifen jetzt: `.githooks/pre-commit` und `.githooks/pre-push` waren mit Modus `100644` committet, `core.hooksPath` zeigte auf den Ordner, und Git uebersprang beide still. Jetzt `100755` im Index (`git update-index --chmod=+x`), damit der Modus im Repo ankommt und nicht nur lokal. Beleg: ein Commit mit offener Eskalation im Store wird vom `pre-commit` abgelehnt, eine Datei mit Syntaxfehler vom `pre-push` (`node --check`).
+
 ## 0.0.32 — Entwicklungsstand vom 14.12.2026
 
 - Gespeicherte Schluessel sind im Pool sichtbar: `OPENROUTER_API_KEY` ueber `/api/config/key` gespeichert ergibt `keyCount=1`, vier gespeicherte Keys ergeben vier Kandidaten, die Auswahl zieht alle vier (Zuege 0,1,2,3,0,1). Der Verdacht "der Router liest nur Umgebungsvariablen" ist widerlegt: `keyLayers` liest Overlay, Projektdatei und `process.env` in einer Liste. Beleg: `factory/test/pool-keys-live.mjs`, `keys.stored_key_chosen`, `keys.both_sources_two`.
@@ -19,6 +24,7 @@
 # Changelog
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
+
 
 
 ## 0.0.31 — Entwicklungsstand vom 14.12.2026
