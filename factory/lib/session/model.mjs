@@ -4,10 +4,10 @@ import { get } from '../db.mjs'
 import { config, newId } from '../store.mjs'
 import { trace } from '../trace.mjs'
 
-export const DEFAULT_BUDGET = 64000
-export const MAX_NOTE_BYTES = 1600
-export const MAX_DIGEST_BYTES = 32000
-export const ARCHIVE_RETENTION_DAYS = 30
+export const DEFAULT_BUDGET = Number(config.optimization.context.sessionBudgetBytes)
+export const MAX_NOTE_BYTES = Number(config.optimization.context.sessionNoteMaxBytes)
+export const MAX_DIGEST_BYTES = Number(config.optimization.context.sessionDigestMaxBytes)
+export const ARCHIVE_RETENTION_DAYS = Number(config.optimization.context.archiveRetentionDays)
 const ARCHIVE_RETENTION_MS = ARCHIVE_RETENTION_DAYS * 24 * 60 * 60 * 1000
 
 export function archiveDeadline(now = new Date()) {
@@ -34,8 +34,8 @@ export const statusWeight = (status) => {
 }
 
 export function normalizeBudget(value) {
-  const requested = Number(value ?? config.sessionBudgetBytes ?? DEFAULT_BUDGET)
-  return Math.max(512, Math.min(256000, Number.isFinite(requested) ? requested : DEFAULT_BUDGET))
+  const requested = Number(value ?? DEFAULT_BUDGET)
+  return Math.max(512, Math.min(Number(config.optimization.context.sessionBudgetMaxBytes), Number.isFinite(requested) ? requested : DEFAULT_BUDGET))
 }
 
 export function sessionFromRow(row) {

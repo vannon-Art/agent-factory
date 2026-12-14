@@ -165,7 +165,7 @@ export async function flowRoutes({ req, res, url, route }) {
   if (sessionRoute && req.method === 'GET') {
     const session = getSession(decodeURIComponent(sessionRoute[1]))
     if (!session) throw Object.assign(new Error('Session unbekannt'), { code: 'not_found', feld: 'sessionId' })
-    json(res, 200, { session, digest: sessionDigest(session.id, config.sessionContextBytes || 16000) })
+    json(res, 200, { session, digest: sessionDigest(session.id, config.optimization.context.sessionContextBytes) })
     return true
   }
 

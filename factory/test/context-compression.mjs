@@ -130,3 +130,6 @@ const failed = checks.filter((entry) => !entry.ok)
 for (const entry of checks) console.log(`${entry.ok ? 'PASS  ' : 'FAIL  '}${entry.name}${entry.ok ? '' : ` — ${entry.detail}`}`)
 console.log(`\n${checks.length - failed.length}/${checks.length} checks passed`)
 if (failed.length) process.exitCode = 1
+
+// Profilbindung ist Teil derselben Pflichtsuite wie die Kompressionsmechanik.
+await import('./optimization-config.mjs')

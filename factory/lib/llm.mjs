@@ -340,6 +340,9 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
       status,
       ms: Date.now() - started,
       tokens: used,
+      promptTokens: Number(usage?.prompt_tokens) || 0,
+      completionTokens: Number(usage?.completion_tokens) || 0,
+      promptBytes: promptBytesOf(messages),
     })
     const message = data.choices?.[0]?.message || {}
     content = message.content || content

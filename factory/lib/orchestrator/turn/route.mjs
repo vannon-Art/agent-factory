@@ -133,7 +133,7 @@ async function announceRoute(turn) {
 // konservativen Byte-Schaetzung. Kein 24-KB-Mindestdeckel fuer kleine
 // Modelle, der Prompt und Output zusammen ueber das echte Fenster schiebt.
 export function hardLimitFor(turn) {
-  const configuredLimit = Number(config.contextMaxBytes || 0)
+  const configuredLimit = Number(config.optimization.context.maxBytes || 0)
   const inputBytes = turn.model.capability
     ? capabilityInputBytes(turn.model.capability)
     : Math.max(512, turn.model.contextWindow * 3)

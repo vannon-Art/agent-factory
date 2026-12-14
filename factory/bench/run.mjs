@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { runBenchmark, BudgetRequired } from './engine.mjs'
 import { TASKS } from './tasks.mjs'
 import { ARM_IDS } from './mechanisms.mjs'
+import { config } from '../lib/store.mjs'
 import { ERROR_CLASS_IDS } from './errors.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -38,17 +39,17 @@ if (mode === 'live' && !(budgetUsd > 0)) {
 
 const options = {
   mode,
-  runsPerArm: Number(value('--runs', '3')) || 3,
+  runsPerArm: Number(value('--runs', String(config.optimization.measurement.runs))) || config.optimization.measurement.runs,
   seed: Number(value('--seed', '7')) || 7,
   tasks: list('--tasks'),
   arms: list('--arms'),
-  outDir: value('--out', path.join('factory', 'data', 'benchmarks')),
+  outDir: value('--out', config.optimization.measurement.outputDir),
   historyFile: value('--history', ''),
   budgetUsd,
-  maxCalls: Number(value('--max-calls', '20')) || 20,
-  provider: value('--provider', process.env.FACTORY_BENCH_PROVIDER || 'nvidia'),
-  model: value('--model', process.env.FACTORY_BENCH_MODEL || ''),
-  timeoutMs: Number(value('--timeout', '90000')) || 90000,
+  maxCalls: Number(value('--max-calls', String(config.optimization.measurement.maxCalls))) || config.optimization.measurement.maxCalls,
+  provider: value('--provider', process.env.FACTORY_BENCH_PROVIDER || config.optimization.measurement.provider),
+  model: value('--model', process.env.FACTORY_BENCH_MODEL || config.optimization.measurement.model),
+  timeoutMs: Number(value('--timeout', String(config.optimization.measurement.timeoutMs))) || config.optimization.measurement.timeoutMs,
   command: `node factory/bench/run.mjs ${argv.join(' ')}`.trim(),
 }
 

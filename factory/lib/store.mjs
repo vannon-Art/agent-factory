@@ -48,7 +48,77 @@ export async function readJson(file, fallback) {
   }
 }
 
-export const config = await readJson(path.join(FACTORY_DIR, 'config.json'), {})
+const CONFIG_FILE = process.env.FACTORY_CONFIG_FILE
+  ? path.resolve(process.env.FACTORY_CONFIG_FILE)
+  : path.join(FACTORY_DIR, 'config.json')
+const loadedConfig = await readJson(CONFIG_FILE, null)
+if (!loadedConfig || typeof loadedConfig !== 'object') {
+  throw new Error(`factory: Konfiguration nicht lesbar: ${CONFIG_FILE}`)
+}
+const optimizationBundle = loadedConfig.optimization || {}
+const optimizationProfile = String(
+  process.env.FACTORY_OPTIMIZATION_PROFILE || optimizationBundle.activeProfile || 'baseline',
+)
+const selectedOptimization = optimizationBundle.profiles?.[optimizationProfile]
+if (!selectedOptimization || typeof selectedOptimization !== 'object') {
+  throw new Error(`factory: unbekanntes Optimierungsprofil "${optimizationProfile}" in ${CONFIG_FILE}`)
+}
+export const config = {
+  ...loadedConfig,
+  optimization: structuredClone(selectedOptimization),
+  optimizationProfile,
+  optimizationConfigFile: CONFIG_FILE,
+}
+const optimization = config.optimization
+for (const section of ['prompt','context','compression','atomizer','scoring','measurement']) {
+  if (!optimization[section] || typeof optimization[section] !== 'object') {
+    throw new Error(`factory: Optimierungsprofil ${optimizationProfile} fehlt ${section}`)
+  }
+}
+const tierShares = optimization.prompt.tierShares || {}
+const tierShareTotal = ['P0','P1','P2'].reduce((sum,key)=>sum+Number(tierShares[key] || 0),0)
+if (!Number.isFinite(tierShareTotal) || tierShareTotal <= 0 || tierShareTotal > 1.000001) {
+  throw new Error(`factory: ungueltige Prompt-Tier-Anteile in Profil ${optimizationProfile}`)
+}
+const measurement = optimization.measurement
+for (const [key,value] of Object.entries({
+  maxProviderCalls: measurement.maxProviderCalls,
+  maxTokens: measurement.maxTokens,
+  runtimeMaxOutputTokens: measurement.runtimeMaxOutputTokens,
+  requestTimeoutMs: measurement.requestTimeoutMs,
+  minPromotionRuns: measurement.minPromotionRuns,
+  historyLimit: measurement.historyLimit,
+})) {
+  if (!(Number(value) >= 1)) throw new Error(`factory: measurement.${key} muss im Profil ${optimizationProfile} mindestens 1 sein`)
+}
+for (const key of ['nextStepDownRatio','rollbackStepUpRatio']) {
+  if (!(Number(measurement[key]) > 0 && Number(measurement[key]) < 1)) {
+    throw new Error(`factory: measurement.${key} muss im Profil ${optimizationProfile} zwischen 0 und 1 liegen`)
+  }
+}
+if (!(Number(measurement.trendEpsilon) >= 0)) {
+  throw new Error(`factory: measurement.trendEpsilon muss im Profil ${optimizationProfile} >= 0 sein`)
+}
+for (const [level,spec] of Object.entries(optimization.compression.levels || {})) {
+  if (!(Number(spec.ratio)>0 && Number(spec.ratio)<=1) || !(Number(spec.keepRecent)>=1) || !(Number(spec.minBytes)>=512)) {
+    throw new Error(`factory: ungueltige Kompressionswerte fuer ${level} in Profil ${optimizationProfile}`)
+  }
+}
+for (const [key,value] of Object.entries({
+  maxBytes:optimization.context.maxBytes,
+  sessionBudgetBytes:optimization.context.sessionBudgetBytes,
+  sessionBudgetMaxBytes:optimization.context.sessionBudgetMaxBytes,
+  sessionContextBytes:optimization.context.sessionContextBytes,
+  sessionNoteMaxBytes:optimization.context.sessionNoteMaxBytes,
+  sessionSummaryMaxChars:optimization.context.sessionSummaryMaxChars,
+  sessionDigestMaxBytes:optimization.context.sessionDigestMaxBytes,
+  archiveRetentionDays:optimization.context.archiveRetentionDays,
+  maxSteps:optimization.atomizer.maxSteps,
+  minBudget:optimization.atomizer.minBudget,
+  maxGoalChars:optimization.atomizer.maxGoalChars,
+})) {
+  if (!(Number(value)>0)) throw new Error(`factory: ${key} muss im Profil ${optimizationProfile} groesser 0 sein`)
+}
 if (process.env.FACTORY_WORKERS) config.workers = Number(process.env.FACTORY_WORKERS)
 // Notaus fuer Messlaeufe: die CPU-Last des Hosts darf die konfigurierte
 // Worker-Zahl nicht senken, wenn der Lauf die Zahl selbst bestimmt. Default
@@ -68,9 +138,15 @@ config.skillOutjob = outjobEnv === undefined
 if (process.env.FACTORY_HEARTBEAT_MS) config.heartbeatMs = Number(process.env.FACTORY_HEARTBEAT_MS)
 if (process.env.FACTORY_MAX_DELEGATION_ROUNDS) config.maxDelegationRounds = Number(process.env.FACTORY_MAX_DELEGATION_ROUNDS)
 if (process.env.FACTORY_STAGE_RETRIES) config.stageRetries = Number(process.env.FACTORY_STAGE_RETRIES)
-// Prompt-Budget in Tokens (Bytes/4). Ungesetzt heisst unbegrenzt: der
-// Rollenaufbau selektiert dann ueber promptPlan, verwirft aber nichts.
-if (process.env.FACTORY_PROMPT_BUDGET_TOKENS) config.promptBudgetTokens = Number(process.env.FACTORY_PROMPT_BUDGET_TOKENS)
+// Einzelne Umgebungsvariablen sind explizite Betreiber-Overrides. Die
+// reproduzierbare Tuning-Konfiguration bleibt im gewaehlten Profil gebuendelt.
+if (process.env.FACTORY_PROMPT_BUDGET_TOKENS) optimization.prompt.budgetTokens = Number(process.env.FACTORY_PROMPT_BUDGET_TOKENS)
+if (process.env.FACTORY_CONTEXT_MAX_BYTES) optimization.context.maxBytes = Number(process.env.FACTORY_CONTEXT_MAX_BYTES)
+if (process.env.FACTORY_SESSION_BUDGET_BYTES) optimization.context.sessionBudgetBytes = Number(process.env.FACTORY_SESSION_BUDGET_BYTES)
+if (process.env.FACTORY_SESSION_CONTEXT_BYTES) optimization.context.sessionContextBytes = Number(process.env.FACTORY_SESSION_CONTEXT_BYTES)
+if (process.env.FACTORY_COMPRESSION_ENABLED !== undefined) {
+  optimization.compression.enabled = ['1','true','yes','on'].includes(String(process.env.FACTORY_COMPRESSION_ENABLED).toLowerCase())
+}
 if (process.env.FACTORY_DELEGATION_WAIT_TIMEOUT_MS) config.delegationWaitTimeoutMs = Number(process.env.FACTORY_DELEGATION_WAIT_TIMEOUT_MS)
 if (process.env.FACTORY_WORKER_ROLES !== undefined) {
   config.workerRoles = String(process.env.FACTORY_WORKER_ROLES).split(',').map((r) => r.trim()).filter(Boolean)

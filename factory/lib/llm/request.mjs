@@ -38,7 +38,7 @@ export function buildRequest({ route, keyIndex, messages, toolDefs, finalOnly, c
         // Stelle hiesse, dass beide Stellen auseinanderlaufen koennen.
         ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
       }),
-      signal: AbortSignal.timeout(Number(config.requestTimeoutMs || 120000)),
+      signal: AbortSignal.timeout(Number(config.optimization?.measurement?.requestTimeoutMs || config.requestTimeoutMs || 120000)),
     },
   }
 }

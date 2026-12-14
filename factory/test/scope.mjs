@@ -45,7 +45,7 @@ export const AREAS = Object.freeze({
     suites: ['graph', 'uiModules', 'l4Selectors', 'projection', 'performance', 'uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'stageDialog', 'portraits', 'uiScheduler', 'uiRuntimeContract', 'ereignisSprache'],
   },
   mission: {
-    prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/contracts/'],
+    prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/lib/atomizer/', 'factory/contracts/'],
     suites: ['mission', 'missionMarkers', 'missionOrphan', 'battlePath', 'contractPlan', 'contractAdvance', 'gate', 'contractSchema', 'contractFields', 'plan', 'rightsGuard', 'escalationClose'],
   },
   db: {
@@ -79,17 +79,17 @@ export const AREAS = Object.freeze({
     suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'rankingQualityRisk', 'rankingCostRisk'],
   },
   analytics: {
-    prefixes: ['factory/lib/analytics/', 'factory/lib/review-', 'factory/lib/run-summary.mjs', 'factory/bench/'],
+    prefixes: ['factory/lib/analytics/', 'factory/lib/review-', 'factory/lib/run-summary.mjs', 'factory/bench/', 'factory/benchmark-live.mjs', 'factory/benchmark-runtime.mjs'],
     suites: ['analyticsRisk', 'analyticsTail', 'gammaCalibration', 'weightsDecay', 'runSummary', 'analyticsCusum', 'contextGammaGuard', 'benchmarkMetric'],
   },
   config: {
-    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs'],
+    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs', 'factory/lib/store.mjs'],
     suites: ['runtimeMode', 'auth', 'authRead', 'controlPlaneE2e', 'hooks', 'daemonIdentity', 'rpmClock', 'ereignisSprache', 'workspaceRegistry', 'workspaceIsolation', 'baselineGate'],
   },
   // Doku und Inventar: kein Fachverhalten, aber Gate 0 misst genau ihre
   // Bytes. Ein Doku-Commit ohne diesen Bereich liefe nie durch eine Pruefung.
   docs: {
-    prefixes: ['docs/', 'factory/docs-dataflow/', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE'],
+    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE'],
     suites: ['baselineGate'],
   },
   identity: {
