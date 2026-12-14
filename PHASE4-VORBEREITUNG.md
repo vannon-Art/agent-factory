@@ -1,6 +1,6 @@
 # Phase 4 „Büro 2.0“ — Vorbereitung (UI-Workstream)
 
-Stand: 2026-12-13 · Befunde, Baselines und Schnittstellen der Vorbereitung.
+Stand: 2026-12-13 · Status: Phase 4 in Umsetzung.
 
 ## Git (GitLab Pre-Release)
 - Gemeinsames Repo ist das private GitLab-Projekt
