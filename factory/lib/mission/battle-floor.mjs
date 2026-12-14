@@ -6,6 +6,14 @@
 // eskaliert die Besetzung; erst wenn auch die letzte Besetzung keinen neuen
 // Beleg liefert, ist der Lauf am Ende (das ist der einzige verbliebene Block).
 //
+// Die Notbremse bricht nicht ab, sie eskaliert: nach `BATTLE_LIMITS.wallClockMs`
+// Wanduhr (Default 20 Minuten) oder `BATTLE_LIMITS.roundsWithoutResult` Runden
+// ohne Freigabe (Default 16) endet die laufende Runde sauber mit dem Ausgang
+// `escalated`. Grund, Zeitstempel und Rundenzahl stehen in `floor` und in der
+// Kurzfassung; der Battle bleibt `awaiting_approval` und wartet auf einen
+// Menschen. Beide Grenzen sind ueber `limits` (runBattleFloor) einstellbar;
+// `wallClockMs: 0` bzw. `roundsWithoutResult: 0` schaltet die jeweilige Grenze ab.
+//
 // Dieses Modul haelt keine DB und keinen Prompt. `resolve` ist injizierbar:
 // im Betrieb ruft es `runBattle`, im Test ein Skript.
 import { buildQuestionCatalog } from '../intake/question-catalog.mjs'
@@ -20,6 +28,44 @@ import {
 } from './battle-rules.mjs'
 
 const PANEL_SIZE = BATTLE_PANEL.length || BATTLE_OF
+
+// Default der Notbremse. 16 Runden liegen ueber der gemessenen Erschoepfung
+// nach 8 identischen Runden; der Default veraendert diesen Ausgang also nicht.
+export const BATTLE_LIMITS = Object.freeze({
+  wallClockMs: 20 * 60 * 1000,
+  roundsWithoutResult: 16,
+})
+
+/**
+ * Die Notbremse als reine Rechnung, damit sie ohne Wartezeit pruefbar ist.
+ * Sie liefert `tripped` und den Grund; sie kennt keinen Abbruch.
+ */
+export function wallClockBrake({ startedAt = 0, at = 0, round = 0, limits = {} } = {}) {
+  const wallClockMs = Number(limits.wallClockMs ?? BATTLE_LIMITS.wallClockMs)
+  const roundsWithoutResult = Number(limits.roundsWithoutResult ?? BATTLE_LIMITS.roundsWithoutResult)
+  const elapsedMs = Math.max(0, Number(at) - Number(startedAt))
+  if (Number.isFinite(wallClockMs) && wallClockMs > 0 && elapsedMs >= wallClockMs) {
+    return {
+      tripped: true,
+      kind: 'wall_clock',
+      limitMs: wallClockMs,
+      elapsedMs,
+      round,
+      reason: `Wall-Clock-Notbremse: ${Math.round(elapsedMs / 1000)} s von ${Math.round(wallClockMs / 1000)} s in Runde ${round} erreicht`,
+    }
+  }
+  if (Number.isFinite(roundsWithoutResult) && roundsWithoutResult > 0 && round >= roundsWithoutResult) {
+    return {
+      tripped: true,
+      kind: 'rounds',
+      limitRounds: roundsWithoutResult,
+      elapsedMs,
+      round,
+      reason: `Runden-Notbremse: ${round} Runden ohne Freigabe (Grenze ${roundsWithoutResult})`,
+    }
+  }
+  return { tripped: false, kind: null, elapsedMs, round }
+}
 
 /**
  * Ein Streit braucht eine Frage, ueber die abgestimmt werden kann. Der
@@ -97,7 +143,7 @@ function modelRound({ missionId, pins, deps }) {
   }
 }
 
-function closeBattle(battle, { round, decision, outcome, escalations, directives }) {
+function closeBattle(battle, { round, decision, outcome, escalations, directives, brake = null }) {
   const at = nowIso()
   const floor = {
     version: 1,
@@ -106,8 +152,21 @@ function closeBattle(battle, { round, decision, outcome, escalations, directives
     vetoCount: decision.vetoCount,
     escalations,
     directives,
-    reason: decision.reason,
+    reason: brake?.reason || decision.reason,
     at,
+  }
+  if (brake) {
+    // Grund, Zeitstempel und Rundenzahl bleiben am Ergebnis haengen, damit ein
+    // Leser den Fall ohne Log rekonstruieren kann.
+    floor.brake = {
+      kind: brake.kind,
+      at,
+      round,
+      reason: brake.reason,
+      elapsedMs: brake.elapsedMs,
+      limitMs: brake.limitMs ?? null,
+      limitRounds: brake.limitRounds ?? null,
+    }
   }
   if (outcome === 'approved') {
     return {
@@ -129,9 +188,13 @@ function closeBattle(battle, { round, decision, outcome, escalations, directives
  */
 export async function runBattleFloor({
   catalog, missionId = null, pins = null, deps = {}, resolve = null, now = null,
+  limits = {}, clock = null,
 } = {}) {
   if (!catalog) throw Object.assign(new Error('Battle ohne Katalog'), { code: 'battle_no_catalog' })
   const resolveRound = resolve || modelRound({ missionId, pins, deps })
+  // Die Uhr ist injizierbar, damit die Notbremse ohne echtes Warten pruefbar ist.
+  const nowMs = typeof clock === 'function' ? clock : () => Date.now()
+  const startedAt = nowMs()
   const seen = []
   const directives = []
   let round = 0
@@ -177,6 +240,32 @@ export async function runBattleFloor({
         escalations,
         directives,
         summary: floorSummary({ rounds: round, outcome: step.status, vetoCount, escalations }),
+      }
+    }
+    // Notbremse nach der Entscheidung: eine Runde mit Ergebnis gewinnt immer.
+    // Sonst endet die Runde sauber als `escalated` — kein Abbruch, keine
+    // Ausnahme, und der Battle wartet sichtbar auf einen Menschen.
+    const brake = wallClockBrake({ startedAt, at: nowMs(), round, limits })
+    if (brake.tripped) {
+      await trace('battle.floor.brake', {
+        missionId: missionId || null,
+        round,
+        kind: brake.kind,
+        reason: brake.reason,
+        elapsedMs: brake.elapsedMs,
+      })
+      const closed = closeBattle(battle, {
+        round, decision, outcome: 'escalated', escalations, directives: directives.map((entry) => entry.id), brake,
+      })
+      return {
+        battle: closed,
+        rounds: round,
+        outcome: 'escalated',
+        vetoCount,
+        escalations,
+        directives,
+        escalated: closed.floor.brake,
+        summary: floorSummary({ rounds: round, outcome: 'escalated', vetoCount, escalations, brake: closed.floor.brake }),
       }
     }
     seen.push(signature)

@@ -20,7 +20,7 @@ import {
 import {
   BATTLE_PANEL, BATTLE_OF, TEAM_LEAD_ROLES, buildBattle, hasVetoRight, planBattlePins,
 } from '../lib/mission/battle.mjs'
-import { disputeCatalog, runBattleFloor } from '../lib/mission/battle-floor.mjs'
+import { BATTLE_LIMITS, disputeCatalog, runBattleFloor, wallClockBrake } from '../lib/mission/battle-floor.mjs'
 import { assertBattleCleared } from '../lib/mission/battle.mjs'
 import { buildQuestionCatalog, validateCatalog } from '../lib/intake/question-catalog.mjs'
 
@@ -395,6 +395,96 @@ ok('floor.exhausted_battle_waits_for_a_human', stuck.battle.status === 'awaiting
 ok('floor.exhausted_gate_stays_closed', (() => {
   try { assertBattleCleared(stuck.battle); return false } catch { return true }
 })())
+
+// ------------------------------------------------------------- Notbremse
+// Die Runden laufen ohne `maxRounds` weiter (Nutzerentscheidung). Die
+// Notbremse ist die Versicherung: sie bricht nicht ab, sie eskaliert.
+ok('floor.brake_defaults_are_documented',
+  BATTLE_LIMITS.wallClockMs === 20 * 60 * 1000 && BATTLE_LIMITS.roundsWithoutResult === 16,
+  JSON.stringify(BATTLE_LIMITS))
+// Der Default darf die gemessene Erschoepfung nach 8 identischen Runden nicht
+// vorwegnehmen, sonst waere `exhausted` faktisch abgeschafft.
+ok('floor.brake_default_leaves_exhaustion_alone', BATTLE_LIMITS.roundsWithoutResult > 8, String(BATTLE_LIMITS.roundsWithoutResult))
+
+const brakeRule = wallClockBrake({ startedAt: 0, at: 120_000, round: 4, limits: { wallClockMs: 60_000, roundsWithoutResult: 100 } })
+ok('rules.wall_clock_brake_trips_after_limit', brakeRule.tripped === true && brakeRule.kind === 'wall_clock', JSON.stringify(brakeRule))
+ok('rules.wall_clock_brake_is_quiet_before_limit',
+  wallClockBrake({ startedAt: 0, at: 1_000, round: 1, limits: { wallClockMs: 60_000 } }).tripped === false)
+ok('rules.round_brake_trips_at_limit',
+  wallClockBrake({ startedAt: 0, at: 0, round: 3, limits: { wallClockMs: 0, roundsWithoutResult: 3 } }).kind === 'rounds')
+
+// Eine Runde ohne Ergebnis, bei der die Uhr ueber die Grenze springt. Der Lauf
+// muss nach dieser Runde stehen — nicht endlos weiterlaufen, nicht werfen.
+const sameRoundVotes = (round, battle) => {
+  const abstainer = (round - 1) % BATTLE_PANEL.length
+  return {
+    ...battle,
+    vote: {
+      ...battle.vote,
+      ballots: BATTLE_PANEL.map((panel, i) => ({
+        role: panel.role,
+        vote: i === abstainer
+          ? 'abstain'
+          : (i - abstainer + BATTLE_PANEL.length) % BATTLE_PANEL.length <= 2 ? 'approve' : 'reject',
+        reason: `runde ${round}`,
+        model: pins[i].model, provider: pins[i].provider, fingerprint: pins[i].fingerprint,
+      })),
+      outcome: 'tie',
+    },
+  }
+}
+
+let clockTicks = 0
+const clockStart = 1_000_000
+const slowRounds = []
+const slow = await runBattleFloor({
+  catalog, missionId: 'mission-slow', pins,
+  clock: () => { clockTicks += 1; return clockStart + (clockTicks - 1) * 600 },
+  limits: { wallClockMs: 1000, roundsWithoutResult: 100 },
+  resolve: async ({ missionId, round }) => {
+    slowRounds.push(round)
+    return { battle: sameRoundVotes(round, makeRound(missionId)) }
+  },
+})
+ok('floor.wall_clock_brake_escalates', slow.outcome === 'escalated' && slow.rounds === 2, `${slow.outcome}/${slow.rounds}`)
+ok('floor.wall_clock_brake_stops_running', slowRounds.length === 2, `${slowRounds.length} Aufrufe`)
+ok('floor.wall_clock_brake_reason_has_time_and_round',
+  slow.escalated?.kind === 'wall_clock'
+    && /Runde 2/.test(slow.battle.floor.reason || '')
+    && /^\d{4}-\d{2}-\d{2}T/.test(slow.battle.floor.brake?.at || '')
+    && slow.battle.floor.rounds === 2,
+  JSON.stringify(slow.escalated))
+ok('floor.wall_clock_brake_waits_for_human', slow.battle.status === 'awaiting_approval' && (() => {
+  try { assertBattleCleared(slow.battle); return false } catch { return true }
+})())
+ok('floor.brake_is_in_the_summary', /Notbremse wall_clock/.test(slow.summary) && /Runde 2/.test(slow.summary), slow.summary)
+
+// Runden-Notbremse: jede Runde neue Information (keine Erschoepfung), aber
+// keine Freigabe. Nach der Grenze ist Schluss.
+const cappedRounds = []
+const capped = await runBattleFloor({
+  catalog, missionId: 'mission-capped', pins,
+  limits: { wallClockMs: 0, roundsWithoutResult: 3 },
+  resolve: async ({ missionId, round }) => {
+    cappedRounds.push(round)
+    return { battle: sameRoundVotes(round, makeRound(missionId)) }
+  },
+})
+ok('floor.round_brake_escalates', capped.outcome === 'escalated' && capped.rounds === 3, `${capped.outcome}/${capped.rounds}`)
+ok('floor.round_brake_reason_names_the_limit',
+  capped.escalated?.kind === 'rounds' && /Grenze 3/.test(capped.battle.floor.reason || ''),
+  capped.battle.floor.reason)
+ok('floor.round_brake_stops_running', cappedRounds.length === 3, `${cappedRounds.length} Aufrufe`)
+
+// Normale Runde unveraendert: Grenzen gesetzt, nicht erreicht, Ergebnis steht.
+const normal = await runBattleFloor({
+  catalog, missionId: 'mission-normal', pins,
+  limits: { wallClockMs: 20 * 60 * 1000, roundsWithoutResult: 16 },
+  resolve: async ({ missionId }) => ({ battle: makeRound(missionId) }),
+})
+ok('floor.normal_round_unchanged_with_limits',
+  normal.outcome === 'approved' && normal.rounds === 1 && !normal.escalated && !normal.battle.floor.brake,
+  `${normal.outcome}/${normal.rounds}`)
 
 // Ohne Streitfall kein Battle: der Aufruf ist laut, nicht still.
 await assert.rejects(() => runBattleFloor({ catalog: null }), /ohne Katalog/)

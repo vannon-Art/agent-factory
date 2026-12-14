@@ -6,6 +6,12 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+
+## 0.0.31 — Entwicklungsstand vom 14.12.2026
+
+- Runden-Schleife: Wall-Clock-Notbremse statt Endlosschleife. Ohne Freigabe endet die laufende Runde jetzt sauber als `escalated`, sobald 20 Minuten Wanduhr (`BATTLE_LIMITS.wallClockMs`) oder 16 Runden ohne Ergebnis (`BATTLE_LIMITS.roundsWithoutResult`) erreicht sind. Grund, Zeitstempel und Rundenzahl stehen in `floor.brake`, in `floor.reason` und in der Kurzfassung; der Battle bleibt `awaiting_approval` und wird als Stufe im Board sichtbar. Beide Grenzen sind ueber `limits` einstellbar, `0` schaltet die jeweilige Grenze ab. `maxRounds` bleibt abgeschafft, `exhausted` nach identischen Runden unveraendert (Beleg: `factory/test/battle-mandatory.mjs`, `floor.wall_clock_brake_escalates`, `floor.round_brake_escalates`, `floor.normal_round_unchanged_with_limits`, `floor.exhaustion_is_the_only_block`).
+- CI: `test:rpm-window` und `test:rpm-wave` laufen im heavy-Job ohne `|| true`. Beide Suiten waren vor dem Entfernen lokal gruen (13 bzw. 6 Faelle).
+
 ## 0.0.29 — Entwicklungsstand vom 14.12.2026
 
 - Vollständiger Testlauf belegt: `npm run test:full` auf `ab22c85` (0.0.26) endet mit Exit 0, `PASS=985 FAIL=0 missing=0 required=985 not_run=0`, `run=complete`, 49,2 s. Beleg: `docs/testlauf-2026-12-14-voll.md`, Rohlog `factory/test/.testlauf-full.log`. Der Tiefenlauf (`test:deep`) und die Live-E2E-Kette waren nicht Teil des Laufs und werden nicht behauptet.
