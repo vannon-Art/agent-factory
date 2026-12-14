@@ -4,7 +4,7 @@
 import { PORT, dbLabel, requireSameOrigin } from '../shared.mjs'
 import { json, bodyOf } from '../../lib/http.mjs'
 import { badRequest } from '../../lib/domain/errors.mjs'
-import { runsList, status } from '../../lib/orchestrator.mjs'
+import { runsList, status, boardState, rolesList } from '../../lib/orchestrator.mjs'
 import { stream, tail, trace } from '../../lib/trace.mjs'
 import { routingSnapshot } from '../../lib/router.mjs'
 import { envSource } from '../../lib/env.mjs'
@@ -338,6 +338,27 @@ export async function systemRoutes({ req, res, url, route }) {
       cursor: url.searchParams.get('cursor'),
       actorId: url.searchParams.get('actorId') || null,
     }))
+    return true
+  }
+
+  if (route === '/api/snapshot' && req.method === 'GET') {
+    const sessionId = String(url.searchParams.get('sessionId') || '').trim()
+    if (sessionId && !getSession(sessionId)) {
+      throw Object.assign(new Error('Session unbekannt'), { code: 'not_found', feld: 'sessionId' })
+    }
+    json(res, 200, {
+      status: status(sessionId),
+      routing: await routingSnapshot(),
+      board: boardState(sessionId),
+      roles: rolesList(),
+      sessions: listSessions(),
+      workspaces: listWorkspaces(),
+      progression: progressionSnapshot(),
+      guild: guildSnapshot({
+        role: url.searchParams.get('role') || '',
+        taskDomain: url.searchParams.get('taskDomain') || '',
+      }),
+    })
     return true
   }
 
