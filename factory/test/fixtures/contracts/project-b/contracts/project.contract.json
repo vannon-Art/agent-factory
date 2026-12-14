@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "schema": "./schemas/project.v2.schema.json",
+  "catalog": {
+    "version": 2,
+    "allowedStatus": ["complete", "reviewed", "blocked"],
+    "boardStates": ["working", "review", "done"],
+    "requiredByRole": {
+      "editor": {
+        "scope": { "type": "string" },
+        "acceptance": { "type": "string" }
+      }
+    }
+  }
+}

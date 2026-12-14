@@ -1,0 +1,7 @@
+#!/bin/sh
+# Nachrichten-Gate: der Kopf ist ein vollstaendiger Satz, der Rumpf hat eine
+# Leerzeile nach dem Kopf, und Trailer wie "Generated with" oder
+# "Co-Authored-By" sind verboten. Git ruft diesen Hook fuer Commits UND fuer
+# Merge-Commits; damit gilt die Regel auch fuer zusammenfuehrende Nachrichten.
+set -e
+exec node factory/tools/message-gate.mjs --file "$1"

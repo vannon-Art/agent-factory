@@ -1,0 +1,130 @@
+// Board- und Lese-API: Thread-Post, Boardzustand, Lauf- und Aktenansicht,
+// Skill-Outjob. Alles hier liest; der einzige Schreibpfad ist das Einreihen.
+import { all, get } from '../../db.mjs'
+import { trace } from '../../trace.mjs'
+import { jobFromRow } from '../../records.mjs'
+import { agentStatuses } from '../../agent-state.mjs'
+import { boardPostIn, threads } from '../../board-repo.mjs'
+import { boardDigest } from '../../board-context.mjs'
+import { enqueue } from '../../job-queue.mjs'
+
+export async function boardPost(input) {
+  return boardPostIn(input, enqueue)
+}
+
+export const runsList = (limit = 20) =>
+  all(
+    `SELECT r.id, r.source, r.pid, r.started_at, r.ended_at, r.outcome,
+       (SELECT COUNT(*) FROM jobs_active j WHERE j.run_id = r.id) AS jobs
+     FROM runs r ORDER BY r.started_at DESC LIMIT ?`,
+    Math.max(1, Math.min(Number(limit) || 20, 100)),
+  ).map((r) => ({
+    id: r.id,
+    source: r.source,
+    pid: r.pid,
+    startedAt: r.started_at,
+    endedAt: r.ended_at,
+    outcome: r.outcome,
+    jobs: r.jobs,
+  }))
+
+// Die Akte braucht Beziehungen und Auftragsdaten, nicht nur die Jobzeile.
+// Additiv: die alten Felder bleiben, alles Neue ist aus vorhandenen Tabellen
+// gelesen (jobs, missions, escalations) — keine zweite Wahrheit.
+import { findRowStoreId as findJobStoreId, withWorkspace as withJobStore } from '../../db.mjs'
+
+export function jobDetail(id) {
+  const ws = findJobStoreId('jobs', 'id', id)
+  return ws === null ? jobDetailInStore(id) : withJobStore(ws, () => jobDetailInStore(id))
+}
+
+function jobDetailInStore(id) {
+  const row = get('SELECT * FROM jobs WHERE id = ?', id)
+  if (!row) return null
+  const base = jobFromRow(row)
+  const children = all(
+    'SELECT id, role, state, exit FROM jobs WHERE parent_id = ? ORDER BY created_at ASC',
+    id,
+  ).map((child) => ({ id: child.id, role: child.role, state: child.state, exit: child.exit ?? null }))
+  const mission = row.mission_id
+    ? get('SELECT id, revision, stage, state FROM missions WHERE id = ?', row.mission_id)
+    : null
+  const escalation = get(
+    `SELECT id, cause, severity, owner, next_action, state FROM escalations
+     WHERE job_id = ? AND state != 'resolved' ORDER BY created_at DESC LIMIT 1`,
+    id,
+  )
+  return {
+    ...base,
+    missionId: row.mission_id || null,
+    revision: row.revision ?? null,
+    // Abgeleitet, nicht gespeichert: ein Ergebnis unter alter Revision ist
+    // sichtbar veraltet, statt geloescht zu werden.
+    stale: Boolean(row.mission_id && Number(row.revision ?? 0) < Number(mission?.revision || 0)),
+    // Persistiert (B4.3): bleibt sichtbar, auch wenn `stale` nach einem Replan
+    // wieder falsch waere. Loeschen waere Ergebnisvernichtung.
+    superseded: row.superseded_by !== null && row.superseded_by !== undefined,
+    supersededBy: row.superseded_by ?? null,
+    acceptance: row.acceptance || '',
+    leaseUntil: row.lease_until ?? null,
+    children,
+    mission: mission ? { id: mission.id, revision: mission.revision, stage: mission.stage, state: mission.state } : null,
+    escalation: escalation
+      ? {
+          id: escalation.id,
+          cause: escalation.cause,
+          severity: escalation.severity,
+          owner: escalation.owner,
+          nextAction: escalation.next_action,
+          state: escalation.state,
+        }
+      : null,
+  }
+}
+
+// Alter Name bleibt der Route erhalten; jetzt mit Beziehungen.
+export function job(id) {
+  return jobDetail(id)
+}
+
+export function boardState(sessionId = null) {
+  return { threads: threads(sessionId), statuses: agentStatuses(), digest: boardDigest() }
+}
+
+export async function scheduleSkillOutjob(sourceJobId, { force = false } = {}) {
+  const row = get('SELECT * FROM jobs WHERE id = ?', String(sourceJobId || '').trim())
+  if (!row) throw Object.assign(new Error('Job unbekannt'), { code: 'not_found' })
+  if (String(row.job_kind || 'work') === 'skill_outjob') {
+    throw Object.assign(new Error('Ein Skill-Outjob kann keinen weiteren Outjob ausloesen'), { code: 'bad_request' })
+  }
+  if (row.state !== 'complete' || Number(row.exit) !== 0 || row.contract_error) {
+    throw Object.assign(new Error('Skill-Outjob braucht einen sauber abgeschlossenen Job'), { code: 'bad_request' })
+  }
+  const existing = get(
+    `SELECT * FROM jobs WHERE source_job_id = ? AND job_kind = 'skill_outjob' ORDER BY created_at DESC LIMIT 1`,
+    row.id,
+  )
+  if (existing && (['queued', 'running'].includes(existing.state) || (!force && existing.state === 'complete'))) {
+    return { ok: true, alreadyExists: true, outjob: jobFromRow(existing) }
+  }
+  const outjob = await enqueue({
+    role: row.role,
+    task: `Skill-Schmiede Outjob fuer ${row.role} (${row.id.slice(-8)})`,
+    context: `SQLite-Daten und Aufgaben-Spezifikation von ${row.id} auswerten, Skill erstellen/weiterentwickeln und eigene Aktivierungs-Animation entwerfen.`,
+    // Session-Notizen kommen über source_job_id aus der DB. So bleibt der
+    // Outjob auch nach Schließen seiner ursprünglichen Session einreihbar.
+    sessionId: null,
+    workspace: '',
+    jobKind: 'skill_outjob',
+    sourceJobId: row.id,
+    skillOutjob: false,
+  })
+  await trace('skill.outjob.queued', {
+    outjobId: outjob.id,
+    sourceJobId: row.id,
+    agentId: row.agent_id || null,
+    role: row.role,
+    trigger: force ? 'manual' : 'api',
+  })
+  return { ok: true, alreadyExists: false, outjob }
+}

@@ -1,0 +1,5 @@
+{
+  "role": "team-lead",
+  "task": "Zerlege den Auftrag in pruefbare Slices und delegiere an code-researcher, editor, crosscheck oder test-agent. test-exec nur per release_job an test-agent; kein eigenes Schreiben oder Testen.",
+  "context": "Auftrag: <Ziel/Scope/Abnahme> · Session: <sessionId>"
+}

@@ -1,0 +1,32 @@
+{
+  "steps": [
+    "Chat-Einstieg mobil fotografiert",
+    "Chat-zu-Spiel-Verwandlung im Browser gesehen",
+    "Technik geöffnet und geschlossen",
+    "Aufnahme der Verwandlung: page@07be8536c1a80420ec227edb2774a21f.webm"
+  ],
+  "errors": [],
+  "timings": {
+    "firstPaintMs": 311,
+    "appReadyMs": 389,
+    "inputReadyMs": 407,
+    "tapResponseMs": 65,
+    "stageVisibleMs": 1708,
+    "frames": 178,
+    "frameMedianMs": 16.7,
+    "frameP95Ms": 16.8,
+    "fpsMedian": 59.9,
+    "fpsP95": 59.5,
+    "reducedMotion": true
+  },
+  "api": {
+    "waitingRows": 1,
+    "taskBefore": "Untersuche die Annahmen zur Ablage und melde Widersprüche.",
+    "taskChanged": true,
+    "priorityBefore": 0,
+    "priorityAfter": 10,
+    "forumThreads": 1,
+    "fusionCandidates": 0
+  },
+  "session": "session-mxn8v2wx-a2a9d9"
+}

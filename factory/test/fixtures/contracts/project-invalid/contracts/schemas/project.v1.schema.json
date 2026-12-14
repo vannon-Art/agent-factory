@@ -1,0 +1,11 @@
+{
+  "$id": "project-invalid-v1",
+  "version": 1,
+  "type": "object",
+  "required": ["version", "allowedStatus", "boardStates"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "allowedStatus": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "boardStates": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "role": "function-mapper",
+  "task": "Erstelle den statischen Aufrufgraph im Scope, jede Kante mit Pfad:Zeile. Nur lesen.",
+  "context": "Scope: <Einstiegssymbol/Pfad>"
+}

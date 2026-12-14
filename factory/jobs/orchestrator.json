@@ -1,0 +1,5 @@
+{
+  "role": "orchestrator",
+  "task": "Zerlege den Auftrag in hoechstens vier Abteilungen und delegiere per dispatch_job/dispatch_jobs an department-manager. Keine eigenen Edits, keine direkten Entwicklerjobs.",
+  "context": "Auftrag: <Ziel/Scope/Abnahme> · Session: <sessionId>"
+}
