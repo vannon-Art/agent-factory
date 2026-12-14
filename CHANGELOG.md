@@ -1,4 +1,4 @@
-## 0.0.29 — Entwicklungsstand vom 14.12.2026
+## 0.0.30 — Entwicklungsstand vom 14.12.2026
 
 - RPG-Slice 1 und 2: reine Projektion aus Status/Progression (`factory/ui/rpg/projection.mjs`) und Novellen-Zeile aus dem Ereignisstrom (`factory/ui/rpg/novel.mjs`), Satz aus ereignis-sprache. Tests `rpg-projection`, `rpg-novel`.
 
