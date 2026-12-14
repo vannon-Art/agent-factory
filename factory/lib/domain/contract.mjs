@@ -111,7 +111,11 @@ export function validateContract(schema, role, contract, statuses = [], childRol
   // hier uebersprungen. Alles andere aus `required` wird generisch geprueft:
   // ein neues Feld im Katalog ist damit sofort Pflicht, statt bis zum naechsten
   // vergessenen Handgriff Dekoration zu bleiben.
-  const EXPLICIT = new Set(['role', 'status', 'summary', 'evidence', 'board'])
+  // scope/acceptance stehen NICHT hier: sie gehoeren zu requiredByRole und
+  // werden unten geprueft. Wuerden sie hier mitgeprueft, muesste diese Schleife
+  // ihre Listen-Toleranz kennen — normalizeContract macht daraus vorher einen
+  // String, also genuegt genau ein Pfad.
+  const EXPLICIT = new Set(['role', 'status', 'summary', 'evidence', 'board', 'scope', 'acceptance'])
   for (const [key, spec] of Object.entries(schema.required || {})) {
     if (EXPLICIT.has(key)) continue
     const value = contract[key]
@@ -179,13 +183,14 @@ export function validateContract(schema, role, contract, statuses = [], childRol
     return 'board.checked muss mindestens eine andere Rolle nennen, wenn Board-Status existieren'
   }
   if (typeof board.handoff !== 'string') return 'board.handoff fehlt'
+  // scope/acceptance werden von normalizeContract vor der Validierung zu
+  // Strings gefuegt. Hier wird deshalb strikt ein String verlangt: eine Liste
+  // ist ein Fehler des Aufrufers, kein Fall fuer diese Pruefung. Wer direkt
+  // validiert (Tests), muss normalizeContract vorher selbst laufen lassen.
   const required = schema.requiredByRole?.[role] || {}
   for (const key of Object.keys(required)) {
     if (key === 'template') continue
     if (typeof contract[key] !== 'string' || !contract[key].trim()) return `${key} fehlt`
-    // `minLength` stand in `contracts/output.json` und wurde nie gelesen: ein
-    // `acceptance: "ok"` bestand jede Pruefung, weil nur auf Wahrheitswert
-    // getestet wurde. Jetzt entscheidet die deklarierte Zahl, nicht ihr Fehlen.
     const minLength = Number(required[key]?.minLength)
     if (Number.isFinite(minLength) && minLength > 1 && contract[key].trim().length < minLength) {
       return `${key} zu kurz: ${contract[key].trim().length} Zeichen, mindestens ${minLength} (Feld: ${key})`
@@ -440,6 +445,18 @@ export function normalizeContract(contract, schema) {
   if (contract.board && contract.board.state === 'complete') {
     changed.push('board.state:complete->done')
     contract.board.state = 'done'
+  }
+  // Modelle liefern scope/acceptance gern als Liste. Der Katalog verlangt
+  // einen String, und alle nachgelagerten Verbraucher lesen einen String —
+  // also wird die Liste hier, vor der Validierung, zu einem String gefuegt.
+  // Leere Eintraege fallen weg; bleibt nichts, bleibt das Feld unveraendert
+  // leer, damit die Validierung den Fehler nennt statt dieses Umweg.
+  for (const key of ['scope', 'acceptance']) {
+    if (!Array.isArray(contract[key])) continue
+    const text = contract[key].map((entry) => String(entry ?? '').trim()).filter(Boolean).join('; ')
+    if (!text) continue
+    changed.push(`${key}:array->string`)
+    contract[key] = text
   }
   // Die Buehne ist ein optionaler Zusatz, kein Pflichtfeld: ein Vertrag ohne
   // stageText bleibt gueltig. Wer ihn setzt, bekommt einen kurzen Text, der

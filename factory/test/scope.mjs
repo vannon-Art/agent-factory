@@ -41,6 +41,10 @@ export const AREAS = Object.freeze({
       // Browser-taugliche Haelfte der Gewichte: `weighting.mjs` laedt daraus.
       // Eine Aenderung hier ist eine Aenderung an der Gewichtung.
       'factory/lib/weighting-core.mjs',
+      // Die Env-/Key-Schicht: provider-keys, provider-catalog, model-router
+      // und routing/keystore lesen ihre Keys daraus. Wer env.mjs aendert,
+      // aendert die Key-Wahrheit aller Provider.
+      'factory/lib/env.mjs',
     ],
     suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'poolKeys', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'smartRouterMetrics', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt', 'externalProviders'],
   },
@@ -62,7 +66,12 @@ export const AREAS = Object.freeze({
     suites: ['schema', 'events', 'recovery', 'contextRecovery', 'jobInput', 'ledgerOrphans', 'cancelLedger'],
   },
   tools: {
-    prefixes: ['factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs'],
+    prefixes: [
+      'factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs',
+      // Die Schreibgrenze: tools.mjs und hooks.mjs pruefen jeden Schreibziel
+      // dagegen. Ein Fehler hier ist ein Tool-Fehler, kein Orchestrator.
+      'factory/lib/write-guard.mjs',
+    ],
     suites: ['tools', 'toolCalls', 'safeEnv', 'pathsGuard', 'editRequired', 'editApproval', 'mcpSchemas'],
   },
   patches: {

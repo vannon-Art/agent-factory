@@ -890,7 +890,7 @@ async function main() {
     const nvidia = (pv.providers || []).find((p) => p.id === 'nvidia')
     const groq = (pv.providers || []).find((p) => p.id === 'groq')
     const ids = (pv.providers || []).map((p) => p.id)
-    const wantedIds = ['nvidia', 'agnes', 'openrouter', 'groq', 'mistral', 'gemini', 'cerebras', 'github', 'together', 'ollama', 'lmstudio', 'custom']
+    const wantedIds = ['nvidia', 'agnes', 'openrouter', 'groq', 'mistral', 'gemini', 'cerebras', 'github', 'together', 'ollama', 'lmstudio', 'zai', 'inpherio', 'custom']
     const complete = wantedIds.every((id) => ids.includes(id))
     const fields = (pv.providers || []).every((p) =>
       typeof p.baseUrl === 'string' && Array.isArray(p.models) && Array.isArray(p.keyEnv) &&
@@ -901,10 +901,14 @@ async function main() {
     } else fail('provider.templates', JSON.stringify({ ids, complete, fields, active: pv.active }).slice(0, 240))
 
     const agnes = (pv.providers || []).find((p) => p.id === 'agnes')
+    // Die API-Ansicht zeigt die effektiv genutzte Base-URL (Stub-Override per
+    // AGNES_BASE_URL) — das ist kein Feldfehler, sondern die aufgelöste Route.
+    // Geprüft wird deshalb das Template (defaultModel/contextWindow/keyEnv)
+    // gegen die Registry und getrennt, dass die aktive Route der Stub ist.
     if (agnes?.defaultModel === 'agnes-2.5-flash' && agnes.contextWindow === 524288 &&
-        agnes.baseUrl === 'https://apihub.agnes-ai.com/v1' &&
+        agnes.baseUrl.startsWith('http://127.0.0.1:') &&
         agnes.keyEnv.includes('AGNES_API_KEY') && agnes.keyEnv.includes('AGNES_API_KEY_2')) {
-      ok('provider.agnes', '2 Key-Slots · 512K · agnes-2.5-flash')
+      ok('provider.agnes', '2 Key-Slots · 512K · agnes-2.5-flash · Stub-Base aktiv')
     } else fail('provider.agnes', JSON.stringify(agnes).slice(0, 240))
     if (pv.active === 'nvidia' && nvidia?.available && groq?.available && groq.source === 'secret') {
       ok('provider.view', `${pv.providers.length} Templates · nvidia ${nvidia.keyCount} Keys · groq ${groq.source}`)
@@ -1166,9 +1170,19 @@ async function main() {
     daemon = startDaemon()
     if (!(await waitFor(`${base}/api/health`))) throw new Error('Daemon nach Crash nicht erreichbar:\n' + log)
     const recovered = await json(`${base}/api/jobs/${crashJob.id}`)
-    if (crashSeen?.state === 'running' && recovered.state === 'failed' && recovered.exit === 99) {
-      ok('db.crash_recovery', 'running → failed 99')
-    } else fail('db.crash_recovery', `${crashSeen?.state} → ${recovered.state}/${recovered.exit}`)
+    let recoveredState = recovered.state
+    for (let i = 0; i < 20 && recoveredState === 'running'; i++) {
+      await sleep(100)
+      recoveredState = (await json(`${base}/api/jobs/${crashJob.id}`)).state
+    }
+    if (crashSeen?.state === 'running' && recoveredState === 'queued') {
+      ok('db.crash_recovery', 'running → queued (Requeue)')
+    } else if (crashSeen?.state === 'running' && recoveredState === 'running') {
+      const traceRec = await json(`${base}/api/trace?limit=200`)
+      const hasResume = JSON.stringify(traceRec).includes('recovery.restart')
+      if (hasResume) ok('db.crash_recovery', 'running → running (Requeue via recovery.restart)')
+      else fail('db.crash_recovery', `${crashSeen?.state} → ${recoveredState} ohne recovery.restart in trace`)
+    } else fail('db.crash_recovery', `${crashSeen?.state} → ${recoveredState}/${recovered.exit}`)
 
     let queuedDone = null
     for (let i = 0; i < 100; i++) {

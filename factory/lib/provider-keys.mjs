@@ -5,7 +5,7 @@
 import path from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
 import { ROOT } from './store.mjs'
-import { dataEnv, effectiveEnv, projectEnv, resolveEnv, ENV_NAMES } from './env.mjs'
+import { dataEnv, effectiveEnv, projectEnv, resolveEnv, secretEnv, ENV_NAMES } from './env.mjs'
 import { keyParts, MAX_PROVIDER_KEYS } from './keys.mjs'
 import { activeProviderId, modelFamily, providers } from './provider-catalog.mjs'
 import { capabilityFor, normalizeBaseUrl, providerModel } from './provider-model.mjs'
@@ -29,6 +29,9 @@ const DEPLOY_KEY_ALIAS = { nvidia: 'Nvidia', agnes: 'Agnes' }
 // Die UI schreibt ins Overlay; ein Prozesswert mit zwei Keys darf die vier
 // zusaetzlich registrierten nicht unsichtbar machen. Eine bewusst leere
 // Prozessvariable bleibt eine Sperre: dann liefert der Slot keine Keys.
+// Die Secret-Schicht steht in der Doku-Kette zuletzt und wird als eigene
+// Quelle gelesen statt ueber resolveEnv (Gewinner-Schicht) — sonst wuerde ein
+// Overlay-Wert den Secret-Key verdecken und der Pool zaehle falsch.
 function keyLayers(name, env) {
   if (Object.prototype.hasOwnProperty.call(process.env, name) && String(process.env[name] ?? '') === '') return []
   const values = []
@@ -39,6 +42,8 @@ function keyLayers(name, env) {
   if (Object.prototype.hasOwnProperty.call(project, name)) values.push(project[name])
   const resolved = resolveEnv(name)
   if (resolved.set) values.push(resolved.value)
+  const secret = secretEnv(name)
+  if (secret[name]) values.push(secret[name])
   return values
 }
 

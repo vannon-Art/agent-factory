@@ -121,7 +121,7 @@ Bytes, Zeilen, Typ und Kurzzweck steht in **`INVENTAR.csv`**; die Zahlen dort we
 | `npm run dev:ui` | Vite-Dev-Server mit API-Proxy | laufender Daemon (Port 7717) |
 | `npm test` | Standardlinie | `npm ci`; Browser-Teile siehe Abschnitt 8 |
 | `npm run test:deep` | Tiefenlauf | `npm ci` |
-| `npm run test:separated` | Mission, lokales Release, Progression seriell | `npm ci` |
+| `npm run test:separated` | Mission, lokales Release, Progression, Delegation, poolKeys seriell | `npm ci` |
 | `npm run assets:check` | Bilder aus dem Asset-Store prüfen | abgerufene Bilder |
 
 Standardadresse: `http://127.0.0.1:7717`. Port, Worker und Grenzen stehen in

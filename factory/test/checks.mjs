@@ -494,6 +494,8 @@ export const REQUIRED = {
     "domain.extract_fenced",
     "domain.job_state",
     "domain.normalize_contract",
+    "domain.normalize_empty_list",
+    "domain.normalize_lists",
     "domain.normalize_roles",
     "domain.session_turn",
     "domain.swarm_caps",
@@ -501,6 +503,7 @@ export const REQUIRED = {
     "domain.swarm_tasks",
     "domain.validate",
     "domain.validate_rejects",
+    "domain.validate_rejects_list",
     "domain.wants_orchestrator",
   ],
   "ereignisSprache": [

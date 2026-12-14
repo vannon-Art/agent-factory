@@ -1,5 +1,9 @@
-// Schluessel liegen in zwei Schichten: Projekt-.env (read-only im Container) und
-// eine beschreibbare Overlay-Datei im Datenverzeichnis. Die UI schreibt nur ins Overlay.
+// Schluessel liegen in vier Schichten: Prozessumgebung (gewinnt), beschreibbares
+// Overlay im Datenverzeichnis, Projekt-.env und zuletzt Deployment-Secrets als
+// Einzeldateien. Die UI schreibt nur ins Overlay. Die Secret-Schicht ist die
+// dokumentierte Wahrheitskette (factory/README.md): `FACTORY_SECRETS_DIR`
+// aendert den Pfad, der Dateiname ist exakt der Variablenname — ohne sie waeren
+// als Dateien gemountete Keys unsichtbar, obwohl Doku und UI sie versprechen.
 import path from 'node:path'
 import { existsSync, readFileSync, writeFileSync, renameSync, unlinkSync } from 'node:fs'
 import { DATA_DIR } from './db.mjs'
@@ -62,21 +66,88 @@ function readFileEnv(file) {
 export const projectEnv = () => readFileEnv(PROJECT_ENV)
 export const dataEnv = () => readFileEnv(ENV_FILE)
 
-// Overlay gewinnt gegen das Projekt, die Prozessumgebung gewinnt gegen beide.
-// Explizit gesetzte Variablen gewinnen auch als leerer Wert.
-export function effectiveEnv() {
-  return { ...projectEnv(), ...dataEnv(), ...process.env }
+// Deployment-Secrets: eine Datei je Variablenname. Default /run/secrets (Docker
+// secrets / systemd credentials), per FACTORY_SECRETS_DIR verschiebbar — die
+// Tests zeigen darauf, damit kein Lauf fremde Shell-Werte erbt. Gelesen wird
+// bei jedem Zugriff frisch: eine rotierte Secret-Datei darf ohne Neustart
+// wirken, ein Cache wuerde den alten Wert weitergeben. Der Wert wird getrimmt
+// (Editoren und Mounts legen gern ein Newline an) und nur hier gelesen;
+// nach aussen geht er nie.
+
+function secretDir(env = process.env) {
+  const dir = String(env.FACTORY_SECRETS_DIR || '').trim()
+  return dir || '/run/secrets'
 }
+
+// Eine Secret-Datei je Name. Fehlender Ordner oder fehlende Datei ist kein
+// Fehler, sondern "kein Wert aus dieser Schicht". Der Name muss ein reiner
+// Variablenname sein — Pfad-Traversal durch einen korrupten Aufruf gibt es
+// nicht, weil wir nur den exakten Namen als Dateiname lesen.
+export function secretEnv(name, env = process.env) {
+  const clean = String(name || '').trim()
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(clean)) return {}
+  let text
+  try { text = readFileSync(path.join(secretDir(env), clean), 'utf8') } catch { return {} }
+  const value = text.replace(/\r?\n$/, '').trim()
+  return value ? { [clean]: value } : {}
+}
+
+function secretValue(name, env = process.env) {
+  const map = secretEnv(name, env)
+  return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : null
+}
+
+// Overlay gewinnt gegen das Projekt, die Prozessumgebung gewinnt gegen beide:
+// explizit gesetzte Variablen gewinnen auch als leerer Wert. Die Secret-Schicht
+// steht in der Doku-Kette zuletzt und wird deshalb in effectiveEnv nur als
+// Fallback ergaenzt — sie setzt nie einen Wert, der in einer hoeheren Schicht
+// schon steht; resolveEnv sagt denselben Rang aus.
+export function effectiveEnv() {
+  const base = { ...projectEnv(), ...dataEnv(), ...process.env }
+  // Nur Schluessel ergaenzen, die nirgends stehen. Die Secret-Datei macht den
+  // Namen nicht zu einem Schicht-Gewinner: eine gesetzte Variable (auch leer)
+  // bleibt die Wahrheit, und die Secret-Schicht fuellt nur Luecken.
+  for (const name of KNOWN_SECRET_NAMES) {
+    if (base[name] !== undefined) continue
+    const value = secretValue(name)
+    if (value !== null) base[name] = value
+  }
+  return base
+}
+
+// Namen, fuer die eine Secret-Datei sinnvoll ist: alle, die der Router liest.
+// Die Liste ist bewusst klein und fest (ENV_NAMES plus die dokumentierten
+// Provider-Key-Namen aus README/Template), weil effectiveEnv auf jedem
+// Provider-Aufruf laeuft und keinen Katalog-Import ziehen darf (Import-Kreis:
+// provider-catalog liest effectiveEnv). Ein neuer Provider-Key braucht hier
+// eine Zeile — sichtbar, statt still aus einem Cache zu fehlen.
+const KNOWN_SECRET_NAMES = [
+  ...ENV_NAMES,
+  'AGNES_API_KEY', 'AGNES_API_KEY_2', 'ANTHROPIC_API_KEY', 'CEREBRAS_API_KEY',
+  'CUSTOM_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GROQ_API_KEY',
+  'INPHERIO_API_KEY', 'MISTRAL_API_KEY', 'OLLAMA_API_KEY', 'OPENAI_API_KEY',
+  'OPENROUTER_API_KEY', 'TOGETHER_API_KEY', 'ZAI_API_KEY',
+  'GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'GITHUB_OAUTH_SCOPES',
+  'GITHUB_REDIRECT_URI',
+]
 
 export function resolveEnv(name, layers = {}) {
   const proc = layers.process || process.env
   const data = layers.data || dataEnv()
   const project = layers.project || projectEnv()
+  const secret = Object.prototype.hasOwnProperty.call(layers, 'secret')
+    ? layers.secret
+    : secretValue(name, proc)
   const source =
     proc[name] !== undefined ? 'process' :
     Object.prototype.hasOwnProperty.call(data, name) ? 'data' :
-    Object.prototype.hasOwnProperty.call(project, name) ? 'project' : null
-  const value = source === 'process' ? proc[name] : source === 'data' ? data[name] : source === 'project' ? project[name] : ''
+    Object.prototype.hasOwnProperty.call(project, name) ? 'project' :
+    secret !== null ? 'secret' : null
+  const value =
+    source === 'process' ? proc[name] :
+    source === 'data' ? data[name] :
+    source === 'project' ? project[name] :
+    source === 'secret' ? secret : ''
   return { name, value: value ?? '', source, set: Boolean(String(value ?? '').trim()) }
 }
 
