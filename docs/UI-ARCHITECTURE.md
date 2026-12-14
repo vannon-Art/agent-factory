@@ -101,6 +101,11 @@ bleiben als `idle` im Graph.
   Hält nur lokale Ansicht; keine Runtime-Änderung.
 - `BureauStage.jsx` — DOM-Bühne: Räume, Möbel, Figuren, Labels, Canvas/WebGL.
 - `BureauContext.jsx` — kontextuelles Panel für Auswahl und Lage.
+- `factory/web/drawers/*` — je Akte ein eigenes Modul: Job, Agent, Thread,
+  Performance, Job-Tabelle. Gemeinsamer Kopf und Skill-Vorschau liegen in
+  `drawers/common.jsx`.
+- `DrawerHost.jsx` — nur Rahmen, Fokusfalle, Rückweg und Scroll. Es kennt
+  keine Akteninhalte und keine Fachlogik.
 - `BureauCanvas.jsx` / `BureauWebGL.jsx` — dünne React-Hüllen um die reinen
   Zeichenmodule; sie kennen keine Fachlogik.
 - `AgentSprite.jsx` — Ganzkörperpose oder Rollenzeichen, mit Fallback auf
@@ -149,7 +154,6 @@ einen eigenen Schnitt und eigene Prüfung.
 |---|---:|---|
 | `factory/ui/theme-base.css` | 4606 | Tokens, Grundtypen, Komponenten-Stile in drei Dateien; kein Verhaltenswechsel |
 | `factory/ui/store.js` | 1745 | Store-Kern, Selektoren, Polling in getrennte Module |
-| `factory/web/DrawerHost.jsx` | 858 | je Drawer eine Datei plus gemeinsamer Rahmen (nächster Schnitt) |
 | `factory/web/OrchestratorChatPanel.jsx` | 793 | Chat-Liste, Composer, Anhänge, Scroll-Logik |
 | `factory/ui/theme-l4.css` | 1515 | Panel-Stile je Bereich |
 

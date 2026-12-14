@@ -2,7 +2,7 @@
 // Prioritaeten, Burst-Queueing & Coalescing, Ueberlast-Gruppierung, Fokus-/Pointer-
 // Verhalten, Reduced-Motion und adaptives Parallel-Limit pro Qualitaetsstufe.
 import { DAEMON, PROVIDER, SLOTS } from '/ui/graph-geometry.js'
-import { SKILL_CHOREOGRAPHIES, SKILL_EVENT_CLASSES, skillEventClass } from '/ui/scheduler-skills.js'
+import { SKILL_CHOREOGRAPHIES, SKILL_EVENT_CLASSES, isSkillEvent, skillEventClass } from '/ui/scheduler-skills.js'
 import { priorityOf } from '/ui/scheduler-priority.js'
 
 export const EVENT_CLASSES = Object.freeze([

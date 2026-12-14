@@ -188,6 +188,10 @@ const cases = [
     must(await page.evaluate(() => document.activeElement?.id) === 'task', '/ fokussiert das Auftragsfeld nicht')
   }],
   ['taste.c', async (page) => {
+    // Der vorige Fall hat absichtlich `#task` fokussiert. Ein globaler
+    // Shortcut gilt nur ausserhalb von Eingabefeldern; sonst wuerde `c`
+    // als Text im Auftrag landen.
+    await page.evaluate(() => document.activeElement?.blur?.())
     await page.keyboard.press('c')
     must(await page.locator('.rail-tab', { hasText: 'Chat' }).getAttribute('aria-selected') === 'true', 'c wechselt nicht ins Buero')
     must(await waitFor(async () => await page.evaluate(() => document.activeElement?.id) === 'task'), 'c fokussiert das Auftragsfeld nicht')
