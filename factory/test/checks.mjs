@@ -156,6 +156,7 @@ export const REQUIRED = {
     "ci.docs_area",
     "ci.docs_node_image",
     "ci.inventory_is_docs",
+    "ci.root_docs_are_docs",
     "ci.tools_area",
     "ci.unknown_is_error",
     "ci.fast_only",
@@ -165,7 +166,8 @@ export const REQUIRED = {
     "ci.yaml_fast_flag",
     "ci.resolve_base_skips_null_sha",
     "ci.resolve_base_prefers_mr",
-    "ci.changed_files_untracked"
+    "ci.changed_files_untracked",
+    "ci.changed_files_excludes_ignored"
   ],
   "catchLogs": [
     "catch.events_frame_logged",

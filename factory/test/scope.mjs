@@ -89,7 +89,7 @@ export const AREAS = Object.freeze({
   // Doku und Inventar: kein Fachverhalten, aber Gate 0 misst genau ihre
   // Bytes. Ein Doku-Commit ohne diesen Bereich liefe nie durch eine Pruefung.
   docs: {
-    prefixes: ['docs/', 'factory/docs-dataflow/', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE'],
+    prefixes: ['docs/', 'factory/docs-dataflow/', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE'],
     suites: ['baselineGate'],
   },
   identity: {

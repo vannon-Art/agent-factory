@@ -1,16 +1,7 @@
-# GitLab-Gate. Der Plan-Job liest den Diff und erzeugt eine Child-Pipeline:
-# ein Job je betroffenem Bereich, alle parallel. Auf dem Default-Branch laeuft
-# das volle Gate plus der separierte Block.
-#
-# Die Zuordnung Pfad -> Bereich -> Suiten steht in `factory/test/scope.mjs`.
-# Hier steht keine zweite Liste.
-#
-# Lokal dieselbe Logik ohne GitLab:
-#   npm test                 # nur eigene Aenderungen, nur schnelle Suiten
-#   npm run test:scope       # betroffene Bereiche, alle Suiten
-#   npm run test:full        # das volle Gate
+# GitLab-Gate. Ein Merge-Request prueft den Diff in einem normalen Scope-Job.
+# Die Zuordnung Pfad -> Bereich -> Suiten steht ausschliesslich in factory/test/scope.mjs.
+# Auf main laufen das volle Gate, der separierte Block und die Heavy-Pruefungen.
 stages:
-  - plan
   - test
   - gate
   - separated
@@ -22,6 +13,9 @@ stages:
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # Verhindert doppelte Branch-Pipelines, wenn bereits ein Merge Request offen ist.
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "web"'
@@ -34,38 +28,35 @@ default:
     when:
       - runner_system_failure
 
-plan:
-  stage: plan
-  # Der Planer liest `git diff`; das schlanke Image hat kein Git-Binary.
-  image: node:26-bookworm
-  variables:
-    GIT_DEPTH: "0"
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
-  script:
-    - node factory/tools/ci-plan.mjs --out scope.yml
-  artifacts:
-    paths:
-      - scope.yml
-    expire_in: 1 day
-
+# Ein Runner, ein diff-basierter Scope-Lauf. Keine dynamische Child-Pipeline:
+# der bisherige Bridge-Trigger scheiterte wiederholt nach erfolgreichem Plan
+# und hochgeladenem Artefakt, ohne jemals eine Child-Pipeline anzulegen.
 scope:
   stage: test
-  # Trigger-Jobs fahren kein Script und nehmen kein `image`; die Child-Jobs
-  # bringen ihr eigenes mit.
+  image: node:26-bookworm
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    # Ein manueller Lauf auf dem Default-Branch faehrt schon `gate`; der
-    # Bereichsplan waere dort ein zweiter Vollauf.
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
     - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH'
-  needs:
-    - plan
-  trigger:
-    include:
-      - artifact: scope.yml
-        job: plan
-    strategy: depend
+  variables:
+    GIT_DEPTH: "0"
+    FACTORY_TEST_JOBS: "2"
+    FACTORY_TEST_YIELD: "0"
+    FACTORY_STRICT_REQUIRED: "1"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npx --no-install playwright-core install --with-deps chromium
+  script:
+    - |
+      BASE_SHA="$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+      if [ -z "$BASE_SHA" ]; then BASE_SHA="origin/main"; fi
+      node factory/test/verify.mjs --scope auto --base "$BASE_SHA" --fast
+  timeout: 30m
 
 # Ab hier: Default-Branch. Das Gate ist die Standardlinie (fast-Pool), der
 # separierte Block laeuft parallel dazu. Beide zusammen sind der Stand, den

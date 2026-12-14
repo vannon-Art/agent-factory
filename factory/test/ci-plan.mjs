@@ -38,6 +38,14 @@ ok('ci.docs_node_image', docsYaml.includes('scope-docs:') && docsYaml.includes(N
 const inventoryPlan = planFor(['INVENTAR.csv'], { includeDependents: false })
 ok('ci.inventory_is_docs', inventoryPlan.areas.includes('docs'), inventoryPlan.areas.join(','))
 
+const rootDocsPlan = planFor(
+  ['README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff'],
+  { includeDependents: false },
+)
+ok('ci.root_docs_are_docs',
+  rootDocsPlan.areas.includes('docs') && rootDocsPlan.suites.includes('baselineGate'),
+  `${rootDocsPlan.areas.join(',')} · ${rootDocsPlan.suites.join(',')}`)
+
 const toolsPlan = planFor(['factory/tools/ci-plan.mjs'], { includeDependents: false })
 ok('ci.tools_area', toolsPlan.areas.includes('tests') && toolsPlan.suites.includes('ciPlan'),
   `${toolsPlan.areas.join(',')} · ${toolsPlan.suites.join(',')}`)
@@ -73,8 +81,12 @@ ok('ci.resolve_base_skips_null_sha',
 ok('ci.resolve_base_prefers_mr',
   resolveBase('', { CI_MERGE_REQUEST_DIFF_BASE_SHA: 'mr-base' }, fakeGit(['mr-base', 'HEAD~1'])) === 'mr-base')
 
+let excludesIgnoredFiles = false
 const fakeDiff = (command, args) => {
-  if (args.includes('--others')) return { status: 0, stdout: 'b.mjs\nc.mjs\n' }
+  if (args.includes('--others')) {
+    excludesIgnoredFiles = args.includes('--exclude-standard')
+    return { status: 0, stdout: 'b.mjs\nc.mjs\n' }
+  }
   if (args.includes('--diff-filter')) return { status: 0, stdout: '' }
   if (args[0] === 'diff') return { status: 0, stdout: 'a.mjs\nb.mjs\n' }
   return { status: 1, stdout: '' }
@@ -82,6 +94,8 @@ const fakeDiff = (command, args) => {
 const files = changedFiles('HEAD', fakeDiff)
 ok('ci.changed_files_untracked',
   JSON.stringify(files) === JSON.stringify(['a.mjs', 'b.mjs', 'c.mjs']), files.join(','))
+ok('ci.changed_files_excludes_ignored', excludesIgnoredFiles,
+  'git ls-files --others muss --exclude-standard verwenden')
 
 if (failed) {
   console.log(`${failed} Pruefung(en) rot`)

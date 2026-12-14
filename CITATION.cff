@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the repository and version below."
+title: "Factory_PreRelease"
+type: software
+authors:
+  - name: "Vannon"
+version: "0.0.19"
+abstract: >-
+  Local agent runtime with SQLite persistence, provider and model routing,
+  delegated jobs, contracts, a React control room, and evidence-based release
+  gates.
+keywords:
+  - agent-runtime
+  - orchestration
+  - model-routing
+  - developer-tools
+  - release-gates
+license: "AGPL-3.0-or-later"
+repository-code: "https://gitlab.com/solo-group3550250/factory-prerelease"
