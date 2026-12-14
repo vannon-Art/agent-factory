@@ -34,17 +34,17 @@
         },
         "context": {
           "maxBytes": 4000000,
-          "sessionBudgetBytes": 64000,
-          "sessionBudgetMaxBytes": 256000,
-          "sessionContextBytes": 16000,
+          "sessionBudgetBytes": 128000,
+          "sessionBudgetMaxBytes": 512000,
+          "sessionContextBytes": 32000,
           "sessionNoteMaxBytes": 1600,
-          "sessionSummaryMaxChars": 900,
-          "sessionDigestMaxBytes": 32000,
+          "sessionSummaryMaxChars": 1800,
+          "sessionDigestMaxBytes": 64000,
           "archiveRetentionDays": 30
         },
         "compression": {
           "enabled": true,
-          "maxDigestChars": 9000,
+          "maxDigestChars": 14000,
           "levels": {
             "agent": {
               "ratio": 0.82,
@@ -113,17 +113,17 @@
         },
         "context": {
           "maxBytes": 4000000,
-          "sessionBudgetBytes": 64000,
-          "sessionBudgetMaxBytes": 256000,
+          "sessionBudgetBytes": 128000,
+          "sessionBudgetMaxBytes": 512000,
           "sessionContextBytes": 8192,
           "sessionNoteMaxBytes": 1600,
-          "sessionSummaryMaxChars": 900,
-          "sessionDigestMaxBytes": 32000,
+          "sessionSummaryMaxChars": 1800,
+          "sessionDigestMaxBytes": 64000,
           "archiveRetentionDays": 30
         },
         "compression": {
           "enabled": true,
-          "maxDigestChars": 9000,
+          "maxDigestChars": 14000,
           "levels": {
             "agent": {
               "ratio": 0.82,
