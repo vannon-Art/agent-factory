@@ -13585,6 +13585,26 @@ var K = (e, t = "Die Gilde") => cr(e) || t, lr = (e) => typeof e == "string" ? e
 		say: () => ({ was: "Die Bewertung des Wegs ließ sich nicht speichern; der Lauf blieb davon unberührt." })
 	},
 	{
+		test: (e) => e === "routing.dispatch",
+		say: (e) => ({ was: `${K(e.role)} hat einen Auftrag auf den Weg geschickt.` })
+	},
+	{
+		test: (e) => e === "routing.agent_spawn",
+		say: (e) => ({ was: `${K(e.role)} ist neu in der Gilde und einsatzbereit.` })
+	},
+	{
+		test: (e) => e === "routing.agent_retired",
+		say: (e) => ({ was: `${K(e.role)} ist aus dem Dienst geschieden.` })
+	},
+	{
+		test: (e) => e === "routing.role_switch",
+		say: (e) => e.action === "remove" ? { was: `Die Rolle ${K(e.role)} ist aus der Fabrik entfernt worden.` } : { was: `Die Rolle ${K(e.role)} ist neu in der Fabrik.` }
+	},
+	{
+		test: (e) => e === "routing.role_mode",
+		say: (e) => ({ was: `${K(e.role)} hat ihren Arbeitsmodus gewechselt.` })
+	},
+	{
 		test: (e) => e === "board.post",
 		say: (e) => ({ was: `${K(e.author)} hat eine Frage im Forum geöffnet.` })
 	},

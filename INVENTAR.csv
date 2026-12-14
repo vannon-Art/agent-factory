@@ -726,7 +726,7 @@
 "factory/tools/theme-shots.mjs","factory/tools","1995","47","mjs","Beleg fuer das Farbexperiment: rendert die echte Oberflaeche aus dem Daemon"
 "factory/tools/version-bump.mjs","factory/tools","2893","66","mjs","!/usr/bin/env node"
 "factory/tools/version-check.mjs","factory/tools","3540","93","mjs","!/usr/bin/env node"
-"factory/ui-dist/l4-app.js","factory/ui-dist","831979","24344","js","\0rolldown/runtime.js"
+"factory/ui-dist/l4-app.js","factory/ui-dist","832705","24364","js","\0rolldown/runtime.js"
 "factory/ui/agent-atomizer.png","factory/ui","51552","0","png","—"
 "factory/ui/agent-basher.png","factory/ui","68708","0","png","—"
 "factory/ui/agent-code-researcher.png","factory/ui","61641","0","png","—"
