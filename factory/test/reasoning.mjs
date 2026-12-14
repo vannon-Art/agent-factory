@@ -90,7 +90,7 @@ try {
   // was am Job landet, entscheidet `chat()`. Genau das war offen (R3).
   const { chat } = await import('../lib/llm.mjs')
   const model = {
-    id: 'stub-think', baseUrl: 'http://stub.invalid/v1', auth: 'bearer', supportsTools: true,
+    id: 'stub-think', baseUrl: 'http://stub.localhost/v1', auth: 'bearer', supportsTools: true,
     maxTokens: 64, contextWindow: 100000, capability: { supportsThinking: true },
   }
   const bodies = []

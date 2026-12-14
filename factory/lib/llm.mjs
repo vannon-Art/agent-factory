@@ -185,10 +185,10 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
       allowedEfforts: route.model.capability?.reasoningEfforts || null,
     })
     recordReasoningChoice(jobId, reasoningEffort)
+    const request = buildRequest({ route, keyIndex, messages, toolDefs, finalOnly, config, reasoningEffort })
     let response
     let status = 0
     try {
-      const request = buildRequest({ route, keyIndex, messages, toolDefs, finalOnly, config, reasoningEffort })
       response = await fetch(request.url, request.init)
       status = response.status
     } catch (error) {
