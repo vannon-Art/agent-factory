@@ -13400,6 +13400,22 @@ var W = (e, t = "Die Gilde") => ur(e) || t, dr = (e) => typeof e == "string" ? e
 		say: (e) => ({ was: `${W(e.role)} hat das Ergebnis in die vereinbarte Form gebracht.` })
 	},
 	{
+		test: (e) => e === "job.result_refused",
+		say: (e) => ({
+			was: `${W(e.role)} hat ein Ergebnis abgegeben, das keinen Diff und keine gemessene Zahl trägt.`,
+			warum: "Ein Bericht ohne prüfbares Ergebnis ist keine Arbeit.",
+			dann: "Lass die Rolle den Diff oder die Messung nachliefern."
+		})
+	},
+	{
+		test: (e) => e === "job.result_escalated",
+		say: (e) => ({
+			was: `Das Ergebnis von ${W(e.role)} ist strittig; die nächste Ebene entscheidet.`,
+			warum: "Die Rolle hat kein prüfbares Ergebnis geliefert.",
+			dann: "Warte auf die Entscheidung des Panels."
+		})
+	},
+	{
 		test: (e) => e === "job.inbox_delivered",
 		say: (e) => ({
 			was: `${W(e.role)} hat eine neue Nachricht erhalten.`,
