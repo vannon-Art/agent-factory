@@ -1,4 +1,9 @@
-// FX-Overlay: ein Canvas ueber der Szene, raeumlich maskiert.
+// FX-Overlay: ein eigenes Canvas ueber der Szene, raeumlich maskiert.
+//
+// Einsatz: eigenes Canvas-Element ueber der Buehne, ausdruecklich keine Schicht
+// in `BureauStage` — die Buehne wird gerade umgebaut, und ein Interface, das
+// sich bewegt, ist kein Fundament. Die Maske kommt aus `layout-mask.js`
+// (Fenster und Figuren aus `bureau-layout.js`), nicht aus diesem Modul.
 //
 // Warum ein eigener Puffer: Die Partikel werden erst auf eine leere Flaeche
 // gezeichnet und dann mit `destination-in` an der Maske beschnitten. Damit ist
@@ -20,7 +25,8 @@
 // `auto: false` schaltet die eigene rAF-Schleife ab; dann treibt der zentrale
 // Scheduler (`factory/ui/scheduler.js`) den Layer mit `advance(ms)` und
 // `render()`. Zwei Uhren nebeneinander waeren genau der zweite Animationspfad,
-// den die UI-Architektur verbietet.
+// den die UI-Architektur verbietet — im Buero laeuft der Layer deshalb nur im
+// Scheduler-Takt.
 import { buildMaskPath, maskBounds, normalizeMask } from './mask.js'
 import { createRng, createWind } from './wind.js'
 import { createWeather } from './weather.js'

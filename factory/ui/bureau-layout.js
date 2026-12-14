@@ -148,3 +148,45 @@ export function targetFor(station, state) {
   if (state === 'talk') return { x: room.talk[0], y: room.talk[1] }
   return { x: station.x, y: station.y }
 }
+
+// Fensterflaechen der Rueckwand (Reihe `y: 56 ... 330`). Sie stehen hier und
+// nicht im FX-Layer: wer die Wand verschiebt, verschiebt das Licht mit. Der
+// FX-Adapter rechnet diese Rechtecke nur um, er erfindet keine Koordinaten.
+export const BUREAU_WINDOWS = Object.freeze([
+  Object.freeze({ id: 'ceo-window', room: 'ceo', x: 32, y: 68, w: 166, h: 140 }),
+  Object.freeze({ id: 'office-window', room: 'office', x: 232, y: 68, w: 256, h: 140 }),
+  Object.freeze({ id: 'workshop-window', room: 'workshop', x: 522, y: 68, w: 226, h: 140 }),
+  Object.freeze({ id: 'wall-window', room: 'wall', x: 782, y: 68, w: 246, h: 140 }),
+])
+
+// Zwei Fassungen je Fenster, getrennt durch die Mittelsprosse. Die Sprosse
+// selbst bekommt keinen Effekt: sie liegt vor dem Wetter, nicht dahinter.
+export function windowPanes(win, gap = 6) {
+  if (!win) return []
+  const half = gap / 2
+  const midX = win.x + win.w / 2
+  const inset = gap
+  return [
+    Object.freeze({ type: 'rect', x: win.x + inset, y: win.y + inset, w: midX - win.x - inset - half, h: win.h - inset * 2 }),
+    Object.freeze({ type: 'rect', x: midX + half, y: win.y + inset, w: win.x + win.w - midX - inset - half, h: win.h - inset * 2 }),
+  ]
+}
+
+// Silhouette einer Figur an einem Platz, in Layoutkoordinaten. Kopf oben,
+// Fuesse auf dem Bodenkontakt. Dieselbe Punktliste kann die FX-Maske und eine
+// spaetere Trefferflaeche nutzen — eine zweite Figurengeometrie waere genau die
+// Stelle, an der Bild und Maske auseinanderlaufen.
+export function figureSilhouette(station, { height = 168 } = {}) {
+  const scale = Number(station?.scale) || 1
+  const h = height * scale
+  const cx = Number(station?.x) || 0
+  const foot = Number(station?.y) || 0
+  const round = (value) => Math.round(value * 10) / 10
+  const p = (dx, dy) => [round(cx + dx * h), round(foot + dy * h)]
+  return [
+    p(-0.05, -1), p(0.05, -1), p(0.062, -0.95), p(0.048, -0.9),
+    p(0.075, -0.86), p(0.125, -0.78), p(0.135, -0.5), p(0.11, -0.2),
+    p(0.075, 0), p(-0.075, 0), p(-0.11, -0.2), p(-0.135, -0.5),
+    p(-0.125, -0.78), p(-0.075, -0.86), p(-0.048, -0.9), p(-0.062, -0.95),
+  ]
+}

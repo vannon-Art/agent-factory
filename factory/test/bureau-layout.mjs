@@ -6,8 +6,10 @@ import { register } from 'node:module'
 register(new URL('./ui-app-loader.mjs', import.meta.url))
 
 const {
-  BUREAU_ROOMS, BUREAU_STATIONS, assignStations, pathFor, roomForRole, targetFor,
+  BUREAU_ROOMS, BUREAU_STATIONS, BUREAU_WINDOWS, assignStations, figureSilhouette,
+  pathFor, roomById, roomForRole, targetFor, windowPanes,
 } = await import('../ui/bureau-layout.js')
+const { buildBureauMask, figureMask, windowMask } = await import('../ui/fx/layout-mask.js')
 const { routeFrom, samplePath, pathLength } = await import('../ui/bureau-motion.js')
 const { drawBureauFloor, FLOOR_TOP } = await import('../ui/bureau-canvas.js')
 const { createRainLayer } = await import('../ui/bureau-webgl.js')
@@ -77,6 +79,30 @@ try { drawBureauFloor(ctx, { width: 1060, height: 560, scene, time: 1000 }) } ca
 ok('canvas.draws', !drawError && calls > 10, drawError?.message || `${calls} Aufrufe`)
 ok('canvas.empty_safe', (() => { try { drawBureauFloor(ctx, { width: 0, height: 0, scene }); return true } catch { return false } })())
 ok('webgl.null_safe', createRainLayer(null) === null, 'ohne Canvas kein Layer')
+
+// --- Fenster, Figuren, FX-Maske: Geometrie statt Behauptung ----------------
+ok('windows.four', BUREAU_WINDOWS.length === 4, BUREAU_WINDOWS.map((win) => win.id).join(','))
+// Ein Fenster ausserhalb seines Raums waere ein Fenster an der falschen Wand.
+const windowsOutside = BUREAU_WINDOWS.filter((win) => {
+  const room = roomById(win.room)
+  return !room || win.x < room.x || win.y < room.y || win.x + win.w > room.x + room.w || win.y + win.h > room.y + room.h
+})
+ok('windows.inside_room', windowsOutside.length === 0, windowsOutside.map((win) => win.id).join(', '))
+const panes = BUREAU_WINDOWS.flatMap((win) => windowPanes(win))
+ok('windows.panes', panes.length === BUREAU_WINDOWS.length * 2 && panes.every((pane) => pane.w > 0 && pane.h > 0), `${panes.length} Fassungen`)
+const sil = figureSilhouette(station)
+ok('figure.silhouette_points', sil.length >= 8 && sil.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)), `${sil.length} Punkte`)
+const silTop = Math.min(...sil.map(([, y]) => y))
+const silFoot = Math.max(...sil.map(([, y]) => y))
+ok('figure.silhouette_stands', silFoot === station.y && silTop < station.y - 100, `${silTop}..${silFoot} bei y=${station.y}`)
+const bigger = figureSilhouette({ ...station, scale: station.scale + 0.2 })
+ok('figure.silhouette_scales', Math.min(...bigger.map(([, y]) => y)) < silTop, 'groessere Figur ist hoeher')
+const occupied = [station, BUREAU_STATIONS.find((entry) => entry.id === 'forge-2')]
+const maskShapes = buildBureauMask(occupied)
+ok('mask.windows_plus_figures', maskShapes.length === panes.length + occupied.length, `${maskShapes.length} Formen`)
+ok('mask.types', maskShapes.every((shape) => shape.type === 'rect' || shape.type === 'polygon'))
+ok('mask.windows_only_without_agents', buildBureauMask([]).length === windowMask().length && figureMask([]).length === 0)
+ok('mask.station_without_coordinates', figureMask([{ id: 'kaputt' }]).length === 0, 'keine Zahl, keine Maske')
 
 console.log(failed ? `\n${failed} von ${checks} Pruefungen fehlgeschlagen` : `\n${checks} Pruefungen bestanden`)
 process.exit(failed ? 1 : 0)
