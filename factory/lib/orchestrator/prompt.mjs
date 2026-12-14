@@ -57,6 +57,28 @@ export function blockedWritesOf(jobId) {
   return out
 }
 
+// Erfolgreiche Schreibaufrufe dieses Jobs. Das ist der Diff-Beleg aus dem
+// Trace, keine Behauptung des Modells: nur `ok: true` und nur die beiden
+// Schreibwerkzeuge zaehlen. Ein Pfad zaehlt einmal, auch wenn er zweimal
+// geschrieben wurde.
+export function successfulWritesOf(jobId) {
+  const id = String(jobId || '')
+  if (!id) return []
+  const rows = all(
+    `SELECT data FROM events WHERE type = 'tool.call' AND data LIKE ?`,
+    `%"jobId":"${id}"%`,
+  )
+  const targets = new Set()
+  for (const row of rows) {
+    let payload
+    try { payload = JSON.parse(String(row.data || '{}')) } catch { continue }
+    if (payload.jobId !== id || payload.ok !== true) continue
+    if (payload.werkzeug !== 'write_file' && payload.werkzeug !== 'replace_in_file') continue
+    targets.add(String(payload.ziel || `call:${targets.size}`))
+  }
+  return [...targets]
+}
+
 export function directChildren(jobId) {
   return all(
     `SELECT rowid, id, role, state, status, exit, contract, result_preview, replaces_job_id

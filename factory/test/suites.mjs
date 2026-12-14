@@ -152,6 +152,10 @@ export const NATIVE_SUITES = [
   // Verbindliches Battle: nicht einordenbare Loesung -> Runden ohne Cap ->
   // Ergebnis oder Veto-Eskalation. Reine Regeln, kein Modell, kein Netz.
   { key: 'battleMandatory', script: 'battle-mandatory.mjs', estMs: 700, fast: true },
+  // Statuspfad: partial braucht einen Eingang, Erkundung braucht Diff oder
+  // Messung, fehlendes Ergebnis eskaliert statt zu blocken. Reine Regeln plus
+  // Temp-DB fuer den Trace-Beleg.
+  { key: 'resultEvidence', script: 'result-evidence.mjs', estMs: 700, fast: true },
   // Die 19 Markdown-Skills als ausfuehrbare Pruefer: Registry, gute und
   // schlechte Belege je Skill. Kein Modell, kein Netz.
   { key: 'skillScripts', script: 'skill-scripts.mjs', estMs: 900, fast: true },

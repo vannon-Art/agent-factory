@@ -38,6 +38,7 @@
     "test:delegation": "node factory/test/delegation-loop.mjs",
     "test:scope": "node factory/test/verify.mjs --scope",
     "test:scope:auto": "node factory/test/verify.mjs --scope auto",
+    "test:result-evidence": "node factory/test/result-evidence.mjs",
     "test:deep:e2e": "node factory/test/verify.mjs --deep --e2e",
     "test:e2e:live": "node factory/test/e2e-live.mjs",
     "test:e2e": "node factory/test/e2e.mjs",
