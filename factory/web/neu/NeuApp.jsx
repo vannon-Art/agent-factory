@@ -5,24 +5,31 @@ import {
   jobDetail, enqueueJob, messageJob, cancelJob, jobGroup, stateLabel,
 } from './api.js'
 import { buildMessages, needsQuestion, planIntent, roleFromHint, situationLine } from './chat-model.mjs'
-import { useReducedMotion, usePerformanceGuard, diffEvents } from './motion.js'
+import { useReducedMotion, usePerformanceGuard } from './motion.js'
+import { jobEvents, levelEvent } from './events.mjs'
+import { playSound, unlockSound } from './sound.mjs'
+import { readSettings, writeSettings, effectiveReduced, vibrate } from './settings.mjs'
 import { Chat } from './Chat.jsx'
 import { Scene } from './Scene.jsx'
 import { Queue } from './Queue.jsx'
+import { Missions } from './Missions.jsx'
 import { Figures } from './Figures.jsx'
 import { Fusion } from './Fusion.jsx'
 import { Forum } from './Forum.jsx'
 import { Tech } from './Tech.jsx'
+import { Settings } from './Settings.jsx'
+import { Onboarding, onboardingDone, setOnboardingDone } from './Onboarding.jsx'
 import './tokens.css'
 import './neu.css'
 import './stage.css'
 
 // Die Oberfläche: Chat ist der Eingang, die Bühne ist der Zustand.
 // Genau ein Eingabeweg (das Chatfeld). Alles andere ist Anzeige oder Technik
-// hinter einem Knopf. Fünf Ziele, je ein Tipp.
+// hinter einem Knopf. Sechs Ziele, je ein Tipp.
 const VIEWS = [
   { id: 'chat', label: 'Chat' },
   { id: 'quests', label: 'Quests' },
+  { id: 'missions', label: 'Missionen' },
   { id: 'figures', label: 'Figuren' },
   { id: 'fusion', label: 'Fusion' },
   { id: 'forum', label: 'Forum' },
@@ -64,6 +71,9 @@ export function NeuApp() {
   const [ready, setReady] = useState(false)
   const [view, setView] = useState('chat')
   const [techOpen, setTechOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settings, setSettings] = useState(() => readSettings())
+  const [onboardOpen, setOnboardOpen] = useState(() => !onboardingDone())
   const [sessionId, setSessionId] = useState(() => readStore(STORE.session, null))
   const [userMessages, setUserMessages] = useState(() => readStore(STORE.messages, []))
   const [localMessages, setLocalMessages] = useState([])
@@ -73,7 +83,12 @@ export function NeuApp() {
   const [fx, setFx] = useState(null)
   const [stageEnter, setStageEnter] = useState(false)
   const [prefill, setPrefill] = useState('')
-  const reduced = useReducedMotion()
+  const systemReduced = useReducedMotion()
+  const reduced = effectiveReduced(settings, systemReduced)
+
+  const changeSettings = useCallback((patch) => {
+    setSettings((prev) => writeSettings({ ...prev, ...patch }))
+  }, [])
 
   const health = useHealth()
   const status = useStatus(sessionId)
@@ -125,18 +140,24 @@ export function NeuApp() {
     return () => { alive = false }
   }, [terminalKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Ereignisse: nur echte Zustandswechsel erzeugen Effekte.
+  // Ereignisse: nur echte Zustandswechsel erzeugen Effekte (Katalog in
+  // events.mjs). Sound und Haptik folgen demselben Ereignis, nie allein.
   const previous = useRef({ jobs: [], level: null })
   const level = progression.data?.swarm ? Number(progression.data.swarm.avgLevel) : null
   useEffect(() => {
-    const events = diffEvents(previous.current, { jobs, level })
+    const events = [
+      ...jobEvents(previous.current.jobs, jobs),
+      levelEvent(previous.current.level, level),
+    ].filter(Boolean)
     previous.current = { jobs, level }
     if (!events.length) return
     const first = events[0]
     setFx({ kind: first.kind, key: first.jobId || 'level-' + (first.level || '') + '-' + jobs.length, at: Date.now() })
+    playSound(first.kind, { enabled: settings.sound, reduced })
+    vibrate(first.kind, settings)
     const timer = setTimeout(() => setFx(null), 1200)
     return () => clearTimeout(timer)
-  }, [jobs, level])
+  }, [jobs, level, settings, reduced])
 
   // Verwandlung: Arbeit läuft -> Bühne tritt ein. Danach bleibt sie ruhig.
   const isStage = running.length > 0
@@ -169,6 +190,8 @@ export function NeuApp() {
   }, [])
 
   const onSend = useCallback(async (text) => {
+    unlockSound()
+    playSound('send', { enabled: settings.sound, reduced })
     pushUser(text)
     setNotice(null)
     if (needsQuestion(text)) {
@@ -195,7 +218,7 @@ export function NeuApp() {
       say('Das ging nicht: ' + error.message, 'bad')
     }
     setSending(false)
-  }, [jobs, sessionId, pushUser, say])
+  }, [jobs, sessionId, pushUser, say, settings.sound, reduced])
 
   const onCancel = useCallback(async (id) => {
     try {
@@ -223,17 +246,27 @@ export function NeuApp() {
           <span><b>{waiting.length + (Number(s?.queue) || 0)}</b> wartend</span>
           <span className={blocked ? 'is-bad' : ''}><b>{blocked}</b> blockiert</span>
         </div>
-        <button
-          type="button"
-          className={'n-tech-toggle' + (techOpen ? ' is-on' : '')}
-          aria-expanded={techOpen}
-          onClick={() => setTechOpen((open) => !open)}
-        >
-          Technik
-        </button>
+        <div className="n-head-actions">
+          <button
+            type="button"
+            className={'n-tech-toggle' + (settingsOpen ? ' is-on' : '')}
+            aria-expanded={settingsOpen}
+            onClick={() => { unlockSound(); setSettingsOpen((open) => !open) }}
+          >
+            Einstellungen
+          </button>
+          <button
+            type="button"
+            className={'n-tech-toggle' + (techOpen ? ' is-on' : '')}
+            aria-expanded={techOpen}
+            onClick={() => setTechOpen((open) => !open)}
+          >
+            Technik
+          </button>
+        </div>
       </header>
 
-      <main className="n-main">
+      <main className={'n-main' + (view === 'chat' ? ' is-scene' : '')}>
         <div className="n-scene-col">
           {view === 'chat'
             ? (
@@ -250,6 +283,7 @@ export function NeuApp() {
             )
             : null}
           {view === 'quests' ? <Queue status={s} /> : null}
+          {view === 'missions' ? <Missions /> : null}
           {view === 'figures' ? <Figures status={s} progression={progression.data} /> : null}
           {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} /> : null}
           {view === 'forum' ? <Forum board={board} forum={forum} sessionId={sessionId} /> : null}
@@ -258,7 +292,6 @@ export function NeuApp() {
         {view === 'chat' ? (
           <div className="n-panel-col">
             {status.error ? <p className="n-card n-note-bad" role="status">Verbindung gestört: {status.error}</p> : null}
-            {s ? <p className="n-scene-live n-note">{situationLine(s)}</p> : null}
             <Chat
               messages={messages}
               onSend={onSend}
@@ -301,6 +334,19 @@ export function NeuApp() {
         agents={agents}
         health={health}
       />
+      <Settings
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        onChange={changeSettings}
+        onRestartOnboarding={() => { setSettingsOpen(false); setOnboardingDone(false); setOnboardOpen(true) }}
+      />
+      {onboardOpen && ready ? (
+        <Onboarding
+          onPrefill={(value) => { setPrefill(value); setView('chat') }}
+          onClose={() => setOnboardOpen(false)}
+        />
+      ) : null}
     </div>
   )
 }

@@ -64,11 +64,13 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
   })
 
   // 2. Auftraege: kleine Knoten eine Ebene tiefer, je Figur eine Kante.
-  for (const job of jobs.slice(-5)) {
+  //    Verteilung ueber die Breite statt fester 0,16-Schritte: bei fuenf
+  //    Auftraegen lief der letzte sonst aus dem Bild (Beleg 03).
+  const shownJobs = jobs.slice(-5)
+  shownJobs.forEach((job, position) => {
     const group = jobGroup(job.state)
     const name = nameFor(job.role || 'unbekannt')
-    const questsBefore = quests.length
-    const x = width * (0.18 + 0.16 * questsBefore)
+    const x = width * ((position + 1) / (shownJobs.length + 1))
     const id = 'job-' + job.id
     quests.push(id)
     nodes.push({
@@ -84,9 +86,10 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
     })
     edges.push({ from: id, to: 'fig-' + name, flow: group === 'laeuft' ? 1 : 0 })
     if (job.parentId) edges.push({ from: 'job-' + job.parentId, to: id, flow: group === 'laeuft' ? 0.8 : 0 })
-  }
+  })
 
   // 3. Gilden: eine ruhige Reihe am unteren Rand, nur Zahl und Name.
+  //    y mit Radius-Abstand: vorher sass der Knoten halb ausserhalb (Beleg 01).
   const teams = new Map()
   for (const agent of agents) {
     const team = agent.team || 'ohne Team'
@@ -103,22 +106,30 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
       stateWord: count + ' Rollen',
       depth: 0.55,
       x: width * ((index + 1) / (teams.size + 1)),
-      y: height - 12,
+      // Abstand zur Legende: der Gildenring sass sonst halb darunter.
+      y: height - 72,
       radius: 11,
     })
     index += 1
   }
+  // Phase je Knoten: die ruhige Atembewegung ist deterministisch und nicht
+  // fuer alle Knoten gleich (sonst sieht die Buehne wie ein Blinklicht aus).
+  for (const node of nodes) node.phase = (hash(node.id) % 628) / 100
   return { nodes, edges }
 }
 
 const STATE_WORD = { laeuft: 'arbeitet', wartet: 'wartet', blockiert: 'blockiert', fehler: 'Fehler', fertig: 'fertig', sonstig: 'ruht', idle: 'ruht' }
 
 // Feder: gedaempfte Naherung an das Ziel, damit Knoten nicht springen.
+// Gepinnte Knoten (gezogen und losgelassen) bleiben stehen, bis ein
+// Doppelklick sie loest.
 export function stepPhysics(nodes, dt) {
   for (const node of nodes) {
+    if (node.dragging || node.pinned) continue
+    // Keine Dauer-Drift: Positionen folgen dem Ziel und dem Ereignis, nicht
+    // einem Dekor-Timer. Ein neuer Zustand setzt ein neues Ziel.
     const dx = (node.tx ?? node.x) - node.x
     const dy = (node.ty ?? node.y) - node.y
-    if (node.dragging) continue
     node.vx = (node.vx || 0) + dx * 0.16
     node.vy = (node.vy || 0) + dy * 0.16
     node.vx *= 0.78
@@ -129,12 +140,21 @@ export function stepPhysics(nodes, dt) {
 }
 
 // Zielpositionen setzen: stabil, nur bei echter Zustandsaenderung neu.
+// Gepinnte Knoten behalten ihre Position ueber Polls hinweg.
 export function syncTargets(nodes, previous) {
   const before = new Map((previous || []).map((node) => [node.id, node]))
   for (const node of nodes) {
     const old = before.get(node.id)
-    node.tx = old ? old.x : node.x
-    node.ty = old ? old.y : node.y
+    if (old?.pinned) {
+      node.pinned = true
+      node.tx = old.x
+      node.ty = old.y
+      node.x = old.x
+      node.y = old.y
+    } else {
+      node.tx = old ? old.x : node.x
+      node.ty = old ? old.y : node.y
+    }
     if (!old) { node.x = node.tx; node.y = node.ty }
   }
   return nodes
