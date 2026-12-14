@@ -118,9 +118,10 @@ separated:
       - script_failure
   timeout: 30m
 
-# Derselbe Block ohne den racenden Delegationsloop. Das ist das, was ein Merge
-# Request prueft: Mission, lokales Release, Progression. Der Loop laeuft auf
-# main, wo ein Retry und die volle Historie zur Verfuegung stehen.
+# Derselbe `verify --separated`-Aufruf, nur ohne den racenden Delegationsloop.
+# Ein Aufruf, eine SUMMARY, ein Manifest — vorher rief dieser Job drei npm-
+# Skripte einzeln und hatte damit weder Zusammenfassung noch Pflichtmenge.
+# Der Loop laeuft auf main, wo ein Retry und die volle Historie da sind.
 separated:core:
   stage: separated
   image: node:26-bookworm
@@ -137,9 +138,7 @@ separated:core:
   before_script:
     - npm ci --prefer-offline --no-audit --no-fund
   script:
-    - npm run test:missions
-    - npm run test:release:local
-    - npm run test:progression
+    - node factory/test/verify.mjs --separated --skip-separated=delegation
   timeout: 30m
 
 # Benchmarks und lange Suiten laufen nicht bei jedem Merge. Auf main sind sie

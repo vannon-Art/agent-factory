@@ -12,7 +12,9 @@
 // HTTP, und ihre Dauer haengt am Host, nicht an der Assertion. Ihre
 // Ergebnisse zaehlen in dasselbe Gate; `npm test` ist nur gruen, wenn beide
 // Bloecke gruen sind. `npm run test:separated` faehrt genau diesen Block
-// allein. Alles, was Chromium braucht, bleibt manuelle Abnahme.
+// allein; `--skip-separated=<keys>` nimmt einzelne Teile heraus und nennt sie
+// danach `skip` in der SUMMARY (MR-Linie, gleicher Aufruf wie main). Alles,
+// was Chromium braucht, bleibt manuelle Abnahme.
 //
 // GitHub Actions laufen auf diesem Account nicht; das
 // Pflichtgate ist der Pre-Push-Hook (`.githooks/pre-push`, aktiviert mit
@@ -167,6 +169,18 @@ if (separatedFlag && deep) {
 // Nur der separierte Block: `npm run test:separated`. Seriell, ohne Pool und
 // ohne Gesamtbudget; die Teile behalten ihre eigenen Timeouts.
 const separatedOnly = separatedFlag
+// Ein Nachweis-Filter fuer den seriellen Block: `--skip-separated=delegation`.
+// MR und main rufen denselben `verify`-Aufruf; der Filter nimmt nur Teile
+// heraus, die auf diesem Host nicht verlaesslich laufen. Ein herausgenommener
+// Teil ist danach `skip` in der SUMMARY, nicht `PASS` — er zaehlt nicht zu
+// Pflichtmenge und Manifest, weil er in diesem Lauf nicht dran war.
+const skipSeparatedKeys = new Set(
+  String(argValue('--skip-separated', '') || '')
+    .split(',')
+    .map((key) => key.trim())
+    .filter(Boolean),
+)
+const separatedSelection = SEPARATED_SUITES.filter((suite) => !skipSeparatedKeys.has(suite.key))
 // Ein Lauf, der ohne SUMMARY endet, ist ein Befund. Die Marke liegt im
 // System-Temp (nicht im Baum) und wird nur bei normalem Ende entfernt; der
 // naechste Lauf nennt einen abgebrochenen Vorgaenger beim Namen, statt ihn als
@@ -626,7 +640,7 @@ function schedule(units, limit) {
 // `suites.mjs`, weil sie manuell gestartet wird.
 function nativeUnits() {
   if (separatedOnly) {
-    return SEPARATED_SUITES.map((suite, index) => ({
+    return separatedSelection.map((suite, index) => ({
       ...suite, timeoutMs: budgetFor(suite), kind: 'suite', index, label: suite.key,
     }))
   }
@@ -693,7 +707,9 @@ if (resumeFlag) {
 const lastGateMs = readGateMs()
 const gateBudgetMs = totalBudget(units.map((unit) => unit.estMs), jobs, lastGateMs, FALLBACK_EST_MS)
 if (separatedOnly && units.length === 0) {
-  console.error('Keine separierten Suiten markiert — `--separated` haette nichts zu fahren.')
+  console.error(skipSeparatedKeys.size
+    ? `Alle separierten Suiten sind per --skip-separated ausgeblendet (${[...skipSeparatedKeys].join(', ')}) — nichts zu fahren.`
+    : 'Keine separierten Suiten markiert — `--separated` haette nichts zu fahren.')
   process.exit(1)
 }
 // Der separierte Block laeuft in der Standardlinie seriell NACH dem Pool
@@ -704,7 +720,7 @@ if (separatedOnly && units.length === 0) {
 // still auszuklammern. Im Tiefenlauf stehen dieselben Teile im Pool;
 // `npm run test:separated` faehrt nur den Block.
 const separatedUnits = (!deep && !separatedOnly && !scopeMode && !poolOnly)
-  ? SEPARATED_SUITES.map((suite, index) => ({
+  ? separatedSelection.map((suite, index) => ({
       ...suite, timeoutMs: budgetFor(suite), kind: 'suite', index, label: suite.key,
     }))
   : []
@@ -714,7 +730,10 @@ ranKeys = new Set([...units, ...separatedUnits].map((unit) => unit.key))
     console.log(`SCOPE  ${units.length} Suiten, Grenze je Suite aus Messung (${units.map((unit) => `${unit.label}:${unit.timeoutMs}`).join(', ')})`)
     await runPool(schedule(units, jobs), jobs)
   } else if (separatedOnly) {
-    console.log(`SEPARAT  ${SEPARATED_KEYS.join(', ')} — seriell, Grenze je Teil aus seiner Messung`)
+    const ausgelassen = separatedSelection.length < SEPARATED_SUITES.length
+      ? ` · nicht auf dieser Linie: ${SEPARATED_KEYS.filter((key) => skipSeparatedKeys.has(key)).join(', ')}`
+      : ''
+    console.log(`SEPARAT  ${separatedSelection.map((suite) => suite.key).join(', ')} — seriell, Grenze je Teil aus seiner Messung${ausgelassen}`)
     await runPool(units, 1)
   } else {
     await runPool(schedule(units, jobs), jobs)
@@ -740,10 +759,10 @@ ranKeys = new Set([...units, ...separatedUnits].map((unit) => unit.key))
       writeGateMs(gateMs)
     }
     if (separatedUnits.length > 0) {
-      console.log(`\nSEPARAT  ${SEPARATED_KEYS.join(', ')} — eigener Block, seriell, ohne 60-s-Budget`)
+      console.log(`\nSEPARAT  ${separatedSelection.map((suite) => suite.key).join(', ')} — eigener Block, seriell, ohne 60-s-Budget`)
       const separatedStart = Date.now()
       await runPool(separatedUnits, 1)
-      console.log(`SEPARAT  ${SEPARATED_KEYS.length} Teile in ${((Date.now() - separatedStart) / 1000).toFixed(1)}s · Ergebnisse zaehlen ins Gate`)
+      console.log(`SEPARAT  ${separatedSelection.length} Teile in ${((Date.now() - separatedStart) / 1000).toFixed(1)}s · Ergebnisse zaehlen ins Gate`)
     }
     // Der Rot-Beweis (`factory/tools/prove-red.mjs`) laeuft bewusst NICHT
     // im Gate: er mutiert Quelltext und verdoppelt die Laufzeit, ohne dass
@@ -790,9 +809,12 @@ console.log(`SUMMARY  ${SUMMARY_TAIL.map(column).join(' ')}`)
 // auseinander, sobald jemand eine Suite umhaengt.
 
 if (!deep) {
-  const separatedGreen = SEPARATED_SUITES.filter((suite) => unitClean.get(suite.key) === true).length
+  const separatedGreen = separatedSelection.filter((suite) => unitClean.get(suite.key) === true).length
   if (separatedOnly) {
-    console.log(`SUMMARY  separated=${separatedGreen}/${SEPARATED_SUITES.length} (${SEPARATED_KEYS.join(', ')}) · seriell, eigenes Timeout, kein Pool-Deckel`)
+    console.log(`SUMMARY  separated=${separatedGreen}/${separatedSelection.length} (${separatedSelection.map((suite) => suite.key).join(', ')}) · seriell, eigenes Timeout, kein Pool-Deckel`)
+    if (separatedSelection.length < SEPARATED_SUITES.length) {
+      console.log(`SUMMARY  separated_skip=${SEPARATED_KEYS.filter((key) => skipSeparatedKeys.has(key)).join(',')} (--skip-separated: dieser Host faehrt den Teil nicht; auf main laeuft er)`)
+    }
   } else {
     const deepOnly = NATIVE_SUITES.filter((suite) => !suite.fast).length
     console.log(`SUMMARY  deep=skip (${deepOnly} Teile nur mit \`npm run test:deep\`) · Standardlinie ${NATIVE_SUITES.filter((suite) => suite.fast).length} Teile · Grenze je Suite 2x Messung, gesamt ${Math.round(gateBudgetMs / 1000)}s`)
