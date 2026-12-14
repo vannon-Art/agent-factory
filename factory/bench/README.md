@@ -35,6 +35,35 @@ bleibt `USD` unbekannt; der Call-Deckel gilt weiter.
 Ein Rate-Limit stoppt den Arm. Ein Budget-Stopp stoppt den Arm. Beides steht
 als Ergebnis im Bericht, nicht als umgangener Fehler.
 
+## Runtime-Konfigurationsvergleich
+
+Der Vollruntime-Vergleich startet fuer jeden Messpunkt einen frischen Daemon,
+seedet denselben gewichteten Session-Kontext und fuehrt denselben Job durch
+Orchestrator, Promptbau, Router, Provider, Werkzeug und Contract-Gate:
+
+```bash
+npm run benchmark:runtime
+npm run benchmark:runtime -- --runs 5 --provider nvidia --model <modell-id>
+```
+
+Der erste Kandidat isoliert genau einen Hebel: `sessionContextBytes` sinkt
+von 16.000 auf 8.192 Bytes. Prompt-Tiers, globale Kontextgrenze, Kompressions-
+stufen, Notizbewertung, Atomizer und Messlimits bleiben unveraendert. Der
+Befehl vergleicht `baseline` und `candidate` in alternierter Reihenfolge. Jeder Call wird mit
+Provider-Usage (Input-/Output-Tokens, Prompt-Bytes), Laufzeit, Stage-Events,
+Werkzeugfolge und einem unabhaengigen Qualitaetsurteil protokolliert.
+Ein Kandidat gilt nicht als Verbesserung, wenn Sentinel, Kind-Job, Contract,
+erwarteter Werkzeugaufruf oder Delegations-Gate scheitern. Der Bericht liegt
+unter `factory/data/benchmarks/runtime/` samt JSON-Rohdaten. `history.json`
+vergleicht die letzten 50 Runs, `calibration.jsonl` protokolliert geaenderte
+Parameter, Trendrichtung und den naechsten sicheren Kalibrierungsschritt.
+
+Profile werden mit `FACTORY_OPTIMIZATION_PROFILE=baseline|candidate`
+ausgewaehlt. `baseline` ist initial aktiv. `candidate` ist ein
+Messvorschlag, keine ungepruefte Produktionsfreigabe. Erst nach wiederholten
+Live-Laeufen mit stabiler Qualitaet soll `activeProfile` in
+`factory/config.json` umgestellt werden.
+
 ## Aufbau
 
 - `tasks.mjs`: eingefrorener Satz v1, 17 Aufgaben, Versionshash.

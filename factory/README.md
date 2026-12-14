@@ -139,6 +139,30 @@ kein Shell-Ersatz und nicht crash-atomar gegen Stromausfall mitten im Rename.
 HTTP-API; Rechte und Gates gelten identisch. Die Werkzeugliste steht in
 `factory/lib/tools/defs.mjs`.
 
+## Runtime-Tuning und Messung
+
+Alle Performance- und Kontextparameter liegen gebuendelt in
+`factory/config.json` unter `optimization.profiles`. Das aktive Profil wird
+ueber `optimization.activeProfile` gewaehlt; fuer einen isolierten Lauf kann
+`FACTORY_OPTIMIZATION_PROFILE=baseline|candidate` gesetzt werden. Promptbudget,
+Kontext- und Sessionbudgets, Notizgroessen, Kompressionsschwellen, Atomizer-
+Grenzen, Notizgewichtung und Benchmarklimits werden aus derselben Profilquelle
+geladen. Prozessvariablen bleiben explizite Overrides, nicht eine zweite
+Konfigurationsdatei.
+
+`npm run benchmark:runtime` startet echte lokale Daemon-/Provider-Laeufe
+gepaart gegen beide Profile. Der erste Kandidat halbiert isoliert das
+Session-Digest-Budget von 16 KiB auf 8 KiB; alle anderen Tuningwerte bleiben
+gleich, damit die Wirkung zurechenbar ist. Es protokolliert Input-/Output-Tokens, Prompt-
+Bytes, Provider-Calls, Stufenzeiten und Vertrags-/Werkzeugqualitaet. Mock- und
+Stub-Benchmarks zaehlen nicht als Nachweis fuer reale Tokenersparnis oder
+Modellqualitaet. Verlauf und Kalibrierungsentscheidungen werden in
+`factory/data/benchmarks/runtime/history.json` und `calibration.jsonl`
+protokolliert. Steigende Ersparnis bei stabiler Qualitaet erlaubt genau einen
+naechsten kleinen Eingriff; fallende Ersparnis oder sinkende Qualitaet loest
+Ruecknahme/Entschaerfung aus. Das Profil wird nur nach reproduzierbarem
+Live-Vorteil hochgestuft.
+
 ## Provider-Templates
 
 Providerprofile (Basis-URL, Modelle, Limits) liegen versioniert unter

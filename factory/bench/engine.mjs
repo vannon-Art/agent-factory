@@ -3,6 +3,7 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readHistory, buildResult, writeResult, appendHistory } from './report.mjs'
+import { config } from '../lib/store.mjs'
 import { makeLiveCaller } from './live.mjs'
 import { mockCall } from './mock.mjs'
 import { runTask } from './pipeline.mjs'
@@ -36,7 +37,7 @@ function armList(filter) {
 export async function runBenchmark(options = {}) {
   const mode = options.mode === 'live' ? 'live' : 'mock'
   const seed = Number(options.seed) || 7
-  const runsPerArm = Math.max(1, Number(options.runsPerArm) || 3)
+  const runsPerArm = Math.max(1, Number(options.runsPerArm) || config.optimization.measurement.runs)
   const tasks = options.tasks?.length ? TASKS.filter((task) => options.tasks.includes(task.id)) : TASKS
   const arms = armList(options.arms)
   if (!tasks.length) throw new Error('keine Aufgabe ausgewaehlt')
@@ -46,7 +47,7 @@ export async function runBenchmark(options = {}) {
   const history = readHistory(historyFile)
   const hints = relationHints(history)
   const budgetUsd = Number(options.budgetUsd) || 0
-  const maxCalls = Math.max(1, Number(options.maxCalls) || 20)
+  const maxCalls = Math.max(1, Number(options.maxCalls) || config.optimization.measurement.maxCalls)
   if (mode === 'live' && !(budgetUsd > 0)) throw new BudgetRequired()
 
   let caller

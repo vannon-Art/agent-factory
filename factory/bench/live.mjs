@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { config } from '../lib/store.mjs'
 import { authHeaders, getProvider, providerKeys, providerModel } from '../lib/providers.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -26,7 +27,7 @@ export function priceFor(prices, model) {
   return { input, output, source: entry.source || prices.source || 'Preistabelle' }
 }
 
-export function makeLiveCaller({ providerId, model, prices = loadPrices(), timeoutMs = 90000, maxTokens = 1400 } = {}) {
+export function makeLiveCaller({ providerId = config.optimization.measurement.provider, model = config.optimization.measurement.model, prices = loadPrices(), timeoutMs = config.optimization.measurement.timeoutMs, maxTokens = config.optimization.measurement.maxTokens } = {}) {
   const provider = getProvider(providerId)
   if (!provider) throw Object.assign(new Error(`Provider unbekannt: ${providerId}`), { errorClass: 'unknown' })
   const resolved = providerModel(provider, model)
