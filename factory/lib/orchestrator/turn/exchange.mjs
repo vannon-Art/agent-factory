@@ -71,7 +71,7 @@ async function callModel(turn, attempt) {
       routes: turn.activeRoutes,
       fallbackReason: turn.routeReason,
       maxSteps: config.maxSteps,
-      limitRpm: Number(config.rpmLimit || 40),
+      limitRpm: Number(config.rpmLimit || 0),
       role: job.role,
       jobId: job.id,
       agentId: agent.id,

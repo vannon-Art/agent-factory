@@ -87,7 +87,7 @@ export async function modelReview(run) {
     providerId: selection.providerId,
     routes: selection.routes,
     maxSteps: 0,
-    limitRpm: Number(config.rpmLimit || 40),
+    limitRpm: Number(config.rpmLimit || 0),
     role: 'git-integrator',
     jobId: null,
     sessionId: null,
