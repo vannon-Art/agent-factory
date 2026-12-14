@@ -89,15 +89,13 @@ gate:
     - npm run test:native
   timeout: 30m
 
-# Der serielle Block: Mission, lokales Release, Progression, Delegationsloop.
-# Er laeuft auf MR **und** main — sonst sagt ein gruener MR nichts ueber das,
-# was main nach dem Merge erwischt. Seriell statt parallel, weil die
-# Suite-Budgets auf zwei Kernen sonst wieder den Code nicht mehr messen.
+# Serieller Block auf main: Mission, lokales Release, Progression,
+# Delegationsloop. Seriell statt parallel, weil die Suite-Budgets auf zwei
+# Kernen sonst wieder den Code nicht mehr messen.
 separated:
   stage: separated
   image: node:26-bookworm
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
   variables:
     GIT_DEPTH: "0"
@@ -112,12 +110,36 @@ separated:
   script:
     - npm run test:separated
   # Kruecke, kein Entwurf: der Delegationsloop hat ein Rest-Timing, das auf
-  # schwachen Runnern kippt. Ein Wiederholungslauf kostet 2 Minuten und trennt
-  # Rennen von Regression. Diese Zeile faellt, sobald der Test stabil ist.
+  # schwachen Runnern kippt (Pipeline #41 gruen, #44 rot, gleicher Block).
+  # Ein Wiederholungslauf kostet 2 Minuten und trennt Rennen von Regression.
   retry:
     max: 1
     when:
       - script_failure
+  timeout: 30m
+
+# Derselbe Block ohne den racenden Delegationsloop. Das ist das, was ein Merge
+# Request prueft: Mission, lokales Release, Progression. Der Loop laeuft auf
+# main, wo ein Retry und die volle Historie zur Verfuegung stehen.
+separated:core:
+  stage: separated
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  variables:
+    GIT_DEPTH: "0"
+    FACTORY_TEST_YIELD: "0"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run test:missions
+    - npm run test:release:local
+    - npm run test:progression
   timeout: 30m
 
 # Benchmarks und lange Suiten laufen nicht bei jedem Merge. Auf main sind sie
