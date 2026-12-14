@@ -1,7 +1,7 @@
 // Gate-Haertung: Evidenz ist ein Beleg, keine Laengenpruefung; Warnungen
 // schlagen ab den Abnahme-Stufen nach oben durch; wer delegiert, muss Scope
 // und Abnahme definieren. Reine Funktionen plus ein Temp-DB-Baum, kein Daemon.
-import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, symlinkSync } from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import { removeTree } from './lib/tmp-cleanup.mjs'
@@ -283,6 +283,75 @@ try {
   ok('loop.repair_points_at_blocked_child', repRow?.parent_id === 'gate-loop-root' && repRow?.replaces_job_id === 'gate-loop-child', JSON.stringify(repRow))
   ok('loop.repair_task_names_the_fix', /Scope mit Dateien und Abnahme schreiben/.test(String(repRow?.task || '')), String(repRow?.task || '').slice(0, 120))
   ok('loop.one_repair_per_block', (await queueBlockedRepairs('gate-loop-root')) === null)
+
+  // --- Befund 1: Exit 96 ist "Arbeit offen", nicht "gescheitert" ------------
+  // Ein wartendes Blatt (96) und ein echter Fehlschlag (88) unter einem Parent:
+  // nur der 88er darf als Fehlschlag zaehlen, der 96er bleibt sichtbar offen.
+  const { childFailureReason, openChildReason } = await import('../lib/orchestrator/manager/children.mjs')
+  const { isFailedJob, isOpenJob } = await import('../lib/domain/hierarchy.mjs')
+  insert('m96-root', 'team-lead', 'waiting', null)
+  insert('m96-open', 'code-researcher', 'complete_with_errors', 96, { parent: 'm96-root' })
+  insert('m96-fail', 'code-researcher', 'failed', 88, { parent: 'm96-root' })
+  ok('children.exit96_is_open', isOpenJob({ state: 'complete_with_errors', exit: 96 }) === true && isFailedJob({ state: 'complete_with_errors', exit: 96 }) === false, '96 partial = offen')
+  // 96 hat zwei Gesichter: `blocked` hat nicht geliefert und blockiert weiter.
+  ok('children.exit96_blocked_stays_failed', isFailedJob({ state: 'blocked', exit: 96 }) === true && isOpenJob({ state: 'blocked', exit: 96 }) === false, '96 blocked = Fehlschlag')
+  ok('children.exit88_stays_failed', isFailedJob({ state: 'failed', exit: 88 }) === true && isOpenJob({ exit: 88 }) === false, '88 = kein Ergebnis')
+  const mixedTree = treeState('m96-root', 'plan')
+  ok('tree.exit96_is_open_not_failed', mixedTree.failed === 1 && mixedTree.open === 1, JSON.stringify(mixedTree))
+  const mixedFailure = childFailureReason('m96-root')
+  ok('children.exit96_not_named_failed',
+    /^1 Kind-Job\(s\) nicht erfolgreich/.test(String(mixedFailure)) && /m96-fail/.test(String(mixedFailure)) && !/m96-open/.test(String(mixedFailure)),
+    String(mixedFailure))
+  const mixedOpen = openChildReason('m96-root')
+  ok('children.exit96_reported_open', /m96-open/.test(String(mixedOpen)) && /nicht gescheitert/.test(String(mixedOpen)), String(mixedOpen))
+  const openOutcome = outcomeFor({ childOpen: mixedOpen, contractStatus: 'complete' })
+  ok('outcome.open_child_completes', openOutcome.exit === 0 && openOutcome.status === 'complete_with_warnings' && openOutcome.jobState === 'complete', JSON.stringify(openOutcome))
+  const failedOutcome = outcomeFor({ childFailure: mixedFailure, contractStatus: 'complete' })
+  ok('outcome.failed_child_still_blocks', failedOutcome.exit === 96 && failedOutcome.status === 'blocked', JSON.stringify(failedOutcome))
+  // Nur das offene Kind: der Parent darf nicht mehr mit 96 sterben.
+  run("DELETE FROM jobs WHERE id = 'm96-fail'")
+  const onlyOpen = outcomeFor({ childFailure: childFailureReason('m96-root'), childOpen: openChildReason('m96-root'), contractStatus: 'complete' })
+  ok('outcome.waiting_leaf_does_not_kill_stem', childFailureReason('m96-root') === null && onlyOpen.exit === 0, JSON.stringify(onlyOpen))
+
+  // --- Befund 3: Besetzung, benanntes Feld und gezielte Reparatur ----------
+  const { pushRetryPrompt } = await import('../lib/orchestrator/turn/contract-route.mjs')
+  const { repairableField } = await import('../lib/orchestrator/turn/repair-prompt.mjs')
+  const realSchema = JSON.parse(readFileSync(new URL('../contracts/output.json', import.meta.url), 'utf8'))
+  const dmBoard = { state: 'idle', summary: 's', openTasks: [], knownIssues: [], checked: ['editor'], handoff: '-' }
+  const dmContract = {
+    role: 'department-manager', status: 'complete', summary: 'Bericht', evidence: ['beleg.txt:1'],
+    scope: 'Delegation der Stufe 1 fuer den Gate-Test.', acceptance: 'Ein Kind-Job liegt terminal vor.', board: dmBoard,
+  }
+  const dmStatuses = [{ role: 'orchestrator' }]
+  // `editor` hat eine Rollendatei und einen Auftraggeber, ist aber kein direktes
+  // Kind eines department-manager: frueher "unbekannte Rolle", jetzt Besetzung.
+  ok('contract.cast_role_in_checked_accepted',
+    validateContract(realSchema, 'department-manager', dmContract, dmStatuses, ['team-lead']) === null,
+    String(validateContract(realSchema, 'department-manager', dmContract, dmStatuses, ['team-lead'])))
+  const unknownRole = validateContract(realSchema, 'department-manager',
+    { ...dmContract, board: { ...dmBoard, checked: ['team-lead', 'gibtsnicht'] } }, dmStatuses, ['team-lead'])
+  ok('contract.unknown_role_names_both_sides',
+    /gibtsnicht/.test(String(unknownRole)) && /geliefert:/.test(String(unknownRole)) && /bekannt:/.test(String(unknownRole)) && /editor/.test(String(unknownRole)),
+    String(unknownRole).slice(0, 120))
+  const findingProblem = validateContract(realSchema, 'crosscheck', {
+    role: 'crosscheck', status: 'complete', summary: 'Review', evidence: ['beleg.txt:1'], verdict: 'block',
+    findings: [{ id: 'F1', severity: 'high', required_correction: 'Scope nachziehen' }],
+    board: { ...dmBoard, checked: ['orchestrator'] },
+  }, dmStatuses, [])
+  ok('contract.finding_field_named',
+    /findings\[0\]\.problem/.test(String(findingProblem)) && /Feld: findings\[0\]\.problem/.test(String(findingProblem)),
+    String(findingProblem))
+  ok('repair.field_detected',
+    repairableField(unknownRole) === 'board.checked' && repairableField(findingProblem) === 'findings[0].problem' &&
+      repairableField('CONTRACT-Block fehlt: weder "CONTRACT:" noch ein JSON-Block') === 'CONTRACT',
+    `${repairableField(unknownRole)} | ${repairableField(findingProblem)}`)
+  ok('repair.evidence_problem_is_no_field_round', repairableField('Evidenz fehlt') === null, 'kein Feld, keine Extra-Runde')
+  const retryTurn = { messages: [], contractError: unknownRole, job: { id: 'gate-retry', role: 'department-manager' } }
+  pushRetryPrompt(retryTurn, { content: 'erste Antwort' })
+  const retryText = String(retryTurn.messages[1]?.content || '')
+  ok('repair.prompt_names_field',
+    /Feld board\.checked/.test(retryText) && /Nenne in board\.checked nur Rollen/.test(retryText) && /editor/.test(retryText),
+    retryText.slice(0, 120))
 } finally {
   // Ohne Close haelt SQLite die Datei; unter Windows/OneDrive scheitert das
   // Loeschen dann mit EBUSY, und das Gate wird zufaellig rot.

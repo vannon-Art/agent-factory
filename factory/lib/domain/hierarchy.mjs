@@ -89,7 +89,22 @@ const FAILED_STATES = new Set(['failed', 'blocked', 'retired', 'complete_with_er
 export const TERMINAL_STATES = new Set(['complete', 'failed', 'blocked', 'cancelled', 'complete_with_errors', 'retired'])
 export const isTerminalState = (state) => TERMINAL_STATES.has(String(state || ''))
 
+// Exit 96 hat zwei Gesichter, AGENTS.md nennt beide: "blocked/partial".
+//   partial        der Job hat geliefert und wartet auf einen Eingang
+//                  (`outcomeFor`: state complete_with_errors) — offen, NICHT
+//                  gescheitert. Frueher blockte so ein wartendes Blatt den
+//                  ganzen Stamm.
+//   blocked        der Job hat nicht geliefert (state blocked) — ein Fehlschlag.
+// Nur das Warten ist offen. Die Zahl steht hier, damit `isFailedJob` den
+// Exit-Zweig nicht blind ueber 96 laufen laesst.
+export const OPEN_EXIT = 96
+export function isOpenJob(row = {}) {
+  if (row.exit === null || row.exit === undefined || Number(row.exit) !== OPEN_EXIT) return false
+  return String(row.state || '') !== 'blocked'
+}
+
 export function isFailedJob(row = {}) {
+  if (isOpenJob(row)) return false
   return FAILED_STATES.has(row.state) ||
     (row.exit !== null && row.exit !== undefined && Number(row.exit) !== 0)
 }

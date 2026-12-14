@@ -68,7 +68,7 @@ export async function selectTurnRoute(turn) {
 // ist. "Pool-Auswahl, Gewicht, stale, Kontext pruefen" war eine Aufforderung,
 // keine Diagnose — der Job starb mit Exit 94 und ohne Namen.
 async function refuseNoRoute({ job, providerId, boundProvider, contextBytes }) {
-  const diagnosis = noRouteReason({ model: job.model || '', providerId: boundProvider, contextBytes, config })
+  const diagnosis = noRouteReason({ model: job.model || '', providerId: boundProvider, role: job.role, contextBytes, config })
   await trace('routing.no_pool_model', {
     jobId: job.id,
     role: job.role,

@@ -6,7 +6,7 @@ import { nowIso } from '../store.mjs'
 import { trace } from '../trace.mjs'
 import { escalate } from '../escalations.mjs'
 import { JOB_EXIT } from '../job-exit.mjs'
-import { isFailedJob } from '../domain/hierarchy.mjs'
+import { isFailedJob, isOpenJob } from '../domain/hierarchy.mjs'
 import { transition } from '../domain/transitions.mjs'
 
 // Ein Job kann in der Queue veralten: neue Mission-Revision oder ein Parent,
@@ -25,7 +25,9 @@ export function jobRunnableProblem(job = {}) {
   if (job.parent_id) {
     const parent = get('SELECT state, exit FROM jobs WHERE id = ?', job.parent_id)
     if (!parent) return 'parent_missing'
-    if (isFailedJob(parent)) return 'parent_terminal'
+    // Ein Parent mit Exit 96 wartet; er ist kein Startgrund fuer neue Kinder.
+    // Die Zustandspruefung bleibt damit so streng wie vorher.
+    if (isFailedJob(parent) || isOpenJob(parent)) return 'parent_terminal'
   }
   return null
 }

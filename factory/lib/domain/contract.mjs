@@ -6,6 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { reviewIndependenceProblem } from '../review-independence.mjs'
 import { HIERARCHY } from './hierarchy.mjs'
+import { roleCast, checkedRoleProblem } from './role-cast.mjs'
 
 export function statusToExit(status) {
   if (status === 'complete' || status === 'complete_with_warnings') return 0
@@ -143,7 +144,9 @@ export function validateContract(schema, role, contract, statuses = [], childRol
       const finding = contract.findings[i]
       if (!finding || typeof finding !== 'object' || Array.isArray(finding)) return `findings[${i}] ist kein Objekt`
       for (const key of required) {
-        if (typeof finding[key] !== 'string' || !finding[key].trim()) return `findings[${i}].${key} fehlt`
+        // Der Feldname gehoert in die Meldung: nur so kann die Reparaturrunde
+        // genau dieses Feld verlangen.
+        if (typeof finding[key] !== 'string' || !finding[key].trim()) return `findings[${i}].${key} fehlt (Feld: findings[${i}].${key})`
       }
     }
   }
@@ -165,15 +168,12 @@ export function validateContract(schema, role, contract, statuses = [], childRol
   // zurueck und blockierte die Mission im dritten Versuch, ohne je ein
   // Werkzeug zu rufen. Die Sperre gegen erfundene Namen bleibt: alles, was
   // ausserhalb des Baums und der Statusliste liegt, faellt weiter durch.
-  const knownRoles = new Set([
-    'orchestrator',
-    ...statuses.map((s) => s.role),
-    ...childRoles,
-    ...(HIERARCHY[role] || []),
-  ])
+  // Bekannt ist die Besetzung (`roleCast`), nicht nur der eigene Zweig.
+  const knownRoles = new Set(['orchestrator', ...statuses.map((s) => s.role),
+    ...childRoles, ...(HIERARCHY[role] || []), ...roleCast()])
   knownRoles.add(role)
   const unknownCheck = board.checked.find((entry) => typeof entry !== 'string' || !knownRoles.has(entry))
-  if (unknownCheck !== undefined) return `board.checked nennt unbekannte Rolle: ${unknownCheck}`
+  if (unknownCheck !== undefined) return checkedRoleProblem(board.checked, knownRoles, unknownCheck)
   const otherStatuses = statuses.filter((s) => s.role !== role)
   if (otherStatuses.length && !board.checked.some((entry) => entry !== role)) {
     return 'board.checked muss mindestens eine andere Rolle nennen, wenn Board-Status existieren'

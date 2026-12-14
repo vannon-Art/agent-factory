@@ -7,7 +7,7 @@
 // und Reparatur. `runApprovedTest` wird unveraendert re-exportiert.
 import { all, get } from './db.mjs'
 import { MANAGER_ROLES, dispatchJobs } from './dispatch.mjs'
-import { HIERARCHY, RELEASE_SCOPES, WRITE_ROLES, isFailedJob } from './domain/hierarchy.mjs'
+import { HIERARCHY, RELEASE_SCOPES, WRITE_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
 import { blockingFindings } from './domain/contract.mjs'
 import { trace } from './trace.mjs'
 import { config } from './store.mjs'
@@ -189,7 +189,9 @@ export async function repairChild(args = {}, context = {}) {
   let contract = null
   try { contract = JSON.parse(target.contract || 'null') } catch { contract = null }
   const findings = blockingFindings(contract)
-  const failed = isFailedJob(target)
+  // Offen (Exit 96) ist reparierbar wie ein Fehlschlag: die Arbeit ist nicht
+  // fertig. Nur zaehlt es nicht mehr als gescheitert.
+  const failed = isFailedJob(target) || isOpenJob(target)
   // Ein blockierender Befund ist ein Reparaturgrund wie ein Fehlschlag. Vorher
   // verlangte dieser Pfad `isFailedJob` und ein Review mit `block` fiel durch.
   if (!failed && !findings.length) {

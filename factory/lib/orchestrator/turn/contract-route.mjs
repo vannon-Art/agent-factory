@@ -4,6 +4,7 @@
 // unter der Modulgrenze.
 import { trace } from '../../trace.mjs'
 import { maybeCompressOnModelSwitch } from '../../context-compression.mjs'
+import { correctionFor } from './repair-prompt.mjs'
 
 // Contract-Advance: die ausgefuehrte Route fliegt raus, der naechste Versuch
 // geht auf den naechsten Kandidaten. Gibt es keinen, bleibt der Format-Retry
@@ -70,17 +71,9 @@ async function compressOnSwitch(turn) {
 
 // Der Retry muss sagen, was fehlt. Vorher hoerte das Modell nur "Block
 // korrigieren" und wiederholte denselben Befund — bei der Eingangsregel ohne
-// missing_input, bei der Ergebnisregel ohne Beleg.
+// missing_input, bei der Ergebnisregel ohne Beleg. Die Texte stehen in
+// `repair-prompt.mjs`, damit ein benanntes Feld auch benannt wird.
 export function pushRetryPrompt(turn, response) {
   turn.messages.push({ role: 'assistant', content: response.content || '' })
-  turn.messages.push({
-    role: 'user',
-    content: /keinen Kind-Job/.test(turn.contractError)
-      ? `Dein CONTRACT ist ungueltig: ${turn.contractError}. Delegiere jetzt per dispatch_job oder dispatch_jobs mindestens einen Kind-Job und liefere erst danach einen Contract. Ein Report ohne Delegation zaehlt nicht.`
-      : /missing_input|ohne Eingang/.test(turn.contractError)
-        ? `Dein CONTRACT ist ungueltig: ${turn.contractError}. Fehlt dir ein Eingang, nenne ihn maschinell als missing_input {kind: secret|permission|decision|artifact, id, check: env:NAME|file:PATH|permission:ID|decision:ID}. Fehlt dir nichts, liefere ein Ergebnis statt einer Frage.`
-        : /Erkundung ohne|Schreibrolle ohne/.test(turn.contractError)
-          ? `Dein CONTRACT ist ungueltig: ${turn.contractError}. Ein Befund braucht pruefbare Evidenz als datei:zeile (Datei und Zeile muessen existieren) oder eine Messung {value, unit, source}. Erfinde keinen Beleg.`
-          : `Dein CONTRACT-Block ist ungueltig: ${turn.contractError}. Liefere denselben Report erneut, nur mit korrigiertem CONTRACT-Block.`,
-  })
+  turn.messages.push({ role: 'user', content: correctionFor(turn.contractError) })
 }
