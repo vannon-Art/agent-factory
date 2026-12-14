@@ -688,7 +688,7 @@
 "factory/test/stage-runtime.mjs","factory/test","2269","40","mjs","Ein vollstaendiger Job durch pump()/runJob mit Provider-Stub: alle sieben"
 "factory/test/status-table.mjs","factory/test","4559","70","mjs","Die Tabelle ist der Besitzer: Klassifikation, Aktion und Exit-Code an einer"
 "factory/test/stub.mjs","factory/test","5429","125","mjs","Persistenter OpenAI-kompatibler Stub fuer die Demo-Instanz (Port 7810)."
-"factory/test/suites.mjs","factory/test","39946","592","mjs","Eine Wahrheit fuer die Testkette: Faelle, Zeitlimits und Sperren."
+"factory/test/suites.mjs","factory/test","40584","600","mjs","Eine Wahrheit fuer die Testkette: Faelle, Zeitlimits und Sperren."
 "factory/test/tool-calls.mjs","factory/test","20958","383","mjs","Werkzeugschicht: was das Modell als Tool-Nachricht zurueckbekommt."
 "factory/test/tools.mjs","factory/test","8021","160","mjs","Werkzeug-Layer: sichtbare Kappung, echtes Glob-Muster und Regex-Fallback."
 "factory/test/transitions.mjs","factory/test","7176","191","mjs","Transition-Guard: eine Kante, ein Schreiber, ein CAS."

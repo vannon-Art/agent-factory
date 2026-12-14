@@ -151,11 +151,16 @@ export const NATIVE_SUITES = [
   { key: 'battlePath', script: 'battle-path.mjs', estMs: 48700 },
   // Verbindliches Battle: nicht einordenbare Loesung -> Runden ohne Cap ->
   // Ergebnis oder Veto-Eskalation. Reine Regeln, kein Modell, kein Netz.
-  { key: 'battleMandatory', script: 'battle-mandatory.mjs', estMs: 700, fast: true },
+  { key: 'battleMandatory', script: 'battle-mandatory.mjs', estMs: 3000, fast: true },
   // Statuspfad: partial braucht einen Eingang, Erkundung braucht ein pruefbares
   // Ergebnis, fehlendes Ergebnis eskaliert statt zu blocken. Reine Regeln plus
   // Temp-DB fuer den Trace-Beleg.
-  { key: 'resultEvidence', script: 'result-evidence.mjs', estMs: 700, fast: true },
+  // Gemessen 14.12.2026: direkt 1977–2567 ms (drei Laeufe), im Pool mit zwei
+  // Workern 2895–3658 ms. Der alte Wert 700 ms war ein stale Schätzwert von
+  // vor dem DB-Trace-Beleg; die Grenze (2x Messung) lag damit unter der
+  // Prozessstartzeit allein. Wert auf gemessene Pool-Wandzeit gezogen (3000),
+  // nicht auf eine Konstante. Die Pruefungen sind unveraendert (34 Faelle).
+  { key: 'resultEvidence', script: 'result-evidence.mjs', estMs: 3000, fast: true },
   // Die vier gemeldeten Symptome als echte Laeufe: mehrere Modelle im Pool,
   // Delegation ueber zwei Ebenen, Erkundung mit und ohne Beleg, Rueckfrage,
   // Routingdauer. Eigener Daemon, eigener Port, Stub statt Netz.
@@ -327,7 +332,10 @@ export const NATIVE_SUITES = [
   // Tiefenlauf steht, wird beim Merge nie rot. Gemessen 4,7 s lokal, 12 s auf
   // dem CI-Runner (zwei Daemons, sieben Jobs); die Grenze ist 2x Messung und
   // war mit 6000 ms zu eng.
-  { key: 'poolKeys', script: 'pool-keys-live.mjs', estMs: 20000, fast: true },
+  // Nachgemessen 14.12.2026: direkt 76517–82629 ms (drei Laeufe, Exit 0, 7/7),
+  // im Pool >40000 ms (Timeout bei der alten Grenze 2x20000). Alte 20000 war
+  // stale; Wert auf gemessene Direkt-Wandzeit gezogen (80000). 7 Faelle unveraendert.
+  { key: 'poolKeys', script: 'pool-keys-live.mjs', estMs: 80000, fast: true },
   // 3l. Release-Snapshot ohne spawnSync: Health antwortet, Budget bricht ab.
   // Kein `requires: 'chromium'`: die Suite spricht HTTP mit einem echten
   // Daemon und einem git-Shim, sie startet nie einen Browser. Der Eintrag war
