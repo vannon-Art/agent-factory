@@ -1,0 +1,15 @@
+node_modules/
+.factory-release/
+.factory-release-tmp/
+
+factory/.env
+factory/.env.*
+!factory/.env.example
+
+factory/data/
+factory/state/
+factory/secrets/
+
+*.log
+*.tmp
+.DS_Store

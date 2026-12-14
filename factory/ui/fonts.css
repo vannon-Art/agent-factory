@@ -1,0 +1,28 @@
+/* B's Stimmen, lokal statt Google: ein variabler Schnitt je Familie.
+   Die Dateien liegen flach neben der UI, weil die Asset-Route keine
+   Unterordner ausliefert. Fehlt eine Datei, greift der Fallback-Stack im
+   Theme; Layout und Groessen bleiben gleich. */
+
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("/ui/cinzel.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/ui/plus-jakarta-sans.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/ui/jetbrains-mono.woff2") format("woff2");
+}

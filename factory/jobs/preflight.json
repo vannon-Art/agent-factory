@@ -1,0 +1,5 @@
+{
+  "role": "preflight",
+  "task": "Pruefe die Repository-Abnahme anhand des mitgelieferten externen Protokolls. Ohne Protokoll: blocked. Du hast kein Ausfuehrungswerkzeug.",
+  "context": "Externes Protokoll: <Pfad/Exit/Ausgabe>"
+}

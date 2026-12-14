@@ -1,0 +1,210 @@
+// Selbstreparatur ist eine explizite, freigabepflichtige Faehigkeit. Kein
+// Modell bekommt hier eine allgemeine Shell: Tests laufen nur als feste
+// Node-Pruefungen in einem Workspace, und Manager duerfen nur ihre direkten
+// Kinder freigeben oder reparieren. Die DB-Freigabe wird bei jedem Aufruf neu
+// gelesen, damit ein Mid-Turn-Release nicht erst im naechsten Job wirkt.
+// Die Test-Sandbox liegt in `self-repair/test-exec.mjs`; hier bleiben Freigabe
+// und Reparatur. `runApprovedTest` wird unveraendert re-exportiert.
+import { all, get } from './db.mjs'
+import { MANAGER_ROLES, dispatchJobs } from './dispatch.mjs'
+import { HIERARCHY, RELEASE_SCOPES, WRITE_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
+import { blockingFindings } from './domain/contract.mjs'
+import { trace } from './trace.mjs'
+import { config } from './store.mjs'
+import { getWorkspace } from './workspaces.mjs'
+import { requestPermission } from './factory-tool.mjs'
+
+export { runApprovedTest } from './self-repair/test-exec.mjs'
+
+export async function releaseChild(args = {}, context = {}) {
+  const role = String(context.role || '').toLowerCase()
+  if (!MANAGER_ROLES.has(role)) throw new Error('release_job ist nur fuer Managerrollen erlaubt')
+  const id = String(args.job_id || '').trim()
+  if (!id) throw new Error('release_job: job_id fehlt')
+  const target = get('SELECT id, role, parent_id, session_id, state FROM jobs WHERE id = ?', id)
+  if (!target) throw new Error(`release_job: Job ${id} unbekannt`)
+  if (String(target.parent_id || '') !== String(context.jobId || '')) {
+    throw new Error('release_job: nur direkte Kinder duerfen freigegeben werden')
+  }
+  if (String(target.session_id || '') !== String(context.sessionId || '')) {
+    throw new Error('release_job: Kind gehoert nicht zu dieser Session')
+  }
+  if (!['queued', 'running'].includes(String(target.state || ''))) {
+    throw new Error(`release_job: Kind ist nicht aktiv (${target.state})`)
+  }
+  const scope = String(args.scope || 'test-exec').trim()
+  if (!RELEASE_SCOPES.has(scope)) throw new Error(`release_job: Scope ${scope} nicht erlaubt`)
+  if (scope === 'test-exec' && String(target.role || '').toLowerCase() !== 'test-agent') {
+    throw new Error('release_job: test-exec nur fuer test-agent')
+  }
+  if (scope === 'edit' && !WRITE_ROLES.has(String(target.role || '').toLowerCase())) {
+    throw new Error('release_job: edit nur fuer die Schreibrolle')
+  }
+  const { releaseJob } = await import('./orchestrator.mjs')
+  const job = await releaseJob(id, { scope, note: String(args.note || `Manager ${context.jobId}`).slice(0, 300) })
+  return { jobId: id, scope, approvals: job.approvals, state: job.state }
+}
+
+// Ein blockierender Review ("verdict: block") ist `complete`, nicht `failed`.
+// `dispatch.validateReplacements` akzeptiert beide Faelle als Vorgaenger;
+// deshalb laeuft jede Reparatur ueber denselben Kind-Pfad. Dieselben Felder,
+// dieselbe Kennung: `replaces_job_id` zeigt auf den blockierten Job, der
+// Reparaturjob haengt unter demselben Parent. Kein zweites Reparatur-Vokabular.
+async function createRepair(target, context, text) {
+  const job = await dispatchJobs(context, {
+    role: target.role,
+    task: text.task,
+    context: text.context,
+    replaces_job_id: target.id,
+  })
+  return { ...job, replacesJobId: target.id }
+}
+
+// Auto-Reparatur ist Opt-in (Audit Weg 2): Konfig-Schalter (`autoRepair`),
+// Env (`FACTORY_AUTO_REPAIR=1`) oder Schreibrecht im Workspace der Session.
+// Sonst fragt die Runtime zuerst — Weg 1 (Freigabe) steht vor Weg 2 (Automatik).
+function repairAutoAllowed(sessionId) {
+  if (config.autoRepair === true || process.env.FACTORY_AUTO_REPAIR === '1') return true
+  try {
+    const session = get('SELECT workspace FROM sessions WHERE id = ?', sessionId)
+    const ws = session?.workspace ? getWorkspace(session.workspace) : null
+    return ws?.readOnly === false
+  } catch {
+    // Workspace unlesbar: keine Auto-Freigabe, die Frage steht.
+    return false
+  }
+}
+
+function sessionWorkspaceName(sessionId) {
+  try {
+    return String(get('SELECT workspace FROM sessions WHERE id = ?', sessionId)?.workspace || '')
+  } catch {
+    // Session-Zeile unlesbar: die Freigabe traegt den leeren Workspace und
+    // `requestPermission` faellt auf den Session-Workspace zurueck.
+    return ''
+  }
+}
+
+// Die offenen Punkte eines Blocks, als Auftrag. Genau eine Reparatur pro
+// Weckruf und genau eine pro blockiertem Kind: sobald ein spaeterer Job es
+// ersetzt, ist der Punkt erledigt und wird nicht erneut beauftragt.
+export async function queueBlockedRepairs(parentId, { source = 'child_end', force = false, approvedChildId = null } = {}) {
+  const parent = get('SELECT id, role, state, session_id, cancel_requested FROM jobs WHERE id = ?', parentId)
+  if (!parent || String(parent.state || '') !== 'waiting') return null
+  if (Number(parent.cancel_requested) === 1) return null
+  if (!parent.session_id) return null
+  const managerRole = String(parent.role || '').toLowerCase()
+  if (!MANAGER_ROLES.has(managerRole)) return null
+  // ALLE Kinder lesen, nicht nur die terminalen: die bereits eingeordnete
+  // Reparatur ist `queued` und muss ihren Vorgaenger trotzdem als erledigt
+  // markieren. Sonst legt jeder Weckruf eine weitere Reparatur an.
+  const children = all(
+    `SELECT id, role, state, exit, contract, replaces_job_id FROM jobs
+      WHERE parent_id = ? ORDER BY rowid ASC`,
+    parentId,
+  )
+  const replaced = new Set(children.map((row) => String(row.replaces_job_id || '')).filter(Boolean))
+  const blocked = children.filter((row) => {
+    if (['queued', 'running', 'waiting'].includes(row.state)) return false
+    if (replaced.has(row.id)) return false
+    let contract = null
+    try { contract = JSON.parse(row.contract || 'null') } catch { contract = null }
+    return blockingFindings(contract).length > 0
+  })
+  const child = approvedChildId ? blocked.find((row) => row.id === approvedChildId) : blocked[0]
+  if (!child) return null
+  // Dieselbe Grenze wie dispatch: nur Rollen, die dieser Manager beauftragen darf.
+  if (!HIERARCHY[managerRole]?.includes(child.role)) return null
+  let contract = null
+  try { contract = JSON.parse(child.contract || 'null') } catch { contract = null }
+  const findings = blockingFindings(contract)
+  const fixes = findings.map((finding) => finding.required_correction || finding.problem).filter(Boolean)
+  // Freigabe vor Automatik: ohne Opt-in/Schreibrecht entsteht eine
+  // Freigabe-Anfrage statt eines Reparaturjobs. Die erteilte Freigabe kommt
+  // ueber `decidePermission` mit force=true hierher zurueck.
+  if (!force && !repairAutoAllowed(parent.session_id)) {
+    let request = null
+    try {
+      request = requestPermission({
+        sessionId: parent.session_id,
+        jobId: parentId,
+        workspace: sessionWorkspaceName(parent.session_id),
+        action: 'repair',
+        command: `repair:${child.id}`,
+        reason: `Blockierte Abnahme ${child.id} (${child.role}) reparieren? Befunde: ${fixes.slice(0, 3).join(' | ')}`,
+      })
+    } catch (error) {
+      await trace('repair.approval_error', { jobId: parentId, kindId: child.id, fehler: error.message })
+      return null
+    }
+    if (!request?.autoGranted) {
+      await trace('repair.approval_pending', {
+        jobId: parentId, role: parent.role, kindId: child.id,
+        freigabeId: request?.id || null, quelle: source,
+      })
+      return null
+    }
+  }
+  const task = [
+    `Reparatur der blockierten Abnahme ${child.id} (${child.role}).`,
+    'Der Review hat den Auftrag mit `verdict: block` abgelehnt. Behebe genau die offenen Punkte und liefere einen neuen Contract mit Evidenz.',
+    ...fixes.map((fix, index) => `${index + 1}. ${fix}`),
+    'Punkte, die du nicht beheben kannst, bleiben offen und werden benannt — nicht als erledigt gefuehrt.',
+  ].join('\n').slice(0, 8000)
+  const job = await createRepair(child, { jobId: parentId, role: parent.role, sessionId: parent.session_id, allowWaiting: true }, {
+    task,
+    context: [`Blockierter Vorgaenger ${child.id}.`, 'Befunde:', ...fixes.map((fix) => `- ${fix}`)].join('\n').slice(0, 20000),
+  })
+  await trace('repair.blocking_queued', {
+    jobId: parentId,
+    role: parent.role,
+    repariert: job.id,
+    ersetzt: child.id,
+    befunde: findings.length,
+    quelle: source,
+  })
+  return job
+}
+
+// Die erteilte Reparatur-Freigabe loest genau ihre Reparatur aus (Weg 1):
+// `decidePermission` ruft dies nach einem Allow fuer `action === 'repair'`.
+export async function runApprovedRepair(request) {
+  const childId = String(request?.command || '').replace(/^repair:/, '').trim().split(/\s+/)[0] || null
+  return queueBlockedRepairs(request.job_id, { force: true, approvedChildId: childId, source: 'repair_approval' })
+}
+
+export async function repairChild(args = {}, context = {}) {
+  const role = String(context.role || '').toLowerCase()
+  if (!MANAGER_ROLES.has(role)) throw new Error('repair_job ist nur fuer Managerrollen erlaubt')
+  const id = String(args.job_id || '').trim()
+  if (!id) throw new Error('repair_job: job_id fehlt')
+  const target = get('SELECT id, role, task, parent_id, session_id, state, exit, contract FROM jobs WHERE id = ?', id)
+  if (!target) throw new Error(`repair_job: Job ${id} unbekannt`)
+  if (String(target.parent_id || '') !== String(context.jobId || '')) {
+    throw new Error('repair_job: nur direkte Kinder duerfen repariert werden')
+  }
+  if (String(target.session_id || '') !== String(context.sessionId || '')) {
+    throw new Error('repair_job: Kind gehoert nicht zu dieser Session')
+  }
+  let contract = null
+  try { contract = JSON.parse(target.contract || 'null') } catch { contract = null }
+  const findings = blockingFindings(contract)
+  // Offen (Exit 96) ist reparierbar wie ein Fehlschlag: die Arbeit ist nicht
+  // fertig. Nur zaehlt es nicht mehr als gescheitert.
+  const failed = isFailedJob(target) || isOpenJob(target)
+  // Ein blockierender Befund ist ein Reparaturgrund wie ein Fehlschlag. Vorher
+  // verlangte dieser Pfad `isFailedJob` und ein Review mit `block` fiel durch.
+  if (!failed && !findings.length) {
+    throw new Error(`repair_job: Kind ist nicht fehlgeschlagen (${target.state}/${target.exit ?? '-'}) und hat keinen blockierenden Befund`)
+  }
+  const extra = String(args.task || '').trim()
+  const fix = String(args.finding ?? '').trim() || findings[0]?.required_correction || ''
+  const task = (extra || (fix
+    ? `Reparatur von ${target.id}: ${fix}`
+    : `Reparatur von ${target.id}: ${target.task}`)).slice(0, 8000)
+  const repairContext = String(args.context || (failed
+    ? `Fehlversuch ${target.id}: ${target.state}/${target.exit ?? '-'}`
+    : `Blockierte Abnahme ${target.id}: ${findings.map((finding) => finding.required_correction || finding.problem).join(' | ')}`)).slice(0, 20000)
+  const job = await createRepair(target, context, { task, context: repairContext })
+  return { ...job, replacesJobId: target.id }
+}

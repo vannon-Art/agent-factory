@@ -1,0 +1,28 @@
+{
+  "name": "agent-factory",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokale Agenten-Runtime mit SQLite, HTTP-API, MCP und Weboberfläche.",
+  "scripts": {
+    "start": "node factory/server.mjs --ensure",
+    "daemon": "node factory/server.mjs",
+    "daemon:restart": "node factory/tools/daemon-restart.mjs",
+    "bootstrap": "node factory/tools/bootstrap.mjs",
+    "build:ui": "vite build",
+    "dev:ui": "vite",
+    "mcp": "node factory/mcp.mjs"
+  },
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "license": "AGPL-3.0-or-later"
+}

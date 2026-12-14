@@ -1,0 +1,5 @@
+{
+  "role": "gate",
+  "task": "Pruefe die benannte Abnahme anhand des mitgelieferten externen Protokolls (Kommando, Exit, PASS/FAIL). Ohne Protokoll: blocked. Du hast kein Ausfuehrungswerkzeug.",
+  "context": "Abnahme: <Name> · Externes Protokoll: <Pfad/Exit/Ausgabe>"
+}
