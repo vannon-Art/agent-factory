@@ -5,7 +5,8 @@
 ## Unreleased
 
 - README, Beitragsregeln und Zitiermetadaten ergänzt.
-- Root-Dokumente dem GitLab-CI-Bereich `docs` zugeordnet; der Scope-Plan prüft diese Zuordnung jetzt als Regressionstest.
+- Root-Dokumente dem GitLab-CI-Bereich `docs` zugeordnet; der Scope-Runner prüft diese Zuordnung als Regressionstest.
+- Den wiederholt scheiternden dynamischen Child-Pipeline-Bridge-Trigger durch einen normalen diff-basierten Scope-Job ersetzt.
 - Git-Arbeitsregeln auf den tatsächlichen privaten GitLab-Workflow mit Themenbranches und Merge Requests aktualisiert.
 
 ## 0.0.19 — Entwicklungsstand vom 14.12.2026
