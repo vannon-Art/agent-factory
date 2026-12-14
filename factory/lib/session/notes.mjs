@@ -3,7 +3,7 @@
 // Luege. Die Rangfolge kommt aus noteScore() (weighting.mjs), nicht aus dem
 // Alter allein.
 import { all, get, run, tx } from '../db.mjs'
-import { newId, nowIso } from '../store.mjs'
+import { config, newId, nowIso } from '../store.mjs'
 import { noteScore } from '../weighting.mjs'
 import { DEFAULT_BUDGET, MAX_NOTE_BYTES, statusWeight } from './model.mjs'
 import { withSessionStore } from './store-resolve.mjs'
@@ -70,7 +70,7 @@ function recordSessionNoteInStore({
         return ''
       }).filter(Boolean).join(', ')
     : ''
-  const summary = String(contract?.summary || status || 'Lauf ohne Contract').slice(0, 900)
+  const summary = String(contract?.summary || status || 'Lauf ohne Contract').slice(0, Number(config.optimization.context.sessionSummaryMaxChars))
   const body = `${summary}${evidence ? ` | ${evidence}` : ''}`.slice(0, MAX_NOTE_BYTES)
   const hasExplicitWeight = weight !== null && weight !== undefined && weight !== ''
   const noteWeight = hasExplicitWeight && Number.isFinite(Number(weight))

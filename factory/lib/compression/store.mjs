@@ -2,7 +2,7 @@
 // `context_compressions`. Jede Verdichtung ist nachlesbar; ein ausgeschalteter
 // Schalter schreibt nichts.
 import { all, get, run } from '../db.mjs'
-import { newId, nowIso } from '../store.mjs'
+import { config, newId, nowIso } from '../store.mjs'
 import { capabilityInputBytes } from '../model-capabilities.mjs'
 import { COMPRESSION_LEVELS, DEFAULT_SESSION_BUDGET } from './levels.mjs'
 
@@ -15,7 +15,7 @@ export function compressionStatus(sessionId) {
   if (!row) {
     return { status: 0, enabled: false, sessionId: String(sessionId || ''), budgetBytes: 0, reason: 'keine Session' }
   }
-  const enabled = Number(row.compress_enabled) !== 0
+  const enabled = config.optimization.compression.enabled !== false && Number(row.compress_enabled) !== 0
   const budgetBytes = Math.max(
     512,
     Number(row.compress_budget_bytes) || Number(row.budget_bytes) || DEFAULT_SESSION_BUDGET,
@@ -25,7 +25,7 @@ export function compressionStatus(sessionId) {
     enabled,
     sessionId: row.id,
     budgetBytes,
-    reason: enabled ? '' : 'Session hat Kompression deaktiviert',
+    reason: enabled ? '' : config.optimization.compression.enabled === false ? 'Optimierungsprofil hat Kompression deaktiviert' : 'Session hat Kompression deaktiviert',
   }
 }
 
