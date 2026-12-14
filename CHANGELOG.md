@@ -2,6 +2,10 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.22 — Entwicklungsstand vom 14.12.2026
+
+- Bundle-URL trägt jetzt einen Versions-Token aus der Datei-mtime: `/ui/l4-boot.js?v=<mtime>` und `/ui-dist/l4-app.js?v=<mtime>`. Ein neuer Build ändert den Token, der Cache-Schlüssel ändert sich mit, ein alter Stand wird nicht mehr ausgeliefert. Der Daemon liest die Datei weiter frisch von der Platte.
+
 ## 0.0.21 — Entwicklungsstand vom 14.12.2026
 
 - Platzraster auf vier Tiefenreihen; die Bühne schiebt Figuren auseinander, bis keine eine andere deckt. Sitzschilder weichen einander aus, auf schmalen Bühnen tragen nur arbeitende oder neue Figuren eines.
