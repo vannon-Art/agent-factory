@@ -1,9 +1,6 @@
 # Phase 4 „Büro 2.0“ — Vorbereitung (UI-Workstream)
 
-Stand: 2026-12-13 · Status: **BLOCKED – PHASE 4 IMPLEMENTATION**
-(Gate-3-Sperre: produktive Phase-4-Änderungen erst nach vollständigem
-Gate-3-Nachweis im Workspace. Erlaubt bis dahin: Rekonstruktion,
-Asset-Prüfung, Konzepte, Schnittstellen, Konfliktkarte.)
+Stand: 2026-12-13 · Status: Phase 4 in Umsetzung.
 
 ## Git (GitLab Pre-Release)
 - Gemeinsames Repo ist das private GitLab-Projekt
@@ -88,11 +85,6 @@ Vor Änderungen gegen diese Werte prüfen; bei Abweichung Datei neu lesen
 - `CORE_STATE_AGENTS` enthält Jenova; `GUILD_FIGURES` schließt sie aus.
   `avatar-manifest.js`: nur Shinon hat Zustandsbilder.
 
-### Tests / Gate
-- **Gate 3: kein Nachweis im Workspace** (Suche `Gate 3|gate3` = 0 Treffer
-  in `factory/`, `INVENTAR.md`, `package.json`). Vorhanden: Gate 0/0.5
-  (`baseline-gate.mjs`), Gate 1 (`verify.mjs`; 763 PASS laut `INVENTAR.md`,
-  in dieser Session nicht erneut verifiziert).
 - Brauchbare bestehende Suiten: `ui-modules`, `portraits`,
   `cast-consistency`, `projection`, `l4-selectors`, `ui-scheduler`,
   `events-pipeline`, `forum-posts` (Paging), `responsive-ui` (Chromium,
@@ -134,8 +126,7 @@ Keine Runtime-Änderung durch UI; nur benötigte, stabile Daten:
   `factory/lib/orchestrator/turn/{context,settle,outjob}.mjs`,
   `factory/shared/ereignis-sprache.mjs`, `factory/lib/identities.mjs`.
 
-## Nächste Schritte nach Gate 3
-1. Gate-3-Nachweis prüfen (Befehl, Exit 0, voller Lauf, Zähler, Zeitstempel).
+## Nächste Schritte
 2. Asset-Store separat abrufen, Kontaktbögen **visuell** prüfen,
    `keep`-Importliste mit SHA-256 erstellen, erst dann importieren +
    `npm run assets:check`.

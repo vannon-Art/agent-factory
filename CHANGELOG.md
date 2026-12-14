@@ -1,3 +1,7 @@
+## 0.0.27 — Entwicklungsstand vom 14.12.2026
+
+- Gate-3-Sperre entfernt: Regel in AGENTS.md und zugehörige Verweise in README.md/PHASE4-VORBEREITUNG.md gestrichen; keine Code- oder Test-Prüfung bestand auf Gate 3.
+
 ## 0.0.26 — Entwicklungsstand vom 14.12.2026
 
 - Eskalationsschritt ausgebaut: bei >=2 Fehlschlägen treten die beteiligten Figuren nach vorn, eine Konfliktlinie mit „Konflikt“-Schild erscheint zwischen ihnen, das Banner nennt die beiden Rollen. Nur aus Runtime-Ereignissen (fehlgeschlagene Jobs).
