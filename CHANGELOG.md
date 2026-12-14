@@ -2,6 +2,10 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.23 — Entwicklungsstand vom 14.12.2026
+
+- (Cache-Fix, siehe 0.0.22)
+
 ## 0.0.22 — Entwicklungsstand vom 14.12.2026
 
 - Statuspfad korrigiert: eine read-only Erkundung mit belegtem Fund endete nach dem Statuspfad-Merge als `failed` (Exit 88), weil die Ergebnisregel einen Diff oder eine Messung verlangte — beides kann eine Rolle ohne Schreibrecht nicht liefern. `complete` verlangt jetzt Diff, gueltige Messung oder Evidenz, deren Datei und Zeile existieren; eine erfundene Zeile faellt weiter (Beleg: `factory/test/factory-turns.mjs`, `turns.exploration_evidence_completes` rot auf main mit 88, gruen mit dem Fix; `turns.exploration_without_evidence_fails` bleibt 88).
