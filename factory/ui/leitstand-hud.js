@@ -152,12 +152,22 @@ export function drawBanner(ctx, { width, height, direction }) {
 
 // Sitzplatz-Info: Klasse und Stufe an jeder Figur, plus Erfahrungsbogen.
 // Alle Zahlen kommen aus /api/progression, `progressPct` ist der echte Anteil.
-export function drawSeatChip(ctx, { x, y, name, roleLabel, level, progressPct, accent }) {
+export function drawSeatChip(ctx, { x, y, name, roleLabel, level, progressPct, accent, occupied }) {
   const label = [roleLabel || name, level ? `Lv ${level}` : ''].filter(Boolean).join(' · ')
-  if (!label) return
+  if (!label) return null
   ctx.save()
   ctx.font = `600 ${10}px ${FONT_UI}`
   const w = ctx.measureText(label).width + 16
+  // Kein Schild über einem anderen: wer zuerst steht, behält seinen Platz.
+  const rect = { x0: x - w / 2, x1: x + w / 2, y0: y - 2, y1: y + 22 }
+  if (Array.isArray(occupied)) {
+    const clash = occupied.some((r) => rect.x0 < r.x1 + 4 && rect.x1 > r.x0 - 4 && rect.y0 < r.y1 && rect.y1 > r.y0)
+    if (clash) {
+      ctx.restore()
+      return null
+    }
+    occupied.push(rect)
+  }
   roundRect(ctx, x - w / 2, y, w, 16, 4)
   ctx.fillStyle = 'rgba(12, 9, 7, 0.82)'
   ctx.fill()
@@ -181,6 +191,7 @@ export function drawSeatChip(ctx, { x, y, name, roleLabel, level, progressPct, a
     ctx.stroke()
   }
   ctx.restore()
+  return rect
 }
 
 // Eine Ziehung: Karte mit Seltenheit, Porträt und Klappe. Rolle, Name und

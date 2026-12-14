@@ -21069,14 +21069,23 @@ function cs(e, { width: t, height: n, direction: r }) {
 	}[r.tone] || "#c9c2b4", a = Math.min(t * .62, 620), o = Math.max(38, Math.min(58, n * .075)), s = (t - a) / 2, c = Math.max(56, n * .055);
 	e.save(), as(e, s, c, a, o, o * .35), e.fillStyle = "rgba(10, 7, 5, 0.78)", e.fill(), e.strokeStyle = i, e.globalAlpha = .5, e.lineWidth = 1, e.stroke(), e.globalAlpha = 1, e.fillStyle = i, e.beginPath(), e.arc(s + o * .5, c + o / 2, o * .1, 0, Math.PI * 2), e.fill(), e.textBaseline = "middle", e.fillStyle = "#f8efe0", e.font = `600 ${Math.max(11, Math.round(o * .3))}px ${ns}`, e.fillText(String(r.label || ""), s + o * .85, c + o * .38), e.fillStyle = "rgba(248, 240, 228, 0.62)", e.font = `400 ${Math.max(9, Math.round(o * .24))}px ${ns}`, e.fillText(String(r.detail || ""), s + o * .85, c + o * .68), e.restore();
 }
-function ls(e, { x: t, y: n, name: r, roleLabel: i, level: a, progressPct: o, accent: s }) {
-	let c = [i || r, a ? `Lv ${a}` : ""].filter(Boolean).join(" · ");
-	if (!c) return;
+function ls(e, { x: t, y: n, name: r, roleLabel: i, level: a, progressPct: o, accent: s, occupied: c }) {
+	let l = [i || r, a ? `Lv ${a}` : ""].filter(Boolean).join(" · ");
+	if (!l) return null;
 	e.save(), e.font = `600 10px ${ns}`;
-	let l = e.measureText(c).width + 16;
-	as(e, t - l / 2, n, l, 16, 4), e.fillStyle = "rgba(12, 9, 7, 0.82)", e.fill(), e.strokeStyle = "rgba(255, 226, 190, 0.16)", e.lineWidth = 1, e.stroke(), e.fillStyle = "rgba(248, 240, 228, 0.86)", e.textBaseline = "middle", e.textAlign = "center", e.fillText(c, t, n + 8), e.textAlign = "left";
-	let u = Math.max(0, Math.min(1, Number(o) || 0));
-	u > .001 && (e.strokeStyle = s || "#ffcf5c", e.globalAlpha = .75, e.lineWidth = 2, e.beginPath(), e.moveTo(t - l / 2, n + 18), e.lineTo(t - l / 2 + l * u, n + 18), e.stroke()), e.restore();
+	let u = e.measureText(l).width + 16, d = {
+		x0: t - u / 2,
+		x1: t + u / 2,
+		y0: n - 2,
+		y1: n + 22
+	};
+	if (Array.isArray(c)) {
+		if (c.some((e) => d.x0 < e.x1 + 4 && d.x1 > e.x0 - 4 && d.y0 < e.y1 && d.y1 > e.y0)) return e.restore(), null;
+		c.push(d);
+	}
+	as(e, t - u / 2, n, u, 16, 4), e.fillStyle = "rgba(12, 9, 7, 0.82)", e.fill(), e.strokeStyle = "rgba(255, 226, 190, 0.16)", e.lineWidth = 1, e.stroke(), e.fillStyle = "rgba(248, 240, 228, 0.86)", e.textBaseline = "middle", e.textAlign = "center", e.fillText(l, t, n + 8), e.textAlign = "left";
+	let f = Math.max(0, Math.min(1, Number(o) || 0));
+	return f > .001 && (e.strokeStyle = s || "#ffcf5c", e.globalAlpha = .75, e.lineWidth = 2, e.beginPath(), e.moveTo(t - u / 2, n + 18), e.lineTo(t - u / 2 + u * f, n + 18), e.stroke()), e.restore(), d;
 }
 function us(e, { width: t, height: n, gacha: r, images: i = {} }) {
 	let a = r?.card;
@@ -21436,38 +21445,51 @@ function Rs(e, { width: t, height: n, dialogue: r }) {
 	}
 	e.restore();
 }
-function zs(e, t, { width: n, height: r, cam: i, image: a, speaking: o, time: s }) {
-	let c = ps(i, t.layer === "front" ? 1.15 : .9), l = fs(t.x, t.y, n, r), u = Number.isFinite(t.px) ? t.px : l.px, d = Number.isFinite(t.py) ? t.py : l.py, { pose: f, seated: p } = js(t), m = Ms(t), h = t.layer === "front" ? 1.05 : .72, g = Number.isFinite(t.hPx) ? t.hPx : Math.max(80, r * .3) * (t.scale || .8) * h, _ = p ? g * .82 : g, v = f === "cheer" ? 5 : f === "walk" ? 2.4 : 1.1, y = Math.sin(s / (f === "walk" ? 220 : f === "work" ? 700 : 1200) + t.phase) * v, b = f === "work" ? -.02 : f === "failed" ? .05 : f === "talk" ? .01 : 0, x = f === "overload" ? (Math.random() - .5) * 2.4 : 0, S = u + c.x + x, C = r - Math.max(104, Math.round(r * .235)) - Math.round(n * .028) - 18, w = Math.min(d + c.y, C), T = !!a && a.height > a.width * 1.15, E = _ * (T ? 1 : .82), D = a ? Math.min(E * (a.width / Math.max(1, a.height)), E * .9) : E * .6, O = w - E + y;
-	e.save(), e.globalAlpha = f === "idle" && !o ? .9 : 1;
-	let k = _ * .22, A = e.createRadialGradient(S, w, 0, S, w, k);
-	if (A.addColorStop(0, "rgba(0,0,0,0.5)"), A.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = A, e.beginPath(), e.ellipse(S, w, k, k * .34, 0, 0, Ns), e.fill(), a && m !== "calm") {
-		let t = D * .9, n = e.createRadialGradient(S, O + _ * .45, t * .1, S, O + _ * .45, t);
-		n.addColorStop(0, Is[m] || Is.calm), n.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = n, e.fillRect(S - t, O - t * .2, t * 2, _ + t * .4);
+function zs(e, t, { width: n, height: r, cam: i, image: a, speaking: o, time: s, chips: c }) {
+	let l = ps(i, t.layer === "front" ? 1.15 : .9), u = fs(t.x, t.y, n, r), d = Number.isFinite(t.px) ? t.px : u.px, f = Number.isFinite(t.py) ? t.py : u.py, { pose: p, seated: m } = js(t), h = Ms(t), g = t.layer === "front" ? 1.05 : .72, _ = Number.isFinite(t.hPx) ? t.hPx : Math.max(80, r * .3) * (t.scale || .8) * g, v = m ? _ * .82 : _, y = p === "cheer" ? 5 : p === "walk" ? 2.4 : 1.1, b = Math.sin(s / (p === "walk" ? 220 : p === "work" ? 700 : 1200) + t.phase) * y, x = p === "work" ? -.02 : p === "failed" ? .05 : p === "talk" ? .01 : 0, S = p === "overload" ? (Math.random() - .5) * 2.4 : 0, C = d + l.x + S, w = r - Math.max(104, Math.round(r * .235)) - Math.round(n * .028) - 18, T = Math.min(f + l.y, w), E = !!a && a.height > a.width * 1.15, D = v * (E ? 1 : .82), O = a ? Math.min(D * (a.width / Math.max(1, a.height)), D * .9) : D * .6, k = T - D + b;
+	e.save(), e.globalAlpha = p === "idle" && !o ? .9 : 1;
+	let A = v * .22, j = e.createRadialGradient(C, T, 0, C, T, A);
+	if (j.addColorStop(0, "rgba(0,0,0,0.5)"), j.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = j, e.beginPath(), e.ellipse(C, T, A, A * .34, 0, 0, Ns), e.fill(), a && h !== "calm") {
+		let t = O * .9, n = e.createRadialGradient(C, k + v * .45, t * .1, C, k + v * .45, t);
+		n.addColorStop(0, Is[h] || Is.calm), n.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = n, e.fillRect(C - t, k - t * .2, t * 2, v + t * .4);
 	}
 	if (a) {
-		if (e.save(), e.translate(S, O + _), e.rotate(b), t.facing < 0 && e.scale(-1, 1), e.drawImage(a, -D / 2, -E, D, E), e.restore(), !T) {
-			let t = E * .16, n = e.createLinearGradient(0, O + E - t, 0, O + E);
-			n.addColorStop(0, "rgba(7,5,4,0)"), n.addColorStop(1, "rgba(7,5,4,0.94)"), e.fillStyle = n, e.fillRect(S - D * .62, O + E - t, D * 1.24, t);
+		if (e.save(), e.translate(C, k + v), e.rotate(x), t.facing < 0 && e.scale(-1, 1), e.drawImage(a, -O / 2, -D, O, D), e.restore(), !E) {
+			let t = D * .16, n = e.createLinearGradient(0, k + D - t, 0, k + D);
+			n.addColorStop(0, "rgba(7,5,4,0)"), n.addColorStop(1, "rgba(7,5,4,0.94)"), e.fillStyle = n, e.fillRect(C - O * .62, k + D - t, O * 1.24, t);
 		}
-	} else e.fillStyle = "rgba(24, 17, 12, 0.92)", as(e, S - D / 2, O, D, _, D * .26), e.fill(), e.strokeStyle = t.accent || "rgba(255,226,190,0.45)", e.lineWidth = 2, e.stroke(), e.fillStyle = "rgba(255,226,190,0.7)", e.font = `700 ${Math.round(D * .4)}px ${Ps}`, e.textAlign = "center", e.textBaseline = "middle", e.fillText(String(t.name || "?").slice(0, 1).toUpperCase(), S, O + _ * .42), e.textAlign = "left";
+	} else e.fillStyle = "rgba(24, 17, 12, 0.92)", as(e, C - O / 2, k, O, v, O * .26), e.fill(), e.strokeStyle = t.accent || "rgba(255,226,190,0.45)", e.lineWidth = 2, e.stroke(), e.fillStyle = "rgba(255,226,190,0.7)", e.font = `700 ${Math.round(O * .4)}px ${Ps}`, e.textAlign = "center", e.textBaseline = "middle", e.fillText(String(t.name || "?").slice(0, 1).toUpperCase(), C, k + v * .42), e.textAlign = "left";
 	if (!o) {
-		ls(e, {
-			x: S,
-			y: w + 4,
+		(!(n < 560) || t.activity !== "idle" || t.isNew) && ls(e, {
+			x: C,
+			y: T + 4,
 			name: t.name,
 			roleLabel: t.roleLabel,
 			level: t.level,
 			progressPct: t.progressPct,
-			accent: t.accent
-		}), t.isNew && (e.fillStyle = "rgba(255, 207, 92, 0.9)", e.font = `700 ${Math.max(9, Math.round(_ * .07))}px ${Ps}`, e.textAlign = "center", e.fillText("NEU", S, O - 8), e.textAlign = "left"), e.restore();
+			accent: t.accent,
+			occupied: c
+		}), t.isNew && (e.fillStyle = "rgba(255, 207, 92, 0.9)", e.font = `700 ${Math.max(9, Math.round(v * .07))}px ${Ps}`, e.textAlign = "center", e.fillText("NEU", C, k - 8), e.textAlign = "left"), e.restore();
 		return;
 	}
-	let j = w + 4;
-	e.font = `600 ${Math.max(10, Math.round(_ * .1))}px ${Ps}`;
-	let M = String(t.name || t.role || ""), N = n * .24;
-	for (; M.length > 2 && e.measureText(M + "…").width > N;) M = M.slice(0, -1);
-	let ee = e.measureText(M).width, P = Math.max(16, _ * .13), F = ee + (t.level ? 44 : 26);
-	as(e, S - F / 2, j, F, P, 4), e.fillStyle = "rgba(28, 18, 12, 0.95)", e.fill(), e.strokeStyle = t.accent || "#ffcf5c", e.lineWidth = 1, e.stroke(), e.fillStyle = "#f8efe0", e.textBaseline = "middle", e.textAlign = "center", e.fillText(M, S + 2, j + P / 2), t.level && (e.font = `600 ${Math.max(8, Math.round(_ * .075))}px ${Ps}`, e.fillStyle = t.accent || "#ffcf5c", e.fillText(`Lv ${t.level}`, S, j + P + 8)), e.textAlign = "left", e.restore();
+	let M = T + 4;
+	e.font = `600 ${Math.max(10, Math.round(v * .1))}px ${Ps}`;
+	let N = String(t.name || t.role || ""), ee = n * (n < 560 ? .4 : .24);
+	for (; N.length > 2 && e.measureText(N + "…").width > ee;) N = N.slice(0, -1);
+	let P = e.measureText(N).width, F = Math.max(16, v * .13), I = P + (t.level ? 44 : 26), te = {
+		x0: C - I / 2,
+		x1: C + I / 2,
+		y0: M,
+		y1: M + F + 14
+	};
+	if (Array.isArray(c)) {
+		if (c.some((e) => te.x0 < e.x1 + 4 && te.x1 > e.x0 - 4 && te.y0 < e.y1 && te.y1 > e.y0)) {
+			e.restore();
+			return;
+		}
+		c.push(te);
+	}
+	as(e, C - I / 2, M, I, F, 4), e.fillStyle = "rgba(28, 18, 12, 0.95)", e.fill(), e.strokeStyle = t.accent || "#ffcf5c", e.lineWidth = 1, e.stroke(), e.fillStyle = "#f8efe0", e.textBaseline = "middle", e.textAlign = "center", e.fillText(N, C + 2, M + F / 2), t.level && (e.font = `600 ${Math.max(8, Math.round(v * .075))}px ${Ps}`, e.fillStyle = t.accent || "#ffcf5c", e.fillText(`Lv ${t.level}`, C, M + F + 8)), e.textAlign = "left", e.restore();
 }
 function Bs(e, { width: t, height: n, particles: r, time: i }) {
 	if (!r?.length) return;
@@ -21551,6 +21573,7 @@ function Hs(e, t) {
 		}
 		e.px = Math.max(e.wPx / 2, Math.min(n - e.wPx / 2, e.px));
 	}
+	let x = [];
 	for (let t of b) {
 		let s = !!h && t.role === h;
 		zs(e, t, {
@@ -21559,7 +21582,8 @@ function Hs(e, t) {
 			cam: a,
 			image: o.faces?.[t.id] || null,
 			speaking: s,
-			time: i
+			time: i,
+			chips: x
 		});
 	}
 	Vs(e, {

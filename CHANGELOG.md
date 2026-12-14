@@ -2,6 +2,13 @@
 
 Änderungen an Factory_PreRelease werden hier nach nachvollziehbaren Repository-Ständen dokumentiert. Ein Eintrag ist keine Release-Freigabe. Ein grüner CI-Lauf ersetzt weder ein Tag noch die ausdrücklich vorgesehene Release-Abnahme.
 
+## 0.0.21 — Entwicklungsstand vom 14.12.2026
+
+- Platzraster auf vier Tiefenreihen; die Bühne schiebt Figuren auseinander, bis keine eine andere deckt. Sitzschilder weichen einander aus, auf schmalen Bühnen tragen nur arbeitende oder neue Figuren eines.
+- Regie aus echten Zeitstempeln (Auftrag, Aufteilung, Arbeit, Ergebnis, Eskalation) im Banner; Klasse, Stufe und Erfahrungsanteil stehen an jedem Platz aus `/api/progression`.
+- Router: drei Pakete liefen nach `idx % 2`, keine der fünf Kanten war live. Pakete reisen jetzt nur mit echten `routing.*`-Ereignissen; unter Job-Last sind 5/5 Kanten live, 0 Deko-Pakete.
+- Last unter Event-Sturm: 39,7 → 59,8 fps. Ursache war nicht die Bühne (Zeichenzeit 0,5 ms je Frame), sondern `backdrop-filter` über dem Canvas (32,1 fps mit, 60,3 ohne). Kopfzeile auf der Bühne ist deckend; Events werden gebündelt, der Einschlag-Effekt läuft nicht mehr auf jedem Event.
+
 ## 0.0.20 — Entwicklungsstand vom 14.12.2026
 
 - Evidenz-Gate im Job-Pfad: `evidenceProblem` lief nur im Missions-Gate; ein normaler Job kam mit `mission.mjs:99999` als `complete` durch. Der Turn prüft jetzt jeden Beleg, der eine Datei mit Zeile behauptet (freie Sätze bleiben Evidenz), gegen den Arbeitsbaum und schreibt `job.evidence_gate`.
