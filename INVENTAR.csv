@@ -1,4 +1,5 @@
 "pfad","bereich","bytes","zeilen","typ","zweck"
+".gitattributes","root","25","1","ohne","—"
 ".githooks/pre-commit",".githooks","350","7","ohne","!/bin/sh"
 ".githooks/pre-push","root","1164","39","ohne","Git-Hook"
 ".gitignore","root","699","35","ohne","Datei"
