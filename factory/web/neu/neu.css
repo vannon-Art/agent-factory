@@ -123,7 +123,7 @@
 .n-chars { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
 .n-char { display: flex; align-items: center; gap: .6rem; padding: .45rem .5rem; border: 1px solid var(--n-line); border-radius: .5rem; background: #140e09; }
 .n-char.is-busy { border-color: color-mix(in srgb, var(--n-signal) 45%, var(--n-line)); }
-.n-avatar { width: 1.9rem; height: 1.9rem; border-radius: 50%; display: grid; place-items: center; background: #2a1e13; color: var(--n-signal); font-family: 'Cinzel', serif; font-size: .9rem; flex: none; }
+.n-avatar { width: 2.1rem; height: 2.1rem; border-radius: 50%; object-fit: cover; object-position: 50% 18%; background: #2a1e13; border: 1px solid var(--n-line); flex: none; }
 .n-char-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .n-char-body b { font-size: .85rem; }
 .n-char-body small { color: var(--n-dim); font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

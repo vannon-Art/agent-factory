@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react'
-import { enqueueJob, jobGroup } from './api.js'
+import { enqueueJob, jobGroup, stateLabel } from './api.js'
+import { nameFor, portraitSrc } from '/ui/cast.js'
 
 // Uebersicht: was laeuft, was wartet, was ist blockiert, wer arbeitet.
 // Fortschritt ist nur da ein Balken, wo es eine echte Bezugsgroesse gibt:
-// erledigte gegen bekannte Auftraege. Sonst steht dort "unbekannt".
+// erledigte gegen bekannte Auftraege. Ist die Liste gekappt, steht das dabei.
 function splitJobs(status) {
   const jobs = Array.isArray(status?.jobs) ? status.jobs : []
   const groups = { laeuft: [], wartet: [], fertig: [], blockiert: [], fehler: [], sonstig: [] }
@@ -23,9 +24,9 @@ function splitJobs(status) {
 function JobLine({ job, tone = '' }) {
   return (
     <li className={'n-jobline ' + tone}>
-      <span className="n-jobrole">{job.role || 'Rolle unbekannt'}</span>
+      <span className="n-jobrole">{nameFor(job.role)}</span>
       <span className="n-jobtask">{String(job.task || 'Auftragstext fehlt').slice(0, 140)}</span>
-      <span className="n-jobstate">{job.state || 'unbekannt'}</span>
+      <span className="n-jobstate">{stateLabel(job.state)}</span>
     </li>
   )
 }
@@ -35,9 +36,17 @@ function Character({ agent, jobs }) {
   const active = own.find((job) => jobGroup(job.state) === 'laeuft')
   return (
     <li className={'n-char' + (active ? ' is-busy' : '')}>
-      <span className="n-avatar" aria-hidden="true">{(agent.role || '?').slice(0, 1).toUpperCase()}</span>
+      <img
+        className="n-avatar"
+        src={portraitSrc(agent.role)}
+        alt=""
+        width={40}
+        height={40}
+        loading="lazy"
+        decoding="async"
+      />
       <span className="n-char-body">
-        <b>{agent.role || 'Rolle unbekannt'}</b>
+        <b>{nameFor(agent.role)}</b>
         <small>{active ? 'arbeitet an: ' + String(active.task || '').slice(0, 60) : 'bereit'}</small>
       </span>
       <span className={'n-chip ' + (active ? 'n-chip-work' : '')}>{active ? 'Arbeit' : 'frei'}</span>
@@ -45,7 +54,7 @@ function Character({ agent, jobs }) {
   )
 }
 
-export function Home({ status, loading, onOpenQueue }) {
+export function Home({ status, loading }) {
   const [task, setTask] = useState('')
   const [role, setRole] = useState('editor')
   const [busy, setBusy] = useState(false)
@@ -55,7 +64,19 @@ export function Home({ status, loading, onOpenQueue }) {
   const allJobs = Array.isArray(status?.jobs) ? status.jobs : []
   const known = allJobs.length
   const done = groups.fertig.length
-  const roles = Array.isArray(status?.roles) ? status.roles.map((r) => (typeof r === 'string' ? r : r.role)).filter(Boolean) : []
+  // `status.roles` ist eine Zuordnung Rolle -> Modus, keine Liste. Wer das
+  // als Array liest, bekommt nur den Notfall "editor" und wundert sich.
+  const roleMap = status?.roles && typeof status.roles === 'object' && !Array.isArray(status.roles)
+    ? status.roles
+    : null
+  // Die Rollenliste kommt aus dem, was wirklich da ist: gemeldete Figuren und
+  // gesetzte Rollenmodi. Eine leere Zuordnung ist kein Grund, nur "editor"
+  // anzubieten.
+  const roles = [...new Set([
+    ...agents.map((agent) => agent.role).filter(Boolean),
+    ...Object.keys(roleMap || {}),
+  ])]
+  const capped = known >= 50
 
   const submit = async (event) => {
     event.preventDefault()
@@ -105,16 +126,19 @@ export function Home({ status, loading, onOpenQueue }) {
       <section className="n-card n-progress">
         <div className="n-progress-head">
           <h2>Fortschritt</h2>
-          <span>{known ? done + ' von ' + known + ' erledigt' : 'noch kein Auftrag bekannt'}</span>
+          <span>
+            {known
+              ? done + ' von ' + known + ' der letzten Aufträge erledigt' + (capped ? ' (Liste gekappt)' : '')
+              : 'noch kein Auftrag bekannt'}
+          </span>
         </div>
         {known ? (
-          <div className="n-bar" role="img" aria-label={done + ' von ' + known + ' Aufträgen erledigt'}>
+          <div className="n-bar" role="img" aria-label={done + ' von ' + known + ' der letzten Aufträge erledigt'}>
             <i style={{ width: Math.round((done / known) * 100) + '%' }} />
           </div>
         ) : (
           <p className="n-note">Keine Aufträge. Ein Balken ohne Bezug wäre eine Behauptung.</p>
         )}
-        <button type="button" className="n-link" onClick={onOpenQueue}>Zur Warteschlange</button>
       </section>
 
       <section className="n-card">

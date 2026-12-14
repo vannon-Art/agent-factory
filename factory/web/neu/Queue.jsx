@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { jobGroup, setPriority, setTask } from './api.js'
+import { jobGroup, setPriority, setTask, stateLabel } from './api.js'
 
 // Warteschlange: nur wartende Zeilen sind bedienbar. Laufende und fertige
 // Zeilen tragen ein sichtbares Schloss und haben keine Eingabefelder.
@@ -61,7 +61,7 @@ function LockedRow({ job, reason }) {
       <div className="n-queue-head">
         <span className="n-lock" aria-label={reason + ': gesperrt'} title={reason + ': gesperrt'}>🔒</span>
         <span className="n-jobrole">{job.role || 'Rolle unbekannt'}</span>
-        <span className="n-jobstate">{job.state || 'unbekannt'}</span>
+        <span className="n-jobstate">{stateLabel(job.state)}</span>
       </div>
       <p className="n-locked-text">{String(job.task || 'Auftragstext fehlt').slice(0, 180)}</p>
       <small>Gesperrt: {reason}. Laufende und fertige Aufträge werden nicht bearbeitet.</small>

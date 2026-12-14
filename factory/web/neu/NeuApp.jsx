@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useStatus, useProgression } from './api.js'
+import { useStatus, useProgression, useBoard } from './api.js'
 import { Home } from './Home.jsx'
 import { Queue } from './Queue.jsx'
 import { Fusion } from './Fusion.jsx'
@@ -22,11 +22,14 @@ export function NeuApp() {
   const [techOpen, setTechOpen] = useState(false)
   const status = useStatus()
   const progression = useProgression()
+  const board = useBoard()
 
   const s = status.data
   const running = (s?.runningJobs || []).length
   const waiting = (s?.waitingJobs || []).length + (Number(s?.queue) || 0)
-  const blocked = (s?.blockedJobs || []).length
+  // `blockedJobs` ist eine Zahl aus dem Status, keine Liste. `.length` darauf
+  // ergab undefined, und der Kopf zeigte an dieser Stelle gar nichts.
+  const blocked = Number(s?.blockedJobs) || 0
   const connection = status.error ? 'offline' : s ? 'live' : 'stumm'
 
   return (
@@ -73,13 +76,13 @@ export function NeuApp() {
         {status.error ? (
           <p className="n-note n-note-bad" role="status">Verbindung gestört: {status.error}</p>
         ) : null}
-        {view === 'home' ? <Home status={s} loading={status.loading} onOpenQueue={() => setView('queue')} /> : null}
+        {view === 'home' ? <Home status={s} loading={status.loading} /> : null}
         {view === 'queue' ? <Queue status={s} /> : null}
         {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} /> : null}
-        {view === 'forum' ? <Forum /> : null}
+        {view === 'forum' ? <Forum board={board} /> : null}
       </main>
 
-      <Tech open={techOpen} onClose={() => setTechOpen(false)} view={view} status={status} progression={progression} />
+      <Tech open={techOpen} onClose={() => setTechOpen(false)} view={view} status={status} progression={progression} board={board} />
     </div>
   )
 }

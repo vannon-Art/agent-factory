@@ -61,6 +61,25 @@ export const LAEUFT = 'Arbeitet'
 export const FERTIG = 'Fertig'
 export const BLOCKIERT = 'Blockiert'
 
+// Die Runtime spricht Englisch, der Bildschirm nicht. Rohe Zustaende wie
+// `queued` oder `failed` gehoeren in den Technik-Schrank, nicht in die Liste.
+const STATE_WORDS = Object.freeze({
+  queued: 'wartet',
+  waiting: 'wartet',
+  claimed: 'beansprucht',
+  running: 'arbeitet',
+  complete: 'fertig',
+  done: 'fertig',
+  blocked: 'blockiert',
+  failed: 'gescheitert',
+  cancelled: 'abgebrochen',
+})
+
+export function stateLabel(state) {
+  const key = String(state || '')
+  return STATE_WORDS[key] || (key ? 'unbekannt (' + key + ')' : 'unbekannt')
+}
+
 export function jobGroup(state) {
   const value = String(state || '')
   if (ACTIVE.has(value)) return 'laeuft'

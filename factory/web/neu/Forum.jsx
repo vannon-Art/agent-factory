@@ -1,14 +1,13 @@
 import React, { useState } from 'react'
-import { req, useBoard } from './api.js'
+import { req } from './api.js'
 
 // Forum: lesen und schreiben an einer Stelle. Auf schmalen Bildschirmen steht
 // das Feld direkt unter der Liste, nicht hinter einem Drawer und nicht am
 // Seitenende. Ein Feld, ein Knopf.
-export function Forum() {
+export function Forum({ board }) {
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)
-  const board = useBoard()
   const threads = Array.isArray(board.data?.threads) ? board.data.threads : []
 
   const send = async (event) => {
