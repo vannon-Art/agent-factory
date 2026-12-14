@@ -57,13 +57,15 @@ Weitere Einstiegspunkte:
 
 `npm test` ist absichtlich nicht mit dem vollständigen Gate gleichzusetzen. Für eine vollständige lokale Prüfung ist `npm run test:full` vorgesehen. Die GitLab-CI führt auf `main` den Standard-Gate-Job und den separierten Block aus; lange Benchmarks und Performance-Suiten liegen in der eigenen Heavy-Stage.
 
+**Wichtig zur Heavy-Stage:** `benchmark:weights`, `benchmark:prompt`, `benchmark:stages`, `bench:harness`, `test:rpm-window` und `test:rpm-wave` werden in der aktuellen CI-Konfiguration mit `|| true` aufgerufen. Ihr Fehlerstatus blockiert die Pipeline nicht. `test:performance` und `test:scheduler` laufen dagegen ohne diese Fehlerunterdrückung. Ein gestarteter Benchmark ist daher noch kein bestandenes Release-Gate.
+
 ## Stand und Nachweis
 
 **Stand: 14.12.2026 · Default-Branch: `main` · geprüfter HEAD: `7e845e3252f5dbfb7301bde2a8608f5cb20c271b`.**
 
 Die zu diesem HEAD gehörende GitLab-Pipeline **#16** war erfolgreich und lief 322 Sekunden. Das belegt genau diesen CI-Lauf, nicht automatisch jeden optionalen Benchmark, jeden Provider-Live-Aufruf oder die Produktionsreife der UI.
 
-Der folgende Commit `7e845e32` trennt die Drawer-Akten aus dem bisherigen `DrawerHost` in eigene Module. Laut Commit-Nachricht wurde dabei kein Runtime-Verhalten geändert. Ein nachfolgender Pipeline-Eintrag auf dem Dokumentationsbranch war **skipped** und zählt nicht als Testnachweis.
+Der HEAD-Commit `7e845e32` trennt die Drawer-Akten aus dem bisherigen `DrawerHost` in eigene Module. Laut Commit-Nachricht wurde dabei kein Runtime-Verhalten geändert. Der Dokumentationscommit auf diesem Branch ist davon getrennt und hat noch keinen eigenen Pipeline-Nachweis.
 
 Aktuelle Grenzen:
 
