@@ -18700,13 +18700,133 @@ function Ja(e) {
 		...e.keyNodes
 	];
 }
+var Ya = Object.freeze([
+	"morning",
+	"midday",
+	"dusk",
+	"night",
+	"storm",
+	"deepnight"
+]), Xa = Object.freeze({
+	morning: Object.freeze({
+		label: "Morgen",
+		filter: "none"
+	}),
+	midday: Object.freeze({
+		label: "Mittag",
+		filter: "none"
+	}),
+	dusk: Object.freeze({
+		label: "Daemmerung",
+		filter: "saturate(0.94) brightness(0.96)"
+	}),
+	night: Object.freeze({
+		label: "Nacht",
+		filter: "brightness(0.72) saturate(0.86)"
+	}),
+	storm: Object.freeze({
+		label: "Sturm",
+		filter: "grayscale(0.45) brightness(0.82)"
+	}),
+	deepnight: Object.freeze({
+		label: "Nachtschicht",
+		filter: "brightness(0.55) saturate(0.7)"
+	})
+}), Za = new Set(Ya);
+function Qa(e) {
+	let t = String(e || "");
+	return Za.has(t) ? t : "morning";
+}
+function $a(e) {
+	return `/ui/room-${Qa(e)}-stage.png`;
+}
+function eo(e) {
+	return `/ui/room-${Qa(e)}.png`;
+}
+function to(e = /* @__PURE__ */ new Date(), t = []) {
+	let n = e instanceof Date ? e.getTime() : Number(e) || Date.now();
+	if ((t || []).some((e) => {
+		if (!e || !e.finishedAt) return !1;
+		let t = new Date(e.finishedAt).getTime();
+		return Number.isFinite(t) ? n - t < 9e4 && e.exit !== void 0 && e.exit !== null && Number(e.exit) !== 0 : !1;
+	})) return "storm";
+	let r = new Date(n).getHours();
+	return r < 5 ? "deepnight" : r < 10 ? "morning" : r < 16 ? "midday" : r < 20 ? "dusk" : "night";
+}
+function no(e) {
+	return `/ui/prop-${e}.png`;
+}
+var ro = Object.freeze([
+	Object.freeze({
+		id: "frame-window",
+		className: "is-pendant",
+		height: "26%"
+	}),
+	Object.freeze({
+		id: "frame-workshop",
+		className: "is-fern",
+		height: "26%"
+	}),
+	Object.freeze({
+		id: "data-drive",
+		className: "is-papers",
+		height: "8%"
+	}),
+	Object.freeze({
+		id: "badge",
+		className: "is-mug",
+		height: "5%"
+	}),
+	Object.freeze({
+		id: "bench",
+		className: "is-toolbox",
+		height: "14%"
+	})
+]), io = Object.freeze([
+	"shinon",
+	"vannon",
+	"lhytaria",
+	"lillith"
+]), ao = Object.freeze([
+	"idle",
+	"work",
+	"walk",
+	"talk",
+	"review",
+	"cheer",
+	"waiting",
+	"failed",
+	"done"
+]);
+function oo(e, t = "idle") {
+	return io.includes(String(e || "")) ? `/ui/state-${e}-${ao.includes(String(t)) ? String(t) : "idle"}-cut.png` : null;
+}
+var so = Object.freeze([
+	"shinon",
+	"vannon",
+	"lhytaria",
+	"lillith"
+]);
+function co(e) {
+	return so.includes(String(e));
+}
+var lo = Object.freeze(["a", "b"]);
+function uo(e, t) {
+	return `guild-${so.includes(String(e)) ? String(e) : so[0]}-${t}.png`;
+}
+function fo(e, t = "a") {
+	return `/ui/${uo(e, lo.includes(String(t)) ? String(t) : "a")}?v=3`;
+}
+function po(e) {
+	return `/ui/${uo(e, "photo")}?v=3`;
+}
 // factory/web/router-graph-path.js
-function Ya(e, t, n, r) {
+function mo(e, t, n, r) {
 	let i = Math.max(24, (n - e) * .48);
 	return `M ${e} ${t} C ${e + i} ${t}, ${n - i} ${r}, ${n} ${r}`;
 }
 // factory/web/SmartRouterGraph.jsx
-function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
+function ho({ store: e, compact: t = !1, onOpenFull: n = null }) {
 	let { routing: r, recentRoutingEvents: i, recentEvents: a, status: o, qualityTier: s, reducedMotion: c, focusKey: l } = V(e, e.selectors.routes, Ye), [u, d] = (0, _.useState)("gate"), [f, p] = (0, _.useState)(null), m = (0, _.useMemo)(() => i?.length ? i : (a || []).filter((e) => {
 		let t = String(e?.type || "");
 		return t.startsWith("routing.") || t.startsWith("llm.");
@@ -18715,11 +18835,16 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 		o,
 		m,
 		t
-	]), g = !c && s !== "not", v = (0, _.useMemo)(() => Ja(h), [h]).find((e) => e.id === u) || h.gateNode, y = h.keyNodes.find((e) => e.id === f) || null;
+	]), g = !c && s !== "not", v = (0, _.useMemo)(() => Ja(h), [h]), y = v.find((e) => e.id === u) || h.gateNode, b = h.keyNodes.find((e) => e.id === f) || null, x = Array.isArray(o?.agents) ? o.agents : [], S = (Array.isArray(o?.jobs) ? o.jobs : []).find((e) => e.state === "running")?.role, C = (e, t) => Tt(Ee(x.find((t) => String(t.role) === String(e || ""))?.role || t)), w = C(S, "orchestrator"), T = C("main", "main"), E = (e) => Tt(Ee(x[e]?.role || [
+		"orchestrator",
+		"editor",
+		"evil-twin",
+		"main"
+	][e % 4]));
 	(0, _.useEffect)(() => {
 		l && d("key:" + l);
 	}, [l]);
-	let b = () => /* @__PURE__ */ (0, H.jsx)("div", {
+	let D = () => /* @__PURE__ */ (0, H.jsx)("div", {
 		className: "sr-svg-stage",
 		children: /* @__PURE__ */ (0, H.jsxs)("svg", {
 			className: "sr-svg",
@@ -18740,9 +18865,20 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 					}), /* @__PURE__ */ (0, H.jsxs)("feMerge", { children: [/* @__PURE__ */ (0, H.jsx)("feMergeNode", { in: "blur" }), /* @__PURE__ */ (0, H.jsx)("feMergeNode", { in: "SourceGraphic" })] })]
 				}) }),
 				/* @__PURE__ */ (0, H.jsx)("g", {
+					className: "sr-ground",
+					"aria-hidden": "true",
+					children: v.map((e) => /* @__PURE__ */ (0, H.jsx)("ellipse", {
+						className: "sr-node-shadow",
+						cx: e.x,
+						cy: e.y + e.h / 2 + 6,
+						rx: e.w * .42,
+						ry: 9
+					}, "shadow-" + e.id))
+				}),
+				/* @__PURE__ */ (0, H.jsx)("g", {
 					className: "sr-edges",
 					children: h.edges.map((e, t) => {
-						let n = Ya(e.fromX, e.fromY, e.toX, e.toY), r = "sr-edge" + (e.animated && g ? " is-flow" : g ? " is-idle" : "");
+						let n = mo(e.fromX, e.fromY, e.toX, e.toY), r = "sr-edge" + (e.animated && g ? " is-flow" : g ? " is-idle" : "");
 						return /* @__PURE__ */ (0, H.jsxs)("g", { children: [/* @__PURE__ */ (0, H.jsx)("path", {
 							className: r,
 							d: n,
@@ -18765,7 +18901,7 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 					})
 				}),
 				/* @__PURE__ */ (0, H.jsxs)("g", {
-					className: `sr-node${v.id === h.classifierNode.id ? " is-selected" : ""}`,
+					className: `sr-node${y.id === h.classifierNode.id ? " is-selected" : ""}${h.classifierNode.active ? " is-live" : ""}`,
 					onClick: () => d(h.classifierNode.id),
 					children: [
 						/* @__PURE__ */ (0, H.jsx)("rect", {
@@ -18806,11 +18942,34 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 							textAnchor: "middle",
 							fill: h.classifierNode.color,
 							children: h.classifierNode.meta
+						}),
+						w ? /* @__PURE__ */ (0, H.jsx)("image", {
+							className: "sr-actor",
+							href: w,
+							x: h.classifierNode.x - h.classifierNode.w / 2 - 4,
+							y: h.classifierNode.y + h.classifierNode.h / 2 - 40,
+							width: "36",
+							height: "40",
+							preserveAspectRatio: "xMidYMax meet",
+							"aria-hidden": "true"
+						}) : null,
+						h.classifierNode.active ? /* @__PURE__ */ (0, H.jsx)("text", {
+							className: "sr-quest-badge",
+							x: h.classifierNode.x + h.classifierNode.w / 2 - 24,
+							y: h.classifierNode.y - h.classifierNode.h / 2 - 7,
+							textAnchor: "middle",
+							children: "QUEST!"
+						}) : /* @__PURE__ */ (0, H.jsx)("text", {
+							className: "sr-idle-badge",
+							x: h.classifierNode.x + h.classifierNode.w / 2 - 22,
+							y: h.classifierNode.y - h.classifierNode.h / 2 - 7,
+							textAnchor: "middle",
+							children: "IDLE"
 						})
 					]
 				}),
 				/* @__PURE__ */ (0, H.jsxs)("g", {
-					className: `sr-node${v.id === h.gateNode.id ? " is-selected" : ""}`,
+					className: `sr-node sr-gate${y.id === h.gateNode.id ? " is-selected" : ""}${h.gateNode.active ? " is-live" : ""}`,
 					onClick: () => d(h.gateNode.id),
 					children: [
 						/* @__PURE__ */ (0, H.jsx)("rect", {
@@ -18858,11 +19017,21 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 							y: h.gateNode.y + 46,
 							textAnchor: "middle",
 							children: h.live ? "● Pfad fließt" : "◌ Wache am Tor"
-						})
+						}),
+						T ? /* @__PURE__ */ (0, H.jsx)("image", {
+							className: "sr-actor",
+							href: T,
+							x: h.gateNode.x - h.gateNode.w / 2 + 6,
+							y: h.gateNode.y + h.gateNode.h / 2 - 38,
+							width: "34",
+							height: "38",
+							preserveAspectRatio: "xMidYMax meet",
+							"aria-hidden": "true"
+						}) : null
 					]
 				}),
-				h.providerNodes.map((e) => /* @__PURE__ */ (0, H.jsxs)("g", {
-					className: `sr-node${v.id === e.id ? " is-selected" : ""}`,
+				h.providerNodes.map((e, t) => /* @__PURE__ */ (0, H.jsxs)("g", {
+					className: `sr-node${y.id === e.id ? " is-selected" : ""}${e.hot ? " is-live" : ""}`,
 					onClick: () => d(e.id),
 					children: [
 						/* @__PURE__ */ (0, H.jsx)("rect", {
@@ -18896,13 +19065,23 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 							x: e.x - e.w / 2 + 12,
 							y: e.y - e.h / 2 + 49 + n * 14,
 							children: `${String(t.id || "").split("/").pop().slice(0, 18)} · Gewicht ${t.weight ?? 1}${t.free ? " (frei)" : ""}`
-						}, t.id || n))
+						}, t.id || n)),
+						E(t) ? /* @__PURE__ */ (0, H.jsx)("image", {
+							className: "sr-actor",
+							href: E(t),
+							x: e.x + e.w / 2 - 40,
+							y: e.y + e.h / 2 - 36,
+							width: "34",
+							height: "36",
+							preserveAspectRatio: "xMidYMax meet",
+							"aria-hidden": "true"
+						}) : null
 					]
 				}, e.id)),
 				h.keyNodes.length ? h.keyNodes.map((e) => {
 					let t = e.w - 24, n = Math.round(t * e.ratio);
 					return /* @__PURE__ */ (0, H.jsxs)("g", {
-						className: `sr-node${v.id === e.id ? " is-selected" : ""}${f === e.id ? " is-hovered" : ""}`,
+						className: `sr-node sr-key${e.hot ? " is-live" : ""}${y.id === e.id ? " is-selected" : ""}${f === e.id ? " is-hovered" : ""}`,
 						onClick: () => d(e.id),
 						onPointerEnter: () => p(e.id),
 						onPointerLeave: () => p(null),
@@ -18922,11 +19101,15 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 								stroke: e.color,
 								strokeWidth: e.hot ? 1.8 : 1.15
 							}),
-							/* @__PURE__ */ (0, H.jsx)("circle", {
-								cx: e.x - e.w / 2 + 14,
-								cy: e.y - 11,
-								r: 4,
-								fill: e.color
+							/* @__PURE__ */ (0, H.jsx)("image", {
+								className: "sr-key-prop",
+								href: no("data-drive"),
+								x: e.x - e.w / 2 + 7,
+								y: e.y - 20,
+								width: "17",
+								height: "17",
+								preserveAspectRatio: "xMidYMid meet",
+								"aria-hidden": "true"
 							}),
 							/* @__PURE__ */ (0, H.jsx)("text", {
 								className: "sr-node-title",
@@ -18939,6 +19122,12 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 								x: e.x - e.w / 2 + 12,
 								y: e.y + 8,
 								children: e.subtitle
+							}),
+							/* @__PURE__ */ (0, H.jsx)("text", {
+								className: "sr-mana-label",
+								x: e.x - e.w / 2 + 12,
+								y: e.y + 22,
+								children: "MANA"
 							}),
 							/* @__PURE__ */ (0, H.jsx)("rect", {
 								x: e.x - e.w / 2 + 12,
@@ -18987,18 +19176,18 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 						})
 					]
 				}),
-				y ? /* @__PURE__ */ (0, H.jsxs)("g", {
+				b ? /* @__PURE__ */ (0, H.jsxs)("g", {
 					className: "sr-key-preview",
-					transform: `translate(${y.x - y.w / 2}, ${y.y + 36 > 298 ? y.y - 92 : y.y + 36})`,
+					transform: `translate(${b.x - b.w / 2}, ${b.y + 36 > 298 ? b.y - 92 : b.y + 36})`,
 					pointerEvents: "none",
 					"aria-hidden": "true",
 					children: [
 						/* @__PURE__ */ (0, H.jsx)("rect", {
-							width: y.w,
+							width: b.w,
 							height: "82",
 							rx: "10",
 							fill: "rgba(18, 12, 8, 0.98)",
-							stroke: y.color,
+							stroke: b.color,
 							strokeWidth: "1.2"
 						}),
 						/* @__PURE__ */ (0, H.jsx)("text", {
@@ -19011,19 +19200,19 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 							className: "sr-key-preview-title",
 							x: "12",
 							y: "35",
-							children: y.keyId
+							children: b.keyId
 						}),
 						/* @__PURE__ */ (0, H.jsx)("text", {
 							className: "sr-key-preview-sub",
 							x: "12",
 							y: "51",
-							children: `${y.rpm}/${y.learnedLimit} Anfragen · ${y.latency} ms`
+							children: `${b.rpm}/${b.learnedLimit} Anfragen · ${b.latency} ms`
 						}),
 						/* @__PURE__ */ (0, H.jsx)("text", {
 							className: "sr-key-preview-sub",
 							x: "12",
 							y: "66",
-							children: y.cooldownMs ? `Ruhezeit ${Math.round(y.cooldownMs / 1e3)} s` : y.brakeRpm === null ? `Fluss · ${y.inflight} im Flug · Bremse unbekannt` : `Bremse ${y.brakeRpm} · sicher ${y.safeRpm}`
+							children: b.cooldownMs ? `Ruhezeit ${Math.round(b.cooldownMs / 1e3)} s` : b.brakeRpm === null ? `Fluss · ${b.inflight} im Flug · Bremse unbekannt` : `Bremse ${b.brakeRpm} · sicher ${b.safeRpm}`
 						})
 					]
 				}) : null
@@ -19071,7 +19260,7 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 				id: "open-router-stage",
 				children: "große ansicht"
 			}) : null]
-		}), b()]
+		}), D()]
 	}) : /* @__PURE__ */ (0, H.jsxs)("div", {
 		className: "sr-wrap",
 		id: "smart-router-graph",
@@ -19122,7 +19311,7 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 					]
 				})
 			}),
-			b(),
+			D(),
 			/* @__PURE__ */ (0, H.jsxs)("div", {
 				className: "sr-footer-grid",
 				children: [/* @__PURE__ */ (0, H.jsxs)("div", {
@@ -19166,33 +19355,33 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 					children: [
 						/* @__PURE__ */ (0, H.jsxs)("div", {
 							className: "sr-box-head",
-							children: [/* @__PURE__ */ (0, H.jsx)("span", { children: "Inspektor" }), /* @__PURE__ */ (0, H.jsx)("span", { children: v.title })]
+							children: [/* @__PURE__ */ (0, H.jsx)("span", { children: "Inspektor" }), /* @__PURE__ */ (0, H.jsx)("span", { children: y.title })]
 						}),
 						/* @__PURE__ */ (0, H.jsxs)("div", {
 							className: "sr-kv",
 							children: [
 								/* @__PURE__ */ (0, H.jsx)("span", { children: "Name" }),
-								/* @__PURE__ */ (0, H.jsx)("span", { children: v.title }),
+								/* @__PURE__ */ (0, H.jsx)("span", { children: y.title }),
 								/* @__PURE__ */ (0, H.jsx)("span", { children: "Stand" }),
-								/* @__PURE__ */ (0, H.jsx)("span", { children: v.subtitle || "—" }),
+								/* @__PURE__ */ (0, H.jsx)("span", { children: y.subtitle || "—" }),
 								/* @__PURE__ */ (0, H.jsx)("span", { children: "Auslastung" }),
-								/* @__PURE__ */ (0, H.jsx)("span", { children: v.meta || `${v.capacity || 0} Anfragen je Minute` }),
-								v.kind === "key" ? /* @__PURE__ */ (0, H.jsxs)(H.Fragment, { children: [
+								/* @__PURE__ */ (0, H.jsx)("span", { children: y.meta || `${y.capacity || 0} Anfragen je Minute` }),
+								y.kind === "key" ? /* @__PURE__ */ (0, H.jsxs)(H.Fragment, { children: [
 									/* @__PURE__ */ (0, H.jsx)("span", { children: "Key-Zustand" }),
 									/* @__PURE__ */ (0, H.jsxs)("span", { children: [
-										v.phase,
+										y.phase,
 										" · ",
-										v.safeRpm,
+										y.safeRpm,
 										" sicher · ",
-										v.brakeRpm ?? "kein Bremspunkt"
+										y.brakeRpm ?? "kein Bremspunkt"
 									] }),
 									/* @__PURE__ */ (0, H.jsx)("span", { children: "Abstand" }),
 									/* @__PURE__ */ (0, H.jsxs)("span", { children: [
-										v.margin ?? "—",
+										y.margin ?? "—",
 										" RPM · Konfidenz ",
-										Math.round((v.confidence || 0) * 100),
+										Math.round((y.confidence || 0) * 100),
 										"% · ",
-										v.samples,
+										y.samples,
 										" Messungen"
 									] })
 								] }) : null,
@@ -19221,13 +19410,13 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 								})
 							]
 						}),
-						v.kind === "key" ? /* @__PURE__ */ (0, H.jsxs)("div", {
+						y.kind === "key" ? /* @__PURE__ */ (0, H.jsxs)("div", {
 							className: "sr-key-timeline",
 							"aria-label": "Key-Messhistorie",
 							children: [/* @__PURE__ */ (0, H.jsxs)("div", {
 								className: "sr-box-head",
-								children: [/* @__PURE__ */ (0, H.jsx)("span", { children: "Key-Timeline" }), /* @__PURE__ */ (0, H.jsxs)("span", { children: [v.timeline.length, " Messungen"] })]
-							}), v.timeline.length ? v.timeline.map((e) => /* @__PURE__ */ (0, H.jsxs)("div", {
+								children: [/* @__PURE__ */ (0, H.jsx)("span", { children: "Key-Timeline" }), /* @__PURE__ */ (0, H.jsxs)("span", { children: [y.timeline.length, " Messungen"] })]
+							}), y.timeline.length ? y.timeline.map((e) => /* @__PURE__ */ (0, H.jsxs)("div", {
 								className: "sr-stream-row",
 								children: [
 									/* @__PURE__ */ (0, H.jsx)("span", { children: String(e.at || "").slice(11, 19) || "--:--:--" }),
@@ -19268,7 +19457,7 @@ function Xa({ store: e, compact: t = !1, onOpenFull: n = null }) {
 	});
 }
 // factory/ui/swarm-health.js
-var Za = Object.freeze([
+var go = Object.freeze([
 	{
 		id: "running",
 		label: "schmiedet",
@@ -19317,25 +19506,25 @@ var Za = Object.freeze([
 		cadence: "ambient",
 		order: 5
 	}
-]), Qa = new Map(Za.map((e) => [e.id, e])), $a = 12e4, eo = 3e4;
-function to(e) {
+]), _o = new Map(go.map((e) => [e.id, e])), vo = 12e4, yo = 3e4;
+function bo(e) {
 	let t = e?.finishedAt || e?.startedAt || e?.createdAt || 0, n = typeof t == "number" ? t : Date.parse(t);
 	return Number.isFinite(n) ? n : 0;
 }
-function no(e, t = []) {
+function xo(e, t = []) {
 	let n = String(e?.id || ""), r = String(e?.role || ""), i = n === `role-${r}`;
-	return t.filter((e) => e ? e.agentId ? e.agentId === n || i && e.role === r : e.role === r : !1).sort((e, t) => to(t) - to(e));
+	return t.filter((e) => e ? e.agentId ? e.agentId === n || i && e.role === r : e.role === r : !1).sort((e, t) => bo(t) - bo(e));
 }
-function ro(e = {}, t = {}) {
-	let n = String(e.role || ""), r = String(e.id || n || "agent"), i = Number(t.now || Date.now()), a = Array.isArray(t.jobs) ? t.jobs : [], o = t.currentJob || null, s = t.pingState instanceof Map ? t.pingState.get(n) : t.pingState?.[n] || null, c = t.runningRoles instanceof Set ? t.runningRoles : new Set(t.runningRoles || []), l = no(e, a), u = !!(o && (o.agentId && o.agentId === r || !o.agentId && o.role === n || r === `role-${n}`)), d = l.find((e) => e.state === "running") || (u ? o : null), f = !(d || !a.some((e) => e && e.role === n && e.state === "running" && e.agentId && e.agentId !== r)), p = !!d || c.has(n) && !f, m = "idle", h = "bereit im Atelier";
+function So(e = {}, t = {}) {
+	let n = String(e.role || ""), r = String(e.id || n || "agent"), i = Number(t.now || Date.now()), a = Array.isArray(t.jobs) ? t.jobs : [], o = t.currentJob || null, s = t.pingState instanceof Map ? t.pingState.get(n) : t.pingState?.[n] || null, c = t.runningRoles instanceof Set ? t.runningRoles : new Set(t.runningRoles || []), l = xo(e, a), u = !!(o && (o.agentId && o.agentId === r || !o.agentId && o.role === n || r === `role-${n}`)), d = l.find((e) => e.state === "running") || (u ? o : null), f = !(d || !a.some((e) => e && e.role === n && e.state === "running" && e.agentId && e.agentId !== r)), p = !!d || c.has(n) && !f, m = "idle", h = "bereit im Atelier";
 	if (p) {
 		let e = nn(d || { state: "running" });
 		e.id === "verifying" ? (m = "verifying", h = e.outcome === "cancelling" ? "Abbruch wird geprüft" : `Auftrag in ${e.label}`) : (m = "running", h = d?.task ? `arbeitet: ${String(d.task).slice(0, 48)}` : "arbeitet an Auftrag");
 	} else {
-		let e = l[0] || null, t = to(e), n = t > 0 ? Math.max(0, i - t) : 0, r = e ? nn(e) : null, a = !(!e || r?.id !== "terminal" || r.outcome !== "failed" && r.outcome !== "blocked" && r.outcome !== "warn"), o = l.some((e) => e.state === "waiting" || e.state === "queued");
-		a && (!t || n < $a) ? (m = "failed", h = r.outcome === "blocked" ? "Auftrag blockiert" : r.outcome === "warn" ? "Abschluss mit Warnungen" : `Auftrag fehlgeschlagen (Exit ${e.exit ?? "—"})`) : o || s === "open" ? (m = "waiting", h = s === "open" ? "offener Ping wartet auf Abruf" : "Auftrag wartet in Queue/Delegation") : s === "fetched" || s === "seen" ? (m = "verifying", h = s === "fetched" ? "Ping abgerufen, wird geprüft" : "Ping gelesen, Antwort offen") : e && r?.outcome === "complete" && (!t || n < eo) && (m = "healthy", h = "Auftrag sauber abgeschlossen");
+		let e = l[0] || null, t = bo(e), n = t > 0 ? Math.max(0, i - t) : 0, r = e ? nn(e) : null, a = !(!e || r?.id !== "terminal" || r.outcome !== "failed" && r.outcome !== "blocked" && r.outcome !== "warn"), o = l.some((e) => e.state === "waiting" || e.state === "queued");
+		a && (!t || n < vo) ? (m = "failed", h = r.outcome === "blocked" ? "Auftrag blockiert" : r.outcome === "warn" ? "Abschluss mit Warnungen" : `Auftrag fehlgeschlagen (Exit ${e.exit ?? "—"})`) : o || s === "open" ? (m = "waiting", h = s === "open" ? "offener Ping wartet auf Abruf" : "Auftrag wartet in Queue/Delegation") : s === "fetched" || s === "seen" ? (m = "verifying", h = s === "fetched" ? "Ping abgerufen, wird geprüft" : "Ping gelesen, Antwort offen") : e && r?.outcome === "complete" && (!t || n < yo) && (m = "healthy", h = "Auftrag sauber abgeschlossen");
 	}
-	let g = Qa.get(m) || Qa.get("idle");
+	let g = _o.get(m) || _o.get("idle");
 	return {
 		agentId: r,
 		role: n,
@@ -19347,7 +19536,7 @@ function ro(e = {}, t = {}) {
 		reason: h
 	};
 }
-function io(e = [], t = {}) {
+function Co(e = [], t = {}) {
 	let n = {
 		running: 0,
 		verifying: 0,
@@ -19359,7 +19548,7 @@ function io(e = [], t = {}) {
 	}, r = /* @__PURE__ */ new Map();
 	for (let i of e || []) {
 		if (!i?.id) continue;
-		let e = ro(i, t);
+		let e = So(i, t);
 		r.set(i.id, e), n[e.state] = (n[e.state] || 0) + 1, n.total += 1;
 	}
 	let i = t.connection?.state || "live", a = !!t.cooling, o = Math.max(0, Number(t.blocked?.missions || 0)), s = Math.max(0, Number(t.blocked?.jobs || 0)), c = o || s, l = "nominal", u = "Bühne ruhig", d = "var(--mint)";
@@ -19376,11 +19565,11 @@ function io(e = [], t = {}) {
 		overallLabel: u,
 		overallColor: d,
 		score: f,
-		states: Za
+		states: go
 	};
 }
 // factory/ui/l4-scene.js
-function ao(e = {}, t = {}, n = { threads: [] }, r = {}, i = Date.now()) {
+function wo(e = {}, t = {}, n = { threads: [] }, r = {}, i = Date.now()) {
 	let a = e && typeof e == "object" ? e : {}, o = t && typeof t == "object" ? t : {}, s = n && typeof n == "object" ? n : { threads: [] }, c = r?.connection || {
 		state: "live",
 		error: null
@@ -19484,7 +19673,7 @@ function ao(e = {}, t = {}, n = { threads: [] }, r = {}, i = Date.now()) {
 			isLive: e.state === "running" || e.state === "waiting" || e.state === "queued"
 		});
 	}
-	let L = O.filter((e) => e.author === "main").length + O.reduce((e, t) => e + (t.comments || []).filter((e) => e.author === "main").length, 0), R = Yt(m, h), me = R === "bad" ? "var(--bad)" : R === "warm" ? "var(--warn)" : "var(--signal)", he = Xt(x), ge = Xt(C), _e = (m > .75 ? .9 : 1.6) + "s", ve = Yi(r?.progression || null), z = $i(r?.progression || null, r?.teamSlots || []), ye = io(P, {
+	let L = O.filter((e) => e.author === "main").length + O.reduce((e, t) => e + (t.comments || []).filter((e) => e.author === "main").length, 0), R = Yt(m, h), me = R === "bad" ? "var(--bad)" : R === "warm" ? "var(--warn)" : "var(--signal)", he = Xt(x), ge = Xt(C), _e = (m > .75 ? .9 : 1.6) + "s", ve = Yi(r?.progression || null), z = $i(r?.progression || null, r?.teamSlots || []), ye = Co(P, {
 		jobs: u,
 		currentJob: _,
 		pingState: D,
@@ -19561,126 +19750,6 @@ function ao(e = {}, t = {}, n = { threads: [] }, r = {}, i = Date.now()) {
 		recentEvents: Array.isArray(r?.recentEvents) ? r.recentEvents : []
 	};
 }
-var oo = Object.freeze([
-	"morning",
-	"midday",
-	"dusk",
-	"night",
-	"storm",
-	"deepnight"
-]), so = Object.freeze({
-	morning: Object.freeze({
-		label: "Morgen",
-		filter: "none"
-	}),
-	midday: Object.freeze({
-		label: "Mittag",
-		filter: "none"
-	}),
-	dusk: Object.freeze({
-		label: "Daemmerung",
-		filter: "saturate(0.94) brightness(0.96)"
-	}),
-	night: Object.freeze({
-		label: "Nacht",
-		filter: "brightness(0.72) saturate(0.86)"
-	}),
-	storm: Object.freeze({
-		label: "Sturm",
-		filter: "grayscale(0.45) brightness(0.82)"
-	}),
-	deepnight: Object.freeze({
-		label: "Nachtschicht",
-		filter: "brightness(0.55) saturate(0.7)"
-	})
-}), co = new Set(oo);
-function lo(e) {
-	let t = String(e || "");
-	return co.has(t) ? t : "morning";
-}
-function uo(e) {
-	return `/ui/room-${lo(e)}-stage.png`;
-}
-function fo(e) {
-	return `/ui/room-${lo(e)}.png`;
-}
-function po(e = /* @__PURE__ */ new Date(), t = []) {
-	let n = e instanceof Date ? e.getTime() : Number(e) || Date.now();
-	if ((t || []).some((e) => {
-		if (!e || !e.finishedAt) return !1;
-		let t = new Date(e.finishedAt).getTime();
-		return Number.isFinite(t) ? n - t < 9e4 && e.exit !== void 0 && e.exit !== null && Number(e.exit) !== 0 : !1;
-	})) return "storm";
-	let r = new Date(n).getHours();
-	return r < 5 ? "deepnight" : r < 10 ? "morning" : r < 16 ? "midday" : r < 20 ? "dusk" : "night";
-}
-function mo(e) {
-	return `/ui/prop-${e}.png`;
-}
-var ho = Object.freeze([
-	Object.freeze({
-		id: "frame-window",
-		className: "is-pendant",
-		height: "26%"
-	}),
-	Object.freeze({
-		id: "frame-workshop",
-		className: "is-fern",
-		height: "26%"
-	}),
-	Object.freeze({
-		id: "data-drive",
-		className: "is-papers",
-		height: "8%"
-	}),
-	Object.freeze({
-		id: "badge",
-		className: "is-mug",
-		height: "5%"
-	}),
-	Object.freeze({
-		id: "bench",
-		className: "is-toolbox",
-		height: "14%"
-	})
-]), go = Object.freeze([
-	"shinon",
-	"vannon",
-	"lhytaria",
-	"lillith"
-]), _o = Object.freeze([
-	"idle",
-	"work",
-	"walk",
-	"talk",
-	"review",
-	"cheer",
-	"waiting",
-	"failed",
-	"done"
-]);
-function vo(e, t = "idle") {
-	return go.includes(String(e || "")) ? `/ui/state-${e}-${_o.includes(String(t)) ? String(t) : "idle"}-cut.png` : null;
-}
-var yo = Object.freeze([
-	"shinon",
-	"vannon",
-	"lhytaria",
-	"lillith"
-]);
-function bo(e) {
-	return yo.includes(String(e));
-}
-var xo = Object.freeze(["a", "b"]);
-function So(e, t) {
-	return `guild-${yo.includes(String(e)) ? String(e) : yo[0]}-${t}.png`;
-}
-function Co(e, t = "a") {
-	return `/ui/${So(e, xo.includes(String(t)) ? String(t) : "a")}?v=3`;
-}
-function wo(e) {
-	return `/ui/${So(e, "photo")}?v=3`;
-}
 // factory/web/AgentIcon.jsx
 function To({ role: e, state: t = "idle", className: n = "", title: r = "" }) {
 	let i = Ct(e), a = ["agent-icon", n].filter(Boolean).join(" ");
@@ -19707,7 +19776,7 @@ function Eo({ role: e, pool: t = null, state: n = "idle", variant: r = "auto" })
 		e,
 		t,
 		r
-	]), a = (0, _.useMemo)(() => i.variant === "auto" ? [vo(t, n), i.face].filter(Boolean) : i.face ? [i.face] : [], [
+	]), a = (0, _.useMemo)(() => i.variant === "auto" ? [oo(t, n), i.face].filter(Boolean) : i.face ? [i.face] : [], [
 		t,
 		n,
 		i
@@ -19830,11 +19899,11 @@ function ko({ reducedMotion: e = !1, qualityTier: t = "full" } = {}) {
 }
 // factory/web/ui/stage/RoomStage.jsx
 function Ao({ situation: e = "morning", reducedMotion: t = !1 }) {
-	let n = lo(e), [r, i] = (0, _.useState)(() => /* @__PURE__ */ new Set()), [a, o] = (0, _.useState)(0), s = (0, _.useRef)(n);
+	let n = Qa(e), [r, i] = (0, _.useState)(() => /* @__PURE__ */ new Set()), [a, o] = (0, _.useState)(0), s = (0, _.useRef)(n);
 	(0, _.useEffect)(() => {
 		s.current !== n && (s.current = n, t || o((e) => e + 1));
 	}, [n, t]);
-	let c = [uo(n), fo(n)].find((e) => !r.has(e)) || null, l = so[n], u = (e) => i((t) => {
+	let c = [$a(n), eo(n)].find((e) => !r.has(e)) || null, l = Xa[n], u = (e) => i((t) => {
 		let n = new Set(t);
 		return n.add(e), n;
 	});
@@ -19855,9 +19924,9 @@ function Ao({ situation: e = "morning", reducedMotion: t = !1 }) {
 			/* @__PURE__ */ (0, H.jsx)("div", {
 				className: "pn-room-props",
 				"aria-hidden": "true",
-				children: ho.map((e) => /* @__PURE__ */ (0, H.jsx)("img", {
+				children: ro.map((e) => /* @__PURE__ */ (0, H.jsx)("img", {
 					className: e.className,
-					src: mo(e.id),
+					src: no(e.id),
 					alt: "",
 					draggable: "false",
 					style: { height: e.height },
@@ -19977,13 +20046,13 @@ function No({ nodes: e = [], posOf: t, jobs: n = [], progression: r = null, rece
 	}) : null;
 }
 // factory/web/ui/stage/SwarmStage.jsx
-var Po = new Map(Za.map((e) => [e.id, e]));
+var Po = new Map(go.map((e) => [e.id, e]));
 function Fo(e) {
 	let [t, n] = (0, _.useState)(() => /* @__PURE__ */ new Date());
 	return (0, _.useEffect)(() => {
 		let e = setInterval(() => n(/* @__PURE__ */ new Date()), 6e4);
 		return () => clearInterval(e);
-	}, []), (0, _.useMemo)(() => po(t, e), [t, e]);
+	}, []), (0, _.useMemo)(() => to(t, e), [t, e]);
 }
 function Io(e, t) {
 	return `${(Number(e) || 0) / t * 100}%`;
@@ -20032,7 +20101,7 @@ function Ro({ store: e, stageBridge: t }) {
 	let [m, h] = (0, _.useState)(0), g = r.status || {
 		jobs: [],
 		agents: []
-	}, v = (0, _.useMemo)(() => ao(g, r.routing || { keys: [] }, r.board || { threads: [] }, {
+	}, v = (0, _.useMemo)(() => wo(g, r.routing || { keys: [] }, r.board || { threads: [] }, {
 		...r,
 		recentEvents: r.recentEvents || [],
 		agentPage: m
@@ -20045,7 +20114,7 @@ function Ro({ store: e, stageBridge: t }) {
 	(0, _.useEffect)(() => {
 		v.agentPage !== m && h(v.agentPage);
 	}, [v.agentPage, m]);
-	let y = Fo(g.jobs || []), b = so[y]?.label || y, x = (0, _.useMemo)(() => Pe(g.agents || []), [g.agents]), S = {
+	let y = Fo(g.jobs || []), b = Xa[y]?.label || y, x = (0, _.useMemo)(() => Pe(g.agents || []), [g.agents]), S = {
 		x: 58,
 		y: 280
 	}, C = r.routing?.keys || [], w = C.reduce((e, t) => e + (t.rpm || 0), 0), T = Math.max(1, C.reduce((e, t) => e + (t.learnedLimit || 0), 0)), E = v.nodes || [], D = E.every((e) => v.posOf.get(e.id)), O = v.seatTagById || /* @__PURE__ */ new Map(), k = (e) => {
@@ -20068,7 +20137,7 @@ function Ro({ store: e, stageBridge: t }) {
 			className: "pn-stage-bleed",
 			"aria-hidden": "true",
 			children: /* @__PURE__ */ (0, H.jsx)("img", {
-				src: uo(y),
+				src: $a(y),
 				alt: "",
 				draggable: "false",
 				onError: (e) => {
@@ -20566,7 +20635,17 @@ var Zo = Object.freeze([
 	"waiting",
 	"failed",
 	"done"
-]), Qo = Object.freeze({
+]);
+Object.freeze([
+	"live",
+	"stale",
+	"reconnecting",
+	"offline",
+	"replay",
+	"truncated",
+	"missing"
+]);
+var Qo = Object.freeze({
 	idle: "bereit",
 	work: "bei der Arbeit",
 	walk: "unterwegs",
@@ -20608,30 +20687,30 @@ function es({ status: e = {}, routing: t = {}, board: n = {}, connection: r = {}
 			missions: Number(e.blockedMissions || 0),
 			jobs: Number(e.blockedJobs || 0)
 		}
-	}, p = Jo(o), m = /* @__PURE__ */ new Map();
+	}, p = r.state ? String(r.state) : "live", m = Jo(o), h = /* @__PURE__ */ new Map();
 	for (let e of o) {
-		let t = p.get(String(e.id))?.room || "office", n = m.get(t) || [];
-		n.push(e), m.set(t, n);
+		let t = m.get(String(e.id))?.room || "office", n = h.get(t) || [];
+		n.push(e), h.set(t, n);
 	}
-	let h = Bo.map((e) => ({
+	let g = Bo.map((e) => ({
 		...e,
 		focus: [e.x + e.w / 2, e.y + e.h / 2],
-		count: (m.get(e.id) || []).length,
+		count: (h.get(e.id) || []).length,
 		active: i === e.id,
 		dimmed: !!(i && i !== e.id)
-	})), g = [];
+	})), _ = [];
 	for (let e of o) {
-		let t = p.get(String(e.id));
+		let t = m.get(String(e.id));
 		if (!t) continue;
-		let n = Ee(e.role), a = $o(e, ro(e, f), f), o = Xo(t, a), c = Yo(t, o), l = s.find((t) => t.agentId === e.id && t.state === "running") || s.find((t) => Te(t.role) === Te(e.role) && t.state === "running") || null, u = Wo(t.room);
-		g.push({
+		let n = Ee(e.role), r = $o(e, So(e, f), f), a = Xo(t, r), o = Yo(t, a), c = s.find((t) => t.agentId === e.id && t.state === "running") || s.find((t) => Te(t.role) === Te(e.role) && t.state === "running") || null, l = Wo(t.room);
+		_.push({
 			id: String(e.id),
 			role: Te(e.role),
 			name: B(e.role),
 			accent: ke(e.role),
 			pool: n,
 			zone: t.room,
-			roomLabel: u?.label || t.room,
+			roomLabel: l?.label || t.room,
 			stationId: t.id,
 			seat: t.id,
 			x: t.x,
@@ -20640,33 +20719,38 @@ function es({ status: e = {}, routing: t = {}, board: n = {}, connection: r = {}
 				x: t.x,
 				y: t.y
 			},
-			target: o,
-			path: c,
+			target: a,
+			path: o,
 			scale: t.scale,
 			layer: t.layer,
 			desk: t.desk,
-			state: a,
-			stateLabel: Qo[a],
+			state: r,
+			stateLabel: Qo[r],
 			dimmed: !!(i && i !== t.room),
-			jobId: l?.id || null,
-			task: l?.task ? String(l.task).slice(0, 80) : "",
-			lockMissing: n === "jenova" && !wt.includes("jenova"),
+			jobId: c?.id || null,
+			task: c?.task ? String(c.task).slice(0, 80) : "",
+			lockMissing: n === "jenova",
 			hasPortrait: wt.includes(n),
-			connection: r.state || "live"
+			connection: p
 		});
 	}
 	return {
 		width: zo,
 		height: 560,
-		zones: h,
-		agents: g,
-		focus: h.find((e) => e.id === i) || null,
-		empty: g.length === 0,
+		zones: g,
+		agents: _,
+		focus: g.find((e) => e.id === i) || null,
+		empty: _.length === 0,
 		missing: o.length === 0 ? "Kein Agent im Status. Die Buehne bleibt leer." : "",
-		counts: Zo.reduce((e, t) => (e[t] = g.filter((e) => e.state === t).length, e), {}),
+		counts: Zo.reduce((e, t) => (e[t] = _.filter((e) => e.state === t).length, e), {}),
 		signals: {
-			connection: r.state || "live",
-			stale: r.state === "stale",
+			connection: p,
+			stale: p === "stale",
+			reconnecting: p === "reconnecting",
+			offline: p === "offline",
+			replay: p === "replay",
+			truncated: p === "truncated",
+			missing: p === "missing",
 			routingKeys: Array.isArray(t.keys) ? t.keys.length : 0,
 			threads: Array.isArray(n.threads) ? n.threads.length : 0
 		}
@@ -20732,11 +20816,15 @@ function rs(e = [], t) {
 	return "";
 }
 // factory/web/ui/agent/AgentSprite.jsx
-function is({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !1 }) {
-	let a = (0, _.useMemo)(() => Tt(t), [t]), [o, s] = (0, _.useState)(!1);
+function is({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !1, silhouette: a = !1 }) {
+	let o = (0, _.useMemo)(() => Tt(t), [t]), [s, c] = (0, _.useState)(!1);
 	return (0, _.useEffect)(() => {
-		s(!1);
-	}, [a]), i || !a || o ? /* @__PURE__ */ (0, H.jsx)("span", {
+		c(!1);
+	}, [o]), s && a && !i ? /* @__PURE__ */ (0, H.jsx)("span", {
+		className: "bureau-silhouette",
+		"data-role": e,
+		"aria-hidden": "true"
+	}) : i || !o || s ? /* @__PURE__ */ (0, H.jsx)("span", {
 		className: "bureau-icon-figure",
 		"data-role": e,
 		children: /* @__PURE__ */ (0, H.jsx)(To, {
@@ -20747,11 +20835,11 @@ function is({ role: e, pool: t, state: n = "idle", alt: r = "", forceIcon: i = !
 	}) : /* @__PURE__ */ (0, H.jsx)("img", {
 		className: "bureau-sprite is-bust",
 		"data-state": n,
-		src: a,
+		src: o,
 		alt: r,
 		draggable: "false",
 		decoding: "async",
-		onError: () => s(!0)
+		onError: () => c(!0)
 	});
 }
 // factory/ui/bureau-canvas.js
@@ -20917,7 +21005,7 @@ function hs({ agents: e, rooms: t }) {
 				/* @__PURE__ */ (0, H.jsx)("span", { className: "bureau-longdesk-front" }),
 				t.map((t) => /* @__PURE__ */ (0, H.jsx)("img", {
 					className: "bureau-longdesk-monitor",
-					src: mo("monitors"),
+					src: no("monitors"),
 					alt: "",
 					draggable: "false",
 					style: { left: `${((t.x - e.x) / e.w * 100).toFixed(1)}%` }
@@ -20954,7 +21042,7 @@ function gs({ agent: e }) {
 			/* @__PURE__ */ (0, H.jsx)("span", { className: "bureau-desk-top" }),
 			/* @__PURE__ */ (0, H.jsx)("img", {
 				className: "bureau-desk-monitor",
-				src: mo("monitors"),
+				src: no("monitors"),
 				alt: "",
 				draggable: "false"
 			}),
@@ -21021,7 +21109,8 @@ function _s({ agent: e, position: t, selected: n, stepClass: r, variant: i, onSe
 					pool: e.pool,
 					state: e.state,
 					alt: "",
-					forceIcon: i.icons
+					forceIcon: i.icons,
+					silhouette: e.pool === "jenova"
 				})]
 			}),
 			e.state === "talk" ? /* @__PURE__ */ (0, H.jsx)("span", {
@@ -21071,7 +21160,7 @@ function vs({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 					children: [
 						/* @__PURE__ */ (0, H.jsx)("img", {
 							className: "bureau-backwall",
-							src: uo(i),
+							src: $a(i),
 							alt: "",
 							draggable: "false"
 						}),
@@ -21193,7 +21282,7 @@ function vs({ scene: e, variant: t, selectedId: n, positions: r, situation: i, s
 								className: "bureau-conn is-" + e.signals.connection,
 								children: e.signals.connection
 							}),
-							/* @__PURE__ */ (0, H.jsx)("span", { children: so[i]?.label || i }),
+							/* @__PURE__ */ (0, H.jsx)("span", { children: Xa[i]?.label || i }),
 							/* @__PURE__ */ (0, H.jsxs)("span", { children: [e.agents.length, " Agenten"] })
 						]
 					})
@@ -21512,7 +21601,7 @@ function Os({ store: e, stageBridge: t, schedulerSteps: n = [] }) {
 		r.connection,
 		o,
 		a
-	]), g = ns(u), v = Es(h.agents, g.motion && !i), y = po(new Date(a), m.jobs || []), b = h.agents.find((e) => e.id === c) || null;
+	]), g = ns(u), v = Es(h.agents, g.motion && !i), y = to(new Date(a), m.jobs || []), b = h.agents.find((e) => e.id === c) || null;
 	(0, _.useEffect)(() => {
 		c && !h.agents.some((e) => e.id === c) && l(null);
 	}, [h.agents, c]);
@@ -21651,7 +21740,7 @@ function js() {
 		id: "router",
 		label: "Routing",
 		order: 20,
-		mount: ({ store: e }) => /* @__PURE__ */ (0, H.jsx)(Xa, { store: e })
+		mount: ({ store: e }) => /* @__PURE__ */ (0, H.jsx)(ho, { store: e })
 	}), e.add("overlay", {
 		id: "drawer",
 		order: 10,
@@ -21999,7 +22088,7 @@ function Vs(e, t) {
 	return n.find((e) => e.agentKey === `legacy-${t.id}`) || n.find((e) => e.name === t.name) || null;
 }
 function Hs({ core: e, member: t, index: n, selected: r, onSelect: i }) {
-	let a = !t, o = bo(e.id);
+	let a = !t, o = co(e.id);
 	return /* @__PURE__ */ (0, H.jsxs)("button", {
 		type: "button",
 		className: "gh-fig" + (r ? " is-on" : "") + (a ? " is-empty" : ""),
@@ -22015,14 +22104,14 @@ function Hs({ core: e, member: t, index: n, selected: r, onSelect: i }) {
 			children: o ? /* @__PURE__ */ (0, H.jsxs)(H.Fragment, { children: [/* @__PURE__ */ (0, H.jsx)("span", {
 				className: "gh-sil gh-pose-a",
 				style: {
-					WebkitMaskImage: `url("${Co(e.id, "a")}")`,
-					maskImage: `url("${Co(e.id, "a")}")`
+					WebkitMaskImage: `url("${fo(e.id, "a")}")`,
+					maskImage: `url("${fo(e.id, "a")}")`
 				}
 			}), /* @__PURE__ */ (0, H.jsx)("span", {
 				className: "gh-sil gh-pose-b",
 				style: {
-					WebkitMaskImage: `url("${Co(e.id, "b")}")`,
-					maskImage: `url("${Co(e.id, "b")}")`
+					WebkitMaskImage: `url("${fo(e.id, "b")}")`,
+					maskImage: `url("${fo(e.id, "b")}")`
 				}
 			})] }) : /* @__PURE__ */ (0, H.jsx)("span", {
 				className: "gh-sil gh-sil-missing",
@@ -22157,9 +22246,9 @@ function Ws({ store: e, open: t, onClose: n }) {
 						}),
 						/* @__PURE__ */ (0, H.jsxs)("div", {
 							className: "gh-id-head",
-							children: [bo(u?.core.id) ? /* @__PURE__ */ (0, H.jsx)("img", {
+							children: [co(u?.core.id) ? /* @__PURE__ */ (0, H.jsx)("img", {
 								className: "gh-photo",
-								src: wo(u?.core.id),
+								src: po(u?.core.id),
 								alt: "",
 								draggable: "false"
 							}) : /* @__PURE__ */ (0, H.jsx)("span", {
@@ -22521,7 +22610,7 @@ function Qs({ store: e }) {
 		board: e.board,
 		connection: e.connection,
 		healthFilter: e.healthFilter
-	}), Ye), o = ao(t || {
+	}), Ye), o = wo(t || {
 		jobs: [],
 		agents: []
 	}, n || { keys: [] }, r || { threads: [] }, { connection: i }).swarmHealth;
@@ -22561,7 +22650,7 @@ function Qs({ store: e }) {
 			className: "sh-states",
 			role: "group",
 			"aria-label": "Zustände der Gefährten",
-			children: Za.map((t) => {
+			children: go.map((t) => {
 				let n = o.counts[t.id] || 0, r = a === t.id;
 				return /* @__PURE__ */ (0, H.jsxs)("button", {
 					type: "button",

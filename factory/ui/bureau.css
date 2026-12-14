@@ -247,6 +247,26 @@
   object-fit: cover; object-position: 50% 100%;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
 }
+
+/* Letzter Fallback fuer Jenova: Silhouette, kein fremdes Gesicht. */
+.bureau-silhouette {
+  position: relative; display: block;
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+.bureau-silhouette::before {
+  content: ''; position: absolute; top: 7%; left: 33%;
+  width: 34%; aspect-ratio: 1; border-radius: 50%;
+  background: #0c0907;
+  box-shadow: inset 0 0 0 1px rgba(215, 255, 63, 0.18);
+}
+.bureau-silhouette::after {
+  content: ''; position: absolute; bottom: 0; left: 3%;
+  width: 94%; height: 62%;
+  border-radius: 48% 48% 0 0 / 72% 72% 0 0;
+  background: #0c0907;
+  box-shadow: inset 0 0 0 1px rgba(215, 255, 63, 0.12);
+}
 .bureau-icon-figure {
   position: relative;
   width: var(--icon-size); height: var(--icon-size);

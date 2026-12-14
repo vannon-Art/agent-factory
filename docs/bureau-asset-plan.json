@@ -476,24 +476,18 @@
   "generated": [
     {
       "local": "bureau-office-plate.png",
-      "reason": "Kein 16:9-Interieur im Store",
+      "reason": "Lokales Cutaway-Panorama, kein Store-16:9",
       "size": "1060x560"
     },
     {
-      "local": "room-workshop-stage.png",
-      "reason": "Bühnenplatte für swarm, 6 Situationen abgeleitet",
+      "local": "room-<situation>-stage.png",
+      "reason": "Sechs Farbableitungen aus dem Cutaway-Panorama",
       "size": "1060x560"
-    },
-    {
-      "local": "agent-jenova.png",
-      "reason": "Jenova hat keinen Character-Lock und keine Cutouts",
-      "size": "square"
     }
   ],
   "missing": [
     "30 Porträts sind Store-prototype, nicht keep; Freigabe steht aus",
-    "Jenova: 0 Cutouts, 0 Raw, kein Cast-Pack, kein Lock",
-    "keine registrierte 16:9-Platte (nur inbox/workshop-desk-wide.jpg, unindiziert)",
+    "Jenova: 0 Cutouts, 0 Raw, kein Cast-Pack, kein Lock; Store-Template als Prototyp, Etikett „Lock fehlt“ sichtbar",
     "keine Tagesvarianten der Innenräume",
     "12 von 36 Zustandsbildern ohne committeten Roh-JPG",
     "keine dedizierten talk/review/cheer-Posen",

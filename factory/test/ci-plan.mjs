@@ -68,6 +68,15 @@ ok('ci.yaml_structure',
   jobs.length > 0 && routerYaml.includes('stage: test') && routerYaml.includes('npm ci') &&
   routerYaml.includes(`node factory/test/verify.mjs --scope router`),
   jobs.join(' '))
+// GitLab erzeugt eine Child-Pipeline aus einem MR-Parent nur, wenn deren
+// YAML eine Workflow-Regel hat; sonst greift das implizite `only: branches,tags`.
+ok('ci.child_pipeline_workflow',
+  routerYaml.includes('workflow:\n  rules:') && routerYaml.includes('parent_pipeline'),
+  'Workflow-Regel fuer parent_pipeline')
+ok('ci.child_pipeline_docs_workflow',
+  docsYaml.includes('workflow:\n  rules:') && docsYaml.includes('parent_pipeline'),
+  'auch der Doku-Job')
+
 const fastYaml = renderPipeline(fastPlan, { fast: true })
 ok('ci.yaml_fast_flag', fastYaml.includes('--scope router --fast'), 'Flag steht im Skript')
 

@@ -21,6 +21,10 @@ export const BUREAU_ZONES = BUREAU_ROOMS
 
 export const BUREAU_STATES = Object.freeze(['idle', 'work', 'walk', 'talk', 'review', 'cheer', 'waiting', 'failed', 'done'])
 
+// Angezeigte Verbindungszustaende. Ein unbekannter Wert wird als Text
+// durchgereicht, nicht auf `live` umgeschrieben.
+export const CONNECTION_STATES = Object.freeze(['live', 'stale', 'reconnecting', 'offline', 'replay', 'truncated', 'missing'])
+
 export const STATE_LABELS = Object.freeze({
   idle: 'bereit', work: 'bei der Arbeit', walk: 'unterwegs', talk: 'im Gespraech',
   review: 'prueft', cheer: 'freut sich', waiting: 'wartet', failed: 'gescheitert', done: 'fertig',
@@ -82,6 +86,7 @@ export function projectBureau({ status = {}, routing = {}, board = {}, connectio
     },
   }
 
+  const connectionState = connection.state ? String(connection.state) : 'live'
   const stations = assignStations(agentsIn)
   const grouped = new Map()
   for (const agent of agentsIn) {
@@ -136,9 +141,11 @@ export function projectBureau({ status = {}, routing = {}, board = {}, connectio
       dimmed: Boolean(focusZone && focusZone !== station.room),
       jobId: job?.id || null,
       task: job?.task ? String(job.task).slice(0, 80) : '',
-      lockMissing: pool === 'jenova' && !PORTRAIT_ART_POOLS.includes('jenova'),
+      // Jenova hat keinen Store-Lock. Das Template-Portraet bleibt sichtbar,
+      // aber die fehlende Freigabe wird nicht verschwiegen.
+      lockMissing: pool === 'jenova',
       hasPortrait: PORTRAIT_ART_POOLS.includes(pool),
-      connection: connection.state || 'live',
+      connection: connectionState,
     })
   }
 
@@ -156,8 +163,13 @@ export function projectBureau({ status = {}, routing = {}, board = {}, connectio
       return acc
     }, {}),
     signals: {
-      connection: connection.state || 'live',
-      stale: connection.state === 'stale',
+      connection: connectionState,
+      stale: connectionState === 'stale',
+      reconnecting: connectionState === 'reconnecting',
+      offline: connectionState === 'offline',
+      replay: connectionState === 'replay',
+      truncated: connectionState === 'truncated',
+      missing: connectionState === 'missing',
       routingKeys: Array.isArray(routing.keys) ? routing.keys.length : 0,
       threads: Array.isArray(board.threads) ? board.threads.length : 0,
     },

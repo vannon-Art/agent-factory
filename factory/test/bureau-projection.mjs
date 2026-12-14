@@ -5,7 +5,7 @@ import { register } from 'node:module'
 
 register(new URL('./ui-app-loader.mjs', import.meta.url))
 
-const { BUREAU_STATES, BUREAU_ZONES, projectBureau } = await import('../ui/bureau-projection.js')
+const { BUREAU_STATES, BUREAU_ZONES, CONNECTION_STATES, projectBureau } = await import('../ui/bureau-projection.js')
 
 let failed = 0
 let checks = 0
@@ -39,8 +39,13 @@ ok('idle.state', idle.agents.every((agent) => agent.state === 'idle'), idle.agen
 ok('idle.zones', idle.agents.every((agent) => BUREAU_ZONES.some((zone) => zone.id === agent.zone)))
 ok('idle.unique_ids', new Set(idle.agents.map((agent) => agent.id)).size === 6)
 const jenova = idle.agents.find((agent) => agent.role === 'crosscheck')
-ok('idle.jenova_lock', jenova?.lockMissing === false && jenova?.hasPortrait === true, 'Porträt vorhanden')
-ok('idle.all_portraits', idle.agents.every((agent) => agent.hasPortrait === true && agent.lockMissing === false), '30er-Pool geladen')
+ok('idle.jenova_lock', jenova?.lockMissing === true && jenova?.hasPortrait === true, 'Porträt ohne Lock')
+ok('idle.portraits', idle.agents.every((agent) => agent.hasPortrait === true) && idle.agents.filter((agent) => agent.lockMissing).length === 1, '30er-Pool, nur Jenova ohne Lock')
+ok('connection.states', CONNECTION_STATES.join(',') === 'live,stale,reconnecting,offline,replay,truncated,missing', CONNECTION_STATES.join(','))
+for (const state of CONNECTION_STATES) {
+  const signal = projectBureau({ ...base, connection: { state } }).signals
+  ok(`connection.${state}`, signal.connection === state && (state === 'live' || signal[state] === true), state)
+}
 ok('idle.station', idle.agents.every((agent) => Boolean(agent.stationId) && Boolean(agent.roomLabel)))
 ok('idle.path', idle.agents.every((agent) => Array.isArray(agent.path) && agent.path.length >= 1))
 ok('idle.target_home', idle.agents.every((agent) => agent.target.x === agent.home.x && agent.target.y === agent.home.y))
