@@ -7,6 +7,7 @@ import { deriveDialogues, readingMs } from '/ui/l4-selectors.js'
 import { buildActors, poseOf, stepActors } from '/ui/leitstand-actors.js'
 import { deriveDirection } from '/ui/leitstand-direction.js'
 import { drawLeitstand } from '/ui/leitstand-scene.js'
+import { latestNovelLine } from '/ui/rpg/novel.mjs'
 import { BUREAU_STATIONS } from '/ui/bureau-layout.js'
 import { useStoreSelector } from '../../useStoreSelector.js'
 
@@ -122,6 +123,7 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
   }, [progression, guild])
 
   const turns = useMemo(() => deriveDialogues({ board, recentEvents, guild, idleDialog, now }), [board, recentEvents, guild, idleDialog, now])
+  const rpgNovelLine = useMemo(() => latestNovelLine(recentEvents || []), [recentEvents])
 
   // Erst nach allen Ableitungen: ein Zugriff davor waere ein Zugriff auf eine
   // noch nicht initialisierte Konstante — und die Bühne reisst die App mit.
@@ -381,6 +383,12 @@ export function LeitstandStage({ store, scene, situation, status, board, progres
           <button type="button" className="leitstand-next" onClick={advance}>Weiter</button>
         </div>
       </div>
+      {rpgNovelLine ? (
+        <div className="leitstand-rpg-novel" data-testid="rpg-novel-line" style={{ position: 'absolute', left: 12, bottom: 12, zIndex: 5, padding: '6px 10px', background: 'rgba(0,0,0,.6)', color: '#fff', borderRadius: 6, maxWidth: '60%' }}>
+          <span className="leitstand-rpg-speaker">{rpgNovelLine.speaker}</span>
+          <span className="leitstand-rpg-text">{rpgNovelLine.text}</span>
+        </div>
+      ) : null}
     </section>
   )
 }
