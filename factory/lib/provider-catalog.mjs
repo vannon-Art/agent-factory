@@ -25,6 +25,19 @@ export function routableModels(provider) {
   return (provider?.models || []).filter(isRoutableModel)
 }
 
+// Wo liegt dieses Modell im Pool? Ein Modellpin ist eine Aussage ueber das
+// Modell, nicht ueber den aktiven Provider: `muse-ember-1.1:free` kann bei
+// OpenRouter liegen, waehrend Agnes aktiv ist. Vorher prueften Anlage und
+// Routing nur den aktiven Provider und meldeten "nicht im Template" bzw.
+// "kein routbares Pool-Modell" fuer ein Modell, das sehr wohl im Pool lag.
+export function pooledModelProviders(modelId) {
+  const id = String(modelId || '').trim()
+  if (!id) return []
+  return providers()
+    .filter((provider) => !provider.retired && (provider.models || []).some((model) => model.id === id && isRoutableModel(model)))
+    .map((provider) => provider.id)
+}
+
 // Familie ist eine Lesesicht, keine Routing-Einheit: abgeleitet aus dem ersten
 // Namensteil der Modell-ID, ohne Vendor-Pfad und ohne Version. Sie wird nie
 // gespeichert, gewichtet oder geroutet; sie gruppiert nur die Anzeige.

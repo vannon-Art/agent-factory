@@ -16,6 +16,7 @@ export {
   isRoutableModel,
   isTemplateModel,
   modelFamily,
+  pooledModelProviders,
   providers,
   reloadProviders,
   routableModels,

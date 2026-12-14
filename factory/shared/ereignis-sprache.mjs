@@ -368,6 +368,15 @@ const RULES = [
     say: (d) => ({ was: `${actor(d.role)} hat die Werkzeuge erhalten, die der Auftrag verlangt.` }),
   },
   {
+    // Ein Job ohne Route endet nicht stumm: der Satz nennt den Grund, den
+    // `routing/no-route.mjs` gemessen hat (Schluessel, Pool, Gewicht, Kontext).
+    test: (t) => t === 'routing.no_pool_model',
+    say: (d) => ({
+      was: `${actor(d.role)} hat keinen Weg zum Modell gefunden.`,
+      warum: d.detail ? String(d.detail) : 'Kein Kandidat im Pool.',
+    }),
+  },
+  {
     test: (t) => t === 'routing.tools_filtered',
     say: (d) => ({ was: `Die Fabrik hat ${n(d.verworfen, 'Werkzeug', 'Werkzeuge')} aus der Auswahl genommen, weil sie nicht zum Auftrag passten.` }),
   },

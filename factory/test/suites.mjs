@@ -320,6 +320,14 @@ export const NATIVE_SUITES = [
   { key: 'cancelLedger', script: 'cancel-ledger.mjs', estMs: 5931 },
   // 3k. Provenienz: der Trace nennt den echten Grund.
   { key: 'routeProvenance', script: 'route-provenance.mjs', estMs: 3902 },
+  // 3k2. Schluessel und Pool als echte Laeufe: gespeichert, Umgebung, beide
+  // Quellen, toter Key, Reserve, Pin ueber die Provider-Grenze und der Grund im
+  // Fehlschlag. Zwei Daemons (mit und ohne Umgebungsschluessel), echte Jobs.
+  // `fast: true`: der Satz gehoert in den MR-Lauf. Ein Test, der nur im
+  // Tiefenlauf steht, wird beim Merge nie rot. Gemessen 4,7 s lokal, 12 s auf
+  // dem CI-Runner (zwei Daemons, sieben Jobs); die Grenze ist 2x Messung und
+  // war mit 6000 ms zu eng.
+  { key: 'poolKeys', script: 'pool-keys-live.mjs', estMs: 20000, fast: true },
   // 3l. Release-Snapshot ohne spawnSync: Health antwortet, Budget bricht ab.
   // Kein `requires: 'chromium'`: die Suite spricht HTTP mit einem echten
   // Daemon und einem git-Shim, sie startet nie einen Browser. Der Eintrag war

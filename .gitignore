@@ -30,3 +30,6 @@ artifacts/
 factory/test/.routing-*/
 factory/test/.route-provenance/
 factory/test/.prose-*/
+
+# Laufzeitdaten der Suiten: entstehen beim Test, gehoeren nicht in den Index.
+factory/test/.*/

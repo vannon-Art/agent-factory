@@ -13573,6 +13573,13 @@ var K = (e, t = "Die Gilde") => cr(e) || t, lr = (e) => typeof e == "string" ? e
 		say: (e) => ({ was: `${K(e.role)} hat die Werkzeuge erhalten, die der Auftrag verlangt.` })
 	},
 	{
+		test: (e) => e === "routing.no_pool_model",
+		say: (e) => ({
+			was: `${K(e.role)} hat keinen Weg zum Modell gefunden.`,
+			warum: e.detail ? String(e.detail) : "Kein Kandidat im Pool."
+		})
+	},
+	{
 		test: (e) => e === "routing.tools_filtered",
 		say: (e) => ({ was: `Die Fabrik hat ${fr(e.verworfen, "Werkzeug", "Werkzeuge")} aus der Auswahl genommen, weil sie nicht zum Auftrag passten.` })
 	},
