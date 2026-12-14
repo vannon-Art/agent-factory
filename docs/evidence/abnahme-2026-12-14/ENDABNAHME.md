@@ -109,8 +109,16 @@ LMStudio laufen nicht. Ein Job wuerde mit Exit 3 („keine Keys“) enden. Der
 Auftrag wurde deshalb **nicht** gestartet; ein gescheiterter Job waere kein
 Beleg.
 
-Sobald ein Key im Technik-Bereich der Oberflaeche gespeichert ist, startet der
-Auftrag mit:
+**Befund:** Die neue Oberflaeche hat kein Feld fuer Keys. Der Technik-Schrank
+zeigt nur Rohdaten. Key-Eingabe geht derzeit nur ueber die API:
+
+```
+curl -s -X POST http://127.0.0.1:7717/api/config/key \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"NVIDIA_API_KEY","value":"<KEY>"}'
+```
+
+Danach startet der Auftrag mit:
 
 ```
 curl -s -X POST http://127.0.0.1:7717/api/jobs \
