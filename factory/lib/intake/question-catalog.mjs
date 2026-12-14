@@ -661,7 +661,7 @@ export async function proposeMissingQuestions({ input = null, catalog = null, de
     routes,
     role: 'thinker',
     maxSteps: 0,
-    limitRpm: Number(config.rpmLimit || 40),
+    limitRpm: Number(config.rpmLimit || 0),
   })
   const applied = applyThinkerQuestions(source, String(response?.content || ''))
   return {

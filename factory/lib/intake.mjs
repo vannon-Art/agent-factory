@@ -82,7 +82,7 @@ async function answerDirect({ task, context, sessionId }) {
     routes,
     role: 'assistant',
     maxSteps: 0,
-    limitRpm: Number(config.rpmLimit || 40),
+    limitRpm: Number(config.rpmLimit || 0),
     jobId: null,
     sessionId: sessionId || null,
   })

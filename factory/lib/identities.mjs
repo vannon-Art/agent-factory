@@ -975,7 +975,7 @@ export async function runIdentityOutjob(role) {
     routes,
     role: 'orchestrator',
     maxSteps: 0,
-    limitRpm: Number(config.rpmLimit || 40),
+    limitRpm: Number(config.rpmLimit || 0),
   })
   const applied = applyIdentityOutjob(cleanRole, String(response.content || ''))
   return { ...applied, model: response.model || null, provider: response.provider || null }

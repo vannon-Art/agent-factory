@@ -890,7 +890,7 @@ export async function runBattle({ catalog, pins = null, missionId = null, deps =
       routes: [routeForPin(pin)],
       role: panel.role,
       maxSteps: 0,
-      limitRpm: Number(config.rpmLimit || 40),
+      limitRpm: Number(config.rpmLimit || 0),
       jobId: deps.jobId || null,
       sessionId: deps.sessionId || null,
     }))
@@ -912,7 +912,7 @@ export async function runBattle({ catalog, pins = null, missionId = null, deps =
       routes: [routeForPin(pin)],
       role: panel.role,
       maxSteps: 0,
-      limitRpm: Number(config.rpmLimit || 40),
+      limitRpm: Number(config.rpmLimit || 0),
       jobId: deps.jobId || null,
       sessionId: deps.sessionId || null,
     }))

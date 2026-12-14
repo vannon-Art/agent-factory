@@ -78,14 +78,17 @@ try {
     status: 429, ms: 80, limit: 40, body: 'Rate limit reached for requests per min (RPM): Limit 20',
   })
   ok('calibration.brake_observed', state.brakeRpm === 13, String(state.brakeRpm))
-  ok('calibration.safe_has_margin', state.safeRpm === Math.max(0, state.brakeRpm - 10), `${state.brakeRpm} -> ${state.safeRpm}`)
+  ok('calibration.safe_has_margin', state.safeRpm === Math.max(1, Math.floor(state.brakeRpm * 0.9)), `${state.brakeRpm} -> ${state.safeRpm} (90%)`)
   ok('calibration.learned_not_above_safe', state.learnedLimit === Math.max(1, state.safeRpm), `${state.learnedLimit}/${state.safeRpm}`)
   ok('calibration.throttled_phase', snapshotFor(state, { limit: 40 }).phase === 'throttled', snapshotFor(state, { limit: 40 }).phase)
 
-  // Stabilitaet: viele saubere Calls erlauben den engeren Abstand von 5.
-  const stable = { samples: 20, ok: 100, err: 0 }
-  ok('calibration.margin_narrow_when_stable', marginFor(stable) === 5, String(marginFor(stable)))
-  ok('calibration.margin_wide_when_noisy', marginFor({ samples: 20, ok: 90, err: 10 }) === 10,
+  // Abstand ist Anzeige: Bremspunkt minus Ziel (90 Prozent). Kein fester
+  // RPM-Wert mehr — bei 100 RPM sind das 10, bei 13 RPM sind das 2.
+  ok('calibration.margin_narrow_when_stable', marginFor({ brakeRpm: 100, safeRpm: 90 }) === 10, String(marginFor({ brakeRpm: 100, safeRpm: 90 })))
+  ok('calibration.margin_wide_when_noisy', marginFor({ brakeRpm: 100 }) === 10,
+    String(marginFor({ brakeRpm: 100 })))
+  // Kein Bremspunkt, kein Ziel: die Abstandsfrage ist leer, nicht erfunden.
+  ok('calibration.margin_without_brake_is_zero', marginFor({ samples: 20, ok: 90, err: 10 }) === 0,
     String(marginFor({ samples: 20, ok: 90, err: 10 })))
 
   // 429 ist eine Klasse, kein Befund. Nur der RPM-Text bewegt den Bremspunkt.
@@ -126,8 +129,19 @@ try {
   })
   ok('calibration.requests_brake_on_twin', twinState.brakeRpm === 4, String(twinState.brakeRpm))
   ok('calibration.keys_isolated',
-    state.brakeRpm === 13 && state.safeRpm === Math.max(0, 13 - 10) && twinState.brakeRpm === 4,
+    state.brakeRpm === 13 && state.safeRpm === 11 && twinState.brakeRpm === 4 && twinState.safeRpm === 3,
     `key0=${state.brakeRpm}/${state.safeRpm} key1=${twinState.brakeRpm}/${twinState.safeRpm}`)
+
+  // Peak-Probe: Ziel ist 90 Prozent (11 von 13). Ist das Ziel erreicht und
+  // Budget frei (observed < learnedLimit), tastet sich der Key Richtung
+  // Bremspunkt vor — ohne Timer, mit dem naechsten freien Slot.
+  const probeState = { ...state, learnedLimit: 11, safeRpm: 11, samples: 20, ok: 20, err: 0, rpm: [Date.now()] }
+  onSuccess(probeState, { limit: 40, now: Date.now(), observedRpm: 3 })
+  ok('calibration.probe_toward_brake_when_budget_free', probeState.learnedLimit > 11 && probeState.learnedLimit <= 13,
+    `probe=${probeState.learnedLimit}`)
+  const fullProbe = { ...state, learnedLimit: 11, safeRpm: 11, samples: 20, ok: 20, err: 0 }
+  onSuccess(fullProbe, { limit: 40, now: Date.now(), observedRpm: 11 })
+  ok('calibration.no_probe_when_window_full', fullProbe.learnedLimit === 11, `full=${fullProbe.learnedLimit}`)
 
   flushRouting()
   const row = get('SELECT state FROM routing WHERE key_id = ?', id)
@@ -197,7 +211,7 @@ try {
   let revived = null
   try { revived = JSON.parse(lines[lines.length - 1]) } catch { revived = null }
   ok('calibration.survives_restart',
-    Boolean(revived) && revived.brakeRpm === 13 && revived.safeRpm === 3 && revived.samples === state.samples,
+    Boolean(revived) && revived.brakeRpm === 13 && revived.safeRpm === 11 && revived.samples === state.samples,
     revived ? JSON.stringify(revived) : `${String(child.stderr || '').slice(-240)}`)
   ok('calibration.timeline_survives_restart',
     Boolean(revived) && revived.events >= 2 && revived.kinds.includes('brake'),
@@ -214,7 +228,7 @@ try {
     `limit=${envState.learnedLimit} safe=${envState.safeRpm}`)
   ok('calibration.env_limit_caps_router', rpmLimitFor('agnes') === 40, String(rpmLimitFor('agnes')))
   ok('calibration.ramp_starts_at_five',
-    startRpm(40) === 5 && startRpm(5) === 5 && startRpm(3) === 3 && startRpm(0) === 1,
+    startRpm(40) === 5 && startRpm(5) === 5 && startRpm(3) === 3 && startRpm(0) === 5,
     `${startRpm(40)}/${startRpm(5)}/${startRpm(3)}/${startRpm(0)}`)
   const ramp = { learnedLimit: startRpm(40), safeRpm: startRpm(40), samples: 0, ok: 0, err: 0 }
   for (let step = 0; step < 80; step += 1) onSuccess(ramp, { limit: 40, now: 1_000 + step })

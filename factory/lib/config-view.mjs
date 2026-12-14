@@ -25,7 +25,7 @@ export function configView() {
   // Historie, zaehlt aber nicht als verfuegbarer Provider (Audit: 12
   // deklariert, 11 lebend).
   const providerViews = providers.filter((entry) => !entry.retired).map((entry) => {
-    const rpmLimit = rpmLimitFor(entry.id, 40)
+    const rpmLimit = rpmLimitFor(entry.id)
     const effective = Math.max(0, Number(entry.keyCount) || 0)
     return {
       ...entry,
@@ -67,8 +67,8 @@ export function configView() {
     // schreibt. Sonst zeigte die Konfiguration 'spread', waehrend der Router
     // laengst 'pinned' liest — oder umgekehrt.
     routeStrategy: String(effectiveEnv().FACTORY_ROUTE_STRATEGY || config.routeStrategy || 'spread'),
-    expectedLimit: Math.max(0, Number(p.keyCount) || 0) * rpmLimitFor(p.id, 40),
-    rpmLimit: rpmLimitFor(p.id, 40),
+    expectedLimit: Math.max(0, Number(p.keyCount) || 0) * rpmLimitFor(p.id),
+    rpmLimit: rpmLimitFor(p.id),
     baseUrlHost: host,
     envFile: envFileLabel(),
     keys,

@@ -51,21 +51,21 @@ function tpmFreeAt(states, tpmLimit, now) {
 }
 
 export async function routingSnapshot(providerId = activeProviderId()) {
-  const m = memory(rpmLimitFor(providerId, 40), providerId)
+  const m = memory(rpmLimitFor(providerId), providerId)
   const keys = poolFor(providerId).map((_, i) => {
-    const s = m.keys[keyId(providerId, i)] || fresh(rpmLimitFor(providerId, 40))
+    const s = m.keys[keyId(providerId, i)] || fresh(rpmLimitFor(providerId))
     const now = Date.now()
     prune(s)
     const cutoff = now - WINDOW_MS
     s.tokens = (s.tokens || []).filter((t) => t.at > cutoff)
-    const limit = rpmLimitFor(providerId, 40)
+    const limit = rpmLimitFor(providerId)
     return {
       key: keyId(providerId, i),
       provider: providerId,
       rpm: s.rpm.length,
       tpm: s.tokens.reduce((n, t) => n + t.n, 0),
       inflight: s.inflight || 0,
-      learnedLimit: Math.max(1, Math.min(limit, Number(s.learnedLimit) || limit)), // dieselbe Grenze wie pickKey
+      learnedLimit: effectiveCap(limit, s.learnedLimit), // dieselbe Grenze wie pickKey
       cooldownMs: Math.max(0, s.cooldownUntil - now),
       // Die UI muss "abgelehnt" von "ausgelastet" unterscheiden koennen: ein
       // Key im 3-s-Cooldown ist wieder da, ein abgelehnter nicht.
@@ -78,7 +78,7 @@ export async function routingSnapshot(providerId = activeProviderId()) {
     }
   })
   return {
-    ...routingMeta(providerId, keys.length, rpmLimitFor(providerId, 40)),
+    ...routingMeta(providerId, keys.length, rpmLimitFor(providerId)),
     provider: providerId,
     keys,
     metrics: routingMetrics(),
@@ -87,29 +87,39 @@ export async function routingSnapshot(providerId = activeProviderId()) {
   }
 }
 
-export function rpmLimitFor(providerId = activeProviderId(), fallback = 40) {
-  // Ein expliziter Betreiber-/Test-Deckel schlaegt die Capability. Sonst waere
-  // FACTORY_RPM_LIMIT nur ein Vorschlag, den eine gecachte 40er-Grenze ignoriert.
+// Effektiver Deckel je Key: learnedLimit schneidet immer. limit=0 heisst
+// kein vordefinierter Deckel — dann zaehlt allein das Gelernte. Vorher
+// fiel ein unbekanntes Limit auf 40 zurueck und deckelte jeden Key.
+function effectiveCap(limit, learned) {
+  const learnedNum = Number(learned) || 0
+  const base = learnedNum > 0 ? learnedNum : Math.max(0, Number(limit) || 0)
+  return Math.max(1, base)
+}
+
+export function rpmLimitFor(providerId = activeProviderId(), fallback = 0) {
+  // Kein vordefiniertes Limit: diese Zahl ist nur der Startpunkt, von dem
+  // aus der Key seine eigene Grenze lernt. Die gelernte Grenze setzt der
+  // Bremspunkt (echter 429), nicht diese Funktion — sie wird in
+  // pickKey/providerCapacity immer mit learnedLimit geschnitten
+  // (cap = min(limit, learnedLimit), 0 heisst kein Deckel). Ziel des
+  // Lernens: rund 90 Prozent des Bremspunkts, mit Peak-Probe bei freiem
+  // Budget (routing/calibration.mjs). FACTORY_RPM_LIMIT bleibt ein
+  // expliziter Betreiber-Notdeckel fuer Messlaeufe.
   const override = Number(process.env.FACTORY_RPM_LIMIT || 0)
   if (override > 0) return override
   const provider = getProvider(providerId)
-  // Die aufgeloeste Capability kommt aus der Registry, nicht aus einem
-  // zufaellig am Roh-Provider haengenden Feld. So wirkt auch ein per
-  // /models aktualisiertes RPM-Limit im Routing.
   const capability = provider ? providerModel(provider, provider.defaultModel || provider.models[0]?.id || '').capability : null
-  // Ein unbekanntes RPM ist kein Unlimited-Limit. Der explizite Fallback
-  // bleibt ein Sicherheitsdeckel, kein behaupteter Provider-Wert.
   const capabilityLimit = Number(capability?.rpmLimit || 0)
   const configured = capabilityLimit > 0 ? capabilityLimit : Number(provider?.rpmLimit || 0)
-  // Ein bekannter Provider-Wert ist die echte Grenze, kein Deckel auf 40. Der
-  // Fallback greift nur, wenn weder Capability noch Provider etwas liefern.
-  return configured > 0 ? Math.max(1, configured) : Math.max(1, Number(fallback) || 40)
+  if (configured > 0) return Math.max(1, configured)
+  const fb = Number(fallback) || 0
+  return fb > 0 ? Math.max(1, fb) : 0
 }
 
 // Freie Slots je Provider. Die Route waehlt nicht nur nach Key-Anzahl, sondern
 // nach tatsaechlich freiem RPM-Fenster; laufende Aufrufe blockieren ihren Slot
 // bereits, bevor der HTTP-Call startet.
-export function providerCapacity(providerId = activeProviderId(), limit = 40) {
+export function providerCapacity(providerId = activeProviderId(), limit = 0) {
   const keys = poolFor(providerId)
   const provider = getProvider(providerId)
   const capability = provider ? providerModel(provider, provider.defaultModel || provider.models[0]?.id || '').capability : {}
@@ -140,7 +150,7 @@ export function providerCapacity(providerId = activeProviderId(), limit = 40) {
     prune(s)
     s.tokens = (s.tokens || []).filter((token) => token.at > tokenCutoff)
     tpmUsed += s.tokens.reduce((sum, token) => sum + token.n, 0)
-    const cap = Math.max(1, Math.min(limit, s.learnedLimit || limit))
+    const cap = effectiveCap(limit, s.learnedLimit)
     const used = s.rpm.length + (s.inflight || 0)
     inUse += used
     // Ein abgelehnter Schluessel liefert keine freien Slots. Sonst bewertet der
@@ -192,7 +202,7 @@ export async function pickKey(limit, providerId = activeProviderId()) {
   for (let i = 0; i < keys.length; i++) {
     const s = m.keys[keyId(providerId, i)]
     prune(s)
-    const cap = Math.max(1, Math.min(limit, s.learnedLimit || limit))
+    const cap = effectiveCap(limit, s.learnedLimit)
     // 401/403 sind eine Aussage ueber den Schluessel, nicht ueber das Fenster.
     // Der 1500-ms-Cooldown fragte denselben toten Key alle 1,5 s erneut: live
     // am 09.12.2026 waren 364 Calls auf zwei Keys zu 100 % 401.
@@ -218,7 +228,7 @@ export async function pickKey(limit, providerId = activeProviderId()) {
         { code: 'key_rejected', status: last.status, body: last.reason || '' },
       )
     }
-    const capFor = (state) => Math.max(1, Math.min(limit, state.learnedLimit || limit))
+    const capFor = (state) => effectiveCap(limit, state.learnedLimit)
     const freeAt = keys.reduce((earliest, _, index) => {
       const state = m.keys[keyId(providerId, index)]
       // Ein abgelehnter Schluessel wird nie frei: er darf die Wartezeit der
@@ -271,7 +281,7 @@ export async function observe(providerId, index, { status, ms, limit, tokens, pa
     if (scope === 'requests') {
       // Bremspunkt: die tatsaechlich beobachtete Last im Fenster, nicht der
       // Provider-Wunsch. Der sichere Wert liegt 5-10 RPM darunter.
-      onBrake(s, { limit: limit || rpmLimitFor(providerId, 40), now, observedRpm: s.rpm.length })
+      onBrake(s, { limit: limit || rpmLimitFor(providerId), now, observedRpm: s.rpm.length })
       s.cooldownUntil = now + 3000
       recordKeyEvent({ keyId: id, provider: providerId, kind: 'brake', state: s, status, detail: `Brake ${s.brakeRpm} · Safe ${s.safeRpm}` })
     } else {
@@ -294,7 +304,7 @@ export async function observe(providerId, index, { status, ms, limit, tokens, pa
   } else if (status >= 200 && status < 300) {
     s.ok += 1
     s.latency = s.latency * 0.7 + Math.max(50, ms) * 0.3
-    onSuccess(s, { limit: limit || rpmLimitFor(providerId, 40), now, observedRpm: s.rpm.length })
+    onSuccess(s, { limit: limit || rpmLimitFor(providerId), now, observedRpm: s.rpm.length })
     recordKeyEvent({ keyId: id, provider: providerId, kind: 'success', state: s, status })
   } else {
     s.err += 1

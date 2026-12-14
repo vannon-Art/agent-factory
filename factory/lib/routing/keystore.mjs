@@ -6,7 +6,7 @@ import { nowIso } from '../store.mjs'
 import { effectiveEnv, resolveEnv } from '../env.mjs'
 import { activeProvider, activeProviderId, getProvider, providerKeys } from '../providers.mjs'
 import { firstKey } from '../keys.mjs'
-import { MAX_MARGIN, startRpm } from './calibration.mjs'
+import { startRpm } from './calibration.mjs'
 import { clearKeyTimeline } from './timeline.mjs'
 
 const pools = new Map()
@@ -95,7 +95,7 @@ export const fresh = (limit) => ({
   safeRpm: startFor(limit),
   brakeRpm: null,
   peakRpm: 0,
-  margin: MAX_MARGIN,
+  margin: 0,
   samples: 0,
   calibrations: 0,
   lastStatus: null,
@@ -148,7 +148,7 @@ export function memory(limit, providerId) {
     if (!Number.isFinite(entry.safeRpm) || entry.safeRpm < 0) entry.safeRpm = entry.learnedLimit
     if (entry.brakeRpm !== null && entry.brakeRpm !== undefined && !Number.isFinite(Number(entry.brakeRpm))) entry.brakeRpm = null
     if (!Number.isFinite(entry.peakRpm) || entry.peakRpm < 0) entry.peakRpm = 0
-    if (!Number.isFinite(entry.margin)) entry.margin = MAX_MARGIN
+    if (!Number.isFinite(entry.margin)) entry.margin = 0
     if (!Number.isFinite(entry.samples) || entry.samples < 0) entry.samples = Math.max(0, Number(entry.ok) + Number(entry.err) || 0)
     if (!Number.isFinite(entry.calibrations) || entry.calibrations < 0) entry.calibrations = 0
     if (entry.lastStatus === undefined) entry.lastStatus = null

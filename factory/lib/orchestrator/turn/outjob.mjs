@@ -44,7 +44,7 @@ async function callOutjobModel(turn, outjobMessages) {
       config: config,
       messages: outjobMessages, model: job.model, providerId, allowGlobalBase: turn.allowGlobalBase,
       routes: turn.activeRoutes, fallbackReason: 'no_key', maxSteps: 1,
-      limitRpm: Number(config.rpmLimit || 40), role: job.role, jobId: job.id, agentId: agent.id,
+      limitRpm: Number(config.rpmLimit || 0), role: job.role, jobId: job.id, agentId: agent.id,
       sessionId: job.sessionId || null, workspaceRoot: job.workspaceRoot || ROOT,
       workspaceName: job.workspace || null, workspaceReadOnly: true,
       factoryWorktree: job.factoryWorktree || null,

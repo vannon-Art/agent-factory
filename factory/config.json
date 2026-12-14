@@ -20,7 +20,6 @@
   "maxDelegationRounds": 10,
   "missionStageStallMs": 1200000,
   "delegationWaitTimeoutMs": 0,
-  "rpmLimit": 40,
   "boardAutoReply": false,
   "planFalsification": true,
   "requestTimeoutMs": 120000

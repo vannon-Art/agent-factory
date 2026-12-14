@@ -103,7 +103,7 @@ export function chooseRoute({
     // Ein Provider ohne Key ist nur als explizit aktives Fallback-Ziel erlaubt;
     // dort erzeugt chat() den nachvollziehbaren no_key-/Fallback-Trace.
     if (keys === 0 && !primary) continue
-    const limit = rpmLimitFor(id, Number(config.rpmLimit || 40))
+    const limit = rpmLimitFor(id, Number(config.rpmLimit || 0))
     const capacity = providerCapacity(id, limit)
     // providerCapacity() rechnet laufende Jobs bereits providerweit. Nur die
     // lokalen Reservierungen dieses Prozesses fehlen dort noch; sie werden
