@@ -8,7 +8,8 @@
 // und kein Grund fuer `--no-verify`. Ein gerissenes Budget ist ein namentlicher FAIL
 // (`GATE fail: testzeit`), kein stilles Kuerzen. Danach laufen die als
 // `separated` markierten Kerntests **seriell und ohne Wanduhr** (Mission,
-// lokales Release, Progression): sie brauchen echte Daemons, Git-Baeume und
+// lokales Release, Progression, Delegation, poolKeys): sie brauchen echte
+// Daemons, Git-Baeume und
 // HTTP, und ihre Dauer haengt am Host, nicht an der Assertion. Ihre
 // Ergebnisse zaehlen in dasselbe Gate; `npm test` ist nur gruen, wenn beide
 // Bloecke gruen sind. `npm run test:separated` faehrt genau diesen Block
@@ -715,8 +716,9 @@ if (separatedOnly && units.length === 0) {
 // Der separierte Block laeuft in der Standardlinie seriell NACH dem Pool
 // und zaehlt ins Gate (Audit): er war seit 13.12.2026 aus der Standardlinie
 // genommen — der Kopfkommentar dieser Datei behauptete das Gegenteil. Die
-// gemessenen 348,4 s (progression 38,9 s, releaseLocal 39,6 s, mission
-// 42,2 s, delegation 227,6 s) sind der Preis des Gates, kein Grund, sie
+// Dauerwerte aus `suites.mjs` (progression 38,9 s, releaseLocal 39,6 s,
+// mission 42,2 s, delegation 368 s, poolKeys 80 s; Summe 568,7 s) sind der
+// Preis des Gates, kein Grund, sie
 // still auszuklammern. Im Tiefenlauf stehen dieselben Teile im Pool;
 // `npm run test:separated` faehrt nur den Block.
 const separatedUnits = (!deep && !separatedOnly && !scopeMode && !poolOnly)

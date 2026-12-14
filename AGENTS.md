@@ -171,7 +171,7 @@ npm test                    # Gate: nur eigene Änderungen, nur schnelle Suiten
 npm run test:scope          # betroffene Bereiche, alle Suiten (kein --fast)
 npm run test:scope:auto     # Bereiche aus Diff gegen origin/main
 npm run test:full           # volles Gate (gate-probe, model-health, l4, cast, verify)
-npm run test:separated      # nur der serialisierte Block (Mission/Release/Progression; echte Daemons, Git, HTTP)
+npm run test:separated      # nur der serialisierte Block (Mission/Release/Progression/Delegation/poolKeys; echte Daemons, Git, HTTP)
 npm run test:native         # fast-Pool allein (--pool-only)
 npm run test:deep           # gate-probe + verify --deep | test:deep:e2e, test:e2e:live separat
 npm run test:ui             # Bureau/Layout/Projektion/Assets/Scheduler/Klick (BRAUCHT Chromium)

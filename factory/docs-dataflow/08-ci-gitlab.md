@@ -13,7 +13,7 @@ und schreibt `scope.yml`; `scope` startet genau diese Jobs.
 | plan | `plan` | MR, web | `node factory/tools/ci-plan.mjs --out scope.yml` |
 | test | `scope` | MR, web | Child-Pipeline, ein Job je betroffenem Bereich |
 | gate | `gate` | Default-Branch | `npm run test:native` (die Standardlinie) |
-| gate | `separated` | Default-Branch | `npm run test:separated` (Mission, Delegation, Progression, Release lokal) |
+| gate | `separated` | Default-Branch | `npm run test:separated` (Mission, Delegation, Progression, Release lokal, poolKeys) |
 
 `gate` und `separated` laufen parallel. Zusammen sind sie der Lauf, den
 `verify.mjs` als `gate+separated` ausweist. Ein Push auf einen Neben-Branch
@@ -59,7 +59,7 @@ Node-Version und scheitert an `engines`. Die genauen Images stehen in
 | `npm run test:scope -- --scope <bereich>` | ein Bereich, alle Suiten | Bereichsabhängig |
 | `npm run test:docs` | Gate 0 (Inventar, Pfade, DB-Integrität) | ~1 s |
 | `npm run test:full` | das volle Gate plus die Vorprüfungen | ~1–2 min |
-| `npm run test:separated` | der separierte Block allein | ~6 min |
+| `npm run test:separated` | der separierte Block allein | ~9,5 min (Summe der estMs) |
 | `node factory/tools/ci-plan.mjs --base origin/main` | zeigt die Jobs, die die CI fahren würde | <1 s |
 
 Der Pre-Push-Hook (`.githooks/pre-push`) fährt dieselbe Kurzlinie: Merge-Base

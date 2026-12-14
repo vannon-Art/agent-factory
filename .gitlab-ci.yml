@@ -94,7 +94,8 @@ gate:
   timeout: 30m
 
 # Serieller Block auf main: Mission, lokales Release, Progression,
-# Delegationsloop. Seriell statt parallel, weil die Suite-Budgets auf zwei
+# Delegationsloop, Schluessel-/Pool-Lauf (poolKeys). Seriell statt parallel,
+# weil die Suite-Budgets auf zwei
 # Kernen sonst wieder den Code nicht mehr messen.
 separated:
   stage: separated

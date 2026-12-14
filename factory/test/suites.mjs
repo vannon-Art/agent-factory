@@ -328,14 +328,12 @@ export const NATIVE_SUITES = [
   // 3k2. Schluessel und Pool als echte Laeufe: gespeichert, Umgebung, beide
   // Quellen, toter Key, Reserve, Pin ueber die Provider-Grenze und der Grund im
   // Fehlschlag. Zwei Daemons (mit und ohne Umgebungsschluessel), echte Jobs.
-  // `fast: true`: der Satz gehoert in den MR-Lauf. Ein Test, der nur im
-  // Tiefenlauf steht, wird beim Merge nie rot. Gemessen 4,7 s lokal, 12 s auf
-  // dem CI-Runner (zwei Daemons, sieben Jobs); die Grenze ist 2x Messung und
-  // war mit 6000 ms zu eng.
-  // Nachgemessen 14.12.2026: direkt 76517–82629 ms (drei Laeufe, Exit 0, 7/7),
-  // im Pool >40000 ms (Timeout bei der alten Grenze 2x20000). Alte 20000 war
-  // stale; Wert auf gemessene Direkt-Wandzeit gezogen (80000). 7 Faelle unveraendert.
-  { key: 'poolKeys', script: 'pool-keys-live.mjs', estMs: 80000, fast: true },
+  // Separiert seit 14.12.2026: gemessen direkt 74374-82629 ms (Exit 0, 7/7),
+  // im Pool 109427/114310 ms. Als `fast: true` mit estMs 80000 dominierte die
+  // Suite den Fast-Pool (FAST_LIMIT_MS ist 6000) und blaeht Budget + Wandzeit;
+  // sie gehoert wie progression/releaseLocal/mission in den seriellen Block
+  // nach dem Pool und zaehlt weiter ins Gate. 7 Faelle unveraendert.
+  { key: 'poolKeys', script: 'pool-keys-live.mjs', estMs: 80000, separated: true },
   // 3l. Release-Snapshot ohne spawnSync: Health antwortet, Budget bricht ab.
   // Kein `requires: 'chromium'`: die Suite spricht HTTP mit einem echten
   // Daemon und einem git-Shim, sie startet nie einen Browser. Der Eintrag war

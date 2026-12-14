@@ -15,7 +15,7 @@ Die CI bleibt mechanisch:
 | `plan` | Diff lesen, Bereiche und Child-Pipeline bilden |
 | `test` | Bereichs-Jobs aus dem Plan |
 | `gate` | Pool ohne separierten Block (`test:native`) |
-| `separated` | Progression, ReleaseLocal, Mission, Delegation |
+| `separated` | Progression, ReleaseLocal, Mission, Delegation, poolKeys |
 | `heavy` | Benchmarks, Performance, Scheduler, RPM |
 | `version` | Patch-Bump auf `main`, mechanisch |
 | `release` | Pre-Release beim Tag `rc-*` |

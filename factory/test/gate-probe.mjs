@@ -159,7 +159,7 @@ check('deep_without_e2e', () => {
 check('separated_marked_not_gate', () => {
   const gateKeys = selectSuites({ deep: false }).map((suite) => suite.key)
   const deepKeys = selectSuites({ deep: true }).map((suite) => suite.key)
-  assert.deepEqual([...SEPARATED_KEYS].sort(), ['delegation', 'mission', 'progression', 'releaseLocal'].sort())
+  assert.deepEqual([...SEPARATED_KEYS].sort(), ['delegation', 'mission', 'poolKeys', 'progression', 'releaseLocal'].sort())
   assert.equal(SEPARATED_SUITES.every((suite) => suite.separated === true && !suite.fast), true)
   for (const suite of SEPARATED_SUITES) {
     assert.equal(gateKeys.includes(suite.key), false, `${suite.key} darf nicht im 60-s-Pool liegen`)
