@@ -762,7 +762,7 @@
 "factory/tools/test-inventory.mjs","factory/tools","7769","166","mjs","Inventar der Testlinie. Misst, was ein Lauf wirklich gefahren hat, und"
 "factory/tools/theme-contrast.mjs","factory/tools","7234","167","mjs","Kontrastrechnung fuer die Farbvarianten. Liest die Token-Bloecke aus"
 "factory/tools/theme-shots.mjs","factory/tools","1995","47","mjs","Beleg fuer das Farbexperiment: rendert die echte Oberflaeche aus dem Daemon"
-"factory/tools/ui-abnahme.mjs","factory/tools","10638","267","mjs","!/usr/bin/env node"
+"factory/tools/ui-abnahme.mjs","factory/tools","10742","269","mjs","!/usr/bin/env node"
 "factory/tools/version-bump.mjs","factory/tools","2994","67","mjs","!/usr/bin/env node"
 "factory/tools/version-check.mjs","factory/tools","3622","94","mjs","!/usr/bin/env node"
 "factory/ui-dist/l4-app.css","factory/ui-dist","139529","2","css","—"

@@ -212,6 +212,8 @@ await step('technik', async () => {
   if (!hit.self) throw new Error('Technik-Knopf verdeckt von ' + hit.tag + '.' + hit.cls + ' (' + hit.width + ' px breit)')
   await toggle.click({ timeout: 5000 })
   await page.waitForSelector('.n-tech', { timeout: 3000 })
+  // Der Beleg muss den offenen Schrank zeigen, nicht die Ansicht danach.
+  await shot('technik-offen')
   await page.locator('.n-tech-head button').click({ timeout: 5000 })
   await page.waitForSelector('.n-tech', { state: 'detached', timeout: 3000 })
   return 'treffbar (' + hit.width + ' px), geoeffnet und geschlossen'
