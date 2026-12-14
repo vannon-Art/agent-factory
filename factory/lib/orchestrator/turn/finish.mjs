@@ -181,7 +181,7 @@ async function parkManagerTurn(turn, { round, limit, active }) {
 
 // Reine Abbildung Vertrag -> Ausgang, damit die Unterscheidung ohne Modell
 // und ohne Datenbank pruefbar ist.
-export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, contractStatus = '', battleStarted = false, resultFailure = null } = {}) {
+export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, contractStatus = '', battleStarted = false, resultFailure = null, needsInput = false } = {}) {
   const limitReached = /Delegationslimit/.test(contractError || '')
   // Ein gestartetes Battle ist der Weiterweg: der Einwand ist damit nicht
   // erledigt, aber er blockiert den Lauf nicht mehr.
@@ -190,21 +190,28 @@ export function outcomeFor({ cancelled = false, contractError = null, childFailu
   // (`partial`) und kein kaputter Contract (`invalid_contract`). Nur ein
   // gestartetes Battle nimmt ihm den Grabstein.
   const noResult = Boolean(resultFailure) && !battleStarted
+  // Eine Rueckfrage ohne benannten Eingang ist kein abgeschlossenes Ergebnis,
+  // aber auch kein Fehlschlag: der Job hat geliefert und wartet auf den
+  // Nutzer. Vorher endete er mit Exit 88 als Grabstein, und die Frage war weg.
+  const waiting = needsInput && !cancelled && !battleStarted && !noResult
   const status = cancelled ? 'cancelled'
     : battleStarted ? 'complete_with_warnings'
       : noResult ? 'failed'
-        : limitReached || failedChild ? 'blocked'
-          : contractError ? 'invalid_contract' : contractStatus || 'blocked'
+        : waiting ? 'partial'
+          : limitReached || failedChild ? 'blocked'
+            : contractError ? 'invalid_contract' : contractStatus || 'blocked'
   const exit = cancelled ? 98
     : battleStarted ? 0
       : noResult ? JOB_EXIT.noResult
-        : limitReached || failedChild ? 96
-          : contractError ? JOB_EXIT.contractInvalid : statusToExit(contractStatus)
+        : waiting ? 96
+          : limitReached || failedChild ? 96
+            : contractError ? JOB_EXIT.contractInvalid : statusToExit(contractStatus)
   const jobState = cancelled ? 'cancelled'
     : battleStarted ? 'complete'
       : noResult ? 'failed'
-        : exit === 0 ? 'complete' : status === 'blocked' ? 'blocked' : 'complete_with_errors'
-  return { status, exit, jobState, error: noResult ? resultFailure : contractError || childFailure || null }
+        : waiting ? 'complete_with_errors'
+          : exit === 0 ? 'complete' : status === 'blocked' ? 'blocked' : 'complete_with_errors'
+  return { status, exit, jobState, error: noResult ? resultFailure : waiting ? null : contractError || childFailure || null }
 }
 
 function computeOutcome(turn) {
@@ -213,7 +220,11 @@ function computeOutcome(turn) {
   // Ein Abbruchwunsch ist verbindlich: der Job endet als cancelled, nicht als
   // complete, nur weil das Modell noch geantwortet hat.
   const cancelled = Number(get('SELECT cancel_requested FROM jobs WHERE id = ?', job.id)?.cancel_requested || 0) === 1
-  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure })
+  // Der fehlende Eingang ist ein Wartezustand, kein Fehlschlag. Er wird nur
+  // gesetzt, wenn der Job wirklich auf `partial` steht; ein `complete` ohne
+  // Beleg bleibt ein Fehlschlag (Exit 88).
+  const needsInput = Boolean(turn.inputFailure) && turn.contract?.status === 'partial'
+  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure, needsInput })
   const usage = turn.result?.usage || null
   const tokens = (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0)
   return { finishedAt, cancelled, ...mapped, usage, tokens }

@@ -31,7 +31,7 @@ export const AREAS = Object.freeze({
     // `battleMandatory` steht hier, weil die Battle-Dateien unter
     // `factory/lib/mission/` liegen: aendert sie jemand, muss der Test, der die
     // Pflicht-Abstimmung belegt, im selben Lauf mitlaufen.
-    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun', 'handoffIntegrity', 'battleMandatory', 'resultEvidence'],
+    suites: ['gapsOrchestrator', 'orchestratorModule', 'externalRoles', 'loopDecide', 'loopChar', 'stageRuntime', 'delegation', 'jobContract', 'outbox', 'transitions', 'inbox', 'pumpGuard', 'hierarchy', 'scheduler', 'intake', 'exitCodes', 'providerOutage', 'restartResume', 'lastRun', 'handoffIntegrity', 'battleMandatory', 'resultEvidence', 'factoryTurns'],
   },
   router: {
     prefixes: [
@@ -111,7 +111,7 @@ export const AREAS = Object.freeze({
   },
   domain: {
     prefixes: ['factory/lib/domain/'],
-    suites: ['domain', 'resultEvidence'],
+    suites: ['domain', 'resultEvidence', 'factoryTurns'],
   },
   // Die Testkette selbst: Skripte, Hooks, Zeilenenden. `package.json` und
   // `.gitattributes` aendern kein Fachverhalten, aber das Gate, das es prueft.
