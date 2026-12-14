@@ -316,3 +316,9 @@ export function buildSmartRouterScene(
     events: normalizedEvents,
   }
 }
+
+// Alle sichtbaren Knoten in einer Reihenfolge. Die Komponente haelt nur die
+// Auswahl, nicht die Geometrie des Graphen.
+export function routerNodes(sr) {
+  return [sr.classifierNode, sr.gateNode, ...sr.providerNodes, ...sr.keyNodes]
+}

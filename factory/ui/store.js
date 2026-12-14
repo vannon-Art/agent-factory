@@ -1027,8 +1027,6 @@ export function createStore({ apiFn = api, env = globalThis } = {}) {
   }
 
   const setStageView = (view) => {
-    // Die drei registrierten Buehnen. Eine unbekannte Ansicht bleibt bei der
-    // Gilde, statt die Flaeche leer zu lassen.
     const next = view === 'router' ? 'router' : view === 'bureau' ? 'bureau' : 'swarm'
     setState({ stageView: next })
     return next

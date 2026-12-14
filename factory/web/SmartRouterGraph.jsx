@@ -1,13 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { shallowEqual } from '/ui/store-selectors.js'
-import { buildSmartRouterScene, SR_H, SR_W } from '/ui/smart-router-scene.js'
+import { buildSmartRouterScene, routerNodes, SR_H, SR_W } from '/ui/smart-router-scene.js'
 import { useStoreSelector } from './useStoreSelector.js'
-
-function cubicPath(x1, y1, x2, y2) {
-  const dx = Math.max(24, (x2 - x1) * 0.48)
-  return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`
-}
-
+import { cubicPath } from './router-graph-path.js'
 export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) {
   const { routing, recentRoutingEvents, recentEvents, status, qualityTier, reducedMotion, focusKey } = useStoreSelector(
     store,
@@ -31,10 +26,7 @@ export function SmartRouterGraph({ store, compact = false, onOpenFull = null }) 
   )
 
   const animateFlow = !reducedMotion && qualityTier !== 'not'
-  const allNodes = useMemo(
-    () => [sr.classifierNode, sr.gateNode, ...sr.providerNodes, ...sr.keyNodes],
-    [sr],
-  )
+  const allNodes = useMemo(() => routerNodes(sr), [sr])
   const selectedNode = allNodes.find((n) => n.id === selectedId) || sr.gateNode
   const hoveredKey = sr.keyNodes.find((node) => node.id === hoveredKeyId) || null
 
