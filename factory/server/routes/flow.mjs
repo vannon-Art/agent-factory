@@ -20,7 +20,7 @@ import {
 import { battleForMission, getBattle } from '../../lib/mission/battle-store.mjs'
 import { sessionReportHtml } from '../../lib/context-compression.mjs'
 import { startSwarm } from '../../lib/swarm-service.mjs'
-import { activeProvider, modelIsValid } from '../../lib/providers.mjs'
+import { activeProvider, modelIsValid, pooledModelProviders } from '../../lib/providers.mjs'
 import { badRequest as bad } from '../../lib/domain/errors.mjs'
 import { jobShapeProblem } from '../../lib/domain/job-input.mjs'
 import {
@@ -250,8 +250,13 @@ export async function flowRoutes({ req, res, url, route }) {
     if (body.context && typeof body.context === 'object') body.context = JSON.stringify(body.context)
     if (body.model) {
       const provider = activeProvider()
-      if (!modelIsValid(provider, String(body.model))) {
-        throw Object.assign(new Error(`Modell nicht im Template: ${provider.id}`), { code: 'bad_request', feld: 'model' })
+      const model = String(body.model)
+      // Ein Pin gilt provideruebergreifend, wenn das Modell irgendwo im Pool
+      // liegt. Die alte Pruefung kannte nur das Template des aktiven Providers
+      // und wies `muse-ember-1.1:free` ab, obwohl es bei OpenRouter mit
+      // Gewicht 1 im Pool stand — der Job kam so nie zum Router.
+      if (!modelIsValid(provider, model) && !pooledModelProviders(model).length) {
+        throw Object.assign(new Error(`Modell nicht im Template oder Pool: ${model}`), { code: 'bad_request', feld: 'model' })
       }
     }
     const created = await enqueue(body)

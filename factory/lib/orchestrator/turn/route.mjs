@@ -7,6 +7,7 @@ import { trace } from '../../trace.mjs'
 import { activeProviderId } from '../../providers.mjs'
 import { capabilityInputBytes } from '../../model-capabilities.mjs'
 import { chooseRoute, releaseRoute } from '../../model-router.mjs'
+import { noRouteReason } from '../../routing/no-route.mjs'
 import { transition } from '../../domain/transitions.mjs'
 
 export async function selectTurnRoute(turn) {
@@ -53,17 +54,33 @@ export async function selectTurnRoute(turn) {
   // ohne routbares Pool-Modell endet der Job mit einem klaren Fehler statt
   // mit einem ungefragten Provider-Call.
   const model = selection?.model || null
-  if (!model) {
-    const error = new Error('kein routbares Pool-Modell: Pool-Auswahl, Gewicht, stale, Kontext oder Kapazitaet pruefen')
-    error.code = 'no_pool_model'
-    throw error
-  }
+  if (!model) await refuseNoRoute({ job, providerId, boundProvider, contextBytes: routeInput.contextBytes })
   turn.selection = selection
   turn.providerId = providerId
   turn.model = model
   turn.allowGlobalBase = providerId === activeProviderId()
   turn.activeRoutes = routeQueue(turn, routeInput, selection, boundProvider)
   await announceRoute(turn)
+}
+
+// Der Fehlschlag nennt den Grund: welcher Provider keine Schluessel hat, welcher
+// Pin nicht im Pool liegt, welcher Kontext nicht passt oder wo das Fenster voll
+// ist. "Pool-Auswahl, Gewicht, stale, Kontext pruefen" war eine Aufforderung,
+// keine Diagnose — der Job starb mit Exit 94 und ohne Namen.
+async function refuseNoRoute({ job, providerId, boundProvider, contextBytes }) {
+  const diagnosis = noRouteReason({ model: job.model || '', providerId: boundProvider, contextBytes, config })
+  await trace('routing.no_pool_model', {
+    jobId: job.id,
+    role: job.role,
+    grund: diagnosis.reason,
+    detail: diagnosis.text,
+    provider: providerId,
+    pin: job.model || null,
+  })
+  const error = new Error(`kein routbares Pool-Modell (${diagnosis.reason}): ${diagnosis.text}`)
+  error.code = 'no_pool_model'
+  error.reason = diagnosis.reason
+  throw error
 }
 
 // S1: Der Executor bekommt die Rangfolge vom Router, nicht eine Providerliste.
