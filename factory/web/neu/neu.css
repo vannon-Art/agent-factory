@@ -187,6 +187,10 @@ body { min-height: 100dvh; }
 .n-feed-filters select, .n-target-row select { font: inherit; color: var(--ink-primary); background: rgba(35, 23, 16, .7); border: 1px solid var(--stage-line); border-radius: 8px; padding: .3rem .5rem; min-height: var(--tap); max-width: 100%; }
 .n-choice-row { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 .n-choice-row select { max-width: 15rem; }
+.n-swarm-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; }
+.n-swarm-fields label { display: grid; gap: .2rem; font-family: var(--font-mono), monospace; font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-secondary); }
+.n-swarm-fields select, .n-swarm-fields input { font: inherit; color: var(--ink-primary); background: rgba(35, 23, 16, .7); border: 1px solid var(--stage-line); border-radius: 8px; padding: .3rem .5rem; min-height: var(--tap); width: 100%; }
+.n-swarm-fields .n-note { grid-column: 1 / -1; }
 /* Workspace-Panel (Sitzungen der Runtime) */
 .n-ws-panel { position: fixed; top: 4.4rem; right: .7rem; z-index: 60; width: min(24rem, calc(100vw - 1.4rem)); display: grid; gap: .6rem; padding: .8rem; border-radius: 14px; border: 1px solid var(--stage-line); background: rgba(27, 20, 15, .97); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
 .n-ws-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
@@ -223,7 +227,15 @@ body { min-height: 100dvh; }
   /* Hilfetext kostet auf dem Thumb-Panel nur Platz und wird abgeschnitten
      angezeigt; die Auswahl ist selbsterklärend beschriftet. */
   .n-panel-col .n-hint { display: none; }
-  .n-composer textarea, .n-feed-filters select, .n-target-row select { font-size: 16px; }
+  .n-composer textarea, .n-feed-filters select, .n-target-row select, .n-swarm-fields select, .n-swarm-fields input { font-size: 16px; }
+  /* Team-Zahlen bleiben mobil bei den Runtime-Defaults; nur der Modus
+     waehlt um, damit die Auftragsleiste im Panel sichtbar bleibt. */
+  .n-swarm-fields label:has(input) { display: none; }
+  /* Im Team-Modus tritt die Feed-Sicht zugunsten der Auftragsleiste zurueck:
+     Filter und Modellzeile entfallen mobil, die Liste schrumpft auf null. */
+  .n-chat.is-team .n-feed-filters { display: none; }
+  .n-chat.is-team .n-target-row:has(#n-task-model) { display: none; }
+  .n-chat.is-team .n-msgs { min-height: 0; }
   /* Sechs Nav-Ziele teilen die Breite gleich; längere Labels (Missionen)
      dürfen nicht von den Nachbarn abgeschnitten werden. */
   .n-nav button { flex: 1 1 0; min-width: 0; padding-inline: .25rem; font-size: .7rem; white-space: nowrap; }
