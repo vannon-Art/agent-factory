@@ -10226,7 +10226,7 @@ function bt(e, t = {
 		idle: 5
 	};
 	l.sort((e, t) => (f[e.state] ?? 5) - (f[t.state] ?? 5));
-	let p = l.slice(0, 8);
+	let p = l.slice(0, 8), m = Math.max(20, Math.min(34, Math.round(i * .032)));
 	p.forEach((e, t) => {
 		let n = t % 2, r = Math.floor(t / 2), s = Math.ceil(p.length / 2);
 		o.push({
@@ -10240,48 +10240,50 @@ function bt(e, t = {
 			depth: n ? .35 : -.35,
 			x: i * ((r + .75) / (s + .5)),
 			y: a * (n ? .56 : .3),
-			radius: n ? 22 : 20
+			radius: n ? m : Math.round(m * .9)
 		});
 	});
-	let m = n.slice(-5);
-	m.forEach((e, t) => {
-		let n = j(e.state), r = D(e.role || "unbekannt"), c = i * ((t + 1) / (m.length + 1)), l = "job-" + e.id;
-		u.push(l), o.push({
-			id: l,
+	let h = n.slice(-5), g = new Map(o.filter((e) => e.kind === "figure").map((e) => [e.label, e.x])), _ = /* @__PURE__ */ new Map();
+	h.forEach((e, t) => {
+		let n = j(e.state), r = D(e.role || "unbekannt"), c = _.get(r) || 0;
+		_.set(r, c + 1);
+		let l = g.get(r), d = l === void 0 ? i * ((t + 1) / (h.length + 1)) : Math.min(i - 30, l + 96 + c * 26), f = "job-" + e.id;
+		u.push(f), o.push({
+			id: f,
 			kind: "quest",
 			label: String(e.task || "Auftrag ohne Text"),
 			role: e.role,
 			state: n,
 			stateWord: xt[n] || n,
 			depth: .1,
-			x: c,
+			x: d,
 			y: a * .7,
 			radius: 13
 		}), s.push({
-			id: l + "->fig-" + r,
-			from: l,
+			id: f + "->fig-" + r,
+			from: f,
 			to: "fig-" + r,
 			flow: +(n === "laeuft"),
 			meaning: "Auftrag gehört zur Figur",
 			fromLabel: String(e.task || e.id).slice(0, 40),
 			toLabel: r
 		}), e.parentId && s.push({
-			id: "job-" + e.parentId + "->" + l,
+			id: "job-" + e.parentId + "->" + f,
 			from: "job-" + e.parentId,
-			to: l,
+			to: f,
 			flow: n === "laeuft" ? .8 : 0,
 			meaning: "Delegation: Elternauftrag an Kindauftrag",
 			fromLabel: "Auftrag " + e.parentId,
 			toLabel: "Auftrag " + e.id
 		});
 	});
-	let h = /* @__PURE__ */ new Map();
+	let v = /* @__PURE__ */ new Map();
 	for (let e of r) {
 		let t = e.team || "ohne Team";
-		h.set(t, (h.get(t) || 0) + 1);
+		v.set(t, (v.get(t) || 0) + 1);
 	}
-	let g = 0;
-	for (let [e, t] of h) o.push({
+	let y = 0;
+	for (let [e, t] of v) o.push({
 		id: "guild-" + e,
 		kind: "guild",
 		label: e,
@@ -10289,10 +10291,10 @@ function bt(e, t = {
 		state: "idle",
 		stateWord: t + " Rollen",
 		depth: .55,
-		x: i * ((g + 1) / (h.size + 1)),
+		x: i * ((y + 1) / (v.size + 1)),
 		y: a - 72,
 		radius: 11
-	}), g += 1;
+	}), y += 1;
 	for (let e of o) e.phase = yt(e.id) % 628 / 100;
 	return {
 		nodes: o,
