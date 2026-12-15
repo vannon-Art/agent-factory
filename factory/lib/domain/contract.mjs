@@ -435,6 +435,17 @@ export function normalizeContract(contract, schema) {
     changed.push('board.state:complete->done')
     contract.board.state = 'done'
   }
+  // Ein Board, das nur die eigene Rolle als geprueft nennt und den Handoff an
+  // eine bekannte andere Rolle richtet, hat diese Rolle als Gegenpruefung.
+  if (contract.board && Array.isArray(contract.board.checked) && typeof contract.board.handoff === 'string') {
+    const own = String(contract.role || '').toLowerCase()
+    const checkedNow = normalizeCheckedRoles(contract.board.checked)
+    const first = String(contract.board.handoff).trim().toLowerCase().match(/^([a-z][a-z-]*)/)?.[1]
+    if (!checkedNow.some((entry) => entry !== own) && first && first !== own && roleCast().includes(first)) {
+      contract.board.checked = [...contract.board.checked, first]
+      changed.push('board.checked:handoff-role')
+    }
+  }
   // Ein Pruefbericht mit Urteil ist fertig, auch wenn das Modell seinen Status
   // als partial bezeichnet. partial ohne missing_input ist sonst ein Fehlschlag
   // (Exit 88) und reisst die ganze Stufe ins Battle.
