@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { buildAgentCard, readHistory, writeHistory } from './agent-card-model.mjs'
 import { req, shortTime } from './api.js'
+import { canonicalRole } from '/ui/cast.js'
 
 // Eine Wahrheit je Figur: dieselbe Karte oeffnet aus Graph, Legende und
 // Figuren-Szene. Werte stehen oben und getrennt von der Lore; was die Runtime
@@ -77,6 +78,7 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
   const [techOpen, setTechOpen] = useState(false)
   const [tab, setTab] = useState('details')
   const [relation, setRelation] = useState(null)
+  const [activations, setActivations] = useState(null)
   const closeRef = useRef(null)
   const boxRef = useRef(null)
 
@@ -94,6 +96,23 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
       .catch(() => { if (alive) setRelation(null) })
     return () => { alive = false }
   }, [card.provider.agentId, card.canonicalRole])
+
+  // Zuletzt gemeldete Skill-Aktivierungen dieser Rolle (Runtime-Telemetrie
+  // /api/skills/activations, serverseitig begrenzte Liste). Die Karte zeigt
+  // die Persona, ihre kanonische Rolle bündelt die Instanzen — die
+  // Telemetrie trägt die Rolle am Eintrag, danach wird gefiltert; leer
+  // bleibt leer und wird als Rollen-Sicht gekennzeichnet.
+  useEffect(() => {
+    let alive = true
+    req('/api/skills/activations')
+      .then((data) => {
+        if (!alive) return
+        const rows = Array.isArray(data?.activations) ? data.activations : []
+        setActivations(rows.filter((row) => canonicalRole(row.role) === card.canonicalRole))
+      })
+      .catch(() => { if (alive) setActivations([]) })
+    return () => { alive = false }
+  }, [card.canonicalRole])
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -242,6 +261,11 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
                   {(skill.xp !== null || skill.activations !== null || skill.quality !== null) ? (
                     <small>{[skill.xp !== null ? skill.xp + ' XP' : null, skill.activations !== null ? skill.activations + ' Aktivierungen' : null, skill.quality !== null ? 'Ø-Qualität ' + skill.quality.toFixed(2) : null].filter(Boolean).join(' · ')}</small>
                   ) : null}
+                  {skill.progressPct !== null ? (
+                    <span className="n-skill-prog" role="progressbar" aria-valuenow={Math.round(skill.progressPct)} aria-valuemin={0} aria-valuemax={100} aria-label={'Fortschritt ' + skill.name + ': ' + Math.round(skill.progressPct) + ' Prozent'}>
+                      <i style={{ width: Math.max(0, Math.min(100, skill.progressPct)) + '%' }} />
+                    </span>
+                  ) : null}
                   {skill.lastUsed ? <small>zuletzt {shortTime(skill.lastUsed) || skill.lastUsed}</small> : null}
                 </li>
               ))}
@@ -302,6 +326,14 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
               ))}
             </ul>
           ) : null}
+          <p><b>Skill-Aktivierungen</b> <small>dieser Rolle · Runtime-Telemetrie, zuletzt gemeldete Einträge</small></p>
+          {activations === null ? <p className="n-card-note">Aktivierungen werden geladen.</p> : activations.length ? (
+            <ul className="n-card-evidence">
+              {activations.slice(0, 8).map((row, index) => (
+                <li key={row.id || index}>{shortTime(row.createdAt) || 'Zeit unbekannt'} · {row.skillName || 'Skill unbekannt'} · Stufe {row.level ?? 'unbekannt'} · {row.matchReason || 'ohne Grund gemeldet'}</li>
+              ))}
+            </ul>
+          ) : <p className="n-card-note">Keine Aktivierungen dieser Rolle in den zuletzt gemeldeten Einträgen.</p>}
         </section>
         ) : null}
 
