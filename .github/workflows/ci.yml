@@ -1,12 +1,13 @@
 name: gate
 
-# Ein Lauf, eine Wahrheit: auf `main` und in jedem Pull Request läuft die volle
-# Prüfkette. Fail closed ist die Regel; nur ausdrücklich experimentelle
-# Funktionen dürfen warnen. Die Liste steht in `factory/shared/gate-policy.mjs`
-# und in `docs/GATE-POLICY.md` — nicht in diesem YAML versteckt.
+# Ein Lauf, eine Wahrheit: auf `main`, auf dem Sammelzweig `sammel` und in
+# jedem Pull Request läuft die volle Prüfkette. Fail closed ist die Regel;
+# nur ausdrücklich experimentelle Funktionen dürfen warnen. Die Liste steht
+# in `factory/shared/gate-policy.mjs` und in `docs/GATE-POLICY.md` — nicht in
+# diesem YAML versteckt.
 on:
   push:
-    branches: [main]
+    branches: [main, sammel]
     tags: ['v*', 'rc-*']
   pull_request:
   workflow_dispatch:
@@ -28,7 +29,7 @@ jobs:
   # Bereichslauf aus dem Diff: der Planer (`factory/tools/ci-plan.mjs`) liest
   # `factory/test/scope.mjs` und schreibt die Matrix; dieser Job fährt sie.
   # Ohne Änderungen fährt er nur den Doku-Job (Gate 0). Die volle Kette
-  # unten bleibt die Wahrheit für `main` und jeden Pull Request.
+  # unten bleibt die Wahrheit für `main`, `sammel` und jeden Pull Request.
   plan:
     name: CI-Plan (Diff → Bereiche)
     runs-on: ubuntu-latest
@@ -169,8 +170,8 @@ jobs:
           path: artifacts/mockup-demo
           if-no-files-found: ignore
 
-  # Version: auf main darf sie nie fallen; auf einem Release-Zweig muss sie
-  # steigen. Kein Autopush, kein stiller Skip.
+  # Version: auf main und sammel darf sie nie fallen; auf einem
+  # Release-Zweig muss sie steigen. Kein Autopush, kein stiller Skip.
   version:
     name: Version
     runs-on: ubuntu-latest
