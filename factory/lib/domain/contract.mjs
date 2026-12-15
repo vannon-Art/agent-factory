@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { reviewIndependenceProblem } from '../review-independence.mjs'
 import { HIERARCHY } from './hierarchy.mjs'
 import { roleCast, checkedRoleProblem } from './role-cast.mjs'
-import { resolveEvidencePath } from './evidence-path.mjs'
+import { normalizeEvidenceEntry, resolveEvidencePath } from './evidence-path.mjs'
 
 export function statusToExit(status) {
   if (status === 'complete' || status === 'complete_with_warnings') return 0
@@ -272,25 +272,14 @@ export function evidenceProblem(contract, root = null) {
   if (!root) return 'Evidenz nicht pruefbar: kein Arbeitsbaum'
   let base = null
   try { base = realpathSync(path.resolve(String(root))) } catch { return 'Evidenz nicht pruefbar: Arbeitsbaum fehlt' }
+  let checked = 0
   for (const entry of entries) {
-    const isObject = Boolean(entry) && typeof entry === 'object'
-    const raw = isObject ? entry.path : entry
-    if (typeof raw !== 'string' || !raw.trim()) return 'Evidenz-Eintrag ist kein Pfad'
-    let file = raw.trim()
-    let lineTo = null
-    if (isObject) {
-      const line = Number(entry.line)
-      if (!Number.isInteger(line) || line <= 0) return `Evidenz-Eintrag ohne Zeile: ${file.slice(0, 60)}`
-      file = file.replace(/:\d+(?:-\d+)?$/, '')
-      lineTo = line
-      if (/\s/.test(file) || file.includes(':')) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
-    } else {
-      const token = file.split(/\s+/)[0]
-      if (!/^[^\s:]+:\d+(?:-\d+)?$/.test(token)) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
-      const range = token.match(/:(\d+)(?:-(\d+))?$/)
-      lineTo = range ? Number(range[2] || range[1]) : null
-      file = token.replace(/:\d+(?:-\d+)?$/, '')
-    }
+    const normalized = normalizeEvidenceEntry(entry)
+    if (normalized.skip) continue
+    if (normalized.error) return normalized.error
+    checked += 1
+    const file = normalized.file
+    const lineTo = normalized.lineTo
     if (path.isAbsolute(file)) return `Evidenz-Pfad ist absolut: ${file}`
     const resolved = resolveEvidencePath(base, file)
     if (resolved.error) return resolved.error
@@ -312,7 +301,7 @@ export function evidenceProblem(contract, root = null) {
       return `Evidenz-Zeile ${lineTo} liegt ausserhalb von ${file} (${lines} Zeilen)`
     }
   }
-  return null
+  return checked ? null : 'Evidenz-Eintrag ist kein datei:zeile'
 }
 
 // Ein Plan ist kein Freitext: Schritte, Abhaengigkeiten und Abnahme muessen

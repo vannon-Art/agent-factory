@@ -10,6 +10,35 @@ function inside(base, target) {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
 }
 
+// Evidence-Eintraege kommen in mehreren Modellformaten: String "pfad:zeile",
+// Objekt {path,line}, {file,line} oder {file:"pfad:zeile"} sowie gemischte
+// Listen mit einem Prosa-Eintrag. Normalisiert wird an einer Stelle; ein
+// Prosa-Eintrag ohne Pfad wird uebersprungen, solange andere Belege bleiben.
+export function normalizeEvidenceEntry(entry) {
+  const isObj = Boolean(entry) && typeof entry === 'object'
+  if (isObj) {
+    const raw = entry.path ?? entry.file ?? entry.datei ?? entry.source
+    if (typeof raw !== 'string' || !raw.trim()) return { error: 'Evidenz-Eintrag ist kein Pfad' }
+    let file = raw.trim()
+    let line = Number(entry.line ?? entry.zeile)
+    const match = file.match(/^([^\s:]+):(\d+)(?:-(\d+))?$/)
+    if (!Number.isInteger(line) || line <= 0) {
+      if (!match) return { error: `Evidenz-Eintrag ohne Zeile: ${file.slice(0, 60)}` }
+      line = Number(match[2] || match[1])
+      file = match[1]
+    } else {
+      file = file.replace(/:\d+(?:-\d+)?$/, '')
+    }
+    if (/\s/.test(file) || file.includes(':')) return { error: `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}` }
+    return { file, lineTo: line }
+  }
+  const text = String(entry ?? '').trim()
+  const token = text.split(/\s+/)[0]
+  if (!/^[^\s:]+:\d+(?:-\d+)?$/.test(token)) return { skip: true }
+  const range = token.match(/:(\d+)(?:-(\d+))?$/)
+  return { file: token.replace(/:\d+(?:-\d+)?$/, ''), lineTo: range ? Number(range[2] || range[1]) : null }
+}
+
 export function resolveEvidencePath(base, file) {
   const direct = path.resolve(base, file)
   if (!inside(base, direct)) return { error: `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}` }
