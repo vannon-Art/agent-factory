@@ -39,13 +39,16 @@ function Message({ row, onOpenAgent }) {
   )
 }
 
-export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, status, extra, prefill, onPrefillUsed, onOpenAgent }) {
+export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitingJob, status, extra, prefill, onPrefillUsed, onOpenAgent }) {
   const [text, setText] = useState('')
   const [toneFilter, setToneFilter] = useState('alle')
   const [agentFilter, setAgentFilter] = useState('')
   const [timeFilter, setTimeFilter] = useState('alle')
   const [target, setTarget] = useState('')
   const [modelPin, setModelPin] = useState('')
+  const [mode, setMode] = useState('single')
+  const [hierarchical, setHierarchical] = useState(false)
+  const [counts, setCounts] = useState({ collectors: 4, thinkers: 1, editors: 2, reviewers: 3 })
   const [modelGroups, setModelGroups] = useState([])
   const [activeModel, setActiveModel] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -119,7 +122,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
   // trifft weiter das Routing beim Absenden (Auto) oder der Nutzer (manuell).
   useEffect(() => {
     const task = text.trim()
-    if (target || task.length < 8) { setPreview(null); return undefined }
+    if (target || mode === 'team' || task.length < 8) { setPreview(null); return undefined }
     let alive = true
     const timer = setTimeout(() => {
       req('/api/intake/preview', { method: 'POST', body: JSON.stringify({ task }) })
@@ -132,7 +135,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
         .catch(() => { if (alive) setPreview(null) })
     }, 600)
     return () => { alive = false; clearTimeout(timer) }
-  }, [text, target])
+  }, [text, target, mode])
 
   const onScroll = () => {
     const node = listRef.current
@@ -145,6 +148,18 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
     const value = text.trim()
     if (!value || busy) return
     setText('')
+    if (mode === 'team') {
+      const clamp = (count, min, max) => Math.max(min, Math.min(max, Number.isFinite(count) ? count : min))
+      onSwarm({
+        goal: value,
+        orchestrator: hierarchical,
+        collectors: clamp(counts.collectors, 1, 12),
+        thinkers: clamp(counts.thinkers, 0, 2),
+        editors: clamp(counts.editors, 0, 6),
+        reviewers: clamp(counts.reviewers, 1, 8),
+      })
+      return
+    }
     onSend(value, target || undefined, modelPin || undefined)
   }
 
@@ -154,7 +169,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
   }
 
   return (
-    <section className="n-card n-chat" aria-label="Chat mit der Factory">
+    <section className={'n-card n-chat' + (mode === 'team' ? ' is-team' : '')} aria-label="Chat mit der Factory">
       <h2>Chat <small>{status?.runningJobs?.length === 1 ? '1 Auftrag läuft' : status?.runningJobs?.length ? status.runningJobs.length + ' Aufträge laufen' : 'Auftrag, Korrektur, Freigabe'}</small></h2>
       <div className="n-feed-filters">
         <div className="n-chips" role="group" aria-label="Feed nach Ereignistyp filtern">
@@ -206,9 +221,34 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
               ))}
             </select>
           </label>
+          <label className="n-target-row">Art
+            <select id="n-task-mode" aria-label="Auftragsart: Einzelauftrag oder Team-Auftrag" value={mode} onChange={(event) => setMode(event.target.value)}>
+              <option value="single">Einzelauftrag</option>
+              <option value="team">Team-Auftrag</option>
+            </select>
+          </label>
         </div>
         {!target && preview ? (
         <p className="n-note" role="status">Auto-Vorschau: <b>{preview.role ? nameFor(preview.role) : 'kein Auftrag erkannt'}</b>{preview.lane ? ' · ' + preview.lane : ''}{preview.reason ? ' · ' + preview.reason : ''}</p>
+        ) : null}
+        {mode === 'team' ? (
+          <div className="n-swarm-fields">
+            <label>Modus
+              <select id="n-swarm-mode" aria-label="Team-Modus: flach parallel oder hierarchisch" value={hierarchical ? 'hier' : 'flat'} onChange={(event) => setHierarchical(event.target.value === 'hier')}>
+                <option value="flat">Parallel (flacher Swarm)</option>
+                <option value="hier">Hierarchisch (Orchestrator)</option>
+              </select>
+            </label>
+            {hierarchical ? <p className="n-note">Shinon zerlegt den Auftrag und delegiert in Abteilungen.</p> : (
+              <>
+                {[['collectors', 'Sammler', 1, 12, 'n-swarm-collectors'], ['thinkers', 'Denker', 0, 2, 'n-swarm-thinkers'], ['editors', 'Editoren', 0, 6, 'n-swarm-editors'], ['reviewers', 'Prüfer', 1, 8, 'n-swarm-reviewers']].map(([key, label, min, max, id]) => (
+                  <label key={key}>{label}
+                    <input id={id} type="number" min={min} max={max} value={counts[key]} onChange={(event) => setCounts((prev) => ({ ...prev, [key]: Number(event.target.value) }))} />
+                  </label>
+                ))}
+              </>
+            )}
+          </div>
         ) : null}
         <div className="n-composer-row">
           <div>
@@ -227,7 +267,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
             {busy ? '…' : 'Senden'}
           </button>
         </div>
-        <p className="n-hint">Auto wählt die Rolle über das Routing; eine Auswahl schickt den Auftrag direkt an diese Figur. Ein Feld für alles: Auftrag, Antwort, Korrektur, Freigabe.</p>
+        <p className="n-hint">Auto wählt die Rolle über das Routing; eine Auswahl schickt den Auftrag direkt an diese Figur. Im Team-Modus startet ein Swarm mit mehreren Rollen parallel oder hierarchisch. Ein Feld für alles: Auftrag, Antwort, Korrektur, Freigabe.</p>
         {notice ? <p className={'n-note n-note-' + (notice.tone || 'ok')} role="status">{notice.text}</p> : null}
       </form>
     </section>
