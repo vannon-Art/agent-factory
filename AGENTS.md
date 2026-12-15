@@ -191,21 +191,27 @@ UI (factory/web/*.jsx, factory/ui/*.js)
 
 ## Assets
 
-- Einzige Quelle: `https://github.com/vannon-Art/factory-assets`,
+- Einzige Store-Quelle: `https://github.com/vannon-Art/factory-assets`,
   Referenz-Commit `497a76c8a045113669d58f8278d0b2d52ccfbae1`.
 - Nur Manifest-Einträge mit Status `keep` sind Produktionskandidaten.
   `prototype`/`regenerate`/`superseded`/`drop` und Nicht-Manifest-Einträge
-  nicht verwenden. **Dokumentierte Ausnahme:** die 25 Rollen-Porträts und
-  Jenova nutzen Store-Prototypen (`store-prototype`, siehe
-  `factory/ui/ASSET-CREDITS.md`) — sie sind der ehrliche Ist-Stand, bis der
-  Store sie freigibt; neue Prototyp-Nutzung darüber hinaus ist nicht
-  erlaubt.
+  nicht verwenden. **Dokumentierte Ausnahme:** die 25 Rollen-Porträts nutzen
+  Store-Prototypen (`store-prototype`, siehe `factory/ui/ASSET-CREDITS.md`)
+  — sie sind der ehrliche Ist-Stand, bis der Store sie freigibt; neue
+  Prototyp-Nutzung darüber hinaus ist nicht erlaubt. Jenova hat keinen
+  Character-Lock; für sie liegt ein Store-Prototyp-Porträt vor, das die
+  README als bestes vorhandenes Bild nutzt. Die Oberfläche zeigt in diesem
+  Stand das neutrale Glyph aus `cast.js`. Für die README sind zusätzlich sechs
+  generierte Szenenillustrationen dokumentiert
+  (`docs/assets/readme/SOURCES.md`); sie sind keine Store-Assets, sondern an
+  den Store-Büsten abgeglichene, als generiert gekennzeichnete Szenen.
 - `MANIFEST.json` nie handeditieren (generiert). Neue Assets nach der
   `AGENTS.md` des Stores registrieren.
 - Attribution: Vannon (vannon-Art), CC BY 4.0.
 - Fehlendes Asset = neutrale Darstellung. Nichts erfinden: keine Agenten,
   Jobs, XP, Drops oder Character-Locks, die es in den echten Daten nicht gibt
-  (Jenova hat aktuell keinen Character-Lock im Store).
+  (Jenova hat aktuell keinen Character-Lock im Store und darum auch kein
+  freigegebenes Bild).
 - Erwartete Namen kommen aus `factory/ui/cast.js` und
   `factory/web/neu/portraits.js` (`agent-*`, `state-*`, `room-*`, `prop-*`,
   `guild-*`); Cast-Wahrheit ist `cast.js` (`CORE`:

@@ -1,8 +1,17 @@
 # Asset-Inventar „Büro 2.0“
 
-Stand: 2026-12-13 · Quelle: `vannon-Art/factory-assets` @
+Stand: 2026-12-13, aktualisiert 2026-12-15 · Quelle: `vannon-Art/factory-assets` @
 `497a76c8a045113669d58f8278d0b2d52ccfbae1` · Lizenz: CC BY 4.0,
 Nennung „Vannon (vannon-Art)“.
+
+Hinweis 2026-12-15: Jenova zeigt in der UI inzwischen das neutrale Glyph mit
+Fragezeichen im Ring; die Proto-Datei wird von der UI nicht mehr angefordert.
+Die README nutzt für ihre Illustration das beste vorhandene Jenova-Bild
+(`proto/proto-cast-jenova-stylefill.png`, 512×512, Status `prototype`).
+Zusätzlich enthält die README sechs generierte Szenenillustrationen, die an
+den Store-Büsten abgeglichen und in `docs/assets/readme/SOURCES.md`
+dokumentiert sind; sie sind nicht Teil des Stores. Die Prüfungen und Befunde
+unten beschreiben den Stand vom 13.12.2026.
 
 ## Wie geprüft wurde
 
@@ -26,16 +35,17 @@ Nennung „Vannon (vannon-Art)“.
 | `props` | 15 | 15 | 3 freigestellt, **12 auf Grün** |
 | `fx` | 16 | 16 | transparent, direkt nutzbar |
 | `extras` | 8 | 6 | Beiwerk (Tier, Passantin); 2 × `regenerate` |
-| `proto` | 127 | 0 | alle `prototype`; 30 Charakter-Porträts als Template-Satz genutzt und so markiert |
+| `proto` | 127 | 0 | alle `prototype`; 30 Charakter-Porträts als Template-Satz genutzt und so markiert (Stand 13.12.2026; aktuell 25 Pipeline-Porträts) |
 | `references` | 170 | — | Referenz, kein Produktionsbild |
 
 Nur `keep` ist Produktionskandidat. `regenerate`, `superseded` und `drop`
-fliegen raus. Die fünf Kernfiguren tragen freigegebene Büsten
-(`*-close-neutral`), die vier mit Lock zusätzlich ihre Zustandsposen. Die 25
-weiteren Pipeline-Rollen nutzen `proto/proto-cast-agent-<rolle>-cut.png` und
-stehen im Manifest ehrlich als `store-prototype`. Sie sind kein `keep` und
-dürfen nicht als freigegeben gelten, bis der Store sie hochstuft. Jenova nutzt
-`proto-cast-jenova-stylefill.png` (ebenfalls `store-prototype`).
+fliegen raus. Die vier Kernfiguren mit Lock tragen freigegebene Büsten
+(`*-close-neutral`, bei Shinon `close-neutral-red`) und zusätzlich ihre
+Zustandsposen. Die 25 weiteren Pipeline-Rollen nutzen
+`proto/proto-cast-agent-<rolle>-cut.png` und stehen im Manifest ehrlich als
+`store-prototype`. Sie sind kein `keep` und dürfen nicht als freigegeben
+gelten, bis der Store sie hochstuft. Jenova hat keinen Character-Lock; die UI
+zeigt für sie das neutrale Glyph aus `cast.js` (kein Prototyp-Porträt).
 
 Die alten Template-Porträts der fünf Kernrollen sind ersetzt: Sie zeigten
 andere Gesichter als die freigegebenen Cutouts (Shinons Porträt war eine
@@ -67,10 +77,12 @@ Maßen und SHA-256. Die Tabelle hier ist die lesbare Zusammenfassung.
 
 **Jenova hat null Cutouts und keinen Character-Lock.** Sie steht im
 Manifest-Vertrag nicht drin (dort: vannon, lillith, shinon, lhytaria, vex,
-morrow). Die Karte nutzt für sie `proto-cast-jenova-stylefill.png` (Prototyp);
-das bleibt ein Prototyp, kein freigegebenes Lock, und ist so etikettiert.
-Fällt das Bild aus, zeigt die Karte eine Silhouette aus ihrem eigenen Porträt,
-kein geliehenes Gesicht.
+morrow). Die Karte und die Bühne zeigen für sie das neutrale Glyph mit
+Fragezeichen im Ring aus `cast.js`; die Proto-Datei
+`proto/proto-cast-jenova-stylefill.png` wird von der UI nicht mehr angefordert. In
+der Oberfläche gibt es für sie weder ein geliehenes Gesicht noch ein
+Prototyp-Porträt; die README nutzt das Store-Bild als dokumentierten
+Prototyp.
 
 ## Green-Screen-Bestand
 
@@ -109,11 +121,12 @@ und schneidet nicht still ab. Ruhende Agenten bleiben als `idle` sichtbar.
 
 - **34 kanonische Rollen, 34 eigene Zeichen** (`factory/ui/agent-icons.js`).
   Das sind 30 Pool-Rollen plus die vier Git-Rollen (Scout, Rebaser,
-  Conflict-Thinker, Integrator).
+  Conflict-Thinker, Integrator) (Stand 13.12.2026; aktuell 25 Pipeline-Rollen).
 - **Alle 30 Pool-Rollen tragen ein Porträt** aus den Store-Templates; die
   fünf Kernrollen tragen stattdessen ihre freigegebenen Cutouts beziehungsweise
   Büsten. Importiert sind 30 Rollenbilder, 36 Zustandsposen (`keep`), 8
-  Requisiten und 12 Gildenrisse. Die Bühne zeigt die Zustandspose der Figur
+  Requisiten und 12 Gildenrisse (Stand 13.12.2026; aktuell 25 Pipeline-Rollen
+  mit 25 Prototyp-Porträts). Die Bühne zeigt die Zustandspose der Figur
   (arbeitet, wartet, blockiert, fertig, Fehler) und sonst ihre Ruhepose.
 - **Kein geliehenes Gesicht.** Eine zweite Instanz derselben Rolle bekommt
   ihr Zeichen, nicht das Porträt einer anderen Figur.
@@ -135,7 +148,7 @@ Canvas und WebGL.
   waiting, failed, done.
 - 7 Zonen: CEO, Office, Workshop, Corridor, Social, Skill Forge, Monitor Wall.
 - 30 Figuren mit Porträt-Büste; keine Buchstaben- oder Zeichen-Platzhalter
-  auf der Bühne. Die neun Zustände animieren die Büste; das Kontextpanel
+  auf der Bühne (Stand 13.12.2026; aktuell 25 Pipeline-Rollen). Die neun Zustände animieren die Büste; das Kontextpanel
   zeigt dasselbe Porträt.
 - Screenshots: `docs/assets/bureau-1920.png`, `-1366.png`, `-768.png`,
   `-390.png`, `bureau-context.png`.
@@ -143,8 +156,8 @@ Canvas und WebGL.
 
 ## Was fehlt
 
-1. **Jenova ohne Lock.** Kein Cutout, kein Character-Lock. Genutzt wird das
-   Store-Template-Porträt (prototype). Eine Freigabe im Lock-Stil fehlt.
+1. **Jenova ohne Lock.** Kein Cutout, kein Character-Lock. Die UI zeigt das
+   neutrale Glyph; eine Freigabe im Lock-Stil fehlt.
 2. **Keine registrierte 16:9-Raumplatte.** Der Store hat nur Außenansichten
    in 4:3 und Innenräume hochkant. Genutzt wird `inbox/workshop-desk-wide.jpg`
    (1392×752, unindiziert), auf 1060×560 beschnitten und im Manifest als
@@ -153,9 +166,9 @@ Canvas und WebGL.
    Dämmerungsvarianten (`keep`), die Innenräume nicht. Für Morgen/Mittag/
    Dämmerung/Sturm wird eine Platte mit sharp farblich abgeleitet, nicht
    sechsmal neu generiert.
-4. **30 Porträts sind Store-`prototype`, nicht `keep`.** Die Bilder sind
-   sichtbar, aber noch nicht freigegeben. Das ist der offene Punkt vor einem
-   produktiven Release.
+4. **Die Pipeline-Porträts sind Store-`prototype`, nicht `keep`** (Stand
+   13.12.2026: 30 Porträts; aktuell 25). Die Bilder sind sichtbar, aber noch
+   nicht freigegeben. Das ist der offene Punkt vor einem produktiven Release.
 5. **Keine dedizierten `talk`/`review`/`cheer`-Posen.** Die Tabelle oben
    nutzt ehrliche Stellvertreter (lean, desk-wary, hero). Keine neuen
    Zustände behaupten. Die Bühne mappt `blockiert` deshalb auf `review` und
@@ -166,14 +179,16 @@ Canvas und WebGL.
 
 ## Import-Empfehlung
 
-- 30 Template-Porträts (`store-prototype`) + 36 Zustandsbilder (`keep`) +
-  4 Brustbilder + 8 Requisiten (6 davon keyen) + 7 FX + 4 Hintergründe.
+- 25 Template-Porträts (`store-prototype`; Stand 13.12.2026: 30) + 36
+  Zustandsbilder (`keep`) + 4 Brustbilder + 8 Requisiten (6 davon keyen) + 7
+  FX + 4 Hintergründe.
 - Höhe beim Import auf 1000 px begrenzen, Alpha erhalten, SHA-256 gegen
   `docs/bureau-asset-plan.json` prüfen.
 - Beim Import `factory/ui/ASSET-SOURCES.json` schreiben (Quelle, Commit,
   Hash, Lizenz) und `factory/ui/ASSET-CREDITS.md` mit der Nennung.
-- `proto/` bleibt draußen, außer dem bewusst markierten 30er-Porträt-Satz.
-  Diese Ausnahme steht mit Status und Hash im Manifest.
+- `proto/` bleibt draußen, außer dem bewusst markierten Prototyp-Porträt-Satz
+  (aktuell 25 Pipeline-Porträts; Stand 13.12.2026: 30). Diese Ausnahme steht
+  mit Status und Hash im Manifest.
 - Sechs Bühnenplatten `room-<situation>-stage.png` entstehen als
   Farbableitung aus der generierten `bureau-office-plate.png`.
 - `sharp` ist bereits als devDependency deklariert (`^0.35.6`); der Import
