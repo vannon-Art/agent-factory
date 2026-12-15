@@ -154,7 +154,7 @@ function MissionDetail({ missionId, onChanged }) {
       <div className="n-row">
         {data.state === 'blocked' ? (
           <button type="button" className="n-primary" disabled={busy} onClick={resume}>{busy ? 'Setze fort …' : 'Mission fortsetzen'}</button>
-        ) : (
+        ) : note ? null : (
           <span className="n-note n-note-wait">Fortsetzen ist möglich, sobald die Mission blockiert ist (aktuell: {stateLabel(data.state)}).</span>
         )}
       </div>

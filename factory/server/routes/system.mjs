@@ -19,6 +19,7 @@ import {
 } from '../../lib/provider-settings.mjs'
 import { progressionSnapshot, mintCoins, coinView } from '../../lib/progression.mjs'
 import { gachaView, pullGacha } from '../../lib/gacha.mjs'
+import { runSkillBlueprint, resumeSkillRun, getSkillRun, listSkillRuns } from '../../lib/skills/runtime/blueprint.mjs'
 import { recentSkillActivations } from '../../lib/skills.mjs'
 import { guildSnapshot, setGuildSelection } from '../../lib/guild.mjs'
 import { relationSnapshot } from '../../lib/relation.mjs'
@@ -187,6 +188,34 @@ export async function systemRoutes({ req, res, url, route }) {
     const body = await bodyOf(req)
     const result = pullGacha({ requestId: body?.requestId })
     json(res, result.duplicate ? 200 : 201, result)
+    return true
+  }
+
+  if (route === '/api/skills/runs' && req.method === 'GET') {
+    json(res, 200, { runs: listSkillRuns(clampCount(url.searchParams.get('limit'), 20, 1, 100)) })
+    return true
+  }
+
+  if (route === '/api/skills/runs' && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    const result = await runSkillBlueprint(body?.blueprint, body?.input || {}, { runId: body?.runId, budget: body?.budget })
+    json(res, result.status === 'invalid_blueprint' ? 400 : result.deduped ? 200 : 201, result)
+    return true
+  }
+
+  const skillRunRoute = route.match(/^\/api\/skills\/runs\/([^/]+)(?:\/(resume))?$/)
+  if (skillRunRoute && req.method === 'GET' && !skillRunRoute[2]) {
+    const found = getSkillRun(decodeURIComponent(skillRunRoute[1]))
+    if (!found) throw Object.assign(new Error('Skill-Lauf unbekannt'), { code: 'not_found' })
+    json(res, 200, found)
+    return true
+  }
+  if (skillRunRoute && req.method === 'POST' && skillRunRoute[2] === 'resume') {
+    requireSameOrigin(req)
+    const result = await resumeSkillRun(decodeURIComponent(skillRunRoute[1]))
+    if (!result) throw Object.assign(new Error('Skill-Lauf unbekannt'), { code: 'not_found' })
+    json(res, 200, result)
     return true
   }
 

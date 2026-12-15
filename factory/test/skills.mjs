@@ -287,6 +287,43 @@ try {
   ok('skills.safe_parse_guard_returns_fallback',
     safeParseBase('123', null) === null && safeParseBase('null', null) === null && Array.isArray(safeParseBase('[1]', null)),
     `123 -> ${JSON.stringify(safeParseBase('123', null))}`)
+
+  // --- 11. Skill-Runtime v2: Blueprint, Graph, Dedup, Resume --------------
+  const { runSkillBlueprint, resumeSkillRun, getSkillRun } = await import('../lib/skills/runtime/blueprint.mjs')
+  const goodPaths = JSON.stringify({ status: 'complete', paths: ['a/b.mjs'] })
+  const bpOk = { id: 't-ok', version: 1, steps: [
+    { id: 'paths', skill: 'paths-only', input: { text: goodPaths } },
+    { id: 'paths2', skill: 'paths-only', needs: ['paths'], input: { text: goodPaths } },
+  ] }
+  const run1 = await runSkillBlueprint(bpOk, {})
+  ok('skills.bp_run_complete', run1.status === 'complete' && run1.steps?.length === 2, run1.status)
+  const run2 = await runSkillBlueprint(bpOk, {})
+  ok('skills.bp_dedupe', run2.deduped === true && run2.runId === run1.runId, run2.runId)
+  const cycle = await runSkillBlueprint({ id: 't-cycle', steps: [
+    { id: 'a', skill: 'paths-only', needs: ['b'] },
+    { id: 'b', skill: 'paths-only', needs: ['a'] },
+  ] }, {})
+  ok('skills.bp_cycle_invalid', cycle.status === 'invalid_blueprint', cycle.status)
+  const budget = await runSkillBlueprint(bpOk, {}, { budget: { maxSteps: 1 } })
+  ok('skills.bp_budget', budget.status === 'invalid_blueprint', budget.status)
+  const bpFail = { id: 't-fail', version: 1, steps: [
+    { id: 'good', skill: 'paths-only', input: { text: goodPaths } },
+    { id: 'bad', skill: 'paths-only', needs: ['good'], input: { text: 'kein json' } },
+    { id: 'after', skill: 'paths-only', needs: ['bad'], input: { text: goodPaths } },
+  ] }
+  const runFail = await runSkillBlueprint(bpFail, {}, { runId: 'srun-test-fail' })
+  const byId = Object.fromEntries((runFail.steps || []).map((s) => [s.stepId, s]))
+  ok('skills.bp_fail_skips_dependents',
+    runFail.status === 'failed' && byId.good?.status === 'ok' && byId.bad?.status === 'failed' && byId.after?.status === 'skipped',
+    JSON.stringify(Object.keys(byId)))
+  const goodFinished = byId.good?.finishedAt
+  const resumed = await resumeSkillRun('srun-test-fail')
+  const byId2 = Object.fromEntries((resumed.steps || []).map((s) => [s.stepId, s]))
+  ok('skills.bp_resume_reuses_ok',
+    byId2.good?.finishedAt === goodFinished && byId2.bad?.status === 'failed' && byId2.after?.status === 'skipped',
+    byId2.good?.finishedAt || '')
+  const fetched = getSkillRun('srun-test-fail')
+  ok('skills.bp_persisted', fetched?.status === 'failed' && fetched?.steps?.length === 3, fetched?.status)
 } finally {
   // Testaufbau: Fehler absichtlich ignoriert
   try { rmSync(TMP, { recursive: true, force: true }) } catch {}

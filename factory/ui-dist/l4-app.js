@@ -13976,7 +13976,7 @@ function _r({ missionId: e, onChanged: t }) {
 					disabled: o,
 					onClick: d,
 					children: o ? "Setze fort …" : "Mission fortsetzen"
-				}) : /* @__PURE__ */ (0, I.jsxs)("span", {
+				}) : c ? null : /* @__PURE__ */ (0, I.jsxs)("span", {
 					className: "n-note n-note-wait",
 					children: [
 						"Fortsetzen ist möglich, sobald die Mission blockiert ist (aktuell: ",
