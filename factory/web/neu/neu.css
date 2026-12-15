@@ -133,6 +133,8 @@ body { min-height: 100dvh; }
   padding: .5rem 1rem; font-weight: 700; font-size: .92rem;
 }
 .n-primary:disabled { opacity: .45; cursor: not-allowed; }
+.n-primary, .n-ghost { transition: transform var(--motion-tap) var(--ease-out), background var(--motion-msg) ease, border-color var(--motion-msg) ease; }
+.n-primary:active:not(:disabled), .n-ghost:active:not(:disabled) { transform: scale(.97); }
 .n-ghost {
   background: transparent; color: var(--ink-primary); border: 1px solid var(--stage-line);
   border-radius: 10px; padding: .4rem .8rem; font-size: .86rem;

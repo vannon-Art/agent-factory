@@ -8,12 +8,13 @@
 import { byDepth, depthScale } from './stage-graph.mjs'
 import { emotionCache } from './portraits.js'
 import { accentFor } from '/ui/cast.js'
+import { IDLE_MOTION } from '../../ui/scheduler.js'
 
 export const NODE_COLORS = Object.freeze({
   laeuft: '#dcff4a', wartet: '#b4a593', blockiert: '#ffbe55', fehler: '#ff6961', fertig: '#6ef7c8', idle: '#968776',
 })
 
-export function drawEdges(ctx, state, tick) {
+export function drawEdges(ctx, state, tick, reduced = false) {
   const byId = new Map(state.graph.nodes.map((node) => [node.id, node]))
   for (const edge of state.graph.edges) {
     const a = byId.get(edge.from)
@@ -27,7 +28,15 @@ export function drawEdges(ctx, state, tick) {
     const mx = (a.x + b.x) / 2
     const my = (a.y + b.y) / 2 - 18
     ctx.quadraticCurveTo(mx, my, b.x, b.y)
+    // Echter Datenfluss traegt einen laufenden Strich in Flussrichtung
+    // (Referenz: animierter Dash auf aktiven Kanten). Ruht die Kante,
+    // steht sie still — kein Dekor-Strich ohne Arbeit dahinter.
+    if (edge.flow && !reduced) {
+      ctx.setLineDash([6, 6])
+      ctx.lineDashOffset = -(state.time || 0) * IDLE_MOTION.dashPxPerSec
+    }
     ctx.stroke()
+    ctx.setLineDash([])
     if (edge.flow) {
       for (let dot = 0; dot < 2; dot += 1) {
         const t = (tick * 1.4 + dot * 0.5) % 1
@@ -46,8 +55,11 @@ export function drawEdges(ctx, state, tick) {
 // beim Sprechen/Arbeiten, Name als Platte darunter. Kein Ganzkörper.
 function drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced, time, speaking) {
   const accent = node.role ? accentFor(node.role) : color
-  const pulse = speaking ? 1 + Math.sin(time * 4) * 0.06 : 1
-  const r = radius * pulse
+  const speakingPulse = speaking ? 1 + Math.sin(time * 4) * 0.06 : 1
+  // Ankunfts-Puls: ein Paket hat diesen Knoten gerade erreicht (in
+  // StageCanvas auf IDLE_MOTION.arrivalPulse gesetzt, dann federnd
+  // auf 1 zurueck). Er multipliziert nur den Radius, nie die Lage.
+  const r = radius * speakingPulse * (node.pulseScale || 1)
   // Aura: weicher Schein in der Figurenfarbe (Demo glow).
   const aura = ctx.createRadialGradient(node.x, node.y, r * 0.4, node.x, node.y, r * 1.5)
   aura.addColorStop(0, accent + '55')
@@ -122,6 +134,14 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
     ctx.ellipse(node.x, node.y + radius * 0.9, radius * 1.25, radius * 0.36, 0, 0, Math.PI * 2)
     ctx.fill()
     ctx.globalAlpha = 1
+    // Idle-Bob der Referenz (sinusfoermiges Auf/Ab je Figur): nur mit
+    // tragendem Zustand (laeuft/wartet/blockiert) und nie reduziert.
+    // Der Schatten bleibt am Boden stehen, Figur samt Platte bobt.
+    const bobY = !reduced && looping
+      ? Math.sin(state.time * IDLE_MOTION.bobHz + (node.phase || 0)) * IDLE_MOTION.bobPx * scale
+      : 0
+    ctx.save()
+    ctx.translate(0, bobY)
     // Alle Figuren als runde Porträts — Ganzkörper nur im Charakterblatt.
     drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced, state.time, speaking)
     ctx.font = '11px "JetBrains Mono", monospace'
@@ -139,8 +159,28 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
         if (other === node || other.kind !== 'figure') return false
         return Math.abs(other.x - node.x) < half + 18 && Math.abs(other.y - node.y) < radius + 22
       })
-      if (!collides) ctx.fillText(caption, node.x, labelY)
+      if (!collides) {
+        // Namensplatte der Referenz: dunkle Pille mit Akzentrand unter
+        // der Figur, damit der Name auf dem Foto lesbar bleibt. Nur
+        // Figuren tragen eine Platte; Gilde/Auftrag bleiben plain.
+        if (node.kind === 'figure') {
+          const plateW = half * 2 + 16
+          ctx.beginPath()
+          ctx.roundRect(node.x - plateW / 2, labelY - 11, plateW, 18, 9)
+          ctx.fillStyle = 'rgba(22,14,9,0.92)'
+          ctx.fill()
+          ctx.strokeStyle = node.role ? accentFor(node.role) : color
+          ctx.lineWidth = 1
+          ctx.stroke()
+          // Schriftfarbe der Platte zurueckgeben: die Fuellung oben hat
+          // fillStyle auf dunkel gestellt, sonst stünde der Name dunkel
+          // auf dunkel in der Platte (Screenshot-Befund).
+          ctx.fillStyle = 'rgba(246,240,231,0.95)'
+        }
+        ctx.fillText(caption, node.x, labelY + 1)
+      }
     }
+    ctx.restore()
     ctx.restore()
   }
 }
@@ -185,11 +225,11 @@ export function drawForeground(ctx, state, width, height, dt) {
   for (const particle of state.particles) {
     particle.x += particle.vx * dt
     particle.y += particle.vy * dt
-    particle.life -= dt * 0.9
+    particle.life -= dt * IDLE_MOTION.particleLifeDecayPerSec
     ctx.globalAlpha = Math.max(0, particle.life)
     ctx.fillStyle = particle.color
     ctx.beginPath()
-    ctx.arc(particle.x + state.pointer.x * -0.02, particle.y, 2, 0, Math.PI * 2)
+    ctx.arc(particle.x + state.pointer.x * -0.02, particle.y, 2.5, 0, Math.PI * 2)
     ctx.fill()
   }
   state.particles = state.particles.filter((particle) => particle.life > 0)

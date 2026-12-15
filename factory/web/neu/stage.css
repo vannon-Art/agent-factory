@@ -400,7 +400,18 @@
   background: linear-gradient(180deg, rgba(35,23,16,.94), rgba(22,14,9,.97));
   border: 1px solid var(--stage-line); border-radius: 16px;
   box-shadow: var(--shadow-card); backdrop-filter: blur(10px);
+  /* Aktiver Dialog atmet: weicher Gold-Glow in der Werkstatt-Warmton-
+     Skala (Referenz: pulseGlow 3.2s der Visual-Novel-Leiste). Laeuft nur,
+     solange echte Saetze in der Leiste stehen; aus bei reduzierter
+     Bewegung und im Sparmodus (siehe unten). */
+  animation: vn-glow var(--motion-glow) ease-in-out infinite;
 }
+@keyframes vn-glow {
+  0%, 100% { box-shadow: var(--shadow-card), 0 0 18px rgba(255, 174, 130, .22); }
+  50% { box-shadow: var(--shadow-card), 0 0 32px rgba(255, 174, 130, .5); }
+}
+.n-app.is-low-power .n-vn { animation: none; }
+@media (prefers-reduced-motion: reduce) { .n-vn { animation: none; } }
 .n-vn-accent { position: absolute; top: 0; left: 1rem; right: 1rem; height: 3px; border-radius: 0 0 3px 3px; }
 .n-vn-portrait {
   flex: 0 0 auto; width: 64px; height: 64px; padding: 0; border-radius: 50%;
