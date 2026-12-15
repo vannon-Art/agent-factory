@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { portraitSrc, nameFor } from '/ui/cast.js'
+import { req } from './api.js'
 import { shortTime } from './api.js'
 
 // Chat: eine Liste, ein Feld, ein Knopf. Genau ein Eingabeweg fuer Auftraege,
@@ -44,6 +45,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
   const [agentFilter, setAgentFilter] = useState('')
   const [timeFilter, setTimeFilter] = useState('alle')
   const [target, setTarget] = useState('')
+  const [preview, setPreview] = useState(null)
   const listRef = useRef(null)
   const stick = useRef(true)
 
@@ -84,6 +86,26 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
     const late = setTimeout(stickIt, 350)
     return () => { cancelAnimationFrame(raf); clearTimeout(late) }
   }, [visible.length])
+
+  // Auto-Vorschau: die Intake-Klassifikation der Runtime nennt Rolle und
+  // Grund, bevor der Auftrag lautet. Nur Anzeige — die Auswahl selbst
+  // trifft weiter das Routing beim Absenden (Auto) oder der Nutzer (manuell).
+  useEffect(() => {
+    const task = text.trim()
+    if (target || task.length < 8) { setPreview(null); return undefined }
+    let alive = true
+    const timer = setTimeout(() => {
+      req('/api/intake/preview', { method: 'POST', body: JSON.stringify({ task }) })
+        .then((data) => {
+          if (!alive) return
+          // Lane ohne Rolle (reines Gespraech) wird ebenfalls gezeigt, sonst
+          // bliebe ein alter Chip mit veralteter Rolle stehen.
+          setPreview(data?.lane ? { role: data.role || '', lane: data.lane, reason: data.reason || null } : null)
+        })
+        .catch(() => { if (alive) setPreview(null) })
+    }, 600)
+    return () => { alive = false; clearTimeout(timer) }
+  }, [text, target])
 
   const onScroll = () => {
     const node = listRef.current
@@ -146,6 +168,9 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
             {agentOptions.map((option) => <option key={option.role} value={option.role}>{option.name}</option>)}
           </select>
         </label>
+        {!target && preview ? (
+        <p className="n-note" role="status">Auto-Vorschau: <b>{preview.role ? nameFor(preview.role) : 'kein Auftrag erkannt'}</b>{preview.lane ? ' · ' + preview.lane : ''}{preview.reason ? ' · ' + preview.reason : ''}</p>
+        ) : null}
         <div className="n-composer-row">
           <div>
             <label htmlFor="n-task">Dein Auftrag</label>

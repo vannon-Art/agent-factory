@@ -97,6 +97,7 @@ function skillsFor(progression, role) {
     xp: typeof skill.xp === 'number' ? skill.xp : null,
     activations: typeof skill.activationCount === 'number' ? skill.activationCount : null,
     quality: typeof skill.avgQuality === 'number' ? skill.avgQuality : null,
+    progressPct: typeof skill.progressPct === 'number' ? skill.progressPct : null,
     // Wirkung nur, wenn die Runtime sie meldet. Sonst "nicht gemeldet" —
     // ein Skill ohne nachweisbare Wirkung wird nicht als Fortschritt verkauft.
     effect: skill.effect || skill.description || skill.summary || null,
