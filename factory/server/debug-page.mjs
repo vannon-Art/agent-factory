@@ -534,15 +534,24 @@ export const DEBUG_PAGE = `<!doctype html>
       assign[key] = cur;
     });
     var assignList = Object.keys(assign).map(function (k) { return assign[k]; }).sort(function (a, b) { return compareEv(a.first, b.first); });
+    // Nur echte Laeufe in die Zuweisungen: Ein Job, dessen Events im
+    // Fenster nur Sweep-/Verwaltungszeilen sind (kein Token, kein Tool,
+    // kein Contract, keine Latenz), hat in diesem Fenster nicht gearbeitet.
+    // Solche Zeilen als "Zuweisung" zu zeigen erzeugt Phantom-Jobs mit
+    // identischen Zeitfenstern — sie werden als eine ehrliche ZahlSumme
+    // genannt statt als falsche Einzelzeilen.
+    var realList = assignList.filter(function (a) { return a.tokens > 0 || a.tools > 0 || a.persisted > 0 || a.durMs > 0; });
+    var managedOnly = assignList.length - realList.length;
     lines.push('Zuweisungen (welcher Agent, welche Aufgabe, wann):');
-    if (!assignList.length) lines.push('  - keine Zuweisungen in den geladenen Events');
-    assignList.slice(0, 40).forEach(function (a) {
+    if (!realList.length) lines.push('  - keine echten Laeufe in den geladenen Events' + (managedOnly ? ' (nur Verwaltung/Sweep)' : ''));
+    realList.slice(0, 40).forEach(function (a) {
       // Latenz 0 wuerde "sofort fertig" behaupten; ohne Modell-Call im
       // Fenster (nur System-/Sweep-Events) ehrlich "kein Call" zeigen
       // und Summen runden (stage.timing liefert Float-ms).
       var latText = a.durMs > 0 ? Math.round(a.durMs) + 'ms' : '– kein Call';
       lines.push('  ' + a.jobId + ' role=' + a.role + ' · ' + clockOf(a.first) + ' → ' + clockOf(a.last) + ' · ' + a.count + ' Events · ' + a.outcome + ' · Tokens ' + (a.tokens || 0) + ' · Latenz ' + latText + ' · Fehler ' + (a.errors || 0) + ' · Tools ' + (a.tools || 0) + ' · contract/end ' + (a.persisted || 0) + ' · verworfen ' + (a.discarded || 0));
     });
+    if (managedOnly) lines.push('  (+ ' + managedOnly + ' Jobs nur verwaltet/Sweep im Fenster, kein Lauf)');
     var skills = events.filter(function (ev) { return ev.dimension === 'skills' || String(ev.type || '').indexOf('skill.') === 0; });
     lines.push('Skills (' + skills.length + '):');
     skills.slice(-30).forEach(function (ev) {
