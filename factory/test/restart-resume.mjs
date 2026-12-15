@@ -231,6 +231,15 @@ try {
     insertJob(run, 'job-done-1', { state: 'complete', exit: 0 })
     const none = await queueOpenContinuation('job-done-1')
     ok('continuation.ignores_terminal_done', none === null, String(none?.id || 'null'))
+    // Vertragsfehler (95) mit benanntem contract_error setzt fort;
+    // ein Koerperfehler (97) ohne Contract-Befund bleibt unangetastet.
+    insertJob(run, 'job-fail-95', { state: 'complete_with_errors', exit: 95, error: 'x', approvals: '["edit"]', task: 'Fix mit Patch', result_preview: 'Patch geschrieben, Contract kaputt.' })
+    run(`UPDATE jobs SET contract_error = ? WHERE id = 'job-fail-95'`, 'Bad escaped character in CONTRACT')
+    const cont95 = await queueOpenContinuation('job-fail-95')
+    ok('continuation.contract95_spawned', Boolean(cont95?.id), cont95?.id || 'none')
+    insertJob(run, 'job-fail-97', { state: 'failed', exit: 97, approvals: '["edit"]' })
+    const none97 = await queueOpenContinuation('job-fail-97')
+    ok('continuation.ignores_body_error', none97 === null, String(none97?.id || 'null'))
   } finally {
     storeMod.config.autoRepair = prevAutoRepair
   }
