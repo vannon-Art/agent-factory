@@ -5,8 +5,9 @@
 // gelesen, damit ein Mid-Turn-Release nicht erst im naechsten Job wirkt.
 // Die Test-Sandbox liegt in `self-repair/test-exec.mjs`; hier bleiben Freigabe
 // und Reparatur. `runApprovedTest` wird unveraendert re-exportiert.
-import { all, get } from './db.mjs'
+import { all, get, mapStores, withWorkspace } from './db.mjs'
 import { MANAGER_ROLES, dispatchJobs } from './dispatch.mjs'
+import { enqueue } from './job-queue.mjs'
 import { HIERARCHY, RELEASE_SCOPES, WRITE_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
 import { blockingFindings } from './domain/contract.mjs'
 import { trace } from './trace.mjs'
@@ -171,6 +172,114 @@ export async function queueBlockedRepairs(parentId, { source = 'child_end', forc
 export async function runApprovedRepair(request) {
   const childId = String(request?.command || '').replace(/^repair:/, '').trim().split(/\s+/)[0] || null
   return queueBlockedRepairs(request.job_id, { force: true, approvedChildId: childId, source: 'repair_approval' })
+}
+
+// Autonome Fortsetzung offener Arbeit (Exit 96): Ein eigenstaendiger Job
+// ohne Manager-Eltern hat niemanden, der ihn repariert — queueBlocked-
+// Repairs und repairChild greifen nur ueber wartende Manager. Der
+// Heartbeat-Sweep legt deshalb eine Fortsetzung als neuen Spawn unter
+// denselben Auftrag (Respawn-Mechanik der Battle-Kette): gleiche Rolle,
+// Session, Workspace und Mission, Freigaben uebernommen, Vorgaenger
+// ueber replaces_job_id verlinkt. Als eigenstaendiger Job statt Kind-Job,
+// weil Kind-Jobs nur ueber dispatchJobs entstehen duerfen und ein
+// blockierter Arbeiter kein Manager-Elternteil ist. Gedeckelt auf drei
+// Generationen (Tiefe ueber die Ersetzt-Kette), dedupliziert je
+// Vorgaenger und nur mit Auto-Repair-Opt-in oder Schreibrecht im
+// Workspace — sonst bleibt der Block sichtbar stehen.
+export const MAX_OPEN_CONTINUATIONS = 3
+
+function continuationDepth(job) {
+  let depth = 0
+  const seen = new Set([job.id])
+  let cursor = job
+  while (cursor?.replaces_job_id && depth < 12 && !seen.has(cursor.replaces_job_id)) {
+    seen.add(cursor.replaces_job_id)
+    const predecessor = get('SELECT id, replaces_job_id FROM jobs WHERE id = ?', cursor.replaces_job_id)
+    if (!predecessor) break
+    depth += 1
+    cursor = predecessor
+  }
+  return depth
+}
+
+export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}) {
+  const job = get('SELECT * FROM jobs WHERE id = ?', String(jobId || ''))
+  if (!job) return null
+  if (String(job.state || '') !== 'blocked' || Number(job.exit) !== 96) return null
+  if (Number(job.cancel_requested || 0) === 1) return null
+  const active = get(
+    `SELECT id FROM jobs WHERE replaces_job_id = ? AND state IN ('queued', 'running', 'waiting') ORDER BY created_at ASC LIMIT 1`,
+    job.id,
+  )
+  if (active) return { id: active.id, deduped: true, replacesJobId: job.id }
+  const depth = continuationDepth(job)
+  if (depth >= MAX_OPEN_CONTINUATIONS) {
+    await trace('continuation.limit_reached', { jobId: job.id, role: job.role, depth, quelle: source })
+    return null
+  }
+  if (!repairAutoAllowed(job.session_id)) {
+    await trace('continuation.approval_pending', { jobId: job.id, role: job.role, quelle: source })
+    return null
+  }
+  let approvals = []
+  try { approvals = JSON.parse(job.approvals || '[]') } catch { approvals = [] }
+  const preview = String(job.result_preview || '').slice(0, 3000)
+  const baseInput = {
+    role: job.role,
+    task: [
+      `Fortsetzung von ${job.id} nach Rundenlimit (Exit 96): Die Arbeit ist offen, nicht gescheitert.`,
+      `Ursprungsauftrag: ${String(job.task || '').slice(0, 2000)}`,
+      preview ? `Vorarbeit des Vorgaengers:\n${preview}` : '',
+      'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Keine erneute Grundanalyse ohne Anlass.',
+    ].filter(Boolean).join('\n').slice(0, 8000),
+    context: [
+      `Vorgaenger ${job.id} (${job.role}, blocked/96, Generation ${depth + 1}/${MAX_OPEN_CONTINUATIONS}).`,
+      preview ? `Vorarbeit:\n${preview.slice(0, 6000)}` : '',
+    ].filter(Boolean).join('\n').slice(0, 20000),
+    model: job.model || undefined,
+    approvals,
+    sessionId: job.session_id || undefined,
+    workspace: job.workspace || '',
+    replacesJobId: job.id,
+  }
+  let created
+  try {
+    created = await enqueue({
+      ...baseInput,
+      missionId: job.mission_id || undefined,
+      revision: job.revision ?? undefined,
+    })
+  } catch (error) {
+    // Verwaiste Mission-Kennung (Zeile fehlt oder Revision veraltet):
+    // die Fortsetzung bleibt ein eigenstaendiger Spawn ohne Missions-
+    // Bindung statt am toten Verweis zu sterben.
+    if (!['bad_request', 'stale_revision'].includes(String(error?.code || ''))) throw error
+    created = await enqueue(baseInput)
+  }
+  await trace('continuation.queued', {
+    jobId: job.id, role: job.role, continuation: created?.id || null,
+    depth: depth + 1, quelle: source,
+  })
+  return created
+}
+
+// Heartbeat-Sweep: je Store die aeltesten offenen (blocked/96) Jobs als
+// Fortsetzungs-Kandidaten. queueOpenContinuation entscheidet pro Job
+// (Dedup, Tiefe, Freigabe) — der Sweep selbst schreibt keine Jobs blind.
+export async function sweepOpenContinuations({ limit = 3 } = {}) {
+  let queued = 0
+  const hits = mapStores(() => all(
+    `SELECT id FROM jobs WHERE state = 'blocked' AND exit = 96 ORDER BY created_at ASC LIMIT ?`,
+    Math.max(1, limit * 3),
+  ))
+  for (const hit of hits) {
+    const rows = Array.isArray(hit?.value) ? hit.value : []
+    for (const row of rows.slice(0, limit)) {
+      const created = await withWorkspace(hit.storeId || '', async () => queueOpenContinuation(row.id, { source: 'heartbeat_sweep' }))
+      if (created && !created.deduped) queued += 1
+    }
+  }
+  return { queued }
 }
 
 export async function repairChild(args = {}, context = {}) {

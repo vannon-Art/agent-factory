@@ -56,7 +56,7 @@ Shell.
 | Bewegung | `factory/web/neu/motion.js` | `prefers-reduced-motion` und Leistungsgrenze (fps-Messung) | Zustand ändern |
 | Zustand (lokal) | `factory/web/neu/use-session.mjs`, `settings.mjs`, `chat-model.mjs` | Sitzung (localStorage), Einstellungen, Chat-Nachrichtenmodell | fachliche Wahrheit erfinden |
 | Ansichten | `factory/web/neu/Chat.jsx`, `Queue.jsx`, `Missions.jsx`, `Figures.jsx`, `Fusion.jsx`, `Forum.jsx` | je eine Ansicht der Registry | Runtime-Interna lesen |
-| Komposition | `factory/web/neu/NeuApp.jsx` | Shell: Registry-Navigation, Verdrahtung der Ansichten, Agentenkarte, Technik-Schrank | Fachlogik enthalten |
+| Komposition | `factory/web/neu/NeuApp.jsx`, `AppHeader.jsx` | Shell: Registry-Navigation, Verdrahtung der Ansichten, Kopfzeile, Technik-Schrank | Fachlogik enthalten |
 | Registry | `factory/web/neu/registry.mjs` | `VIEWS` (chat/quests/missions/figures/fusion/forum) als reine Daten: id, Label, Reihenfolge, `pane` | React, DOM |
 | Cast | `factory/ui/cast.js` | die eine Cast-Wahrheit: Rolle → Name, Ton, Akzent, Porträt, Perspektive (`CORE`: Shinon/Vannon/Lhytaria/Lillith/Jenova) | zweite Namensliste |
 | Porträts | `factory/web/neu/portraits.js` | Büste und Ganzkörper je Rolle und Zustand; Allowlisten spiegeln die Store-Dateien | Bilder erfinden, fremde Gesichter leihen |
@@ -90,8 +90,12 @@ Instanz derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
 
 **Bausteine:**
 
+- `factory/web/neu/AppHeader.jsx` — Kopfzeile der Shell (Marke, Lage,
+  Navigation, Aktionen); aus `NeuApp.jsx` ausgelagert, damit die Shell unter
+  der 400-Zeilen-Grenze bleibt und nur Daten von `NeuApp` rendert.
 - `factory/web/neu/AgentCard.jsx` — die eine Karte je Figur, geöffnet aus
-  Graph, Chat, Gilde, Sammlung oder Figurenansicht.
+  Graph, Chat, Gilde, Sammlung oder Figurenansicht. Die Bildergalerie liegt
+  in `factory/web/neu/AgentGallery.jsx` (Wischen, Vorladen, Platzhalter).
 - `factory/web/neu/Figures.jsx` — Figurenansicht (Sammlung).
 - `factory/web/neu/portraits.js` — Bildvorrat: Büste (rund) und Ganzkörper
   (Cutout), je einmal geladen und wiederverwendet.
@@ -155,10 +159,18 @@ wachsen noch schrumpfen ohne `--write`).
 | `factory/lib/mission/battle.mjs` | 1022 | Battle-Schritte je Verantwortung |
 | `factory/lib/identities.mjs` | 982 | Identitäts-Ableitung je Quelle |
 | `factory/lib/mission.mjs` | 711 | Missions-Lebenszyklus je Phase |
-| `factory/ui/cast.js` | 439 | Cast-Daten je Pool-Gruppe |
+| `factory/ui/cast.js` | 458 | Cast-Daten je Pool-Gruppe |
 
 Das sind Kandidaten, keine Ausrede. Neue Arbeit darf sie nicht weiter
 aufblähen; wer sie anfasst, schneidet den berührten Teil heraus.
+
+Der Eintrag `factory/ui/cast.js` wurde von 439 auf 458 nachgezogen, weil
+Commit `c2b59a6` das neutrale Jenova-Glyph ergänzt hat. Der Grund ist
+fachlich belegt: Jenova hat keinen Character-Lock und kein freigegebenes
+Produktionsporträt (AGENTS.md, Abschnitt Assets); das Glyph verhindert ein
+geliehenes Gesicht. Die Datei bleibt ohne Imports, weil `portraits.mjs` sie
+als Browser-Modul über eine Data-URL lädt; die Daten bleiben in einer
+Cast-Quelle. `portraits` und `cast-consistency` prüfen die Regel.
 
 ## Qualitäts-Gates
 

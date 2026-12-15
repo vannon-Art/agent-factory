@@ -53,10 +53,21 @@ export function jobsAndSessions({ db, ensureColumn }) {
   // Die aktive Lesemenge ist eine Sicht, keine handgeschriebene WHERE-Klausel je
   // Datei. Sie wird bei jedem Start neu gebaut, damit `SELECT *` nach spaeteren
   // Spalten nicht veraltet und die Definition genau eine Stelle bleibt.
-  db.exec('DROP VIEW IF EXISTS jobs_active')
-  // `row_id` traegt die Einfuegereihenfolge weiter: eine Sicht hat kein
-  // implizites `rowid`, und Scheduler/Queue sortieren danach.
-  db.exec('CREATE VIEW jobs_active AS SELECT rowid AS row_id, * FROM jobs WHERE archived_at IS NULL')
+  // Mehrere Prozesse (Testpool, Daemon-Start) koennen dieselbe Bestands-DB
+  // gleichzeitig migrieren. Die Sicht wird deshalb unter einer Schreibsperre
+  // neu gebaut, sonst gewinnt ein paralleles CREATE VIEW gegen das DROP.
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    db.exec('DROP VIEW IF EXISTS jobs_active')
+    // `row_id` traegt die Einfuegereihenfolge weiter: eine Sicht hat kein
+    // implizites `rowid`, und Scheduler/Queue sortieren danach.
+    db.exec('CREATE VIEW jobs_active AS SELECT rowid AS row_id, * FROM jobs WHERE archived_at IS NULL')
+    db.exec('COMMIT')
+  } catch (error) {
+    // Aufraeumen: eine gescheiterte Sicht-Migration darf keine Sperre halten.
+    try { db.exec('ROLLBACK') } catch {}
+    throw error
+  }
   ensureColumn('sessions', 'skill_outjob INTEGER NOT NULL DEFAULT 0')
   // Kontextkompression ist ein Session-Schalter (0/1) mit eigenem Budget.
   // Bestands-Sessions sind standardmaessig an; 0 bleibt eine bewusste Ausnahme.

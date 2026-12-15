@@ -56,7 +56,18 @@ ok('cast_nine', CAST.length === 9 ? [] : [`cast=${CAST.length}`], 'neun Teamplae
 // 3. Pfadvertrag statt Dateibesitz -----------------------------------------
 // Die Bilder liegen nicht im Paket: sie kommen nach der Sichtpruefung aus dem
 // Asset-Store. Geprueft wird der Pfad, nicht die Anwesenheit einer Datei.
-ok('src_is_flat', POOL.filter((id) => !/^\/ui\/agent-[a-z0-9-]+\.png$/.test(portraitById(id))))
+// Jenova hat keinen Character-Lock und kein freigegebenes Produktionsbild;
+// fuer sie ist das neutrale Glyph aus cast.js der belegte Pfad.
+const flatFaults = POOL.filter((id) => {
+  const src = portraitById(id)
+  if (id === 'jenova') {
+    const svg = src.startsWith('data:image/svg+xml;charset=utf-8,')
+      ? decodeURIComponent(src.slice(src.indexOf(',') + 1)) : ''
+    return !svg.includes('>?<') || !svg.includes('<rect') || !svg.includes('<circle')
+  }
+  return !/^\/ui\/agent-[a-z0-9-]+\.png$/.test(src)
+})
+ok('src_is_flat', flatFaults, 'Jenova: neutrales Glyph; uebrige: flacher PNG-Pfad')
 ok('portraitsrc_role', portraitSrc('orchestrator') === portraitById(ROLE_PORTRAIT.orchestrator)
   ? [] : ['Rolle und Pool-ID laufen auseinander'])
 

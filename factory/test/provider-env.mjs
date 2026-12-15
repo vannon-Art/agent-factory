@@ -17,6 +17,15 @@
 // provider-outage, external-providers). Der Aufrufer gewinnt: ein Stub-Key,
 // den die Suite explizit setzt, bleibt stehen.
 const CREDENTIAL = /(_API_KEYS?|_ACCESS_TOKEN|_AUTH_TOKEN|_TOKEN|_SECRET)$/i
+// Auch Schluessel, die nur im Projekt-.env stehen, muessen im Testprozess
+// explizit leer sein: effectiveEnv mischt das Projekt-.env sonst in den Daemon
+// und ein Stub-Test rutscht auf einen echten Provider (Netz statt Exit 90).
+const KNOWN_SECRETS = [
+  'NVIDIA_API_KEY', 'NVIDIA_API_KEYS', 'NVIDIA_NIM_API_KEY',
+  'AGNES_API_KEY', 'AGNES_API_KEY_2', 'OPENROUTER_API_KEY',
+  'ZAI_API_KEY', 'INPHERIO_API_KEY', 'FACTORY_API_KEY',
+  'AGENT_KEYS', 'AGENT_KEYS_FILE',
+]
 
 export function stripProviderKeys(env = process.env) {
   const out = {}
@@ -35,5 +44,6 @@ export function stripProviderKeys(env = process.env) {
     }
     out[name] = CREDENTIAL.test(name) ? '' : value
   }
+  for (const name of KNOWN_SECRETS) out[name] = ''
   return out
 }

@@ -11,8 +11,7 @@ import { jobEvents, levelEvent } from './events.mjs'
 import { playSound, unlockSound } from './sound.mjs'
 import { readSettings, writeSettings, effectiveReduced, vibrate } from './settings.mjs'
 import { Chat } from './Chat.jsx'
-import { WorkspaceMenu } from './WorkspaceMenu.jsx'
-import { GachaMenu } from './GachaMenu.jsx'
+import { AppHeader } from './AppHeader.jsx'
 import { Scene } from './Scene.jsx'
 import { Queue } from './Queue.jsx'
 import { Missions } from './Missions.jsx'
@@ -257,71 +256,28 @@ export function NeuApp() {
     <div className={'n-app' + (isStage ? ' is-stage' : '') + (lowPower ? ' is-low-power' : '')}>
       {!ready ? <Boot health={health} onRetry={() => window.location.reload()} /> : null}
 
-      <header className="n-head">
-        <div className="n-brand">
-          <span className="n-mark">Werkstatt</span>
-          <span className={'n-live n-live-' + connection}><i aria-hidden="true" />{connection === 'live' ? 'live' : connection === 'offline' ? 'offline' : 'prüft'}</span>
-        </div>
-        <div className="n-situation" aria-label="Lage">
-          <span><b>{running.length}</b> in Arbeit</span>
-          <span><b>{waiting.length + (Number(s?.queue) || 0)}</b> wartend</span>
-          <span className={blocked ? 'is-bad' : ''}><b>{blocked}</b> blockiert</span>
-          {swarm ? <span><b>{swarm.totalXp ?? 'unbekannt'}</b> XP · Level {swarm.avgLevel ?? 'unbekannt'}</span> : null}
-          {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}
-          <span>Stimmung <b>{frictionWord}</b></span>
-          {s?.run ? <span title={'Laufende Runtime-Sitzung: ' + s.run}>Run <b>{String(s.run)}</b></span> : null}
-          <GachaMenu balance={coins.data?.balance ?? null} />
-        </div>
-        <nav className="n-head-nav" aria-label="Hauptnavigation">
-          {[
-            ['Übersicht', 'chat', () => setView('chat'), 'Bühne und Feed'],
-            ['Agenten', 'figures', () => setView('figures'), 'Agentenpool'],
-            ['Jobs', 'quests', () => setView('quests'), 'Warteschlange und Aufträge'],
-            ['Netzwerk', 'missions', () => setView('missions'), 'Missionen und Battles der Agenten'],
-          ].map(([label, id, action, hint]) => (
-            <button key={id} type="button" className={view === id ? 'is-on' : ''} aria-current={view === id ? 'page' : undefined} aria-label={label + ': ' + hint} onClick={action}>{label}</button>
-          ))}
-          <button type="button" className={techOpen ? 'is-on' : ''} aria-expanded={techOpen} aria-label="Tracing: Technik und Ereignisse" onClick={() => setTechOpen((value) => !value)}>Tracing</button>
-          <button type="button" className={settingsOpen ? 'is-on' : ''} aria-expanded={settingsOpen} aria-label="Konfiguration: Einstellungen" onClick={() => { unlockSound(); setSettingsOpen((value) => !value) }}>Konfiguration</button>
-        </nav>
-        <div className="n-head-actions">
-          <WorkspaceMenu sessionId={sessionId} />
-          <button
-            type="button"
-            className={'n-tech-toggle' + (settingsOpen ? ' is-on' : '')}
-            aria-label="Einstellungen"
-            aria-expanded={settingsOpen}
-            onClick={() => { unlockSound(); setSettingsOpen((open) => !open) }}
-          >
-            Einstellungen
-          </button>
-          <button
-            type="button"
-            className={'n-tech-toggle' + (techOpen ? ' is-on' : '')}
-            aria-label="Technik"
-            aria-expanded={techOpen}
-            onClick={() => setTechOpen((open) => !open)}
-          >
-            Technik
-          </button>
-          {recording ? (
-            <>
-              <button
-                type="button"
-                className="n-tech-toggle is-on"
-                aria-pressed={recording}
-                aria-label={`Aufnahme läuft, ${recordCount} Schritte. Erneut klicken zum Stoppen.`}
-                onClick={toggleRecording}
-              >
-                {`● ${recordCount}`}
-              </button>
-              <button type="button" className="n-tech-toggle" onClick={downloadScript}>
-                Skript laden
-              </button>
-            </>
-          ) : null}
-        </div>
-      </header>
+      <AppHeader
+        runningCount={running.length}
+        waitingCount={waiting.length}
+        blocked={blocked}
+        s={s}
+        connection={connection}
+        swarm={swarm}
+        missionStage={missionStage}
+        frictionWord={frictionWord}
+        coins={coins}
+        view={view}
+        onView={setView}
+        techOpen={techOpen}
+        onTechToggle={() => setTechOpen((value) => !value)}
+        settingsOpen={settingsOpen}
+        onSettingsToggle={() => { unlockSound(); setSettingsOpen((value) => !value) }}
+        sessionId={sessionId}
+        recording={recording}
+        recordCount={recordCount}
+        onRecordToggle={toggleRecording}
+        onDownloadScript={downloadScript}
+      />
 
       <main className={'n-main' + (view === 'chat' ? ' is-scene' : '')}>
         <div className="n-scene-col">

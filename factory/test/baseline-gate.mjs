@@ -56,7 +56,7 @@ const forbidden = ['docs/' + 'banners/build.mjs', 'artifacts/' + 'dice-mission/j
 // Der Walk betritt ausgeschlossene Baeume gar nicht. `readdirSync({recursive})`
 // las erst alles (im CI nach `npm ci` zehntausende Dateien) und filterte danach:
 // 12-17 s fuer einen Test, der 1 s braucht, und im CI ein Timeout.
-const SKIP_TREES = ['node_modules', 'factory/data', 'factory/state', 'factory/secrets', 'factory/test/.browser-libs', 'factory/test/.tmp', '.git']
+const SKIP_TREES = ['node_modules', 'factory/data', 'factory/state', 'factory/secrets', 'factory/test/.browser-libs', 'factory/test/.tmp', 'factory/test/.task-runs', '.git']
 function* walkSources(dir) {
   let entries = []
   try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch { return }
@@ -64,6 +64,7 @@ function* walkSources(dir) {
     const full = path.join(dir, entry.name)
     const rel = path.relative(ROOT, full).split(path.sep).join('/')
     if (SKIP_TREES.some((skip) => rel === skip || rel.startsWith(`${skip}/`))) continue
+    if (entry.isSymbolicLink()) continue
     if (entry.isDirectory()) yield* walkSources(full)
     else yield { full, rel, name: entry.name }
   }

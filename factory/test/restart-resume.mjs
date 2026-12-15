@@ -24,8 +24,8 @@ const at = new Date().toISOString()
 
 function insertJob(run, id, fields = {}) {
   run(
-    `INSERT INTO jobs(id, role, task, state, created_at, approvals, started_at, provider, model, workspace, mission_id, revision, contract, parent_id, cancel_requested)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO jobs(id, role, task, state, created_at, approvals, started_at, provider, model, workspace, mission_id, revision, contract, parent_id, cancel_requested, exit, error, result_preview, session_id, replaces_job_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     fields.role || 'editor',
     fields.task || `Auftrag ${id}`,
@@ -41,6 +41,11 @@ function insertJob(run, id, fields = {}) {
     fields.contract || null,
     fields.parent_id || null,
     fields.cancel_requested ?? 0,
+    fields.exit ?? null,
+    fields.error || null,
+    fields.result_preview || null,
+    fields.session_id || null,
+    fields.replaces_job_id || null,
   )
 }
 
@@ -196,6 +201,39 @@ try {
     counted >= resumed.length && counted > 0,
     `${counted} Ledger-Zeilen, ${resumed.length} Wiederaufnahmen`,
   )
+
+  // 11. Autonome Fortsetzung offener 96-Bloecke (Respawn-Kette).
+  const storeMod = await import('../lib/store.mjs')
+  const prevAutoRepair = storeMod.config.autoRepair
+  storeMod.config.autoRepair = true
+  try {
+    const { queueOpenContinuation, sweepOpenContinuations } = await import('../lib/self-repair.mjs')
+    insertJob(run, 'job-open-1', { role: 'editor', state: 'blocked', exit: 96, approvals: '["edit"]', mission_id: 'm-open', result_preview: 'Befund steht, Patch fehlt.', task: 'Fix ms#284' })
+    const created = await queueOpenContinuation('job-open-1')
+    const contId = created?.id || created?.job?.id || null
+    const contRow = contId ? job(get, contId) : null
+    ok(
+      'continuation.spawned',
+      Boolean(contId) && contRow?.replaces_job_id === 'job-open-1' && !contRow?.parent_id,
+      contId || 'none',
+    )
+    const again = await queueOpenContinuation('job-open-1')
+    ok('continuation.deduped', again?.deduped === true && again?.id === contId, again?.id || 'none')
+    insertJob(run, 'job-open-2', { state: 'blocked', exit: 96, replaces_job_id: 'job-open-1', approvals: '["edit"]' })
+    insertJob(run, 'job-open-3', { state: 'blocked', exit: 96, replaces_job_id: 'job-open-2', approvals: '["edit"]' })
+    insertJob(run, 'job-open-4', { state: 'blocked', exit: 96, replaces_job_id: 'job-open-3', approvals: '["edit"]' })
+    const limited = await queueOpenContinuation('job-open-4')
+    ok('continuation.depth_limit', limited === null, String(limited?.id || 'null'))
+    insertJob(run, 'job-open-5', { state: 'blocked', exit: 96, approvals: '["edit"]' })
+    const swept = await sweepOpenContinuations({ limit: 10 })
+    const sweptRow = get(`SELECT id FROM jobs WHERE replaces_job_id = 'job-open-5'`)
+    ok('continuation.sweep_spawns', swept.queued >= 1 && Boolean(sweptRow), `queued=${swept.queued} row=${sweptRow?.id || 'none'}`)
+    insertJob(run, 'job-done-1', { state: 'complete', exit: 0 })
+    const none = await queueOpenContinuation('job-done-1')
+    ok('continuation.ignores_terminal_done', none === null, String(none?.id || 'null'))
+  } finally {
+    storeMod.config.autoRepair = prevAutoRepair
+  }
 } catch (error) {
   ok('resume.crash', false, String(error?.stack || error).slice(0, 400))
 }

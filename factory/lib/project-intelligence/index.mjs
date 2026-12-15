@@ -117,6 +117,7 @@ function runCommand(argv, cwd) {
     let stderr = ''
     let stdoutBytes = 0
     let stderrBytes = 0
+    // Aufraeumen: der Prozess kann beim Timeout schon beendet sein.
     const timer = setTimeout(() => { try { child.kill('SIGKILL') } catch {} }, 120000)
     child.stdout?.on('data', (chunk) => {
       stdoutBytes += chunk.length
