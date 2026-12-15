@@ -4,6 +4,8 @@
 // Verantwortung getrennt:
 //   `atomizer/config.mjs`     — Grenzen und Stufen.
 //   `atomizer/mechanical.mjs` — reine Regeln, kein Modell, keine DB, kein Netz.
+//   `atomizer/research.mjs`   — deterministisches Research + Vorpruefung.
+//   `atomizer/work-packages.mjs` — granulare Pakete + Lauf-Persistenz.
 // Die semantische Schicht (bezahlter Modell-Fallback) wurde entfernt: sie
 // hatte keinen Aufrufer ausser dem toten `atomizeGoal`-Pfad der Gilde —
 // ein Code-Rest ohne Leser, kein zweiter Weg zur Zerlegung.
@@ -16,3 +18,5 @@ export {
 } from './atomizer/config.mjs'
 
 export { splitMechanical } from './atomizer/mechanical.mjs'
+export { researchProject, precheckPackage } from './atomizer/research.mjs'
+export { buildWorkPackages, atomizeProject, getAtomizeRun } from './atomizer/work-packages.mjs'

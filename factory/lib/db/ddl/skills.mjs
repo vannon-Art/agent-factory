@@ -272,4 +272,13 @@ export const SKILLS_SQL = `
   CREATE INDEX IF NOT EXISTS habit_patterns_project ON habit_patterns(project_key, status);
   CREATE INDEX IF NOT EXISTS habit_patterns_key ON habit_patterns(pattern_key);
 
+  -- Atomisierung: Research-/Paket-Ergebnisse je Lauf nachvollziehbar.
+  CREATE TABLE IF NOT EXISTS atomize_runs (
+    id TEXT PRIMARY KEY,
+    root TEXT NOT NULL,
+    goal TEXT NOT NULL DEFAULT '',
+    result_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL
+  );
+
 `
