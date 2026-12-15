@@ -187,6 +187,19 @@ export async function deliverBoardWake(item, lead, hooks) {
   return { delivered: false, activityWake: null }
 }
 
+// Offene 96-Bloecke autonom fortsetzen (Respawn-Kette in self-repair.mjs):
+// ein eigenstaendiger blockierter Job spawnt seine Fortsetzung selbst,
+// statt als Notiz stehenzubleiben. Fehler stehen im Trace, nie still.
+export async function sweepOpenContinuations() {
+  try {
+    const { sweepOpenContinuations: runSweep } = await import('../self-repair.mjs')
+    return await runSweep()
+  } catch (error) {
+    await trace('continuation.sweep_error', { fehler: error.message })
+    return { queued: 0 }
+  }
+}
+
 export function activeManagerCount() {
   return mapStores(() => get(
     `SELECT COUNT(*) AS n FROM jobs_active WHERE role IN ('orchestrator', 'department-manager', 'team-lead') AND state IN ('queued', 'running')`,
