@@ -10974,16 +10974,16 @@ function Jt(e, t, n, r = !1) {
 	for (let a of t.graph.edges) {
 		let o = i.get(a.from), s = i.get(a.to);
 		if (!o || !s) continue;
-		let c = t.selectedEdge === (a.id || a.from + a.to);
-		e.strokeStyle = c ? "rgba(246,240,231,0.85)" : a.flow ? "rgba(220,255,74,0.55)" : "rgba(150,135,118,0.25)", e.lineWidth = c ? 3 : a.flow ? 2 : 1, e.beginPath(), e.moveTo(o.x, o.y);
-		let l = (o.x + s.x) / 2, u = (o.y + s.y) / 2 - 18;
-		if (e.quadraticCurveTo(l, u, s.x, s.y), a.flow && !r && (e.setLineDash([6, 6]), e.lineDashOffset = -(t.time || 0) * Nt.dashPxPerSec), e.stroke(), e.setLineDash([]), a.flow) {
+		let c = t.selectedEdge === (a.id || a.from + a.to), l = s.role ? de(s.role) : "rgba(220,255,74,0.55)";
+		e.strokeStyle = c ? "rgba(246,240,231,0.85)" : a.flow ? l : "rgba(150,135,118,0.25)", e.lineWidth = c ? 3 : a.flow ? 2 : 1, e.beginPath(), e.moveTo(o.x, o.y);
+		let u = (o.x + s.x) / 2, d = (o.y + s.y) / 2 - 18;
+		if (e.quadraticCurveTo(u, d, s.x, s.y), a.flow && !r && (e.setLineDash([6, 6]), e.lineDashOffset = -(t.time || 0) * Nt.dashPxPerSec), e.stroke(), e.setLineDash([]), a.flow) {
 			for (let t = 0; t < 2; t += 1) {
-				let r = (n * 1.4 + t * .5) % 1, i = (1 - r) * (1 - r) * o.x + 2 * (1 - r) * r * l + r * r * s.x, a = (1 - r) * (1 - r) * o.y + 2 * (1 - r) * r * u + r * r * s.y;
-				e.fillStyle = "rgba(220,255,74,0.95)", e.beginPath(), e.arc(i, a, 2.6, 0, Math.PI * 2), e.fill();
+				let r = (n * 1.4 + t * .5) % 1, i = (1 - r) * (1 - r) * o.x + 2 * (1 - r) * r * u + r * r * s.x, a = (1 - r) * (1 - r) * o.y + 2 * (1 - r) * r * d + r * r * s.y;
+				e.fillStyle = l, e.beginPath(), e.arc(i, a, 2.6, 0, Math.PI * 2), e.fill();
 			}
-			let t = Math.atan2(s.y - u, s.x - l);
-			e.strokeStyle = "rgba(220,255,74,0.95)", e.lineWidth = 2, e.beginPath(), e.moveTo(s.x - Math.cos(t - .45) * 9, s.y - Math.sin(t - .45) * 9), e.lineTo(s.x, s.y), e.lineTo(s.x - Math.cos(t + .45) * 9, s.y - Math.sin(t + .45) * 9), e.stroke();
+			let t = Math.atan2(s.y - d, s.x - u), r = (s.radius || 16) * Tt(s.depth) + 3, i = s.x - Math.cos(t) * r, a = s.y - Math.sin(t) * r;
+			e.strokeStyle = l, e.lineWidth = 2, e.beginPath(), e.moveTo(i - Math.cos(t - .45) * 9, a - Math.sin(t - .45) * 9), e.lineTo(i, a), e.lineTo(i - Math.cos(t + .45) * 9, a - Math.sin(t + .45) * 9), e.stroke();
 		}
 	}
 }
@@ -10993,10 +10993,22 @@ function Yt(e, t, n, r, i, a, o, s, c) {
 		let n = Vt.get(t.role, t.state);
 		n && n.complete && n.naturalWidth > 0 && (e.save(), e.beginPath(), e.arc(t.x, t.y, u - 3, 0, Math.PI * 2), e.clip(), e.drawImage(n, t.x - u + 3, t.y - u + 3, (u - 3) * 2, (u - 3) * 2), e.restore());
 	}
-	if ((t.state === "laeuft" || c) && !o && (e.globalAlpha = .35 + Math.sin(s * 3) * .2, e.beginPath(), e.arc(t.x, t.y, u + 4 + i * 6, 0, Math.PI * 2), e.strokeStyle = r, e.lineWidth = 2, e.stroke(), e.globalAlpha = 1), (c || t.state === "laeuft") && t.stateWord) {
+	if (t.kind === "quest") {
+		let n = {
+			laeuft: "⚙",
+			wartet: "⏳",
+			blockiert: "!",
+			fehler: "✕",
+			fertig: "✓"
+		}[t.state] || "·";
+		e.fillStyle = "#f6f0e7", e.font = "700 11px \"JetBrains Mono\", monospace", e.textAlign = "center", e.textBaseline = "middle", e.fillText(n, t.x, t.y + 1), e.textBaseline = "alphabetic";
+	}
+	(t.state === "laeuft" || c) && !o && (e.globalAlpha = .35 + Math.sin(s * 3) * .2, e.beginPath(), e.arc(t.x, t.y, u + 4 + i * 6, 0, Math.PI * 2), e.strokeStyle = r, e.lineWidth = 2, e.stroke(), e.globalAlpha = 1);
+	let f = t.kind === "figure" && t.state === "laeuft" && t.task ? `${String(t.task).slice(0, 26)}${String(t.task).length > 26 ? "…" : ""}` : c ? t.stateWord : "";
+	if (f) {
 		e.font = "700 9px \"JetBrains Mono\", monospace";
-		let n = e.measureText(t.stateWord).width + 16;
-		e.fillStyle = l, e.beginPath(), e.roundRect(t.x - n / 2, t.y - u - 26, n, 18, 6), e.fill(), e.fillStyle = "#0d0805", e.textAlign = "center", e.fillText(t.stateWord, t.x, t.y - u - 14);
+		let n = e.measureText(f).width + 16;
+		e.fillStyle = l, e.beginPath(), e.roundRect(t.x - n / 2, t.y - u - 26, n, 18, 6), e.fill(), e.fillStyle = "#0d0805", e.textAlign = "center", e.fillText(f, t.x, t.y - u - 14);
 	}
 }
 function Xt(e, t, n, r, i) {
@@ -11005,7 +11017,7 @@ function Xt(e, t, n, r, i) {
 		n < 1 && !i && (e.globalAlpha = .28 * (1 - n), e.beginPath(), e.arc(a.x, a.y, s + n * 26, 0, Math.PI * 2), e.strokeStyle = c, e.lineWidth = 1.2, e.stroke(), e.globalAlpha = 1), e.save(), e.globalAlpha = .22 + o * .5, e.fillStyle = "rgba(13,8,5,0.55)", e.beginPath(), e.ellipse(a.x, a.y + s * .9, s * 1.25, s * .36, 0, 0, Math.PI * 2), e.fill(), e.globalAlpha = 1;
 		let f = !i && l ? Math.sin(t.time * Nt.bobHz + (a.phase || 0)) * Nt.bobPx * o : 0;
 		e.save(), e.translate(0, f), Yt(e, a, s, c, u, r, i, t.time, d), e.font = "11px \"JetBrains Mono\", monospace", e.fillStyle = a.kind === "guild" ? "rgba(216,203,184,0.9)" : "rgba(246,240,231,0.95)", e.textAlign = "center";
-		let p = a.kind === "figure" ? a.y + s + 15 : a.y - s - 8, m = a.kind === "guild" ? a.label + " · " + a.count : a.kind === "quest" ? r === a.id ? String(a.label || "").slice(0, 28) : a.state === "laeuft" ? String(a.label || "").slice(0, 14) : "" : String(a.label || "").slice(0, 14);
+		let p = a.kind === "figure" ? a.y + s + 15 : a.y - s - 8, m = a.kind === "guild" ? a.label + " · " + a.count : a.kind === "quest" ? r === a.id ? String(a.label || "").slice(0, 28) : a.state === "laeuft" ? `${String(a.label || "").slice(0, 18)}${String(a.label || "").length > 18 ? "…" : ""}` : "" : String(a.label || "").slice(0, 14);
 		if (m) {
 			let n = e.measureText(m).width / 2;
 			if (!t.graph.nodes.some((e) => e === a || e.kind !== "figure" ? !1 : Math.abs(e.x - a.x) < n + 18 && Math.abs(e.y - a.y) < s + 22)) {

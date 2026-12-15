@@ -205,6 +205,16 @@ body { min-height: 100dvh; }
 .n-tab.is-on { background: var(--ink-primary); color: #0d0805; border-color: var(--ink-primary); font-weight: 700; }
 .n-tab em { font-style: normal; font-family: var(--font-mono), monospace; font-size: .68rem; background: var(--accent-shinon); color: #14060f; border-radius: 999px; padding: 0 .35rem; }
 .n-nav-count { display: none; }
+@media (min-width: 720px) {
+  /* Schwebende Pille statt Balken (Referenz: Pill-Navigation unter der
+     Buehne). Bleibt im Fluss (sticky), nur die Form schwebt: transparenter
+     Grund, volle Rundung, Schatten. Mobil bleibt der Balken. */
+  .n-nav {
+    margin: 0 auto .6rem; max-width: 46rem;
+    border: 1px solid var(--stage-line); border-radius: 999px;
+    background: rgba(22, 14, 9, .94); box-shadow: var(--shadow-card);
+  }
+}
 
 /* Boot: die Bühne steht sofort, kein leerer Bildschirm */
 .n-boot {
