@@ -4,6 +4,15 @@ Stand: 2026-12-14. Diese Datei ist die Design-Wahrheit der Oberfläche
 `factory/web/neu/`. Tokens stehen in `factory/web/neu/tokens.css`; Komponenten
 lesen nur diese Werte.
 
+## Begriffe
+
+- **Bühne:** die zentrale Agenten-Szene im Chat (Graph, Figuren, Licht);
+  sie stellt Runtime-Zustände dar und erzeugt keine eigenen Zustände.
+- **Inspektor:** die geöffnete Charakterkarte zu einer konkreten
+  Agenteninstanz (Details, Skills, Beziehungen, Verlauf, Evidenz).
+- **Büro 2.0:** die Hauptoberfläche als Ganzes — Kopfzeile, Agenten-Leiste,
+  Bühne, Inspektor, Aktivitäts-Feed und Auftragsleiste.
+
 ## Leitlinie
 
 Chat ist der Eingang, die Bühne ist der Zustand. Jede Bewegung zeigt einen
@@ -13,7 +22,7 @@ Frage nicht beantworten (welches Ereignis war das?), wird sie entfernt.
 **Keine Dauerdekoration.** Es gibt keinen Staub, der nur der Optik wegen
 driftet, und keine Kamera, die ohne Anlass schwenkt. Der Status-Poll ist ein
 Ereignis: jeder neue Stand schickt einen Tick durch den Graphen (Ring,
-Kantenlauf). Danach steht das Bild ruhig. Schleifen laufen nur, solange ein
+Kantenlauf) — Polling ohne Änderung löst keinen Tick aus. Danach steht das Bild ruhig. Schleifen laufen nur, solange ein
 echter Zustand sie trägt (`laeuft`, `wartet`, `blockiert`). `prefers-reduced-motion`
 schaltet Tick und Schleifen ab; die Information bleibt vollständig.
 
@@ -40,6 +49,8 @@ Regel: Farbe trägt nie allein die Bedeutung. Jeder Zustand hat Symbol
 (`✓ ✕ ! ⏳ ⚙ ·`) **und** Wort ("fertig", "blockiert", "wartet", "arbeitet",
 "ruht") **und** Farbe. Kontraste sind mit der WCAG-Formel (relative Luminanz) auf `#0B0E1A`
 gerechnet; Text auf Akzentfläche: `#14060F` auf `--accent-shinon` ergibt 6,5:1.
+Auf Kartenflächen gemessen: `--ink-primary` auf `--stage-panel` 13,9:1,
+`--ink-secondary` dort 7,3:1 (auf `--stage-floor` 15,7:1 bzw. 8,2:1).
 Alle Textwerte liegen über 4,5:1, alle Zustandsflächen über 3:1.
 
 ## Typografie
@@ -55,7 +66,8 @@ Alle Textwerte liegen über 4,5:1, alle Zustandsflächen über 3:1.
 
 - Abstandsskala: 4, 8, 12, 16, 24, 32, 48 px (Grid-`gap` und `padding`).
 - Radien: 10 px klein, 12–14 px Karte, 999 px Chip/Avatar.
-- Schatten: eine Stufe `--shadow-stage`, weich und farbig, Richtung oben.
+- Schatten: eine Stufe `--shadow-stage`, weich und farbig, Licht von
+  unten (Bühnen-Scheinwerfer), Schattenwurf nach oben.
 
 ## Bewegungs-Tabelle (vor dem Code festgelegt)
 
@@ -71,13 +83,23 @@ Alle Textwerte liegen über 4,5:1, alle Zustandsflächen über 3:1.
 | Figur fertig | Abschluss ist eingetreten | 620 ms | `ease-out`, einmalig |
 | Figur Fehler | Fehlschlag ist eingetreten | 420 ms | `ease-in-out`, einmalig |
 | Partikel | ein echtes Ereignis (Start, Erfolg, Blockade) | 900 ms | `ease-out`, einmalig |
-| Fusion | Vorgang läuft, Ergebnis da | 260 ms nach Antwort | `ease-in-out` |
-| Knoten im Graph | Zustand oder Position ändert sich | Feder (0,16 / 0,78) | gedämpfte Feder |
+| Fusion | Vorgang läuft, Ergebnis da | 260 ms nach erfolgreicher Runtime-Antwort | `ease-in-out` |
+| Knoten im Graph | Zustand oder Position ändert sich | ereignisgebunden | gedämpfte Feder (0,16 / 0,78) |
 | Tab/Antwort | Klick hat gewirkt | < 100 ms | sofort |
+| Figur spricht (Talking) | Nachricht wirklich gesendet/empfangen | ≤ Dauer des UI-Ereignisses (Chat→Bühne max. 780 ms) | Eintritt, einmalig |
+| Positionswechsel (Walking) | echte Bühnenpositionsänderung | Dauer der Scheduler-Animation | gedämpfte Feder |
+| Auftrag zugewiesen (job.assigned) | Agent erhält Arbeit | Übergang zur Arbeitsposition (Feder) | gedämpfte Feder |
+| Skill aktiviert/gelernt | Skill-Einsatz aus Telemetrie | kurz, einmalig (≤ 900 ms wie Partikel) | `ease-out` |
+| Level-Up (skill.upgraded) | Stufe aus Runtime gestiegen | 620 ms, einmalig | `ease-out` |
+| Beziehung bestätigt | Relationsänderung aus Runtime | dezente Kantenaktualisierung, kein Flash | ruhig |
 
 Regeln: Tap-Antwort unter 100 ms (gemessen 65 ms), nichts Blockierendes über
 400 ms, Versatz 60–90 ms statt alles gleichzeitig, Austritt schneller als
 Eintritt, reduzierende Bewegung ersetzt Bewegung durch kurze Blende.
+Die Zeilen „Figur arbeitet/wartet/blockiert/fertig/Fehler“ sind die
+Reaktionen auf `job.started`/`job.waiting`/`job.blocked`/
+`job.completed`/`job.failed` aus 10.4; fehlt ein Event, entfällt seine
+Zeile ersatzlos.
 
 ## Schichten: was zeichnet was, und warum
 
@@ -109,7 +131,9 @@ heißen Schleife außer Partikeln.
 - Keine dunklen Miniatur-Screenshots als Beleg.
 - Kein Probe-, Test- oder Platzhaltertext in ausgelieferter Oberfläche oder README.
 - Keine doppelten Figuren (Schlüssel ist der Personenname, nicht die Rolle).
-- Kein zweiter Eingabeweg neben dem Chat.
+- Kein zweiter Eingabeweg neben dem Chat. Formulare und Buttons innerhalb
+  des Chat-/Inspektorflusses sind kein zweiter Eingabeweg; gemeint ist
+  kein separater Eingabekanal neben dem Chat.
 - Keine Anzeige ohne Datenbezug: unbekannt ist nicht null, Fehler ist nicht Erfolg, Erfolg ist nicht Blockade.
 - Keine Modellnamen, Tokenzahlen oder Rohzustände in der Hauptansicht (nur unter „Technik").
 
@@ -214,6 +238,10 @@ Die Effekt-Assets `fx-dust-motes.png`, `fx-sparks.png`,
 - Dust/Fog beeinträchtigen die Lesbarkeit nicht; Scanlines/Halftone
   liegen nicht permanent über Statusinformationen.
 - Keine Effekte pro Renderframe neu erzeugen oder laden.
+- Dauerhafte Effektflächen nur statisch und nicht ablenkend (z. B. ruhige
+  Vignette); Scanlines/Halftone liegen nie permanent über Status oder
+  Text — sie gelten nur ereignisgebunden oder gar nicht. Das Verbot
+  der Dauerdekoration in der Leitlinie geht dieser Liste vor.
 
 ### 10.8 Animation Lifecycle und Deduplizierung
 
@@ -234,6 +262,10 @@ definierte Dauer, Wiederholungsmodus und Abbruchzustand.
 - Kein Status wird ausschließlich durch Bewegung, Farbe oder Effekt
   vermittelt. Fokusführung und Tastaturbedienung funktionieren auch bei
   geöffnetem Inspektor. Animierte Elemente blockieren keine Eingaben.
+- Der Canvas-Graph ist eine rein visuelle Ergänzung: Alle Graphzustände
+  stehen zusätzlich als DOM-Statusliste bzw. `aria-live`-Region mit
+  Text bereit (Screenreader-Alternative); der Canvas trägt keine
+  exklusive Information.
 
 ### 10.10 Performance
 
@@ -304,8 +336,8 @@ Spezifikation; UI- und Runtime-Arbeit werden nicht vermischt.
 
 ## Zielkriterien (vollständiger Katalog)
 
-Status-Legende: **ERFÜLLT** = auf `sammel` vorhanden und verifiziert ·
-**TEILWEISE** = Grundlage vorhanden, Kriterium nicht vollständig erfüllt ·
+Status-Legende: **[x] steht ausschließlich für ERFÜLLT** · **ERFÜLLT** = auf `sammel` vorhanden und verifiziert ·
+**TEILWEISE** = Grundlage vorhanden, Kriterium nicht vollständig erfüllt mit `[ ]` markiert ·
 **OFFEN** = noch zu bauen, zuständiger Workstream in Klammern ·
 **BLOCKED** = Umgebung/ Voraussetzungen fehlen. Gamification darf
 Arbeitsweise real beeinflussen, aber nie eine künstliche Qualitätsgrenze
@@ -329,9 +361,9 @@ und kein Fortschritt wird erfunden.
   existiert und ist exportiert, Signaturen stimmen, Dateien und
   Abhängigkeiten existieren, keine Contract-Widersprüche, betroffene
   Tests benannt. (Runtime)
-- [x] TEILWEISE: Contracts und Evidenz existieren als Runtime-Eingangstore
+- [ ] TEILWEISE: Contracts und Evidenz existieren als Runtime-Eingangstore
   (Job-Contracts, Output-Nachweise, XP nur bei verifiziertem Abschluss).
-- [x] TEILWEISE: Editor-Kette ist ansatzweise vorhanden (Researcher/
+- [ ] TEILWEISE: Editor-Kette ist ansatzweise vorhanden (Researcher/
   Editor/Reviewer-Rollen, Mission-Stufen plan→review→implement→adversarial
   →harden→final-gate→push); die vollständige Kette Research → Atomisierung
   → mechanische Analyse → Contract → Bearbeitung → mechanische
@@ -353,7 +385,7 @@ und kein Fortschritt wird erfunden.
   geladen; Plugins nur über registrierte, geprüfte Schnittstellen.
   Berechtigungen stehen außerhalb des Prompts und sind technisch
   kontrollierbar; ein Skill erzeugt nie selbst neue Rechte. (Runtime/Vertrag)
-- [x] TEILWEISE: Deterministische Registry vorhanden
+- [ ] TEILWEISE: Deterministische Registry vorhanden
   (`factory/lib/skills/runtime/index.mjs`); `runSkillSet()` führt aber
   noch keine vollständigen Verarbeitungsketten aus.
 - [ ] Deterministische Arbeit löst keine Modellanfrage aus; Modell nur bei
@@ -402,7 +434,7 @@ und kein Fortschritt wird erfunden.
   Selbstverstärken durch eigene Ausführungen. (Runtime)
 - [ ] Datentrennung: Nutzer-/Projektmuster getrennt von Agenteninstanz-
   Fähigkeiten und deren persönlichen Learnings. (Runtime/Vertrag)
-- [x] TEILWEISE: Telemetrie-Grundlage vorhanden (Skill-Aktivierungen,
+- [ ] TEILWEISE: Telemetrie-Grundlage vorhanden (Skill-Aktivierungen,
   XP-Historie, Relations-Fokus) und in der UI sichtbar; Ticker-Logik,
   Precalibration und Skillset-Erstellung sind offen.
 
@@ -434,7 +466,7 @@ und kein Fortschritt wird erfunden.
 - [x] ERFÜLLT: Jenova ohne freigegebenes Produktionsbild zeigt neutrales
   Glyph statt Proto-Gesicht oder geliehener Figur; übrige Kernfiguren
   nutzen freigegebene Assets (Status `keep` in `ASSET-SOURCES.json`).
-- [x] TEILWEISE: Tägliche Benchmarks sind Teil des Produktversprechens —
+- [ ] TEILWEISE: Tägliche Benchmarks sind Teil des Produktversprechens —
   Benchmark-Runner und API (`/api/debug/benchmark`) sind vorhanden;
   eine tägliche Automatik mit festen Zeitpunkten ist zu prüfen und
   ggf. nachzurüsten.
@@ -470,6 +502,7 @@ und kein Fortschritt wird erfunden.
 |---|---|
 | 0 Produktdefinition / Leitplanke | Querschnitt (keine zweite Runtime/Wahrheit, Gamification ohne Qualitätsgrenze) |
 | 1 Ausgangspunkt | Querschnitt (sammel, Workstreams, Verträge) |
+| 10.1 Bild-Fallback-Regel | Animationsvertrag + Asset-Regeln (kein fremdes Gesicht, Jenova-Glyph) |
 | 2.1–2.4 Kern 1 Atomisierung | Kern 1 |
 | 3.1–3.3 Executable Skills | Kern 2 |
 | 4.1–4.4 Project Intelligence | Project Intelligence und automatisches Testsystem |
