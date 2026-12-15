@@ -11,6 +11,22 @@ const SOURCES = {
   forum: ['/api/board', '/api/forum'],
 }
 
+// Lesbare Zusammenfassung je Quelle, bevor das rohe JSON kommt: Die
+// Wand aus 60k Zeichen war korrekt, aber ohne Einstieg wertlos. Gezeigt
+// werden nur Zahlen, die in der Antwort selbst stehen.
+function sourceSummary(entry) {
+  const answer = entry?.antwort
+  if (!answer) return entry?.fehler ? `Fehler: ${entry.fehler}` : 'keine Antwort'
+  if (Array.isArray(answer)) return `${answer.length} Einträge`
+  const bits = []
+  if (Array.isArray(answer.jobs)) bits.push(`${answer.jobs.length} Jobs`)
+  if (Array.isArray(answer.agents)) bits.push(`${answer.agents.length} Agenten`)
+  if (answer.swarm) bits.push(`${answer.swarm.totalXp ?? 0} XP gesamt`)
+  const roleCount = answer.roles && !Array.isArray(answer.roles) ? Object.keys(answer.roles).length : 0
+  if (roleCount) bits.push(`${roleCount} Rolle${roleCount === 1 ? '' : 'n'} mit Fortschritt`)
+  return bits.join(' · ') || 'Antwort vorhanden'
+}
+
 export function Tech({ open, onClose, view, status, progression, board, forum, agents, health }) {
   const closeRef = useRef(null)
   useEffect(() => {
@@ -50,7 +66,15 @@ export function Tech({ open, onClose, view, status, progression, board, forum, a
         </ul>
         <p className="n-note">Alles andere ist fail-closed: rot heißt rot, auch auf <code>main</code>.</p>
       </section>
-      <pre>{JSON.stringify(payload, null, 2).slice(0, 60000)}</pre>
+      <ul className="n-tech-sources" aria-label="Quellen-Zusammenfassung">
+        {payload.quellen.map((entry) => (
+          <li key={entry.pfad}><code>{entry.pfad}</code><span>{sourceSummary(entry)}</span></li>
+        ))}
+      </ul>
+      <details className="n-tech-raw">
+        <summary>Rohdaten als JSON</summary>
+        <pre>{JSON.stringify(payload, null, 2).slice(0, 60000)}</pre>
+      </details>
     </div>
   )
 }
