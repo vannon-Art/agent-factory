@@ -12,11 +12,11 @@
         "sha256": "69a69c3bb21089643a7f1556fc8639bdbdeb7b65f15cf1494390608124ead774"
       },
       "work": {
-        "source": "cutouts/shinon-desk-full-neutral-front.png",
+        "source": "cutouts/shinon-desk-full-focused-front.png",
         "local": "state-shinon-work-cut.png",
-        "width": 472,
-        "height": 1139,
-        "sha256": "d7c81accec34e0485fa9768cbf1a598147fbcd42c2f2384769e0f2009c522d50"
+        "width": 587,
+        "height": 1153,
+        "sha256": "cf93fbb94ccc9d153bf27e6182ee2c5cd752e63f0ae6f17a8a5f87e0fc44af07"
       },
       "walk": {
         "source": "cutouts/shinon-walk-neutral.png",
@@ -70,18 +70,18 @@
     },
     "vannon": {
       "idle": {
-        "source": "cutouts/vannon-stand-wary.png",
+        "source": "cutouts/vannon-stand-full-neutral-three-quarter.png",
         "local": "state-vannon-idle-cut.png",
-        "width": 400,
-        "height": 1182,
-        "sha256": "778ac2f0c1f5e11d5e5c267cc364d5f29446e9e79e9a9c35715a7f899526f716"
+        "width": 296,
+        "height": 1205,
+        "sha256": "75af8b50d7c25acf323e3cdd30e15b661d4cdee03e3eee970fd0018c0e3f3e64"
       },
       "work": {
-        "source": "cutouts/vannon-desk-full-neutral-front.png",
+        "source": "cutouts/vannon-desk-full-focused-front.png",
         "local": "state-vannon-work-cut.png",
-        "width": 506,
-        "height": 1153,
-        "sha256": "5ae232b2e0d44d3def345a7754798d5a102b175d00116c45c8d5d902255455db"
+        "width": 581,
+        "height": 1117,
+        "sha256": "1de2b634873e788511ba275e5005a85eeaaaca53a00ee76af88b7372869d37c0"
       },
       "walk": {
         "source": "cutouts/vannon-walk-focused-v2.png",
@@ -126,11 +126,11 @@
         "sha256": "95f61db3093c21c11fc1c986e38e3b010dff28120af83ed008ef1967d87c7e9b"
       },
       "done": {
-        "source": "cutouts/vannon-command-close-front.png",
+        "source": "cutouts/vannon-command-focused.png",
         "local": "state-vannon-done-cut.png",
-        "width": 799,
-        "height": 1194,
-        "sha256": "49f438efcd4616eaea1ef2b3ea6c7126ac04a2ba06d2b887a421ceb367b84071"
+        "width": 521,
+        "height": 1200,
+        "sha256": "002938f20ddb5f7ed4f4f124505eb70392b489c075df0a12f642612be3159391"
       }
     },
     "lhytaria": {
@@ -142,11 +142,11 @@
         "sha256": "092a574d29b51b86badd60b9e763009a39eaba43f5c6d04d48ca1260f69220b8"
       },
       "work": {
-        "source": "cutouts/lhytaria-desk-full-neutral-front.png",
+        "source": "cutouts/lhytaria-desk-full-focused-front.png",
         "local": "state-lhytaria-work-cut.png",
-        "width": 463,
-        "height": 1151,
-        "sha256": "ce0ba4e5356a6675118da5b58dfa5653a05cb7022731b06982284d14c1413639"
+        "width": 658,
+        "height": 1180,
+        "sha256": "8e15f74742cf2de1c4bb33a4964e53430b66dbae7ad4ef9f38807608e1f75b47"
       },
       "walk": {
         "source": "cutouts/lhytaria-walk-full-front-v2.png",
@@ -207,11 +207,11 @@
         "sha256": "2241fa746ae6651702ced0027a36969c62ae647dd1404c4c88697346ed522047"
       },
       "work": {
-        "source": "cutouts/lillith-desk-full-neutral-front.png",
+        "source": "cutouts/lillith-desk-full-focused-front.png",
         "local": "state-lillith-work-cut.png",
-        "width": 529,
-        "height": 1103,
-        "sha256": "8c5d07343916b86d8d987a9e4c806a1bff570094deb44665f81b546462d5fc16"
+        "width": 632,
+        "height": 1153,
+        "sha256": "506a0f4d530c49d5ed6a96208e83e6c28f464adfd19459460fafbfe06bc6e818"
       },
       "walk": {
         "source": "cutouts/lillith-walk-neutral.png",
