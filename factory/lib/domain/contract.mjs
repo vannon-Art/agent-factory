@@ -448,7 +448,7 @@ export function normalizeContract(contract, schema) {
   }
   // Ein Pruefbericht mit Findings, aber ohne verdict, wird aus der Schwere
   // abgeleitet: major/high/critical/blocks blockieren, alles andere ist ein Vermerk.
-  if (!contract.verdict && Array.isArray(contract.findings) && contract.findings.length) {
+  if ((!contract.verdict || !(schema.verdicts || []).includes(contract.verdict)) && Array.isArray(contract.findings) && contract.findings.length) {
     const severe = new Set(['blocker', 'critical', 'high', 'major', 'block'])
     const blocking = contract.findings.some((finding) => severe.has(String(finding?.severity || '').toLowerCase()))
     contract.verdict = blocking ? 'block' : 'pass_with_notes'
