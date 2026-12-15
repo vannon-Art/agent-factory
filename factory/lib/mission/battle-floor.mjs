@@ -123,7 +123,7 @@ function hardenedCatalog(catalog, { round, directives = [], escalation = 0 }) {
 // voruebergehenden 500 (live bei agnes-2.0-flash) bekommt die Runde deshalb
 // eine frische Besetzung, bevor sie scheitert.
 const RETRYABLE_ROUND_CODES = new Set(['provider_unavailable', 'keys_busy'])
-const ROUND_PROVIDER_RETRIES = 3
+const ROUND_PROVIDER_RETRIES = 4
 
 function retryableRoundError(error) {
   const code = String(error?.code || '')

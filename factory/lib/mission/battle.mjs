@@ -18,6 +18,8 @@ import { VECTOR_DIMENSIONS } from '../routing-policy.mjs'
 import { assertCatalogApproved, validateCatalog, voteQuestions } from '../intake/question-catalog.mjs'
 import { BATTLE_OF, BATTLE_PANEL, BATTLE_PANEL_ROLES } from './battle-panel.mjs'
 import { withBattleSlot } from './battle-capacity.mjs'
+import { pickBattlePinRoute } from './battle-pins.mjs'
+import { modelHealthMap } from '../routing/model-health.mjs'
 
 export { battleInflightTotal } from './battle-capacity.mjs'
 
@@ -301,14 +303,11 @@ export async function planBattlePins({ catalog, task = null, config = {}, deps =
   const text = task || catalog.normalized || catalog.input || ''
   const used = new Set()
   const pins = []
+  const health = modelHealthMap()
   for (const panel of BATTLE_PANEL) {
     const selection = chooseRoute({ role: panel.role, task: text, config })
     const routes = selection?.routes || []
-    // Gemischter Input: eine Non-Flash-Agnes-Route wird uebersprungen, nicht
-    // in einen Pin geschrieben. Reicht der Rest nicht fuer fuenf Modelle,
-    // bleibt der harte Fehler.
-    const route = routes.find((entry) => entry?.model?.id && !used.has(entry.model.id) &&
-      !(entry.providerId === 'agnes' && !isAgnesFlashModel(entry.model.id)))
+    const route = pickBattlePinRoute(routes, { used, health })
     if (!route) {
       throw conflict(`Kein eigenes Modell fuer ${panel.role}; ${used.size} von ${BATTLE_OF} Modellen belegt`)
     }

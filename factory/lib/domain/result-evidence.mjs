@@ -151,5 +151,5 @@ export function resultEvidenceProblem(contract, {
   if (!contract?.measurement) {
     return `${role} meldet ${status}, aber es gibt kein pruefbares Ergebnis (${evidence}) — Erkundung ohne Beleg ist ein Fehlschlag`
   }
-  return `${role} meldet ${status}, aber es gibt keinen Diff und keine gueltige Messung (${measured}) — Erkundung ohne Ergebnis ist ein Fehlschlag`
+  return `${role} meldet ${status}, aber es gibt keinen Diff und keine gueltige Messung (Evidenz: ${evidence}; Messung: ${measured}) — Erkundung ohne Ergebnis ist ein Fehlschlag`
 }

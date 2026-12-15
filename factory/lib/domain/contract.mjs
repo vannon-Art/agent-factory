@@ -284,10 +284,11 @@ export function evidenceProblem(contract, root = null) {
       lineTo = line
       if (/\s/.test(file) || file.includes(':')) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
     } else {
-      if (!/^[^\s:]+:\d+(?:-\d+)?$/.test(file)) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
-      const range = file.match(/:(\d+)(?:-(\d+))?$/)
+      const token = file.split(/\s+/)[0]
+      if (!/^[^\s:]+:\d+(?:-\d+)?$/.test(token)) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
+      const range = token.match(/:(\d+)(?:-(\d+))?$/)
       lineTo = range ? Number(range[2] || range[1]) : null
-      file = file.replace(/:\d+(?:-\d+)?$/, '')
+      file = token.replace(/:\d+(?:-\d+)?$/, '')
     }
     if (path.isAbsolute(file)) return `Evidenz-Pfad ist absolut: ${file}`
     const resolved = path.resolve(base, file)
@@ -295,8 +296,7 @@ export function evidenceProblem(contract, root = null) {
     if (!existsSync(resolved)) return `Evidenz-Datei fehlt: ${file}`
     let real = null
     try { real = realpathSync(resolved) } catch { return `Evidenz-Datei fehlt: ${file}` }
-    // Erst der aufgeloeste Pfad entscheidet ueber den Baum: ein Symlink im
-    // Workspace, der nach draussen zeigt, ist ein Ausbruch und kein Beleg.
+    // Ein Symlink, der aus dem Baum zeigt, ist ein Ausbruch und kein Beleg.
     if (real !== base && !real.startsWith(base + path.sep)) return `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}`
     let stat = null
     try { stat = statSync(real) } catch { return `Evidenz-Datei fehlt: ${file}` }
