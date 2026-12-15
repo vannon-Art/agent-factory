@@ -23,6 +23,7 @@ import { guildSnapshot, setGuildSelection } from '../../lib/guild.mjs'
 import { relationSnapshot } from '../../lib/relation.mjs'
 import { compressionReport } from '../../lib/context-compression.mjs'
 import { clampCount } from '../../shared/domain.mjs'
+import { isDebugEnabled, buildDebugReport } from '../../lib/debug-status.mjs'
 
 export async function systemRoutes({ req, res, url, route }) {
   if (route === '/api/health') {
@@ -359,6 +360,19 @@ export async function systemRoutes({ req, res, url, route }) {
         taskDomain: url.searchParams.get('taskDomain') || '',
       }),
     })
+    return true
+  }
+
+  // Developer-Debug: die gebuendelte Lage der Maschine, nur auf ausdrueckliche
+  // Developer-Option (FACTORY_DEBUG=1). Ohne Option faellt die Route zum 404
+  // durch — unsichtbar statt verlockend; die Auth-Wand in server.mjs (/api/*)
+  // gilt davor unveraendert. Der Bericht selbst kennt keine Werte.
+  if (route === '/api/debug' && req.method === 'GET') {
+    if (!isDebugEnabled()) return false
+    json(res, 200, buildDebugReport({
+      providers: providerStatus(),
+      counts: { sessions: listSessions().length },
+    }))
     return true
   }
 
