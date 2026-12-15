@@ -1,0 +1,20 @@
+{
+  "note": "Echte Fremd-Issues fuer Mission-Laeufe mit debug 1. Der Issue-Stand (offen/geschlossen) und der Basiscommit werden bei prepare live ueber GitHub und Git geprueft; echte Missionen brauchen NVIDIA_API_KEY in der Prozessumgebung.",
+  "cases": {
+    "hermes-skills-42": {
+      "issueUrl": "https://github.com/RobinBeraud/hermes-skills/issues/42",
+      "task": "easy",
+      "goal": "Loese das GitHub-Issue #42 im Repository RobinBeraud/hermes-skills. Fuege Unit-Tests fuer das Standalone-Skript devops/backup-verifier/scripts/backup_verify.py hinzu. Die Tests muessen ohne Netzwerk und ohne externe Dienste laufen und den normalen Fall sowie Fehler- und Randfaelle abdecken (fehlendes Zielverzeichnis, leeres Muster, veraltetes Archiv). Orientiere dich an der bestehenden Teststruktur unter tests/ und nutze unittest wie in den vorhandenen Tests. Aendere keine produktiven Skripte, ausser es ist fuer die Testbarkeit unumgaenglich, und halte die Aenderung klein. Commits und Pushes sind verboten; schreibe nur im Workspace.",
+      "acceptance": "Unter tests/ existiert eine neue Testdatei fuer backup_verify.py. python3 -m unittest discover -s tests -v entdeckt die neuen Tests und endet mit Exit 0; bereits vorhandene Tests bleiben gruen (Skips wegen fehlender optionaler Abhaengigkeiten sind erlaubt). Die Tests decken den normalen Fall und die genannten Randfaelle ab.",
+      "testCommand": "python3 -m unittest discover -s tests -v"
+    },
+    "cartiq-crawler-12": {
+      "issueUrl": "https://github.com/cartiq-ai/cartiq-crawler/issues/12",
+      "task": "mid",
+      "goal": "Loese das GitHub-Issue #12 im Repository cartiq-ai/cartiq-crawler. RateLimiter.is_rate_limited speichert den initialen Bucket mit str(bucket) statt json.dumps(bucket), wodurch spaetere json.loads-Aufrufe fehlschlagen. Speichere den Bucket als JSON und entscheide im Code begruendet, ob der erste Request ein Token verbraucht; dokumentiere die Entscheidung kurz im Code. Ergaenze tests/test_rate_limiter.py mit einem In-Memory-Async-Redis-Fake, der die vom Produktcode benutzten Redis-Befehle abbildet, ohne echten Redis oder Netzwerk. Decke mindestens ab: erster Aufruf, zweiter Aufruf mit Parsen des gespeicherten Buckets, erschoepfter Bucket liefert True, Refill ueber time.time-Monkeypatch, sowie get_throttle_guidance fuer leeren und fast leeren Bucket. Bestehende Tests muessen gruen bleiben. Commits und Pushes sind verboten; schreibe nur im Workspace.",
+      "acceptance": "app/services/rate_limiter.py serialisiert den initialen Bucket mit json.dumps und bleibt bei Refill/Parse korrekt. tests/test_rate_limiter.py deckt die genannten Faelle ab. python -m pytest -q endet mit Exit 0.",
+      "testCommand": ".venv/bin/python -m pytest -q",
+      "venv": "factory/test/.task-runs/venvs/cartiq"
+    }
+  }
+}
