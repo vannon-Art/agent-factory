@@ -45,10 +45,10 @@ const insert = (db, row) => db.prepare(
    VALUES (?, ?, ?, ?, ?, ?, 'open', ?)`,
 ).run(row.id, row.cause ?? 'gate_failed', row.evidence ?? 'factory/test/commit-gate.mjs:1', row.severity ?? 'normal', row.owner ?? 'orchestrator', row.next_action ?? 'reparieren', '2026-12-14T00:00:00.000Z')
 
-// 1. Pipeline ohne AI-Autofix
-const yaml = readFileSync(path.join(ROOT, '.gitlab-ci.yml'), 'utf8')
+// 1. Pipeline ohne AI-Autofix: die GitHub-CI ist die einzige Wahrheit.
+const yaml = readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8')
 check('commit.ci_no_autofix', !/^autofix:/m.test(yaml) && !/stage: heal/m.test(yaml) && !/ci-autofix/.test(yaml) && !existsSync(path.join(ROOT, 'factory', 'tools', 'ci-autofix.mjs')), 'kein autofix/heal/Datei')
-check('commit.ci_mechanical_gate', /^gate:/m.test(yaml) && /npm run test:native/.test(yaml) && /^separated:/m.test(yaml), 'gate + separated')
+check('commit.ci_mechanical_gate', /^  gate:/m.test(yaml) && /npm run test:full/.test(yaml) && /^  separated:/m.test(yaml), 'gate + separated')
 const hook = readFileSync(path.join(ROOT, '.githooks', 'pre-commit'), 'utf8')
 check('commit.hook_present', /commit-gate\.mjs/.test(hook) && !/verify\.mjs/.test(hook), 'nur Eskalation, Tests am Pre-Push')
 
