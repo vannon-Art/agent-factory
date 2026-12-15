@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { reviewIndependenceProblem } from '../review-independence.mjs'
 import { HIERARCHY } from './hierarchy.mjs'
 import { roleCast, checkedRoleProblem } from './role-cast.mjs'
+import { isReviewRole } from '../role-truth.mjs'
 import { normalizeEvidenceEntry, resolveEvidencePath } from './evidence-path.mjs'
 
 export function statusToExit(status) {
@@ -466,11 +467,14 @@ export function normalizeContract(contract, schema) {
   }
   // Ein Pruefbericht mit Findings, aber ohne verdict, wird aus der Schwere
   // abgeleitet: major/high/critical/blocks blockieren, alles andere ist ein Vermerk.
-  if ((!contract.verdict || !(schema.verdicts || []).includes(contract.verdict)) && Array.isArray(contract.findings) && contract.findings.length) {
-    const severe = new Set(['blocker', 'critical', 'high', 'major', 'block'])
-    const blocking = contract.findings.some((finding) => severe.has(String(finding?.severity || '').toLowerCase()))
-    contract.verdict = blocking ? 'block' : 'pass_with_notes'
-    changed.push(`verdict:derived->${contract.verdict}`)
+  if (isReviewRole(contract.role)) {
+    if (!Array.isArray(contract.findings)) { contract.findings = []; changed.push('findings:empty') }
+    if (!contract.verdict || !(schema.verdicts || []).includes(contract.verdict)) {
+      const severe = new Set(['blocker', 'critical', 'high', 'major', 'block'])
+      const blocking = contract.findings.some((finding) => severe.has(String(finding?.severity || '').toLowerCase()))
+      contract.verdict = contract.findings.length && blocking ? 'block' : 'pass_with_notes'
+      changed.push(`verdict:derived->${contract.verdict}`)
+    }
   }
   // Ein Pruefbericht mit verdict und findings, aber ohne summary, ist inhaltlich
   // vollstaendig. Die Zusammenfassung wird dann aus dem ersten Finding oder dem
