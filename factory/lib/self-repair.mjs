@@ -17,6 +17,19 @@ import { requestPermission } from './factory-tool.mjs'
 
 export { runApprovedTest } from './self-repair/test-exec.mjs'
 
+// Der Sweep fragt alle 30 s nach offenen Jobs; ein und dieselbe ausstehende
+// Freigabe darf nicht alle 30 s denselben Trace schreiben. Live gesehen:
+// Die Debug-Uebersicht fuellte sich mit Phantom-Zeilen (11 Events, 0 Tokens)
+// und die Trace-DB wuchs ohne jeden neuen Sachverhalt. Einmal je
+// ausstehender Freigabe und Prozesslauf melden reicht.
+const pendingApprovalTraced = new Set()
+async function traceApprovalPendingOnce(type, jobId, payload = {}, subjectId = '') {
+  const key = `${type}:${jobId}:${subjectId}`
+  if (pendingApprovalTraced.has(key)) return
+  pendingApprovalTraced.add(key)
+  await trace(type, { jobId, ...payload })
+}
+
 export async function releaseChild(args = {}, context = {}) {
   const role = String(context.role || '').toLowerCase()
   if (!MANAGER_ROLES.has(role)) throw new Error('release_job ist nur fuer Managerrollen erlaubt')
@@ -139,10 +152,10 @@ export async function queueBlockedRepairs(parentId, { source = 'child_end', forc
       return null
     }
     if (!request?.autoGranted) {
-      await trace('repair.approval_pending', {
-        jobId: parentId, role: parent.role, kindId: child.id,
+      await traceApprovalPendingOnce('repair.approval_pending', parentId, {
+        role: parent.role, kindId: child.id,
         freigabeId: request?.id || null, quelle: source,
-      })
+      }, child.id)
       return null
     }
   }
@@ -240,7 +253,7 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
   // sie traegt die Fortsetzung wie das Session-Opt-in. Ohne sie bliebe ein
   // Repo-Job ganz ohne Session fuer immer offen stehen.
   if (!repairAutoAllowed(job.session_id) && !approvals.includes('edit')) {
-    await trace('continuation.approval_pending', { jobId: job.id, role: job.role, quelle: source })
+    await traceApprovalPendingOnce('continuation.approval_pending', job.id, { role: job.role, quelle: source })
     return null
   }
   const preview = String(job.result_preview || '').slice(0, 3000)

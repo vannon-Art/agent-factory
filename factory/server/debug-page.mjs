@@ -514,8 +514,12 @@ export const DEBUG_PAGE = `<!doctype html>
     var assign = {};
     events.forEach(function (ev) {
       if (!ev.jobId && !ev.role) return;
-      var key = (ev.jobId || '-') + '|' + (ev.role || '-');
+      // Nach jobId gruppieren, nicht nach jobId|role: Events ohne
+      // Rollenfeld (System-Events) zerreißen sonst jede Zeile in zwei
+      // (role=editor plus role=-) und faelschen die Zuweisungen.
+      var key = ev.jobId ? 'job:' + ev.jobId : 'role:' + ev.role;
       var cur = assign[key] || { jobId: ev.jobId || '-', role: ev.role || '-', first: ev, last: ev, count: 0, outcome: 'info', tokens: 0, durMs: 0, errors: 0, tools: 0, persisted: 0, discarded: 0 };
+      if (cur.role === '-' && ev.role) cur.role = ev.role;
       cur.count += 1;
       if (typeof ev.tokens === 'number') cur.tokens += ev.tokens;
       if (typeof ev.durMs === 'number') cur.durMs += ev.durMs;
@@ -533,7 +537,11 @@ export const DEBUG_PAGE = `<!doctype html>
     lines.push('Zuweisungen (welcher Agent, welche Aufgabe, wann):');
     if (!assignList.length) lines.push('  - keine Zuweisungen in den geladenen Events');
     assignList.slice(0, 40).forEach(function (a) {
-      lines.push('  ' + a.jobId + ' role=' + a.role + ' · ' + clockOf(a.first) + ' → ' + clockOf(a.last) + ' · ' + a.count + ' Events · ' + a.outcome + ' · Tokens ' + (a.tokens || 0) + ' · Latenz ' + (a.durMs || 0) + 'ms · Fehler ' + (a.errors || 0) + ' · Tools ' + (a.tools || 0) + ' · contract/end ' + (a.persisted || 0) + ' · verworfen ' + (a.discarded || 0));
+      // Latenz 0 wuerde "sofort fertig" behaupten; ohne Modell-Call im
+      // Fenster (nur System-/Sweep-Events) ehrlich "kein Call" zeigen
+      // und Summen runden (stage.timing liefert Float-ms).
+      var latText = a.durMs > 0 ? Math.round(a.durMs) + 'ms' : '– kein Call';
+      lines.push('  ' + a.jobId + ' role=' + a.role + ' · ' + clockOf(a.first) + ' → ' + clockOf(a.last) + ' · ' + a.count + ' Events · ' + a.outcome + ' · Tokens ' + (a.tokens || 0) + ' · Latenz ' + latText + ' · Fehler ' + (a.errors || 0) + ' · Tools ' + (a.tools || 0) + ' · contract/end ' + (a.persisted || 0) + ' · verworfen ' + (a.discarded || 0));
     });
     var skills = events.filter(function (ev) { return ev.dimension === 'skills' || String(ev.type || '').indexOf('skill.') === 0; });
     lines.push('Skills (' + skills.length + '):');

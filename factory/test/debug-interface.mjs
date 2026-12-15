@@ -508,6 +508,7 @@ try {
     check('debugpage.script_syntax_valid', pageSyntaxOk)
     check('debugpage.clock_and_detail', pageText.includes('formatClock') && pageText.includes('toLocaleTimeString') && pageText.includes('eventDetail') && pageText.includes('jobInfoBtn') && pageText.includes("fetch('/api/debug/job") && pageText.includes('formatClock(t.ts)'))
     check('debugpage.evaluation_view', pageText.includes('evalBtn') && pageText.includes('evalOut') && pageText.includes('/api/debug/stats') && pageText.includes('Zuweisungen') && pageText.includes('Messwerte'))
+    check('debugpage.evaluation_grouping_honest', pageText.includes('kein Call') && pageText.includes("'job:' + ev.jobId") && pageText.includes('Math.round(a.durMs)'))
     check('debugpage.dashboard_merged', pageText.includes('dashState') && pageText.includes('dashFlags') && pageText.includes('scopeJob') && pageText.includes('Plausibilität') && pageText.includes('buildFlags') && pageText.includes('tab-dashboard'))
     check('debugpage.polling_guards', pageText.includes('pollingPaused') && pageText.includes('document.hidden'))
     check('debugpage.editor_diff_flow', pageText.includes('editorCreateBtn') && pageText.includes('editorTask') && pageText.includes('cmpMode') && pageText.includes('buildEventDiff') && pageText.includes('Fluss & Budget') && pageText.includes('cmpSourceB') && pageText.includes('lcsUnmatched') && pageText.includes('editorMission'))

@@ -517,6 +517,7 @@ export const REQUIRED = {
     "debugpage.clock_and_detail",
     "debugpage.dashboard_merged",
     "debugpage.editor_diff_flow",
+    "debugpage.evaluation_grouping_honest",
     "debugpage.evaluation_view",
     "debugpage.polling_guards",
     "debugpage.posts_send_debug_header",
@@ -1760,6 +1761,7 @@ export const REQUIRED = {
     "remote.unverified_not_success",
   ],
   "restartResume": [
+    "continuation.approval_pending_once",
     "continuation.completed_successor_resolves",
     "continuation.contract95_spawned",
     "continuation.deduped",
