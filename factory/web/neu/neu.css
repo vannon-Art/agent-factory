@@ -189,6 +189,9 @@ body { min-height: 100dvh; }
 .n-card-tabs { display: flex; flex-wrap: wrap; gap: .35rem; padding: .2rem 0 .45rem; }
 .n-card-tab { border-radius: 999px; padding: .3rem .8rem; border: 1px solid var(--stage-line); background: transparent; color: var(--ink-secondary); }
 .n-card-tab.is-on { border-color: var(--fig-accent, var(--accent-cyan)); color: var(--ink-primary); background: color-mix(in srgb, var(--fig-accent, var(--accent-cyan)) 18%, transparent); }
+/* Fortschrittsbalken je Skill (progressPct der Runtime, ehrlich nur wenn gemeldet) */
+.n-skill-prog { display: block; height: .45rem; border: 1px solid var(--stage-line); border-radius: 999px; overflow: hidden; background: rgba(35, 23, 16, .7); margin-top: .25rem; }
+.n-skill-prog > i { display: block; height: 100%; background: var(--fig-accent, var(--accent-cyan)); }
 @media (max-width: 719px) {
   /* Filter gestapelt lassen (kein horizontales Überlaufen), nur kompakter:
      die Nachrichtenliste bekommt den Platz zurück. */
