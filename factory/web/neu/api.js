@@ -20,7 +20,50 @@ export async function req(path, options = {}) {
   return data
 }
 
+// Live-Ticks aus dem Event-Strom (/api/events, SSE der Runtime): jeder
+// echte Frame loest einen sofortigen Neu-Ladeversuch aller Polls aus;
+// das Polling selbst bleibt als Fallback bestehen, falls der Strom
+// reisst. Replay-Frames nach Reconnect werden ignoriert (kein Sturm),
+// und enge Ereignisfolgen werden auf einen Tick je 800 ms gebuendelt.
+let tickVersion = 0
+let lastTickAt = 0
+let eventSource = null
+const tickListeners = new Set()
+
+function ensureEventSource() {
+  if (eventSource || typeof EventSource === 'undefined') return
+  try {
+    eventSource = new EventSource('/api/events')
+    eventSource.onmessage = (event) => {
+      try {
+        const payload = JSON.parse(event.data)
+        if (payload?.replay) return
+      } catch { /* kein JSON-Frame: trotzdem als Lebenszeichen werten */ }
+      const now = Date.now()
+      if (now - lastTickAt < 800) return
+      lastTickAt = now
+      tickVersion += 1
+      try { window.__factoryEventTicks = tickVersion } catch { /* kein Fenster */ }
+      for (const listener of tickListeners) listener(tickVersion)
+    }
+  } catch {
+    eventSource = null
+  }
+}
+
+export function useEventTick() {
+  const [version, setVersion] = useState(tickVersion)
+  useEffect(() => {
+    ensureEventSource()
+    const listener = (value) => setVersion(value)
+    tickListeners.add(listener)
+    return () => { tickListeners.delete(listener) }
+  }, [])
+  return version
+}
+
 function usePoll(path, intervalMs = 3000, enabled = true) {
+  const tick = useEventTick()
   const [state, setState] = useState({ data: null, error: null, loading: true })
   const alive = useRef(true)
   useEffect(() => {
@@ -38,7 +81,7 @@ function usePoll(path, intervalMs = 3000, enabled = true) {
     }
     load()
     return () => { alive.current = false; clearTimeout(timer) }
-  }, [path, intervalMs, enabled])
+  }, [path, intervalMs, enabled, tick])
   return state
 }
 
