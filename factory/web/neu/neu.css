@@ -208,6 +208,14 @@ body { min-height: 100dvh; }
 .n-ws-list span { display: block; font-size: .78rem; color: var(--ink-secondary); }
 .n-ws-create { display: grid; gap: .35rem; }
 .n-ws-create input { font: inherit; font-size: 16px; color: var(--ink-primary); background: rgba(35, 23, 16, .7); border: 1px solid var(--stage-line); border-radius: 8px; padding: .45rem .55rem; min-height: var(--tap); width: 100%; }
+/* Coins-Chip + Gacha-Panel */
+.n-coins-chip { display: inline-flex; align-items: baseline; gap: .3rem; padding: .1rem .5rem; border: 1px solid var(--stage-line); border-radius: 999px; background: rgba(35, 23, 16, .5); white-space: nowrap; font-family: var(--font-mono), monospace; font-size: .74rem; color: var(--ink-secondary); }
+.n-coins-chip b { color: var(--ink-primary); font-size: .86rem; }
+.n-coins-chip.is-on { border-color: var(--accent-cyan); }
+.n-gacha-balance { margin: 0; }
+.n-gacha-result { display: grid; gap: .15rem; padding: .5rem .6rem; border: 1px solid var(--accent-cyan); border-radius: 10px; }
+.n-gacha-result span { font-size: .8rem; color: var(--ink-secondary); }
+.n-gacha-pool { max-height: 24dvh; }
 /* Inspector-Tabs der Charakter-Karte */
 .n-card-tabs { display: flex; flex-wrap: wrap; gap: .35rem; padding: .2rem 0 .45rem; }
 .n-card-tab { border-radius: 999px; padding: .3rem .8rem; border: 1px solid var(--stage-line); background: transparent; color: var(--ink-secondary); }
