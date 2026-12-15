@@ -119,6 +119,9 @@ export const postThread = (payload) => req('/api/board', { method: 'POST', body:
 // Missionen und Battle: ein Datenweg über den Adapter, keine Direktaufrufe
 // in Panels. Leere Liste bleibt ehrlich leer (keine erfundene Mission).
 export const loadMissions = (limit = 12) => req('/api/missions?limit=' + encodeURIComponent(limit))
+export const loadMission = (id) => req('/api/missions/' + encodeURIComponent(id))
+export const resumeMission = (id, note) =>
+  req('/api/missions/' + encodeURIComponent(id) + '/resume', { method: 'POST', body: JSON.stringify(note ? { note } : {}) })
 export const loadBattle = (missionId) => req('/api/missions/' + encodeURIComponent(missionId) + '/battle')
 export const decideBattle = (battleId, action, reason) =>
   req('/api/battles/' + encodeURIComponent(battleId) + '/' + action, {

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { nameFor, portraitSrc } from '/ui/cast.js'
-import { loadMissions, loadBattle, decideBattle, shortTime } from './api.js'
+import { loadMissions, loadMission, resumeMission, loadBattle, decideBattle, shortTime, stateLabel } from './api.js'
 
 // Missionen und Battle: der Boss ist das Team-Meeting vor der Mission.
 // Stimmen, Freigabe und Veto sind Karten mit Wirkung — jede Aktion geht an
@@ -83,12 +83,93 @@ function BattleCard({ mission, battle, onChanged }) {
   )
 }
 
+// Missions-Detail mit Stufenliste und Fortsetzen aus dem Blockade-Zustand:
+// Die Runtime reiht nur die wartende Stufe neu ein (kein Neustart der
+// Mission) und lehnt jeden anderen Zustand mit ehrlicher Meldung ab.
+function MissionDetail({ missionId, onChanged }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState(null)
+
+  const load = useCallback(async () => {
+    try {
+      setData(await loadMission(missionId))
+      setError(null)
+    } catch (failure) {
+      setError(failure.message)
+    }
+  }, [missionId])
+
+  useEffect(() => { void load() }, [load])
+
+  const resume = async () => {
+    setBusy(true)
+    setNote(null)
+    try {
+      await resumeMission(missionId)
+      setNote({ tone: 'ok', text: 'Fortgesetzt — die wartende Stufe wird neu eingereiht.' })
+      await load()
+      onChanged?.()
+    } catch (failure) {
+      setNote({ tone: 'bad', text: 'Fortsetzen nicht möglich: ' + failure.message })
+    }
+    setBusy(false)
+  }
+
+  if (error) return <p className="n-note n-note-bad" role="status">Missionsdetails nicht ladbar: {error}</p>
+  if (!data) return <p className="n-empty">Lade Missions-Details …</p>
+  const stages = Array.isArray(data.stages) ? data.stages : []
+  const reports = Array.isArray(data.reports) ? data.reports : []
+  return (
+    <div className="n-job-detail" aria-label="Missions-Details">
+      <dl>
+        <div><dt>Status</dt><dd>{stateLabel(data.state)}{data.stage ? ' · Stufe ' + data.stage : ''}</dd></div>
+        <div><dt>Ziel</dt><dd>{String(data.goal || 'Kein Ziel gemeldet').slice(0, 220)}</dd></div>
+        <div><dt>Form</dt><dd>{data.workShape || 'unbekannt'}{data.stageIndex !== null && data.stageIndex !== undefined ? ' · Schritt ' + (data.stageIndex + 1) + ' von ' + stages.length : ''}</dd></div>
+      </dl>
+      <p><b>Stufen</b> <small>Workflow-Schritte der Mission</small></p>
+      {stages.length ? (
+        <ol className="n-card-evidence">
+          {stages.map((stage, index) => (
+            <li key={stage.stage || index}>
+              <b>{stage.stage || 'Stufe ' + (index + 1)}</b> · {stateLabel(stage.state)}
+              {stage.jobId ? ' · Job ' + String(stage.jobId).slice(-10) : ''}
+              {typeof stage.durationMs === 'number' && !['running', 'pending', 'queued'].includes(stage.state) ? ' · ' + (stage.durationMs >= 1000 ? (stage.durationMs / 1000).toFixed(1) + ' s' : stage.durationMs + ' ms') : ''}
+              {stage.error ? ' · Fehler: ' + String(stage.error).slice(0, 120) : ''}
+            </li>
+          ))}
+        </ol>
+      ) : <p className="n-card-note">Keine Stufen gemeldet.</p>}
+      {reports.length ? (
+        <>
+          <p><b>Berichte</b></p>
+          <ul className="n-card-evidence">
+            {reports.slice(0, 6).map((report, index) => (
+              <li key={report.id || index}>{shortTime(report.createdAt || report.at) || ''} {report.stage ? report.stage + ' · ' : ''}{report.source ? report.source + ' · ' : ''}{String(report.body || report.text || report.report || report.summary || 'Bericht ohne Text').slice(0, 180)}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <div className="n-row">
+        {data.state === 'blocked' ? (
+          <button type="button" className="n-primary" disabled={busy} onClick={resume}>{busy ? 'Setze fort …' : 'Mission fortsetzen'}</button>
+        ) : (
+          <span className="n-note n-note-wait">Fortsetzen ist möglich, sobald die Mission blockiert ist (aktuell: {stateLabel(data.state)}).</span>
+        )}
+      </div>
+      {note ? <p className={'n-note n-note-' + note.tone} role="status">{note.text}</p> : null}
+    </div>
+  )
+}
+
 export function Missions() {
   const [missions, setMissions] = useState(null)
   const [error, setError] = useState(null)
   const [battle, setBattle] = useState(null)
   const [battleMission, setBattleMission] = useState(null)
   const [battleError, setBattleError] = useState(null)
+  const [detailId, setDetailId] = useState(null)
 
   const refresh = useCallback(async () => {
     try {
@@ -129,7 +210,11 @@ export function Missions() {
                 <small>{mission.status || 'Status unbekannt'} · {shortTime(mission.createdAt) || 'Zeit unbekannt'}</small>
                 <div className="n-row">
                   <button type="button" className="n-ghost" onClick={() => openBattle(mission)}>Battle ansehen</button>
+                  <button type="button" className="n-ghost" aria-expanded={detailId === mission.id} onClick={() => setDetailId((prev) => prev === mission.id ? null : mission.id)}>
+                    {detailId === mission.id ? 'Details schließen' : 'Missions-Details'}
+                  </button>
                 </div>
+                {detailId === mission.id ? <MissionDetail missionId={mission.id} onChanged={refresh} /> : null}
               </li>
             ))}
           </ul>
