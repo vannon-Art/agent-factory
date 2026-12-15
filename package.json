@@ -133,6 +133,7 @@
     "test:paths": "node factory/test/paths-guard.mjs",
     "test:workspaces": "node factory/test/workspace-registry.mjs",
     "test:scheduler": "node factory/test/scheduler.mjs",
+    "test:ui-scheduler": "node factory/test/ui-scheduler.mjs",
     "benchmark:live": "node factory/benchmark-live.mjs",
     "benchmark:runtime": "node factory/benchmark-runtime.mjs",
     "bench:harness": "node factory/tools/harness-bench.mjs",

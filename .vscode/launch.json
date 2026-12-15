@@ -8,7 +8,7 @@
             "type": "chrome",
             "request": "launch",
             "name": "Chrome mit \"localhost\" starten",
-            "url": "http://localhost:8080",
+            "url": "http://127.0.0.1:7717",
             "webRoot": "${workspaceFolder}"
         }
     ]
