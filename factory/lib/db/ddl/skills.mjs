@@ -195,4 +195,33 @@ export const SKILLS_SQL = `
   );
   CREATE INDEX IF NOT EXISTS gacha_pulls_created ON gacha_pulls(created_at);
 
+  -- Persistente Skill-Laeufe (Blueprint v2): ein Run je Inhalts-Hash oder
+  -- Aufrufer-Kennung; Schritte einzeln resume-faehig, Ergebnisse stets
+  -- als JSON am Schritt, nie nur im Protokoll.
+  CREATE TABLE IF NOT EXISTS skill_runs (
+    id TEXT PRIMARY KEY,
+    blueprint_id TEXT NOT NULL,
+    blueprint_version INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL,
+    input_json TEXT NOT NULL DEFAULT '{}',
+    blueprint_json TEXT NOT NULL DEFAULT '{}',
+    result_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS skill_runs_created ON skill_runs(created_at);
+  CREATE TABLE IF NOT EXISTS skill_run_steps (
+    run_id TEXT NOT NULL,
+    step_id TEXT NOT NULL,
+    step_index INTEGER NOT NULL DEFAULT 0,
+    skill_id TEXT,
+    status TEXT NOT NULL,
+    output_json TEXT NOT NULL DEFAULT '{}',
+    violations_json TEXT NOT NULL DEFAULT '[]',
+    started_at TEXT,
+    finished_at TEXT,
+    PRIMARY KEY (run_id, step_id)
+  );
+  CREATE INDEX IF NOT EXISTS skill_run_steps_run ON skill_run_steps(run_id, step_index);
+
 `
