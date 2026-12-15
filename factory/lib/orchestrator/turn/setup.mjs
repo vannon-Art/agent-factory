@@ -27,6 +27,21 @@ export async function prepareTurn(turn) {
   await announceTurnStart(turn)
 }
 
+// Repo-Direktbindung (jobs.repo_id): derselbe Arbeitsbaum, aber aus der
+// Job-Zeile statt aus der Mission. Der Klon im Datenverzeichnis ist kein
+// registrierbarer Workspace; die Bindung des Betreibers am Job ist die
+// ausdrueckliche Wahl dieses Baums — der Guard begrenzt Schreiben weiter
+// auf genau diesen Pfad.
+function bindDirectRepo(job) {
+  if (job.factoryWorktree || !job.repoId) return null
+  const boundRepo = get('SELECT id, local_path FROM github_repos WHERE id = ?', job.repoId)
+  if (!boundRepo) return null
+  job.workspaceRoot = boundRepo.local_path
+  job.workspaceReadOnly = false
+  job.factoryWorktree = boundRepo.local_path
+  return 'repo_gebunden'
+}
+
 async function loadTurnWorkspace(turn) {
   const { job } = turn
   // Die Session-Bindung wurde beim Enqueue validiert; hier wird sie erneut
@@ -38,6 +53,7 @@ async function loadTurnWorkspace(turn) {
   // Auftrag gehoert. Die Bindung steht an der Mission (repo_id), nicht im
   // Prompt und nicht im CWD. Ohne Bindung bleibt der Guard zu.
   job.factoryWorktree = null
+  let worktreeGrund = 'kein_fabrik_arbeitsbaum'
   if (job.mission_id) {
     const boundRepoId = get('SELECT repo_id FROM missions WHERE id = ?', job.mission_id)?.repo_id
     const boundRepo = boundRepoId ? get('SELECT id, local_path FROM github_repos WHERE id = ?', boundRepoId) : null
@@ -45,15 +61,19 @@ async function loadTurnWorkspace(turn) {
       const fold = (value) => (process.platform === 'win32' ? String(value).toLowerCase() : String(value))
       if (fold(path.resolve(boundRepo.local_path)) === fold(path.resolve(job.workspaceRoot))) {
         job.factoryWorktree = boundRepo.local_path
+        worktreeGrund = 'gebunden'
       }
     }
   }
+  // Repo-Direktbindung aus der Job-Zeile (jobs.repo_id), siehe bindDirectRepo.
+  worktreeGrund = bindDirectRepo(job) || worktreeGrund
   await trace('job.worktree', {
     jobId: job.id,
     role: job.role,
     missionId: job.mission_id || null,
+    repoId: job.repoId || null,
     worktree: job.factoryWorktree,
-    grund: job.factoryWorktree ? 'gebunden' : 'kein_fabrik_arbeitsbaum',
+    grund: worktreeGrund,
   })
   // Projekt-Contract aus dem tatsaechlichen Workspace, nicht aus dem
   // Factory-Installationsverzeichnis. Ein ungueltiger Projektvertrag wird

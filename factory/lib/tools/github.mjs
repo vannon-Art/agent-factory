@@ -11,7 +11,10 @@ function resolveRepo(args, context) {
       if (found) return found
     }
     if (context.jobId) {
-      const job = get('SELECT mission_id FROM jobs WHERE id = ?', context.jobId)
+      const job = get('SELECT mission_id, repo_id FROM jobs WHERE id = ?', context.jobId)
+      // Direktbindung zuerst: ein Job mit repo-Feld nennt sein Repository in
+      // der eigenen Zeile, auch ohne Mission und ohne Workspace-Registrierung.
+      if (job?.repo_id) return repoById(job.repo_id)
       const mission = job?.mission_id ? get('SELECT repo_id FROM missions WHERE id = ?', job.mission_id) : null
       if (mission?.repo_id) return repoById(mission.repo_id)
     }

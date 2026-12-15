@@ -13520,6 +13520,20 @@ var R = (e, t = "Die Gilde") => Xn(e) || t, Zn = (e) => typeof e == "string" ? e
 		say: (e) => ({ was: e.approved === !1 ? "Die Prüfung des Zweigs wurde abgelehnt." : "Die Prüfung des Zweigs ist gelaufen." })
 	},
 	{
+		test: (e) => e === "github.issues.listed",
+		say: (e) => ({
+			was: `Die Fabrik hat die Issues von ${e.repo || "dem verbundenen Repository"} durchsucht${Number.isFinite(e.count) ? ` und ${e.count} Treffer gefunden` : ""}.`,
+			warum: "Die Auswahl kommt aus der GitHub-Suche, nicht aus einer Vermutung."
+		})
+	},
+	{
+		test: (e) => e === "github.issue.selected",
+		say: (e) => ({
+			was: `Die Fabrik hat Issue ${e.repo && e.number ? `${e.repo}#${e.number}` : "aus dem verbundenen Repository"} als Arbeitsgrundlage gewählt.`,
+			warum: "Nur ein gewähltes Issue wird zur Aufgabe, die Suche allein nicht."
+		})
+	},
+	{
 		test: (e) => e === "forum.post_error",
 		say: () => ({ was: "Eine Chronik-Meldung konnte nicht geschrieben werden; der Vorgang selbst lief weiter." })
 	},
