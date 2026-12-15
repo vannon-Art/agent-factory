@@ -185,6 +185,8 @@ body { min-height: 100dvh; }
 .n-feed-filters { display: grid; gap: .4rem; padding-bottom: .2rem; }
 .n-feed-filters label, .n-target-row { display: inline-flex; align-items: center; gap: .4rem; font-family: var(--font-mono), monospace; font-size: .72rem; color: var(--ink-secondary); min-height: var(--tap); flex-wrap: wrap; }
 .n-feed-filters select, .n-target-row select { font: inherit; color: var(--ink-primary); background: rgba(35, 23, 16, .7); border: 1px solid var(--stage-line); border-radius: 8px; padding: .3rem .5rem; min-height: var(--tap); max-width: 100%; }
+.n-choice-row { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+.n-choice-row select { max-width: 15rem; }
 /* Inspector-Tabs der Charakter-Karte */
 .n-card-tabs { display: flex; flex-wrap: wrap; gap: .35rem; padding: .2rem 0 .45rem; }
 .n-card-tab { border-radius: 999px; padding: .3rem .8rem; border: 1px solid var(--stage-line); background: transparent; color: var(--ink-secondary); }
