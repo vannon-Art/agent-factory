@@ -67,6 +67,10 @@ export const CORE_SQL = `
     approvals TEXT NOT NULL DEFAULT '[]',
     cancel_requested INTEGER NOT NULL DEFAULT 0,
     mission_id TEXT,
+    -- Repo-Bindung eines Direkt-Jobs (owner/repo aus dem GitHub-Konnektor):
+    -- der Turn loest daraus Arbeitsbaum und Schreibziel auf, statt dass der
+    -- Nutzer einen Workspace auf den geschuetzten Klon-Pfad registrieren muss.
+    repo_id TEXT,
     revision INTEGER,
     trigger TEXT,
     acceptance TEXT,

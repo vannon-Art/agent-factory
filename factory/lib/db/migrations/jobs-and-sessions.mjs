@@ -32,6 +32,9 @@ export function jobsAndSessions({ db, ensureColumn }) {
   ensureColumn('jobs', 'session_id TEXT')
   ensureColumn('jobs', 'parent_id TEXT')
   ensureColumn('jobs', 'workspace TEXT')
+  // Direktbindung an einen verbundenen GitHub-Klon (einfacher Nutzerweg:
+  // Job mit repo-Feld statt Workspace-Registrierung auf factory/data).
+  ensureColumn('jobs', 'repo_id TEXT')
   ensureColumn('jobs', 'replaces_job_id TEXT')
   // Ein Abbruch eines laufenden Jobs ist ein Wunsch, kein Prozesssignal: der
   // Schritt-Hook liest das Flag und der Job endet als cancelled.

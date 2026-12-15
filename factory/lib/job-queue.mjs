@@ -13,6 +13,7 @@ import { listRoles } from './roles.mjs'
 import { assertSessionActive, boundWorkspace } from './session-repo.mjs'
 import { workspaceOfSession } from './session/store-resolve.mjs'
 import { getWorkspace } from './workspaces.mjs'
+import { findRepo, repoById } from './github/store.mjs'
 import { jobShapeProblem } from './domain/job-input.mjs'
 import { MANAGER_ROLES, WRITE_ROLES } from './domain/hierarchy.mjs'
 
@@ -34,7 +35,7 @@ export function configureJobQueue(hooks = {}) {
 // Die Liste ist die eine Wahrheit fuer die Einreihung, nicht ein Enum in der DB.
 const JOB_KINDS = new Set(['work', 'skill_outjob', 'legacy_system', 'team_meeting'])
 
-function queuedJob({ id = null, role, task, context = '', model, threadId = null, approvals = [], sessionId = null, parentId = null, workspace = '', replacesJobId = null, missionId = null, revision = null, acceptance = '', dedupeKey = null, batchId = null, jobKind = null, job_kind = null, targetAgentKey = null, target_agent_key = null, sourceJobId = null, skillOutjob = null, priority = 0 }) {
+function queuedJob({ id = null, role, task, context = '', model, threadId = null, approvals = [], sessionId = null, parentId = null, workspace = '', replacesJobId = null, missionId = null, revision = null, acceptance = '', dedupeKey = null, batchId = null, jobKind = null, job_kind = null, targetAgentKey = null, target_agent_key = null, sourceJobId = null, skillOutjob = null, priority = 0, repo = null, repoId = null, repo_id = null }) {
   // HTTP und interne Aufrufer benutzen beide Schreibweisen. Normalisieren
   // genau hier, damit Pruefung und Insert nie verschiedene Ziele sehen.
   const cleanKind = String(jobKind ?? job_kind ?? 'work')
@@ -66,6 +67,34 @@ function queuedJob({ id = null, role, task, context = '', model, threadId = null
   } else if (workspace) {
     cleanWorkspace = getWorkspace(workspace).id
   }
+  // Repo-Direktbindung: der einfache Nutzerweg auf einen verbundenen
+  // GitHub-Klon. Die Klone liegen unter factory/data und sind als Workspace
+  // geschuetzt — ohne diese Bindung muesste der Nutzer sie registrieren,
+  // was der Guard zu Recht verweigert. Die Bindung wird hier aufgeloest und
+  // als repo_id persistiert; der Turn leitet daraus Arbeitsbaum und
+  // Schreibziel ab. Zwei Bindungen auf einmal (Session-Workspace oder eine
+  // Mission mit anderem Repo) bleiben ein Fehler, keine stille Wahl.
+  const repoInput = String(repo ?? repoId ?? repo_id ?? '').trim()
+  let repoBound = null
+  if (repoInput) {
+    try {
+      repoBound = repoInput.startsWith('repo-') ? repoById(repoInput) : findRepo(repoInput)
+    } catch {
+      repoBound = null
+    }
+    if (!repoBound) {
+      throw Object.assign(new Error(`GitHub-Repository nicht verbunden: ${repoInput}`), { code: 'bad_request', feld: 'repo' })
+    }
+    if (cleanWorkspace) {
+      throw Object.assign(new Error('repo-Job braucht keine Workspace-Bindung; repo und workspace schliessen sich aus'), { code: 'bad_request', feld: 'repo' })
+    }
+    if (missionId) {
+      const missionRepo = get('SELECT repo_id FROM missions WHERE id = ?', String(missionId).trim())?.repo_id
+      if (missionRepo && missionRepo !== repoBound.id) {
+        throw Object.assign(new Error('repo widerspricht der Repository-Bindung der Mission'), { code: 'bad_request', feld: 'repo' })
+      }
+    }
+  }
   // Freigaben sind kein Freitext: nur die zwei bekannten Scopes, und
   // test-exec ausschliesslich fuer test-agent. Ein Client kann sich damit
   // keine Testausfuehrung selbst genehmigen.
@@ -76,6 +105,13 @@ function queuedJob({ id = null, role, task, context = '', model, threadId = null
     .filter((scope) => scope === 'test'
       || (scope === 'test-exec' && cleanRole.toLowerCase() === 'test-agent')
       || (scope === 'edit' && WRITE_ROLES.has(cleanRole.toLowerCase())))
+  // Auto-Freigabe im gebundenen Repo: Wer einen Job mit repo-Feld anlegt,
+  // nennt den Klon ausdruecklich als Schreibziel. Die Freigabe gilt nur fuer
+  // Schreibrollen (Filter oben) und nur in diesem Klon — der Guard prueft
+  // den Pfad je Aufruf, die Freigabe oeffnet kein zweites Ziel.
+  if (repoBound && WRITE_ROLES.has(cleanRole.toLowerCase()) && !freigaben.includes('edit')) {
+    freigaben.push('edit')
+  }
   // Auto-Freigabe im Workspace: ein ausdruecklich als schreibbar registrierter
   // Workspace (Env `|rw` oder Registry mit `confirmWritable`) ist die
   // Freigabe des Betreibers, nicht des Modells. Ein Editor-Job in genau diesem
@@ -106,6 +142,7 @@ function queuedJob({ id = null, role, task, context = '', model, threadId = null
     parentId: parentId || null,
     replacesJobId: replacesJobId || null,
     missionId: missionId || null,
+    repoId: repoBound?.id || null,
     revision: revision === null || revision === undefined ? null : Number(revision),
     acceptance: String(acceptance || ''),
     // Vom Dispatch gesetzt: derselbe Auftrag unter demselben Parent bekommt
@@ -313,8 +350,8 @@ function enqueueBatchInTx(inputs = []) {
   const jobs = list.map((input) => queuedJob({ ...(input || {}), batchId: input?.batchId || batchId }))
   for (const job of jobs) {
     run(
-      `INSERT INTO jobs(id, run_id, role, task, context, model, thread_id, state, created_at, approvals, session_id, parent_id, workspace, replaces_job_id, mission_id, revision, acceptance, dedupe_key, batch_id, job_kind, target_agent_key, source_job_id, skill_outjob, priority)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO jobs(id, run_id, role, task, context, model, thread_id, state, created_at, approvals, session_id, parent_id, workspace, replaces_job_id, mission_id, repo_id, revision, acceptance, dedupe_key, batch_id, job_kind, target_agent_key, source_job_id, skill_outjob, priority)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       job.id,
       runtime.runId(),
       job.role,
@@ -329,6 +366,7 @@ function enqueueBatchInTx(inputs = []) {
       job.workspace,
       job.replacesJobId,
       job.missionId,
+      job.repoId,
       job.revision,
       job.acceptance,
       job.dedupeKey,

@@ -121,6 +121,30 @@ lokale Klone unter `factory/data/github/` mit verwalteten Worktrees je
 Branch. Nur ein Klon der Fabrik selbst darf Arbeitsbaum einer Mission sein;
 Write-Guards prüfen die Bindung je Job.
 
+### Issue lösen in einem Schritt
+
+Repo verbinden (`POST /api/github/connect/gh`, dann
+`POST /api/github/repos/connect` mit `fullName`), danach einen Job mit
+`repo`-Bindung senden — kein Workspace auf den Klon-Pfad registrieren und
+keine Mission von Hand bauen:
+
+```bash
+curl -X POST http://127.0.0.1:7717/api/jobs -H 'Content-Type: application/json' -d '{
+  "role": "editor",
+  "repo": "owner/name",
+  "task": "Issue owner/name#42: ...",
+  "acceptance": "npm test grün; nur die genannten Dateien geändert"
+}'
+```
+
+Die Queue löst `repo` gegen die verbundenen Repos auf (unbekannt = 400 mit
+`feld: repo`), persistiert `repo_id` am Job und gibt Schreibrollen die
+`edit`-Freigabe für genau diesen Klon. Der Turn setzt Arbeitsbaum und
+Schreibziel auf den Klon (`job.worktree`-Trace mit `grund: repo_gebunden`);
+die GitHub-Werkzeuge `github_issues`/`github_issue` lesen die Bindung aus
+derselben Zeile. Das Ergebnis ist ein Diff auf `Factory-Branch` im Klon —
+prüfen mit `git -C factory/data/github/repos/<owner__name> diff`.
+
 ### Branch-, Diff- und PR-Übersicht
 
 Die GitHub-Ansicht listet Branches, PRs und Diffs der verbundenen Repos;

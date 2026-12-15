@@ -982,6 +982,22 @@ const RULES = [
       : 'Die Prüfung des Zweigs ist gelaufen.' }),
   },
   {
+    // Issue-Suche der Fabrik: die Liste ist der belegbare Anfang der Arbeit,
+    // erst die Auswahl macht daraus einen Auftrag.
+    test: (t) => t === 'github.issues.listed',
+    say: (d) => ({
+      was: `Die Fabrik hat die Issues von ${d.repo || 'dem verbundenen Repository'} durchsucht${Number.isFinite(d.count) ? ` und ${d.count} Treffer gefunden` : ''}.`,
+      warum: 'Die Auswahl kommt aus der GitHub-Suche, nicht aus einer Vermutung.',
+    }),
+  },
+  {
+    test: (t) => t === 'github.issue.selected',
+    say: (d) => ({
+      was: `Die Fabrik hat Issue ${d.repo && d.number ? `${d.repo}#${d.number}` : 'aus dem verbundenen Repository'} als Arbeitsgrundlage gewählt.`,
+      warum: 'Nur ein gewähltes Issue wird zur Aufgabe, die Suche allein nicht.',
+    }),
+  },
+  {
     test: (t) => t === 'forum.post_error',
     say: () => ({ was: 'Eine Chronik-Meldung konnte nicht geschrieben werden; der Vorgang selbst lief weiter.' }),
   },
