@@ -58,6 +58,7 @@ function runCommand(command, cwd, env) {
       resolve({ durationMs: Date.now() - started, shell: shell.name, ...result })
     }
     const timer = setTimeout(() => {
+      // Aufraeumen: das Kind kann beim Timeout schon beendet sein.
       try { child?.kill('SIGKILL') } catch {}
       finish({ ok: false, exit: null, timedOut: true, stdout: clip(stdout), stderr: clip(`${stderr}\n[Timeout ${TIMEOUT_MS} ms]`.trim()) })
     }, TIMEOUT_MS)
@@ -97,6 +98,7 @@ export async function runShellTool(args = {}, context = {}) {
     env.COREPACK_HOME = process.env.COREPACK_HOME || COREPACK_HOME
     result = await runCommand(command, real, env)
   } finally {
+    // Aufraeumen: ein Temp-HOME darf das Ergebnis nicht verdecken.
     try { await import('node:fs').then(({ rmSync }) => rmSync(home, { recursive: true, force: true })) } catch {}
   }
   return {

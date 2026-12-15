@@ -58,7 +58,7 @@ export const AREAS = Object.freeze({
     suites: ['uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'portraits', 'uiRuntimeContract', 'ereignisSprache', 'signalBatch', 'uiScheduler'],
   },
   mission: {
-    prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/lib/atomizer/', 'factory/contracts/'],
+    prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/lib/atomizer/', 'factory/lib/atomizer.mjs', 'factory/contracts/'],
     suites: ['mission', 'missionMarkers', 'missionOrphan', 'battlePath', 'battleMandatory', 'contractPlan', 'contractAdvance', 'gate', 'contractSchema', 'contractFields', 'plan', 'rightsGuard', 'escalationClose'],
   },
   db: {
@@ -68,11 +68,15 @@ export const AREAS = Object.freeze({
   tools: {
     prefixes: [
       'factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs',
+      // Die Editor-Shell und ihre Runtime/Policy sind Werkzeuge, keine
+      // Orchestrator-Logik; ihre Rechte und Testlaeufe pruefen hooks,
+      // tool-calls und preflight.
+      'factory/lib/shell-',
       // Die Schreibgrenze: tools.mjs und hooks.mjs pruefen jeden Schreibziel
       // dagegen. Ein Fehler hier ist ein Tool-Fehler, kein Orchestrator.
       'factory/lib/write-guard.mjs',
     ],
-    suites: ['tools', 'toolCalls', 'safeEnv', 'pathsGuard', 'editRequired', 'editApproval', 'mcpSchemas'],
+    suites: ['tools', 'toolCalls', 'safeEnv', 'pathsGuard', 'editRequired', 'editApproval', 'mcpSchemas', 'hooks', 'preflight'],
   },
   patches: {
     prefixes: ['factory/lib/patch', 'factory/lib/patches/', 'factory/lib/paths-guard.mjs'],
@@ -95,7 +99,7 @@ export const AREAS = Object.freeze({
   skills: {
     // `factory/skill/` sind die Markdown-Anleitungen; die Laufzeit-Skripte
     // lesen sie als Eingabe. Ein Tippfehler dort ist ein Skill-Fehler.
-    prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/progression.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'skill/', 'factory/skill/'],
+    prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/progression.mjs', 'factory/lib/progression/coins.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'factory/lib/project-intelligence/', 'factory/lib/habit-patterns.mjs', 'factory/lib/gacha.mjs', 'skill/', 'factory/skill/'],
     suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'skillScripts', 'rankingQualityRisk', 'rankingCostRisk'],
   },
   analytics: {
