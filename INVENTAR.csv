@@ -127,7 +127,7 @@
 "docs/images/warteschlange.png","docs","240076","0","png","—"
 "docs/testlauf-2026-12-14-voll.md","docs","1612","48","md","Vollständiger Testlauf vom 2026-12-14"
 "docs/UI-ARCHITECTURE.md","docs","9497","176","md","UI-Architektur"
-"docs/UI-DESIGN-BUEHNE.md","docs","7637","132","md","Design der Bühne (Chat wird Spiel)"
+"docs/UI-DESIGN-BUEHNE.md","docs","16528","304","md","Design der Bühne (Chat wird Spiel)"
 "factory/.env.example","factory (Dateien)","4045","102","example","EXAMPLE"
 "factory/bench/engine.mjs","factory/bench","5874","140","mjs","Engine: Aufgaben und Arme paaren, rotieren, Mock oder Live ausfuehren,"
 "factory/bench/errors.mjs","factory/bench","1742","36","mjs","Feste Fehlerklassen. Kein Freitext: wer eine neue Klasse braucht, erweitert"
