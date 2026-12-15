@@ -309,7 +309,7 @@ export function NeuApp() {
 
         {view === 'chat' ? (
           <div className="n-panel-col">
-            {status.error ? <p className="n-card n-note-bad" role="status">Verbindung gestört: {status.error}</p> : null}
+            {health.error ? <p className="n-card n-note-bad" role="status">Verbindung gestört: {health.error}</p> : null}
             <Chat
               messages={messages}
               onSend={onSend}

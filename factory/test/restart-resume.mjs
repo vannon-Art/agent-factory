@@ -242,6 +242,14 @@ try {
     const starvedRow = get(`SELECT id FROM jobs WHERE replaces_job_id = 'job-starve-9'`)
     ok('continuation.sweep_no_starvation', sweptStarved.queued >= 1 && Boolean(starvedRow),
       `queued=${sweptStarved.queued} row=${starvedRow?.id || 'none'}`)
+    // Erledigt ist erledigt: Hat ein Vorgaenger eine abgeschlossene
+    // Fortsetzung, spawnt der Sweep nicht immer wieder neu. Sonst dreht
+    // sich die Kette endlos, weil der Vorgaenger fuer immer blocked/96
+    // bleibt, obwohl seine Arbeit laengst fertig ist.
+    insertJob(run, 'job-done-chain-1', { state: 'blocked', exit: 96, approvals: '["edit"]' })
+    insertJob(run, 'job-done-chain-2', { state: 'complete', exit: 0, replaces_job_id: 'job-done-chain-1', approvals: '["edit"]' })
+    const resolved = await queueOpenContinuation('job-done-chain-1')
+    ok('continuation.completed_successor_resolves', resolved === null, String(resolved?.id || 'null'))
     insertJob(run, 'job-done-1', { state: 'complete', exit: 0 })
     const none = await queueOpenContinuation('job-done-1')
     ok('continuation.ignores_terminal_done', none === null, String(none?.id || 'null'))

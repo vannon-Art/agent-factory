@@ -219,6 +219,15 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     job.id,
   )
   if (active) return { id: active.id, deduped: true, replacesJobId: job.id }
+  // Erledigt ist erledigt: Hat eine Fortsetzung den Auftrag abgeschlossen,
+  // ist dieser Vorgaenger durch sie ersetzt — auch wenn seine eigene Zeile
+  // fuer immer blocked/96 bleibt. Sonst spawnt der Sweep nach jedem
+  // Abschluss erneut und die Kette dreht endlos weiter.
+  const completedSuccessor = get(
+    `SELECT id FROM jobs WHERE replaces_job_id = ? AND state IN ('complete', 'complete_with_warnings') LIMIT 1`,
+    job.id,
+  )
+  if (completedSuccessor) return null
   const depth = continuationDepth(job)
   if (depth >= MAX_OPEN_CONTINUATIONS) {
     await trace('continuation.limit_reached', { jobId: job.id, role: job.role, depth, quelle: source })

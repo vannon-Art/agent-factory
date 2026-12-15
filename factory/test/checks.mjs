@@ -1758,6 +1758,7 @@ export const REQUIRED = {
     "remote.unverified_not_success",
   ],
   "restartResume": [
+    "continuation.completed_successor_resolves",
     "continuation.contract95_spawned",
     "continuation.deduped",
     "continuation.depth_limit",

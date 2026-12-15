@@ -9688,6 +9688,19 @@ function Ye() {
 function Xe(e, t) {
 	let [n, r] = (0, _.useState)(() => Ye());
 	return (0, _.useEffect)(() => {
+		if (!e || !n) return;
+		let t = !0;
+		return j("/api/sessions/" + encodeURIComponent(n)).catch((e) => {
+			if (t && e.code === "not_found") {
+				try {
+					localStorage.removeItem(Je);
+				} catch {}
+				r(null);
+			}
+		}), () => {
+			t = !1;
+		};
+	}, [e, n]), (0, _.useEffect)(() => {
 		if (!e || n) return;
 		let i = !0;
 		return ke("Chat " + (/* @__PURE__ */ new Date()).toLocaleDateString("de-DE")).then((e) => {
@@ -17470,10 +17483,10 @@ function aa() {
 					]
 				}), n === "chat" ? /* @__PURE__ */ (0, L.jsxs)("div", {
 					className: "n-panel-col",
-					children: [ce.error ? /* @__PURE__ */ (0, L.jsxs)("p", {
+					children: [se.error ? /* @__PURE__ */ (0, L.jsxs)("p", {
 						className: "n-card n-note-bad",
 						role: "status",
-						children: ["Verbindung gestört: ", ce.error]
+						children: ["Verbindung gestört: ", se.error]
 					}) : null, /* @__PURE__ */ (0, L.jsx)(nn, {
 						messages: Le,
 						onSend: Ue,
