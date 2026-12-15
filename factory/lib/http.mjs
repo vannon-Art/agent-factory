@@ -74,6 +74,9 @@ const STATUS_BY_CODE = {
   // GitHub-Konnektor: fehlende Konfiguration ist ein Nutzungsfehler, ein
   // abgelehnter Token ein Auth-Fehler, ein GitHub-Ausfall ein Gateway-Fehler.
   github_not_configured: 409, github_unauthorized: 401, github_rate_limited: 429, github_error: 502,
+  // Zu wenig Coins ist ein Nutzungsfehler (402), kein Serverfehler: ohne
+  // diese Zuordnung meldete der Gacha-Zug einen 500er beim Leerziehen.
+  coins_insufficient: 402,
 }
 
 export function statusFor(error) {

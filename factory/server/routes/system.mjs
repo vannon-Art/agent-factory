@@ -18,6 +18,7 @@ import {
   addKey, deleteKey, fetchProviderModels, removeKeyAt, removeProviderModel, saveKey, saveProviderModel, setProvider, setRouteStrategy, testProviderKey,
 } from '../../lib/provider-settings.mjs'
 import { progressionSnapshot, mintCoins, coinView } from '../../lib/progression.mjs'
+import { gachaView, pullGacha } from '../../lib/gacha.mjs'
 import { recentSkillActivations } from '../../lib/skills.mjs'
 import { guildSnapshot, setGuildSelection } from '../../lib/guild.mjs'
 import { relationSnapshot } from '../../lib/relation.mjs'
@@ -173,6 +174,19 @@ export async function systemRoutes({ req, res, url, route }) {
   if (route === '/api/coins' && req.method === 'GET') {
     mintCoins()
     json(res, 200, coinView(clampCount(url.searchParams.get('limit'), 20, 1, 100)))
+    return true
+  }
+
+  if (route === '/api/gacha' && req.method === 'GET') {
+    json(res, 200, gachaView(clampCount(url.searchParams.get('limit'), 20, 1, 100)))
+    return true
+  }
+
+  if (route === '/api/gacha/pull' && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    const result = pullGacha({ requestId: body?.requestId })
+    json(res, result.duplicate ? 200 : 201, result)
     return true
   }
 

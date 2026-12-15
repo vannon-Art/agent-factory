@@ -63,6 +63,39 @@ export function mintCoins() {
   return minted
 }
 
+// Atomare Abbuchung: Belegschluessel `spend:<requestId>` macht Wiederholung
+// wirkungslos (zweiter Aufruf meldet duplicate statt erneut zu buchen),
+// der Kontostand kann nie negativ werden. Laeuft in der umgebenden
+// Transaktion mit, wenn der Aufrufer bereits eine geoeffnet hat.
+export function spendCoins({ amount, requestId, reason = '', role = null, agentId = null } = {}) {
+  const ref = `spend:${String(requestId || '').trim()}`
+  if (!String(requestId || '').trim()) {
+    throw Object.assign(new Error('requestId ist Pflicht (Idempotenz-Schlüssel)'), { code: 'bad_request' })
+  }
+  const value = Math.trunc(Number(amount || 0))
+  if (!Number.isFinite(value) || value <= 0) {
+    throw Object.assign(new Error('Betrag ist ungültig'), { code: 'bad_request' })
+  }
+  return tx(() => {
+    const existing = get('SELECT * FROM coin_ledger WHERE ref_key = ?', ref)
+    if (existing) return { entry: existing, charged: 0, duplicate: true }
+    const balance = balanceNow()
+    if (balance < value) {
+      throw Object.assign(
+        new Error(`Zu wenig Coins: ${balance} vorhanden, ${value} nötig`),
+        { code: 'coins_insufficient', status: 402 },
+      )
+    }
+    run(
+      `INSERT INTO coin_ledger
+       (ref_key, kind, amount, balance_after, role, agent_id, ref_id, reason, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ref, 'spend', -value, balance - value, role, agentId, String(requestId), reason, nowIso(),
+    )
+    return { entry: get('SELECT * FROM coin_ledger WHERE ref_key = ?', ref), charged: value, duplicate: false }
+  }, 'global')
+}
+
 export function coinView(limit = 20) {
   const totals = get(
     `SELECT COALESCE(SUM(amount), 0) AS balance,
