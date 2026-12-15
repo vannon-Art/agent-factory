@@ -34,7 +34,7 @@ CONTRACT:
     { "path": "factory/lib/domain/contract.mjs", "line": 1, "note": "Contract-Domaene" },
     { "path": "factory/lib/mission.mjs", "line": 492, "note": "stageGate verlangt Evidence für implement" },
     { "path": "README.md", "line": 79, "note": "Release-Gate Kontext" },
-    { "path": "todo.md", "line": 413, "note": "Release-Gate Push-Freigabe" }
+    { "path": "factory/lib/mission/advance.mjs", "line": 370, "note": "Release-Gate: Push-Stufe ist kein Modelljob, persistentes Release-Gate" }
   ],
   "board": {
     "state": "working",

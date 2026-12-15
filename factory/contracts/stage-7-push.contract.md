@@ -31,7 +31,7 @@ CONTRACT:
     { "path": "factory/lib/mission.mjs", "line": 63, "note": "Stage-Definition push" },
     { "path": "factory/lib/domain/contract.mjs", "line": 1, "note": "Contract-Domaene" },
     { "path": "README.md", "line": 79, "note": "Release-Gate: Push als manueller Freigabeschritt, kein Modelljob" },
-    { "path": "todo.md", "line": 413, "note": "Release-Gate: manuell Default, autonomous nur Arbeitsbranch ≠ main" }
+    { "path": "factory/lib/mission/advance.mjs", "line": 370, "note": "Release-Gate: Push-Stufe ist kein Modelljob, persistentes Release-Gate" }
   ],
   "board": {
     "state": "working",
