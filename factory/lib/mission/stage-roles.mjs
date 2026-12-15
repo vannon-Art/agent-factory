@@ -31,7 +31,7 @@ export function stageRoleDirective(stage) {
       ? ' Stufe plan-review ist reine Falsifikation: genau ein Auftrag an department-manager, dieser darf hoechstens drei Pruefer (evil-twin, red-team oder static-analyst) beauftragen, keine team-lead-Kette, keine Schreibauftraege; danach liefert der department-manager das Stufen-Ergebnis.'
       : ''
   const managerNote = managers ? ` Zulaessige Manager-Zwischenebene: ${managers.join(', ')}.` : ' Manager sind als Zwischenebene erlaubt.'
-  return `MISSION-STUFE ${id}: Erlaubte Arbeitsrollen in dieser Stufe: ${allowed.join(', ')}.${managerNote} dispatch_job und dispatch_jobs an andere Rollen werden abgelehnt.${planNote}`
+  return `MISSION-STUFE ${id}: Erlaubte Arbeitsrollen in dieser Stufe: ${allowed.join(', ')}.${managerNote} Fuer den Orchestrator ist der erste Schritt dispatch_job oder dispatch_jobs an die zulaessige Manager-Zwischenebene; er ist keine Arbeits- oder Pruefrolle und ein Contract ohne Kind-Job ist ungueltig (Exit 95). Dispatch an Arbeitsrollen ausserhalb dieser Liste wird abgelehnt.${planNote}`
 }
 
 // Fuer Tool-Schema: erlaubte Manager plus Arbeitsrollen der Stufe.
