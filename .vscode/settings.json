@@ -1,0 +1,14 @@
+{
+  // Editor-Preview der Factory-UI. Der Daemon (7717) liefert /api + Bundle;
+  // Live Preview (ms-vscode.live-server) zeigt dieselbe Seite in der
+  // Editor-Fläche (Simple Browser). Kein eigener Port-Konflikt: die
+  // Preview nutzt den Daemon-Port nicht als Static-Server, sondern lädt
+  // die URL im integrierten Browser. Recorder: factory/web/neu/recorder.mjs
+  // (Knopf „Aufnahme“ oder ?record=1). Siehe artifacts/recordings/README.md.
+  "livePreview.defaultPreviewPath": "/",
+  "livePreview.useIntegratedBrowser": true,
+  "livePreview.openPreviewTarget": "internalPreview",
+  "livePreview.autoRefreshPreview": true,
+  "livePreview.serverKeepAliveAfterEmbeddedPreviewClose": true,
+  "livePreview.showServerStatusNotifications": true
+}

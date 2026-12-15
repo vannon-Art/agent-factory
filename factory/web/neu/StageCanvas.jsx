@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { buildGraph, stepPhysics, syncTargets, byDepth, depthScale } from './stage-graph.mjs'
-import { portraitCache, figureCache, hasFigureArt } from './portraits.js'
+import { nameFor } from '../../ui/cast.js'
+import { emotionCache } from './portraits.js'
+import { drawBackdrop } from './stage-backdrop.mjs'
+import { drawEdges, drawNodes, drawPackets, drawForeground } from './stage-draw.mjs'
 
 // Canvas-Bühne: der Graph ist die Hauptfläche. Drei Ebenen (Raumplatte,
 // Graph, Vordergrund) mit Parallax, Tiefensortierung und Kamera-Feder.
@@ -8,30 +11,20 @@ import { portraitCache, figureCache, hasFigureArt } from './portraits.js'
 // Bewegungsregel: keine Dauerdekoration. Jeder Poll ist ein Ereignis und
 // schickt einen sichtbaren Tick durch den Graph (Ring, Kantenlauf, Licht).
 // Dazwischen steht das Bild ruhig. Schleifen laufen nur, solange ein echter
-// Zustand (laeuft, wartet, blockiert) sie traegt.
-const NODE_COLORS = {
-  laeuft: '#22d3ee', wartet: '#94a3b8', blockiert: '#f59e0b', fehler: '#f87171', fertig: '#34d399', idle: '#7c86ad',
-}
-// Anime-Hintergrund aus dem Store (keep), passend zur dunklen Bühne.
-const BACKDROP = '/ui/backdrop-desk-night.jpg'
-// Figur steht auf dem Boden: Fuesse am Knoten, Hoehe folgt der Tiefe.
-const backdrop = { image: null, ready: false }
-if (typeof Image !== 'undefined' && !backdrop.image) {
-  backdrop.image = new Image()
-  backdrop.image.decoding = 'async'
-  backdrop.image.onload = () => { backdrop.ready = true }
-  backdrop.image.src = BACKDROP
-}
+// Zustand (laeuft, wartet, blockiert) sie traegt. Farben = Warm-Tokens.
 
 // Deterministischer Startzustand: keine Zufallspositionen, kein Springen beim
 // ersten Bild. Alle Bewegung kommt aus Ereignissen (Poll, fx), nicht aus einem
 // Dekor-Timer.
-export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }) {
+export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectEdge, onStats }) {
   const canvasRef = useRef(null)
   const stateRef = useRef({
     graph: { nodes: [], edges: [] },
     previous: [],
-    camera: { x: 0, y: 0, zoom: 1, vx: 0, vy: 0, targetZoom: 1 },
+    camera: { x: 0, y: 0, zoom: 1, vx: 0, vy: 0, targetZoom: 1, targetX: 0, targetY: 0 },
+    selectedEdge: null,
+    speakingId: null,
+    packets: [],
     pointer: { x: 0, y: 0, active: false },
     drag: null,
     particles: [],
@@ -40,21 +33,40 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
     time: 0,
   })
   const [selected, setSelected] = useState(null)
+  const selectedRef = useRef(null)
+  selectedRef.current = selected
+  // Callbacks per Ref lesen: der Canvas-Effect darf bei Auswahlwechsel oder
+  // neuem Handler nicht abgerissen werden (RAF-Loop + Listener bleiben).
+  const onSelectRef = useRef(onSelect)
+  onSelectRef.current = onSelect
+  const onSelectEdgeRef = useRef(onSelectEdge)
+  onSelectEdgeRef.current = onSelectEdge
+  const onStatsRef = useRef(onStats)
+  onStatsRef.current = onStats
+  const reducedRef = useRef(reduced)
+  reducedRef.current = reduced
 
   // Graphen bei echter Zustandsaenderung neu bauen, Ziele stabil halten.
   useEffect(() => {
     const state = stateRef.current
-    const graph = buildGraph(status, state.size)
+    // Auf Handy-Breite liegt das Chat-Dock unten über der Bühne. Der Graph
+    // belegt nur die Fläche darüber, sonst sind Auftragsknoten und Gilden
+    // hinter dem Dock und nicht antippbar (Befund der Objekt-Abnahme).
+    const layout = { ...state.size }
+    if (typeof window !== 'undefined' && state.size.width < 720) {
+      layout.height = Math.max(260, state.size.height - Math.min(window.innerHeight * 0.42, 380))
+    }
+    const graph = buildGraph(status, layout)
     syncTargets(graph.nodes, state.previous)
     stateRef.current.graph = graph
     stateRef.current.previous = graph.nodes
     // Jede neue Statusantwort ist ein Ereignis: ein Tick durch den Graph.
     stateRef.current.tickAt = performance.now()
     // Bilder vorladen: ein Bild pro Rolle, kein Nachladen im Frame.
+    // Nur runde Porträts — Ganzkörper werden im Graph nicht mehr gezeichnet.
     for (const node of graph.nodes) {
       if (node.kind === 'figure') {
-        portraitCache.get(node.role)
-        figureCache.get(node.role, node.state)
+        emotionCache.get(node.role, node.state)
       }
     }
   }, [status])
@@ -62,7 +74,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
   useEffect(() => {
     if (!fx) return
     const state = stateRef.current
-    const color = NODE_COLORS[fx.kind === 'blocked' ? 'blockiert' : fx.kind === 'level' ? 'fertig' : 'laeuft']
+    const color = fx.kind === 'blocked' ? '#ffbe55' : fx.kind === 'level' ? '#6ef7c8' : '#dcff4a'
     const count = lowPower || reduced ? 0 : 14
     for (let i = 0; i < count; i += 1) {
       state.particles.push({
@@ -73,6 +85,21 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
         life: 1,
         color,
       })
+    }
+    // Demo-Dynamik aus echten Ereignissen: Paket vom Auftrag zur Figur
+    // (Delegation/Zugehörigkeit) + Puls am Ziel. Kein Zufalls-Tick.
+    // Figuren-ID ist 'fig-'+nameFor(role); jobNode.label ist der Aufgabentext.
+    const jobNode = fx.jobId ? state.graph.nodes.find((n) => n.id === 'job-' + fx.jobId) : null
+    const figNode = jobNode
+      ? state.graph.nodes.find((n) => n.id === 'fig-' + nameFor(jobNode.role || 'unbekannt'))
+      : state.graph.nodes.find((n) => n.kind === 'figure' && n.state === 'laeuft')
+    if (jobNode && figNode && !reduced) {
+      state.packets.push({
+        fromId: jobNode.id, toId: figNode.id,
+        label: fx.kind === 'done' ? 'FERTIG' : fx.kind === 'failed' ? 'FEHLER' : 'ARBEIT',
+        color, progress: 0, speed: 0.9,
+      })
+      state.speakingId = figNode.id
     }
   }, [fx, lowPower, reduced])
 
@@ -102,53 +129,6 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
     const onVisibility = () => { visible = !document.hidden }
     document.addEventListener('visibilitychange', onVisibility)
 
-    // Raumplatte mit Parallax. Ohne Bild bleibt der Farbverlauf: neutrale
-    // Darstellung statt eines erfundenen Raums.
-    // Die Raumplatte wird einmal in ein Offscreen-Canvas gemalt und pro Frame
-    // nur noch kopiert. Ein grosses Bild pro Frame zu zeichnen kostete messbar
-    // Bildrate (37 fps); die zusammengesetzte Platte kostet fast nichts.
-    const buildBackdrop = (width, height) => {
-      const off = document.createElement('canvas')
-      off.width = Math.max(1, Math.round(width))
-      off.height = Math.max(1, Math.round(height))
-      const c = off.getContext('2d')
-      const sky = c.createLinearGradient(0, 0, 0, height)
-      sky.addColorStop(0, '#131c3a')
-      sky.addColorStop(0.55, '#0d1428')
-      sky.addColorStop(1, '#080b16')
-      c.fillStyle = sky
-      c.fillRect(0, 0, width, height)
-      if (backdrop.ready) {
-        const image = backdrop.image
-        const scale = Math.max(width / image.width, height / image.height) * 1.12
-        const drawW = image.width * scale
-        const drawH = image.height * scale
-        c.save()
-        c.globalAlpha = 0.66
-        c.drawImage(image, (width - drawW) / 2, (height - drawH) / 2 - 10, drawW, drawH)
-        c.restore()
-        const warm = c.createRadialGradient(width * 0.52, height * 0.4, 10, width * 0.52, height * 0.4, height * 0.75)
-        warm.addColorStop(0, 'rgba(255, 174, 130, 0.14)')
-        warm.addColorStop(0.5, 'rgba(120, 200, 255, 0.05)')
-        warm.addColorStop(1, 'rgba(8, 11, 22, 0.55)')
-        c.fillStyle = warm
-        c.fillRect(0, 0, width, height)
-      }
-      const floor = c.createLinearGradient(0, height * 0.58, 0, height)
-      floor.addColorStop(0, 'rgba(139, 92, 246, 0.06)')
-      floor.addColorStop(0.7, 'rgba(20, 26, 46, 0.7)')
-      floor.addColorStop(1, 'rgba(6, 8, 16, 0.95)')
-      c.fillStyle = floor
-      c.fillRect(0, height * 0.58, width, height * 0.42)
-      state.backdrop = { canvas: off, width, height, hasImage: backdrop.ready }
-    }
-
-    const drawBackdrop = (width, height, par) => {
-      const stale = state.backdrop && backdrop.ready && !state.backdrop.hasImage
-      if (!state.backdrop || stale || state.backdrop.width !== width || state.backdrop.height !== height) buildBackdrop(width, height)
-      ctx.drawImage(state.backdrop.canvas, par.x * 8, par.y * 4)
-    }
-
     const hit = (x, y) => {
       const camera = state.camera
       const nodes = [...state.graph.nodes].sort(byDepth).reverse()
@@ -171,6 +151,9 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
       const camera = state.camera
       camera.zoom += (camera.targetZoom - camera.zoom) * 0.18
       camera.zoom = Math.max(0.6, Math.min(2.2, camera.zoom))
+      // Kamera-Feder: Fokus auf einen Knoten ist ein Ziel, kein Sprung.
+      camera.x += (camera.targetX - camera.x) * 0.12
+      camera.y += (camera.targetY - camera.y) * 0.12
       const clampX = (width * 0.3) / camera.zoom
       const clampY = (height * 0.3) / camera.zoom
       camera.x = Math.max(-clampX, Math.min(clampX, camera.x + camera.vx))
@@ -179,7 +162,26 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
       camera.vy *= 0.86
 
       stepPhysics(state.graph.nodes, dt)
-      drawBackdrop(width, height, state.pointer)
+      // Pakete fortschreiben; Ankunft löst Funken am Ziel aus (Demo).
+      for (let i = state.packets.length - 1; i >= 0; i -= 1) {
+        const pkt = state.packets[i]
+        pkt.progress += pkt.speed * dt
+        if (pkt.progress >= 1) {
+          const target = state.graph.nodes.find((n) => n.id === pkt.toId)
+          if (target && !reduced && !lowPower) {
+            for (let s = 0; s < 8; s += 1) {
+              const angle = Math.random() * Math.PI * 2
+              const spd = 28 + Math.random() * 75
+              state.particles.push({ x: target.x, y: target.y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, life: 1, color: pkt.color })
+            }
+          }
+          // Puls endet mit der Ankunft — sonst bleibt die Figur für immer
+          // im Sprech-Zustand (weiße Umrandung + Blase ohne Ereignis).
+          if (state.speakingId === pkt.toId) state.speakingId = null
+          state.packets.splice(i, 1)
+        }
+      }
+      drawBackdrop(ctx, state, width, height, state.pointer)
       // Tick: der Lauf nach dem letzten Poll ist eine echte Ereignisspur.
       // Nach 1,2 s ist er zu Ende; ohne neuen Poll bewegt sich nichts.
       const tick = state.tickAt ? Math.min(1, (now - state.tickAt) / 1200) : 1
@@ -187,145 +189,11 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
       ctx.translate(-camera.x * camera.zoom, -camera.y * camera.zoom)
       ctx.scale(camera.zoom, camera.zoom)
 
-      const byId = new Map(state.graph.nodes.map((node) => [node.id, node]))
-      // Kanten: Fluss immer sichtbar, bei laufender Arbeit schneller.
-      for (const edge of state.graph.edges) {
-        const a = byId.get(edge.from)
-        const b = byId.get(edge.to)
-        if (!a || !b) continue
-        ctx.strokeStyle = edge.flow ? 'rgba(34,211,238,0.6)' : 'rgba(124,134,173,0.22)'
-        ctx.lineWidth = edge.flow ? 2 : 1
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y)
-        const mx = (a.x + b.x) / 2
-        const my = (a.y + b.y) / 2 - 18
-        ctx.quadraticCurveTo(mx, my, b.x, b.y)
-        ctx.stroke()
-        for (let dot = 0; dot < 2; dot += 1) {
-          const t = (tick * (edge.flow ? 1.4 : 1) + dot * 0.5) % 1
-          const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x
-          const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y
-          ctx.fillStyle = edge.flow ? 'rgba(34,211,238,0.95)' : 'rgba(168,178,216,0.5)'
-          ctx.beginPath()
-          ctx.arc(px, py, edge.flow ? 2.6 : 1.6, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      }
-
-      // Knoten: hinten zuerst, Größe und Schatten folgen der Tiefe.
-      for (const node of [...state.graph.nodes].sort(byDepth)) {
-        const scale = depthScale(node.depth)
-        const radius = (node.radius || 16) * scale
-        const color = NODE_COLORS[node.state] || NODE_COLORS.idle
-        // Schleife nur mit echtem Zustand: arbeitet, wartet, blockiert.
-        const looping = node.state === 'laeuft' || node.state === 'wartet' || node.state === 'blockiert'
-        const breath = !reduced && looping ? Math.sin(state.time * 0.9 + (node.phase || 0)) * 0.05 + 0.05 : 0
-        // Tick-Ring: ein Poll ist ein sichtbares Ereignis, kein Dauerfeuer.
-        if (tick < 1 && !reduced) {
-          ctx.globalAlpha = 0.28 * (1 - tick)
-          ctx.beginPath()
-          ctx.arc(node.x, node.y, radius + tick * 26, 0, Math.PI * 2)
-          ctx.strokeStyle = color
-          ctx.lineWidth = 1.2
-          ctx.stroke()
-          ctx.globalAlpha = 1
-        }
-        ctx.save()
-        ctx.globalAlpha = 0.22 + scale * 0.5
-        ctx.fillStyle = 'rgba(4,6,14,0.55)'
-        ctx.beginPath()
-        ctx.ellipse(node.x, node.y + radius * 0.9, radius * 1.25, radius * 0.36, 0, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.globalAlpha = 1
-
-        if (node.kind === 'figure' && hasFigureArt(node.role)) {
-          // Ganzkörper-Cutout: Füße auf dem Boden, Name darunter.
-          const image = figureCache.get(node.role, node.state)
-          if (image && image.complete && image.naturalWidth) {
-            const h = 132 * scale
-            const w = h * (image.naturalWidth / image.naturalHeight)
-            ctx.globalAlpha = 0.94
-            ctx.drawImage(image, node.x - w / 2, node.y + radius * 0.5 - h, w, h)
-            ctx.globalAlpha = 1
-          }
-          // Zustandsring am Boden.
-          ctx.beginPath()
-          ctx.ellipse(node.x, node.y + radius * 0.6, radius * (1.05 + breath), radius * 0.3, 0, 0, Math.PI * 2)
-          ctx.strokeStyle = color
-          ctx.lineWidth = node.state === 'laeuft' ? 2.4 : 1.4
-          ctx.globalAlpha = 0.55 + breath
-          ctx.stroke()
-          ctx.globalAlpha = 1
-        } else {
-          ctx.beginPath()
-          ctx.arc(node.x, node.y, radius * (1 + breath * 0.5), 0, Math.PI * 2)
-          ctx.fillStyle = 'rgba(20,26,46,0.95)'
-          ctx.fill()
-          ctx.lineWidth = selected === node.id ? 3 : 2
-          ctx.strokeStyle = color
-          ctx.stroke()
-          if (node.kind === 'figure') {
-            const image = portraitCache.get(node.role)
-            if (image && image.complete) {
-              ctx.save()
-              ctx.beginPath()
-              ctx.arc(node.x, node.y, radius - 3, 0, Math.PI * 2)
-              ctx.clip()
-              ctx.drawImage(image, node.x - radius + 3, node.y - radius + 3, (radius - 3) * 2, (radius - 3) * 2)
-              ctx.restore()
-            }
-          }
-          if (node.state === 'laeuft' && !reduced) {
-            ctx.globalAlpha = 0.35 + Math.sin(state.time * 3) * 0.2
-            ctx.beginPath()
-            ctx.arc(node.x, node.y, radius + 4 + breath * 6, 0, Math.PI * 2)
-            ctx.strokeStyle = color
-            ctx.lineWidth = 2
-            ctx.stroke()
-            ctx.globalAlpha = 1
-          }
-        }
-
-        // Beschriftung gecacht messen: kein Text-Layout pro Frame neu.
-        ctx.font = '11px "Mono", monospace'
-        ctx.fillStyle = node.kind === 'guild' ? 'rgba(168,178,216,0.9)' : 'rgba(242,244,255,0.95)'
-        ctx.textAlign = 'center'
-        const labelY = node.kind === 'figure' && hasFigureArt(node.role) ? node.y + radius + 15 : node.y - radius - 8
-        const caption = node.kind === 'guild'
-          ? node.label + ' · ' + node.count
-          : node.kind === 'quest'
-            ? (selected === node.id ? String(node.label || '').slice(0, 28) : '')
-            : String(node.label || '').slice(0, 14)
-        if (caption) {
-          const half = ctx.measureText(caption).width / 2
-          const collides = state.graph.nodes.some((other) => {
-            if (other === node || other.kind !== 'figure') return false
-            return Math.abs(other.x - node.x) < half + 18 && Math.abs(other.y - node.y) < radius + 22
-          })
-          if (!collides) ctx.fillText(caption, node.x, labelY)
-        }
-        ctx.restore()
-      }
+      drawEdges(ctx, state, tick)
+      drawPackets(ctx, state)
+      drawNodes(ctx, state, tick, selectedRef.current, reducedRef.current)
       ctx.restore()
-
-      // Vordergrund: Partikel (nur echte Ereignisse) und Vignette.
-      for (const particle of state.particles) {
-        particle.x += particle.vx * dt
-        particle.y += particle.vy * dt
-        particle.life -= dt * 0.9
-        ctx.globalAlpha = Math.max(0, particle.life)
-        ctx.fillStyle = particle.color
-        ctx.beginPath()
-        ctx.arc(particle.x + state.pointer.x * -0.02, particle.y, 2, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      state.particles = state.particles.filter((particle) => particle.life > 0)
-      ctx.globalAlpha = 1
-      const vignette = ctx.createRadialGradient(width / 2, height * 0.45, height * 0.2, width / 2, height * 0.5, height * 0.85)
-      vignette.addColorStop(0, 'rgba(5,7,14,0)')
-      vignette.addColorStop(1, 'rgba(5,7,14,0.55)')
-      ctx.fillStyle = vignette
-      ctx.fillRect(0, 0, width, height)
+      drawForeground(ctx, state, width, height, dt)
 
       // Messung: Bildrate und langsame Frames, echte Zahlen aus zwei Sekunden.
       frames += 1
@@ -334,7 +202,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
       if (now - state.windowStart >= 2000) {
         const seconds = (now - state.windowStart) / 1000
         state.lastStats = { fps: Math.round(frames / seconds), slow: slowFrames, frames, dpr: Math.min(window.devicePixelRatio || 1, dprCap()) }
-        onStats?.(state.lastStats)
+        onStatsRef.current?.(state.lastStats)
         frames = 0
         slowFrames = 0
         state.windowStart = now
@@ -347,6 +215,29 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
     const pointerPos = (event) => {
       const rect = canvas.getBoundingClientRect()
       return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+    }
+    // Kante treffen: Abstand zur quadratischen Kurve, nicht zur Geraden.
+    const hitEdge = (x, y) => {
+      const camera = state.camera
+      const byId = new Map(state.graph.nodes.map((node) => [node.id, node]))
+      for (const edge of state.graph.edges) {
+        const a = byId.get(edge.from)
+        const b = byId.get(edge.to)
+        if (!a || !b) continue
+        const mx = (a.x + b.x) / 2
+        const my = (a.y + b.y) / 2 - 18
+        let best = Infinity
+        for (let i = 0; i <= 12; i += 1) {
+          const t = i / 12
+          const px = ((1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x - camera.x) * camera.zoom
+          const py = ((1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y - camera.y) * camera.zoom
+          best = Math.min(best, Math.hypot(px - x, py - y))
+        }
+        // 18 px Treffertoleranz: ein Finger trifft ungenauer als ein Zeiger,
+        // die Kante bleibt trotzdem eine gezielte Auswahl.
+        if (best <= 18) return edge
+      }
+      return null
     }
     const onDown = (event) => {
       const point = pointerPos(event)
@@ -383,11 +274,37 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
       }
       state.drag = null
       if (quick && moved && downAt?.node) {
-        setSelected(downAt.node.id)
-        onSelect?.(downAt.node)
+        const node = downAt.node
+        // Zweites Antippen löst den Fokus; die Kamera kehrt in die Mitte.
+        if (selectedRef.current === node.id) {
+          setSelected(null)
+          state.selectedEdge = null
+          state.camera.targetX = 0
+          state.camera.targetY = 0
+          onSelectRef.current?.(null)
+        } else {
+          setSelected(node.id)
+          state.selectedEdge = null
+          const camera = state.camera
+          camera.targetX = node.x - state.size.width / (2 * camera.zoom)
+          camera.targetY = node.y - state.size.height / (2 * camera.zoom)
+          onSelectRef.current?.(node)
+        }
       } else if (quick && moved && !downAt?.node) {
-        setSelected(null)
-        onSelect?.(null)
+        const edge = hitEdge(point.x, point.y)
+        if (edge) {
+          setSelected(null)
+          state.selectedEdge = edge.id || edge.from + edge.to
+          onSelectRef.current?.(null)
+          onSelectEdgeRef.current?.(edge)
+        } else {
+          setSelected(null)
+          state.selectedEdge = null
+          state.camera.targetX = 0
+          state.camera.targetY = 0
+          onSelectRef.current?.(null)
+          onSelectEdgeRef.current?.(null)
+        }
       }
       downAt = null
     }
@@ -399,8 +316,9 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
       state.camera.vx = 0
       state.camera.vy = 0
       state.camera.targetZoom = 1
-      state.camera.x = 0
-      state.camera.y = 0
+      state.camera.targetX = 0
+      state.camera.targetY = 0
+      state.selectedEdge = null
       for (const node of state.graph.nodes) node.pinned = false
     }
     canvas.addEventListener('pointerdown', onDown)
@@ -421,19 +339,11 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onStats }
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('dblclick', onDouble)
     }
-  }, [lowPower, onSelect, reduced, selected, onStats])
+  }, [lowPower])
 
-  const node = selected ? stateRef.current.graph.nodes.find((entry) => entry.id === selected) : null
   return (
     <div className="n-canvas-wrap">
-      <canvas ref={canvasRef} className="n-canvas" aria-label="Spielbühne mit Figuren, Aufträgen und Gilden. Tippen wählt, Ziehen verschiebt, Doppelklick setzt zurück." role="img" />
-      {node ? (
-        <div className="n-canvas-card" role="status">
-          <b>{node.label}</b>
-          <span>{node.kind === 'quest' ? 'Auftrag' : node.kind === 'guild' ? 'Gilde' : 'Figur'} · {node.stateWord}</span>
-          {node.task ? <p>{String(node.task).slice(0, 140)}</p> : null}
-        </div>
-      ) : null}
+      <canvas ref={canvasRef} className="n-canvas" aria-label="Spielbühne mit Figuren, Aufträgen und Gilden. Tippen wählt und zentriert, Ziehen verschiebt, Pinnen hält fest, Doppelklick setzt zurück. Tastatur: Figuren in der Legende unten." role="img" />
     </div>
   )
 }

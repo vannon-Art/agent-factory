@@ -37,7 +37,7 @@ export const CORE = Object.freeze([
   },
   {
     id: 'vannon', role: 'main', name: 'Vannon', tone: 'handwerklich',
-    accent: '#ffae82', perspective: 'Der Solo Developer', aliases: ['legacy-vannon'],
+    accent: '#ffae82', perspective: 'Der Schmiedemeister', aliases: ['legacy-vannon'],
   },
   {
     id: 'lhytaria', role: 'editor', name: 'Lhytaria', tone: 'bestimmt',

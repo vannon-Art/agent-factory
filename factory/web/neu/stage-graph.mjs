@@ -84,8 +84,19 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
       x, y: height * 0.7,
       radius: 13,
     })
-    edges.push({ from: id, to: 'fig-' + name, flow: group === 'laeuft' ? 1 : 0 })
-    if (job.parentId) edges.push({ from: 'job-' + job.parentId, to: id, flow: group === 'laeuft' ? 0.8 : 0 })
+    // Jede Kante hat eine benennbare Bedeutung: Zugehörigkeit oder Delegation.
+    // Energie fliesst nur, wenn der Auftrag wirklich arbeitet.
+    edges.push({
+      id: id + '->fig-' + name, from: id, to: 'fig-' + name, flow: group === 'laeuft' ? 1 : 0,
+      meaning: 'Auftrag gehört zur Figur', fromLabel: String(job.task || job.id).slice(0, 40), toLabel: name,
+    })
+    if (job.parentId) {
+      edges.push({
+        id: 'job-' + job.parentId + '->' + id, from: 'job-' + job.parentId, to: id,
+        flow: group === 'laeuft' ? 0.8 : 0, meaning: 'Delegation: Elternauftrag an Kindauftrag',
+        fromLabel: 'Auftrag ' + job.parentId, toLabel: 'Auftrag ' + job.id,
+      })
+    }
   })
 
   // 3. Gilden: eine ruhige Reihe am unteren Rand, nur Zahl und Name.
@@ -128,19 +139,30 @@ export function stepPhysics(nodes, dt) {
     if (node.dragging || node.pinned) continue
     // Keine Dauer-Drift: Positionen folgen dem Ziel und dem Ereignis, nicht
     // einem Dekor-Timer. Ein neuer Zustand setzt ein neues Ziel.
+    // Frame-unabhängig: Feder mit dt skalieren, sonst ruckelt es bei
+    // schwankender Bildrate (Flackern bei 30/60 fps Wechsel).
     const dx = (node.tx ?? node.x) - node.x
     const dy = (node.ty ?? node.y) - node.y
-    node.vx = (node.vx || 0) + dx * 0.16
-    node.vy = (node.vy || 0) + dy * 0.16
-    node.vx *= 0.78
-    node.vy *= 0.78
-    node.x += node.vx * dt * 60 * 0.016
-    node.y += node.vy * dt * 60 * 0.016
+    const k = Math.min(1, dt * 10)
+    node.vx = (node.vx || 0) + dx * 0.16 * k * 6
+    node.vy = (node.vy || 0) + dy * 0.16 * k * 6
+    const damp = Math.pow(0.78, dt * 60)
+    node.vx *= damp
+    node.vy *= damp
+    node.x += node.vx * dt
+    node.y += node.vy * dt
+    // Stillstand erkennen: winzige Restbewegung auf null setzen, sonst
+    // zittern Knoten am Ziel sichtbar (Mikro-Flackern).
+    if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) { node.vx = 0; node.vy = 0 }
   }
 }
 
 // Zielpositionen setzen: stabil, nur bei echter Zustandsaenderung neu.
 // Gepinnte Knoten behalten ihre Position ueber Polls hinweg.
+// WICHTIG (Flackern): Ein Knoten, der schon existiert, behält seine
+// aktuelle Position als Ziel — NICHT die frisch berechnete Layout-Position.
+// Sonst springt jede Figur bei jedem Poll (2,5 s) an ihre Layout-Stelle
+// zurück und die Feder zieht sie wieder los: sichtbares Flackern.
 export function syncTargets(nodes, previous) {
   const before = new Map((previous || []).map((node) => [node.id, node]))
   for (const node of nodes) {
@@ -151,11 +173,19 @@ export function syncTargets(nodes, previous) {
       node.ty = old.y
       node.x = old.x
       node.y = old.y
+    } else if (old) {
+      // Bestehende Figur: an Ort und Stelle bleiben (Ziel = Ist-Position).
+      // Nur Geschwindigkeit übernehmen, damit die Feder ruhig ausläuft.
+      node.tx = old.x
+      node.ty = old.y
+      node.x = old.x
+      node.y = old.y
+      node.vx = old.vx || 0
+      node.vy = old.vy || 0
     } else {
-      node.tx = old ? old.x : node.x
-      node.ty = old ? old.y : node.y
+      node.tx = node.x
+      node.ty = node.y
     }
-    if (!old) { node.x = node.tx; node.y = node.ty }
   }
   return nodes
 }
