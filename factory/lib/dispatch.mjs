@@ -75,16 +75,25 @@ export function stageRoleProblem(stage, role) {
   return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager als Zwischenebene)`
 }
 
-// In der Planstufe wird genau ein Plan-Auftrag an den department-manager
-// vergeben. Weitere Delegation nach dem ersten Kind wuerde die read-only-Stufe
-// mit Implementierungsauftraegen fluten; der Orchestrator muss stattdessen den
-// Plan-Contract liefern. Reparaturen mit replaces_job_id bleiben erlaubt.
+// In Planung und Plan-Review vergibt der Orchestrator genau einen Auftrag an
+// den department-manager. Weitere Delegation wuerde die read-only-Stufen mit
+// parallelen Manager-Baeumen fluten und die Stufe in den Watchdog treiben;
+// der Orchestrator muss stattdessen den Plan-Contract liefern bzw. das
+// Falsifikationsergebnis abwarten. Reparaturen mit replaces_job_id bleiben
+// erlaubt. Die Grenze zaehlt den bestehenden Baum und den aktuellen Batch.
 function planChildLimitProblem(managerRole, context, entries, stage) {
-  if (String(stage || '') !== 'plan' || managerRole !== 'orchestrator') return null
-  if (!entries.some((entry) => !entry.replacesJobId)) return null
+  const id = String(stage || '')
+  if ((id !== 'plan' && id !== 'plan-review') || managerRole !== 'orchestrator') return null
+  const fresh = entries.filter((entry) => !entry.replacesJobId && entry.role === 'department-manager')
+  if (!fresh.length) return null
+  if (fresh.length > 1) {
+    return `Stufe ${id}: genau ein Auftrag an department-manager ist erlaubt; ${fresh.length} Eintraege im Batch abgelehnt.`
+  }
   const existing = get("SELECT id FROM jobs WHERE parent_id = ? AND role = 'department-manager' LIMIT 1", context.jobId)
   if (!existing) return null
-  return 'Stufe plan: der Plan-Auftrag ist bereits an department-manager vergeben; liefere den Plan-Contract mit plan.steps statt weiterer Delegation.'
+  return id === 'plan'
+    ? 'Stufe plan: der Plan-Auftrag ist bereits an department-manager vergeben; liefere den Plan-Contract mit plan.steps statt weiterer Delegation.'
+    : 'Stufe plan-review: der Falsifikationsauftrag ist bereits an department-manager vergeben; warte auf das Ergebnis statt weiterer Delegation.'
 }
 
 function validateEntries(managerRole, entries, missionStage = '') {

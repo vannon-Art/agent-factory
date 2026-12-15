@@ -14,7 +14,10 @@ export const STAGE_ROLES = Object.freeze({
 // In der Planstufe ist nur der department-manager als Zwischenebene erlaubt:
 // eine team-lead-Kette wuerde Implementierungsauftraege in die read-only-Stufe
 // tragen, die dort nur als blockierte Atomizer enden.
-export const STAGE_MANAGER_ROLES = Object.freeze({ plan: ['department-manager'] })
+export const STAGE_MANAGER_ROLES = Object.freeze({
+  plan: ['department-manager'],
+  'plan-review': ['department-manager'],
+})
 
 // Prompt-Zeile fuer Manager: nennt die in dieser Stufe zulaessigen Rollen.
 export function stageRoleDirective(stage) {
@@ -24,7 +27,9 @@ export function stageRoleDirective(stage) {
   const managers = STAGE_MANAGER_ROLES[id] || null
   const planNote = id === 'plan'
     ? ' Stufe plan ist reine Planung: genau ein Plan-Auftrag an department-manager, keine team-lead-Kette, keine Implementierungs- oder Schreibauftraege; Plan nur als Text/JSON im Ergebnis, keine Datei anlegen. Nach Rueckkehr des Plan-Kindes sofort Plan-Contract mit plan.steps liefern.'
-    : ''
+    : id === 'plan-review'
+      ? ' Stufe plan-review ist reine Falsifikation: genau ein Auftrag an department-manager, keine team-lead-Kette, keine Schreibauftraege; der department-manager prueft den Plan mit evil-twin, red-team oder static-analyst und liefert danach das Stufen-Ergebnis.'
+      : ''
   const managerNote = managers ? ` Zulaessige Manager-Zwischenebene: ${managers.join(', ')}.` : ' Manager sind als Zwischenebene erlaubt.'
   return `MISSION-STUFE ${id}: Erlaubte Arbeitsrollen in dieser Stufe: ${allowed.join(', ')}.${managerNote} dispatch_job und dispatch_jobs an andere Rollen werden abgelehnt.${planNote}`
 }
