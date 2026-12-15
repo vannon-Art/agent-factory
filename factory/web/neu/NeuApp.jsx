@@ -176,7 +176,7 @@ export function NeuApp() {
     setLocalMessages((rows) => [...rows, { key: 'local-' + Date.now(), at: new Date().toISOString(), who: 'Shinon', role: 'orchestrator', tone, text }])
   }, [])
 
-  const onSend = useCallback(async (text, targetRole) => {
+  const onSend = useCallback(async (text, targetRole, modelPin) => {
     unlockSound()
     playSound('send', { enabled: settings.sound, reduced })
     pushUser(text, targetRole || null)
@@ -197,7 +197,7 @@ export function NeuApp() {
         setNotice({ tone: 'ok', text: 'Antwort an ' + intent.jobId + ' gesendet' })
       } else {
         const role = targetRole || roleFromHint(text)
-        const created = await enqueueJob({ role, task: text, sessionId: sessionId || undefined })
+        const created = await enqueueJob({ role, task: text, sessionId: sessionId || undefined, ...(modelPin ? { model: modelPin } : {}) })
         setNotice({ tone: 'ok', text: 'Angenommen als ' + nameFor(role) + ' · ' + (created?.id || 'ohne Kennung') })
       }
     } catch (error) {
