@@ -162,4 +162,23 @@ export const SKILLS_SQL = `
   );
   CREATE INDEX IF NOT EXISTS skill_combo_stats_weight ON skill_combo_stats(agent_id, combo_weight DESC);
 
+  -- Agent Coins: eigener idempotenter Ledger. Mint-Eintraege entstehen aus
+  -- echten XP (4 XP = 1 Coin je Rolle, Zielstand im ref_key); Ausgaben sind
+  -- negative Eintraege mit eigenem Belegschluessel. balance_after ist der
+  -- Kontostand nach diesem Eintrag, nie eine UI-Rechnung.
+  CREATE TABLE IF NOT EXISTS coin_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ref_key TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL,
+    amount INTEGER NOT NULL,
+    balance_after INTEGER NOT NULL,
+    role TEXT,
+    agent_id TEXT,
+    ref_id TEXT,
+    reason TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS coin_ledger_created ON coin_ledger(created_at);
+  CREATE INDEX IF NOT EXISTS coin_ledger_role ON coin_ledger(role, created_at);
+
 `

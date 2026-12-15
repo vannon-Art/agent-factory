@@ -13,4 +13,5 @@ export {
   levelForXp,
 } from './progression/rules.mjs'
 export { syncProgression } from './progression/ledger.mjs'
+export { mintCoins, coinView, XP_PER_COIN } from './progression/coins.mjs'
 export { agentProgression, progressionSnapshot } from './progression/snapshot.mjs'

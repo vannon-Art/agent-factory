@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nameFor } from '/ui/cast.js'
 import {
-  useHealth, useStatus, useGlobalStatus, useProgression, useBoard, useForum, useAgents, useEscalations,
+  useHealth, useStatus, useGlobalStatus, useProgression, useCoins, useBoard, useForum, useAgents, useEscalations,
   jobDetail, enqueueJob, startSwarm, messageJob, cancelJob, jobGroup, stateLabel,
 } from './api.js'
 import { useSession } from './use-session.mjs'
@@ -83,6 +83,7 @@ export function NeuApp() {
   const status = useStatus(sessionId)
   const globalStatus = useGlobalStatus()
   const progression = useProgression()
+  const coins = useCoins()
   const board = useBoard(sessionId)
   const forum = useForum()
   const agents = useAgents()
@@ -268,6 +269,7 @@ export function NeuApp() {
           {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}
           <span>Stimmung <b>{frictionWord}</b></span>
           {s?.run ? <span title={'Laufende Runtime-Sitzung: ' + s.run}>Run <b>{String(s.run)}</b></span> : null}
+          {coins.data ? <span title={'Agent Coins aus echten XP geminted (4 XP = 1 Coin), Stand aus dem Coin-Ledger'}><b>{coins.data.balance ?? 'unbekannt'}</b> Coins</span> : null}
         </div>
         <nav className="n-head-nav" aria-label="Hauptnavigation">
           {[
