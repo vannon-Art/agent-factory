@@ -46,6 +46,10 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
   // folgt der Legende (Scene.jsx zeigt bis zu acht) — vorher fehlten zwei
   // Figuren auf der Buehne, die die Legende nannte.
   const shown = figures.slice(0, 8)
+  // Grosse Portraets wie in der Referenz, responsiv: auf schmaler Buehne
+  // bleibt es beim alten Mass, sonst wachsen die Koepfe mit der Flaeche
+  // statt wie Stecknadeln auf dem Foto zu stehen.
+  const figureRadius = Math.max(20, Math.min(34, Math.round(width * 0.032)))
   shown.forEach((figure, index) => {
     const row = index % 2
     const col = Math.floor(index / 2)
@@ -61,7 +65,7 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
       depth: row ? 0.35 : -0.35,
       x: width * ((col + 0.75) / (cols + 0.5)),
       y: height * (row ? 0.56 : 0.3),
-      radius: row ? 22 : 20,
+      radius: row ? figureRadius : Math.round(figureRadius * 0.9),
     })
   })
 
@@ -69,10 +73,23 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
   //    Verteilung ueber die Breite statt fester 0,16-Schritte: bei fuenf
   //    Auftraegen lief der letzte sonst aus dem Bild (Beleg 03).
   const shownJobs = jobs.slice(-5)
+  const figureXByName = new Map(nodes.filter((n) => n.kind === 'figure').map((n) => [n.label, n.x]))
+  const jobCountByFigure = new Map()
   shownJobs.forEach((job, position) => {
     const group = jobGroup(job.state)
     const name = nameFor(job.role || 'unbekannt')
-    const x = width * ((position + 1) / (shownJobs.length + 1))
+    // Auftrag steht versetzt unter SEINER Figur (Referenz: Arbeit bei
+    // der Figur), nicht auf der Breite verteilt und nicht exakt in der
+    // Spalte: die Diagonale kreuzte sonst fremde Portraets der
+    // Vorderreihe und las sich als Verbindung zu ihnen. Der Versatz
+    // nach rechts fuehrt die Kante an der Figur darunter vorbei.
+    // Bei mehreren Auftraegen derselben Figur rueckt jeder weiter.
+    const seen = jobCountByFigure.get(name) || 0
+    jobCountByFigure.set(name, seen + 1)
+    const figureX = figureXByName.get(name)
+    const x = figureX !== undefined
+      ? Math.min(width - 30, figureX + 96 + seen * 26)
+      : width * ((position + 1) / (shownJobs.length + 1))
     const id = 'job-' + job.id
     quests.push(id)
     nodes.push({

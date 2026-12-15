@@ -210,10 +210,11 @@ body { min-height: 100dvh; }
      Buehne). Bleibt im Fluss (sticky), nur die Form schwebt: transparenter
      Grund, volle Rundung, Schatten. Mobil bleibt der Balken. */
   .n-nav {
-    margin: 0 auto .6rem; max-width: 46rem;
+    margin: 0 auto .6rem; width: max-content; max-width: calc(100vw - 2rem);
     border: 1px solid var(--stage-line); border-radius: 999px;
     background: rgba(22, 14, 9, .94); box-shadow: var(--shadow-card);
   }
+  .n-nav .n-tab { flex: 0 1 auto; padding-left: .8rem; padding-right: .8rem; }
 }
 
 /* Boot: die Bühne steht sofort, kein leerer Bildschirm */
