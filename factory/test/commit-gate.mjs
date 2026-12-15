@@ -146,6 +146,18 @@ const trailer = message(`${sentence}\n\nGenerated with Codebuff\n`)
 check('commit.message_gate_trailer', trailer.status === 1 && /Trailer/.test(output(trailer)), `Exit ${trailer.status}: ${output(trailer)}`)
 const coauthor = message(`${sentence}\n\nCo-Authored-By: Codebuff <noreply@codebuff.com>\n`)
 check('commit.message_gate_coauthor', coauthor.status === 1 && /Trailer/.test(output(coauthor)), `Exit ${coauthor.status}`)
+// Regression: ein Trailer als Kommentarzeile (`# Generated with ...`) darf
+// nicht durchrutschen — mit `commit.cleanup=whitespace/verbatim` landet er
+// sonst im Commit, obwohl das Gate ihn als Vorlage-Kommentar wegfilterte.
+const hashTrailer = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n\n# Generated with Muse\n`)
+check('commit.message_gate_hash_trailer', hashTrailer.status === 1 && /Trailer/.test(output(hashTrailer)), `Exit ${hashTrailer.status}: ${output(hashTrailer)}`)
+const hashCoauthor = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n\n# Co-Authored-By: jemand\n`)
+check('commit.message_gate_hash_coauthor', hashCoauthor.status === 1 && /Trailer/.test(output(hashCoauthor)), `Exit ${hashCoauthor.status}: ${output(hashCoauthor)}`)
+const hyphenTrailer = message(`${sentence}\n\nGenerated-by Muse\n`)
+check('commit.message_gate_hyphen_trailer', hyphenTrailer.status === 1 && /Trailer/.test(output(hyphenTrailer)), `Exit ${hyphenTrailer.status}: ${output(hyphenTrailer)}`)
+// Harmlose Kommentarzeilen der Vorlage bleiben erlaubt.
+const hashComment = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n\n# Bitte kurz halten\n`)
+check('commit.message_gate_hash_comment_ok', hashComment.status === 0, `Exit ${hashComment.status}: ${output(hashComment)}`)
 const noPeriod = message('Sammelzweig traegt jeden Commit\n')
 check('commit.message_gate_requires_sentence', noPeriod.status === 1 && /Satz/.test(output(noPeriod)), `Exit ${noPeriod.status}: ${output(noPeriod)}`)
 const oneLine = message(`${sentence}\nGrund: ein Zweig.\n`)
