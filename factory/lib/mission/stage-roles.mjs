@@ -26,7 +26,7 @@ export function stageRoleDirective(stage) {
   if (!Array.isArray(allowed) || !allowed.length) return ''
   const managers = STAGE_MANAGER_ROLES[id] || null
   const planNote = id === 'plan'
-    ? ' Stufe plan ist reine Planung: genau ein Plan-Auftrag an department-manager, dieser darf hoechstens einen Thinker beauftragen, keine team-lead-Kette, keine Implementierungs- oder Schreibauftraege; Plan nur als Text/JSON im Ergebnis, keine Datei anlegen. Nach Rueckkehr des Plan-Kindes sofort Plan-Contract mit plan.steps liefern.'
+    ? ' Stufe plan ist reine Planung: genau ein Plan-Auftrag an department-manager, dieser darf hoechstens einen Thinker beauftragen, keine team-lead-Kette, keine Implementierungs- oder Schreibauftraege; Plan nur als JSON im Ergebnis, keine Datei anlegen. Jeder Schritt in plan.steps[] braucht exakt die Felder id, title, purpose, depends_on (Array), expected_result (String, pruefbar) und acceptance (String); andere Feldnamen wie action oder abort_if sind ungueltig und lassen den Contract mit Exit 95 scheitern. Der department-manager liefert plan.steps[] in seinem eigenen Contract, auch wenn er einen Thinker delegiert.'
     : id === 'plan-review'
       ? ' Stufe plan-review ist reine Falsifikation: genau ein Auftrag an department-manager, dieser darf hoechstens drei Pruefer (evil-twin, red-team oder static-analyst) beauftragen, keine team-lead-Kette, keine Schreibauftraege; danach liefert der department-manager das Stufen-Ergebnis.'
       : ''
