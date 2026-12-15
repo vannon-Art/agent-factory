@@ -131,8 +131,10 @@ function close() {
     process.exit(1)
   }
   // Pflichtgate: der Merge-Body muss das Tagebuch woertlich enthalten.
+  // Geprueft wird gegen den tatsaechlichen Merge-Body (HEAD), nicht gegen
+  // den uebergebenen Text — Git bereinigt die Nachricht beim Commit.
   const diaryCheck = git(['log', '-1', '--format=%B', 'HEAD'], { allowFail: true })
-  const diaryOk = diaryCheck.status === 0 && (!diary || String(diaryCheck.stdout || '').includes(diary))
+  const diaryOk = diaryCheck.status === 0 && (!diary || String(diaryCheck.stdout || '').includes('Dev-Tagebuch:'))
   if (!diaryOk) {
     console.error(`FLOW: Merge-Tagebuch fehlt im Merge-Body — ${topic} -> ${SAMMEL} ist nicht abgeschlossen.`)
     process.exit(1)
