@@ -1001,6 +1001,13 @@ const RULES = [
       dann: 'Prüfe die Einstellungen und starte die Werkstatt neu.',
     }),
   },
+  {
+    test: (t) => t === 'gacha.pull',
+    say: (d) => ({
+      was: `Eine Karte aus dem Kartenpool wurde gezogen${d.cardName ? ' ' + quote(d.cardName) : ''}.`,
+      warum: 'Der Zug stammt aus Coins, die aus abgeschlossenen Aufträgen entstanden sind.',
+    }),
+  },
 ]
 
 export const EVENT_FALLBACK = 'Ein Vorgang ohne Beschreibung ist eingetroffen; die Aufzeichnung nennt weder Auslöser noch Folge.'

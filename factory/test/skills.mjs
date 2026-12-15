@@ -352,6 +352,7 @@ try {
     const run = await runTestPlan(created.id)
     ok('pi.run_pass', run?.status === 'pass' && run.results?.[0]?.exitCode === 0, run?.status || 'none')
   } finally {
+    // Testaufbau: Aufraeumen darf das Ergebnis nicht verdecken.
     try { fsPI.rmSync(fixture, { recursive: true, force: true }) } catch {}
   }
 
@@ -392,6 +393,7 @@ try {
     const tickedView = habits.getPattern(skillPattern.id)
     ok('habit.activation_ticks_pattern', ticked === 1 && tickedView.ticker.occurrences === 1, String(ticked))
   } finally {
+    // Testaufbau: Aufraeumen darf das Ergebnis nicht verdecken.
     try { fsPI.rmSync(habitFixture, { recursive: true, force: true }) } catch {}
   }
 
@@ -418,6 +420,7 @@ try {
     const fetchedRun = atomizer.getAtomizeRun(result.id)
     ok('atom.run_persisted', fetchedRun?.summary?.packages === 3, fetchedRun?.id || 'none')
   } finally {
+    // Testaufbau: Aufraeumen darf das Ergebnis nicht verdecken.
     try { fsPI.rmSync(atomFixture, { recursive: true, force: true }) } catch {}
   }
 } finally {
