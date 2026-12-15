@@ -18,7 +18,6 @@ export { HIERARCHY } from './dispatch.mjs'
 // Die Sperrliste lebt in ./paths.mjs und wird mit der Test-Kopie geteilt.
 // Eine eigene Kopie hier war der Grund, warum `factory/secrets` in der
 // Sandbox fehlte und im Alltagspfad offen blieb.
-
 // Schreiben ist keine allgemeine Modellfaehigkeit. Nur der Editor bekommt die
 // beiden mutierenden Werkzeuge; alle anderen Rollen sehen sie nicht einmal.
 // Die Menge liegt in domain/hierarchy.mjs, damit Guard und Tool-Definition
@@ -219,6 +218,7 @@ async function runTool(name, args = {}, context = {}) {
       text: clip(slice, limit),
     }
   }
+  if (name === 'github_issues' || name === 'github_issue') return (await import('./tools/github.mjs')).runGithubTool(name, args, context)
   if (name === 'write_comparison_artifact') {
     const { writeComparisonArtifact } = await import('./mission/artifact.mjs')
     // Die Job-ID kommt aus dem Kontext, nicht aus dem Argument: ein Modell darf

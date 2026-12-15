@@ -10,7 +10,7 @@ import { RIGHT_PRIORITY, PATH_SCOPED_RIGHTS, decisiveRight, parseRightPaths, pat
 import { parsePreflight } from './mission/preflight.mjs'
 import { SHELL_TOOLS, shellDenialReason } from './shell-policy.mjs'
 
-export const READ_TOOLS = new Set(['read_file', 'list_dir', 'search_code']); export const WRITE_TOOLS = new Set(['write_file', 'replace_in_file'])
+export const READ_TOOLS = new Set(['read_file', 'list_dir', 'search_code', 'github_issues', 'github_issue']); export const WRITE_TOOLS = new Set(['write_file', 'replace_in_file'])
 // report_progress und read_job_result gehoeren zur Managerrolle: ein Manager
 // berichtet dem Nutzer und liest das vollstaendige Kind-Ergebnis, auch wenn es
 // nicht in sein Prompt-Budget gepasst hat.
