@@ -235,6 +235,19 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     return null
   }
   const preview = String(job.result_preview || '').slice(0, 3000)
+  // Das Board des Vorgaengers ist sein Arbeitsstand: offene Punkte und
+  // Uebergabe ersetzen den Ursprungsauftrag. Wer den Originaltext mit der
+  // Lese-Anweisung wiederholt, verbrennt das Budget der Fortsetzung mit
+  // erneutem Lesen statt mit dem Schreiben (live an Generation 2 gesehen).
+  let predecessorContract = null
+  try { predecessorContract = JSON.parse(job.contract || 'null') } catch { predecessorContract = null }
+  const board = predecessorContract?.board && typeof predecessorContract.board === 'object' ? predecessorContract.board : null
+  const boardTasks = Array.isArray(board?.openTasks) ? board.openTasks.map((entry) => String(entry)).filter(Boolean) : []
+  const boardText = boardTasks.length
+    ? ['Offene Punkte des Vorgaengers (diese Reihenfolge):',
+      ...boardTasks.map((entry, index) => `${index + 1}. ${entry}`),
+      board.handoff ? `Uebergabe des Vorgaengers: ${String(board.handoff)}` : ''].filter(Boolean).join('\n')
+    : ''
   const grund = contractFailed
     ? `Fortsetzung von ${job.id} nach Vertragsfehler (Exit ${job.exit}): Der Contract war ungueltig (${String(job.contract_error).slice(0, 300)}). Korrigiere die Contract-Ausgabe (valides JSON nach CONTRACT:) und liefere Patch plus Evidenz erneut ab.`
     : `Fortsetzung von ${job.id} nach Rundenlimit (Exit 96): Die Arbeit ist offen, nicht gescheitert.`
@@ -242,9 +255,11 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     role: job.role,
     task: [
       grund,
-      `Ursprungsauftrag: ${String(job.task || '').slice(0, 2000)}`,
+      boardText || `Ursprungsauftrag: ${String(job.task || '').slice(0, 2000)}`,
       preview ? `Vorarbeit des Vorgaengers:\n${preview}` : '',
-      'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Keine erneute Grundanalyse ohne Anlass.',
+      boardText
+        ? 'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Lies nur die Stellen, die du fuer die Ersetzung brauchst — keine erneute Grundanalyse, keine Volllektüre von Tests oder Beispielen ohne Anlass.'
+        : 'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Keine erneute Grundanalyse ohne Anlass.',
     ].filter(Boolean).join('\n').slice(0, 8000),
     context: [
       `Vorgaenger ${job.id} (${job.role}, ${contractFailed ? `Vertragsfehler/${job.exit}` : 'blocked/96'}, Generation ${depth + 1}/${MAX_OPEN_CONTINUATIONS}).`,

@@ -207,6 +207,13 @@ ok('job_repo.turn_binds_worktree',
 // bekommt seinen Folgejob ohne Session-Opt-in — und der Folgejob traegt
 // dieselbe Repo-Bindung weiter, sonst stuende er wieder im falschen Baum.
 run("UPDATE jobs SET state = 'blocked', exit = 96 WHERE id = ?", repoEditor.id)
+// Der Vorgaenger hinterlaesst offene Punkte im Contract-Board: Die
+// Fortsetzung bekommt genau diese Punkte als Auftrag, nicht den
+// Ursprungsauftrag zum zweiten Mal (sonst liest sie wieder alles).
+run('UPDATE jobs SET contract = ? WHERE id = ?', JSON.stringify({
+  role: 'editor', status: 'blocked', summary: 'Budget erschoepft',
+  board: { state: 'blocked', openTasks: ['docs/money.js: per-Row change ergaenzen', 'lib/report.js: Change-Spalte ergaenzen'], handoff: 'Direkt mit der Ersetzung beginnen.' },
+}), repoEditor.id)
 const continuation = await queueOpenContinuation(repoEditor.id, { source: 'test' })
 ok('job_repo.continuation_spawned', Boolean(continuation?.id) && continuation.id !== repoEditor.id,
   `continuation=${continuation?.id || 'keine'}`)
@@ -215,6 +222,11 @@ ok('job_repo.continuation_keeps_repo', continuation?.repoId === repo.id && conti
 const continuationAgain = await queueOpenContinuation(repoEditor.id, { source: 'test' })
 ok('job_repo.continuation_deduped', continuationAgain?.id === continuation?.id && continuationAgain?.deduped === true,
   `again=${continuationAgain?.id}, deduped=${continuationAgain?.deduped}`)
+ok('job_repo.continuation_uses_board_tasks',
+  String(continuation?.task || '').includes('per-Row change ergaenzen')
+    && String(continuation?.task || '').includes('Direkt mit der Ersetzung beginnen')
+    && !String(continuation?.task || '').includes('Ursprungsauftrag:'),
+  `task=${String(continuation?.task || '').slice(0, 160)}`)
 // Lesen im gebundenen Klon: echte Klone liegen unter factory/data und sind
 // dort absolut geschuetzt — relativ zum Arbeitsbaum darf das die Lesewege
 // nicht sperren, sonst sieht der Editor seine eigenen Zieldateien nicht.
@@ -235,6 +247,15 @@ ok('job_repo.search_inside_clone', (repoSearch?.hits || []).length > 0,
 const repoShell = await execTool('shell', { command: 'ls src' }, repoReadCtx).catch((error) => ({ error: error.message }))
 ok('job_repo.shell_inside_clone', repoShell?.ok === true && String(repoShell.stdout || '').includes('feature.mjs'),
   `error=${repoShell?.error || ''}, stdout=${String(repoShell?.stdout || '').slice(0, 80)}`)
+// Ersetzen in einer Datei mit CRLF-Zeilenenden: Der Editor sendet seine
+// Ausschnitte mit LF (so stehen sie im Modell), die Datei im Klon traegt
+// CRLF vom Windows-Checkout. Der Abgleich darf daran nicht scheitern.
+writeFileSync(path.join(dataClone, 'src', 'crlf.mjs'), 'export const a = 1\r\nexport const b = 2\r\n')
+const repoReplace = await execTool('replace_in_file', { path: 'src/crlf.mjs', oldString: 'export const a = 1\nexport const b = 2', newString: 'export const a = 1\nexport const b = 3' }, repoReadCtx)
+  .catch((error) => ({ error: error.message }))
+const repoReplaced = await execTool('read_file', { path: 'src/crlf.mjs' }, repoReadCtx).catch(() => null)
+ok('job_repo.replace_crlf_tolerant', repoReplace?.written === true && String(repoReplaced?.text || '').includes('b = 3'),
+  `error=${repoReplace?.error || ''}`)
 rmSync(dataClone, { recursive: true, force: true })
 
 // --- 5./6. Loeschen braucht Bestaetigung im Request -------------------------

@@ -356,10 +356,18 @@ async function runTool(name, args = {}, context = {}) {
     const newString = String(args.newString ?? '')
     if (!oldString) throw new Error('oldString fehlt')
     const current = await readFile(full, 'utf8')
-    const count = current.split(oldString).length - 1
+    // Zeilenenden sind kein Inhalt: Der Editor sendet LF-Ausschnitte, ein
+    // Windows-Checkout traegt CRLF. Der Abgleich laeuft LF-normalisiert,
+    // geschrieben wird in den Zeilenenden der Datei zurueck.
+    const crlf = current.includes('\r\n')
+    const normCurrent = current.replace(/\r\n/g, '\n')
+    const normOld = oldString.replace(/\r\n/g, '\n')
+    const normNew = newString.replace(/\r\n/g, '\n')
+    const count = normCurrent.split(normOld).length - 1
     if (!count) throw new Error('oldString kommt in der Datei nicht vor')
     if (!args.replaceAll && count > 1) throw new Error(`oldString kommt ${count}x vor; replaceAll oder eindeutigen Text waehlen`)
-    const next = args.replaceAll ? current.split(oldString).join(newString) : current.replace(oldString, newString)
+    let next = args.replaceAll ? normCurrent.split(normOld).join(normNew) : normCurrent.replace(normOld, normNew)
+    if (crlf) next = next.replace(/\n/g, '\r\n')
     await writeFile(full, next, 'utf8')
     return { path: normalized, replacements: args.replaceAll ? count : 1, bytes: Buffer.byteLength(next, 'utf8'), written: true }
   }
