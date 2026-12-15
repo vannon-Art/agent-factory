@@ -344,7 +344,7 @@ const FACTORY_TOOL_DEF = {
 }
 
 function buildToolDefs(role = '', options = {}) {
-  const roleName = String(role).toLowerCase(); const children = stageAllowedChildren(HIERARCHY[roleName] || [], MANAGER_ROLES, options.stage)
+  const roleName = String(role).toLowerCase(); const children = stageAllowedChildren(HIERARCHY[roleName] || [], MANAGER_ROLES, options.stage, roleName)
   const defs = WRITE_ROLES.has(roleName) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
   // Jede Rolle darf nachlesen, was aus ihrem Digest gefallen ist — nicht nur
   // Manager. Die Session-Pruefung sitzt im Handler, nicht in der Rollenliste.

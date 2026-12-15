@@ -35,10 +35,13 @@ export function stageRoleDirective(stage) {
 }
 
 // Fuer Tool-Schema: erlaubte Manager plus Arbeitsrollen der Stufe.
-export function stageAllowedChildren(children = [], managerRoles = [], stage = '') {
+export function stageAllowedChildren(children = [], managerRoles = [], stage = '', parentRole = '') {
   const id = String(stage || '').trim()
   const stageRoles = STAGE_ROLES[id]
   if (!Array.isArray(stageRoles) || !stageRoles.length) return children
+  // In plan-review prueft der department-manager; eine Pruefrolle, die zugleich
+  // Manager ist (evil-twin), liefert ihren Contract direkt und delegiert nicht.
+  if (id === 'plan-review' && parentRole && parentRole !== 'department-manager') return []
   const managerSet = new Set(STAGE_MANAGER_ROLES[id] || managerRoles)
   return children.filter((child) => managerSet.has(child) || stageRoles.includes(child))
 }
