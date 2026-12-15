@@ -11,7 +11,7 @@ process.env.FACTORY_DB = path.join(dir, 'result.db')
 process.env.FACTORY_WORKERS = '0'
 
 const { missingInputProblem, measurementProblem, resultEvidenceProblem } = await import('../lib/domain/result-evidence.mjs')
-const { successfulWritesOf } = await import('../lib/orchestrator/prompt.mjs')
+const { blockedWritesOf, successfulWritesOf } = await import('../lib/orchestrator/prompt.mjs')
 const { outcomeFor } = await import('../lib/orchestrator/turn/finish.mjs')
 const { run, closeDb, withWorkspace } = await import('../lib/db.mjs')
 const { readFileSync } = await import('node:fs')
@@ -111,9 +111,9 @@ ok('result.partial_skips_result_rule',
 
 // 5. Der Diff kommt aus dem Trace, nicht aus dem Bericht.
 const at = new Date().toISOString()
-const call = (id, werkzeug, ziel, okFlag) => run(
+const call = (id, werkzeug, ziel, okFlag, fehler = '') => run(
   'INSERT INTO events(at, type, data) VALUES (?, ?, ?)',
-  at, 'tool.call', JSON.stringify({ jobId: id, role: 'editor', werkzeug, ziel, ok: okFlag }),
+  at, 'tool.call', JSON.stringify({ jobId: id, role: 'editor', werkzeug, ziel, ok: okFlag, ...(fehler ? { fehler } : {}) }),
 )
 call('job-w1', 'write_file', 'a.txt', true)
 call('job-w1', 'write_file', 'a.txt', true)
@@ -124,6 +124,16 @@ call('job-w2', 'write_file', 'fremd.txt', true)
 const writes = successfulWritesOf('job-w1')
 ok('result.trace_counts_real_writes', JSON.stringify(writes) === JSON.stringify(['a.txt', 'b.txt']), JSON.stringify(writes))
 ok('result.trace_ignores_other_job', successfulWritesOf('job-unbekannt').length === 0)
+// Ein korrigierter Editierfehler ist keine Guard-Sperre. Sonst scheitert ein
+// Lauf, obwohl die Datei spaeter geschrieben wurde und die Tests gruen sind.
+call('job-w3', 'replace_in_file', 'tests/x.py', false, 'oldString kommt in der Datei nicht vor')
+call('job-w3', 'replace_in_file', 'tests/x.py', false, 'oldString kommt 2x vor; replaceAll oder eindeutigen Text waehlen')
+call('job-w3', 'replace_in_file', 'tests/x.py', false, 'Werkzeug replace_in_file blockiert (fabrik-arbeitsbaum): Pfad ausserhalb des Fabrik-Arbeitsbaums')
+call('job-w3', 'write_file', 'tests/x.py', false, 'Werkzeug write_file blockiert (rolle-werkzeug): cwd ausserhalb des Workspaces')
+const blocked = blockedWritesOf('job-w3')
+ok('result.trace_ignores_edit_input_errors',
+  blocked.length === 2 && blocked.every((item) => /blockiert/.test(item.fehler)),
+  JSON.stringify(blocked))
 // Events leben im globalen Store. Ein Workspace-Job, der im Store seines
 // Workspace laeuft, muss seine Schreibbelege trotzdem im globalen Stream sehen.
 const workspaceWrites = withWorkspace('result-ws', () => successfulWritesOf('job-w1'))

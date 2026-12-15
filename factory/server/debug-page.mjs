@@ -7,6 +7,7 @@ export const DEBUG_PAGE = `<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <title>Factory Debug</title>
 <style>
   body { font-family: ui-monospace, Consolas, monospace; margin: 1rem; background: #101418; color: #d7e0ea; }

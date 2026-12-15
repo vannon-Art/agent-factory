@@ -3,11 +3,19 @@
   "slug": "hermes-skills-42",
   "issueUrl": "https://github.com/RobinBeraud/hermes-skills/issues/42",
   "issueTitle": "Add unit tests for the standalone scripts (good first contribution)",
+  "issueState": "open",
   "repo": "RobinBeraud/hermes-skills",
   "baseCommit": "7c638a1e30a242ae047cb0e04f7ce773f87153bc",
-  "runDir": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/easy/r4",
-  "jobId": "job-mxol1ytm-a3c267",
-  "attempt": "r4",
+  "runDir": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/easy/r5",
+  "factoryHead": "489408abed4f15e16dcc85eea7f3d5826243e400",
+  "factoryBranch": "sammel",
+  "freshDb": true,
+  "debugMode": true,
+  "debugPort": 37481,
+  "factoryDb": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/easy/r5/data/factory.db",
+  "startedAt": "2026-12-15T12:12:00.040Z",
+  "jobId": "job-mxonvkwm-b02a43",
+  "attempt": "r5",
   "attempts": [
     {
       "attempt": "r1",
@@ -40,25 +48,32 @@
       "exit": 0,
       "provider": "agnes",
       "model": "agnes-2.5-flash"
+    },
+    {
+      "attempt": "r5",
+      "jobId": "job-mxonvkwm-b02a43",
+      "state": "complete",
+      "exit": 0,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
     }
   ],
   "state": "complete",
   "exit": 0,
-  "provider": "agnes",
-  "model": "agnes-2.5-flash",
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
   "usage": {
-    "completion_tokens": 789,
-    "prompt_tokens": 18340,
-    "total_tokens": 19129,
-    "completion_tokens_details": {
-      "reasoning_tokens": 195,
-      "text_tokens": 594
-    },
+    "prompt_tokens": 7033,
+    "completion_tokens": 1078,
+    "total_tokens": 8111,
     "prompt_tokens_details": {
-      "cached_tokens": 16896
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 372
     }
   },
-  "contractSummary": "Erstellt tests/test_backup_verify.py mit vier unittest-Testklassen, die backup_verify.py im Normalfall (Exit 0), bei fehlendem Target (Exit 2), bei leerem Pattern (Exit 2) und bei veraltetem Archiv (Exit 2) pruefen; alle 54 Tests laufen gruen.",
+  "contractSummary": "Neue Testdatei tests/test_backup_verify.py erstellt, die das reale Skript backup_verify.py via subprocess in 4 Fällen testet (gültiges Backup, fehlendes Target, nicht vorhandenes Pattern, korruptes Archiv); alle 54 Tests grün (5 Pillow-Skips).",
   "changedFiles": [
     "tests/test_backup_verify.py"
   ],
@@ -68,12 +83,2357 @@
     "tests/__pycache__/"
   ],
   "patchFile": "docs/evidence/factory-issues/hermes-skills-42.patch",
-  "patchSha256": "03e9bdfc08c8b8fcb2615f4b33cb8f66189cce8528c4ede2deaae901ce24a93a",
-  "patchBytes": 4645,
+  "patchSha256": "756e15542d6d22fadeaa4ffed5e3157c31f71f251113eae30cfbb5c5f1153cde",
+  "patchBytes": 3010,
   "verifyClone": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-verify/hermes-skills-42",
   "testCommand": "python3 -m unittest discover -s tests -v",
   "testExit": 0,
-  "testSummary": "A valid tar.gz backup > 1024 bytes that is fresh should exit 0 (all OK). ... ok | Ran 54 tests in 6.431s | OK (skipped=5)",
-  "testOutputTail": "alled'\ntest_compose_makes_a_1200x675_jpeg_from_any_photo_shape (test_face_thumbnail.Layout.test_compose_makes_a_1200x675_jpeg_from_any_photo_shape) ... skipped 'Pillow not installed'\ntest_is_image_refuses_small_and_broken_files (test_face_thumbnail.Layout.test_is_image_refuses_small_and_broken_files) ... skipped 'Pillow not installed'\ntest_title_side_takes_the_brand_colour_when_backdrop_is_not_plain (test_face_thumbnail.Layout.test_title_side_takes_the_brand_colour_when_backdrop_is_not_plain) ... skipped 'Pillow not installed'\ntest_banner_added_when_missing (test_face_thumbnail.Titles.test_banner_added_when_missing) ... ok\ntest_empty_title_is_refused (test_face_thumbnail.Titles.test_empty_title_is_refused) ... ok\ntest_long_dashes_become_commas_and_lines_are_cut (test_face_thumbnail.Titles.test_long_dashes_become_commas_and_lines_are_cut) ... ok\ntest_three_lines_at_most_and_one_banner (test_face_thumbnail.Titles.test_three_lines_at_most_and_one_banner) ... ok\ntest_clean_answer_passes (test_face_thumbnail.Verdict.test_clean_answer_passes) ... ok\ntest_each_defect_fails (test_face_thumbnail.Verdict.test_each_defect_fails) ... ok\ntest_missing_or_odd_values_count_as_defects (test_face_thumbnail.Verdict.test_missing_or_odd_values_count_as_defects) ... ok\ntest_all_headers_present_via_csp_frame_ancestors (test_http_security_headers_check.TestCheckHeaders.test_all_headers_present_via_csp_frame_ancestors) ... ok\ntest_empty_headers_reports_six_gaps_with_suggestions (test_http_security_headers_check.TestCheckHeaders.test_empty_headers_reports_six_gaps_with_suggestions) ... ok\ntest_fetch_headers_rejects_non_http_scheme (test_http_security_headers_check.TestCheckHeaders.test_fetch_headers_rejects_non_http_scheme) ... ok\ntest_x_frame_options_satisfies_frame_protection (test_http_security_headers_check.TestCheckHeaders.test_x_frame_options_satisfies_frame_protection) ... ok\n\n----------------------------------------------------------------------\nRan 54 tests in 6.431s\n\nOK (skipped=5)",
-  "verifiedAt": "2026-12-15T11:05:04.459Z"
+  "testSummary": "Normalfall: gueltiges tar.gz > min-size (1024 B) → exit 0, Result: OK. ... ok | Ran 54 tests in 5.118s | OK (skipped=5)",
+  "testOutputTail": "alled'\ntest_compose_makes_a_1200x675_jpeg_from_any_photo_shape (test_face_thumbnail.Layout.test_compose_makes_a_1200x675_jpeg_from_any_photo_shape) ... skipped 'Pillow not installed'\ntest_is_image_refuses_small_and_broken_files (test_face_thumbnail.Layout.test_is_image_refuses_small_and_broken_files) ... skipped 'Pillow not installed'\ntest_title_side_takes_the_brand_colour_when_backdrop_is_not_plain (test_face_thumbnail.Layout.test_title_side_takes_the_brand_colour_when_backdrop_is_not_plain) ... skipped 'Pillow not installed'\ntest_banner_added_when_missing (test_face_thumbnail.Titles.test_banner_added_when_missing) ... ok\ntest_empty_title_is_refused (test_face_thumbnail.Titles.test_empty_title_is_refused) ... ok\ntest_long_dashes_become_commas_and_lines_are_cut (test_face_thumbnail.Titles.test_long_dashes_become_commas_and_lines_are_cut) ... ok\ntest_three_lines_at_most_and_one_banner (test_face_thumbnail.Titles.test_three_lines_at_most_and_one_banner) ... ok\ntest_clean_answer_passes (test_face_thumbnail.Verdict.test_clean_answer_passes) ... ok\ntest_each_defect_fails (test_face_thumbnail.Verdict.test_each_defect_fails) ... ok\ntest_missing_or_odd_values_count_as_defects (test_face_thumbnail.Verdict.test_missing_or_odd_values_count_as_defects) ... ok\ntest_all_headers_present_via_csp_frame_ancestors (test_http_security_headers_check.TestCheckHeaders.test_all_headers_present_via_csp_frame_ancestors) ... ok\ntest_empty_headers_reports_six_gaps_with_suggestions (test_http_security_headers_check.TestCheckHeaders.test_empty_headers_reports_six_gaps_with_suggestions) ... ok\ntest_fetch_headers_rejects_non_http_scheme (test_http_security_headers_check.TestCheckHeaders.test_fetch_headers_rejects_non_http_scheme) ... ok\ntest_x_frame_options_satisfies_frame_protection (test_http_security_headers_check.TestCheckHeaders.test_x_frame_options_satisfies_frame_protection) ... ok\n\n----------------------------------------------------------------------\nRan 54 tests in 5.118s\n\nOK (skipped=5)",
+  "traceEvents": [
+    {
+      "type": "job.queued",
+      "at": "2026-12-15T12:12:00.024Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "threadId": null,
+        "parentId": null,
+        "workspace": "E",
+        "id": 23,
+        "t": "2026-12-15T12:12:00.024Z",
+        "type": "job.queued"
+      }
+    },
+    {
+      "type": "routing.dispatch",
+      "at": "2026-12-15T12:12:00.025Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": null,
+        "batchId": "batch-mxonvkwl-87108e",
+        "parentId": null,
+        "id": 24,
+        "t": "2026-12-15T12:12:00.025Z",
+        "type": "routing.dispatch"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:00.029Z",
+      "data": {
+        "stage": "queue_wait",
+        "ms": 7,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "id": 25,
+        "t": "2026-12-15T12:12:00.029Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.worktree",
+      "at": "2026-12-15T12:12:00.040Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "missionId": "mission-easy-r5",
+        "worktree": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/easy/r5/repo",
+        "grund": "gebunden",
+        "id": 26,
+        "t": "2026-12-15T12:12:00.040Z",
+        "type": "job.worktree"
+      }
+    },
+    {
+      "type": "guild.identity",
+      "at": "2026-12-15T12:12:00.139Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "identityId": "gld_73e63a226831",
+        "name": "Uraor",
+        "seat": 2,
+        "score": 0.127,
+        "id": 27,
+        "t": "2026-12-15T12:12:00.139Z",
+        "type": "guild.identity"
+      }
+    },
+    {
+      "type": "agent.run",
+      "at": "2026-12-15T12:12:00.143Z",
+      "data": {
+        "agentId": "agent-mxonvkxk-a461e0",
+        "role": "editor",
+        "jobId": "job-mxonvkwm-b02a43",
+        "jobKind": "work",
+        "sourceJobId": null,
+        "id": 28,
+        "t": "2026-12-15T12:12:00.143Z",
+        "type": "agent.run"
+      }
+    },
+    {
+      "type": "routing.model",
+      "at": "2026-12-15T12:12:00.177Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "scope": "coding",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "score": 0.78875,
+        "keys": 3,
+        "freeSlots": 15,
+        "alternatives": [],
+        "id": 29,
+        "t": "2026-12-15T12:12:00.177Z",
+        "type": "routing.model"
+      }
+    },
+    {
+      "type": "job.workspace",
+      "at": "2026-12-15T12:12:00.179Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "workspace": "E",
+        "root": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/easy/r5/repo",
+        "readOnly": false,
+        "id": 30,
+        "t": "2026-12-15T12:12:00.179Z",
+        "type": "job.workspace"
+      }
+    },
+    {
+      "type": "job.start",
+      "at": "2026-12-15T12:12:00.180Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "mode": "normal",
+        "workspace": "E",
+        "id": 31,
+        "t": "2026-12-15T12:12:00.180Z",
+        "type": "job.start"
+      }
+    },
+    {
+      "type": "session.context",
+      "at": "2026-12-15T12:12:00.183Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "bytes": 94,
+        "budget": 32000,
+        "notes": 0,
+        "dropped": 0,
+        "id": 32,
+        "t": "2026-12-15T12:12:00.183Z",
+        "type": "session.context"
+      }
+    },
+    {
+      "type": "session.digest",
+      "at": "2026-12-15T12:12:00.184Z",
+      "data": {
+        "sessionId": "session-mxonvkd1-083c86",
+        "jobId": "job-mxonvkwm-b02a43",
+        "notes": 0,
+        "dropped": 0,
+        "droppedHigh": 0,
+        "droppedIds": [],
+        "bytes": 94,
+        "budget": 32000,
+        "missing": false,
+        "id": 33,
+        "t": "2026-12-15T12:12:00.184Z",
+        "type": "session.digest"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:00.187Z",
+      "data": {
+        "stage": "prompt_build",
+        "ms": 0.21,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "bytes": 7526,
+        "limit": 3112537,
+        "budget": 16000,
+        "used": 2037,
+        "dropped": [],
+        "id": 34,
+        "t": "2026-12-15T12:12:00.187Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.last_run_context",
+      "at": "2026-12-15T12:12:00.194Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "verfuegbar": true,
+        "grund": null,
+        "versuche": 1,
+        "zeichen": 377,
+        "id": 35,
+        "t": "2026-12-15T12:12:00.194Z",
+        "type": "job.last_run_context"
+      }
+    },
+    {
+      "type": "context.prompt",
+      "at": "2026-12-15T12:12:00.199Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "bytes": 7526,
+        "systemBytes": 8615,
+        "totalBytes": 16523,
+        "limit": 3121152,
+        "trimmed": false,
+        "overflow": false,
+        "sessionBytes": 94,
+        "resumeBytes": 0,
+        "inboxBytes": 0,
+        "lastRunBytes": 382,
+        "id": 36,
+        "t": "2026-12-15T12:12:00.199Z",
+        "type": "context.prompt"
+      }
+    },
+    {
+      "type": "capability.resolved",
+      "at": "2026-12-15T12:12:00.204Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "phase": "work",
+        "contractVersion": null,
+        "tools": [
+          "list_dir",
+          "read_file",
+          "read_job_result",
+          "read_session_note",
+          "replace_in_file",
+          "search_code",
+          "shell",
+          "write_file"
+        ],
+        "id": 37,
+        "t": "2026-12-15T12:12:00.204Z",
+        "type": "capability.resolved"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:00.216Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 1,
+        "id": 38,
+        "t": "2026-12-15T12:12:00.216Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:03.364Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 3148,
+        "tokens": 6100,
+        "promptTokens": 5898,
+        "completionTokens": 202,
+        "promptBytes": 16914,
+        "id": 39,
+        "t": "2026-12-15T12:12:03.364Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "hook.rights_absent",
+      "at": "2026-12-15T12:12:03.371Z",
+      "data": {
+        "werkzeug": "read_file",
+        "role": "editor",
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "missionId": "mission-easy-r5",
+        "grund": "ohne-rechteblock",
+        "id": 40,
+        "t": "2026-12-15T12:12:03.371Z",
+        "type": "hook.rights_absent"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:03.377Z",
+      "data": {
+        "stage": "tool",
+        "ms": 9.83,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 41,
+        "t": "2026-12-15T12:12:03.377Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:03.379Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "tests/test_ai_workforce.py",
+        "ok": true,
+        "id": 42,
+        "t": "2026-12-15T12:12:03.379Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:03.380Z",
+      "data": {
+        "stage": "tool",
+        "ms": 13.25,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 43,
+        "t": "2026-12-15T12:12:03.380Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:03.381Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "devops/backup-verifier/scripts/backup_verify.py",
+        "ok": true,
+        "id": 44,
+        "t": "2026-12-15T12:12:03.381Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:03.389Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 2,
+        "id": 45,
+        "t": "2026-12-15T12:12:03.389Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:05.275Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 1886,
+        "tokens": 12489,
+        "promptTokens": 12271,
+        "completionTokens": 218,
+        "promptBytes": 38340,
+        "id": 46,
+        "t": "2026-12-15T12:12:05.275Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:05.278Z",
+      "data": {
+        "stage": "tool",
+        "ms": 0.84,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "list_dir",
+        "ok": true,
+        "id": 47,
+        "t": "2026-12-15T12:12:05.278Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:05.279Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "list_dir",
+        "ziel": "tests",
+        "ok": true,
+        "id": 48,
+        "t": "2026-12-15T12:12:05.279Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:05.290Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 3,
+        "id": 49,
+        "t": "2026-12-15T12:12:05.290Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:21.953Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 16663,
+        "tokens": 14198,
+        "promptTokens": 12359,
+        "completionTokens": 1839,
+        "promptBytes": 38829,
+        "id": 50,
+        "t": "2026-12-15T12:12:21.953Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:21.960Z",
+      "data": {
+        "stage": "tool",
+        "ms": 2.64,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "write_file",
+        "ok": true,
+        "id": 51,
+        "t": "2026-12-15T12:12:21.960Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:21.962Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "write_file",
+        "ziel": "tests/test_backup_verify.py",
+        "ok": true,
+        "id": 52,
+        "t": "2026-12-15T12:12:21.962Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:21.967Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 4,
+        "id": 53,
+        "t": "2026-12-15T12:12:21.967Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:22.560Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 593,
+        "tokens": 13804,
+        "promptTokens": 13753,
+        "completionTokens": 51,
+        "promptBytes": 45034,
+        "id": 54,
+        "t": "2026-12-15T12:12:22.560Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:28.671Z",
+      "data": {
+        "stage": "tool",
+        "ms": 6110.06,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 55,
+        "t": "2026-12-15T12:12:28.671Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:28.685Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 56,
+        "t": "2026-12-15T12:12:28.685Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:28.695Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 5,
+        "id": 57,
+        "t": "2026-12-15T12:12:28.695Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:37.760Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 9064,
+        "tokens": 17697,
+        "promptTokens": 16384,
+        "completionTokens": 1313,
+        "promptBytes": 54255,
+        "id": 58,
+        "t": "2026-12-15T12:12:37.760Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:37.766Z",
+      "data": {
+        "stage": "tool",
+        "ms": 3.01,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "write_file",
+        "ok": true,
+        "id": 59,
+        "t": "2026-12-15T12:12:37.766Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:37.769Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "write_file",
+        "ziel": "tests/test_backup_verify.py",
+        "ok": true,
+        "id": 60,
+        "t": "2026-12-15T12:12:37.769Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:37.776Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 6,
+        "id": 61,
+        "t": "2026-12-15T12:12:37.776Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:38.862Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 1086,
+        "tokens": 17744,
+        "promptTokens": 17692,
+        "completionTokens": 52,
+        "promptBytes": 60075,
+        "id": 62,
+        "t": "2026-12-15T12:12:38.862Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:45.136Z",
+      "data": {
+        "stage": "tool",
+        "ms": 6272.89,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 63,
+        "t": "2026-12-15T12:12:45.136Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:45.139Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 64,
+        "t": "2026-12-15T12:12:45.139Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:45.143Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 7,
+        "id": 65,
+        "t": "2026-12-15T12:12:45.143Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:46.732Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 1589,
+        "tokens": 20409,
+        "promptTokens": 20246,
+        "completionTokens": 163,
+        "promptBytes": 69119,
+        "id": 66,
+        "t": "2026-12-15T12:12:46.732Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:53.143Z",
+      "data": {
+        "stage": "tool",
+        "ms": 6409.47,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 67,
+        "t": "2026-12-15T12:12:53.143Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:53.146Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 68,
+        "t": "2026-12-15T12:12:53.146Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:53.151Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 8,
+        "id": 69,
+        "t": "2026-12-15T12:12:53.151Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:54.397Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 1245,
+        "tokens": 20524,
+        "promptTokens": 20437,
+        "completionTokens": 87,
+        "promptBytes": 69922,
+        "id": 70,
+        "t": "2026-12-15T12:12:54.397Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:01.186Z",
+      "data": {
+        "stage": "tool",
+        "ms": 6785.97,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 71,
+        "t": "2026-12-15T12:13:01.186Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:01.188Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 72,
+        "t": "2026-12-15T12:13:01.188Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:01.192Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 9,
+        "id": 73,
+        "t": "2026-12-15T12:13:01.192Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:03.270Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 2077,
+        "tokens": 20888,
+        "promptTokens": 20630,
+        "completionTokens": 258,
+        "promptBytes": 70692,
+        "id": 74,
+        "t": "2026-12-15T12:13:03.270Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:03.313Z",
+      "data": {
+        "stage": "tool",
+        "ms": 41.68,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 75,
+        "t": "2026-12-15T12:13:03.313Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:03.314Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 76,
+        "t": "2026-12-15T12:13:03.314Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:03.318Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 10,
+        "id": 77,
+        "t": "2026-12-15T12:13:03.318Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:05.044Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 1726,
+        "tokens": 21665,
+        "promptTokens": 21440,
+        "completionTokens": 225,
+        "promptBytes": 74046,
+        "id": 78,
+        "t": "2026-12-15T12:13:05.044Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:11.225Z",
+      "data": {
+        "stage": "tool",
+        "ms": 6179.16,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 79,
+        "t": "2026-12-15T12:13:11.225Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:11.227Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 80,
+        "t": "2026-12-15T12:13:11.227Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:11.232Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 11,
+        "id": 81,
+        "t": "2026-12-15T12:13:11.232Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:14.652Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 3419,
+        "tokens": 22094,
+        "promptTokens": 21605,
+        "completionTokens": 489,
+        "promptBytes": 74700,
+        "id": 82,
+        "t": "2026-12-15T12:13:14.652Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:14.693Z",
+      "data": {
+        "stage": "tool",
+        "ms": 39.99,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 83,
+        "t": "2026-12-15T12:13:14.693Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:14.695Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 84,
+        "t": "2026-12-15T12:13:14.695Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:14.699Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 12,
+        "id": 85,
+        "t": "2026-12-15T12:13:14.699Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:15.486Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 787,
+        "tokens": 22701,
+        "promptTokens": 22607,
+        "completionTokens": 94,
+        "promptBytes": 78770,
+        "id": 86,
+        "t": "2026-12-15T12:13:15.486Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:21.981Z",
+      "data": {
+        "stage": "tool",
+        "ms": 6490.75,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 87,
+        "t": "2026-12-15T12:13:21.981Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:21.983Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 88,
+        "t": "2026-12-15T12:13:21.983Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:21.989Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 13,
+        "id": 89,
+        "t": "2026-12-15T12:13:21.989Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:22.965Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 975,
+        "tokens": 22847,
+        "promptTokens": 22772,
+        "completionTokens": 75,
+        "promptBytes": 79424,
+        "id": 90,
+        "t": "2026-12-15T12:13:22.965Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:29.722Z",
+      "data": {
+        "stage": "tool",
+        "ms": 6755.21,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 91,
+        "t": "2026-12-15T12:13:29.722Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:29.724Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 92,
+        "t": "2026-12-15T12:13:29.724Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:29.731Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 14,
+        "id": 93,
+        "t": "2026-12-15T12:13:29.731Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:31.727Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 1996,
+        "tokens": 23201,
+        "promptTokens": 22942,
+        "completionTokens": 259,
+        "promptBytes": 80078,
+        "id": 94,
+        "t": "2026-12-15T12:13:31.727Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:31.766Z",
+      "data": {
+        "stage": "tool",
+        "ms": 37.38,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 95,
+        "t": "2026-12-15T12:13:31.766Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:31.768Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 96,
+        "t": "2026-12-15T12:13:31.768Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:31.772Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 15,
+        "id": 97,
+        "t": "2026-12-15T12:13:31.772Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:33.828Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 2056,
+        "tokens": 24016,
+        "promptTokens": 23734,
+        "completionTokens": 282,
+        "promptBytes": 83385,
+        "id": 98,
+        "t": "2026-12-15T12:13:33.828Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:33.830Z",
+      "data": {
+        "stage": "provider_call",
+        "ms": 93626.92,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "id": 99,
+        "t": "2026-12-15T12:13:33.830Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:33.832Z",
+      "data": {
+        "stage": "contract_resolve",
+        "ms": 0.1,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "felder": 0,
+        "contractVersion": null,
+        "source": "factory/contracts/output.json",
+        "schemaVersion": 1,
+        "fallback": true,
+        "resolveError": null,
+        "id": 100,
+        "t": "2026-12-15T12:13:33.832Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:33.834Z",
+      "data": {
+        "stage": "validation",
+        "ms": 0.82,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "ok": false,
+        "problem": "CONTRACT-Block fehlt: weder \"CONTRACT:\" noch ein JSON-Block mit role/status/board",
+        "id": 101,
+        "t": "2026-12-15T12:13:33.834Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.contract",
+      "at": "2026-12-15T12:13:33.836Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "ok": false,
+        "versuch": 1,
+        "grund": "CONTRACT-Block fehlt: weder \"CONTRACT:\" noch ein JSON-Block mit role/status/board",
+        "id": 102,
+        "t": "2026-12-15T12:13:33.836Z",
+        "type": "job.contract"
+      }
+    },
+    {
+      "type": "routing.contract_advance",
+      "at": "2026-12-15T12:13:33.837Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "versuch": 1,
+        "von": "nvidia",
+        "vonModell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nach": "agnes",
+        "nachModell": "agnes-2.5-flash",
+        "grund": "CONTRACT-Block fehlt: weder \"CONTRACT:\" noch ein JSON-Block mit role/status/board",
+        "rest": 6,
+        "id": 103,
+        "t": "2026-12-15T12:13:33.837Z",
+        "type": "routing.contract_advance"
+      }
+    },
+    {
+      "type": "capability.resolved",
+      "at": "2026-12-15T12:13:33.842Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "phase": "work",
+        "contractVersion": null,
+        "tools": [
+          "list_dir",
+          "read_file",
+          "read_job_result",
+          "read_session_note",
+          "replace_in_file",
+          "search_code",
+          "shell",
+          "write_file"
+        ],
+        "id": 104,
+        "t": "2026-12-15T12:13:33.842Z",
+        "type": "capability.resolved"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:13:33.844Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "von": "nvidia",
+        "nach": "agnes",
+        "grund": "contract_advance",
+        "schluessel": 3,
+        "pinInRangfolge": true,
+        "reihenfolge": [
+          "agnes/agnes-2.5-flash",
+          "agnes/agnes-2.0-flash",
+          "agnes/agnes-1.5-flash",
+          "openrouter/nvidia/nemotron-3.5-lightning:free"
+        ],
+        "id": 105,
+        "t": "2026-12-15T12:13:33.844Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:33.848Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#0",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 1,
+        "id": 106,
+        "t": "2026-12-15T12:13:33.848Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:35.801Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#0",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 1953,
+        "tokens": 6484,
+        "promptTokens": 6281,
+        "completionTokens": 203,
+        "promptBytes": 18428,
+        "id": 107,
+        "t": "2026-12-15T12:13:35.801Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:35.803Z",
+      "data": {
+        "stage": "tool",
+        "ms": 1.37,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 108,
+        "t": "2026-12-15T12:13:35.803Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:35.805Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "devops/backup-verifier/scripts/backup_verify.py",
+        "ok": true,
+        "id": 109,
+        "t": "2026-12-15T12:13:35.805Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:35.806Z",
+      "data": {
+        "stage": "tool",
+        "ms": 4.19,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 110,
+        "t": "2026-12-15T12:13:35.806Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:35.807Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "tests/test_ai_workforce.py",
+        "ok": true,
+        "id": 111,
+        "t": "2026-12-15T12:13:35.807Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:35.811Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#1",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 2,
+        "id": 112,
+        "t": "2026-12-15T12:13:35.811Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:57.553Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#1",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 21742,
+        "tokens": 18169,
+        "promptTokens": 12239,
+        "completionTokens": 5930,
+        "promptBytes": 39830,
+        "id": 113,
+        "t": "2026-12-15T12:13:57.553Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:57.556Z",
+      "data": {
+        "stage": "tool",
+        "ms": 1.94,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "write_file",
+        "ok": true,
+        "id": 114,
+        "t": "2026-12-15T12:13:57.556Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:57.557Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "write_file",
+        "ziel": "tests/test_backup_verify.py",
+        "ok": true,
+        "id": 115,
+        "t": "2026-12-15T12:13:57.557Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:57.560Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#2",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 3,
+        "id": 116,
+        "t": "2026-12-15T12:13:57.560Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:58.618Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#2",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 1058,
+        "tokens": 13174,
+        "promptTokens": 13069,
+        "completionTokens": 105,
+        "promptBytes": 43221,
+        "id": 117,
+        "t": "2026-12-15T12:13:58.618Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:05.962Z",
+      "data": {
+        "stage": "tool",
+        "ms": 7340.83,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 118,
+        "t": "2026-12-15T12:14:05.962Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:05.966Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 119,
+        "t": "2026-12-15T12:14:05.966Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:05.970Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#3",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 4,
+        "id": 120,
+        "t": "2026-12-15T12:14:05.970Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:07.849Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#3",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 1879,
+        "tokens": 14078,
+        "promptTokens": 13934,
+        "completionTokens": 144,
+        "promptBytes": 46765,
+        "id": 121,
+        "t": "2026-12-15T12:14:07.849Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:17.621Z",
+      "data": {
+        "stage": "tool",
+        "ms": 9769.51,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 122,
+        "t": "2026-12-15T12:14:17.621Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:17.626Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 123,
+        "t": "2026-12-15T12:14:17.626Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:17.633Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#4",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 5,
+        "id": 124,
+        "t": "2026-12-15T12:14:17.633Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:19.371Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#4",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 1738,
+        "tokens": 14525,
+        "promptTokens": 14354,
+        "completionTokens": 171,
+        "promptBytes": 48273,
+        "id": 125,
+        "t": "2026-12-15T12:14:19.371Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:28.406Z",
+      "data": {
+        "stage": "tool",
+        "ms": 9033.96,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 126,
+        "t": "2026-12-15T12:14:28.406Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:28.408Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 127,
+        "t": "2026-12-15T12:14:28.408Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:28.413Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#5",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 6,
+        "id": 128,
+        "t": "2026-12-15T12:14:28.413Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:32.169Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#5",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 3756,
+        "tokens": 15525,
+        "promptTokens": 14650,
+        "completionTokens": 875,
+        "promptBytes": 49300,
+        "id": 129,
+        "t": "2026-12-15T12:14:32.169Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:32.170Z",
+      "data": {
+        "stage": "provider_call",
+        "ms": 58328.75,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "id": 130,
+        "t": "2026-12-15T12:14:32.170Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:32.171Z",
+      "data": {
+        "stage": "contract_resolve",
+        "ms": 0.01,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "felder": 0,
+        "contractVersion": null,
+        "source": "factory/contracts/output.json",
+        "schemaVersion": 1,
+        "fallback": true,
+        "resolveError": null,
+        "id": 131,
+        "t": "2026-12-15T12:14:32.171Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:32.174Z",
+      "data": {
+        "stage": "validation",
+        "ms": 1.28,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "ok": false,
+        "problem": "board.state ungueltig",
+        "id": 132,
+        "t": "2026-12-15T12:14:32.174Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.contract",
+      "at": "2026-12-15T12:14:32.175Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "ok": false,
+        "versuch": 2,
+        "grund": "board.state ungueltig",
+        "id": 133,
+        "t": "2026-12-15T12:14:32.175Z",
+        "type": "job.contract"
+      }
+    },
+    {
+      "type": "routing.contract_advance",
+      "at": "2026-12-15T12:14:32.177Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "versuch": 2,
+        "von": "agnes",
+        "vonModell": "agnes-2.5-flash",
+        "nach": "agnes",
+        "nachModell": "agnes-2.0-flash",
+        "grund": "board.state ungueltig",
+        "rest": 5,
+        "id": 134,
+        "t": "2026-12-15T12:14:32.177Z",
+        "type": "routing.contract_advance"
+      }
+    },
+    {
+      "type": "capability.resolved",
+      "at": "2026-12-15T12:14:32.178Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "phase": "work",
+        "contractVersion": null,
+        "tools": [
+          "list_dir",
+          "read_file",
+          "read_job_result",
+          "read_session_note",
+          "replace_in_file",
+          "search_code",
+          "shell",
+          "write_file"
+        ],
+        "id": 135,
+        "t": "2026-12-15T12:14:32.178Z",
+        "type": "capability.resolved"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:14:32.180Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "von": "nvidia",
+        "nach": "agnes",
+        "grund": "contract_advance",
+        "schluessel": 3,
+        "pinInRangfolge": true,
+        "reihenfolge": [
+          "agnes/agnes-2.0-flash",
+          "agnes/agnes-1.5-flash",
+          "openrouter/nvidia/nemotron-3.5-lightning:free",
+          "openrouter/nvidia/nemotron-3.5-super-vl:free"
+        ],
+        "id": 136,
+        "t": "2026-12-15T12:14:32.180Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:32.184Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#6",
+        "modell": "agnes-2.0-flash",
+        "provider": "agnes",
+        "schritt": 1,
+        "id": 137,
+        "t": "2026-12-15T12:14:32.184Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "llm.fehler",
+      "at": "2026-12-15T12:14:32.459Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#6",
+        "provider": "agnes",
+        "status": 500,
+        "body": "{\"error\":{\"code\":\"get_channel_failed\",\"message\":\"Model agnes-2.0-flash is temporarily unavailable. Please try again later (request id: 20261215121432539105229wOlGyreM)\",\"type\":\"AgnesAI_error\"}}",
+        "id": 138,
+        "t": "2026-12-15T12:14:32.459Z",
+        "type": "llm.fehler"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:14:32.460Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "von": "agnes",
+        "nach": "agnes",
+        "vonModell": "agnes-2.0-flash",
+        "nachModell": "agnes-1.5-flash",
+        "grund": "server_error",
+        "id": 139,
+        "t": "2026-12-15T12:14:32.460Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:32.463Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#6",
+        "modell": "agnes-1.5-flash",
+        "provider": "agnes",
+        "schritt": 1,
+        "id": 140,
+        "t": "2026-12-15T12:14:32.463Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "llm.fehler",
+      "at": "2026-12-15T12:14:32.749Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "agnes#key#6",
+        "provider": "agnes",
+        "status": 500,
+        "body": "{\"error\":{\"code\":\"get_channel_failed\",\"message\":\"Model agnes-1.5-flash is temporarily unavailable. Please try again later (request id: 20261215121432837644352lTuESsR7)\",\"type\":\"AgnesAI_error\"}}",
+        "id": 141,
+        "t": "2026-12-15T12:14:32.749Z",
+        "type": "llm.fehler"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:14:32.751Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "von": "agnes",
+        "nach": "openrouter",
+        "vonModell": "agnes-1.5-flash",
+        "nachModell": "nvidia/nemotron-3.5-lightning:free",
+        "grund": "server_error",
+        "id": 142,
+        "t": "2026-12-15T12:14:32.751Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:32.755Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "openrouter#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning:free",
+        "provider": "openrouter",
+        "schritt": 1,
+        "id": 143,
+        "t": "2026-12-15T12:14:32.755Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.rotation",
+      "at": "2026-12-15T12:14:32.850Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "openrouter#key#0",
+        "provider": "openrouter",
+        "status": 429,
+        "hinweis": "Limit erreicht, naechster Schluessel",
+        "id": 144,
+        "t": "2026-12-15T12:14:32.850Z",
+        "type": "routing.rotation"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:14:33.003Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "von": "openrouter",
+        "nach": "openrouter",
+        "vonModell": "nvidia/nemotron-3.5-lightning:free",
+        "nachModell": "nvidia/nemotron-3.5-super-vl:free",
+        "grund": "rpm_limit",
+        "id": 145,
+        "t": "2026-12-15T12:14:33.003Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:33.007Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "openrouter#key#1",
+        "modell": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "openrouter",
+        "schritt": 1,
+        "id": 146,
+        "t": "2026-12-15T12:14:33.007Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.rotation",
+      "at": "2026-12-15T12:14:33.083Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "openrouter#key#1",
+        "provider": "openrouter",
+        "status": 429,
+        "hinweis": "Limit erreicht, naechster Schluessel",
+        "id": 147,
+        "t": "2026-12-15T12:14:33.083Z",
+        "type": "routing.rotation"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:14:33.234Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "von": "openrouter",
+        "nach": "nvidia",
+        "vonModell": "nvidia/nemotron-3.5-super-vl:free",
+        "nachModell": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "grund": "rpm_limit",
+        "id": 148,
+        "t": "2026-12-15T12:14:33.234Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:33.238Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "schritt": 1,
+        "id": 149,
+        "t": "2026-12-15T12:14:33.238Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:42.562Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "status": 200,
+        "ms": 9324,
+        "tokens": 8111,
+        "promptTokens": 7033,
+        "completionTokens": 1078,
+        "promptBytes": 21049,
+        "id": 150,
+        "t": "2026-12-15T12:14:42.562Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:42.565Z",
+      "data": {
+        "stage": "provider_call",
+        "ms": 10387.14,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "id": 151,
+        "t": "2026-12-15T12:14:42.565Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:42.568Z",
+      "data": {
+        "stage": "contract_resolve",
+        "ms": 0.02,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "felder": 0,
+        "contractVersion": null,
+        "source": "factory/contracts/output.json",
+        "schemaVersion": 1,
+        "fallback": true,
+        "resolveError": null,
+        "id": 152,
+        "t": "2026-12-15T12:14:42.568Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:42.571Z",
+      "data": {
+        "stage": "validation",
+        "ms": 1.22,
+        "jobId": "job-mxonvkwm-b02a43",
+        "sessionId": "session-mxonvkd1-083c86",
+        "role": "editor",
+        "ok": true,
+        "problem": null,
+        "id": 153,
+        "t": "2026-12-15T12:14:42.571Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "skill.violations",
+      "at": "2026-12-15T12:14:42.575Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "count": 2,
+        "violations": [
+          {
+            "skill": "unified-diff",
+            "code": "result",
+            "detail": "Ergebnis (leer) ungueltig"
+          },
+          {
+            "skill": "unified-diff",
+            "code": "status_body",
+            "detail": "Ergebnis steht nicht im Text"
+          }
+        ],
+        "id": 154,
+        "t": "2026-12-15T12:14:42.575Z",
+        "type": "skill.violations"
+      }
+    },
+    {
+      "type": "guild.turn",
+      "at": "2026-12-15T12:14:42.597Z",
+      "data": {
+        "id": 155,
+        "key": "agnes::agnes-2.5-flash#2",
+        "provider": "agnes",
+        "model": "agnes-2.5-flash",
+        "role": "editor",
+        "name": "Uraor",
+        "status": "Uraor — den Turn abgeschlossen. Zack, naechster Zug?",
+        "stage": "Uraor eilt herein. Der nächste Zug beginnt.",
+        "jobId": "job-mxonvkwm-b02a43",
+        "t": "2026-12-15T12:14:42.597Z",
+        "type": "guild.turn",
+        "producer": {
+          "id": "gld_73e63a226831"
+        }
+      }
+    },
+    {
+      "type": "job.end",
+      "at": "2026-12-15T12:14:42.623Z",
+      "data": {
+        "jobId": "job-mxonvkwm-b02a43",
+        "role": "editor",
+        "status": "complete",
+        "exit": 0,
+        "contractOk": true,
+        "id": 156,
+        "t": "2026-12-15T12:14:42.623Z",
+        "type": "job.end"
+      }
+    }
+  ],
+  "traceCount": 134,
+  "traceTypes": {
+    "job.queued": 1,
+    "routing.dispatch": 1,
+    "stage.timing": 32,
+    "job.worktree": 1,
+    "guild.identity": 1,
+    "agent.run": 1,
+    "routing.model": 1,
+    "job.workspace": 1,
+    "job.start": 1,
+    "session.context": 1,
+    "session.digest": 1,
+    "job.last_run_context": 1,
+    "context.prompt": 1,
+    "capability.resolved": 3,
+    "routing.pick": 26,
+    "routing.done": 22,
+    "hook.rights_absent": 1,
+    "tool.call": 21,
+    "job.contract": 2,
+    "routing.contract_advance": 2,
+    "routing.fallback": 6,
+    "llm.fehler": 2,
+    "routing.rotation": 2,
+    "skill.violations": 1,
+    "guild.turn": 1,
+    "job.end": 1
+  },
+  "job": {
+    "id": "job-mxonvkwm-b02a43",
+    "runId": "run-mxonvkoe-599b9f",
+    "role": "editor",
+    "task": "[14 Zeichen]",
+    "context": "",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "provider": "nvidia",
+    "approvals": [
+      "edit"
+    ],
+    "priority": 0,
+    "sessionId": "session-mxonvkd1-083c86",
+    "workspace": "E",
+    "parentId": null,
+    "replacesJobId": null,
+    "missionId": "mission-easy-r5",
+    "mission_id": "mission-easy-r5",
+    "revision": 1,
+    "acceptance": "Issue #42 geloest: tests/test_backup_verify.py vorhanden, unittest-basiert, testet backup_verify.py im Normalfall plus leere/fehlende Eingabe und eine weitere Randbedingung; python3 -m unittest discover -s tests -v laeuft gruen; nur die neue Testdatei geaendert; gueltiger CONTRACT als letzter Block.",
+    "jobKind": "work",
+    "targetAgentKey": null,
+    "guildIdentityId": "gld_73e63a226831",
+    "sourceJobId": null,
+    "skillOutjob": false,
+    "activatedSkills": [],
+    "threadId": null,
+    "state": "complete",
+    "status": "complete",
+    "exit": 0,
+    "error": null,
+    "agentId": "agent-mxonvkxk-a461e0",
+    "key": "nvidia#key#1",
+    "usage": {
+      "prompt_tokens": 7033,
+      "completion_tokens": 1078,
+      "total_tokens": 8111,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 372
+      }
+    },
+    "contract": {
+      "role": "editor",
+      "status": "complete",
+      "summary": "Neue Testdatei tests/test_backup_verify.py erstellt, die das reale Skript backup_verify.py via subprocess in 4 Fällen testet (gültiges Backup, fehlendes Target, nicht vorhandenes Pattern, korruptes Archiv); alle 54 Tests grün (5 Pillow-Skips).",
+      "evidence": [
+        {
+          "path": "tests/test_backup_verify.py",
+          "line": 37,
+          "note": "test_valid_backup_exits_zero: gültiges tar.gz mit 2048 B payload, erwartet 'Result: OK' und Exit 0"
+        },
+        {
+          "path": "tests/test_backup_verify.py",
+          "line": 43,
+          "note": "test_no_target_exits_two: ohne Target → returncode 2, 'target is required' in stderr"
+        },
+        {
+          "path": "tests/test_backup_verify.py",
+          "line": 50,
+          "note": "test_missing_pattern_fails: Glob ohne Treffer → Exit 2, 'no backup file found' in stdout"
+        },
+        {
+          "path": "tests/test_backup_verify.py",
+          "line": 56,
+          "note": "test_corrupted_tar_gz_fails: halbiertes tar.gz → Integrity-FAIL → Exit 2"
+        }
+      ],
+      "board": {
+        "state": "done",
+        "summary": "Issue #42 (Unit-Tests für backup_verify.py) gelöst; nur tests/test_backup_verify.py hinzugefügt, keine Produktionsdatei geändert.",
+        "openTasks": [],
+        "knownIssues": [],
+        "checked": [
+          "crosscheck"
+        ],
+        "handoff": "Git-Integrator kann tests/test_backup_verify.py commiten. Crosscheck: prüfen, dass python3 -m unittest discover -s tests -v noch exit 0 liefert und keine anderen Dateien im Repo verändert wurden."
+      }
+    },
+    "contractError": null,
+    "result": "Erledigt. Ich habe `tests/test_backup_verify.py` erstellt mit 4 unittest-Tests für `devops/backup-verifier/scripts/backup_verify.py`:\n\n1. **`test_valid_backup_exits_zero`** – Normalfall: gültiges tar.gz (2048 B Payload) → Exit 0, „Result: OK\" im stdout.\n2. **`test_no_target_exits_two`** – Kein Target-Argument → argparse-Fehler (Exit 2), „target is required\" in stderr.\n3. **`test_missing_pattern_fails`** – Glob-Pattern ohne Treffer → Exit 2, „no backup file found\" im stdout.\n4. **`test_corrupted_tar_gz_fails`** – Randfall: abgekürztes (truncated) tar.gz → Integrity-FAIL → Exit 2.\n\n**Testlauf:** `python3 -m unittest discover -s tests -v` → 54 Tests, 5 Pillow-Skips, **exit 0**.\n\n**Änderungen:** Nur eine neue Datei `tests/test_backup_verify.py`; keine Produktionslogik, keine anderen Dateien geändert.\n\nCONTRACT:\n```json\n{\n  \"role\": \"editor\",\n  \"status\": \"complete\",\n  \"summary\": \"Neue Testdatei tests/test_backup_verify.py erstellt, die das reale Skript backup_verify.py via subprocess in 4 Fällen testet (gültiges Backup, fehlendes Target, nicht vorhandenes Pattern, korruptes Archiv); alle 54 Tests grün (5 Pillow-Skips).\",\n  \"evidence\": [\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 37, \"note\": \"test_valid_backup_exits_zero: gültiges tar.gz mit 2048 B payload, erwartet 'Result: OK' und Exit 0\" },\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 43, \"note\": \"test_no_target_exits_two: ohne Target → returncode 2, 'target is required' in stderr\" },\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 50, \"note\": \"test_missing_pattern_fails: Glob ohne Treffer → Exit 2, 'no backup file found' in stdout\" },\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 56, \"note\": \"test_corrupted_tar_gz_fails: halbiertes tar.gz → Integrity-FAIL → Exit 2\" }\n  ],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"Issue #42 (Unit-Tests für backup_verify.py) gelöst; nur tests/test_backup_verify.py hinzugefügt, keine Produktionsdatei geändert.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"crosscheck\"],\n    \"handoff\": \"Git-Integrator kann tests/test_backup_verify.py commiten. Crosscheck: prüfen, dass python3 -m unittest discover -s tests -v noch exit 0 liefert und keine anderen Dateien im Repo verändert wurden.\"\n  }\n}\n```",
+    "resultPreview": "Erledigt. Ich habe `tests/test_backup_verify.py` erstellt mit 4 unittest-Tests für `devops/backup-verifier/scripts/backup_verify.py`:\n\n1. **`test_valid_backup_exits_zero`** – Normalfall: gültiges tar.gz (2048 B Payload) → Exit 0, „Result: OK\" im stdout.\n2. **`test_no_target_exits_two`** – Kein Target-Argument → argparse-Fehler (Exit 2), „target is required\" in stderr.\n3. **`test_missing_pattern_fails`** – Glob-Pattern ohne Treffer → Exit 2, „no backup file found\" im stdout.\n4. **`test_corrupted_tar_gz_fails`** – Randfall: abgekürztes (truncated) tar.gz → Integrity-FAIL → Exit 2.\n\n**Testlauf:** `python3 -m unittest discover -s tests -v` → 54 Tests, 5 Pillow-Skips, **exit 0**.\n\n**Änderungen:** Nur eine neue Datei `tests/test_backup_verify.py`; keine Produktionslogik, keine anderen Dateien geändert.\n\nCONTRACT:\n```json\n{\n  \"role\": \"editor\",\n  \"status\": \"complete\",\n  \"summary\": \"Neue Testdatei tests/test_backup_verify.py erstellt, die das reale Skript backup_verify.py via subprocess in 4 Fällen testet (gültiges Backup, fehlendes Target, nicht vorhandenes Pattern, korruptes Archiv); alle 54 Tests grün (5 Pillow-Skips).\",\n  \"evidence\": [\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 37, \"note\": \"test_valid_backup_exits_zero: gültiges tar.gz mit 2048 B payload, erwartet 'Result: OK' und Exit 0\" },\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 43, \"note\": \"test_no_target_exits_two: ohne Target → returncode 2, 'target is required' in stderr\" },\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 50, \"note\": \"test_missing_pattern_fails: Glob ohne Treffer → Exit 2, 'no backup file found' in stdout\" },\n    { \"path\": \"tests/test_backup_verify.py\", \"line\": 56, \"note\": \"test_corrupted_tar_gz_fails: halbiertes tar.gz → Integrity-FAIL → Exit 2\" }\n  ],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"Issue #42 (Unit-Tests für backup_verify.py) gelöst; nur tests/test_backup_verify.py hinzugefügt, keine Produktionsdatei geändert.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"crosscheck\"],\n    \"handoff\": \"Git-Integrator kann tests/test_backup_verify.py commiten. Crosscheck: prüfen, dass python3 -m unittest discover -s tests -v noch exit 0 liefert und keine anderen Dateien im Repo verändert wurden.\"\n  }\n}\n```",
+    "trimmed": false,
+    "contextBytes": 0,
+    "contextWindow": 131072,
+    "createdAt": "2026-12-15T12:12:00.022Z",
+    "startedAt": "2026-12-15T12:12:00.040Z",
+    "finishedAt": "2026-12-15T12:14:42.573Z",
+    "stale": false,
+    "superseded": false,
+    "supersededBy": null,
+    "leaseUntil": null,
+    "children": [],
+    "mission": {
+      "id": "mission-easy-r5",
+      "revision": 1,
+      "stage": "implement",
+      "state": "blocked"
+    },
+    "escalation": null
+  },
+  "verifiedAt": "2026-12-15T12:17:18.099Z"
 }

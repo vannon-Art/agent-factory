@@ -63,6 +63,18 @@ try {
     check('debug.windows_secret_default_issue', (report.issues || []).join(' ').includes('/run/secrets'))
   }
 
+  // Worktree: .git ist eine Datei, HEAD im Worktree-Gitdir, hooksPath im commondir.
+  const wtRoot = path.join(fixture, 'worktree')
+  mkdirSync(wtRoot)
+  mkdirSync(path.join(fixture, 'wt-gitdir'))
+  mkdirSync(path.join(fixture, 'wt-common'))
+  writeFileSync(path.join(wtRoot, '.git'), 'gitdir: ../wt-gitdir\n')
+  writeFileSync(path.join(fixture, 'wt-gitdir', 'HEAD'), 'ref: refs/heads/sammel\n')
+  writeFileSync(path.join(fixture, 'wt-gitdir', 'commondir'), '../wt-common\n')
+  writeFileSync(path.join(fixture, 'wt-common', 'config'), '[core]\n\thooksPath = .githooks\n')
+  const wtReport = buildDebugReport({ env: { FACTORY_DEBUG: '1' }, rootDir: wtRoot, dbFile: path.join(fixture, 'factory.db') })
+  check('debug.report_worktree_git', wtReport.git?.branch === 'sammel' && wtReport.git?.hooksActive === true && !(wtReport.issues || []).join(' ').includes('hooksPath'), JSON.stringify(wtReport.git))
+
   // Slice 2: Verdrahtung — Sanitizer fuer Provider/Counts + Routen-Gate.
   const sanitized = buildDebugReport({
     env: { FACTORY_DEBUG: '1' },
@@ -462,7 +474,7 @@ try {
   try {
     const pageRes = await fetch(`http://127.0.0.1:${dbg.port}/`)
     const pageText = await pageRes.text()
-    check('debugserver.page_on_own_port', pageRes.status === 200 && pageText.includes('Factory Debug'))
+    check('debugserver.page_on_own_port', pageRes.status === 200 && pageText.includes('Factory Debug') && pageText.includes('rel="icon"'))
     check('debugpage.preloads_history', pageText.includes("fetch('/api/debug/history") && pageText.includes('historyBtn') && pageText.includes('seenSeq'))
     check('debugpage.sort_and_benchmark', pageText.includes('sortSel') && pageText.includes('Chronologisch') && pageText.includes('dimSel') && pageText.includes('issueUrl') && pageText.includes('benchmarkBtn') && pageText.includes("fetch('/api/debug/benchmark"))
     let pageSyntaxOk = true
@@ -508,6 +520,15 @@ try {
     let collision = false
     try { await startDebugServer({ recorder: rec, port: dbg.port, host: '127.0.0.1' }) } catch { collision = true }
     check('debugserver.port_collision_rejected', collision === true)
+    // Offene SSE-Verbindung (Debug-Seite) darf close() nicht blockieren.
+    const sseAbort = new AbortController()
+    const sseRes = await fetch(`http://127.0.0.1:${dbg.port}/api/debug/events`, { signal: sseAbort.signal })
+    check('debugserver.sse_open', sseRes.status === 200)
+    let closedFast = false
+    void dbg.close().then(() => { closedFast = true })
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    sseAbort.abort()
+    check('debugserver.close_with_open_sse', closedFast === true)
   } finally {
     await dbg.close()
   }

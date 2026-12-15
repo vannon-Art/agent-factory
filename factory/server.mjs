@@ -274,6 +274,9 @@ server.listen(PORT, HOST, async () => {
 
 for (const sig of ['SIGINT', 'SIGTERM']) {
   process.on(sig, async () => {
+    // Harter Deckel unabhaengig von offenen SSE-Verbindungen: ein haengender
+    // Debug-Listener darf den Daemon-Shutdown nicht blockieren.
+    setTimeout(() => process.exit(0), 1500).unref()
     if (archiveSweep) clearInterval(archiveSweep)
     await unlink(pidFile()).catch(() => {})
     await debugServer?.close().catch(() => {})
@@ -281,6 +284,5 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
     // SSE-Streams halten server.close() sonst offen.
     server.closeAllConnections?.()
     server.close(() => process.exit(0))
-    setTimeout(() => process.exit(0), 1500).unref()
   })
 }

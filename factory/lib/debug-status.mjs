@@ -46,10 +46,23 @@ function resolveSafely(name, env) {
   }
 }
 
+// Worktrees tragen im Arbeitsbaum eine .git-Datei ("gitdir: ..."), kein
+// Verzeichnis. HEAD liegt dann im Worktree-Gitdir, config/hooksPath im
+// gemeinsamen Repo (commondir). Beides wird aufgeloest, sonst meldet der
+// Debug-Bericht in einem Worktree faelschlich Hooks inaktiv.
+function resolveGitDir(rootDir) {
+  const dotGit = path.join(rootDir, '.git')
+  if (statSync(dotGit).isDirectory()) return dotGit
+  const match = readFileSync(dotGit, 'utf8').match(/^gitdir:\s*(.+?)\s*$/m)
+  if (!match) return null
+  return path.resolve(rootDir, match[1])
+}
+
 function readGitState(rootDir) {
   const git = { available: false, branch: null, head: null, hooksPath: null, hooksActive: false }
   try {
-    const gitDir = path.join(rootDir, '.git')
+    const gitDir = resolveGitDir(rootDir)
+    if (!gitDir) return git
     const head = readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim()
     git.available = true
     if (head.startsWith('ref:')) {
@@ -57,15 +70,24 @@ function readGitState(rootDir) {
     } else if (/^[0-9a-f]{40}$/i.test(head)) {
       git.head = head.slice(0, 7)
     }
-    const config = readFileSync(path.join(gitDir, 'config'), 'utf8')
-    const match = config.match(/hooksPath\s*=\s*(.+)/)
+    let commonDir = gitDir
+    try {
+      const rawCommon = readFileSync(path.join(gitDir, 'commondir'), 'utf8').trim()
+      if (rawCommon) commonDir = path.resolve(gitDir, rawCommon)
+    } catch {
+      // Kein commondir (herkoemmlicher Klon): Konfiguration liegt im Gitdir.
+    }
+    let config = ''
+    try { config = readFileSync(path.join(commonDir, 'config'), 'utf8') } catch {
+      if (commonDir !== gitDir) config = readFileSync(path.join(gitDir, 'config'), 'utf8')
+    }
+    const match = config.match(/^\s*hooksPath\s*=\s*(.+)$/m)
     if (match) {
       git.hooksPath = match[1].trim()
       git.hooksActive = git.hooksPath.includes('.githooks')
     }
   } catch {
-    // Kein .git-Verzeichnis (Tarball, Worktree-Datei): ehrlich unbekannt
-    // melden statt zu raten.
+    // Kein .git (Tarball) oder unlesbarer Gitdir: ehrlich unbekannt melden.
   }
   return git
 }

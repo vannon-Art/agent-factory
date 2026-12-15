@@ -74,6 +74,16 @@ export async function startDebugServer({
     server,
     host,
     port: actual,
-    close: () => new Promise((resolve) => server.close(() => resolve())),
+    // SSE-Verbindungen der Debug-Seite halten close() sonst offen und
+    // blockieren den Daemon-Shutdown. Erst schliessen, dann alle Sockets
+    // beenden, damit der Close-Callback sicher kommt.
+    close: () => new Promise((resolve) => {
+      try {
+        server.close(() => resolve())
+        server.closeAllConnections?.()
+      } catch {
+        resolve()
+      }
+    }),
   }
 }

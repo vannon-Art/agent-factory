@@ -39,6 +39,15 @@ export function clearWait(jobId) {
 
 // Schreibaufrufe dieses Jobs, die ein Guard blockiert hat. Der Contract darf
 // "complete" nicht behaupten, wenn die Datei nie geschrieben wurde.
+//
+// Ein fehlgeschlagenes `replace_in_file` ist dagegen ein Eingabefehler des
+// Modells: der alte Text kam nicht (eindeutig) vor. Das ist keine Sperre des
+// Schreib-Guards. Ein spaeterer erfolgreicher Schreibaufruf belegt die Datei;
+// der Lauf darf nicht an einem korrigierten Editierfehler scheitern. Echte
+// Guard-Ablehnungen tragen "blockiert", "gesperrt" oder "nicht freigegeben"
+// und bleiben gezaehlt.
+const EDIT_INPUT_ERROR = /^(oldString fehlt|oldString kommt in der Datei nicht vor|oldString kommt \d+x vor; replaceAll oder eindeutigen Text waehlen)$/
+
 export function blockedWritesOf(jobId) {
   const id = String(jobId || '')
   if (!id) return []
@@ -55,6 +64,7 @@ export function blockedWritesOf(jobId) {
     try { payload = JSON.parse(String(row.data || '{}')) } catch { continue }
     if (payload.jobId !== id || payload.ok !== false) continue
     if (payload.werkzeug !== 'write_file' && payload.werkzeug !== 'replace_in_file') continue
+    if (payload.werkzeug === 'replace_in_file' && EDIT_INPUT_ERROR.test(String(payload.fehler || ''))) continue
     out.push({ werkzeug: payload.werkzeug, ziel: payload.ziel || '', fehler: payload.fehler || '' })
   }
   return out
