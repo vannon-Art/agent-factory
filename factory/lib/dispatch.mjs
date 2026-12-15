@@ -7,7 +7,7 @@ import { get } from './db.mjs'
 import { assertSessionActive } from './session-repo.mjs'
 import { HIERARCHY, MANAGER_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
 import { blockingFindings } from './domain/contract.mjs'
-import { STAGE_ROLES } from './mission/stages.mjs'
+import { STAGE_ROLES, STAGE_MANAGER_ROLES } from './mission/stage-roles.mjs'
 
 // Eine Quelle fuer HIERARCHY/MANAGER_ROLES: dispatch.mjs, der Orchestrator und
 // die internen Hooks importieren dieselbe reine Tabelle.
@@ -62,11 +62,29 @@ function entriesFrom(args = {}) {
 // sondern verteilen sie. Arbeitsrollen gelten nur in ihrer Stufe — ein Editor
 // in der Planung schreibt gegen einen Workspace, den es noch nicht gibt.
 export function stageRoleProblem(stage, role) {
-  const allowed = STAGE_ROLES[String(stage || '')]
+  const id = String(stage || '')
+  const allowed = STAGE_ROLES[id]
   if (!Array.isArray(allowed) || !allowed.length) return null
   const wanted = String(role || '').toLowerCase()
-  if (MANAGER_ROLES.has(wanted) || allowed.includes(wanted)) return null
-  return `Rolle ${wanted} arbeitet nicht in Stufe ${stage}; erlaubt: ${allowed.join(', ')} (Manager als Zwischenebene)`
+  if (MANAGER_ROLES.has(wanted)) {
+    const managers = STAGE_MANAGER_ROLES[id]
+    if (!managers || managers.includes(wanted)) return null
+    return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager: ${managers.join(', ')})`
+  }
+  if (allowed.includes(wanted)) return null
+  return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager als Zwischenebene)`
+}
+
+// In der Planstufe wird genau ein Plan-Auftrag an den department-manager
+// vergeben. Weitere Delegation nach dem ersten Kind wuerde die read-only-Stufe
+// mit Implementierungsauftraegen fluten; der Orchestrator muss stattdessen den
+// Plan-Contract liefern. Reparaturen mit replaces_job_id bleiben erlaubt.
+function planChildLimitProblem(managerRole, context, entries, stage) {
+  if (String(stage || '') !== 'plan' || managerRole !== 'orchestrator') return null
+  if (!entries.some((entry) => !entry.replacesJobId)) return null
+  const existing = get("SELECT id FROM jobs WHERE parent_id = ? AND role = 'department-manager' LIMIT 1", context.jobId)
+  if (!existing) return null
+  return 'Stufe plan: der Plan-Auftrag ist bereits an department-manager vergeben; liefere den Plan-Contract mit plan.steps statt weiterer Delegation.'
 }
 
 function validateEntries(managerRole, entries, missionStage = '') {
@@ -249,6 +267,8 @@ export async function dispatchJobs(context = {}, args = {}) {
   const entries = entriesFrom(args)
   inheritAcceptance(entries)
   const stage = get('SELECT m.stage FROM jobs j JOIN missions m ON m.id = j.mission_id WHERE j.id = ?', context.jobId)?.stage || ''
+  const limitProblem = planChildLimitProblem(managerRole, context, entries, stage)
+  if (limitProblem) throw new Error(limitProblem)
   validateEntries(managerRole, entries, stage)
 
   const { enqueueBatch } = await import('./orchestrator.mjs')

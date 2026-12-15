@@ -11,22 +11,31 @@ export const STAGE_ROLES = Object.freeze({
   push: [],
 })
 
-// Prompt-Zeile fuer Manager: nennt die in dieser Stufe zulaessigen
-// Arbeitsrollen. Manager bleiben als Zwischenebene erlaubt; der Dispatch-Guard
-// setzt dieselbe Grenze durch.
+// In der Planstufe ist nur der department-manager als Zwischenebene erlaubt:
+// eine team-lead-Kette wuerde Implementierungsauftraege in die read-only-Stufe
+// tragen, die dort nur als blockierte Atomizer enden.
+export const STAGE_MANAGER_ROLES = Object.freeze({ plan: ['department-manager'] })
+
+// Prompt-Zeile fuer Manager: nennt die in dieser Stufe zulaessigen Rollen.
 export function stageRoleDirective(stage) {
   const id = String(stage || '').trim()
   const allowed = STAGE_ROLES[id]
   if (!Array.isArray(allowed) || !allowed.length) return ''
-  return `MISSION-STUFE ${id}: Erlaubte Arbeitsrollen in dieser Stufe: ${allowed.join(', ')}. Manager sind als Zwischenebene erlaubt; dispatch_job und dispatch_jobs an andere Rollen werden abgelehnt.`
+  const managers = STAGE_MANAGER_ROLES[id] || null
+  const planNote = id === 'plan'
+    ? ' Stufe plan ist reine Planung: genau ein Plan-Auftrag an department-manager, keine team-lead-Kette, keine Implementierungs- oder Schreibauftraege; Plan nur als Text/JSON im Ergebnis, keine Datei anlegen. Nach Rueckkehr des Plan-Kindes sofort Plan-Contract mit plan.steps liefern.'
+    : ''
+  const managerNote = managers ? ` Zulaessige Manager-Zwischenebene: ${managers.join(', ')}.` : ' Manager sind als Zwischenebene erlaubt.'
+  return `MISSION-STUFE ${id}: Erlaubte Arbeitsrollen in dieser Stufe: ${allowed.join(', ')}.${managerNote} dispatch_job und dispatch_jobs an andere Rollen werden abgelehnt.${planNote}`
 }
 
-// Fuer Tool-Schema: Manager als Zwischenebene plus Arbeitsrollen der Stufe.
+// Fuer Tool-Schema: erlaubte Manager plus Arbeitsrollen der Stufe.
 export function stageAllowedChildren(children = [], managerRoles = [], stage = '') {
-  const stageRoles = STAGE_ROLES[String(stage || '').trim()]
+  const id = String(stage || '').trim()
+  const stageRoles = STAGE_ROLES[id]
   if (!Array.isArray(stageRoles) || !stageRoles.length) return children
-  const managers = new Set(managerRoles)
-  return children.filter((child) => managers.has(child) || stageRoles.includes(child))
+  const managerSet = new Set(STAGE_MANAGER_ROLES[id] || managerRoles)
+  return children.filter((child) => managerSet.has(child) || stageRoles.includes(child))
 }
 
 export function stageJobSchema(schema, children) {
