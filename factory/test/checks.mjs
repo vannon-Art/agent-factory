@@ -1762,6 +1762,7 @@ export const REQUIRED = {
   ],
   "restartResume": [
     "continuation.approval_pending_once",
+    "continuation.complete_with_errors96_spawned",
     "continuation.completed_successor_resolves",
     "continuation.contract95_spawned",
     "continuation.deduped",

@@ -274,6 +274,12 @@ try {
     run(`UPDATE jobs SET contract_error = ? WHERE id = 'job-fail-95'`, 'Bad escaped character in CONTRACT')
     const cont95 = await queueOpenContinuation('job-fail-95')
     ok('continuation.contract95_spawned', Boolean(cont95?.id), cont95?.id || 'none')
+    // complete_with_errors/96 ist offene Arbeit wie blocked/96 (Exit 96
+    // ist per Vertrag "offen, nicht gescheitert"): Die Fortsetzung muss
+    // auch sie aufgreifen, sonst stirbt der Patch-Plan im Board.
+    insertJob(run, 'job-cwe96-1', { state: 'complete_with_errors', exit: 96, approvals: '["edit"]', contract: '{"summary":"Patch fehlt.","board":{"openTasks":["src/index.ts Regex aendern"]}}' })
+    const cwe = await queueOpenContinuation('job-cwe96-1')
+    ok('continuation.complete_with_errors96_spawned', Boolean(cwe?.id), cwe?.id || 'none')
     insertJob(run, 'job-fail-97', { state: 'failed', exit: 97, approvals: '["edit"]' })
     const none97 = await queueOpenContinuation('job-fail-97')
     ok('continuation.ignores_body_error', none97 === null, String(none97?.id || 'null'))

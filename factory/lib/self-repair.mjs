@@ -221,7 +221,7 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
   // Offen (96) oder am Vertrag gescheitert (95/88 mit benanntem
   // contract_error): beides ist fortsetzbare Arbeit, kein Endurteil.
   // Provider-/Auth-/Kapazitaetsfehler (3/90/91/93/94) bleiben aussen vor.
-  const open96 = String(job.state || '') === 'blocked' && Number(job.exit) === 96
+  const open96 = ['blocked', 'complete_with_errors'].includes(String(job.state || '')) && Number(job.exit) === 96
   const contractFailed = ['failed', 'complete_with_errors'].includes(String(job.state || ''))
     && [95, 88].includes(Number(job.exit))
     && Boolean(String(job.contract_error || '').trim())
@@ -331,6 +331,7 @@ export async function sweepOpenContinuations({ limit = 3 } = {}) {
   const hits = mapStores(() => all(
     `SELECT id FROM jobs
      WHERE (state = 'blocked' AND exit = 96)
+        OR (state = 'complete_with_errors' AND exit = 96)
         OR (state IN ('failed', 'complete_with_errors') AND exit IN (95, 88) AND contract_error IS NOT NULL AND contract_error != '')
      ORDER BY created_at ASC LIMIT ?`,
     Math.max(50, limit * 10),
