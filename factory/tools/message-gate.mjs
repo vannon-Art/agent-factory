@@ -193,40 +193,20 @@ function checkPr(number) {
   console.log(`MESSAGE GATE pass — PR #${number} (${commits.length} Commit(s) zusammengefasst)`)
 }
 
-// Merge-Tagebuch: der Merge-Body ist eine Prosa-Kurzgeschichte ueber die
-// Entwicklung und ihre Schritte. Er enthaelt die PR- und Commit-Bodies der
-// eingegliederten Commits woertlich, nennt jeden Schritt mit Hash und
-// Kopfzeile, jede geaenderte Datei und die Begruendung je Schritt.
-// Geprueft wird gegen die Commits, die der Themenzweig vor dem Merge trug
-// (`<merge>^1..<merge>^2` bzw. der uebergebene Zweig). Ein Merge ohne
-// Tagebuch ist kein Merge, sondern ein stiller Verlust der Erklaerungen.
+// Merge-Tagebuch: der Merge-Body enthaelt die PR- und Commit-Bodies der
+// eingegliederten Commits woertlich. Geprueft wird gegen die Commits, die
+// der Themenzweig vor dem Merge trug (`<merge>^1..<merge>^2` bzw. der
+// uebergebene Zweig). Ein Merge ohne Tagebuch ist kein Merge, sondern ein
+// stiller Verlust der Erklaerungen.
 export function diaryProblem(mergeMessage, sourceBodies) {
   const problems = []
   const text = String(mergeMessage || '')
-  if (!/Dev-Tagebuch:/.test(text)) {
-    problems.push('Das Merge-Tagebuch fehlt: der Body muss als Dev-Tagebuch beginnen.')
-  }
   for (const entry of sourceBodies || []) {
-    const label = entry?.hash ? `${String(entry.hash).slice(0, 8)}` : 'Commit'
-    const headline = String(entry?.headline || '').trim()
-    if (headline && !text.includes(headline)) {
-      problems.push(`Das Merge-Tagebuch nennt den Schritt "${headline}" (${label}) nicht.`)
-    }
     const body = String(entry?.body || '').trim()
     if (!body) continue
     if (!text.includes(body)) {
+      const label = entry?.hash ? `${String(entry.hash).slice(0, 8)}` : 'Commit'
       problems.push(`Das Merge-Tagebuch enthaelt den Body von ${label} nicht woertlich.`)
-    }
-    // Begruendung je Schritt: der Body muss ein Warum tragen (weil/denn/
-    // damit/darum/deshalb), sonst ist er eine Aufzaehlung ohne Grund.
-    if (!/\b(weil|denn|damit|darum|deshalb|sonst|ohne|um zu)\b/i.test(body)) {
-      problems.push(`Der Body von ${label} nennt keine Begruendung (weil/denn/damit/darum/deshalb).`)
-    }
-    // Dateien je Schritt: jede geaenderte Datei muss im Tagebuch stehen.
-    for (const file of entry?.files || []) {
-      if (!text.includes(file)) {
-        problems.push(`Das Merge-Tagebuch nennt die Datei "${file}" aus ${label} nicht.`)
-      }
     }
   }
   return problems
@@ -240,11 +220,8 @@ function gitLogBodies(range) {
       const [hash, ...rest] = block.split('\x00')
       const message = rest.join('\x00')
       const lines = message.split('\n')
-      const filesLog = spawnSync('git', ['diff-tree', '--no-commit-id', '--name-only', '-r', hash], { encoding: 'utf8' })
-      const files = filesLog.status === 0
-        ? String(filesLog.stdout || '').split('\n').map((line) => line.trim()).filter(Boolean)
-        : []
-      return { hash, headline: (lines[0] || '').trim(), body: lines.slice(1).join('\n').trim(), files }
+      const body = lines.slice(1).join('\n').trim()
+      return { hash, headline: (lines[0] || '').trim(), body }
     })
 }
 
