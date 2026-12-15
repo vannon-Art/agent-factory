@@ -181,4 +181,18 @@ export const SKILLS_SQL = `
   CREATE INDEX IF NOT EXISTS coin_ledger_created ON coin_ledger(created_at);
   CREATE INDEX IF NOT EXISTS coin_ledger_role ON coin_ledger(role, created_at);
 
+  -- Gacha-Zuege: request_id ist der Idempotenz-Schluessel; ein Zug bucht
+  -- genau eine negative Coin-Zeile und genau eine Rekrutierung.
+  CREATE TABLE IF NOT EXISTS gacha_pulls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    request_id TEXT NOT NULL UNIQUE,
+    card_key TEXT NOT NULL,
+    card_role TEXT NOT NULL,
+    rarity TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    cost INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS gacha_pulls_created ON gacha_pulls(created_at);
+
 `

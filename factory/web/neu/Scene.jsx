@@ -102,6 +102,10 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, bo
       <div className="n-scene-veil" aria-hidden="true" />
       <div className="n-spotlight" aria-hidden="true" />
       <div className="n-floor" aria-hidden="true" />
+      <div className="n-fx-layer n-fx-vignette" aria-hidden="true" />
+      <div className="n-fx-layer n-fx-dust" aria-hidden="true" />
+      {fx && (fx.kind === 'fusion' || fx.kind === 'level') ? <div className="n-fx-layer n-fx-scanlines" aria-hidden="true" /> : null}
+      {fx && fx.kind === 'level' ? <div className="n-fx-layer n-fx-bloom" aria-hidden="true" /> : null}
       <Sparks fx={fx} reduced={reduced} />
       <div className="n-scene-head">
         <span className="n-scene-title">Werkstatt <small>{working === 1 ? '1 Auftrag läuft' : working + ' Aufträge laufen'}</small></span>

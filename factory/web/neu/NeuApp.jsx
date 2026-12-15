@@ -12,6 +12,7 @@ import { playSound, unlockSound } from './sound.mjs'
 import { readSettings, writeSettings, effectiveReduced, vibrate } from './settings.mjs'
 import { Chat } from './Chat.jsx'
 import { WorkspaceMenu } from './WorkspaceMenu.jsx'
+import { GachaMenu } from './GachaMenu.jsx'
 import { Scene } from './Scene.jsx'
 import { Queue } from './Queue.jsx'
 import { Missions } from './Missions.jsx'
@@ -269,7 +270,7 @@ export function NeuApp() {
           {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}
           <span>Stimmung <b>{frictionWord}</b></span>
           {s?.run ? <span title={'Laufende Runtime-Sitzung: ' + s.run}>Run <b>{String(s.run)}</b></span> : null}
-          {coins.data ? <span title={'Agent Coins aus echten XP geminted (4 XP = 1 Coin), Stand aus dem Coin-Ledger'}><b>{coins.data.balance ?? 'unbekannt'}</b> Coins</span> : null}
+          <GachaMenu balance={coins.data?.balance ?? null} />
         </div>
         <nav className="n-head-nav" aria-label="Hauptnavigation">
           {[
