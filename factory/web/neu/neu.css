@@ -61,6 +61,14 @@ body { min-height: 100dvh; }
   font-family: var(--font-mono), monospace; font-size: .74rem; color: var(--ink-secondary);
   min-width: 0; max-width: 100%;
 }
+/* Hauptnavigation der Kopfzeile (Spec-Labels auf den vorhandenen Ansichten
+   und Dialogen); unter 1180px traegt die Bottom-Navigation allein. */
+.n-head-nav { display: none; }
+@media (min-width: 1180px) {
+  .n-head-nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .3rem; }
+  .n-head-nav button { border-radius: 999px; padding: .28rem .8rem; border: 1px solid var(--stage-line); background: transparent; color: var(--ink-secondary); font-family: var(--font-mono), monospace; font-size: .74rem; }
+  .n-head-nav button.is-on { border-color: var(--accent-cyan); color: var(--ink-primary); }
+}
 .n-situation span {
   display: inline-flex; align-items: baseline; gap: .3rem;
   padding: .1rem .5rem; border: 1px solid var(--stage-line); border-radius: 999px;
