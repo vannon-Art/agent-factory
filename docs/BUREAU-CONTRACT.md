@@ -86,22 +86,25 @@ zentralen Scheduler (`factory/ui/scheduler.js`) — nie aus einem Dauer-Timer.
 Die Bühne nutzt dieselben Store-Assets wie der Rest der Oberfläche. Fehlende
 Figuren bleiben beim Rollenzeichen.
 
-- Die fünf Kernfiguren tragen freigegebene Store-Büsten (`*-close-neutral`,
-  bei Shinon `close-neutral-red`), Status `keep`.
-- Die vier Figuren mit Lock (Shinon, Vannon, Lhytaria, Lillith) haben
-  zusätzlich ihre freigegebenen Zustandsposen (Status `keep`); die Bühne
-  wählt die Pose nach echtem Zustand, nicht nach Zufall.
+- Die vier Kernfiguren mit Lock (Shinon, Vannon, Lhytaria, Lillith) tragen
+  freigegebene Store-Büsten (`*-close-neutral`, bei Shinon
+  `close-neutral-red`), Status `keep`.
+- Dieselben vier Figuren haben zusätzlich ihre freigegebenen Zustandsposen
+  (Status `keep`); die Bühne wählt die Pose nach echtem Zustand, nicht nach
+  Zufall.
 - Die übrigen 25 Rollen tragen Store-Prototyp-Porträts
   (`store-prototype`) — dokumentierte Ausnahme, siehe `AGENTS.md` „Assets“.
-- Jenova: kein Store-Lock, aber ein Prototyp-Porträt (`store-prototype`).
-  Das Etikett „Lock fehlt“ bleibt sichtbar; die Freigabe bleibt offen. Fällt
-  das Porträt aus, zeigt die Bühne eine Silhouette, kein geliehenes Gesicht.
+- Jenova: kein Store-Lock und kein freigegebenes Bild. Die Bühne zeigt das
+  neutrale Glyph mit Fragezeichen im Ring aus `cast.js` — in der Oberfläche
+  kein Prototyp-Porträt, kein geliehenes Gesicht. Das Etikett „Lock fehlt“ bleibt
+  sichtbar; die Freigabe bleibt offen.
 - Raumplatte: lokal generiertes Cutaway-Panorama, Status `generated-local`,
   kein Store-`keep`.
 
 ## Grenzen
 
-- Die 25 Rollen-Porträts und Jenova sind Prototypen, nicht `keep`. Vor einem
-  produktiven Release muss der Store sie freigeben.
+- Die 25 Rollen-Porträts sind Prototypen, nicht `keep`. Vor einem
+  produktiven Release muss der Store sie freigeben. Jenova bleibt bis zu
+  einem Character-Lock beim neutralen Glyph.
 - Keine eigenen Tagesbilder; die Situationen sind Farbableitungen.
 - Keine Runtime-Änderung, kein neuer Endpunkt, keine DB-Schreibung.
