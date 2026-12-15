@@ -1,14 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { nameFor, portraitSrc } from '/ui/cast.js'
-import { req, shortTime } from './api.js'
+import { loadMissions, loadBattle, decideBattle, shortTime } from './api.js'
 
 // Missionen und Battle: der Boss ist das Team-Meeting vor der Mission.
 // Stimmen, Freigabe und Veto sind Karten mit Wirkung — jede Aktion geht an
 // die echte Runtime (`/api/battles/:id/approve|veto|reopen`), kein Fake.
 // Ohne Mission/Battle sagt die Ansicht das ehrlich statt zu erfinden.
-
-const loadMissions = () => req('/api/missions?limit=12')
-const loadBattle = (missionId) => req('/api/missions/' + encodeURIComponent(missionId) + '/battle')
+// Datenweg: nur über den Adapter (api.js), keine Direktaufrufe hier.
 
 function VoteCard({ vote }) {
   const role = vote.role || 'unbekannt'
@@ -31,18 +29,18 @@ function BattleCard({ mission, battle, onChanged }) {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)
   const status = battle?.status || 'unbekannt'
-  const votes = Array.isArray(battle?.votes) ? battle.votes : []
-  const questions = Array.isArray(battle?.questions) ? battle.questions : []
+  // Server-Vertrag (buildBattle): Stimmen unter vote.ballots, Fragen unter
+  // protocol.questions. Die alten Felder votes/questions gab es nie.
+  const votes = Array.isArray(battle?.vote?.ballots) ? battle.vote.ballots
+    : Array.isArray(battle?.votes) ? battle.votes : []
+  const questions = Array.isArray(battle?.protocol?.questions) ? battle.protocol.questions
+    : Array.isArray(battle?.questions) ? battle.questions : []
 
   const decide = useCallback(async (action) => {
     setBusy(true)
     setNote(null)
     try {
-      const body = action === 'veto' ? { reason: 'Im Battle-Panel vetoiert' } : {}
-      await req('/api/battles/' + encodeURIComponent(battle.id) + '/' + action, {
-        method: 'POST',
-        body: JSON.stringify(body),
-      })
+      await decideBattle(battle.id, action)
       setNote({ tone: 'ok', text: action === 'approve' ? 'Freigegeben — die Mission startet.' : action === 'veto' ? 'Veto gesetzt — die Mission startet nicht.' : 'Battle wieder geöffnet.' })
       onChanged?.()
     } catch (error) {
@@ -57,9 +55,10 @@ function BattleCard({ mission, battle, onChanged }) {
       {questions.length ? (
         <ul className="n-battle-qs">
           {questions.slice(0, 4).map((question, index) => (
-            <li key={question.id || index}>
+            <li key={question.key || question.id || index}>
               <b>Frage {index + 1}</b>
               <p>{String(question.text || question.title || 'Fragetext fehlt').slice(0, 200)}</p>
+              {question.status ? <small>{question.status === 'agreement' ? 'Einigkeit' : 'Differenz'} · {question.n ?? '?'}/{question.of ?? '?'}</small> : null}
             </li>
           ))}
         </ul>

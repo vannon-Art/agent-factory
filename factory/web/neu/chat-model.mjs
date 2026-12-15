@@ -52,7 +52,13 @@ export function roleFromHint(text, fallback = 'editor') {
 export function buildMessages({ jobs = [], details = {}, impulses = [], escalations = [], userMessages = [] }) {
   const rows = []
   for (const entry of userMessages) {
-    rows.push({ key: 'u-' + entry.id, at: entry.at, who: 'Du', mine: true, tone: 'info', text: entry.text })
+    // Direkt-Chat aus der Charakter-Karte landet im selben Verlauf. Der
+    // Adressat steht davor, damit vor dem Lesen klar ist, an wen es ging.
+    rows.push({
+      key: 'u-' + entry.id, at: entry.at, who: entry.to ? 'Du → ' + nameFor(entry.to) : 'Du',
+      mine: true, tone: 'info', text: entry.text,
+      foot: entry.to ? 'Direkt an ' + nameFor(entry.to) + ' · gleicher Verlauf wie die Karte' : null,
+    })
   }
   for (const job of jobs) {
     const name = nameFor(job.role)

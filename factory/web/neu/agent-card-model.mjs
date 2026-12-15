@@ -60,18 +60,16 @@ export function galleryFor(role) {
   const poolId = ROLE_PORTRAIT[key] || key
   const hasCut = CUT_ROLES.has(poolId)
   const name = nameFor(role)
+  // Drei Situationen aus derselben Figur: Ruhe, Arbeit, Erfolg. Die Posen
+  // sind Store-Zustandsbilder (`state-<id>-<zustand>-cut.png`), keine fremde
+  // Figur. Fehlt das Bild, steht der ehrliche Platzhalter mit Situationsname.
+  const pose = (state, situation, caption) => hasCut
+    ? { key: state, situation, src: '/ui/state-' + poolId + '-' + state + '-cut.png', caption, missing: null }
+    : { key: state, situation, src: null, caption: 'Kein ' + situation + '-Bild im Store.', missing: 'Fuer ' + name + ' liegt im Store nur das Portraet, keine ' + situation + '-Aufnahme. Die Karte erfindet keine.' }
   return [
-    {
-      key: 'ruhe',
-      situation: 'Ruhe',
-      src: portraitSrc(role),
-      caption: 'Portraet aus dem Store, Ruhepose.',
-      missing: null,
-    },
-    hasCut
-      ? { key: 'arbeit', situation: 'Arbeit', src: '/ui/agent-' + poolId + '-cut.png', caption: 'Zugeschnittenes Portraet, Arbeit am Platz.', missing: null }
-      : { key: 'arbeit', situation: 'Arbeit', src: null, caption: 'Kein Arbeitsbild im Store.', missing: 'Im Store liegt fuer ' + name + ' nur das Portraet, keine Arbeitsaufnahme.' },
-    { key: 'kampf', situation: 'Kampf / Erfolg', src: null, caption: 'Kein Kampfbild im Store.', missing: 'Fuer ' + name + ' gibt es keine Kampf- oder Erfolgsaufnahme; die Karte erfindet keine.' },
+    { key: 'idle', situation: 'Ruhe', src: portraitSrc(role), caption: 'Bueste aus dem Store, Ruhepose.', missing: null },
+    pose('work', 'Arbeit', 'Zustandspose aus dem Store: Arbeit am Platz.'),
+    pose('done', 'Erfolg', 'Zustandspose aus dem Store: Abschluss.'),
   ]
 }
 

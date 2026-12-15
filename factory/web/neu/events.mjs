@@ -47,11 +47,18 @@ export function jobEvents(previousJobs = [], nextJobs = []) {
 }
 
 // Battle-Wechsel: Stimmen zaehlen, Freigabe/Veto folgen dem Status.
+// Stimmen stehen im Server-Vertrag unter vote.ballots (tallyVotes).
+const ballotCount = (battle) => {
+  if (Array.isArray(battle?.vote?.ballots)) return battle.vote.ballots.length
+  if (Array.isArray(battle?.votes)) return battle.votes.length
+  return null
+}
+
 export function battleEvents(previous = null, next = null) {
   if (!next) return []
   const events = []
-  const beforeVotes = previous?.votes?.length ?? null
-  const nowVotes = next.votes?.length ?? null
+  const beforeVotes = ballotCount(previous)
+  const nowVotes = ballotCount(next)
   if (beforeVotes !== null && nowVotes !== null && nowVotes > beforeVotes) {
     events.push({ kind: 'vote', battleId: next.id, count: nowVotes })
   }

@@ -10,6 +10,31 @@ const POSE = {
   laeuft: 'work', wartet: 'waiting', blockiert: 'review', fehler: 'failed',
   fertig: 'done', idle: 'idle', sonstig: 'idle',
 }
+// Emotion folgt demselben Zustand (runde Porträts, nur Kern-4 mit keep).
+// Fehlt eine Variante, fällt die Büste auf neutral zurück — nie erfunden.
+// Die Allowlist spiegelt exakt die Dateien im Store (factory/ui/agent-<id>-<e>.png):
+// shinon/lhytaria haben kein angry, lillith hat kein concerned. Wer eine
+// Variante ergaenzt, traegt sie hier ein — sonst zeigt die Buehne eine 404.
+const EMOTION = {
+  laeuft: 'focused', wartet: 'wary', blockiert: 'concerned', fehler: 'angry',
+  fertig: 'heroic', idle: 'neutral', sonstig: 'neutral',
+}
+const EMOTION_ART = new Set(['shinon', 'vannon', 'lhytaria', 'lillith'])
+const EMOTIONS = Object.freeze({
+  shinon: new Set(['neutral', 'focused', 'wary', 'concerned', 'heroic', 'skeptical']),
+  vannon: new Set(['neutral', 'focused', 'wary', 'concerned', 'angry', 'heroic', 'skeptical']),
+  lhytaria: new Set(['neutral', 'focused', 'wary', 'concerned', 'heroic', 'skeptical']),
+  lillith: new Set(['neutral', 'focused', 'wary', 'angry', 'amused', 'heroic', 'skeptical']),
+})
+
+export function emotionSrc(role, state = 'idle') {
+  const id = poolIdFor(role)
+  if (!EMOTION_ART.has(id)) return portraitSrc(role)
+  const wanted = EMOTION[state] || 'neutral'
+  const available = EMOTIONS[id]
+  const emotion = available && available.has(wanted) ? wanted : 'neutral'
+  return '/ui/agent-' + id + '-' + emotion + '.png'
+}
 
 const makeCache = () => {
   const rows = new Map()
@@ -31,6 +56,15 @@ export const portraitCache = {
   ...makeCache(),
   src: (role) => portraitSrc(role),
   // Vorladen der Figuren, die gleich auf der Buehne stehen.
+  warm(roles = []) {
+    for (const role of roles) this.get(role)
+  },
+}
+
+// Emotionale Büste nach Zustand (runde Close-ups). Fallback neutral.
+export const emotionCache = {
+  ...makeCache(),
+  src: emotionSrc,
   warm(roles = []) {
     for (const role of roles) this.get(role)
   },

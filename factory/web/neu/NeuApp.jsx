@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CORE, nameFor, portraitSrc } from '/ui/cast.js'
+import { nameFor } from '/ui/cast.js'
 import {
-  createSession, useHealth, useStatus, useProgression, useBoard, useForum, useAgents, useEscalations,
+  useHealth, useStatus, useGlobalStatus, useProgression, useBoard, useForum, useAgents, useEscalations,
   jobDetail, enqueueJob, messageJob, cancelJob, jobGroup, stateLabel,
 } from './api.js'
+import { useSession } from './use-session.mjs'
 import { buildMessages, needsQuestion, planIntent, roleFromHint, situationLine } from './chat-model.mjs'
 import { useReducedMotion, usePerformanceGuard } from './motion.js'
 import { jobEvents, levelEvent } from './events.mjs'
@@ -18,53 +19,25 @@ import { Fusion } from './Fusion.jsx'
 import { Forum } from './Forum.jsx'
 import { Tech } from './Tech.jsx'
 import { Settings } from './Settings.jsx'
+import { AgentCard } from './AgentCard.jsx'
 import { Onboarding, onboardingDone, setOnboardingDone } from './Onboarding.jsx'
+import { useRecorder } from './use-recorder.mjs'
+import { VIEWS } from './registry.mjs'
+import { Boot } from './Boot.jsx'
 import './tokens.css'
 import './neu.css'
 import './stage.css'
 
 // Die Oberfläche: Chat ist der Eingang, die Bühne ist der Zustand.
 // Genau ein Eingabeweg (das Chatfeld). Alles andere ist Anzeige oder Technik
-// hinter einem Knopf. Sechs Ziele, je ein Tipp.
-const VIEWS = [
-  { id: 'chat', label: 'Chat' },
-  { id: 'quests', label: 'Quests' },
-  { id: 'missions', label: 'Missionen' },
-  { id: 'figures', label: 'Figuren' },
-  { id: 'fusion', label: 'Fusion' },
-  { id: 'forum', label: 'Forum' },
-]
+// hinter einem Knopf. Sechs Ziele, je ein Tipp. Die Ziele stehen in der
+// Registry (registry.mjs) — diese Datei verdrahtet nur noch.
 const STORE = { session: 'factory.ui.session', messages: 'factory.ui.messages' }
 const readStore = (key, fallback) => {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback } catch { return fallback }
 }
 const writeStore = (key, value) => {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* privater Modus: Verlauf bleibt lokal im Speicher */ }
-}
-
-function Boot({ health, onRetry }) {
-  const caption = health.error
-    ? 'Daemon antwortet nicht: ' + health.error
-    : health.data
-      ? `Daemon verbunden · Port ${health.data.port ?? 'unbekannt'} · Datenbank ${health.data.db ? 'geöffnet' : 'unbekannt'}`
-      : 'Daemon wird geprüft …'
-  return (
-    <div className="n-boot" role="status" aria-live="polite">
-      <div className="n-boot-stage">
-        {CORE.map((entry, index) => (
-          <div key={entry.id} className="n-boot-figure" style={{ animationDelay: 90 * index + 'ms' }}>
-            <img src={portraitSrc(entry.role)} alt="" width={67} height={67} />
-            <span>{entry.name}</span>
-          </div>
-        ))}
-      </div>
-      <div className="n-boot-caption">
-        <strong>Werkstatt</strong>
-        <p>{caption}</p>
-        {health.error ? <button type="button" className="n-primary" onClick={onRetry}>Erneut versuchen</button> : null}
-      </div>
-    </div>
-  )
 }
 
 export function NeuApp() {
@@ -74,15 +47,30 @@ export function NeuApp() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState(() => readSettings())
   const [onboardOpen, setOnboardOpen] = useState(() => !onboardingDone())
-  const [sessionId, setSessionId] = useState(() => readStore(STORE.session, null))
+  const sessionId = useSession(ready, (error) => setNotice({ tone: 'bad', text: 'Sitzung nicht angelegt: ' + error.message }))
   const [userMessages, setUserMessages] = useState(() => readStore(STORE.messages, []))
   const [localMessages, setLocalMessages] = useState([])
   const [notice, setNotice] = useState(null)
   const [sending, setSending] = useState(false)
   const [details, setDetails] = useState({})
   const [fx, setFx] = useState(null)
+  // Eine Wahrheit je Figur: eine Karte, geöffnet aus Graph, Chat, Gilde,
+  // Sammlung oder Figurenansicht. Schließen führt zum Auslöser zurück.
+  const [cardRole, setCardRole] = useState(null)
+  const cardOpener = useRef(null)
+  const openAgent = useCallback((role) => {
+    if (!role) return
+    cardOpener.current = typeof document !== 'undefined' ? document.activeElement : null
+    setCardRole(role)
+  }, [])
+  const closeAgent = useCallback(() => {
+    setCardRole(null)
+    const opener = cardOpener.current
+    setTimeout(() => { if (opener && opener.isConnected) opener.focus?.() }, 0)
+  }, [])
   const [stageEnter, setStageEnter] = useState(false)
   const [prefill, setPrefill] = useState('')
+  const { recording, recordCount, toggleRecording, downloadScript } = useRecorder()
   const systemReduced = useReducedMotion()
   const reduced = effectiveReduced(settings, systemReduced)
 
@@ -92,6 +80,7 @@ export function NeuApp() {
 
   const health = useHealth()
   const status = useStatus(sessionId)
+  const globalStatus = useGlobalStatus()
   const progression = useProgression()
   const board = useBoard(sessionId)
   const forum = useForum()
@@ -105,22 +94,20 @@ export function NeuApp() {
   const waitingForAnswer = jobs.find((job) => String(job.state) === 'waiting') || null
   const lowPower = usePerformanceGuard(running.length > 0)
 
-  // Sitzung: einmal anlegen, merken, bei Bedarf erneuern.
-  useEffect(() => {
-    if (!ready) return
-    if (sessionId) return
-    let alive = true
-    createSession('Chat ' + new Date().toLocaleDateString('de-DE'))
-      .then((session) => { if (alive && session?.id) { setSessionId(session.id); writeStore(STORE.session, session.id) } })
-      .catch((error) => { if (alive) setNotice({ tone: 'bad', text: 'Sitzung nicht angelegt: ' + error.message }) })
-    return () => { alive = false }
-  }, [ready, sessionId])
-
-  // Deutschland: Boot mindestens 700 ms, damit der Übergang kein Zucken ist.
+  // Boot mindestens 700 ms, damit der Übergang kein Zucken ist. Die
+  // Schriften werden mit abgewartet, sonst flackert die Bühne beim
+  // Font-Swap (Canvas-Labels und Überschriften wechseln die Schrift).
   useEffect(() => {
     if (health.data || health.error) {
-      const timer = setTimeout(() => setReady(true), 700)
-      return () => clearTimeout(timer)
+      let cancelled = false
+      const fonts = typeof document !== 'undefined' && document.fonts
+        ? document.fonts.ready.catch(() => undefined)
+        : Promise.resolve()
+      Promise.all([
+        new Promise((resolve) => setTimeout(resolve, 700)),
+        fonts,
+      ]).then(() => { if (!cancelled) setReady(true) })
+      return () => { cancelled = true }
     }
     return undefined
   }, [health.data, health.error])
@@ -181,8 +168,8 @@ export function NeuApp() {
     return [...rows, ...localMessages].sort((a, b) => String(a.at || '').localeCompare(String(b.at || ''))).slice(-80)
   }, [jobs, details, progression.data, escalations.data, userMessages, localMessages])
 
-  const pushUser = useCallback((text) => {
-    setUserMessages((rows) => [...rows, { id: 'u-' + Date.now(), at: new Date().toISOString(), text }])
+  const pushUser = useCallback((text, to = null) => {
+    setUserMessages((rows) => [...rows, { id: 'u-' + Date.now() + (to ? '-' + to : ''), at: new Date().toISOString(), text, ...(to ? { to } : {}) }])
   }, [])
 
   const say = useCallback((text, tone = 'info') => {
@@ -231,6 +218,14 @@ export function NeuApp() {
 
   const connection = status.error ? 'offline' : s ? 'live' : 'stumm'
   const blocked = Number(s?.blockedJobs) || 0
+  // Kopf-Kennzahlen nur aus echten Feldern: XP/Level aus /api/progression,
+  // Pipeline-Stufe nur wenn eine laufende Mission sie liefert, Reibung als
+  // Wort aus blockierten Jobs/Eskalationen — kein Prozent, kein Shop.
+  const swarm = progression.data?.swarm || null
+  const missionStage = s?.missions?.current?.stage ?? s?.missions?.current?.currentStage ?? null
+  const frictionWord = blocked > 0 || (Number(s?.openEscalations) || 0) > 0
+    ? 'angespannt'
+    : waiting.length > 0 ? 'wartend' : 'ruhig'
 
   return (
     <div className={'n-app' + (isStage ? ' is-stage' : '') + (lowPower ? ' is-low-power' : '')}>
@@ -245,11 +240,15 @@ export function NeuApp() {
           <span><b>{running.length}</b> in Arbeit</span>
           <span><b>{waiting.length + (Number(s?.queue) || 0)}</b> wartend</span>
           <span className={blocked ? 'is-bad' : ''}><b>{blocked}</b> blockiert</span>
+          {swarm ? <span><b>{swarm.totalXp ?? 'unbekannt'}</b> XP · Level {swarm.avgLevel ?? 'unbekannt'}</span> : null}
+          {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}
+          <span>Stimmung <b>{frictionWord}</b></span>
         </div>
         <div className="n-head-actions">
           <button
             type="button"
             className={'n-tech-toggle' + (settingsOpen ? ' is-on' : '')}
+            aria-label="Einstellungen"
             aria-expanded={settingsOpen}
             onClick={() => { unlockSound(); setSettingsOpen((open) => !open) }}
           >
@@ -258,11 +257,28 @@ export function NeuApp() {
           <button
             type="button"
             className={'n-tech-toggle' + (techOpen ? ' is-on' : '')}
+            aria-label="Technik"
             aria-expanded={techOpen}
             onClick={() => setTechOpen((open) => !open)}
           >
             Technik
           </button>
+          {recording ? (
+            <>
+              <button
+                type="button"
+                className="n-tech-toggle is-on"
+                aria-pressed={recording}
+                aria-label={`Aufnahme läuft, ${recordCount} Schritte. Erneut klicken zum Stoppen.`}
+                onClick={toggleRecording}
+              >
+                {`● ${recordCount}`}
+              </button>
+              <button type="button" className="n-tech-toggle" onClick={downloadScript}>
+                Skript laden
+              </button>
+            </>
+          ) : null}
         </div>
       </header>
 
@@ -277,14 +293,19 @@ export function NeuApp() {
                 reduced={reduced}
                 lowPower={lowPower}
                 progression={progression.data}
-                onMessage={(id, text) => messageJob(id, text)}
+                board={board.data}
+                globalStatus={globalStatus.data}
+                waitingJob={waitingForAnswer}
+                onChoice={(text) => onSend(text)}
+                onOpenAgent={openAgent}
+                onNavigate={(target) => setView(target)}
                 onPrefill={(value) => { setPrefill(value); setView('chat') }}
               />
             )
             : null}
           {view === 'quests' ? <Queue status={s} /> : null}
           {view === 'missions' ? <Missions /> : null}
-          {view === 'figures' ? <Figures status={s} progression={progression.data} /> : null}
+          {view === 'figures' ? <Figures status={s} progression={progression.data} agents={agents.data} onOpenAgent={openAgent} /> : null}
           {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} /> : null}
           {view === 'forum' ? <Forum board={board} forum={forum} sessionId={sessionId} /> : null}
         </div>
@@ -302,6 +323,7 @@ export function NeuApp() {
               status={s}
               prefill={prefill}
               onPrefillUsed={() => setPrefill('')}
+              onOpenAgent={openAgent}
             />
           </div>
         ) : null}
@@ -345,6 +367,18 @@ export function NeuApp() {
         <Onboarding
           onPrefill={(value) => { setPrefill(value); setView('chat') }}
           onClose={() => setOnboardOpen(false)}
+        />
+      ) : null}
+      {cardRole ? (
+        <AgentCard
+          role={cardRole}
+          jobs={jobs}
+          progression={progression.data}
+          agents={s?.agents || []}
+          onClose={closeAgent}
+          onMessage={(id, text) => messageJob(id, text)}
+          onSent={(role, text) => pushUser(text, role)}
+          onPrefill={(value) => { closeAgent(); setPrefill(value); setView('chat') }}
         />
       ) : null}
     </div>
