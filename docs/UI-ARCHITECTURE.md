@@ -81,11 +81,12 @@ Knoten; Rollen werden nicht zu Sammelknoten zusammengefasst.
 - `portraitSrc(role)`, `poolIdFor(role)` — Büste und Pool je Rolle.
 - `CORE` — die fünf Kernfiguren (Shinon, Vannon, Lhytaria, Lillith, Jenova).
 
-Die Bühne zeigt für jede Rolle eine Büste; die Zustandsposen der vier
-Kernfiguren mit Lock (Shinon, Vannon, Lhytaria, Lillith) bleiben für
-Charakterblätter und Avatar. Jenova hat keinen Character-Lock im Store und
-bleibt bei ihrer Büste — kein geliehenes Gesicht. Eine zweite Instanz
-derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
+Die Bühne zeigt für jede Rolle eine Büste oder das neutrale Glyph; die
+Zustandsposen der vier Kernfiguren mit Lock (Shinon, Vannon, Lhytaria,
+Lillith) bleiben für Charakterblätter und Avatar. Jenova hat keinen
+Character-Lock im Store und bleibt beim neutralen Glyph mit Fragezeichen im
+Ring (`cast.js`) — in der Oberfläche kein Prototyp-Porträt, kein geliehenes Gesicht. Eine zweite
+Instanz derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
 
 **Bausteine:**
 
