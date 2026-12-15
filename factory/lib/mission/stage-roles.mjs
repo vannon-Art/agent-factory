@@ -20,3 +20,19 @@ export function stageRoleDirective(stage) {
   if (!Array.isArray(allowed) || !allowed.length) return ''
   return `MISSION-STUFE ${id}: Erlaubte Arbeitsrollen in dieser Stufe: ${allowed.join(', ')}. Manager sind als Zwischenebene erlaubt; dispatch_job und dispatch_jobs an andere Rollen werden abgelehnt.`
 }
+
+// Fuer Tool-Schema: Manager als Zwischenebene plus Arbeitsrollen der Stufe.
+export function stageAllowedChildren(children = [], managerRoles = [], stage = '') {
+  const stageRoles = STAGE_ROLES[String(stage || '').trim()]
+  if (!Array.isArray(stageRoles) || !stageRoles.length) return children
+  const managers = new Set(managerRoles)
+  return children.filter((child) => managers.has(child) || stageRoles.includes(child))
+}
+
+export function stageJobSchema(schema, children) {
+  if (!children.length) return schema
+  return { ...schema, properties: { ...schema.properties, role: {
+    ...schema.properties.role, enum: children,
+    description: `Direkt untergeordnete Rolle; erlaubt: ${children.join(', ')}`,
+  } } }
+}

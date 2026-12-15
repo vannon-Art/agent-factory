@@ -1,8 +1,7 @@
 // Tool-Definitionen: das, was dem Modell angeboten wird. Reine Daten und die
 // rollenabhaengige Auswahl — keine Datei-, Netz- oder DB-Zugriffe.
 import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'
-import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'
-import { STAGE_ROLES } from '../mission/stage-roles.mjs'
+import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'; import { stageAllowedChildren, stageJobSchema } from '../mission/stage-roles.mjs'
 
 const JOB_INPUT_SCHEMA = {
   type: 'object',
@@ -321,32 +320,6 @@ export function toolDefsFor(role = '', options = {}) {
   return all.filter((def) => allowed.has(def.function?.name))
 }
 
-// In einer Missionsstufe sieht ein Manager im Schema nur die Rollen, die er
-// dort auch wirklich beauftragen darf: Manager als Zwischenebene plus die
-// Arbeitsrollen der Stufe. Die Pruefung im Dispatch bleibt die Durchsetzung;
-// das Schema verhindert nur, dass das Modell wiederholt gegen die Wand rennt.
-function childrenFor(roleName, stage) {
-  const base = HIERARCHY[roleName] || []
-  const stageRoles = STAGE_ROLES[String(stage || '').trim()]
-  if (!Array.isArray(stageRoles) || !stageRoles.length) return base
-  return base.filter((child) => MANAGER_ROLES.has(child) || stageRoles.includes(child))
-}
-
-function jobSchemaFor(children) {
-  if (!children.length) return JOB_INPUT_SCHEMA
-  return {
-    ...JOB_INPUT_SCHEMA,
-    properties: {
-      ...JOB_INPUT_SCHEMA.properties,
-      role: {
-        ...JOB_INPUT_SCHEMA.properties.role,
-        enum: children,
-        description: `Direkt untergeordnete Rolle; erlaubt: ${children.join(', ')}`,
-      },
-    },
-  }
-}
-
 // Die eine interne Fassade. Terminal ist darin kein Freifahrtschein: die
 // Ausfuehrung prueft eine persistierte Nutzerfreigabe (factory-tool.mjs).
 const FACTORY_TOOL_DEF = {
@@ -371,9 +344,7 @@ const FACTORY_TOOL_DEF = {
 }
 
 function buildToolDefs(role = '', options = {}) {
-  const roleName = String(role).toLowerCase()
-  const children = childrenFor(roleName, options.stage)
-  const jobSchema = jobSchemaFor(children)
+  const roleName = String(role).toLowerCase(); const children = stageAllowedChildren(HIERARCHY[roleName] || [], MANAGER_ROLES, options.stage)
   const defs = WRITE_ROLES.has(roleName) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
   // Jede Rolle darf nachlesen, was aus ihrem Digest gefallen ist — nicht nur
   // Manager. Die Session-Pruefung sitzt im Handler, nicht in der Rollenliste.
@@ -386,7 +357,7 @@ function buildToolDefs(role = '', options = {}) {
       function: {
         name: 'dispatch_job',
         description: `Legt direkten Kind-Job an; Rollen: ${children.join(', ')}. Pflicht: Ziel, Scope und Abnahme (acceptance) — ein Auftrag ohne pruefbares Kriterium wird abgewiesen.`,
-        parameters: jobSchema,
+        parameters: stageJobSchema(JOB_INPUT_SCHEMA, children),
       },
     })
     defs.push({
@@ -401,7 +372,7 @@ function buildToolDefs(role = '', options = {}) {
               type: 'array',
               minItems: 1,
               maxItems: 12,
-              items: jobSchema,
+              items: stageJobSchema(JOB_INPUT_SCHEMA, children),
             },
             context: { type: 'string', description: 'Optionaler gemeinsamer Eingangskontext' },
           },

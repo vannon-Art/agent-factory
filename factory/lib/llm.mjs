@@ -139,19 +139,15 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
         const rejected = rejectionFor(route, { requireAll: false })
         if (rejected) throw rejected
       }
-      // A2: Ein gesperrter Key ist kein Urteil ueber das Modell. Ein kurzer
-      // Cooldown ist aber auch kein Grund, die naechste Route zu verbrauchen:
-      // erst abwarten, dann wechseln. Vorher zaehlte `advance('keys_busy')` den
-      // Wechsel, bevor der Key wieder frei war — die Folgeroute bekam nie einen
-      // Request, und der Job endete mit dem Limitfehler der ersten Route.
-      // Nach einem HTTP-Fehler ist Warten keine Diagnose: sonst zieht der
-      // Wartepfad die Kette auf Route 0 zurueck, der Transportzaehler kommt nie
-      // auf drei und ein toter Provider endet als "alle Schluessel gesperrt".
+      // A2: Ein gesperrter Key ist kein Modellurteil. Kurzer Cooldown heisst
+      // erst abwarten, dann wechseln; vorher zaehlte advance('keys_busy') den
+      // Wechsel, bevor der Key frei war, die Folgeroute bekam keinen Request
+      // und der Job endete mit dem Limitfehler der ersten Route.
+      // Nach HTTP-Fehler ist Warten keine Diagnose: sonst zieht der Wartepfad
+      // die Kette auf Route 0, der Transportzaehler bleibt unter drei.
       // Die letzte Route hat keinen Nachfolger; dort wird gewartet statt aufgegeben.
       const lastRoute = state.routeIndex >= routes.length - 1
-      // Sind alle Schluessel dieser Route bereits im Cooldown und wartet eine
-      // Alternative, ist Warten Verschwendung: die gedrosselte Route wird
-      // nicht durch wiederholtes Fragen frei.
+      // Voller Cooldown mit Alternative: nicht wiederholt auf dieselbe Route warten.
       if (error.code === 'keys_busy' && error.allCooling && !lastRoute && await advance(route, 'keys_cooling')) continue
       if (error.code === 'keys_busy' && await waitForSlot({ error, route, limitSeen, lastRoute })) continue
       // `no_key` ist dauerhaft und wartet nicht: naechster Kandidat.
