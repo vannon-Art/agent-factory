@@ -2,7 +2,7 @@
 // rollenabhaengige Auswahl — keine Datei-, Netz- oder DB-Zugriffe.
 import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'
 import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'
-
+import { GITHUB_TOOL_CAPABILITY, GITHUB_TOOL_DEFS } from './github-defs.mjs'
 const JOB_INPUT_SCHEMA = {
   type: 'object',
   properties: {
@@ -16,7 +16,6 @@ const JOB_INPUT_SCHEMA = {
   },
   required: ['role', 'task', 'acceptance'],
 }
-
 export const TOOL_DEFS = [
   {
     type: 'function',
@@ -61,8 +60,8 @@ export const TOOL_DEFS = [
       },
     },
   },
+  ...GITHUB_TOOL_DEFS,
 ]
-
 const WRITE_TOOL_DEFS = [
   {
     type: 'function',
@@ -240,6 +239,7 @@ export const CAPABILITY_PHASES = ['plan', 'work', 'review']
 export const ARTIFACT_ROLES = new Set(['red-team', 'crosscheck', 'evil-twin'])
 
 export const TOOL_CAPABILITY = {
+  ...GITHUB_TOOL_CAPABILITY,
   write_comparison_artifact: 'artifact',
   read_file: 'read',
   list_dir: 'read',

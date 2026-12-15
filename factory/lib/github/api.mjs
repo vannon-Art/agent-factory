@@ -16,15 +16,17 @@ const upstreamError = (status, what) => {
   return Object.assign(new Error(`GitHub ${what}: HTTP ${status}`), { code: 'github_error' })
 }
 
-export async function githubRequest(pathname, { token, method = 'GET', body, fetchImpl = globalThis.fetch, timeoutMs = 20000 } = {}) {
-  if (!token) throw conflict('GitHub ist nicht verbunden')
+export async function githubRequest(pathname, { token, allowAnonymous = false, method = 'GET', body, fetchImpl = globalThis.fetch, timeoutMs = 20000 } = {}) {
+  // Discovery darf oeffentliche Repos ohne Token lesen. Schreibende Aufrufe
+  // bleiben tokenpflichtig; `allowAnonymous` ist bewusst ein eigener Schalter.
+  if (!token && !allowAnonymous) throw conflict('GitHub ist nicht verbunden')
   let response
   try {
     response = await fetchImpl(`${API}${pathname}`, {
       method,
       headers: {
         ...HEADERS,
-        authorization: `Bearer ${token}`,
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
         ...(body ? { 'content-type': 'application/json' } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
@@ -83,6 +85,55 @@ export async function listPulls(fullName, { token, state = 'open', fetchImpl, pa
     if (batch.length < 100) break
   }
   return out.slice(0, 200)
+}
+
+function cleanIssue(issue) {
+  return {
+    number: Number(issue?.number) || 0,
+    title: String(issue?.title || ''),
+    state: String(issue?.state || ''),
+    body: String(issue?.body || '').slice(0, 12000),
+    labels: Array.isArray(issue?.labels)
+      ? issue.labels.map((label) => (typeof label === 'string' ? label : String(label?.name || ''))).filter(Boolean).slice(0, 20)
+      : [],
+    htmlUrl: String(issue?.html_url || ''),
+    comments: Number(issue?.comments) || 0,
+    createdAt: issue?.created_at ? String(issue.created_at) : null,
+    updatedAt: issue?.updated_at ? String(issue.updated_at) : null,
+    pullRequest: Boolean(issue?.pull_request),
+  }
+}
+
+// Discovery liest Issues aus dem verbundenen Repo. `query` nutzt die
+// GitHub-Suche (repo:owner/name is:issue ...), ohne Query die neuesten Issues.
+// Pull Requests sind keine Issues und werden immer herausgefiltert.
+export async function listIssues(fullName, { token, state = 'open', labels = '', query = '', limit = 20, fetchImpl } = {}) {
+  const safeState = ['open', 'closed', 'all'].includes(String(state)) ? String(state) : 'open'
+  const cap = Math.max(1, Math.min(50, Number(limit) || 20))
+  const text = String(query || '').trim()
+  if (text) {
+    const parts = [`repo:${fullName}`, 'is:issue']
+    if (safeState === 'open') parts.push('is:open')
+    else if (safeState === 'closed') parts.push('is:closed')
+    if (labels) parts.push(`label:${String(labels).trim()}`)
+    parts.push(text)
+    const batch = await githubRequest(`/search/issues?q=${encodeURIComponent(parts.join(' '))}&per_page=${cap}`, {
+      token, allowAnonymous: true, fetchImpl,
+    })
+    return (Array.isArray(batch?.items) ? batch.items : []).filter((issue) => !issue.pull_request).slice(0, cap).map(cleanIssue)
+  }
+  const params = new URLSearchParams({ state: safeState, per_page: String(cap), sort: 'updated', direction: 'desc' })
+  if (labels) params.set('labels', String(labels))
+  const batch = await githubRequest(`/repos/${fullName}/issues?${params.toString()}`, { token, allowAnonymous: true, fetchImpl })
+  return (Array.isArray(batch) ? batch : []).filter((issue) => !issue.pull_request).slice(0, cap).map(cleanIssue)
+}
+
+export async function getIssue(fullName, number, { token, fetchImpl } = {}) {
+  const n = Number(number)
+  if (!Number.isInteger(n) || n <= 0) throw conflict('Issue-Nummer ungueltig')
+  const issue = await githubRequest(`/repos/${fullName}/issues/${n}`, { token, allowAnonymous: true, fetchImpl })
+  if (issue?.pull_request) throw conflict(`#${n} ist ein Pull Request, kein Issue`)
+  return cleanIssue(issue)
 }
 
 export async function createPullRequest(fullName, { token, head, base, title, body = '', draft = false, fetchImpl } = {}) {

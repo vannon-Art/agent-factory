@@ -85,6 +85,39 @@ try {
 } catch (error) { exchangeError = error.code }
 ok('oauth.exchange_rejects', exchangeError === 'conflict', `code=${exchangeError}`)
 
+// --- 1b. Issue-Discovery: Suche, oeffentliches Lesen, Einzelabruf ----------
+const { listIssues, getIssue } = await import('../lib/github/api.mjs')
+const issuePayload = {
+  number: 42,
+  title: 'Add unit tests',
+  state: 'open',
+  body: 'Bitte tests/test_backup_verify.py ergaenzen.',
+  html_url: 'https://github.com/owner/repo/issues/42',
+  labels: [{ name: 'good first issue' }],
+  comments: 2,
+  created_at: '2026-12-01T00:00:00Z',
+  updated_at: '2026-12-02T00:00:00Z',
+}
+const issueFetch = async (url) => {
+  const target = String(url)
+  if (target.includes('/search/issues')) {
+    return new Response(JSON.stringify({ items: [issuePayload, { ...issuePayload, number: 43, pull_request: {} }] }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  if (/\/issues\/42$/.test(target)) {
+    return new Response(JSON.stringify(issuePayload), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  return new Response(JSON.stringify([issuePayload, { ...issuePayload, number: 44, pull_request: {} }]), { status: 200, headers: { 'content-type': 'application/json' } })
+}
+const searched = await listIssues('owner/repo', { token: 'gho_test', query: 'unit tests', fetchImpl: issueFetch })
+ok('issues.search_query_filters_pull_requests',
+  searched.length === 1 && searched[0].number === 42 && searched[0].pullRequest === false,
+  `count=${searched.length} numbers=${searched.map((issue) => issue.number).join(',')}`)
+const anonymous = await listIssues('owner/repo', { fetchImpl: issueFetch })
+ok('issues.anonymous_read', anonymous.length === 1 && anonymous[0].number === 42, `count=${anonymous.length}`)
+const oneIssue = await getIssue('owner/repo', 42, { fetchImpl: issueFetch })
+ok('issues.get_by_number', oneIssue.number === 42 && oneIssue.body.includes('test_backup_verify.py') && oneIssue.labels[0] === 'good first issue',
+  `number=${oneIssue.number} labels=${oneIssue.labels.join(',')}`)
+
 // --- 2. Store: State und Pfad-/Ref-Validierung ------------------------------
 const { putState, takeState, checkBranch, checkFullName, connectionToken, saveConnection, connection } = await import('../lib/github/store.mjs')
 putState('state-einmal')

@@ -25,6 +25,11 @@ await mkdir(path.join(TREE, 'sub'), { recursive: true })
 process.env.FACTORY_DATA_DIR = path.join(TMP, 'data')
 
 const { execTool } = await import('../lib/tools.mjs')
+const { toolDefsFor } = await import('../lib/tools/defs.mjs')
+const editorToolNames = toolDefsFor('editor').map((def) => def.function?.name)
+ok('tools.github_discovery_available',
+  editorToolNames.includes('github_issues') && editorToolNames.includes('github_issue'),
+  editorToolNames.filter((name) => name.startsWith('github_')).join(','))
 const ctx = { role: 'editor', workspaceRoot: TREE, factoryWorktree: TREE }
 const call = (name, args) => execTool(name, args, ctx)
 
