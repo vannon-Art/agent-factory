@@ -107,12 +107,35 @@ function providerStatus(agents, role) {
   const provider = own?.provider || own?.status?.provider || null
   return {
     agentId: own?.id || null,
+    owner: own?.owner || null,
     team: own?.team || own?.status?.team || null,
     model,
     provider,
     // Nur Status, nie Schluesselwerte: die Runtime liefert hier keine Keys.
     label: model || provider ? [provider, model].filter(Boolean).join(' · ') : 'nicht gemeldet',
   }
+}
+
+// Beziehungen nur aus gemeldeten Feldern: Team (Gilde) der eigenen Instanz,
+// der Owner als Rohwert der Runtime und die übrigen Figuren desselben Teams.
+// Erfundene Rang-/Rivalitaetsdaten stehen hier nie; fehlt das Team, bleibt
+// die Abteilung ehrlich leer ("unbekannt").
+function relationsFor(agents, role, team) {
+  const list = Array.isArray(agents) ? agents : []
+  const key = canonicalRole(role)
+  if (!team) return { team: null, owner: null, teammates: [] }
+  const own = list.find((agent) => canonicalRole(agent.role) === key) || null
+  const teammates = []
+  const seen = new Set([nameFor(role)])
+  for (const agent of list) {
+    const agentTeam = agent.team || agent.status?.team || null
+    if (agentTeam !== team) continue
+    const name = nameFor(agent.role)
+    if (seen.has(name)) continue
+    seen.add(name)
+    teammates.push({ role: agent.role, name, state: agent.state || agent.status?.state || null })
+  }
+  return { team, owner: own?.owner || null, teammates: teammates.slice(0, 12) }
 }
 
 // Offen heisst: die Runtime nimmt Nachrichten an. Ein fertiger oder
@@ -165,6 +188,12 @@ export function buildAgentCard({ role, jobs = [], progression = null, agents = [
     evidence: entry?.history ? entry.history.slice(-3).map((row) => ({
       at: row.createdAt, category: row.category, reason: row.reason, xp: row.xpDelta,
     })) : [],
+    // Voller Verlauf (neueste zuerst) für den Verlauf-Tab; Evidenz oben bleibt
+    // die letzten drei geprüften Ergebnisse wie bisher.
+    history: entry?.history ? entry.history.slice().reverse().map((row) => ({
+      at: row.createdAt, category: row.category, reason: row.reason, xp: row.xpDelta,
+    })) : [],
+    relations: relationsFor(agents, role, provider.team),
     milestones: Array.isArray(entry?.milestones) ? entry.milestones : [],
   }
 }
