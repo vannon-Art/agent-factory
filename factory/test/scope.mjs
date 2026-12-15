@@ -103,13 +103,16 @@ export const AREAS = Object.freeze({
     suites: ['analyticsRisk', 'analyticsTail', 'gammaCalibration', 'weightsDecay', 'runSummary', 'analyticsCusum', 'contextGammaGuard', 'benchmarkMetric'],
   },
   config: {
-    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs', 'factory/lib/store.mjs'],
-    suites: ['runtimeMode', 'auth', 'authRead', 'controlPlaneE2e', 'hooks', 'daemonIdentity', 'rpmClock', 'ereignisSprache', 'workspaceRegistry', 'workspaceIsolation', 'baselineGate'],
+    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs', 'factory/lib/store.mjs', 'factory/lib/debug-status.mjs', 'factory/lib/debug/', 'factory/server/debug.mjs', 'factory/server/debug-page.mjs', 'factory/server/routes/debug.mjs'],
+    suites: ['runtimeMode', 'auth', 'authRead', 'controlPlaneE2e', 'hooks', 'daemonIdentity', 'rpmClock', 'ereignisSprache', 'workspaceRegistry', 'workspaceIsolation', 'baselineGate', 'debugInterface'],
   },
   // Doku und Inventar: kein Fachverhalten, aber Gate 0 misst genau ihre
   // Bytes. Ein Doku-Commit ohne diesen Bereich liefe nie durch eine Pruefung.
   docs: {
-    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE'],
+    // `.github/agents/` und `.vscode/` sind Prozess-/Editor-Konfiguration der
+    // Oberfläche (Agenten-Definition, Live-Preview). Sie ändern kein
+    // Fachverhalten, gehören aber benannt hierher, statt den Lauf zu brechen.
+    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE', '.github/agents/', '.vscode/'],
     suites: ['baselineGate'],
   },
   identity: {

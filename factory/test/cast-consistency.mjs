@@ -166,7 +166,7 @@ check('csv.mirrors_source', csvFaults, `${csvRows.length} Zeilen`)
 const displayFiles = [
   'factory/lib/intake.mjs',
   'factory/lib/guild.mjs',
-  'factory/web/neu/Home.jsx',
+  'factory/web/neu/NeuApp.jsx',
 ]
 const oldNameFaults = []
 for (const rel of displayFiles) {

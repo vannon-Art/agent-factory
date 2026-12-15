@@ -111,6 +111,10 @@ const outcomeFor = (data) => {
   if (status === 'complete' || status === 'done') return { reason: '', next: '' }
   if (status === 'blocked') return { reason: 'die Rolle gesperrt ist', next: 'Öffne die Rolle, dann darf der Auftrag starten.' }
   if (status === 'cancelled') return { reason: 'der Lauf abgebrochen wurde', next: '' }
+  // failed ohne bekannten Exit-Code (null/undefined oder unbekannte Zahl):
+  // ehrlich als Fehlschlag erzählen, nie als Erfolg. Sonst meldet die
+  // job.end-Regel einen gescheiterten Job als abgeschlossen (gap=false).
+  if (status === 'failed') return { reason: 'während der Arbeit ein Fehler aufgetreten ist', next: 'Sieh dir den letzten Schritt dieser Rolle an.' }
   return { reason: '', next: '' }
 }
 
@@ -981,6 +985,20 @@ const RULES = [
     say: (d) => ({
       was: `${actor(d.role)} hat ein Ergebnis abgegeben, das sich nicht prüfen ließ.`,
       dann: 'Lass die Rolle das Ergebnis erneut abgeben.',
+    }),
+  },
+  {
+    test: (t) => t === 'debug.listen',
+    say: () => ({
+      was: 'Die Werkstatt hat eine zusätzliche Ansicht für die Fehlersuche geöffnet.',
+      warum: 'Sie zeigt nur Namen und Zustände, niemals Werte.',
+    }),
+  },
+  {
+    test: (t) => t === 'debug.listen_error',
+    say: () => ({
+      was: 'Die zusätzliche Ansicht für die Fehlersuche konnte nicht öffnen.',
+      dann: 'Prüfe die Einstellungen und starte die Werkstatt neu.',
     }),
   },
 ]
