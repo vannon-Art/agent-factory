@@ -96,16 +96,16 @@ eine Entscheidungsvorlage, kein Produktionscode: Sie landet nicht in
   `/api/guild`, `/api/relation`, `/api/skills/activations`, `/api/routing`.
   Chat, Board und Forum bleiben getrennt. Ohne `sessionId` ist `/api/status`
   der globale Bestand - verwechsle das nicht.
-- Pruefe die Ansichten-Registry in `factory/web/neu/registry.mjs` (`VIEWS`:
-  chat/quests/missions/figures/fusion/forum; genau eine Registry, keine
-  `bureau`-Stage). Neue Ansichten werden dort registriert und in
-  `NeuApp.jsx` verdrahtet.
-- Verbindungszustaende werden angezeigt, nicht erfunden: `live`, `offline`,
-  `prüft` (`docs/BUREAU-CONTRACT.md`). Ein unbekannter Wert bleibt als Text
-  sichtbar.
-- Animation nur ueber den zentralen Scheduler (`factory/ui/scheduler.js`,
-  Suite `uiScheduler`); die Buehne (`Scene.jsx`/`StageCanvas.jsx`) liest
-  ihre Dauern und Farben daraus. Keine zweite Animationslogik, keine
+- Pruefe die Stage-Registry in `factory/web/ui/panels.jsx` (genau eine
+  Registry, genau eine neue Stage `bureau`). Bestehende Ansichten (swarm,
+  router, Guild Hall, Missionen, Releases, Approvals, Trace, Sessions,
+  Agentenakten, Vorgaenge) muessen erhalten bleiben; neue Panels gehoeren
+  dorthin registriert, nicht in `App.jsx` verdrahtet.
+- Verbindungszustaende werden angezeigt, nicht erfunden: `live`, `stale`,
+  `reconnecting`, `offline`, `replay`, `truncated`, `missing`
+  (`docs/BUREAU-CONTRACT.md`). Ein unbekannter Wert bleibt als Text sichtbar.
+- Animation nur ueber den zentralen Scheduler (`factory/ui/scheduler.js`);
+  `RoomStage.jsx` wiederverwenden. Keine zweite Animationslogik, keine
   Animation, die ein fachliches Ereignis veraendert.
 
 ## Schritt 3: Code gegen Funktion abgleichen
@@ -148,9 +148,9 @@ Urteile aus der Perspektive des Bedieners, nicht des Codes:
 - Operator unter Druck: Blockierte Mission, offline Daemon, `stale` oder
   `reconnecting` - ist der Zustand ehrlich sichtbar und der naechste Schritt
   klar, ohne dass er raten muss?
-- Dichte und Ruhe: Die Ansichten (`chat` split, Rest full) aendern nur
-  Dichte und Flaeche - nie die Daten. Pruefe, ob die gewaehlte Dichte zur
-  Aufgabe passt statt zu gefallen.
+- Dichte und Ruhe: Die Bureau-Varianten `full`, `focus`, `compact`,
+  `performance` aendern nur Dichte, Moebel und Effekte - nie die Daten.
+  Pruefe, ob die gewaehlte Dichte zur Aufgabe passt statt zu gefallen.
 - Erreichbarkeit: Tastatur und Fokus (DrawerHost-Fokusfalle, Rueckweg),
   responsive/mobile Einzelzone, Kontraste. Ein schoenes Bild, das per
   Tastatur nicht bedienbar ist, ist ein Mangel.

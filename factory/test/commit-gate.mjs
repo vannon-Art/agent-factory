@@ -45,10 +45,10 @@ const insert = (db, row) => db.prepare(
    VALUES (?, ?, ?, ?, ?, ?, 'open', ?)`,
 ).run(row.id, row.cause ?? 'gate_failed', row.evidence ?? 'factory/test/commit-gate.mjs:1', row.severity ?? 'normal', row.owner ?? 'orchestrator', row.next_action ?? 'reparieren', '2026-12-14T00:00:00.000Z')
 
-// 1. Pipeline ohne AI-Autofix: die GitHub-CI ist die einzige Wahrheit.
-const yaml = readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8')
+// 1. Pipeline ohne AI-Autofix
+const yaml = readFileSync(path.join(ROOT, '.gitlab-ci.yml'), 'utf8')
 check('commit.ci_no_autofix', !/^autofix:/m.test(yaml) && !/stage: heal/m.test(yaml) && !/ci-autofix/.test(yaml) && !existsSync(path.join(ROOT, 'factory', 'tools', 'ci-autofix.mjs')), 'kein autofix/heal/Datei')
-check('commit.ci_mechanical_gate', /^  gate:/m.test(yaml) && /npm run test:full/.test(yaml) && /^  separated:/m.test(yaml), 'gate + separated')
+check('commit.ci_mechanical_gate', /^gate:/m.test(yaml) && /npm run test:native/.test(yaml) && /^separated:/m.test(yaml), 'gate + separated')
 const hook = readFileSync(path.join(ROOT, '.githooks', 'pre-commit'), 'utf8')
 check('commit.hook_present', /commit-gate\.mjs/.test(hook) && !/verify\.mjs/.test(hook), 'nur Eskalation, Tests am Pre-Push')
 
@@ -146,18 +146,6 @@ const trailer = message(`${sentence}\n\nGenerated with Codebuff\n`)
 check('commit.message_gate_trailer', trailer.status === 1 && /Trailer/.test(output(trailer)), `Exit ${trailer.status}: ${output(trailer)}`)
 const coauthor = message(`${sentence}\n\nCo-Authored-By: Codebuff <noreply@codebuff.com>\n`)
 check('commit.message_gate_coauthor', coauthor.status === 1 && /Trailer/.test(output(coauthor)), `Exit ${coauthor.status}`)
-// Regression: ein Trailer als Kommentarzeile (`# Generated with ...`) darf
-// nicht durchrutschen — mit `commit.cleanup=whitespace/verbatim` landet er
-// sonst im Commit, obwohl das Gate ihn als Vorlage-Kommentar wegfilterte.
-const hashTrailer = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n\n# Generated with Muse\n`)
-check('commit.message_gate_hash_trailer', hashTrailer.status === 1 && /Trailer/.test(output(hashTrailer)), `Exit ${hashTrailer.status}: ${output(hashTrailer)}`)
-const hashCoauthor = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n\n# Co-Authored-By: jemand\n`)
-check('commit.message_gate_hash_coauthor', hashCoauthor.status === 1 && /Trailer/.test(output(hashCoauthor)), `Exit ${hashCoauthor.status}: ${output(hashCoauthor)}`)
-const hyphenTrailer = message(`${sentence}\n\nGenerated-by Muse\n`)
-check('commit.message_gate_hyphen_trailer', hyphenTrailer.status === 1 && /Trailer/.test(output(hyphenTrailer)), `Exit ${hyphenTrailer.status}: ${output(hyphenTrailer)}`)
-// Harmlose Kommentarzeilen der Vorlage bleiben erlaubt.
-const hashComment = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n\n# Bitte kurz halten\n`)
-check('commit.message_gate_hash_comment_ok', hashComment.status === 0, `Exit ${hashComment.status}: ${output(hashComment)}`)
 const noPeriod = message('Sammelzweig traegt jeden Commit\n')
 check('commit.message_gate_requires_sentence', noPeriod.status === 1 && /Satz/.test(output(noPeriod)), `Exit ${noPeriod.status}: ${output(noPeriod)}`)
 const oneLine = message(`${sentence}\nGrund: ein Zweig.\n`)

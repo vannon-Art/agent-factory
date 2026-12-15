@@ -1,23 +1,21 @@
 #!/usr/bin/env node
-// GitHub-Gate aus dem Diff: eine Matrix-Zeile je betroffenem Bereich.
+// GitLab-Gate aus dem Diff: ein Job je betroffenem Bereich.
 //
-// Warum ein Generator und keine `paths:`-Liste im Workflow: die Zuordnung
+// Warum ein Generator und keine `rules:changes`-Liste: die Zuordnung
 // Pfad -> Bereich -> Suiten existiert schon in `factory/test/scope.mjs`. Eine
 // zweite Liste in YAML waere eine zweite Wahrheit, die beim naechsten Modul
 // still auseinanderlaeuft. Der Planer liest die eine Wahrheit und schreibt
-// genau die Matrix-Zeilen, die dieser Diff braucht.
+// genau die Jobs, die dieser Diff braucht.
 //
-// Ausgabe ist ein GitHub-Actions-Matrix-Fragment (JSON). Jeder Eintrag
+// Ausgabe ist eine Child-Pipeline (`trigger: include: artifact`). Jeder Job
 // faehrt `verify.mjs --scope <bereich>`; die Bereiche laufen parallel.
-// Der Workflow `.github/workflows/ci.yml` (Job `scope`) konsumiert die
-// Matrix; ohne Aenderungen faehrt er nur den Doku-Job (Gate 0).
 //
 // Aufruf:
 //   node factory/tools/ci-plan.mjs                     # Diff gegen CI-Basis
 //   node factory/tools/ci-plan.mjs --base origin/main
 //   node factory/tools/ci-plan.mjs --files a.mjs,b.mjs # ohne Git (Test)
 //   node factory/tools/ci-plan.mjs --fast              # nur schnelle Suiten
-//   node factory/tools/ci-plan.mjs --out scope.json
+//   node factory/tools/ci-plan.mjs --out scope.yml
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -27,16 +25,20 @@ import { planScope } from '../test/scope.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
-// Node 24 ist die eine Wahrheit (`engines >=24.15.0` in package.json; die
-// GitHub-CI faehrt `node-version: '24'`). `node:sqlite` laeuft darauf.
-// Chromium kommt aus dem Lockfile/Pin (`browser-pin.json`), damit
-// Installation und gepinnte Version dieselbe sind.
-export const NODE_VERSION = '24'
+// Node 26 wegen `node:sqlite` (Engine: >=24.15). Das Browser-Image passt zur
+// gepinnten Playwright-Version; `factory/test/browser-pin.json` nennt sie.
+export const NODE_IMAGE = 'node:26-bookworm-slim'
+// Node 26 wegen `node:sqlite`. Chromium kommt aus dem Lockfile, damit
+// `browser-pin.json` und die Installation dieselbe Version haben; das
+// Playwright-Image bringt eine aeltere Node-Version und scheitert an `engines`.
+export const BROWSER_IMAGE = 'node:26-bookworm'
 // Chromium-Suiten sind ohne Browser ein harter Fehler, kein Skip
 // (`runner-gate.mjs`, `skipVerdict`). Diese Bereiche bekommen den Browser.
 export const BROWSER_AREAS = Object.freeze(['ui', 'release'])
 // Bereiche, deren Suiten absolut laufen muessen (kein Port, kein Nachbar).
 export const FAST_SUITES = new Set(NATIVE_SUITES.filter((suite) => suite.fast).map((suite) => suite.key))
+
+export const imageForArea = (area) => (BROWSER_AREAS.includes(area) ? BROWSER_IMAGE : NODE_IMAGE)
 
 const run = (command, args, options = {}) => spawnSync(command, args, { cwd: ROOT, encoding: 'utf8', ...options })
 
@@ -45,13 +47,13 @@ export function gitHas(ref, git = run) {
   return git('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).status === 0
 }
 
-// Basis in der Reihenfolge, in der GitHub sie liefert. `github.event.before`
+// Basis in der Reihenfolge, in der GitLab sie liefert. `CI_COMMIT_BEFORE_SHA`
 // ist beim ersten Push eine Null-SHA; die ist keine Basis.
 export function resolveBase(explicit = '', env = process.env, git = run) {
   const candidates = [
     explicit,
-    env.GITHUB_BASE_REF ? `origin/${env.GITHUB_BASE_REF}` : '',
-    env.GITHUB_EVENT_BEFORE_SHA,
+    env.CI_MERGE_REQUEST_DIFF_BASE_SHA,
+    env.CI_MERGE_REQUEST_TARGET_BRANCH_SHA,
     env.CI_COMMIT_BEFORE_SHA,
     'origin/main',
     'HEAD~1',
@@ -89,31 +91,79 @@ export function planFor(files = [], { fast = false, includeDependents = false } 
   return { ...plan, suites, files: [...files] }
 }
 
-// Eine Matrix-Zeile je Bereich. `command` ist der Verify-Aufruf des
-// Bereichs; `browser` sagt dem Workflow, ob Chromium noetig ist.
+const quote = (value) => `"${String(value).replace(/"/g, '\\"')}"`
+
 export function renderJob(area, { fast = false } = {}) {
-  return {
-    area,
-    command: `node factory/test/verify.mjs --scope ${area}${fast ? ' --fast' : ''}`,
-    browser: BROWSER_AREAS.includes(area),
-    node: NODE_VERSION,
-  }
+  const script = `node factory/test/verify.mjs --scope ${area}${fast ? ' --fast' : ''}`
+  const browser = BROWSER_AREAS.includes(area)
+  return [
+    `scope-${area}:`,
+    '  stage: test',
+    `  image: ${imageForArea(area)}`,
+    '  interruptible: true',
+    '  variables:',
+    '    FACTORY_TEST_JOBS: "2"',
+    '    FACTORY_TEST_YIELD: "0"',
+    '  cache:',
+    '    key: npm-cache-v1',
+    '    paths:',
+    '      - .npm/',
+    '  before_script:',
+    '    - npm ci --prefer-offline --no-audit --no-fund',
+    ...(browser ? ['    - npx --no-install playwright-core install --with-deps chromium'] : []),
+    '  script:',
+    `    - ${quote(script)}`,
+    '  timeout: 20m',
+    '  retry:',
+    '    max: 1',
+    '    when:',
+    '      - runner_system_failure',
+  ].join('\n')
 }
 
-// Ohne Aenderungen (oder nur Doku) faehrt der Plan nur Gate 0.
 export function renderDocsJob() {
-  return { area: 'docs', command: 'npm run test:docs', browser: false, node: NODE_VERSION }
+  return [
+    'scope-docs:',
+    '  stage: test',
+    `  image: ${NODE_IMAGE}`,
+    '  interruptible: true',
+    '  cache:',
+    '    key: npm-cache-v1',
+    '    paths:',
+    '      - .npm/',
+    '  before_script:',
+    '    - npm ci --prefer-offline --no-audit --no-fund',
+    '  script:',
+    '    - npm run test:docs',
+    '  timeout: 10m',
+    '  retry:',
+    '    max: 1',
+    '    when:',
+    '      - runner_system_failure',
+  ].join('\n')
 }
 
-// GitHub-Matrix als JSON: `{"include":[{area,command,browser,node}, ...]}`.
-// Der Workflow `.github/workflows/ci.yml` (Job `scope`) liest genau diese
-// Form; ein leerer Plan wird zum Doku-Job, damit Gate 0 nie still ausfaellt.
 export function renderPipeline(plan, { fast = false } = {}) {
   const areas = [...new Set(plan.areas)].sort()
-  const include = areas.length
+  const jobs = areas.length
     ? areas.map((area) => renderJob(area, { fast }))
     : [renderDocsJob()]
-  return JSON.stringify({ include }, null, 2) + '\n'
+  return [
+    '# Erzeugt von factory/tools/ci-plan.mjs. Nicht von Hand bearbeiten.',
+    `# Bereiche: ${areas.join(', ') || 'keine (Doku)'} · Suiten: ${plan.suites.length}${fast ? ' · nur schnelle Suiten' : ''}`,
+    // GitLab-Bug: Eine Child-Pipeline aus einem MR-Parent erbt `merge_request`
+    // und damit das implizite `only: [branches, tags]`; ohne Workflow-Regel
+    // faellt jeder Job heraus und die Pipeline wird nie erzeugt. Die Regel
+    // entfernt das implizite `only` (siehe gitlab-org/gitlab#594093).
+    'workflow:',
+    '  rules:',
+    '    - if: \'$CI_PIPELINE_SOURCE == "parent_pipeline"\'',
+    'stages:',
+    '  - test',
+    '',
+    jobs.join('\n\n'),
+    '',
+  ].join('\n')
 }
 
 function argValue(argv, name, fallback = '') {
@@ -153,9 +203,9 @@ function main() {
     console.error(`Datei ohne Bereich: ${plan.unknown.join(', ')} — Bereich in factory/test/scope.mjs ergaenzen.`)
     process.exit(1)
   }
-  const matrix = renderPipeline(plan, { fast })
-  if (out) fs.writeFileSync(out, matrix, 'utf8')
-  else process.stdout.write(matrix)
+  const yaml = renderPipeline(plan, { fast })
+  if (out) fs.writeFileSync(out, yaml, 'utf8')
+  else process.stdout.write(yaml)
   console.error(`CI-PLAN  basis=${base || '--files'} bereiche=${plan.areas.join(',') || 'keine'} suiten=${plan.suites.length}${fast ? ' fast' : ''}${argv.includes('--dependents') ? ' dependents' : ''}`)
 }
 

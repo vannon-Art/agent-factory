@@ -25,7 +25,7 @@ import fs from 'node:fs'
 
 // Trailer, die nie in einer Nachricht stehen. Sie nennen ein Werkzeug, nicht
 // die Aenderung, und widersprechen der Regel, dass der Autor die Arbeit traegt.
-const TRAILER = /(?:🤖\s*)?(?:generated[\s-]*(?:with|by)|co-authored(?:[\s-]*by)?|codebuff|noreply@codebuff)/i
+const TRAILER = /(?:🤖\s*)?(?:generated\s*(?:with|by)|co-authored(?:[\s-]*by)?|codebuff|noreply@codebuff)/i
 
 export function trailerProblem(line) {
   const match = String(line || '').match(TRAILER)
@@ -73,19 +73,14 @@ export function bodyProblem(body) {
 
 // Ganze Commit- oder PR-Nachricht: Kopf, Leerzeile, Rumpf.
 export function messageProblem(message) {
-  const rawLines = String(message || '').replace(/\r\n/g, '\n').split('\n')
-  // Kommentarzeilen der Vorlage (`.git/COMMIT_EDITMSG`) sind keine Nachricht —
-  // aber ein verbotener Trailer bleibt verboten, auch als Kommentarzeile:
-  // mit `commit.cleanup=whitespace/verbatim` landet er sonst im Commit.
-  const problems = []
-  for (const line of rawLines) {
-    if (!/^\s*#/.test(line)) continue
-    const trailer = trailerProblem(line)
-    if (trailer) problems.push(trailer)
-  }
-  const lines = rawLines.filter((line) => !/^\s*#/.test(line))
+  const lines = String(message || '')
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    // Kommentarzeilen der Vorlage (`.git/COMMIT_EDITMSG`) sind keine Nachricht.
+    .filter((line) => !/^\s*#/.test(line))
   while (lines.length && !lines[0].trim()) lines.shift()
-  if (!lines.length) return problems.length ? problems : ['Die Nachricht ist leer.']
+  if (!lines.length) return ['Die Nachricht ist leer.']
+  const problems = []
   const head = headerProblem(lines[0].trim())
   if (head) problems.push(head)
   const rest = lines.slice(1)

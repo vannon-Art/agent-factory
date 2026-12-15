@@ -1,0 +1,264 @@
+# Pipeline-Modell in drei Zeilen:
+#
+#   Merge Request  -> scope (nur die betroffenen Bereiche) + separated
+#   main           -> gate (fast-Pool) + separated + heavy (manuell) + version:check
+#   Tag rc-*       -> heavy (automatisch) + release:prerelease
+#
+# Warum: ein Merge Request muss denselben Block pruefen, der auf main laeuft.
+# Vorher lief `separated` nur auf main — ein gruener MR konnte main rot machen
+# und niemand sah es vor dem Merge. Die Pfad -> Bereich -> Suiten-Zuordnung
+# steht ausschliesslich in factory/test/scope.mjs.
+#
+# Ein Bereichslauf ist kein Ausschnitt des Gates: die Suiten in `ALWAYS_SUITES`
+# (Zeilenwaechter, stumme Catches, Gate 0, UI-Build) pruefen den ganzen Baum
+# und laufen in jedem MR mit.
+stages:
+  - test
+  - gate
+  - separated
+  - heavy
+  - version
+  - release
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    # Keine doppelte Branch-Pipeline, wenn fuer den Branch schon ein MR offen ist.
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG =~ /^rc-/'
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+
+default:
+  interruptible: true
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+
+# Ein Runner, ein diff-basierter Scope-Lauf. Keine dynamische Child-Pipeline:
+# der fruehere Bridge-Trigger scheiterte wiederholt nach erfolgreichem Plan und
+# hochgeladenem Artefakt, ohne jemals eine Child-Pipeline anzulegen.
+scope:
+  stage: test
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG'
+  variables:
+    GIT_DEPTH: "0"
+    FACTORY_TEST_JOBS: "2"
+    FACTORY_TEST_YIELD: "0"
+    FACTORY_STRICT_REQUIRED: "1"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npx --no-install playwright-core install --with-deps chromium
+  script:
+    - |
+      BASE_SHA="$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+      if [ -z "$BASE_SHA" ]; then BASE_SHA="origin/main"; fi
+      node factory/test/verify.mjs --scope auto --base "$BASE_SHA" --fast
+  timeout: 30m
+
+# Default-Branch: das Gate ist die Standardlinie (fast-Pool, alles was nicht
+# seriell ist). Chromium kommt aus dem Lockfile, damit Pin und Browser
+# dieselbe Version haben; `browserPin` ist Gate-Suite und ohne Browser rot.
+gate:
+  stage: gate
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    FACTORY_TEST_JOBS: "2"
+    FACTORY_TEST_YIELD: "0"
+    # Statisten-Guard: Suiten mit fehlenden REQUIRED-Faellen werden sofort rot.
+    FACTORY_STRICT_REQUIRED: "1"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+    - npx --no-install playwright-core install --with-deps chromium
+  script:
+    - npm run test:native
+  timeout: 30m
+
+# Serieller Block auf main: Mission, lokales Release, Progression,
+# Delegationsloop, Schluessel-/Pool-Lauf (poolKeys). Seriell statt parallel,
+# weil die Suite-Budgets auf zwei
+# Kernen sonst wieder den Code nicht mehr messen.
+separated:
+  stage: separated
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  variables:
+    GIT_DEPTH: "0"
+    FACTORY_TEST_YIELD: "0"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run test:separated
+  # Kruecke, kein Entwurf: der Delegationsloop hat ein Rest-Timing, das auf
+  # schwachen Runnern kippt (Pipeline #41 gruen, #44 rot, gleicher Block).
+  # Ein Wiederholungslauf kostet 2 Minuten und trennt Rennen von Regression.
+  retry:
+    max: 1
+    when:
+      - script_failure
+  timeout: 30m
+
+# Derselbe `verify --separated`-Aufruf, nur ohne den racenden Delegationsloop.
+# Ein Aufruf, eine SUMMARY, ein Manifest — vorher rief dieser Job drei npm-
+# Skripte einzeln und hatte damit weder Zusammenfassung noch Pflichtmenge.
+# Der Loop laeuft auf main, wo ein Retry und die volle Historie da sind.
+separated:core:
+  stage: separated
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  variables:
+    GIT_DEPTH: "0"
+    FACTORY_TEST_YIELD: "0"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - node factory/test/verify.mjs --separated --skip-separated=delegation
+  timeout: 30m
+
+# Benchmarks und lange Suiten laufen nicht bei jedem Merge. Auf main sind sie
+# manuell (starten, wenn jemand sie liest), bei einem rc-Tag automatisch, weil
+# das Release die Artefakte braucht. Fail closed: kein `|| true`, kein
+# allow_failure. Die frühere Liste enthielt `test:performance`, ein Skript,
+# das es nicht gibt — der Job wäre nie ehrlich grün geworden.
+heavy:
+  stage: heavy
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^rc-/'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  variables:
+    FACTORY_TEST_YIELD: "0"
+    FACTORY_STRICT_REQUIRED: "1"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run bench:metric
+    - npm run test:benchmark
+    - npm run test:scheduler
+    # Scharf, kein `|| true`: der Router hat diese Suiten als Gate. Gruen
+    # lokal und im heavy-Lauf geprueft, bevor das Stummschalten entfernt wurde.
+    - npm run test:rpm-window
+    - npm run test:rpm-wave
+  artifacts:
+    when: always
+    paths:
+      - factory/data/metrics/
+      - '**/perf-report.json'
+    expire_in: 30 days
+  timeout: 60m
+
+# Experimentell: braucht echte Schluessel und Netz. Darf warnen, aber nur mit
+# Etikett (`experimental: bench-live`, siehe docs/GATE-POLICY.md) und nur auf
+# ausdrueckliche Freigabe. Kein stiller Skip ohne diese Markierung.
+bench:live:
+  stage: heavy
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $FACTORY_LIVE_BENCH == "1"'
+      when: manual
+  allow_failure: true
+  variables:
+    FACTORY_TEST_YIELD: "0"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run bench:metric:live -- --budget-usd 1
+    - npm run bench:harness
+
+# Version: gebumpt wird LOKAL, geprueft wird hier — aber je Kontext anders.
+#
+# Der frueherere `version:bump` brauchte `CI_PUSH_TOKEN` (Project Access Token,
+# Scope write_repository). Das Token war nie gesetzt; der Job sprang still mit
+# Exit 0 raus. Ergebnis: Version 0.0.19 bei 62 Commits und 214 neuen Dateien.
+# Ein Bump, der niemanden scheitern laesst, ist keiner.
+#
+# Danach verlangte der Check von JEDEM Merge einen Bump gegen den Basisstand.
+# Zwei Merges mit derselben Zahl machten `main` rot — ein Wettlauf, den niemand
+# gewinnen kann. Jetzt gilt (Regel: `factory/lib/version/rule.mjs`):
+#   - main     — die Version darf nicht fallen; gleiche Zahl ist erlaubt,
+#                ein Merge ohne Bump bleibt gruen,
+#   - release  — Tag `rc-*` oder Zweig `release/*`: die Version MUSS steigen
+#                und im CHANGELOG als "## <version>" stehen,
+#   - branch   — jeder andere Zweig: kein Bump verlangt.
+# In jedem Kontext muessen package.json, package-lock.json und CITATION.cff
+# dieselbe Zahl tragen. Kein Autopush, kein stiller Skip, kein Token.
+version:check:
+  stage: version
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_TAG == null'
+  variables:
+    # Der Basisstand muss im Klon liegen, sonst ist die Frage nicht beantwortbar.
+    GIT_STRATEGY: fetch
+    GIT_DEPTH: "0"
+  script:
+    - |
+      BASE="$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+      if [ -z "$BASE" ]; then BASE="HEAD~1"; fi
+      node factory/tools/version-check.mjs --base "$BASE"
+
+# Pre-Release: beim Tag `rc-*` werden heavy-Artefakte eingesammelt und ein
+# GitLab-Release angelegt. Der historienfreie Public-Release unter vannon-Art
+# bleibt manuell, siehe AGENTS.md.
+release:prerelease:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^rc-/'
+  needs:
+    - job: heavy
+      optional: true
+      artifacts: true
+  script:
+    - echo "Pre-Release ${CI_COMMIT_TAG} für commit ${CI_COMMIT_SHA}"
+  release:
+    tag_name: '$CI_COMMIT_TAG'
+    name: 'Pre-Release $CI_COMMIT_TAG'
+    description: |
+      Automatischer Pre-Release vom Tag `$CI_COMMIT_TAG`.
+      Enthält Benchmark-Artefakte aus dem heavy-Job.
+      Der historienfreie Public-Release (`rc-0.0.1-alpha`) läuft separat
+      unter vannon-Art, siehe AGENTS.md.
+    ref: '$CI_COMMIT_SHA'

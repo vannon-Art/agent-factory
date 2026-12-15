@@ -1,15 +1,8 @@
 # UI-Architektur
 
-Stand: 2026-12-15. Diese Datei ist die verbindliche Modulgrenze für die
+Stand: 2026-12-13. Diese Datei ist die verbindliche Modulgrenze für die
 Weboberfläche. Sie beschreibt, was zusammengehört, was getrennt bleibt und
 welche Varianten austauschbar sind.
-
-Die frühere Bureau-Oberfläche (`factory/web/ui/panels.jsx`, Stage `bureau`,
-`RoomStage.jsx`, `StageIsland.jsx`, `BureauWorkspace.jsx`,
-`factory/ui/l4-scene.js`, `agent-visuals.js`, `store.js`) ist entfernt. Es
-gibt genau eine Oberfläche: `factory/web/main.jsx` mountet `NeuApp.jsx`
-(`factory/web/neu/`). Wer hier eine der alten Dateien sucht, arbeitet am
-falschen Baum.
 
 ## Grundregel
 
@@ -21,99 +14,103 @@ Fehler, kein Stolz.
 Die Richtung der Abhängigkeiten ist fest:
 
 ```
-Runtime / Status  ->  Adapter (api.js)  ->  Szene (stage-graph.mjs, reine Daten)
-                                            |
-                         Komposition (NeuApp.jsx, Scene.jsx)
+Runtime / Status  ->  Adapter (l4-scene)  ->  Szene (reine Daten)
+                                             |
+                         Komposition (StageIsland, SwarmStage)
                               |                |
                        Darstellung        Interaktion
-                       (StageCanvas)      (Klick, Auswahl)
+                       (AgentFace)        (Knoepfe, Pager)
 ```
 
 Keine Darstellung liest Runtime-Interna. Keine Animation ändert ein
 fachliches Ereignis. Kein Modul importiert ein Geschwister, nur um dessen
 inneren Zustand zu ändern.
 
-## Boot-Kette
-
-`factory/ui/l4-boot.js` ist der einzige Einstieg unter `/`. Er lädt
-`/ui-dist/l4-app.js` (gebaut aus `factory/web/main.jsx`) und mountet
-`mountL4App` in `#app-shell`. Im Vite-Dev-Server lädt der Boot die Quellen
-statt des Bundles (Alias in `vite.config.js`). Es gibt keinen zweiten
-Leitstand zum Ausweichen: schlägt der Boot fehl, zeigt er den Fehler in der
-Shell.
-
 ## Ebenen und ihre Orte
 
 | Ebene | Ort | Verantwortung | Darf nicht |
 |---|---|---|---|
-| Datenadapter | `factory/web/neu/api.js` | Polling je Quelle (`/api/status`, `/api/board`, `/api/forum`, `/api/progression`, `/api/agents`, `/api/escalations`, `/api/health`), `req()` mit Fehlerform `{ error, code, feld? }` | rendern, Werte erfinden |
-| Szene (reine Daten) | `factory/web/neu/stage-graph.mjs` | 2,5D-Graph: Knoten (Figuren, Aufträge, Gilden), Kanten (Abhängigkeit, Delegation), deterministische Positionen und Physik | DOM, React |
-| Zeichen-Schicht | `factory/web/neu/stage-draw.mjs`, `stage-backdrop.mjs` | Canvas-Operationen: Kanten, Knoten, Pakete, Partikel, Raumplatte | Zustand ändern, Daten laden |
-| Bühne (Canvas) | `factory/web/neu/StageCanvas.jsx` | Drei Ebenen (Raumplatte, Graph, Vordergrund), Parallax, Kamera-Feder | Runtime schreiben |
-| Bühne (Komposition) | `factory/web/neu/Scene.jsx` | Figuren aus echtem Status, Zustands-Symbol und -Wort, Ereignis-Funke aus dem Scheduler | Jobs laden, Status ändern |
-| Ereignisse | `factory/web/neu/events.mjs` | Ereignis-Katalog: nur echte Zustandswechsel bekommen eine Animation (`start`, `done`, `blocked`, `failed`, `level`, `vote`, `approve`, `veto`, `fusion`, `ping`) | Dauer-Timer, erfundene Ereignisse |
-| Animation | `factory/ui/scheduler.js` | Ereignisklassen, Choreografien, Prioritäten, Schritt-Dauern (reduziert/kompakt/überlastet) | Daten verändern, zweite Engine |
-| Bewegung | `factory/web/neu/motion.js` | `prefers-reduced-motion` und Leistungsgrenze (fps-Messung) | Zustand ändern |
-| Zustand (lokal) | `factory/web/neu/use-session.mjs`, `settings.mjs`, `chat-model.mjs` | Sitzung (localStorage), Einstellungen, Chat-Nachrichtenmodell | fachliche Wahrheit erfinden |
-| Ansichten | `factory/web/neu/Chat.jsx`, `Queue.jsx`, `Missions.jsx`, `Figures.jsx`, `Fusion.jsx`, `Forum.jsx` | je eine Ansicht der Registry | Runtime-Interna lesen |
-| Komposition | `factory/web/neu/NeuApp.jsx` | Shell: Registry-Navigation, Verdrahtung der Ansichten, Agentenkarte, Technik-Schrank | Fachlogik enthalten |
-| Registry | `factory/web/neu/registry.mjs` | `VIEWS` (chat/quests/missions/figures/fusion/forum) als reine Daten: id, Label, Reihenfolge, `pane` | React, DOM |
-| Cast | `factory/ui/cast.js` | die eine Cast-Wahrheit: Rolle → Name, Ton, Akzent, Porträt, Perspektive (`CORE`: Shinon/Vannon/Lhytaria/Lillith/Jenova) | zweite Namensliste |
-| Porträts | `factory/web/neu/portraits.js` | Büste und Ganzkörper je Rolle und Zustand; Allowlisten spiegeln die Store-Dateien | Bilder erfinden, fremde Gesichter leihen |
-
-## Ansichten-Registry
-
-Neue Ansichten werden in `factory/web/neu/registry.mjs` registriert
-(`VIEWS`: id, Label, Reihenfolge, `pane` — `split` = Bühne links + Panel
-rechts, `full` = volle Breite) und in `NeuApp.jsx` verdrahtet. Die Registry
-ist reine Daten, kein React, kein DOM — testbar ohne Browser. Es gibt keine
-zweite Stage-Registry und keine `bureau`-Stage.
+| Datenadapter | `factory/ui/l4-scene.js` | Status, Jobs, Pings in eine Szenenbeschreibung übersetzen: Knoten, Kanten, Seiten, Health | rendern, DOM anfassen |
+| Darstellungs-Vertrag | `factory/ui/agent-visuals.js` | Rolle + Pool + Variante -> Name, Akzent, Gesicht, Zeichen | React, DOM, Szenenlogik |
+| UI-Zustand | `factory/ui/store.js`, `factory/web/StageIsland.jsx` | Auswahl, Filter, Seite, Fokus; Abonnements | fachliche Wahrheit erfinden |
+| Präsentation | `factory/web/ui/stage/*` | Szene, Figuren, Plaketten, Pager zeichnen | Jobs laden, Status ändern |
+| Animation | `factory/ui/stage-room.css`, `SkillFx.jsx` | Übergänge, Puls, Wipe, Partikel | Daten verändern |
+| Interaktion | Komponenten mit `onClick`/`onKey` | Klick, Tastatur, Zeigerfang | globale Zustände direkt schreiben |
+| Komposition | `StageIsland.jsx`, `panels.jsx`, `BureauWorkspace.jsx` | Module zu einer Ansicht zusammensetzen | Fachlogik enthalten |
+| Szenenmodell | `bureau-layout.js` | Räume, Plätze, Möbel, Wege; neue Rollen über Fallback | Runtime lesen, rendern |
+| Bewegung | `bureau-motion.js`, `useBureauMotion.js` | Wegpunkte, Sampling, Dauer; Position je Frame | Zustand ändern |
+| Canvas 2D | `bureau-canvas.js`, `BureauCanvas.jsx` | Boden, Perspektive, Licht, Schatten | Figuren, Klicks |
+| WebGL | `bureau-webgl.js`, `BureauWebGL.jsx` | Regen, Dunst, Vignette; Fallback ohne WebGL | Daten, Layout |
 
 ## Agenten-Modul
 
 Der Agent ist die kleinste austauschbare Einheit. Jeder Agent ist ein eigener
 Knoten; Rollen werden nicht zu Sammelknoten zusammengefasst.
 
-**Cast-Vertrag** (`factory/ui/cast.js`):
+**Vertrag** (`factory/ui/agent-visuals.js`):
 
-- `nameFor(role)` — Personenname; Alias-Rollen (`legacy-shinon` & Co.) lösen
-  auf dieselbe Person auf.
-- `portraitSrc(role)`, `poolIdFor(role)` — Büste und Pool je Rolle.
-- `CORE` — die fünf Kernfiguren (Shinon, Vannon, Lhytaria, Lillith, Jenova).
+```js
+resolveAgentVisual(role, poolId = null, variant = 'auto')
+// -> { role, name, glyph, accent, variant, pool, face, icon }
+```
 
-Die Bühne zeigt für jede Rolle eine Büste; die Zustandsposen der vier
-Kernfiguren mit Lock (Shinon, Vannon, Lhytaria, Lillith) bleiben für
-Charakterblätter und Avatar. Jenova hat keinen Character-Lock im Store und
-bleibt bei ihrer Büste — kein geliehenes Gesicht. Eine zweite Instanz
-derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
+Varianten:
+
+| Variante | Verhalten | Zweck |
+|---|---|---|
+| `auto` | Zustandsbild -> eigenes Porträt -> Rollenzeichen | Standard auf der Bühne |
+| `portrait` | eigenes Porträt -> Rollenzeichen | ruhige Ansicht ohne Posen |
+| `icon` | nur Rollenzeichen | hohe Dichte, kleine Flächen |
+
+Die Büro-Bühne nutzt die Variante `auto` (Pose -> Porträt -> Zeichen).
+Die Leistungsvariante erzwingt das Zeichen, damit keine großen Posen geladen
+werden. Ein fremdes Porträt ist kein Ersatz. Nur der eigene Pool einer Rolle
+darf ein Gesicht tragen. Eine zweite Instanz derselben Rolle bekommt ihr
+Zeichen. `factory/ui/asset-presence.js` nennt die 30 importierten Porträts.
+Die Bühne zeigt für jede Rolle eine Büste; die 36 Zustandsposen der vier
+Kernfiguren bleiben für Avatar und Datenbestand.
 
 **Bausteine:**
 
-- `factory/web/neu/AgentCard.jsx` — die eine Karte je Figur, geöffnet aus
-  Graph, Chat, Gilde, Sammlung oder Figurenansicht.
-- `factory/web/neu/Figures.jsx` — Figurenansicht (Sammlung).
-- `factory/web/neu/portraits.js` — Bildvorrat: Büste (rund) und Ganzkörper
-  (Cutout), je einmal geladen und wiederverwendet.
+- `factory/web/ui/agent/AgentFace.jsx` — Bildkette und Zustandspunkt. Kennt
+  keine Position, keinen Klick, keine Szene.
+- `factory/web/ui/agent/AgentPager.jsx` — Seitenwechsel, rein über Props.
+- `factory/web/AgentIcon.jsx` — SVG-Zeichen, 34 Rollen plus Fallback.
+- `factory/ui/agent-icons.js` — die Zeichendaten, ohne React.
+
+**Seiten:** Die Bühne zeigt neun Agenten pro Seite. `l4-scene.js` schneidet
+nicht still ab, sondern liefert `agentTotal`, `agentPage`, `agentPages` und
+`agentPageSize`. Jeder Agent ist über eine Seite erreichbar. Ruhende Agenten
+bleiben als `idle` im Graph.
 
 ## Weitere Module
 
-- `factory/web/neu/Chat.jsx` — Chat-Eingang: genau ein Eingabeweg (das
-  Chatfeld). Alles andere ist Anzeige oder Technik hinter einem Knopf.
-- `factory/web/neu/Queue.jsx` — Quests-Ansicht (Warteschlange).
-- `factory/web/neu/Missions.jsx` — Missionsbaum.
-- `factory/web/neu/Fusion.jsx` — Skill-Fusion und Progression.
-- `factory/web/neu/Forum.jsx` — Forum (getrennt von Chat und Board).
-- `factory/web/neu/Tech.jsx` — Technik-Schrank: Status, Health, Board,
-  Forum, Agenten, Eskalationen als Diagnose.
-- `factory/web/neu/Settings.jsx` — Einstellungen (Bewegung, Ton, Vibration).
-- `factory/web/neu/Onboarding.jsx` — Erststart-Einführung.
-- `factory/web/neu/Boot.jsx` — Boot-Screen: Kernfiguren und Daemon-Status,
-  bis die App bereit ist.
-- `factory/web/neu/VnLeiste.jsx` — Visual-Novel-Leiste der Bühne.
-- `factory/web/neu/sound.mjs`, `recorder.mjs`, `use-recorder.mjs` —
-  Ereignis-Ton und Aufnahme der UI-Probe.
-- `factory/web/neu/dialogues.mjs`, `character-lore.mjs` — Dialog- und
-  Figuren-Texte (reine Daten).
+- `RoomStage.jsx` — Raum, Requisiten, Wipe. Keine Figuren, keine Daten.
+- `bureau-projection.js` — reine Projektion für Büro 2.0: Agenten, Plätze,
+  neun Zustände, Ziel und Weg. Kein React, kein DOM, deterministisch.
+- `bureau-layout.js` — Szenenmodell: sieben Räume, sechzehn Plätze, Kernplätze,
+  Fallback für neue Rollen, Wegpunkte. Keine Runtime.
+- `bureau-motion.js` — Pfadlänge, Sampling, Dauer. Keine React-Hooks.
+- `bureau-canvas.js` — Boden, Perspektive, Lichtinseln, Schatten als 2D-Canvas.
+- `bureau-webgl.js` — Regen/Dunst als WebGL-Shader; ohne WebGL bleibt die
+  Bühne vollständig nutzbar.
+- `bureau-views.js` — vier austauschbare Kompositionsvarianten.
+- `bureau-steps.js` — Scheduler-Schritt -> Darstellungsklasse; keine zweite
+  Animations-Engine.
+- `BureauWorkspace.jsx` — Komposition: Variante, Auswahl, Kontext, Bewegung.
+  Hält nur lokale Ansicht; keine Runtime-Änderung.
+- `BureauStage.jsx` — DOM-Bühne: Räume, Möbel, Figuren, Labels, Canvas/WebGL.
+- `BureauContext.jsx` — kontextuelles Panel für Auswahl und Lage.
+- `factory/web/drawers/*` — je Akte ein eigenes Modul: Job, Agent, Thread,
+  Performance, Job-Tabelle. Gemeinsamer Kopf und Skill-Vorschau liegen in
+  `drawers/common.jsx`.
+- `DrawerHost.jsx` — nur Rahmen, Fokusfalle, Rückweg und Scroll. Es kennt
+  keine Akteninhalte und keine Fachlogik.
+- `BureauCanvas.jsx` / `BureauWebGL.jsx` — dünne React-Hüllen um die reinen
+  Zeichenmodule; sie kennen keine Fachlogik.
+- `AgentSprite.jsx` — Ganzkörperpose oder Rollenzeichen, mit Fallback auf
+  `idle`. Keine geliehenen Gesichter.
+- `bureau.css` — Layout, Tiefe, HUD, mobile Einzelzone. Keine Datenlogik.
 
 ### Rendering-Schichten
 
@@ -121,40 +118,44 @@ Jede Schicht hat eine Aufgabe. Keine Schicht macht die Arbeit der anderen.
 
 | Schicht | Aufgabe | Darf nicht |
 |---|---|---|
-| React | Auswahl, Ansicht, Fokus, Abonnements | Pixel zeichnen, Runtime schreiben |
-| DOM | bedienbare Figuren, Panels, Labels, Navigation | Boden oder Atmosphäre zeichnen |
+| React | Auswahl, Variante, Fokus, Abonnements | Pixel zeichnen, Runtime schreiben |
+| DOM | bedienbare Figuren, Räume, Panels, Labels | Boden oder Atmosphäre zeichnen |
 | CSS | Layout, Typografie, Tiefe, Zustandsfarben | Agenten erfinden |
-| Canvas 2D | Raumplatte, Graph, Kanten, Partikel, Vignette | Figuren-Klicks als Datenquelle, Runtime schreiben |
+| Canvas 2D | Boden, Perspektive, Licht, Schatten | Figuren oder Klicks |
+| WebGL | Regen, Dunst, Vignette | Daten oder Layout |
 
-### Ansichten-Varianten
+### Büro-Varianten
 
-| Ansicht | `pane` | Inhalt |
-|---|---|---|
-| `chat` | `split` | Bühne links, Chat-Panel rechts |
-| `quests` | `full` | Warteschlange der Aufträge |
-| `missions` | `full` | Missionsbaum |
-| `figures` | `full` | Figuren und Sammlung |
-| `fusion` | `full` | Fusion und Progression |
-| `forum` | `full` | Forum |
+| Variante | Bühne | Kontext | Effekte |
+|---|---|---|---|
+| `full` | Räume, Möbel, Figuren | bei Auswahl | Canvas + WebGL |
+| `focus` | Figur und Platz gross | bei Auswahl | Canvas + WebGL |
+| `compact` | kleine Figuren, keine Möbel | immer | Canvas, kein WebGL |
+| `performance` | Zeichen statt Posen, keine Möbel | bei Auswahl | keine |
 
-Alle Ansichten lesen dieselbe Runtime über `api.js`. Eine Ansicht ändert
+Alle Varianten lesen dieselbe `projectBureau`-Szene. Eine Variante ändert
 keine Runtime und keine fachliche Wahrheit.
+- `SwarmStage.jsx` — Komposition der Bühne: Verbindungen, Figuren, Plaketten,
+  Pager. Ruft den Adapter `buildScene` auf; die Aufbereitung bleibt dort.
+- `OwnerPlate.jsx` — der Besitzer mit derselben Bildkette wie die Knoten.
+- `useStageDepth.js` — Zeiger-Tiefe, ein Frame pro Bewegung, kein Store.
+- `AgentPager.jsx` / `AgentFace.jsx` — reine Darstellung über Props.
+- `assets.js` — die einzige Stelle, die Asset-Pfade und Situationen kennt.
+- `panels.jsx` — die einzige Registry der Panels und Stage-Ansichten.
+- `cast.js` — die einzige Cast-Wahrheit: Rollen, Namen, Akzente, Pools.
 
 ## Bekannte Monolithen
 
 Diese Dateien sind noch nicht zerlegt. Sie bleiben vorerst stehen, weil
 laufende Arbeit und fremde Änderungen sie berühren; jede Zerlegung braucht
-einen eigenen Schnitt und eigene Prüfung. Die Grenze (400 Zeilen) und der
-Bestand stehen in `factory/test/loc-limit.mjs` und
-`factory/test/loc-baseline.json` (Ratchet: eine gelistete Datei darf weder
-wachsen noch schrumpfen ohne `--write`).
+einen eigenen Schnitt und eigene Prüfung.
 
-| Datei | Zeilen (Baseline) | Nächster sinnvoller Schnitt |
+| Datei | Zeilen | Nächster sinnvoller Schnitt |
 |---|---:|---|
-| `factory/lib/mission/battle.mjs` | 1022 | Battle-Schritte je Verantwortung |
-| `factory/lib/identities.mjs` | 982 | Identitäts-Ableitung je Quelle |
-| `factory/lib/mission.mjs` | 711 | Missions-Lebenszyklus je Phase |
-| `factory/ui/cast.js` | 439 | Cast-Daten je Pool-Gruppe |
+| `factory/ui/theme-base.css` | 4606 | Tokens, Grundtypen, Komponenten-Stile in drei Dateien; kein Verhaltenswechsel |
+| `factory/ui/store.js` | 1745 | Store-Kern, Selektoren, Polling in getrennte Module |
+| `factory/web/OrchestratorChatPanel.jsx` | 793 | Chat-Liste, Composer, Anhänge, Scroll-Logik |
+| `factory/ui/theme-l4.css` | 1515 | Panel-Stile je Bereich |
 
 Das sind Kandidaten, keine Ausrede. Neue Arbeit darf sie nicht weiter
 aufblähen; wer sie anfasst, schneidet den berührten Teil heraus.
@@ -170,7 +171,5 @@ Ein Modul ist fertig, wenn:
 - seine Variante über den Vertrag austauschbar ist,
 - die bestehende Darstellung mit echten Daten weiterläuft.
 
-Geprüft wird mit `node factory/test/ui-scheduler.mjs` (Animations-Scheduler),
-`node factory/test/ui-runtime-contract.mjs` (Runtime-Vertrag gegen die
-echten Route-Zweige), `node factory/test/portraits.mjs` (Cast und Porträts)
-und `npm run build:ui`.
+Geprüft wird mit `node factory/test/agent-icons.mjs`,
+`node factory/test/ui-modules.mjs` und `npm run build:ui`.

@@ -2,7 +2,6 @@ node_modules/
 .npm/
 .factory-release/
 .factory-release-tmp/
-.freebuff/
 
 factory/.env
 factory/.env.*

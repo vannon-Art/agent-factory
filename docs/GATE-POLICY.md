@@ -36,7 +36,7 @@ Alles andere, insbesondere:
 
 ## Wo das geprüft wird
 
-- `.github/workflows/ci.yml` — der Lauf auf `main` und in Pull Requests
-  (einzige CI-Wahrheit; die frühere GitLab-Pipeline ist entfernt).
+- `.github/workflows/ci.yml` — der Lauf auf `main` und in Pull Requests.
+- `.gitlab-ci.yml` — derselbe Block für das GitLab-Pre-Release.
 - `factory/test/baseline-gate.mjs` — prüft mechanisch, dass kein `|| true`
   in der CI steht und jede Lockerung in `gate-policy.mjs` registriert ist.

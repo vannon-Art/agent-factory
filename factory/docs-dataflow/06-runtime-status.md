@@ -15,11 +15,10 @@ dem parallelen UI-Workstream und wurden nicht geändert.
 | `npm run test:full` | Pool + separierter Block | 478–649 s (Läufe 5/6) |
 
 Der separierte Block läuft nicht mehr in `test:native`, sondern als eigener
-CI-Job (`.github/workflows/ci.yml`): `gate` fährt die volle Kette,
-`separated` den Block, `benchmarks` die langen Teile und Benchmarks. Lokal
-bleibt der volle Lauf über `test:full` verfügbar.
-`FACTORY_STRICT_REQUIRED=1` macht einen fehlenden Pflichtfall zum Fehler;
-die CI setzt den Schalter global.
+CI-Job (`.gitlab-ci.yml`, Stand `ci/offload-heavy-to-ci`): `gate` fährt den Pool,
+`separated` den Block, `heavy` die langen Teile und Benchmarks. Lokal bleibt der
+volle Lauf über `test:full` verfügbar. `FACTORY_STRICT_REQUIRED=1` macht einen
+fehlenden Pflichtfall zum Fehler; die CI setzt den Schalter im `gate`-Job.
 
 ## 2. Gate-Ergebnis (gemessen)
 

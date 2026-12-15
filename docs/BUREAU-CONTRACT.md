@@ -1,107 +1,116 @@
-# Bühnen-Vertrag (ehemals Büro 2.0)
+# Büro-2.0-Vertrag
 
-Stand: 2026-12-15. UI-only. Keine Runtime-Änderung, keine neue Datenquelle.
-
-Der Name bleibt aus historischen Gründen (Links, Agenten-Anweisungen); die
-Bureau-Oberfläche selbst ist entfernt. Dieser Vertrag beschreibt den Eingang
-der heutigen Bühne (`factory/web/neu/Scene.jsx` + `StageCanvas.jsx`) und die
-Verbindungszustände der Oberfläche.
+Stand: 2026-12-13. UI-only. Keine Runtime-Änderung, keine neue Datenquelle.
 
 ## Eingang
 
-Die Bühne liest dieselben Quellen wie der Rest der Oberfläche, über
-`factory/web/neu/api.js`:
+Die Bühne liest denselben Stage-Selector wie die Gilde:
 
 | Feld | Nutzung | Fehlt es |
 |---|---|---|
-| `status.agents[]` | jede Figur: `role`, Zustand | Bühne bleibt leer, sagt es |
-| `status.jobs[]` | Arbeit, Warten, Abschluss, Fehler je Rolle | Figur ruht (`idle`) |
+| `status.agents[]` | jede Figur: `id`, `role`, `state` | Bühne bleibt leer, sagt es |
+| `status.jobs[]` | Arbeit, Warten, Abschluss, Fehler | Zustand bleibt `idle` |
+| `board.threads[].pings` | offener Ping der Rolle -> `talk` | kein Gespräch |
+| `board.threads[].comments` | frischer Kommentar (<120 s) -> `talk` | kein Gespräch |
 | `status.missions.current` | laufender Auftrag | kein Fokus |
 | `status.blockedMissions/Jobs` | Health, nicht Figur | keine Erfindung |
-| `progression` | Level und XP je Rolle | unbekannt, nicht 0 |
-| `board.threads` | offene Threads (Forum-Ansicht) | kein Gespräch |
-| `health` | Daemon-Verbindung und Port | Boot-Screen sagt es |
+| `connection.state` | Live/Stale/Reconnecting/Offline/Replay/Truncated/Missing | `live` als Anzeige, keine Daten |
+| `routing.keys`, `board.threads` | nur Kennzahlen | 0 |
 
-Was die API nicht liefert, bleibt `null` und wird als „unbekannt“ angezeigt —
-keine erfundenen Werte, keine erfundenen Figuren. Wer auf der Bühne steht,
-steht dort, weil ein echter Job oder ein echter Agent ihn trägt
-(`Scene.jsx`: laufende und wartende Aufträge zuerst, dann zuletzt fertige,
-dann ruhende Figuren; Schlüssel ist der Personenname, nicht die Rolle).
-
-Verbindungszustände werden angezeigt, nicht erfunden (`NeuApp.jsx`):
-
-| Zustand | Anzeige | Bedeutung |
-|---|---|---|
-| `live` | `live` | Status geladen, Daemon antwortet |
-| `offline` | `offline` | Status-Poll mit Fehler |
-| `prüft` | `prüft` | noch keine Antwort (Boot) |
-
-Ein unbekannter Wert bleibt sichtbar als Text. `status.pings` liefert die
-API derzeit nicht; ein Gesprächszustand wird nicht aus Pings erfunden.
+Verbindungszustände werden angezeigt, nicht erfunden: `live`, `stale`,
+`reconnecting`, `offline`, `replay`, `truncated`, `missing`. Die Projektion
+setzt dafür `signals.connection` und je Zustand ein Flag. Ein unbekannter Wert
+bleibt sichtbar als Text. `status.pings` liefert die API derzeit nicht; `talk`
+kommt aus `board.threads[].pings` und frischen Kommentaren.
 
 ## Szenenmodell
 
-`stage-graph.mjs` besitzt den 2,5D-Graphen: Knoten sind Figuren, Aufträge
-und Gilden; Kanten sind Abhängigkeiten (Auftrag → Figur) und Delegation
-(Auftrag → Kindauftrag). Positionen sind deterministisch: derselbe Zustand
-ergibt dasselbe Bild, neue Knoten treten an ihrer Zielposition auf, statt bei
-jedem Poll zu springen. `stage-draw.mjs` zeichnet Kanten, Knoten, Pakete und
-Partikel; `stage-backdrop.mjs` malt die Raumplatte einmal in ein
-Offscreen-Canvas. Ohne Bild bleibt der Farbverlauf: neutrale Darstellung
-statt erfundener Raum.
+`bureau-layout.js` besitzt sieben Räume und sechzehn Plätze. Die Kernfiguren
+haben feste Plätze: Shinon `ceo-1`, Vannon `office-1`, Lhytaria `forge-1`,
+Lillith `social-1`, Jenova `wall-1`. Alle anderen Rollen füllen ihren Raum,
+dann einen freien Platz. Eine unbekannte Rolle bekommt über einen Hash einen
+Raum und einen freien Platz; sie braucht keinen Eintrag in einer zentralen
+Liste.
+
+Ein Platz hat Bodenkontakt (`x/y`), Tiefe (`layer`), Größe (`scale`) und
+optional Möbel (`desk`). Die hintere Reihe teilt eine lange Arbeitsbank;
+vorne stehen Lounge, Gang und Schmiedebank. Ein Weg ist eine Polylinie:
+Zuhause -> Gang -> Ziel. `bureau-motion.js` sampelt sie; die Animation ändert
+keinen Zustand.
 
 ## Darstellungsschichten
 
 | Schicht | Datei | Aufgabe |
 |---|---|---|
-| React | `Scene.jsx`, `StageCanvas.jsx` | Auswahl, Ansicht, Fokus, lokale Ansicht |
-| DOM | `Scene.jsx`, `VnLeiste.jsx` | Figuren-Labels, Zustands-Wort und -Symbol, Klicks |
-| CSS | `stage.css`, `neu.css`, `tokens.css` | Layout, Tiefe, HUD, responsive Komposition |
-| Canvas 2D | `stage-draw.mjs`, `stage-backdrop.mjs` | Raumplatte, Graph, Kanten, Partikel, Vignette |
+| React | `BureauWorkspace.jsx` | Auswahl, Variante, Fokus, lokale Ansicht |
+| DOM | `BureauStage.jsx` | Figuren, Räume, Möbel, Labels, Klicks |
+| CSS | `bureau.css` | Layout, Tiefe, HUD, responsive Komposition |
+| Canvas 2D | `bureau-canvas.js` | Boden, Perspektive, Licht, Schatten |
+| WebGL | `bureau-webgl.js` | Regen, Dunst, Vignette; Fallback ohne WebGL |
 
-Die Runtime-Daten sind in allen Ansichten dieselben. `chat` (split) und die
-Vollansichten ändern nur Dichte und Fläche, nicht die Wahrheit.
+Die Runtime-Daten sind in allen Varianten dieselben. `full`, `focus`,
+`compact` und `performance` ändern nur Dichte, Möbel und Effekte.
 
-## Zustände
+## Zonen
 
-Jede Figur trägt Text und Symbol; Farbe ist nie das einzige Merkmal
-(`Scene.jsx`):
+Sieben UI-Regionen auf einem Panorama. Die Zuordnung ist eine
+Darstellungsregel, keine Aussage über den Grundriss.
 
-| Gruppe | Symbol | Wort | Signal |
-|---|---|---|---|
-| `laeuft` | ⚙ | arbeitet | Job läuft (`running`/`claimed`) |
-| `wartet` | ⏳ | wartet | Job wartet |
-| `blockiert` | ! | blockiert | Job blockiert |
-| `fehler` | ✕ | gescheitert | Job fehlgeschlagen |
-| `fertig` | ✓ | fertig mit Beleg | Job abgeschlossen |
-| `idle` | · | ruht | kein Job dieser Rolle |
+| Zone | Rollen |
+|---|---|
+| CEO | `orchestrator` |
+| Office | `main`, `department-manager`, `kontext` |
+| Workshop | `basher`, `harden`, `atomizer`, `publish`, `preflight`, `post-commit`, `git-rebaser` |
+| Corridor | `runner`, `file-picker`, `export-mapper`, `gate`, `git-scout` |
+| Social | `team-lead`, `thinker`, `harvest`, `reason`, `red-team`, `git-conflict-thinker`, `evil-twin` |
+| Skill Forge | `editor`, `distill`, `synthesize`, `compress`, `function-mapper` |
+| Monitor Wall | `static-analyst`, `code-searcher`, `code-researcher`, `test-agent`, `crosscheck`, `git-integrator` |
 
-Keine Pose wird erfunden. Fehlt ein Zustandsbild, fällt die Figur auf ihre
-Büste zurück, dann auf ihr Rollenzeichen. Bewegung entsteht nur aus echten
-Ereignissen (`events.mjs`: Zustandswechsel von Jobs, Level, Fusion) über den
-zentralen Scheduler (`factory/ui/scheduler.js`) — nie aus einem Dauer-Timer.
+Unbekannte Rollen bekommen über einen Hash einen Raum und einen freien Platz.
+Der Fallback ist deterministisch; es gibt keine geschlossene Rollenliste.
+
+## Neun Zustände
+
+| Zustand | Signal |
+|---|---|
+| `idle` | kein Job, kein Ping, kein Abschluss |
+| `work` | laufender Job des Agenten |
+| `walk` | `queued` Job der Rolle |
+| `talk` | Thread-Ping `open`/`fetched`/`seen` oder Kommentar <120 s |
+| `review` | Job in Prüfphase |
+| `cheer` | Abschluss in den letzten 30 s |
+| `waiting` | Job `waiting` oder blockiert |
+| `failed` | Fehlschlag in den letzten 120 s |
+| `done` | älterer sauberer Abschluss |
+
+Keine Pose wird erfunden. Fehlt ein Zustandsbild, fällt die Figur auf `idle`
+zurück, dann auf ihr Rollenzeichen.
 
 ## Assets
 
-Die Bühne nutzt dieselben Store-Assets wie der Rest der Oberfläche. Fehlende
-Figuren bleiben beim Rollenzeichen.
+Die Bühne nutzt dieselben Store-Assets wie die Gilde. Die lange Bank und die
+Lounge sind CSS-Möbel, keine neuen Bilddateien; die Monitorbilder kommen aus
+`prop-monitors.png`. Fehlende Figuren bleiben beim Rollenzeichen.
 
-- Die fünf Kernfiguren tragen freigegebene Store-Büsten (`*-close-neutral`,
-  bei Shinon `close-neutral-red`), Status `keep`.
-- Die vier Figuren mit Lock (Shinon, Vannon, Lhytaria, Lillith) haben
-  zusätzlich ihre freigegebenen Zustandsposen (Status `keep`); die Bühne
-  wählt die Pose nach echtem Zustand, nicht nach Zufall.
-- Die übrigen 25 Rollen tragen Store-Prototyp-Porträts
-  (`store-prototype`) — dokumentierte Ausnahme, siehe `AGENTS.md` „Assets“.
-- Jenova: kein Store-Lock, aber ein Prototyp-Porträt (`store-prototype`).
+- 30 Porträts aus den Store-Templates, Status `store-prototype`, SHA-256
+  geprüft. Die Bühne zeigt für jede Rolle dieselbe Büste.
+- 36 Posen (4 Figuren × 9) aus dem Store, Status `keep`. Sie bleiben für
+  Avatar und Datenbestand; die Bühne animiert die Büste über CSS.
+- Requisiten: 8, davon 5 mit Store-Keyer freigestellt.
+- Raumplatte: lokal generiertes Cutaway-Panorama, 1060×560, Status
+  `generated-local`, kein Store-`keep`. Sechs Situationen sind
+  Farbableitungen derselben Platte.
+- Lange Arbeitsbank, Lounge und Schmiedebank sind CSS-Möbel; sie liegen als
+  DOM-Ebenen vor den Beinen. Die alte Vordergrundkante wird nicht mehr genutzt.
+- Gilden-Halle: 12 Schattenrisse, aus den Posen abgeleitet.
+- Jenova: kein Store-Lock, aber ein Template-Porträt (`store-prototype`).
   Das Etikett „Lock fehlt“ bleibt sichtbar; die Freigabe bleibt offen. Fällt
   das Porträt aus, zeigt die Bühne eine Silhouette, kein geliehenes Gesicht.
-- Raumplatte: lokal generiertes Cutaway-Panorama, Status `generated-local`,
-  kein Store-`keep`.
 
 ## Grenzen
 
-- Die 25 Rollen-Porträts und Jenova sind Prototypen, nicht `keep`. Vor einem
-  produktiven Release muss der Store sie freigeben.
-- Keine eigenen Tagesbilder; die Situationen sind Farbableitungen.
+- Die 30 Porträts sind Prototypen, nicht `keep`. Vor einem produktiven
+  Release muss der Store sie freigeben.
+- Kein 16:9-Interieur im Store; die Platte ist lokal generiert.
+- Keine eigenen Tagesbilder; die sechs Situationen sind Farbableitungen.
 - Keine Runtime-Änderung, kein neuer Endpunkt, keine DB-Schreibung.

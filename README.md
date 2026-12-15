@@ -128,7 +128,7 @@ Ehrlich benannt, nicht behauptet:
 | [docs/GATE-POLICY.md](docs/GATE-POLICY.md) | Fail closed, erlaubte Warnungen, wo sie geprüft werden |
 | [docs/UI-DESIGN-BUEHNE.md](docs/UI-DESIGN-BUEHNE.md) | Bühne, Tokens, Bewegungsregeln |
 | [docs/UI-ARCHITECTURE.md](docs/UI-ARCHITECTURE.md) | Modulgrenze Runtime → Adapter → Szene |
-| [docs/BUREAU-CONTRACT.md](docs/BUREAU-CONTRACT.md) | Bühnen-Vertrag (Eingang, Zustände) |
+| [docs/BUREAU-CONTRACT.md](docs/BUREAU-CONTRACT.md) | Daten- und Darstellungsvertrag |
 | [docs/ASSET-INVENTORY.md](docs/ASSET-INVENTORY.md) | Asset-Auswahl, Herkunft, offene Lücken |
 | [factory/README.md](factory/README.md) | Betrieb, HTTP, Exit-Codes, Testmatrix |
 | [CHANGELOG.md](CHANGELOG.md) | Datierte Änderungen, keine erfundenen Releases |
