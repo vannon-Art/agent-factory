@@ -100,7 +100,7 @@ try {
     process.env.FACTORY_DEBUG = '1'
     const on = await callDebug()
     let onBody = null
-    try { onBody = JSON.parse(on.res.body || 'null') } catch {}
+    try { onBody = JSON.parse(on.res.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
     check('debug.route_on_answers', on.handled === true && on.res.status === 200 && onBody?.debug === true, `handled=${on.handled} status=${on.res.status}`)
     check('debug.route_providers_shape', Array.isArray(onBody?.providers) && onBody.providers.every((p) => Object.keys(p).every((k) => k === 'id' || k === 'configured')))
   } finally {
@@ -115,7 +115,7 @@ try {
     env: { ...process.env, FACTORY_DEBUG: '1', NVIDIA_API_KEY: FAKE_SECRET },
   })
   let cliBody = null
-  try { cliBody = JSON.parse(cliOn.stdout || 'null') } catch {}
+  try { cliBody = JSON.parse(cliOn.stdout || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debug.cli_json_on', cliOn.status === 0 && cliBody?.debug === true, `exit=${cliOn.status}`)
   check('debug.cli_never_leaks', !(cliOn.stdout || '').includes(FAKE_SECRET))
   const envOff = { ...process.env }
@@ -219,15 +219,15 @@ try {
   }
   const snap = await callRoute('/api/debug/snapshot')
   let snapBody = null
-  try { snapBody = JSON.parse(snap.res.body || 'null') } catch {}
+  try { snapBody = JSON.parse(snap.res.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debugroute.snapshot', snap.handled === true && snap.res.status === 200 && snapBody?.marker === 'test-snapshot')
   const hist = await callRoute('/api/debug/history?jobId=j1')
   let histBody = null
-  try { histBody = JSON.parse(hist.res.body || 'null') } catch {}
+  try { histBody = JSON.parse(hist.res.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debugroute.history_job_filter', hist.handled === true && histBody?.events?.length === 1 && histBody.events[0].jobId === 'j1', JSON.stringify(histBody))
   const cfgGet = await callRoute('/api/debug/config')
   let cfgBody = null
-  try { cfgBody = JSON.parse(cfgGet.res.body || 'null') } catch {}
+  try { cfgBody = JSON.parse(cfgGet.res.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debugroute.config_get', cfgGet.handled === true && Array.isArray(cfgBody?.config?.track))
   check('debugserver.port_resolution', resolveDebugPort({}, 7717) === 7718 && resolveDebugPort({ FACTORY_DEBUG_PORT: '7901' }, 7717) === 7901)
   const dbg = await startDebugServer({ recorder: rec, port: 0, host: '127.0.0.1', getSnapshot: () => ({ debug: true, marker: 'srv' }) })
