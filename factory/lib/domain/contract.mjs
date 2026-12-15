@@ -446,6 +446,13 @@ export function normalizeContract(contract, schema) {
       changed.push('board.checked:handoff-role')
     }
   }
+  // Modelle nennen das Pflichtfeld problem gern issue, description oder detail.
+  if (Array.isArray(contract.findings)) for (const finding of contract.findings) {
+    if (finding && typeof finding === 'object' && !finding.problem) {
+      const alt = finding.issue || finding.description || finding.detail || finding.title || finding.message
+      if (alt) { finding.problem = String(alt).trim(); changed.push('finding.problem:derived') }
+    }
+  }
   // Ein Pruefbericht mit Urteil ist fertig, auch wenn das Modell seinen Status
   // als partial bezeichnet. partial ohne missing_input ist sonst ein Fehlschlag
   // (Exit 88) und reisst die ganze Stufe ins Battle.
