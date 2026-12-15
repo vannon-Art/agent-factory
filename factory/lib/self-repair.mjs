@@ -205,7 +205,14 @@ function continuationDepth(job) {
 export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}) {
   const job = get('SELECT * FROM jobs WHERE id = ?', String(jobId || ''))
   if (!job) return null
-  if (String(job.state || '') !== 'blocked' || Number(job.exit) !== 96) return null
+  // Offen (96) oder am Vertrag gescheitert (95/88 mit benanntem
+  // contract_error): beides ist fortsetzbare Arbeit, kein Endurteil.
+  // Provider-/Auth-/Kapazitaetsfehler (3/90/91/93/94) bleiben aussen vor.
+  const open96 = String(job.state || '') === 'blocked' && Number(job.exit) === 96
+  const contractFailed = ['failed', 'complete_with_errors'].includes(String(job.state || ''))
+    && [95, 88].includes(Number(job.exit))
+    && Boolean(String(job.contract_error || '').trim())
+  if (!open96 && !contractFailed) return null
   if (Number(job.cancel_requested || 0) === 1) return null
   const active = get(
     `SELECT id FROM jobs WHERE replaces_job_id = ? AND state IN ('queued', 'running', 'waiting') ORDER BY created_at ASC LIMIT 1`,
@@ -224,16 +231,20 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
   let approvals = []
   try { approvals = JSON.parse(job.approvals || '[]') } catch { approvals = [] }
   const preview = String(job.result_preview || '').slice(0, 3000)
+  const grund = contractFailed
+    ? `Fortsetzung von ${job.id} nach Vertragsfehler (Exit ${job.exit}): Der Contract war ungueltig (${String(job.contract_error).slice(0, 300)}). Korrigiere die Contract-Ausgabe (valides JSON nach CONTRACT:) und liefere Patch plus Evidenz erneut ab.`
+    : `Fortsetzung von ${job.id} nach Rundenlimit (Exit 96): Die Arbeit ist offen, nicht gescheitert.`
   const baseInput = {
     role: job.role,
     task: [
-      `Fortsetzung von ${job.id} nach Rundenlimit (Exit 96): Die Arbeit ist offen, nicht gescheitert.`,
+      grund,
       `Ursprungsauftrag: ${String(job.task || '').slice(0, 2000)}`,
       preview ? `Vorarbeit des Vorgaengers:\n${preview}` : '',
       'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Keine erneute Grundanalyse ohne Anlass.',
     ].filter(Boolean).join('\n').slice(0, 8000),
     context: [
-      `Vorgaenger ${job.id} (${job.role}, blocked/96, Generation ${depth + 1}/${MAX_OPEN_CONTINUATIONS}).`,
+      `Vorgaenger ${job.id} (${job.role}, ${contractFailed ? `Vertragsfehler/${job.exit}` : 'blocked/96'}, Generation ${depth + 1}/${MAX_OPEN_CONTINUATIONS}).`,
+      contractFailed ? `Contract-Fehler: ${String(job.contract_error).slice(0, 1000)}` : '',
       preview ? `Vorarbeit:\n${preview.slice(0, 6000)}` : '',
     ].filter(Boolean).join('\n').slice(0, 20000),
     model: job.model || undefined,
@@ -269,7 +280,10 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
 export async function sweepOpenContinuations({ limit = 3 } = {}) {
   let queued = 0
   const hits = mapStores(() => all(
-    `SELECT id FROM jobs WHERE state = 'blocked' AND exit = 96 ORDER BY created_at ASC LIMIT ?`,
+    `SELECT id FROM jobs
+     WHERE (state = 'blocked' AND exit = 96)
+        OR (state IN ('failed', 'complete_with_errors') AND exit IN (95, 88) AND contract_error IS NOT NULL AND contract_error != '')
+     ORDER BY created_at ASC LIMIT ?`,
     Math.max(1, limit * 3),
   ))
   for (const hit of hits) {
