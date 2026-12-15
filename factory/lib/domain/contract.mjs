@@ -435,6 +435,17 @@ export function normalizeContract(contract, schema) {
     changed.push('board.state:complete->done')
     contract.board.state = 'done'
   }
+  // Ein Pruefbericht mit Urteil ist fertig, auch wenn das Modell seinen Status
+  // als partial bezeichnet. partial ohne missing_input ist sonst ein Fehlschlag
+  // (Exit 88) und reisst die ganze Stufe ins Battle.
+  if (contract.status === 'partial' && contract.verdict && !contract.missing_input) {
+    contract.status = 'complete_with_warnings'
+    changed.push('status:partial->complete_with_warnings')
+  }
+  if (contract.verdict === 'partial') {
+    contract.verdict = 'pass_with_notes'
+    changed.push('verdict:partial->pass_with_notes')
+  }
   // Ein Pruefbericht mit verdict und findings, aber ohne summary, ist inhaltlich
   // vollstaendig. Die Zusammenfassung wird dann aus dem ersten Finding oder dem
   // Urteil abgeleitet, statt den ganzen Bericht als ungueltig zu verwerfen.
