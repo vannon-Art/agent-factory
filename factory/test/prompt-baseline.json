@@ -1,6 +1,6 @@
 {
   "note": "Sollwert der Rollen-Prompts, berechnet von factory/tools/prompt-baseline.mjs. Kein Handwert.",
-  "grund": "Editor-Rolle nennt das neue Shell-Werkzeug fuer Tests und Pruefungen",
+  "grund": "Editor-Prompt nennt einheitliche Factory-Shell, Pfadschutz und Schreibrecht",
   "roleCount": 40,
   "roles": {
     "art-director": {
@@ -40,8 +40,8 @@
       "sha256": "18e43ce8bfc8f13f9473a7d654d419c4c8b5ebccfd48128581d6c51913484fb8"
     },
     "editor": {
-      "bytes": 2722,
-      "sha256": "e819c929e4a8da65fb6a0b36a40cad0632988037ebf92f2903a11f1ab7e6b509"
+      "bytes": 2849,
+      "sha256": "d1c9ce7a2e8659366525100d0ae5c8d9badb6227e7f28f29c8d61595653838b2"
     },
     "evil-twin": {
       "bytes": 2188,

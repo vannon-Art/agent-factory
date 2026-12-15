@@ -319,7 +319,25 @@ npm run test:benchmark      # Benchmark-Suite (factory/test/benchmark-metric.mjs
   wartendes Kind zählt im Kind-Urteil und im Missionsbaum als `open` und macht
   den Parent `complete_with_warnings` (Exit 0), ein `blocked`-Kind blockiert
   weiter; wer 96 als Fehlschlag liest, killt den Stamm an einem Blatt, das
-  lediglich wartet.
+  lediglich wartet. Ein eigenstaendiger offener Job (blocked/96) oder ein
+  Vertragsfehler (failed/complete_with_errors, Exit 95/88 mit benanntem
+  `contract_error`) wird im Heartbeat-Sweep autonom fortgesetzt: neuer Spawn
+  unter demselben Auftrag, gleiche Rolle/Session/Workspace/Mission,
+  `replaces_job_id`-Kette, maximal drei Generationen, dedupliziert, nur mit
+  Auto-Repair-Opt-in oder Schreibrecht im Workspace. Provider-, Auth- und
+  Kapazitaetsfehler (3/90/91/93/94) bleiben aussen vor. Trace:
+  `continuation.queued`, `continuation.limit_reached`,
+  `continuation.approval_pending`, `continuation.sweep_error`.
+- **Editor-Shell und Pfadschutz:** Der Editor hat im schreibbaren Workspace
+  Schreibrecht; nur Analyse-Rollen sind read-only. `write_file`,
+  `replace_in_file` und `shell` teilen `PROTECTED_PATHS` und
+  `WRITE_PROTECTED_PATHS` (`factory/lib/paths.mjs`); die Editor-Shell sperrt
+  zusaetzlich Git- und Veroeffentlichungsbefehle, prueft Redirektionen,
+  Symlinks und verschachtelte Aufrufe und nennt die gefundene Shell-Version
+  im Ergebnis. Einheitliche Auswahl in `factory/lib/shell-runtime.mjs`: bash
+  bevorzugt (Linux und Windows/Git Bash), Fallback `/bin/sh`, PowerShell und
+  zuletzt `cmd.exe`; `FACTORY_SHELL` ueberschreibt sie. Die Pruefung ist
+  statisch und kein Container; Secrets gehoeren nicht in den Workspace.
 - **Daten nie anfassen:** `factory/data/`, `factory/state/`, `factory/secrets/`
   und `factory/.env*` sind gitignored und Laufzeitstand. Nichts von dort
   lesen, um „Testdaten“ zu erfinden — Neutrale Darstellung statt Erfindung.

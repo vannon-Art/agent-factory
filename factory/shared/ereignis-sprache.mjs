@@ -924,6 +924,37 @@ const RULES = [
     say: (d) => ({ was: `Eine Reparatur für ${actor(d.role)} wurde eingereiht.` }),
   },
   {
+    test: (t) => t === 'continuation.queued',
+    say: (d) => ({
+      was: `${actor(d.role)} setzt die offene Arbeit in einer neuen Runde fort.`,
+      warum: 'Die vorige Runde blieb offen oder scheiterte am Vertrag, ohne dass die Arbeit erledigt ist.',
+      dann: 'Die Fortsetzung übernimmt die bisherige Arbeit und bringt sie zu Ende.',
+    }),
+  },
+  {
+    test: (t) => t === 'continuation.limit_reached',
+    say: (d) => ({
+      was: `Die Fortsetzung von ${actor(d.role)} hat die erlaubte Zahl an Runden erreicht.`,
+      warum: 'Weitere automatische Fortsetzungen würden die Kette endlos verlängern.',
+      dann: 'Sieh dir die offene Arbeit an und entscheide über den nächsten Schritt.',
+    }),
+  },
+  {
+    test: (t) => t === 'continuation.approval_pending',
+    say: (d) => ({
+      was: `Eine Fortsetzung für ${actor(d.role)} wartet auf deine Freigabe.`,
+      warum: 'Automatische Fortsetzung läuft nur mit deinem Opt-in oder Schreibrecht im Workspace.',
+      dann: 'Gib die Fortsetzung frei oder lehne sie ab.',
+    }),
+  },
+  {
+    test: (t) => t === 'continuation.sweep_error',
+    say: () => ({
+      was: 'Die Prüfung auf offene Fortsetzungen konnte nicht abgeschlossen werden.',
+      dann: 'Die offene Arbeit bleibt sichtbar und wird beim nächsten Durchgang erneut geprüft.',
+    }),
+  },
+  {
     test: (t) => t.startsWith('battle.'),
     say: () => ({ was: 'Das Team-Meeting hat eine Runde abgeschlossen.' }),
   },

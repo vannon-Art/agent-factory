@@ -25,7 +25,8 @@ Geprueft wird:
   Pfade selbst.
 - **Runtime-Schutz:** Agenten duerfen den Werkzeug-/Freigabekern lesen, aber
   nicht schreiben: `factory/lib/hooks.mjs`, `paths.mjs`, `tools.mjs`,
-  `self-repair.mjs`, `orchestrator.mjs`, `llm.mjs`, `dispatch.mjs`, `db.mjs`,
+  `factory-tool.mjs`, `shell-*.mjs`, `self-repair.mjs`, `orchestrator.mjs`,
+  `llm.mjs`, `dispatch.mjs`, `db.mjs`,
   `release-service.mjs`, `domain/hierarchy.mjs`, `domain/contract.mjs`,
   `server.mjs`, `mcp.mjs`, `factory/hooks`, `factory/ui`, `factory/roles`,
   `factory/jobs`, `factory/contracts`, `factory/providers`, `skill`,
@@ -86,15 +87,25 @@ Job-Templates, die Werkzeugmatrix und den Adapter-Exitcode ab.
 
 - Ohne installierten Adapter schuetzt nur der Daemon-Pfad. Der Adapter ist
   Komfort fuer den Host, keine zweite Sicherheitsgrenze.
-- Die Workspace-Shell `shell` gehoert zum Editor: sie laeuft mit `cwd` im
-  Workspace, sanitisierter Umgebung (keine Secrets, isoliertes HOME),
-  Ausgabe- und Zeitlimit und blockiert Veroeffentlichungsbefehle (`git commit`,
-  `git push`, `git merge`, `gh pr create|merge`). Sie ist in read-only
-  Workspaces gesperrt und folgt der Rechteklasse `write`. Fuer gleiche Befehle
-  auf Linux und Windows waehlt sie bevorzugt `bash` (inkl. Git Bash auf
-  Windows); Fallback sind `/bin/sh` auf Unix und PowerShell auf Windows.
-  `FACTORY_SHELL` ueberschreibt die Auswahl. Git-Veroeffentlichung laeuft
-  ausschliesslich im Release-Service mit Snapshot- und Pfadpruefung.
+- Die Workspace-Shell `shell` gehoert zum Editor: Der Editor hat Schreibrecht
+  im schreibbaren Workspace, nur die Analyserollen sind read-only. Die Shell
+  laeuft mit `cwd` im Workspace, sanitisierter Umgebung (keine Secrets,
+  isoliertes HOME), Ausgabe- und Zeitlimit und folgt der Rechteklasse
+  `write`. Sie blockiert Veroeffentlichungsbefehle (`git commit`, `git push`,
+  `git merge`, `gh pr create|merge`) und in der Editor-Shell alle
+  Git-Befehle, weil `.git` ein geschuetzter Pfad ist. `shell-guard.mjs` prueft
+  zusaetzlich die von der Shell gebildeten Woerter: `PROTECTED_PATHS` sind nie
+  lesbar oder schreibbar, Schreibziele in `WRITE_PROTECTED_PATHS` (inkl.
+  Redirektionen, `sed -i`, `cp/mv/rm`, Symlinks und Wildcards) werden
+  abgelehnt, normale Dateiaenderungen im Workspace bleiben erlaubt. Die
+  Pruefung ist statisch und kein Container; ein Programm, das selbst Dateien
+  oeffnet, kann sie umgehen, deshalb liegen Secrets ausserhalb des Workspace.
+- Einheitliche Factory-Shell (`factory/lib/shell-runtime.mjs`) fuer Editor und
+  Terminal-Freigaben: bash ist auf Linux und Windows bevorzugt (inkl. Git
+  Bash); Fallback sind `/bin/sh` auf Unix, PowerShell und zuletzt `cmd.exe`
+  auf Windows. `FACTORY_SHELL` ueberschreibt die Auswahl. Jedes Ergebnis nennt
+  die gefundene Shell und ihre Version (`shellVersion`). Git-Veroeffentlichung
+  laeuft ausschliesslich im Release-Service mit Snapshot- und Pfadpruefung.
 - Wer Dateisystemrechte am Host hat, kann die Guard-Dateien weiterhin direkt
   aendern. Der Schutz richtet sich gegen Modellwerkzeuge, nicht gegen den
   Betreiber.

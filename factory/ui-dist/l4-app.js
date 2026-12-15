@@ -12787,6 +12787,37 @@ var R = (e, t = "Die Gilde") => pn(e) || t, mn = (e) => typeof e == "string" ? e
 		say: (e) => ({ was: `Eine Reparatur für ${R(e.role)} wurde eingereiht.` })
 	},
 	{
+		test: (e) => e === "continuation.queued",
+		say: (e) => ({
+			was: `${R(e.role)} setzt die offene Arbeit in einer neuen Runde fort.`,
+			warum: "Die vorige Runde blieb offen oder scheiterte am Vertrag, ohne dass die Arbeit erledigt ist.",
+			dann: "Die Fortsetzung übernimmt die bisherige Arbeit und bringt sie zu Ende."
+		})
+	},
+	{
+		test: (e) => e === "continuation.limit_reached",
+		say: (e) => ({
+			was: `Die Fortsetzung von ${R(e.role)} hat die erlaubte Zahl an Runden erreicht.`,
+			warum: "Weitere automatische Fortsetzungen würden die Kette endlos verlängern.",
+			dann: "Sieh dir die offene Arbeit an und entscheide über den nächsten Schritt."
+		})
+	},
+	{
+		test: (e) => e === "continuation.approval_pending",
+		say: (e) => ({
+			was: `Eine Fortsetzung für ${R(e.role)} wartet auf deine Freigabe.`,
+			warum: "Automatische Fortsetzung läuft nur mit deinem Opt-in oder Schreibrecht im Workspace.",
+			dann: "Gib die Fortsetzung frei oder lehne sie ab."
+		})
+	},
+	{
+		test: (e) => e === "continuation.sweep_error",
+		say: () => ({
+			was: "Die Prüfung auf offene Fortsetzungen konnte nicht abgeschlossen werden.",
+			dann: "Die offene Arbeit bleibt sichtbar und wird beim nächsten Durchgang erneut geprüft."
+		})
+	},
+	{
 		test: (e) => e.startsWith("battle."),
 		say: () => ({ was: "Das Team-Meeting hat eine Runde abgeschlossen." })
 	},

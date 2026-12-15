@@ -202,6 +202,26 @@ angefasst. Änderungen entstehen als Patches und werden nur mit Freigabe
 übernommen — automatisch bei definiertem Schreibrecht im Workspace oder
 per expliziter Freigabe des Nutzers (Opt-in).
 
+## Editor-Shell und Pfadschutz
+
+Der Editor hat im schreibbaren Workspace Schreibrecht; Analyse-Rollen bleiben
+read-only. `write_file`, `replace_in_file` und `shell` nutzen dieselbe
+Pfadwahrheit (`factory/lib/paths.mjs`): `PROTECTED_PATHS` (u.a. `.git`,
+`.env`-Varianten, `factory/secrets`, `factory/data`, `factory/state`) sind nie
+les- oder schreibbar, `WRITE_PROTECTED_PATHS` (Runtime- und Werkzeugkern,
+Rollen, Vertraege) sind nur lesbar. Die Editor-Shell prueft zusaetzlich die von
+der Shell gebildeten Woerter, Redirektionen, Symlinks und verschachtelte
+Aufrufe und sperrt Git- sowie Veroeffentlichungsbefehle. Das ist eine
+Textgrenze, kein Container: ein Programm, das selbst Dateien oeffnet, kann sie
+umgehen; Secrets gehoeren deshalb nicht in den Workspace.
+
+Die einheitliche Factory-Shell (`factory/lib/shell-runtime.mjs`) waehlt bash
+auf Linux und Windows (inkl. Git Bash), sonst `/bin/sh`, unter Windows
+PowerShell und zuletzt `cmd.exe`. `FACTORY_SHELL` ueberschreibt die Auswahl.
+Jedes Ergebnis nennt die gefundene Shell und ihre Version (`shellVersion`).
+Terminal-Freigaben nutzen denselben Ausfuehrungspfad mit leerem HOME und
+Umgebungs-Whitelist.
+
 ## Exit-Codes der Jobs
 
 | Code | Bedeutung |
@@ -212,6 +232,20 @@ per expliziter Freigabe des Nutzers (Opt-in).
 | 97 | Rolle unbekannt |
 | 99 | Laufzeitfehler im Job oder Daemon beim Start abgebrochen |
 | 3 | keine Schlüssel im Primär- und keinem Fallback-Pool (der Fehler nennt den Grund) |
+
+Ein eigenstaendiger Job, der mit Exit 96 offen bleibt oder mit Exit 95/88
+am Vertrag scheitert und einen benannten `contract_error` traegt, wird nicht
+liegen gelassen: Der Heartbeat-Sweep legt in `factory/lib/self-repair.mjs`
+eine Fortsetzung als neuen Spawn unter demselben Auftrag an (gleiche Rolle,
+Session, Workspace und Mission, uebernommene Freigaben und Vorarbeit,
+verlinkt ueber `replaces_job_id`). Die Kette ist auf drei Generationen
+gedeckelt, je Vorgaenger dedupliziert und entsteht nur mit
+Auto-Repair-Opt-in oder Schreibrecht im Workspace; eine verwaiste
+Missionskennung faellt auf einen eigenstaendigen Spawn zurueck.
+Provider-, Auth- und Kapazitaetsfehler (3/90/91/93/94) bleiben aussen vor.
+Die Trace-Ereignisse heissen `continuation.queued`,
+`continuation.limit_reached`, `continuation.approval_pending` und
+`continuation.sweep_error`.
 
 ## Grenzen
 
