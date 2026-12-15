@@ -84,7 +84,14 @@ export function pickIndependentRoute(ranked = [], submission = []) {
   if (!submit.length) return { route: routes[0], routes, independent: false, reason: 'no_submission' }
   const independent = routes.filter((route) =>
     submit.every((entry) => entry.provider !== route.providerId && entry.model !== route.model.id))
-  if (independent.length) return { route: independent[0], routes: independent, independent: true, reason: null }
+  if (independent.length) {
+    // Unabhaengige Routen bleiben zuerst; die uebrigen stehen als Notfall-
+    // Fallback dahinter, wenn alle unabhaengigen Keys im Cooldown sind. Der
+    // Runtime-Nachweis setzt dann diverse:false mit Vermerk, statt den Job an
+    // einem 429-Loch des einzigen unabhaengigen Anbieters scheitern zu lassen.
+    const fallback = routes.filter((route) => !independent.includes(route))
+    return { route: independent[0], routes: [...independent, ...fallback], independent: true, reason: null }
+  }
   const providers = new Set(submit.map((entry) => entry.provider))
   const onlySubmitter = providers.size === 1 && routes.every((route) => providers.has(route.providerId))
   return {

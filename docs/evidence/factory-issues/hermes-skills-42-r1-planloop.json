@@ -1,0 +1,27 @@
+{
+  "kind": "factory-issue-mission-failure",
+  "slug": "hermes-skills-42",
+  "attempt": "r1",
+  "missionId": "mission-mxormfg9-7e5168",
+  "stage": "plan",
+  "state": "running",
+  "reason": "plan_stage_loop",
+  "summary": "Lauf nach 57 Minuten ohne Stufenfortschritt abgebrochen: doppelte department-manager- und team-lead-Ketten, 12 atomizer- und 4 thinker-Jobs, wiederholt blockierte Atomizer mit neuen Fortsetzungen; kein Patch erzeugt.",
+  "jobCountsByRole": {
+    "atomizer": 12,
+    "department-manager": 2,
+    "orchestrator": 1,
+    "team-lead": 2,
+    "thinker": 4
+  },
+  "jobCountsByState": {
+    "blocked": 3,
+    "complete": 8,
+    "complete_with_errors": 1,
+    "queued": 4,
+    "running": 1,
+    "waiting": 4
+  },
+  "patch": null,
+  "recordedAt": "2026-12-15T14:54:38Z"
+}
