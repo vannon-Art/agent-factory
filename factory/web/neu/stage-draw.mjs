@@ -21,7 +21,10 @@ export function drawEdges(ctx, state, tick, reduced = false) {
     const b = byId.get(edge.to)
     if (!a || !b) continue
     const edgeActive = state.selectedEdge === (edge.id || edge.from + edge.to)
-    ctx.strokeStyle = edgeActive ? 'rgba(246,240,231,0.85)' : edge.flow ? 'rgba(220,255,74,0.55)' : 'rgba(150,135,118,0.25)'
+    // Fluss in der Identitaetsfarbe der Zielfigur (Referenz: farbcodierte
+    // Verbindungspfeile je Agent) statt Einheits-Lime fuer alles.
+    const flowColor = b.role ? accentFor(b.role) : 'rgba(220,255,74,0.55)'
+    ctx.strokeStyle = edgeActive ? 'rgba(246,240,231,0.85)' : edge.flow ? flowColor : 'rgba(150,135,118,0.25)'
     ctx.lineWidth = edgeActive ? 3 : edge.flow ? 2 : 1
     ctx.beginPath()
     ctx.moveTo(a.x, a.y)
@@ -42,7 +45,7 @@ export function drawEdges(ctx, state, tick, reduced = false) {
         const t = (tick * 1.4 + dot * 0.5) % 1
         const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x
         const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y
-        ctx.fillStyle = 'rgba(220,255,74,0.95)'
+        ctx.fillStyle = flowColor
         ctx.beginPath()
         ctx.arc(px, py, 2.6, 0, Math.PI * 2)
         ctx.fill()
@@ -51,13 +54,19 @@ export function drawEdges(ctx, state, tick, reduced = false) {
       // nur als leuchtende Linie dazustehen (Referenz: gerichtete
       // Bogenpfeile). Statisch gezeichnet — auch bei reduzierter Bewegung
       // bleibt die Richtung Information, kein Dekor.
+      // Pfeilspitze vor dem Zielkreis: exakt am Mittelpunkt laege sie
+      // unter dem Portraet (Knoten werden nach den Kanten gezeichnet),
+      // darum endet die Spitze um den Radius versetzt an der Kreislinie.
       const angle = Math.atan2(b.y - my, b.x - mx)
-      ctx.strokeStyle = 'rgba(220,255,74,0.95)'
+      const reach = (b.radius || 16) * depthScale(b.depth) + 3
+      const tipX = b.x - Math.cos(angle) * reach
+      const tipY = b.y - Math.sin(angle) * reach
+      ctx.strokeStyle = flowColor
       ctx.lineWidth = 2
       ctx.beginPath()
-      ctx.moveTo(b.x - Math.cos(angle - 0.45) * 9, b.y - Math.sin(angle - 0.45) * 9)
-      ctx.lineTo(b.x, b.y)
-      ctx.lineTo(b.x - Math.cos(angle + 0.45) * 9, b.y - Math.sin(angle + 0.45) * 9)
+      ctx.moveTo(tipX - Math.cos(angle - 0.45) * 9, tipY - Math.sin(angle - 0.45) * 9)
+      ctx.lineTo(tipX, tipY)
+      ctx.lineTo(tipX - Math.cos(angle + 0.45) * 9, tipY - Math.sin(angle + 0.45) * 9)
       ctx.stroke()
     }
   }
@@ -99,6 +108,17 @@ function drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced,
       ctx.restore()
     }
   }
+  // Auftrags-Knoten tragen ihr Zustands-Symbol wie die Legende (Scene.jsx):
+  // der leere Kreis allein wirkte wie ein Platzhalter ohne Bedeutung.
+  if (node.kind === 'quest') {
+    const glyph = { laeuft: '⚙', wartet: '⏳', blockiert: '!', fehler: '✕', fertig: '✓' }[node.state] || '·'
+    ctx.fillStyle = '#f6f0e7'
+    ctx.font = '700 11px "JetBrains Mono", monospace'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(glyph, node.x, node.y + 1)
+    ctx.textBaseline = 'alphabetic'
+  }
   if ((node.state === 'laeuft' || speaking) && !reduced) {
     ctx.globalAlpha = 0.35 + Math.sin(time * 3) * 0.2
     ctx.beginPath()
@@ -108,19 +128,23 @@ function drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced,
     ctx.stroke()
     ctx.globalAlpha = 1
   }
-  // Sprechblase: kurze Zustandszeile über dem Kopf. Zeigen sie alle
-  // arbeitenden Figuren (Referenz: Bubble je aktiver Figur), nicht nur
-  // die eine, die gerade ein Paket empfangen hat.
-  if ((speaking || node.state === 'laeuft') && node.stateWord) {
+  // Sprechblase: Arbeitsfigur zeigt ihre echte Aufgabe (Referenz:
+  // Bubble mit Inhalt je aktiver Figur), Empfaenger sonst das Zustandswort.
+  // Auftrags-Knoten bekommen keine Blase — ihre Platte traegt schon die
+  // Kurzzeile, eine zweite Pille darueber war nur halb lesbar geclipt.
+  const bubbleText = node.kind === 'figure' && node.state === 'laeuft' && node.task
+    ? `${String(node.task).slice(0, 26)}${String(node.task).length > 26 ? '…' : ''}`
+    : speaking ? node.stateWord : ''
+  if (bubbleText) {
     ctx.font = '700 9px "JetBrains Mono", monospace'
-    const w = ctx.measureText(node.stateWord).width + 16
+    const w = ctx.measureText(bubbleText).width + 16
     ctx.fillStyle = accent
     ctx.beginPath()
     ctx.roundRect(node.x - w / 2, node.y - r - 26, w, 18, 6)
     ctx.fill()
     ctx.fillStyle = '#0d0805'
     ctx.textAlign = 'center'
-    ctx.fillText(node.stateWord, node.x, node.y - r - 14)
+    ctx.fillText(bubbleText, node.x, node.y - r - 14)
   }
 }
 
@@ -165,7 +189,7 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
     const caption = node.kind === 'guild'
       ? node.label + ' · ' + node.count
       : node.kind === 'quest'
-        ? (selectedId === node.id ? String(node.label || '').slice(0, 28) : node.state === 'laeuft' ? String(node.label || '').slice(0, 14) : '')
+        ? (selectedId === node.id ? String(node.label || '').slice(0, 28) : node.state === 'laeuft' ? `${String(node.label || '').slice(0, 18)}${String(node.label || '').length > 18 ? '…' : ''}` : '')
         : String(node.label || '').slice(0, 14)
     if (caption) {
       const half = ctx.measureText(caption).width / 2
