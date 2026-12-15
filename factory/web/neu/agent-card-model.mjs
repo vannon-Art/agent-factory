@@ -91,6 +91,12 @@ function skillsFor(progression, role) {
     id: skill.id || skill.skillKey || skill.name,
     name: skill.name || 'Faehigkeit ohne Namen',
     level: skill.level ?? null,
+    // Spezialisierung und gemessene Werte nur, wenn die Runtime sie meldet
+    // (domainLabel/domain je Skill, activationCount, xp, avgQuality).
+    specialization: skill.domainLabel || skill.domain || null,
+    xp: typeof skill.xp === 'number' ? skill.xp : null,
+    activations: typeof skill.activationCount === 'number' ? skill.activationCount : null,
+    quality: typeof skill.avgQuality === 'number' ? skill.avgQuality : null,
     // Wirkung nur, wenn die Runtime sie meldet. Sonst "nicht gemeldet" —
     // ein Skill ohne nachweisbare Wirkung wird nicht als Fortschritt verkauft.
     effect: skill.effect || skill.description || skill.summary || null,
@@ -158,6 +164,15 @@ export function buildAgentCard({ role, jobs = [], progression = null, agents = [
   return {
     role,
     canonicalRole: key,
+    personaId: key,
+    specialization: entry?.skillPool?.specialization || null,
+    stats: entry?.stats ? {
+      cleanJobs: entry.stats.cleanJobs ?? null,
+      failedExperiences: entry.stats.failedExperiences ?? null,
+      delegations: entry.stats.delegations ?? null,
+      warnJobs: entry.stats.warnJobs ?? null,
+      pingsAnswered: entry.stats.pingsAnswered ?? null,
+    } : null,
     name: nameFor(role),
     accent: accentFor(role),
     guild: provider.team,
