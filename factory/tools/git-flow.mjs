@@ -80,11 +80,13 @@ function start() {
   console.log(`START ${SAMMEL} ${note} — HEAD ${out(['rev-parse', '--short', 'HEAD'])}, ${ahead} Commit(s) ueber ${REMOTE}/${MAIN}.`)
 }
 
-// Dev-Tagebuch fuer den Merge-Body: die Bodies aller Commits des
-// Themenzweigs woertlich, chronologisch (aeltester zuerst). Der Merge-Body
-// ist damit die Summe der Erklaerungen — nichts geht beim Zusammenfuehren
-// verloren. Leere Bodies (alte Commits) werden als Kopfzeile uebernommen,
-// damit das Tagebuch vollstaendig bleibt.
+// Dev-Tagebuch fuer den Merge-Body: eine Prosa-Kurzgeschichte ueber die
+// Entwicklung und ihre Schritte. Jeder Schritt wird mit Hash und Kopfzeile
+// genannt, sein Body steht woertlich darin, und die geaenderten Dateien
+// werden aufgezaehlt. Das Nachrichten-Gate (`--diary`) prueft mechanisch:
+// Schritte vollstaendig, Bodies woertlich, Dateien genannt, Begruendung
+// je Schritt vorhanden. Leere Bodies (alte Commits) werden als Kopfzeile
+// uebernommen, damit das Tagebuch vollstaendig bleibt.
 function diaryBody(topic) {
   const base = git(['merge-base', SAMMEL, topic], { allowFail: true })
   const range = base.status === 0 && base.stdout.trim()
@@ -97,14 +99,22 @@ function diaryBody(topic) {
       const [hash, ...rest] = block.split('\x00')
       const message = rest.join('\x00')
       const lines = message.split('\n')
-      return { hash: (hash || '').trim(), headline: (lines[0] || '').trim(), body: lines.slice(1).join('\n').trim() }
+      const filesLog = git(['diff-tree', '--no-commit-id', '--name-only', '-r', (hash || '').trim()], { allowFail: true })
+      const files = filesLog.status === 0
+        ? String(filesLog.stdout || '').split('\n').map((line) => line.trim()).filter(Boolean)
+        : []
+      return { hash: (hash || '').trim(), headline: (lines[0] || '').trim(), body: lines.slice(1).join('\n').trim(), files }
     })
   if (!entries.length) return ''
-  const parts = entries.map((entry) => {
-    const head = `## ${entry.hash.slice(0, 8)} ${entry.headline}`
-    return entry.body ? `${head}\n\n${entry.body}` : head
+  const parts = entries.map((entry, index) => {
+    const head = `Schritt ${index + 1} (${entry.hash.slice(0, 8)}): ${entry.headline}`
+    const fileLine = entry.files.length
+      ? `Geaenderte Dateien: ${entry.files.join(', ')}.`
+      : 'Geaenderte Dateien: keine (reine Nachricht).'
+    return entry.body ? `${head}\n\n${entry.body}\n\n${fileLine}` : `${head}\n\n${fileLine}`
   })
-  return ['Dev-Tagebuch: die Bodies der eingegliederten Commits, woertlich und chronologisch.', '', ...parts].join('\n\n')
+  const intro = `Dev-Tagebuch: die Entwicklung in ${entries.length} Schritt(en), chronologisch erzaehlt. Jeder Schritt nennt seine Aenderungen, seine Dateien und seine Begruendung; die Bodies stehen woertlich darin, damit nichts beim Zusammenfuehren verloren geht.`
+  return [intro, '', ...parts].join('\n\n')
 }
 
 function close() {
