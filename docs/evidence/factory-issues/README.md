@@ -18,6 +18,18 @@ Arbeitsbaum; der Fix ist mit diesem Stand committet.
 | easy | [RobinBeraud/hermes-skills #42](https://github.com/RobinBeraud/hermes-skills/issues/42), offen | r5 | `job-mxonvkwm-b02a43` | `complete`, Exit 0 | `hermes-skills-42.patch`, 3010 B, SHA256 `756e15542d6d22fadeaa4ffed5e3157c31f71f251113eae30cfbb5c5f1153cde` | `python3 -m unittest discover -s tests -v`: 54 Tests, 5 Skips, Exit 0 | 134 Events |
 | mid | [cartiq-ai/cartiq-crawler #12](https://github.com/cartiq-ai/cartiq-crawler/issues/12), offen | r7 | `job-mxooc7x3-f0e76d` | `complete`, Exit 0 | `cartiq-crawler-12.patch`, 7680 B, SHA256 `bdbf6ba12610b3ae604e68a0db5b0fdf04c9e78549cd02359fc60d33c7c2e317` | `.venv/bin/python -m pytest -q`: 51 Tests, Exit 0 | 254 Events |
 | hard | [nakita628/wakusei #81](https://github.com/nakita628/wakusei/issues/81), historisch geschlossen (Upstream-Fix PR #86) | r5 | `job-mxonvnt0-6b9883` | `complete`, Exit 0 | `wakusei-81.patch`, 5612 B, SHA256 `f52cca4d0132057d5ff48d46b853981f59936c56ba887c222435b381729b9a7e` | `corepack pnpm --filter wakusei test`: 18 Dateien, 301 Tests, Exit 0 | 114 Events |
+| mid | [sonnypyo/agent-cost-replay #1](https://github.com/sonnypyo/agent-cost-replay/issues/1), offen | gen3 (Kette) | `job-mxp5w1op-d5a398` | `complete`, Exit 0 | `agent-cost-replay-1.patch`, 4578 B, SHA256 `0e87cdb166b4bc0b8a47d71c28c3b71093255817d47c24277199a4798465f20b` | `npm test` (frischer Klon, LF): 25 Tests, Exit 0; Demo: Fresh −0.0476, Cache-Read +0.036 | 219 Events |
+
+Der Lauf zu agent-cost-replay#1 ist die Ausnahme in dieser Liste: Er lief
+gegen den normalen Live-Daemon (keine frische DB, kein Debug-Port) über die
+repo-Bindung eines einzelnen `POST /api/jobs`. Die Kette umfasst drei
+Generationen: Generation 1 scheiterte am Lesezugriff in den Klon,
+Generation 2 am Werkzeugbudget nach erneuter Volllektüre, Generation 3
+setzte das Board des Vorgängers direkt um. Die dabei in der Factory
+behobenen Ursachen stehen in der JSON-Datei unter `blockersFixed`; jede
+wurde als eigener Commit über `sammel` ausgeliefert, bevor die nächste
+Generation startete. Eingegriffen wurde während der Kette nur an der
+Factory, nie an den Zieldateien des Fremd-Repos.
 
 Die JSON-Dateien enthalten zusätzlich `baseCommit`, `factoryHead`,
 `factoryBranch`, `freshDb`, `debugMode`, `debugPort`, `factoryDb`, `job`,
