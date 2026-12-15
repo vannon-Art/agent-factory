@@ -306,6 +306,8 @@ export const REQUIRED = {
     "commit.message_gate_coauthor",
     "commit.message_gate_diary_contains_bodies",
     "commit.message_gate_diary_missing_blocks",
+    "commit.message_gate_diary_names_files",
+    "commit.message_gate_diary_requires_reason",
     "commit.message_gate_hash_coauthor",
     "commit.message_gate_hash_comment_ok",
     "commit.message_gate_hash_trailer",
