@@ -2016,6 +2016,8 @@ export const REQUIRED = {
     "uiScheduler.kind_level",
     "uiScheduler.kind_start",
     "uiScheduler.kind_unknown_fallback",
+    "uiScheduler.idle_motion_frozen",
+    "uiScheduler.idle_motion_wellformed",
     "uiScheduler.no_orphan_choreographies",
     "uiScheduler.priorities_ordered",
     "uiScheduler.priority_ambient",

@@ -191,3 +191,19 @@ export function choreographyFor(kind) {
   const eventClass = classForKind(kind)
   return { eventClass, priority: priorityForClass(eventClass), steps: CHOREOGRAPHIES[eventClass] || CHOREOGRAPHIES['status.change'] }
 }
+
+// Idle-Motion der Canvas-Buehne (Referenz-Stil der Visual-Novel-Graph-
+// Oberflaeche): ruhiges Auf und Ab laufender Figuren, ein Ankunfts-Puls
+// nach Paket-Ankunft, laufender Strich auf echten Fluss-Kanten und der
+// Zerfall der Funken. Alle Werte stehen hier, damit die Buehne keine
+// zweite Animationswahrheit fuehrt. Angewendet wird sie nur mit echtem
+// Zustand (laufend/wartend/blockiert, Fluss, Ereignis-Paket) und nie bei
+// reduzierter Bewegung oder schwacher Hardware — kein Dauer-Dekor.
+export const IDLE_MOTION = Object.freeze({
+  bobHz: 2.4,
+  bobPx: 4,
+  arrivalPulse: 1.25,
+  pulseDecayPerSec: 6,
+  dashPxPerSec: 28,
+  particleLifeDecayPerSec: 1.6,
+})
