@@ -17,7 +17,7 @@ import { browseWorkspaceDirectories, listWorkspaces, registerWorkspace, removeWo
 import {
   addKey, deleteKey, fetchProviderModels, removeKeyAt, removeProviderModel, saveKey, saveProviderModel, setProvider, setRouteStrategy, testProviderKey,
 } from '../../lib/provider-settings.mjs'
-import { progressionSnapshot } from '../../lib/progression.mjs'
+import { progressionSnapshot, mintCoins, coinView } from '../../lib/progression.mjs'
 import { recentSkillActivations } from '../../lib/skills.mjs'
 import { guildSnapshot, setGuildSelection } from '../../lib/guild.mjs'
 import { relationSnapshot } from '../../lib/relation.mjs'
@@ -164,6 +164,15 @@ export async function systemRoutes({ req, res, url, route }) {
   // XP/Level stammen aus terminalen DB-/Trace-Fakten, nicht aus UI-Polls.
   if (route === '/api/progression' && req.method === 'GET') {
     json(res, 200, progressionSnapshot())
+    return true
+  }
+
+  // Agent Coins: Stand aus dem eigenen Ledger (Minting aus echten XP,
+  // idempotent je Rollen-Zielstand). Minten ist Teil des Lesens, damit
+  // der Stand nie hinter den XP zurueckbleibt.
+  if (route === '/api/coins' && req.method === 'GET') {
+    mintCoins()
+    json(res, 200, coinView(clampCount(url.searchParams.get('limit'), 20, 1, 100)))
     return true
   }
 

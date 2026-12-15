@@ -7,6 +7,7 @@ import { syncSkillImpulses } from '../skills.mjs'
 import { emitEvent } from '../events/emit.mjs'
 import { XP_RULES, calibrateLevelThresholds, levelForXp, safeParse } from './rules.mjs'
 import { jobSucceeded } from '../job-ledger.mjs'
+import { mintCoins } from './coins.mjs'
 
 function buildEventLookup() {
   const jobEndSeq = new Map()
@@ -256,6 +257,7 @@ export function syncProgression({ jobs: providedJobs = null, stages: providedSta
   }, 'global')
 
   const levelUps = publishLevelUps()
+  const coinsMinted = mintCoins()
   const skillSync = syncSkillImpulses({ jobs, stages, endEvents: jobEndSeq })
-  return { inserted, levelUps, skillImpulsesInserted: skillSync.inserted, skillTelemetryInserted: skillSync.telemetryInserted, skillImpulses: skillSync.impulses }
+  return { inserted, levelUps, coinsMinted, skillImpulsesInserted: skillSync.inserted, skillTelemetryInserted: skillSync.telemetryInserted, skillImpulses: skillSync.impulses }
 }
