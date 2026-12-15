@@ -47,6 +47,9 @@ const withSession = (path, sessionId) =>
 
 export const useHealth = () => usePoll('/api/health', 8000)
 export const useStatus = (sessionId) => usePoll(withSession('/api/status', sessionId), 2500)
+// Globaler Bestand ohne Session-Filter: die Bühne spricht auch in einer
+// frischen Sitzung aus dem, was wirklich da ist (Jobs/Agenten global).
+export const useGlobalStatus = () => usePoll('/api/status', 8000)
 export const useProgression = () => usePoll('/api/progression', 5000)
 export const useBoard = (sessionId) => usePoll(withSession('/api/board', sessionId), 5000)
 export const useForum = () => usePoll('/api/forum?limit=12', 9000)
@@ -67,6 +70,16 @@ export const cancelJob = (id, reason) =>
 export const fuseSkills = (agentId, skillIds) =>
   req('/api/agents/' + encodeURIComponent(agentId) + '/skills/fuse', { method: 'POST', body: JSON.stringify({ skillIds }) })
 export const postThread = (payload) => req('/api/board', { method: 'POST', body: JSON.stringify(payload) })
+
+// Missionen und Battle: ein Datenweg über den Adapter, keine Direktaufrufe
+// in Panels. Leere Liste bleibt ehrlich leer (keine erfundene Mission).
+export const loadMissions = (limit = 12) => req('/api/missions?limit=' + encodeURIComponent(limit))
+export const loadBattle = (missionId) => req('/api/missions/' + encodeURIComponent(missionId) + '/battle')
+export const decideBattle = (battleId, action, reason) =>
+  req('/api/battles/' + encodeURIComponent(battleId) + '/' + action, {
+    method: 'POST',
+    body: JSON.stringify(action === 'veto' ? { reason: reason || 'Im Battle-Panel vetoiert' } : {}),
+  })
 
 // Die Job-Zustaende der Runtime, in der Reihenfolge, in der sie auf dem
 // Bildschirm eine Rolle spielen. Alles andere bleibt "sonstig".

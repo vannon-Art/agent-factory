@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react'
+import { EXPERIMENTAL, GATE_SENTENCE } from '/ui/gate-policy.js'
 
 // Der Technik-Schrank: Rohdaten der aktiven Ansicht, erst nach einem Klick.
 // Kein zweiter Datenweg — er zeigt genau die Antworten, die die Ansicht liest.
@@ -40,6 +41,15 @@ export function Tech({ open, onClose, view, status, progression, board, forum, a
         <strong>Technik · {view}</strong>
         <button ref={closeRef} type="button" className="n-primary" onClick={onClose}>Schließen</button>
       </div>
+      <section className="n-tech-policy" aria-label="Prüfpolitik">
+        <p><b>Prüfpolitik.</b> {GATE_SENTENCE}</p>
+        <ul>
+          {EXPERIMENTAL.map((entry) => (
+            <li key={entry.id}><span className="n-exp-badge">Experimentell</span> <b>{entry.label}</b> — {entry.why}</li>
+          ))}
+        </ul>
+        <p className="n-note">Alles andere ist fail-closed: rot heißt rot, auch auf <code>main</code>.</p>
+      </section>
       <pre>{JSON.stringify(payload, null, 2).slice(0, 60000)}</pre>
     </div>
   )

@@ -42,6 +42,18 @@ async function probe(width, height) {
     await page.goto(`${target.uiUrl}/`, { waitUntil: 'domcontentloaded' })
     await page.waitForSelector('.n-app', { timeout: 15000 })
     await page.waitForTimeout(400)
+    // Einführung beim ersten Start überspringen, wie ein Nutzer es täte.
+    // Sie ist ein Overlay über der App; ohne diesen Schritt misst der Test
+    // das Overlay statt der Oberfläche. Sie erscheint erst nach dem Boot
+    // (ready), also kurz warten statt sofort zu suchen.
+    const skip = page.getByRole('button', { name: 'Überspringen' })
+    try {
+      await skip.waitFor({ state: 'visible', timeout: 3000 })
+      await skip.click()
+      await page.waitForTimeout(300)
+    } catch {
+      // Kein Onboarding in diesem Kontext (bereits erledigt) — weiter messen.
+    }
     if (BREAK) {
       // Der absichtliche Defekt: Forum weg, Seite zu breit.
       await page.addStyleTag({ content: '#n-forum{display:none!important} .n-app{width:2000px!important}' })
@@ -86,9 +98,9 @@ async function probe(width, height) {
     })
 
     ok(`responsive.${tag}.app`, base.app, base.app ? '.n-app gerendert' : '.n-app fehlt')
-    // Fuenf Ziele der Buehne: Chat, Quests, Figuren, Fusion, Forum. Jedes ist
-    // mobil in einem Tipp erreichbar; fehlt eins, ist die Navigation kaputt.
-    const wanted = ['Chat', 'Quests', 'Figuren', 'Fusion', 'Forum']
+    // Sechs Ziele der Buehne: Chat, Quests, Missionen, Figuren, Fusion, Forum.
+    // Jedes ist mobil in einem Tipp erreichbar; fehlt eins, ist die Navigation kaputt.
+    const wanted = ['Chat', 'Quests', 'Missionen', 'Figuren', 'Fusion', 'Forum']
     const labels = base.tabs.map((tab) => tab.text.replace(/\d+/g, '').trim())
     ok(`responsive.${tag}.tabs`, wanted.every((label) => labels.includes(label)), `${base.tabs.length} Ziele: ${labels.join(', ')}`)
     ok(`responsive.${tag}.tap_targets`, base.tabs.every((tab) => tab.height >= 43),

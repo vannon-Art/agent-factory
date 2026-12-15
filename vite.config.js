@@ -33,6 +33,7 @@ export default defineConfig(({ command }) => {
         // und L4 starb beim Start mit `fileURLToPath is not a function`.
         { find: '/ui/weights.js', replacement: path.resolve(ROOT, 'factory/lib/weighting-core.mjs') },
         { find: '/ui/guild-icons.js', replacement: path.resolve(ROOT, 'factory/shared/guild-icons.mjs') },
+        { find: '/ui/gate-policy.js', replacement: path.resolve(ROOT, 'factory/shared/gate-policy.mjs') },
         // Nur im Dev-Host: der Boot laedt sonst das gebaute Bundle. Hier laedt
         // er die Quellen, damit ein Klick die Datei prueft, die geaendert wird.
         ...(command === 'serve'

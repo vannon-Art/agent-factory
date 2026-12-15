@@ -9,13 +9,34 @@ import { shortTime } from './api.js'
 function Gallery({ tiles }) {
   const [index, setIndex] = useState(0)
   const [broken, setBroken] = useState({})
+  const swipe = useRef(null)
   const tile = tiles[index]
   const step = (delta) => setIndex((value) => (value + delta + tiles.length) % tiles.length)
+  // Bilder vorladen, damit das Wechseln nicht ruckelt. Fehlt eins, bleibt
+  // der Platzhalter; ein kaputtes Bild wird nie als Figur gezeigt.
+  useEffect(() => {
+    for (const entry of tiles) {
+      if (!entry.src) continue
+      const image = new Image()
+      image.decoding = 'async'
+      image.src = entry.src
+    }
+  }, [tiles])
+  const onDown = (event) => { swipe.current = { x: event.clientX, y: event.clientY } }
+  const onUp = (event) => {
+    const start = swipe.current
+    swipe.current = null
+    if (!start) return
+    const dx = event.clientX - start.x
+    const dy = event.clientY - start.y
+    if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy)) return
+    step(dx < 0 ? 1 : -1)
+  }
   return (
     <section className="n-card-gallery" aria-label="Bilder der Figur">
-      <div className="n-shot">
+      <div className="n-shot" onPointerDown={onDown} onPointerUp={onUp}>
         {tile.src && !broken[tile.key]
-          ? <img src={tile.src} alt={tile.caption} loading="lazy" decoding="async" onError={() => setBroken((prev) => ({ ...prev, [tile.key]: true }))} />
+          ? <img key={tile.key} src={tile.src} alt={tile.caption} loading="lazy" decoding="async" onError={() => setBroken((prev) => ({ ...prev, [tile.key]: true }))} />
           : (
             <div className="n-shot-missing" role="img" aria-label={tile.situation + ': kein Bild im Store'}>
               <span className="n-shot-mark" aria-hidden="true">◍</span>
@@ -46,15 +67,19 @@ function Gallery({ tiles }) {
   )
 }
 
-export function AgentCard({ role, jobs, progression, agents, onClose, onMessage, onPrefill }) {
+export function AgentCard({ role, jobs, progression, agents, onClose, onMessage, onPrefill, onSent }) {
   const card = useMemo(() => buildAgentCard({ role, jobs, progression, agents }), [role, jobs, progression, agents])
-  const [history, setHistory] = useState(() => readHistory(typeof window !== 'undefined' ? window.localStorage : null, role))
+  const storage = typeof window !== 'undefined' ? window.localStorage : null
+  const [history, setHistory] = useState(() => readHistory(storage, role))
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
   const [techOpen, setTechOpen] = useState(false)
   const closeRef = useRef(null)
   const boxRef = useRef(null)
+
+  // Wechselt die Figur, gilt ihr eigener Verlauf (eine Wahrheit je Figur).
+  useEffect(() => { setHistory(readHistory(storage, role)) }, [role]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -79,6 +104,9 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
     try {
       await onMessage(card.job.id, body)
       store([...readHistory(window.localStorage, role).filter((entry) => entry.id !== row.id), { ...row, status: 'sent' }])
+      // Derselbe Verlauf wie im Haupteingang: die Zeile erscheint dort mit
+      // Adressat, sobald die Runtime die Nachricht angenommen hat.
+      onSent?.(role, body)
     } catch (failure) {
       store([...readHistory(window.localStorage, role).filter((entry) => entry.id !== row.id), { ...row, status: 'failed', error: failure.message }])
       setError('Nicht zugestellt: ' + failure.message)
@@ -100,6 +128,39 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
           </div>
           <button type="button" className="n-ghost n-card-close" onClick={onClose} ref={closeRef} aria-label="Karte schließen">Schließen</button>
         </header>
+
+        {/* Charakterbogen: Ganzkörper oder Silhouette, Antrieb, Bogen, Zitate.
+            Die Silhouette blendet in die Figur über; danach steht sie ruhig. */}
+        <section className="n-card-self" aria-label="Charakterbogen">
+          <figure className="n-card-full">
+            {card.fullBody
+              ? <img src={card.fullBody} alt={'Ganzkörper von ' + card.name} loading="lazy" decoding="async" />
+              : (
+                <div className="n-card-silhouette" role="img" aria-label={'Silhouette von ' + card.name + ': kein Ganzkörperbild im Store'}>
+                  <img src={card.gallery[0].src} alt="" aria-hidden="true" />
+                  <b>{card.name}</b>
+                  <small>Kein Cutout im Store. Hier steht keine geliehene Figur.</small>
+                </div>
+              )}
+            <span className="n-card-reveal" aria-hidden="true" />
+            <figcaption>{card.fullBody ? 'Ganzkörper aus dem Store · Zustand ' + card.state.word : 'Silhouette, weil der Store kein Cutout hat'}</figcaption>
+          </figure>
+          <div className="n-card-arc">
+            <h3>Antrieb <small>Erzähltext, kein Messwert</small></h3>
+            <p className="n-card-motive">{card.story.motive}</p>
+            <ol className="n-card-beats">
+              {card.story.arc.map((beat) => (
+                <li key={beat.phase}><b>{beat.phase}</b><p>{beat.text}</p></li>
+              ))}
+            </ol>
+            {card.story.quotes.length ? (
+              <blockquote className="n-card-quotes">
+                {card.story.quotes.map((quote) => <p key={quote}>„{quote}“</p>)}
+                <cite>— {card.name}, Charakterbogen</cite>
+              </blockquote>
+            ) : null}
+          </div>
+        </section>
 
         <Gallery tiles={card.gallery} />
 
@@ -145,6 +206,9 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
 
         <section className="n-card-write" aria-label={'Schreiben an ' + card.name}>
           <h3>An {card.name} schreiben <small>geht an Auftrag {card.job?.id || '—'}</small></h3>
+          <p className="n-card-context" role="note">
+            Geht an <b>{card.name}</b> · Auftrag <b>{card.job?.id || 'keiner'}</b> · Zustand <b>{card.state.word}</b>
+          </p>
           {card.canWrite ? (
             <>
               <ul className="n-agent-msgs" aria-live="polite">
@@ -179,7 +243,7 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
                   </div>
                   <button type="submit" className="n-primary n-send" disabled={!text.trim() || sending}>{sending ? '…' : 'Senden'}</button>
                 </div>
-                <p className="n-hint">Geht an genau diesen Auftrag. Antworten erscheinen im Chat und im Verlauf dieser Figur.</p>
+                <p className="n-hint">Geht an genau diesen Auftrag. Die Zeile erscheint auch im Haupt-Chat, der Verlauf je Figur bleibt gespeichert.</p>
                 {error ? <p className="n-note n-note-bad" role="status">{error}</p> : null}
               </form>
             </>

@@ -1,141 +1,161 @@
-# Factory_PreRelease
+# Agent Factory · Pre-Release 0.0.1-alpha
 
-> **Eine Agenten-Runtime, die ihre Arbeit belegen muss.** Aufträge werden angenommen, in Jobs zerlegt, über Provider geroutet und durch Contracts, Tests und Laufzeitdaten geprüft. Ein grüner Prompt ist kein Ergebnis. Ein grüner Testlauf ist ein Ergebnis mit begrenzter Aussage.
+> **Eine Agenten-Runtime, die ihre Arbeit belegen muss.** Aufträge werden zu
+> Missionen, Missionen zu Jobs, Jobs zu geprüften Ergebnissen. Ein grüner
+> Prompt ist kein Ergebnis. Ein grüner Lauf ist ein Ergebnis mit begrenzter
+> Aussage — und genau so wird er angezeigt.
 
 <p align="center">
-  <strong>Runtime · Routing · Provider · Missionen · Gate</strong><br>
-  <sub>Lokaler Node.js-Daemon mit SQLite, HTTP-API, MCP-Schnittstelle und React-Leitstand.</sub>
+  <img src="docs/assets/cast-medallions.png" alt="Shinon, Vannon, Lhytaria, Lillith und Jenova" width="100%">
 </p>
 
-## Was hier gebaut wird
+Fünf Identitäten, ein Bündnis auf Zeit: **Shinon** orchestriert, **Vannon**
+betreibt, **Lhytaria** schneidet, **Lillith** widerspricht, **Jenova** prüft
+gegen. Sie arbeiten zusammen, weil das für ihr eigenes Ziel der beste Weg ist —
+nicht, weil sie sich einig sind. Die Oberfläche zeigt das: jede Figur hat
+Antrieb, Bogen und eigene Zitate, getrennt von Messwerten.
 
-Factory_PreRelease ist der zusammengeführte Arbeitsstand der Agent Factory. Der Schwerpunkt liegt auf der Runtime und ihrer Härtung: Auftrags- und Job-Lifecycle, Delegation, Provider- und Modellrouting, Contracts, Persistenz, Ereignisse, Progression sowie Release- und Patch-Gates.
+## Was du nach dem Start siehst
 
-Die Runtime ist die fachliche Quelle. Die Oberfläche liest ihre Daten über die vorhandenen API-Endpunkte und stellt sie dar. Sie soll keine Zustände erfinden und keine zweite Runtime neben der eigentlichen Runtime führen.
+<p align="center">
+  <img src="docs/assets/stage-night.jpg" alt="Die Bühne: Figuren als Cutouts im Raum, Aufträge und Gilden als Knoten" width="100%">
+</p>
 
-Das Repository enthält außerdem den Büro-2.0-UI-Workstream. Die Bühne, Figuren und Drawer sind Entwicklungsstand, kein Nachweis für Produktionsreife.
+Der Graph ist die Fläche, nicht eine Karte in einer Spalte. Figuren stehen als
+Cutouts im Raum, Aufträge und Gilden sind Knoten, der Chat ist ein Dock am
+Rand. Bewegung entsteht aus Ereignissen: jeder Status-Poll schickt einen
+sichtbaren Tick durch den Graphen, ein Abschluss Partikel, eine Blockade einen
+Amber-Ring. Dazwischen steht das Bild ruhig. Keine Dauer-Dekoration, keine
+Panel-Wand.
 
-## Der Arbeitsweg
+<p align="center">
+  <img src="docs/assets/card-shinon.jpg" alt="Charakter-Karte mit Ganzkörper, Antrieb, Bogen und Zitaten" width="92%">
+</p>
 
-1. **Auftrag aufnehmen.** Ziel, Kontext und Abnahmekriterien werden in eine Mission überführt.
-2. **Arbeit aufteilen.** Der Orchestrator erzeugt Jobs und delegiert sie an passende Rollen.
-3. **Modelle auswählen.** Routing berücksichtigt verfügbare Provider, Modelle und deren Betriebszustand. Ein fehlender Schlüssel oder ein nicht erreichbarer Provider ist ein eigener Fehlerpfad, kein erfolgreicher Fallback.
-4. **Änderungen ausführen.** Werkzeuge und Schreibrechte bleiben durch Runtime-Regeln begrenzt.
-5. **Ergebnis prüfen.** Contracts, Tests, Provenienz und Laufzeitereignisse entscheiden, ob ein Job oder eine Mission abgeschlossen werden darf.
-6. **Übergabe kontrollieren.** Release-Aktionen bleiben von der normalen Agentenarbeit getrennt und benötigen die vorgesehene Freigabe.
+Die Karte ist pro Figur eigen: Ganzkörper oder ehrliche Silhouette, Antrieb,
+drei Bogenstationen, Zitate. Darunter getrennt: Level, XP, Fähigkeiten, Auftrag
+und Belege. Was die Runtime nicht meldet, steht als „unbekannt“ da.
 
-Die Schritte beschreiben Verantwortlichkeiten, keine künstliche Obergrenze für Delegation oder Job-Tiefe.
+## Start
 
-## Einstieg
-
-**Voraussetzungen:** Node.js `>=24.15.0` und npm. Die native SQLite-Anbindung ist der Grund für die Node-Mindestversion.
+**Voraussetzungen:** Node.js `>=24.15.0` (native SQLite) und npm.
 
 ```sh
 npm ci
-npm start
+npm start          # Daemon detached auf http://127.0.0.1:7717
 ```
 
-Der Daemon wird über `node factory/server.mjs --ensure` gestartet. Die Standardadresse ist `http://127.0.0.1:7717`.
-
-Für die UI-Entwicklung in einem zweiten Terminal:
+Öffne `http://127.0.0.1:7717`. Für die UI-Entwicklung mit Hot Reload:
 
 ```sh
 npm run dev:ui
 ```
 
-Weitere Einstiegspunkte:
+Ohne Schlüssel läuft die Factory im Mock-Modus: feste Antworten, eingebaute
+Fehler, kein Netz. Das ist sichtbar und kein verstecktes Verhalten.
 
 | Befehl | Zweck |
 |---|---|
-| `npm run build:ui` | Produktionsbundle der UI bauen |
-| `npm run mcp` | MCP-Server über stdio starten |
-| `npm test` | Schneller, diff-bezogener Testlauf |
-| `npm run test:native` | Native Standard-Gate-Suiten |
-| `npm run test:separated` | Separierter, längerer Testblock |
-| `npm run test:full` | Vollständiger lokaler Testpfad |
-| `npm run assets:check` | Vorhandene UI-Assets gegen die Regeln prüfen |
+| `npm run daemon` | Daemon im Vordergrund |
+| `npm run build:ui` | UI-Bundle nach `factory/ui-dist/` |
+| `npm run test:docs` | Baseline: Inventar, Pfade, Bytes, DB-Integrität |
+| `npm test` | Schnelles, diff-bezogenes Gate |
+| `npm run test:full` | Volle lokale Kette |
+| `npm run test:separated` | Serieller Block (Mission, Release, Progression, Delegation) |
+| `npm run test:ui` | Responsive-Prüfung im Browser |
+| `npm run bench:metric` | Benchmark-Metrik (Mock, offline) |
+| `npm run assets:check` | UI-Assets gegen die Store-Regeln prüfen |
 
-`npm test` ist absichtlich nicht mit dem vollständigen Gate gleichzusetzen. Für eine vollständige lokale Prüfung ist `npm run test:full` vorgesehen. Die GitLab-CI führt auf `main` den Standard-Gate-Job und den separierten Block aus; lange Benchmarks und Performance-Suiten liegen in der eigenen Heavy-Stage.
+## Der Arbeitsweg
 
-**Wichtig zur Heavy-Stage:** `benchmark:weights`, `benchmark:prompt`, `benchmark:stages`, `bench:harness`, `test:rpm-window` und `test:rpm-wave` werden in der aktuellen CI-Konfiguration mit `|| true` aufgerufen. Ihr Fehlerstatus blockiert die Pipeline nicht. `test:performance` und `test:scheduler` laufen dagegen ohne diese Fehlerunterdrückung. Ein gestarteter Benchmark ist daher noch kein bestandenes Release-Gate.
+1. **Auftrag aufnehmen.** Der Chat ist der einzige Eingang. Ziel, Kontext und
+   Abnahmekriterien werden zu einer Mission.
+2. **Arbeit teilen.** Der Orchestrator erzeugt Jobs und delegiert sie an
+   Rollen; ein wartendes Kind ist offen, nicht gescheitert.
+3. **Modelle wählen.** Routing nutzt Provider, Modelle und deren Betriebszustand.
+   Fehlender Schlüssel oder toter Provider ist ein eigener Fehlerpfad, kein
+   erfolgreicher Fallback.
+4. **Ändern.** Schreibrechte bleiben begrenzt; Arbeit läuft in Worktrees, Änderungen
+   kommen als Patch mit Freigabe zurück.
+5. **Prüfen.** Contracts, Tests, Provenienz und Ereignisse entscheiden über den
+   Abschluss. Exit-Codes sind Vertrag: `0` gültig, `95` Contract fehlt,
+   `96` gültig mit Warnung, `97` Rolle unbekannt, `99` Laufzeitfehler.
+6. **Übergeben.** Release-Aktionen sind von normaler Agentenarbeit getrennt und
+   brauchen die vorgesehene Freigabe.
 
-## Stand und Nachweis
+## Prüfkette: fail closed
 
-**Stand: 14.12.2026 · Default-Branch: `main` · geprüfter HEAD: `7e845e3252f5dbfb7301bde2a8608f5cb20c271b`.**
+Der GitHub-Action-Workflow `.github/workflows/ci.yml` läuft auf `main` und in
+jedem Pull Request und fährt die volle Kette: Baseline, volle Suite,
+separierter Block, Benchmarks (Mock), Scheduler, Responsive-Prüfung,
+Mockup-Messlauf und Version.
 
-Die zu diesem HEAD gehörende GitLab-Pipeline **#16** war erfolgreich und lief 322 Sekunden. Das belegt genau diesen CI-Lauf, nicht automatisch jeden optionalen Benchmark, jeden Provider-Live-Aufruf oder die Produktionsreife der UI.
+- **Alles blockiert.** Kein `|| true`, kein stiller Skip. Ein Baseline-Fehler
+  macht den Lauf rot.
+- **Warnung nur mit Etikett.** Nur `bench-live` und `e2e-live` dürfen warnen:
+  Sie brauchen echte Schlüssel und Netz. Die Liste steht in
+  `factory/shared/gate-policy.mjs`, in `docs/GATE-POLICY.md` und im
+  Technik-Schrank der Oberfläche als „Experimentell“.
+- **Kein gestarteter Benchmark ist ein bestandener.** `bench:metric` und
+  `test:benchmark` laufen offline und deterministisch; Live-Zahlen entstehen
+  nur mit `--live` und Budget.
 
-Der HEAD-Commit `7e845e32` trennt die Drawer-Akten aus dem bisherigen `DrawerHost` in eigene Module. Laut Commit-Nachricht wurde dabei kein Runtime-Verhalten geändert. Der Dokumentationscommit auf diesem Branch ist davon getrennt und hat noch keinen eigenen Pipeline-Nachweis.
+## Stand und Grenzen
 
-### Oberfläche: Chat wird Bühne (Stand 2026-12-14, im Browser belegt)
+**Stand: 14.12.2026 · Version `0.0.1-alpha` (eingefroren) · ein Root-Commit.**
 
-Die ausgelieferte Oberfläche (`factory/web/neu/`) hat einen Eingang und fünf
-Ziele: **Chat · Quests · Figuren · Fusion · Forum**, dazu „Technik“ in der
-Kopfzeile. Rohdaten erscheinen nur nach diesem Klick.
+Ehrlich benannt, nicht behauptet:
 
-Was in diesem Stand belegt ist (Belege: `docs/evidence/ui-2026-12-14/`,
-Messwerte: `bericht.json`):
+- Die Screenshots stammen aus dem lokalen Mockup-Lauf
+  (`node factory/tools/ui-mockup-demo.mjs`) gegen den Daemon ohne Schlüssel.
+  Sie belegen Oberfläche und Mechanik, nicht Live-Modellqualität.
+- Es gibt in diesem Stand **keine Live-Provider-Nachweise**. `model-health`
+  und Live-Benchmarks brauchen Schlüssel; ohne sie bleiben sie experimentell.
+- Der Live-Benchmark-Workflow ist eingecheckt, aber in dieser Sitzung nicht auf
+  GitHub ausgeführt. Ein grüner Lauf ist erst ein grüner Lauf.
+- Die WebGL-Shader-Schicht, ein Sprite-Atlas mit Zustandsframes, Kampf-Szene,
+  Sound-Dateien und Pinch-Zoom auf echten Geräten sind **nicht** gebaut.
+- Jenova hat keinen Character-Lock im Store. Ihre Karte zeigt eine Silhouette,
+  wenn kein Cutout vorliegt — kein geliehenes Gesicht.
+- Ein UI-Test belegt nicht, dass dargestellte Werte aus einem echten Lauf
+  kommen. Die Datenquelle steht in `docs/UI-ARCHITECTURE.md`.
 
-| Belegt | Beleg |
+## Dokumentation
+
+| Dokument | Wofür |
 |---|---|
-| Chat als einziger Eingang: Auftrag, Rückfrage, Korrektur, Freigabe, Abbruch | `01-chat-mobil.png`, `bericht.json` → `taskChanged: true` |
-| Chat verwandelt sich bei laufender Arbeit in die Bühne (Canvas-Graph, Figuren, Quests) | `02-verwandlung-chat-zu-buehne.png`, `03-spielbuehne-laufend.png`, `verwandlung.webm` |
-| Quest-Text wartender Aufträge ändern, Priorität ändern, Wirkung im Backend | `05-quest-text-und-prioritaet.png`, `taskChanged: true`, `priority 0 → 10` |
-| Fusion mit Unterschied vor dem Auslösen und Ergebnis danach | `08-fusion-vorher.png`, `09b-fusion-ergebnis.png` (Kandidat „React-Kompositions-Meister + Contract-Siegel → Pixel-Wächter Lv.4“) |
-| Forum mobil erreichbar und beschreibbar | `06-forum-mobil.png`, `07-forum-beitrag-gesendet.png` |
-| Technik öffnen und schließen | `10-technik-offen.png` |
-| Figuren, Level, XP, Gilde | `11-figuren-gilde.png`, `15-desktop-figuren.png` |
-| Reduzierte Bewegung: gleiche Information, ruhiger Übergang | `16-reduzierte-bewegung.png` |
-| 60 fps auf Handy-Breite | Median 16,7 ms, p95 16,8 ms → 59,9 / 59,5 fps (`bericht.json`) |
-| Start und Tippen | erste Oberfläche 311 ms, Eingabe bereit 407 ms, Tipp-Antwort 64 ms |
-| Responsive-Prüfung 390/768/1440 | `npm run test:ui` grün, 0 Konsolenfehler |
-
-Der frühere Grund für die unlesbare Oberfläche ist behoben: `factory/ui/l4.html`
-hat nur `theme-l4.css` geladen, nie das gebaute `ui-dist/l4-app.css`. Die Seite
-erschien deshalb als ungestylte Liste auf Schwarz (Beleg:
-`00-vorher-unstyled-390.png`). Design-Tokens und verbotene Defaults stehen in
-[docs/UI-DESIGN-BUEHNE.md](docs/UI-DESIGN-BUEHNE.md).
-
-**In diesem Stand nicht gebaut** (ehrlich benannt, nicht behauptet): WebGL-Shader
-und Shader-Fallback, Sprite-Atlas mit Manifest und Zustands-Frames, Kampf-Szene
-(Battle/Vote/Veto), Sound und Haptik, Encounter-Karten, Sammlungs-Album,
-Onboarding-Strecke, Einstellungen, Diagramm-Interaktion per Pinch auf echten
-Geräten. Alle Läufe nutzen einen lokalen LLM-Stub ohne Schlüssel und ohne Netz;
-sie belegen Mechanik und Oberfläche, nicht Live-Modellqualität.
-
-Aktuelle Grenzen:
-
-- Die 30 zuletzt eingebundenen Porträts sind als Store-Templates dokumentiert, aber nicht pauschal als Produktionsassets freigegeben.
-- Ein UI-Test oder Screenshot belegt nicht automatisch, dass die dargestellten Werte aus einem echten Runtime-Lauf stammen. Die Datenquelle muss jeweils nachvollziehbar sein.
-- Provider- und Modell-Live-Tests benötigen die passende Umgebung und gültige Zugangsdaten. Ein Fixture-Lauf ist kein Live-Provider-Nachweis.
-
-## Architektur und Dokumentation
-
-| Dokument | Wofür es zuständig ist |
-|---|---|
-| [AGENTS.md](AGENTS.md) | Arbeitsregeln, Dateigrenzen, Freigaben und harte Blocker |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Lokaler Entwicklungs- und Merge-Request-Ablauf |
-| [CHANGELOG.md](CHANGELOG.md) | Datierte Änderungen; keine erfundenen Releases |
-| [CITATION.cff](CITATION.cff) | Zitiermetadaten für den aktuellen Paketstand |
-| [INVENTAR.md](INVENTAR.md) | Struktur- und Funktionsinventar; als datierte Momentaufnahme lesen |
-| [INVENTAR.csv](INVENTAR.csv) | Maschinenlesbare Dateiliste |
-| [Phase-4-Vorbereitung](PHASE4-VORBEREITUNG.md) | Baselines, UI- und Asset-Befunde |
-| [UI-Architektur](docs/UI-ARCHITECTURE.md) | Modulgrenzen der Weboberfläche |
-| [Büro-Vertrag](docs/BUREAU-CONTRACT.md) | Daten- und Darstellungsvertrag der Büro-Bühne |
-| [Asset-Inventar](docs/ASSET-INVENTORY.md) | Sichtung und Herkunft der UI-Assets |
-
-Die Inventar- und Vorbereitungsdokumente tragen eigene Stichtage. Bei Widerspruch gilt der aktuelle Repository-Code samt Tests und CI-Nachweis, nicht eine ältere Bestandszahl in einer Markdown-Datei.
+| [AGENTS.md](AGENTS.md) | Arbeitsregeln, Sammelzweig, Nachrichten-Gate, Release |
+| [docs/GATE-POLICY.md](docs/GATE-POLICY.md) | Fail closed, erlaubte Warnungen, wo sie geprüft werden |
+| [docs/UI-DESIGN-BUEHNE.md](docs/UI-DESIGN-BUEHNE.md) | Bühne, Tokens, Bewegungsregeln |
+| [docs/UI-ARCHITECTURE.md](docs/UI-ARCHITECTURE.md) | Modulgrenze Runtime → Adapter → Szene |
+| [docs/BUREAU-CONTRACT.md](docs/BUREAU-CONTRACT.md) | Daten- und Darstellungsvertrag |
+| [docs/ASSET-INVENTORY.md](docs/ASSET-INVENTORY.md) | Asset-Auswahl, Herkunft, offene Lücken |
+| [factory/README.md](factory/README.md) | Betrieb, HTTP, Exit-Codes, Testmatrix |
+| [CHANGELOG.md](CHANGELOG.md) | Datierte Änderungen, keine erfundenen Releases |
+| [INVENTAR.md](INVENTAR.md) / [INVENTAR.csv](INVENTAR.csv) | Struktur-Inventar, datierte Momentaufnahme |
 
 ## Assets
 
-Die einzige vorgesehene Asset-Quelle ist [factory-assets](https://github.com/vannon-Art/factory-assets) am Referenz-Commit `497a76c8a045113669d58f8278d0b2d52ccfbae1`. Nur Manifest-Einträge mit Status `keep` sind Produktionskandidaten. `prototype`, `regenerate`, `superseded`, `drop` und nicht registrierte Dateien sind keine stillschweigende Freigabe.
+Einzige Quelle: [factory-assets](https://github.com/vannon-Art/factory-assets)
+am Commit `497a76c8a045113669d58f8278d0b2d52ccfbae1`. Nur `keep` ist
+Produktionskandidat. Die fünf Kernfiguren nutzen freigegebene Cutouts und
+Zustandsposen; die 25 Rollen der Pipeline nutzen ihre Store-Template-Porträts
+(Status `store-prototype`, sichtbar so geführt). Jenova nutzt das
+Prototyp-Porträt, bis ein Lock im Store liegt. Lizenz CC BY 4.0, Nennung
+„Vannon (vannon-Art)“ — Details in `factory/ui/ASSET-CREDITS.md`.
 
-Fehlende Assets bleiben neutral. Figuren, Jobs, XP oder Sperren werden nicht aus einer Illustration abgeleitet.
+Fehlendes Asset bleibt neutral: keine erfundenen Figuren, Jobs, XP oder
+Character-Locks.
 
 ## Git und Release
 
-Dieses Repository ist der Arbeits- und Prüfstand. Die Regeln in [AGENTS.md](AGENTS.md) trennen lokale Sicherung, Remote-Arbeit und Release ausdrücklich. Ein historienfreier Public-Release unter `vannon-Art` ist ein eigener Vorgang und wird nicht durch einen grünen CI-Lauf oder einen Merge automatisch freigegeben.
+Dieser Baum ist historienfrei: ein Root-Commit, Tag `rc-0.0.1-alpha`. Die
+Version ist eingefroren; `npm run release:thaw` ist der einzige Anlass für
+einen Bump. Jeder Commit erreicht `main` nur über den Sammelzweig und einen
+Merge Request. Details und Pflichten stehen in [AGENTS.md](AGENTS.md).
 
 ---
 
-**Kurz gesagt:** Die Factory soll nicht behaupten, dass Agenten zuverlässig arbeiten. Sie soll messen, wann sie es tun, zeigen, wann sie scheitern, und einen Abschluss verweigern, wenn der Nachweis fehlt.
+**Kurz gesagt:** Die Factory soll nicht behaupten, dass Agenten zuverlässig
+arbeiten. Sie soll zeigen, wann sie es tun, wann sie scheitern, und einen
+Abschluss verweigern, wenn der Beleg fehlt.

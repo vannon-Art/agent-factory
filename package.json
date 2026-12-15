@@ -137,6 +137,7 @@
     "benchmark:runtime": "node factory/benchmark-runtime.mjs",
     "bench:harness": "node factory/tools/harness-bench.mjs",
     "bench:metric": "node factory/bench/run.mjs",
+    "test:mockup": "node factory/tools/ui-mockup-demo.mjs",
     "bench:metric:live": "node factory/bench/run.mjs --mode live",
     "test:benchmark": "node factory/test/benchmark-metric.mjs",
     "test:portraits": "node factory/test/portraits.mjs",

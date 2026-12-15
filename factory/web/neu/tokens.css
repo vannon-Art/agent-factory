@@ -1,24 +1,58 @@
-/* Farbwerte der Bühne — eine Quelle, keine verstreuten Hex-Werte.
-   Dunkle Bühne, leuchtende Akzente. Die Zustandsfarben tragen nie allein die
-   Bedeutung: jede Stelle zeigt Symbol und Text dazu (siehe neu.css/stage.css). */
+/* Design-Tokens — eine Quelle, keine verstreuten Hex-Werte.
+   Warme Werkstatt (Original warm-studio): dunkles Holz, Papier, eine
+   Signalfarbe für Lebendiges. Identitätsfarben tragen nie Status.
+   Die Zustandsfarben tragen nie allein die Bedeutung: jede Stelle zeigt
+   Symbol und Text dazu (siehe neu.css/stage.css).
+   Kontraste werden im Test gemessen (docs/DESKTOP-UI-ABNAHME.md). */
 :root {
-  --stage-void: #0b0e1a;
-  --stage-floor: #141a2e;
-  --stage-panel: #1c2440;
-  --stage-line: #2c3760;
-  --ink-primary: #f2f4ff;
-  --ink-secondary: #a8b2d8;
-  --ink-faint: #7c86ad;
-  --accent-shinon: #ff4fa3;
-  --accent-violet: #8b5cf6;
-  --accent-cyan: #22d3ee;
-  --state-waiting: #94a3b8;
-  --state-running: #22d3ee;
-  --state-blocked: #f59e0b;
-  --state-done: #34d399;
-  --state-failed: #f87171;
-  --gold-xp: #fbbf24;
-  --shadow-stage: 0 18px 48px rgba(4, 6, 14, .55);
+  /* Farben: warme Werkstatt */
+  --stage-void: #0d0805;
+  --stage-floor: #160e09;
+  --stage-panel: #231710;
+  --stage-line: #3a2a1c;
+  --ink-primary: #f6f0e7;
+  --ink-secondary: #d8cbb8;
+  --ink-faint: #b4a593;
+  --accent-shinon: #ff9ec4;
+  --accent-violet: #c29bff;
+  --accent-cyan: #78c8ff;
+  --signal: #dcff4a;
+  --state-waiting: #b4a593;
+  --state-running: #dcff4a;
+  --state-blocked: #ffbe55;
+  --state-done: #6ef7c8;
+  --state-failed: #ff6961;
+  --gold-xp: #ffae82;
+  /* Typo-Skala: drei Stimmen, lokal als WOFF2 (fonts.css) */
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-text: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --text-xs: .7rem;
+  --text-sm: .8rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.35rem;
+  /* Abstände */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  /* Radien und Schatten */
   --radius-card: 14px;
+  --radius-chip: 999px;
+  --radius-field: 10px;
+  --shadow-stage: 0 18px 48px rgba(4, 6, 14, .55);
+  --shadow-card: 0 8px 24px rgba(4, 6, 14, .6);
+  /* Motion: Dauern und Kurven als Werte (siehe Motion-Tabelle im Plan) */
+  --motion-tap: 100ms;
+  --motion-msg: 240ms;
+  --motion-card: 320ms;
+  --motion-boot: 620ms;
+  --motion-veil: 780ms;
+  --motion-fx: 900ms;
+  --ease-out: cubic-bezier(.16, .84, .3, 1);
+  --ease-card: cubic-bezier(.22, 1, .36, 1);
+  --ease-veil: cubic-bezier(.2, .8, .2, 1);
   --tap: 44px;
 }

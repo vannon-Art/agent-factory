@@ -7,16 +7,27 @@ import { shortTime } from './api.js'
 const SYMBOL = { info: '•', run: '▶', ok: '✓', bad: '✕', wait: '!', xp: '★' }
 const WORD = { run: 'läuft', ok: 'fertig', bad: 'Fehler', wait: 'wartet', xp: 'Fähigkeit', info: 'Notiz' }
 
-function Message({ row }) {
+function Message({ row, onOpenAgent }) {
   const portrait = row.role ? portraitSrc(row.role) : null
   return (
     <li className={'n-msg tone-' + row.tone + (row.mine ? ' is-mine' : '')}>
       {portrait
-        ? <img className="n-msg-avatar" src={portrait} alt="" width={36} height={36} loading="lazy" decoding="async" />
+        ? (
+          <button
+            type="button"
+            className="n-msg-avatar-btn"
+            onClick={() => onOpenAgent?.(row.role)}
+            aria-label={row.who + ' öffnen, Charakter-Karte'}
+          >
+            <img className="n-msg-avatar" src={portrait} alt="" width={36} height={36} loading="lazy" decoding="async" />
+          </button>
+        )
         : <span className="n-msg-avatar" aria-hidden="true" />}
       <div>
         <div className="n-msg-meta">
-          <b>{row.who}</b>
+          {row.role
+            ? <button type="button" className="n-msg-name" onClick={() => onOpenAgent?.(row.role)}>{row.who}</button>
+            : <b>{row.who}</b>}
           {row.tone !== 'info' ? <span className={'n-tone n-tone-' + row.tone}>{SYMBOL[row.tone] || '•'} {WORD[row.tone] || row.tone}</span> : null}
           <span>{shortTime(row.at) || 'Zeit unbekannt'}</span>
         </div>
@@ -27,7 +38,7 @@ function Message({ row }) {
   )
 }
 
-export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, status, extra, prefill, onPrefillUsed }) {
+export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, status, extra, prefill, onPrefillUsed, onOpenAgent }) {
   const [text, setText] = useState('')
   const listRef = useRef(null)
   const stick = useRef(true)
@@ -71,7 +82,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
       <h2>Chat <small>{status?.runningJobs?.length === 1 ? '1 Auftrag läuft' : status?.runningJobs?.length ? status.runningJobs.length + ' Aufträge laufen' : 'Auftrag, Korrektur, Freigabe'}</small></h2>
       <ul className="n-msgs" ref={listRef} onScroll={onScroll} aria-live="polite">
         {messages.length
-          ? messages.map((row) => <Message key={row.key} row={row} />)
+          ? messages.map((row) => <Message key={row.key} row={row} onOpenAgent={onOpenAgent} />)
           : <li className="n-empty">Noch nichts gesagt. Schreib deinen Auftrag unten in normaler Sprache.</li>}
       </ul>
       {extra}

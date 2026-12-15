@@ -146,8 +146,10 @@ separated:core:
   timeout: 30m
 
 # Benchmarks und lange Suiten laufen nicht bei jedem Merge. Auf main sind sie
-# manuell (Werte sammeln, wenn jemand sie liest), bei einem rc-Tag automatisch,
-# weil das Release die Artefakte braucht.
+# manuell (starten, wenn jemand sie liest), bei einem rc-Tag automatisch, weil
+# das Release die Artefakte braucht. Fail closed: kein `|| true`, kein
+# allow_failure. Die frühere Liste enthielt `test:performance`, ein Skript,
+# das es nicht gibt — der Job wäre nie ehrlich grün geworden.
 heavy:
   stage: heavy
   image: node:26-bookworm
@@ -155,7 +157,6 @@ heavy:
     - if: '$CI_COMMIT_TAG =~ /^rc-/'
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
-      allow_failure: true
   variables:
     FACTORY_TEST_YIELD: "0"
     FACTORY_STRICT_REQUIRED: "1"
@@ -167,11 +168,8 @@ heavy:
   before_script:
     - npm ci --prefer-offline --no-audit --no-fund
   script:
-    - npm run benchmark:weights || true
-    - npm run benchmark:prompt || true
-    - npm run benchmark:stages || true
-    - npm run bench:harness || true
-    - npm run test:performance
+    - npm run bench:metric
+    - npm run test:benchmark
     - npm run test:scheduler
     # Scharf, kein `|| true`: der Router hat diese Suiten als Gate. Gruen
     # lokal und im heavy-Lauf geprueft, bevor das Stummschalten entfernt wurde.
@@ -184,6 +182,29 @@ heavy:
       - '**/perf-report.json'
     expire_in: 30 days
   timeout: 60m
+
+# Experimentell: braucht echte Schluessel und Netz. Darf warnen, aber nur mit
+# Etikett (`experimental: bench-live`, siehe docs/GATE-POLICY.md) und nur auf
+# ausdrueckliche Freigabe. Kein stiller Skip ohne diese Markierung.
+bench:live:
+  stage: heavy
+  image: node:26-bookworm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $FACTORY_LIVE_BENCH == "1"'
+      when: manual
+  allow_failure: true
+  variables:
+    FACTORY_TEST_YIELD: "0"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key: npm-cache-v1
+    paths:
+      - .npm/
+  before_script:
+    - npm ci --prefer-offline --no-audit --no-fund
+  script:
+    - npm run bench:metric:live -- --budget-usd 1
+    - npm run bench:harness
 
 # Version: gebumpt wird LOKAL, geprueft wird hier — aber je Kontext anders.
 #
