@@ -9,8 +9,8 @@
     "factory/lib/hooks.mjs": 636,
     "factory/lib/github/integration.mjs": 524,
     "factory/lib/domain/contract.mjs": 495,
+    "factory/lib/tools.mjs": 462,
     "factory/ui/cast.js": 458,
-    "factory/lib/tools.mjs": 442,
     "factory/lib/skills/impulse.mjs": 419
   }
 }

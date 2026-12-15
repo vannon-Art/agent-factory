@@ -463,6 +463,7 @@ export const REQUIRED = {
     "benchmark.predefined_only_ms284",
     "benchmark.runner_782_now_unsupported",
     "benchmark.runner_driver_timeout_kills",
+    "benchmark.runner_generic_issue_done",
     "benchmark.runner_known_issue_done",
     "benchmark.runner_max_runs_evicts",
     "benchmark.runner_rejects_invalid",

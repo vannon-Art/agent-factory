@@ -8,7 +8,7 @@ import { writeFile, unlink } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { ROOT } from './lib/store.mjs'
-import { init, shutdown } from './lib/orchestrator.mjs'
+import { init, shutdown, enqueue, job } from './lib/orchestrator.mjs'
 import { trace, bus } from './lib/trace.mjs'
 import { syncCapabilityRegistry } from './lib/capability-store.mjs'
 import { purgeExpiredSessions, listSessions } from './lib/session-repo.mjs'
@@ -256,6 +256,14 @@ server.listen(PORT, HOST, async () => {
         port: resolveDebugPort(process.env, PORT),
         host: String(process.env.FACTORY_DEBUG_HOST || '127.0.0.1'),
         token: TOKEN,
+        // Debug-Benchmark ohne vorregistrierten Lauf: echtes Issue rein,
+        // Factory-Job raus — die Factory hat keine vorgegebene Aufgabe.
+        startIssueJob: (issue) => enqueue({
+          role: 'editor',
+          repo: `${issue.owner}/${issue.repo}`,
+          task: `GitHub-Issue ${issue.url} (${issue.key}) im Repo ${issue.owner}/${issue.repo} loesen: Lies das Issue zuerst mit dem Werkzeug github_issue, lies dann die betroffenen Dateien im Klon, setze die Aenderung nach den Konventionen des Repos um, ergaenze Tests und fuehre die Tests des Repos aus. Ergebnis ist der Diff auf dem Factory-Branch des Klons; keine Veroeffentlichung, kein Push.`,
+        }),
+        loadJob: (id) => job(id),
         getSnapshot: () => buildDebugReport({
           providers: providerStatus(),
           counts: { sessions: listSessions().length },

@@ -260,6 +260,20 @@ try {
   await new Promise((r) => setTimeout(r, 50))
   check('benchmark.runner_sonnypyo_now_unsupported', runner.get(removedSonny.id)?.state === 'unsupported')
   runner.stopAll()
+  // Generischer Lauf: Ohne vorregistrierten Benchmark startet der Runner
+  // einen echten Factory-Job fuer das gegebene Issue (Starter injiziert)
+  // und spiegelt dessen Ende als done/failed — Solo ehrlich "missing".
+  const genericRunner = createBenchmarkRunner({
+    tickMs: 10,
+    predefined: {},
+    startIssueJob: async () => ({ id: 'job-bench-generic-1' }),
+    loadJob: async () => ({ state: 'complete', exit: 0, startedAt: '2026-01-01T00:00:00.000Z', finishedAt: '2026-01-01T00:01:00.000Z' }),
+  })
+  const genericRun = genericRunner.start('https://github.com/sonnypyo/agent-cost-replay/issues/1')
+  await new Promise((r) => setTimeout(r, 150))
+  const genericGot = genericRunner.get(genericRun.id)
+  check('benchmark.runner_generic_issue_done', genericGot?.state === 'done' && genericGot?.jobId === 'job-bench-generic-1' && genericGot?.metrics?.factory?.durationMs === 60000 && genericGot?.steps?.solo === 'missing', JSON.stringify(genericGot))
+  genericRunner.stopAll()
   const failRunner = createBenchmarkRunner({
     tickMs: 10,
     predefined: { 'vercel/ms#284': { solo: {}, traceFile, driverFile: path.join(fixture, 'driver.mjs') } },

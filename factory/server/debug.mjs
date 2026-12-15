@@ -8,6 +8,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { json } from '../lib/http.mjs'
 import { isDebugEnabled } from '../lib/debug-status.mjs'
 import { createDebugHandler } from './routes/debug.mjs'
+import { createBenchmarkRunner } from '../lib/debug/benchmark.mjs'
 import { DEBUG_PAGE } from './debug-page.mjs'
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1', '[::1]'])
@@ -33,6 +34,7 @@ function tokenOk(req, token) {
 export async function startDebugServer({
   recorder, getSnapshot, fetchHistory,
   port, host = '127.0.0.1', token = '', env = process.env,
+  startIssueJob, loadJob,
 } = {}) {
   const enabled = recorder ? Boolean(recorder.config?.enabled) : isDebugEnabled(env)
   if (!enabled) return null
@@ -41,7 +43,12 @@ export async function startDebugServer({
   if (!loopback && !effectiveToken) {
     throw new Error('factory debug: exponierte Bindung ohne FACTORY_TOKEN verweigert')
   }
-  const handler = createDebugHandler({ recorder, getSnapshot, fetchHistory, token: effectiveToken })
+  // Benchmark-Runner mit Starter verdrahten: Gegebene Issues ohne
+  // vorregistrierten Lauf werden zu echten Factory-Jobs, statt als
+  // "unsupported" abgelehnt zu werden. Ohne Starter (Standalone-Tests)
+  // bleibt der Runner beim ehrlichen unsupported.
+  const benchmarkRunner = startIssueJob ? createBenchmarkRunner({ startIssueJob, loadJob }) : undefined
+  const handler = createDebugHandler({ recorder, getSnapshot, fetchHistory, token: effectiveToken, benchmarkRunner })
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url || '/', `http://${host}:${port || 0}`)
