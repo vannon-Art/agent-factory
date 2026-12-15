@@ -914,6 +914,7 @@ export const REQUIRED = {
     "hierarchy.tool_editor",
     "hierarchy.tool_managers",
     "hierarchy.tool_orchestrator",
+    "hierarchy.workspace_dispatch",
   ],
   "inbox": [
     "inbox.classify_all",

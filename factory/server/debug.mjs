@@ -37,15 +37,16 @@ export async function startDebugServer({
   const enabled = recorder ? Boolean(recorder.config?.enabled) : isDebugEnabled(env)
   if (!enabled) return null
   const loopback = LOOPBACK_HOSTS.has(String(host).toLowerCase())
-  if (!loopback && !token) {
+  const effectiveToken = String(token || env?.FACTORY_TOKEN || '').trim()
+  if (!loopback && !effectiveToken) {
     throw new Error('factory debug: exponierte Bindung ohne FACTORY_TOKEN verweigert')
   }
-  const handler = createDebugHandler({ recorder, getSnapshot, fetchHistory })
+  const handler = createDebugHandler({ recorder, getSnapshot, fetchHistory, token: effectiveToken })
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url || '/', `http://${host}:${port || 0}`)
       const route = url.pathname
-      if (!loopback && !tokenOk(req, token)) {
+      if (!loopback && !tokenOk(req, effectiveToken)) {
         json(res, 401, { error: 'Token fehlt oder ungueltig', code: 'forbidden', route, nextAction: 'x-factory-token senden' })
         return
       }

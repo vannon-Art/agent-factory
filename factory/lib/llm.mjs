@@ -34,7 +34,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // Versuchen ohne eine einzige Modellantwort ist der Provider kaputt, nicht der
 // Auftrag: dann bricht der Aufruf mit `provider_unavailable` ab, statt ein
 // leeres Ergebnis mit „Budget erschoepft" zu liefern.
-export async function chat({ config, messages, model: wantedModel, providerId: pinnedProvider, allowGlobalBase = false, routes: routed = null, fallbackReason = null, maxSteps, limitRpm, role, jobId, agentId = null, contract = null, sessionId = null, workspaceRoot = null, workspaceName = null, workspaceReadOnly = false, stepHook }) {
+export async function chat({ config, messages, model: wantedModel, providerId: pinnedProvider, allowGlobalBase = false, routes: routed = null, fallbackReason = null, maxSteps, limitRpm, role, jobId, agentId = null, contract = null, sessionId = null, workspaceRoot = null, workspaceName = null, workspaceReadOnly = false, factoryWorktree = null, stepHook }) {
   // Stufen, Capability, Werkzeuge und Rangfolge kommen aus `llm/setup.mjs`;
   // danach steht fest, wer gefragt wird und womit.
   const { steps, toolDefs, routes, state, advance: rawAdvance } = await prepareChat({
@@ -377,7 +377,7 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
 
     messages.push({ role: 'assistant', content: message.content || '', tool_calls: calls })
 
-    await runToolCalls(calls, { messages, role, jobId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly })
+    await runToolCalls(calls, { messages, role, jobId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly, factoryWorktree })
     step += 1
   }
 
