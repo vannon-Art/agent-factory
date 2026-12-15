@@ -251,6 +251,11 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     approvals,
     sessionId: job.session_id || undefined,
     workspace: job.workspace || '',
+    // Die Fortsetzung bleibt im Missionsbaum: Abnahme, Revision und Bindung
+    // sonst getrennt zu uebergeben kostet genau diese Bindung (die Einreihung
+    // lehnt einen delegierenden Missionsjob ohne Abnahme ab und der Fallback
+    // verlor dann mission_id, Schreibrecht und Missionsboard).
+    acceptance: job.acceptance || '',
     replacesJobId: job.id,
   }
   let created

@@ -149,6 +149,10 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
       // auf drei und ein toter Provider endet als "alle Schluessel gesperrt".
       // Die letzte Route hat keinen Nachfolger; dort wird gewartet statt aufgegeben.
       const lastRoute = state.routeIndex >= routes.length - 1
+      // Sind alle Schluessel dieser Route bereits im Cooldown und wartet eine
+      // Alternative, ist Warten Verschwendung: die gedrosselte Route wird
+      // nicht durch wiederholtes Fragen frei.
+      if (error.code === 'keys_busy' && error.allCooling && !lastRoute && await advance(route, 'keys_cooling')) continue
       if (error.code === 'keys_busy' && await waitForSlot({ error, route, limitSeen, lastRoute })) continue
       // `no_key` ist dauerhaft und wartet nicht: naechster Kandidat.
       if (await advance(route, error.code || 'no_key')) continue

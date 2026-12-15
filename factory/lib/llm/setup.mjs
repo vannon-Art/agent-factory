@@ -5,7 +5,7 @@ import { emitEvent } from '../events/emit.mjs'
 import { trace } from '../trace.mjs'
 import { toolDefsFor } from '../tools.mjs'
 import { contractOrNull, resolveCapabilities } from '../tools/defs.mjs'
-import { phaseForJob } from '../tools/job-phase.mjs'
+import { phaseForJob, stageForJob } from '../tools/job-phase.mjs'
 import { createAdvance, resolveRoutes } from './keys.mjs'
 import { fallbackReasonFor } from './fallback-reason.mjs'
 import { guardRouteTools } from './tool-guard.mjs'
@@ -33,8 +33,9 @@ export async function prepareChat({
   // serverseitig; sie ist die einzige Quelle.
   const jobContract = contractOrNull(contract)
   const actualPhase = jobId ? phaseForJob(jobId) : null
+  const actualStage = jobId ? stageForJob(jobId) : null
   const capability = resolveCapabilitySet(role, jobContract, actualPhase)
-  const toolDefs = steps > 0 ? toolDefsFor(role, { contract: jobContract, phase: actualPhase || undefined }) : []
+  const toolDefs = steps > 0 ? toolDefsFor(role, { contract: jobContract, phase: actualPhase || undefined, stage: actualStage || undefined }) : []
   if (steps > 0 && jobId) {
     emitEvent('capability.resolved', {
       jobId,

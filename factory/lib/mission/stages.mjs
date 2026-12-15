@@ -4,6 +4,7 @@
 import { all } from '../db.mjs'
 import { shapeGuide } from '../intake/classify.mjs'
 import { splitMechanical } from '../atomizer.mjs'
+import { STAGE_ROLES } from './stage-roles.mjs'
 import { BATTLE_STAGE } from './battle.mjs'
 import { preflightBlock } from './preflight.mjs'
 import { baselineNote } from './baseline-note.mjs'
@@ -80,21 +81,9 @@ export const PUSH_GATE_TEXT = 'Release-Gate: Push nur mit konfiguriertem Git-Rem
 // versprach, aber keinen Aufrufer hatte; geloescht statt verdrahtet, weil
 // `startMission` die Entscheidung schon traegt.
 
-// Welche Spezialisten eine Stufe tatsaechlich braucht. Vorher war das nur ein
-// Satz Prosa ("adversarial pruefen") bei identischer Rollenmenge fuer alle
-// Stufen; jetzt steht die Rollenabsicht im Prompt und der Graph kann sie tragen.
-// Die Stufe nennt ihre Rollen im Prompt. Damit sie auch als Pruefung gilt,
-// liest sie der Dispatch-Guard; sonst bleibt "kein Code" eine Bitte.
-export const STAGE_ROLES = {
-  'team-meeting': BATTLE_STAGE.panel,
-  plan: ['thinker', 'atomizer'],
-  'plan-review': ['evil-twin', 'red-team', 'static-analyst'],
-  implement: ['code-researcher', 'code-searcher', 'editor', 'crosscheck', 'test-agent'],
-  'adversarial-review': ['red-team', 'static-analyst', 'crosscheck'],
-  harden: ['editor', 'test-agent', 'static-analyst'],
-  'final-gate': ['crosscheck', 'static-analyst'],
-  push: [],
-}
+// Die Stufenrollen stehen in `stage-roles.mjs` (reine Daten, ohne DB-Import),
+// damit Dispatch-Guard, Tool-Definitionen und Prompt dieselbe Tabelle lesen.
+export { STAGE_ROLES } from './stage-roles.mjs'
 
 // Jede Kuerzung traegt ihren Grund und ihre Groesse. Ein Auszug ohne Marker
 // ist eine Luege ueber die Vollstaendigkeit.

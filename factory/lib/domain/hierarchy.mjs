@@ -21,9 +21,14 @@
 // Abteilungs- und auf Teamleiterebene stattfinden kann.
 export const HIERARCHY = {
   orchestrator: ['department-manager', 'thinker', 'atomizer', 'main', 'art-director'],
-  'department-manager': ['team-lead', 'red-team', 'static-analyst', 'evil-twin',
+  // Planer sind auch unterhalb des Orchestrators erreichbar: in Stufe `plan`
+  // sind genau `thinker` und `atomizer` zugelassen, waehrend Manager als
+  // Zwischenebene erlaubt sind. Ohne diesen Pfad lief jede Kette
+  // Orchestrator -> Abteilungsmanager -> Teamlead in eine Sackgasse, weil der
+  // Teamlead keine zulaessige Arbeitsrolle hatte.
+  'department-manager': ['team-lead', 'thinker', 'atomizer', 'red-team', 'static-analyst', 'evil-twin',
     'legacy-shinon', 'legacy-vannon', 'legacy-lhytaria', 'legacy-lillith', 'legacy-jenova'],
-  'team-lead': ['code-researcher', 'code-searcher', 'editor', 'crosscheck',
+  'team-lead': ['thinker', 'atomizer', 'code-researcher', 'code-searcher', 'editor', 'crosscheck',
     'test-agent', 'static-analyst', 'compress', 'evil-twin',
     'git-scout', 'git-rebaser', 'git-conflict-thinker', 'git-integrator',
     'basher', 'harden', 'distill', 'harvest', 'kontext', 'reason',

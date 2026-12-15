@@ -155,10 +155,13 @@ export function providerCapacity(providerId = activeProviderId(), limit = 0) {
     const cap = effectiveCap(limit, s.learnedLimit)
     const used = s.rpm.length + (s.inflight || 0)
     inUse += used
-    // Ein abgelehnter Schluessel liefert keine freien Slots. Sonst bewertet der
-    // Router einen toten Key wie einen freien und schickt Arbeit in einen 401.
-    freeSlots += s.authRejected ? 0 : Math.max(0, cap - used)
-    if (s.cooldownUntil > now) cooldown += 1
+    // Ein abgelehnter oder im Cooldown gebundener Schluessel liefert keine
+    // freien Slots. Sonst bewertet der Router einen toten Key wie einen freien
+    // und schickt Arbeit in einen 401 oder in einen bereits 429-gesperrten
+    // Provider, statt auf eine gesunde Route auszuweichen.
+    const cooling = s.cooldownUntil > now
+    if (cooling) cooldown += 1
+    freeSlots += s.authRejected || cooling ? 0 : Math.max(0, cap - used)
   }
   const total = keys.length * Math.max(1, limit)
   return {
@@ -240,11 +243,18 @@ export async function pickKey(limit, providerId = activeProviderId()) {
       return Math.min(earliest, cooldownAt)
     }, Number.POSITIVE_INFINITY)
     const waitMs = waitFrom(freeAt, now, WINDOW_MS)
+    const active = keys
+      .map((_, index) => m.keys[keyId(providerId, index)])
+      .filter((state) => !state.authRejected)
+    // Alle benutzbaren Schluessel sind bereits im Cooldown: ein Warten auf
+    // diesen Provider bringt erst nach dem Cooldown etwas. Der Aufrufer kann
+    // deshalb sofort auf die naechste Route wechseln, solange es eine gibt.
+    const allCooling = active.length > 0 && active.every((state) => state.cooldownUntil > now)
     const detail = keys.map((_, index) => {
       const state = m.keys[keyId(providerId, index)]
       return `${keyId(providerId, index)}=rpm:${state.rpm.length},inflight:${state.inflight || 0},cap:${capFor(state)},cool:${Math.max(0, state.cooldownUntil - now)}`
     }).join(' ') + (tpmLimit > 0 ? ` tpm:${tpmUsed}/${tpmLimit}` : '') + ` freiIn:${waitMs}`
-    throw Object.assign(new Error(`alle Schluessel gesperrt (${detail})`), { code: 'keys_busy', waitMs })
+    throw Object.assign(new Error(`alle Schluessel gesperrt (${detail})`), { code: 'keys_busy', waitMs, allCooling })
   }
   candidates.sort((a, b) => a.rpm - b.rpm || a.latency - b.latency)
   const chosen = candidates[0].index
