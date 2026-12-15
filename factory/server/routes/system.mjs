@@ -20,6 +20,11 @@ import {
 import { progressionSnapshot, mintCoins, coinView } from '../../lib/progression.mjs'
 import { gachaView, pullGacha } from '../../lib/gacha.mjs'
 import { runSkillBlueprint, resumeSkillRun, getSkillRun, listSkillRuns } from '../../lib/skills/runtime/blueprint.mjs'
+import { getOrBuildProfile, createTestPlan, getTestPlan, listTestPlans, runTestPlan } from '../../lib/project-intelligence/index.mjs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 import { recentSkillActivations } from '../../lib/skills.mjs'
 import { guildSnapshot, setGuildSelection } from '../../lib/guild.mjs'
 import { relationSnapshot } from '../../lib/relation.mjs'
@@ -216,6 +221,45 @@ export async function systemRoutes({ req, res, url, route }) {
     const result = await resumeSkillRun(decodeURIComponent(skillRunRoute[1]))
     if (!result) throw Object.assign(new Error('Skill-Lauf unbekannt'), { code: 'not_found' })
     json(res, 200, result)
+    return true
+  }
+
+  if (route === '/api/projects/profile' && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    json(res, 200, getOrBuildProfile(body?.root || REPO_ROOT, { rebuild: true }))
+    return true
+  }
+
+  if (route === '/api/projects/profile' && req.method === 'GET') {
+    json(res, 200, getOrBuildProfile(url.searchParams.get('root') || REPO_ROOT))
+    return true
+  }
+
+  if (route === '/api/projects/test-plan' && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    json(res, 201, createTestPlan(body?.root || REPO_ROOT, body?.changedFiles))
+    return true
+  }
+
+  if (route === '/api/projects/test-plans' && req.method === 'GET') {
+    json(res, 200, { plans: listTestPlans(clampCount(url.searchParams.get('limit'), 20, 1, 100)) })
+    return true
+  }
+
+  const testPlanRoute = route.match(/^\/api\/projects\/test-plans\/([^/]+)(?:\/(run))?$/)
+  if (testPlanRoute && req.method === 'GET' && !testPlanRoute[2]) {
+    const found = getTestPlan(decodeURIComponent(testPlanRoute[1]))
+    if (!found) throw Object.assign(new Error('Testplan unbekannt'), { code: 'not_found' })
+    json(res, 200, found)
+    return true
+  }
+  if (testPlanRoute && req.method === 'POST' && testPlanRoute[2] === 'run') {
+    requireSameOrigin(req)
+    const result = await runTestPlan(decodeURIComponent(testPlanRoute[1]))
+    if (!result) throw Object.assign(new Error('Testplan unbekannt'), { code: 'not_found' })
+    json(res, 201, result)
     return true
   }
 
