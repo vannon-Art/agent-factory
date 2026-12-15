@@ -354,6 +354,46 @@ try {
   } finally {
     try { fsPI.rmSync(fixture, { recursive: true, force: true }) } catch {}
   }
+
+  // --- 13. Habit Skills: Precalibration, Ticker, Verifizierung ------------
+  const habits = await import('../lib/habit-patterns.mjs')
+  const habitFixture = fsPI.mkdtempSync(pathPI.join(osPI.tmpdir(), 'factory-habit-'))
+  try {
+    fsPI.writeFileSync(pathPI.join(habitFixture, 'package.json'), JSON.stringify({ name: 'habit-fixture', scripts: { test: 'node --test' } }))
+    fsPI.writeFileSync(pathPI.join(habitFixture, 'AGENTS.md'), '# Regeln\nNach jeder Arbeit flow:close ausfuehren. Tests ueber test: pruefen.\n')
+    const pre = habits.precalibrateProject(habitFixture)
+    const keys = pre.created.map((p) => p.patternKey)
+    ok('habit.precalibrate_candidates', keys.includes('workflow:test-chain') && keys.includes('workflow:sammel-flow'), keys.join(','))
+    ok('habit.precalibrate_unverified', pre.created.every((p) => p.status === 'candidate' && p.verified === false), pre.created.map((p) => p.status).join(','))
+    const flow = habits.getPattern('workflow:sammel-flow')
+    ok('habit.provenance_doc', flow?.provenance?.ref === 'AGENTS.md' && flow?.provenance?.needle === 'flow:close', flow?.provenance?.needle || '')
+    habits.recordPatternEvent(flow.id, { kind: 'occurrence', taskId: 't1' })
+    habits.recordPatternEvent(flow.id, { kind: 'occurrence', taskId: 't2' })
+    habits.recordPatternEvent(flow.id, { kind: 'occurrence', taskId: 't2' })
+    habits.recordPatternEvent(flow.id, { kind: 'occurrence', via: 'self', taskId: 't3' })
+    const after = habits.getPattern(flow.id)
+    ok('habit.ticker_no_self_boost', after.ticker.occurrences === 3 && after.ticker.selfEventsIgnored === 1 && after.ticker.distinctTasks.length === 2, `${after.ticker.occurrences}/${after.ticker.selfEventsIgnored}`)
+    let verifyErr = null
+    try { habits.verifyPattern(flow.id, { note: 'geprueft' }) } catch (e) { verifyErr = e }
+    ok('habit.verify_needs_confirmed', verifyErr?.code === 'habit_unverified_evidence', verifyErr?.code || 'none')
+    habits.recordPatternEvent(flow.id, { kind: 'confirmed' })
+    habits.recordPatternEvent(flow.id, { kind: 'false_activation' })
+    const checked = habits.getPattern(flow.id)
+    ok('habit.false_raises_threshold', checked.ticker.effectiveThreshold === 7 && checked.shouldActivate === false, String(checked.ticker.effectiveThreshold))
+    const verified = habits.verifyPattern(flow.id, { note: 'Echte Bestaetigungen in der Arbeitshistorie gesehen' })
+    ok('habit.verified_with_evidence', verified?.status === 'verified' && verified?.verified === true, verified?.status || '')
+    let consentErr = null
+    try { habits.createSkillset({ root: habitFixture, scope: 'fast', consent: false }) } catch (e) { consentErr = e }
+    ok('habit.skillset_consent_gate', consentErr?.code === 'habit_consent_required', consentErr?.code || 'none')
+    const skillset = habits.createSkillset({ root: habitFixture, scope: 'fast', consent: true })
+    ok('habit.skillset_fast_sources', skillset.consent === true && skillset.sourcesUsed.includes('docs') && skillset.budget.modelCalls === 0, skillset.sourcesUsed.join(','))
+    const skillPattern = habits.upsertPattern({ projectKey: habitFixture, patternKey: 'skill:demo-skill', name: 'Demo-Skill', source: 'observed', provenance: { kind: 'activations', count: 3 } })
+    const ticked = habits.tickHabitForSkill('demo-skill', { taskId: 'job-1' })
+    const tickedView = habits.getPattern(skillPattern.id)
+    ok('habit.activation_ticks_pattern', ticked === 1 && tickedView.ticker.occurrences === 1, String(ticked))
+  } finally {
+    try { fsPI.rmSync(habitFixture, { recursive: true, force: true }) } catch {}
+  }
 } finally {
   // Testaufbau: Fehler absichtlich ignoriert
   try { rmSync(TMP, { recursive: true, force: true }) } catch {}

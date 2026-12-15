@@ -21,6 +21,7 @@ import { progressionSnapshot, mintCoins, coinView } from '../../lib/progression.
 import { gachaView, pullGacha } from '../../lib/gacha.mjs'
 import { runSkillBlueprint, resumeSkillRun, getSkillRun, listSkillRuns } from '../../lib/skills/runtime/blueprint.mjs'
 import { getOrBuildProfile, createTestPlan, getTestPlan, listTestPlans, runTestPlan } from '../../lib/project-intelligence/index.mjs'
+import { listPatterns, precalibrateProject, createSkillset, recordPatternEvent, verifyPattern, HABIT_CONSENT_WARNING } from '../../lib/habit-patterns.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -260,6 +261,47 @@ export async function systemRoutes({ req, res, url, route }) {
     const result = await runTestPlan(decodeURIComponent(testPlanRoute[1]))
     if (!result) throw Object.assign(new Error('Testplan unbekannt'), { code: 'not_found' })
     json(res, 201, result)
+    return true
+  }
+
+  if (route === '/api/habits' && req.method === 'GET') {
+    json(res, 200, {
+      patterns: listPatterns(url.searchParams.get('root') || REPO_ROOT, clampCount(url.searchParams.get('limit'), 100, 1, 200)),
+      warning: HABIT_CONSENT_WARNING,
+    })
+    return true
+  }
+
+  if (route === '/api/habits/precalibrate' && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    json(res, 201, precalibrateProject(body?.root || REPO_ROOT, { scope: body?.scope || 'fast' }))
+    return true
+  }
+
+  if (route === '/api/habits/skillset' && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    json(res, 201, createSkillset({ root: body?.root || REPO_ROOT, scope: body?.scope || 'fast', consent: body?.consent === true }))
+    return true
+  }
+
+  const habitRoute = route.match(/^\/api\/habits\/([^/]+)\/(event|verify)$/)
+  if (habitRoute && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    if (habitRoute[2] === 'event') {
+      const result = recordPatternEvent(decodeURIComponent(habitRoute[1]), {
+        kind: body?.kind || 'occurrence', via: body?.via || 'external',
+        taskId: body?.taskId || null, sessionId: body?.sessionId || null,
+      })
+      if (!result) throw Object.assign(new Error('Arbeitsmuster unbekannt'), { code: 'not_found' })
+      json(res, 200, result)
+      return true
+    }
+    const verified = verifyPattern(decodeURIComponent(habitRoute[1]), { note: body?.note || '' })
+    if (!verified) throw Object.assign(new Error('Arbeitsmuster unbekannt'), { code: 'not_found' })
+    json(res, 200, verified)
     return true
   }
 

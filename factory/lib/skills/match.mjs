@@ -10,6 +10,7 @@ import { resolvePoolCapacity, classifyWorkDomain } from './classify.mjs'
 import { detectWorkSpecialization } from './specializations.mjs'
 import { sanitizeSkillDirective, sanitizeSkillPromptLabel } from './sanitize.mjs'
 import { relationComboForAgent } from '../relation.mjs'
+import { tickHabitForSkill } from '../habit-patterns.mjs'
 
 // Die Relation Combo liegt bewusst ausserhalb des 4er-Slots: sie wird aus
 // belegten Fremdbefunden gebaut, nicht besessen und nicht fusioniert. Sie wird
@@ -194,6 +195,10 @@ export function matchAndInjectSkillsForJob(job, agentId) {
           'UPDATE agent_skills SET last_activated_at = ?, activation_count = activation_count + 1 WHERE id = ?',
           at, sk.id,
         )
+        // Habit-Ticker: echte Aktivierung tickert das beobachtete
+        // Arbeitsmuster mit (via 'activation', nie 'self'). Ein Fehler
+        // hier darf die Aktivierung niemals brechen.
+        try { tickHabitForSkill(sk.skillKey, { taskId: job.id, sessionId: job.sessionId || job.session_id || null }) } catch {}
       }
       activations.push({
         id: actId,

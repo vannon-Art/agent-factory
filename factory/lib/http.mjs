@@ -77,6 +77,8 @@ const STATUS_BY_CODE = {
   // Zu wenig Coins ist ein Nutzungsfehler (402), kein Serverfehler: ohne
   // diese Zuordnung meldete der Gacha-Zug einen 500er beim Leerziehen.
   coins_insufficient: 402,
+  habit_consent_required: 400,
+  habit_unverified_evidence: 422,
 }
 
 export function statusFor(error) {
