@@ -93,6 +93,11 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Baseline und Inventar (Gate 0)
         run: npm run test:docs
+      - name: Nachrichten-Pflichtgate (100-Wort-Body, PR-/Merge-Tagebuch)
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then BASE="HEAD~1"; fi
+          node factory/tools/message-gate.mjs --range "$BASE..HEAD"
       - name: Volle Kette (gate-probe, model-health, cast, verify)
         run: npm run test:full
 
