@@ -446,6 +446,14 @@ export function normalizeContract(contract, schema) {
     contract.verdict = 'pass_with_notes'
     changed.push('verdict:partial->pass_with_notes')
   }
+  // Ein Pruefbericht mit Findings, aber ohne verdict, wird aus der Schwere
+  // abgeleitet: major/high/critical/blocks blockieren, alles andere ist ein Vermerk.
+  if (!contract.verdict && Array.isArray(contract.findings) && contract.findings.length) {
+    const severe = new Set(['blocker', 'critical', 'high', 'major', 'block'])
+    const blocking = contract.findings.some((finding) => severe.has(String(finding?.severity || '').toLowerCase()))
+    contract.verdict = blocking ? 'block' : 'pass_with_notes'
+    changed.push(`verdict:derived->${contract.verdict}`)
+  }
   // Ein Pruefbericht mit verdict und findings, aber ohne summary, ist inhaltlich
   // vollstaendig. Die Zusammenfassung wird dann aus dem ersten Finding oder dem
   // Urteil abgeleitet, statt den ganzen Bericht als ungueltig zu verwerfen.
