@@ -224,4 +224,32 @@ export const SKILLS_SQL = `
   );
   CREATE INDEX IF NOT EXISTS skill_run_steps_run ON skill_run_steps(run_id, step_index);
 
+  -- Project Intelligence: deterministische Projektprofile, Testplaene mit
+  -- Snapshot-Hash und strukturierte Testlaeufe (kein Modellaufruf).
+  CREATE TABLE IF NOT EXISTS project_profiles (
+    root TEXT PRIMARY KEY,
+    profile_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS test_plans (
+    id TEXT PRIMARY KEY,
+    root TEXT NOT NULL,
+    adapter TEXT,
+    coverage TEXT NOT NULL,
+    changed_files_json TEXT NOT NULL DEFAULT '[]',
+    plan_json TEXT NOT NULL DEFAULT '{}',
+    snapshot_hash TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS test_plans_created ON test_plans(created_at);
+  CREATE TABLE IF NOT EXISTS test_runs (
+    id TEXT PRIMARY KEY,
+    plan_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    results_json TEXT NOT NULL DEFAULT '[]',
+    started_at TEXT NOT NULL,
+    finished_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS test_runs_plan ON test_runs(plan_id, started_at);
+
 `

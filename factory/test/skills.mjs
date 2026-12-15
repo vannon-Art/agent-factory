@@ -324,6 +324,36 @@ try {
     byId2.good?.finishedAt || '')
   const fetched = getSkillRun('srun-test-fail')
   ok('skills.bp_persisted', fetched?.status === 'failed' && fetched?.steps?.length === 3, fetched?.status)
+
+  // --- 12. Project Intelligence: Profil, Testplan, strukturierter Lauf ----
+  const fsPI = await import('node:fs')
+  const osPI = await import('node:os')
+  const pathPI = await import('node:path')
+  const fixture = fsPI.mkdtempSync(pathPI.join(osPI.tmpdir(), 'factory-pi-'))
+  try {
+    fsPI.mkdirSync(pathPI.join(fixture, 'src'), { recursive: true })
+    fsPI.mkdirSync(pathPI.join(fixture, 'test'), { recursive: true })
+    fsPI.writeFileSync(pathPI.join(fixture, 'package.json'), JSON.stringify({ name: 'fixture', type: 'module', scripts: { test: 'node --test test/widget.test.mjs' } }))
+    fsPI.writeFileSync(pathPI.join(fixture, 'src', 'widget.mjs'), 'export const answer = 42\n')
+    fsPI.writeFileSync(pathPI.join(fixture, 'test', 'widget.test.mjs'), "import { test } from 'node:test'\nimport assert from 'node:assert/strict'\nimport { answer } from '../src/widget.mjs'\ntest('widget', () => assert.equal(answer, 42))\n")
+    const { buildProjectProfile } = await import('../lib/project-intelligence/profile.mjs')
+    const { planForProfile } = await import('../lib/project-intelligence/parser.mjs')
+    const { getOrBuildProfile, createTestPlan, runTestPlan } = await import('../lib/project-intelligence/index.mjs')
+    const prof = buildProjectProfile(fixture)
+    ok('pi.profile_node', prof.language === 'node' && prof.scripts.test?.includes('node --test') && prof.testFiles.includes('test/widget.test.mjs'), prof.language)
+    const planFull = planForProfile(prof, ['src/widget.mjs'])
+    ok('pi.plan_full', planFull.coverage === 'full' && planFull.affectedTests.includes('test/widget.test.mjs'), planFull.coverage)
+    const planPart = planForProfile(prof, ['src/widget.mjs', 'src/orphan.mjs'])
+    ok('pi.plan_partial', planPart.coverage === 'partial' && planPart.unmapped.includes('src/orphan.mjs'), planPart.coverage)
+    const persisted = getOrBuildProfile(fixture)
+    ok('pi.profile_persisted', persisted.language === 'node', persisted.language)
+    const created = createTestPlan(fixture, ['src/widget.mjs'])
+    ok('pi.plan_persisted', Boolean(created.id) && String(created.snapshotHash || '').includes(':'), created.snapshotHash || '')
+    const run = await runTestPlan(created.id)
+    ok('pi.run_pass', run?.status === 'pass' && run.results?.[0]?.exitCode === 0, run?.status || 'none')
+  } finally {
+    try { fsPI.rmSync(fixture, { recursive: true, force: true }) } catch {}
+  }
 } finally {
   // Testaufbau: Fehler absichtlich ignoriert
   try { rmSync(TMP, { recursive: true, force: true }) } catch {}
