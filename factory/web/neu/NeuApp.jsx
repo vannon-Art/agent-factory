@@ -11,6 +11,7 @@ import { jobEvents, levelEvent } from './events.mjs'
 import { playSound, unlockSound } from './sound.mjs'
 import { readSettings, writeSettings, effectiveReduced, vibrate } from './settings.mjs'
 import { Chat } from './Chat.jsx'
+import { WorkspaceMenu } from './WorkspaceMenu.jsx'
 import { Scene } from './Scene.jsx'
 import { Queue } from './Queue.jsx'
 import { Missions } from './Missions.jsx'
@@ -246,6 +247,7 @@ export function NeuApp() {
           {s?.run ? <span title={'Laufende Runtime-Sitzung: ' + s.run}>Run <b>{String(s.run)}</b></span> : null}
         </div>
         <div className="n-head-actions">
+          <WorkspaceMenu sessionId={sessionId} />
           <button
             type="button"
             className={'n-tech-toggle' + (settingsOpen ? ' is-on' : '')}
