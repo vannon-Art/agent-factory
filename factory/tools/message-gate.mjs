@@ -237,7 +237,16 @@ function checkDiary(mergeRef, topicRef) {
   }
   const mergeMessage = String(mergeLog.stdout || '')
   const problems = messageProblem(mergeMessage)
-  const range = topicRef || `${mergeRef}^1..${mergeRef}^2`
+  // Die eingegliederten Commits sind die, die nur ueber den zweiten Eltern-
+  // teil erreichbar sind: `<merge>^1..<merge>^2`. Ein uebergebener Zweig
+  // wird gegen dieselbe Basis gerechnet (merge-base), nicht als ganzer Baum.
+  let range = `${mergeRef}^1..${mergeRef}^2`
+  if (topicRef) {
+    const base = spawnSync('git', ['merge-base', `${mergeRef}^1`, topicRef], { encoding: 'utf8' })
+    if (base.status === 0 && String(base.stdout || '').trim()) {
+      range = `${String(base.stdout).trim()}..${topicRef}`
+    }
+  }
   const sources = gitLogBodies(range)
   problems.push(...diaryProblem(mergeMessage, sources))
   if (problems.length) fail(problems, `Merge ${mergeRef}`)
