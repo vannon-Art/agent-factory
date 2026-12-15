@@ -151,7 +151,7 @@ body { min-height: 100dvh; }
   display: grid; grid-template-columns: auto 1fr; gap: .5rem;
   padding: .5rem .6rem; border-radius: 12px;
   background: rgba(35, 23, 16, .9); border: 1px solid var(--stage-line);
-  border-left-width: 4px; animation: msg-in 240ms ease-out both;
+  border-left-width: 4px; animation: msg-in 240ms cubic-bezier(.22, 1, .36, 1) both;
 }
 .n-msg.is-mine { background: rgba(255, 79, 163, .1); border-color: color-mix(in srgb, var(--accent-shinon) 45%, var(--stage-line)); border-left-color: var(--accent-shinon); }
 .n-msg.tone-run { border-left-color: var(--state-running); }

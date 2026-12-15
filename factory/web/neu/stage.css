@@ -20,7 +20,7 @@
   background: linear-gradient(115deg, transparent 20%, rgba(246, 240, 231, .14) 48%, transparent 62%);
   transform: translateX(-120%);
 }
-.n-scene.enter .n-scene-veil { animation: veil 780ms cubic-bezier(.2, .8, .2, 1) both; }
+.n-scene.enter .n-scene-veil { animation: veil 780ms cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes veil { 60% { transform: translateX(0); } 100% { transform: translateX(120%); } }
 
 .n-scene-head { position: absolute; left: 0; right: 0; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .8rem .5rem; background: linear-gradient(180deg, rgba(13, 8, 5, .72), rgba(13, 8, 5, 0)); pointer-events: none; }
