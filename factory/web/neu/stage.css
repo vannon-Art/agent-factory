@@ -436,3 +436,9 @@
   .n-vn-portrait { width: 52px; height: 52px; }
   .n-vn-text { font-size: .9rem; }
 }
+@media (min-width: 1024px) {
+  /* Chat-Dock (25rem breit, fest rechts) freihalten: die VN-Leiste endet
+     links davon, statt mit ihrem rechten Ende unter dem Dock zu
+     verschwinden (Screenshot-Befund Runde 2). */
+  .n-vn { right: calc(25rem + 2rem); }
+}

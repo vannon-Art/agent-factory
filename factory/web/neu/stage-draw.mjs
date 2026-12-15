@@ -47,6 +47,18 @@ export function drawEdges(ctx, state, tick, reduced = false) {
         ctx.arc(px, py, 2.6, 0, Math.PI * 2)
         ctx.fill()
       }
+      // Pfeilspitze an der Zielseite: die Flussrichtung wird lesbar, statt
+      // nur als leuchtende Linie dazustehen (Referenz: gerichtete
+      // Bogenpfeile). Statisch gezeichnet — auch bei reduzierter Bewegung
+      // bleibt die Richtung Information, kein Dekor.
+      const angle = Math.atan2(b.y - my, b.x - mx)
+      ctx.strokeStyle = 'rgba(220,255,74,0.95)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(b.x - Math.cos(angle - 0.45) * 9, b.y - Math.sin(angle - 0.45) * 9)
+      ctx.lineTo(b.x, b.y)
+      ctx.lineTo(b.x - Math.cos(angle + 0.45) * 9, b.y - Math.sin(angle + 0.45) * 9)
+      ctx.stroke()
     }
   }
 }
@@ -96,8 +108,10 @@ function drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced,
     ctx.stroke()
     ctx.globalAlpha = 1
   }
-  // Sprechblase: kurze Zustandszeile über dem Kopf (Demo bubble).
-  if (speaking && node.stateWord) {
+  // Sprechblase: kurze Zustandszeile über dem Kopf. Zeigen sie alle
+  // arbeitenden Figuren (Referenz: Bubble je aktiver Figur), nicht nur
+  // die eine, die gerade ein Paket empfangen hat.
+  if ((speaking || node.state === 'laeuft') && node.stateWord) {
     ctx.font = '700 9px "JetBrains Mono", monospace'
     const w = ctx.measureText(node.stateWord).width + 16
     ctx.fillStyle = accent
@@ -151,7 +165,7 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
     const caption = node.kind === 'guild'
       ? node.label + ' · ' + node.count
       : node.kind === 'quest'
-        ? (selectedId === node.id ? String(node.label || '').slice(0, 28) : '')
+        ? (selectedId === node.id ? String(node.label || '').slice(0, 28) : node.state === 'laeuft' ? String(node.label || '').slice(0, 14) : '')
         : String(node.label || '').slice(0, 14)
     if (caption) {
       const half = ctx.measureText(caption).width / 2
@@ -161,9 +175,10 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
       })
       if (!collides) {
         // Namensplatte der Referenz: dunkle Pille mit Akzentrand unter
-        // der Figur, damit der Name auf dem Foto lesbar bleibt. Nur
-        // Figuren tragen eine Platte; Gilde/Auftrag bleiben plain.
-        if (node.kind === 'figure') {
+        // der Figur, damit der Name auf dem Foto lesbar bleibt. Figuren
+        // tragen sie immer, laufende Auftraege mit ihrer Kurzzeile —
+        // ruhende Gilde/Auftrag bleiben plain.
+        if (node.kind === 'figure' || (node.kind === 'quest' && node.state === 'laeuft')) {
           const plateW = half * 2 + 16
           ctx.beginPath()
           ctx.roundRect(node.x - plateW / 2, labelY - 11, plateW, 18, 9)

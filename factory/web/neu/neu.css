@@ -230,8 +230,8 @@ body { min-height: 100dvh; }
 /* Technik: Rohdaten je Ansicht, erst nach dem Klick */
 .n-tech {
   position: fixed; inset: 0; z-index: 70;
-  display: grid; grid-template-rows: auto 1fr; gap: .5rem;
-  padding: .8rem; background: rgba(5, 7, 14, .97);
+  display: grid; grid-template-rows: auto auto auto auto; align-content: start; gap: .5rem;
+  padding: .8rem; overflow-y: auto; background: var(--stage-void);
 }
 .n-tech-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--stage-line); padding-bottom: .5rem; }
 .n-tech-head strong { font-family: var(--font-mono), monospace; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
@@ -259,6 +259,11 @@ body { min-height: 100dvh; }
 .n-tech-policy p { margin: 0; font-size: .84rem; }
 .n-tech-policy ul { margin: .1rem 0 0; padding-left: 1.1rem; display: grid; gap: .2rem; font-size: .8rem; color: var(--ink-secondary); }
 .n-exp-badge { font-family: var(--font-mono), monospace; font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; padding: .05rem .4rem; border-radius: 999px; border: 1px solid var(--state-blocked); color: var(--state-blocked); }
+/* Quellen-Zusammenfassung ueber dem Roh-JSON: Einstieg statt JSON-Wand. */
+.n-tech-sources { display: grid; gap: .3rem; margin: .2rem 0 0; padding: 0; list-style: none; }
+.n-tech-sources li { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; padding: .45rem .6rem; border: 1px solid var(--stage-line); border-radius: 10px; font-size: .82rem; color: var(--ink-secondary); }
+.n-tech-sources code { font-family: var(--font-mono), monospace; color: var(--ink-primary); }
+.n-tech-raw summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-size: .84rem; color: var(--ink-secondary); }
 
 @media (min-width: 720px) {
   .n-head { grid-template-columns: auto 1fr auto; }
