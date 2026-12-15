@@ -22,9 +22,13 @@
   Commits (was, warum, Beleg). Ein PR-Body fasst alle Commits des PR in
   einem Body zusammen und nennt jeden Commit mit seiner Kopfzeile
   (`npm run gate:message:pr -- <nummer>`). **Der Merge-Body ist das
-  Dev-Tagebuch**: er enthält die PR- und Commit-Bodies der eingegliederten
-  Commits wörtlich — `flow:close` baut ihn automatisch, das Gate prüft ihn
-  mit `--diary`. Pre-Push und CI prüfen den Push-Bereich mit `--range`.
+  Dev-Tagebuch in Prosa-Kurzgeschichten-Form**: Kopf „Dev-Tagebuch: …“,
+  dann je Schritt „Schritt N (Hash): Kopfzeile“, der Body wörtlich, eine
+  Begründung mit Warum-Wort (weil/denn/damit/darum/deshalb/sonst/ohne/um
+  zu) und die Liste „Geaenderte Dateien: …“ aus `diff-tree` —
+  `flow:close` baut ihn automatisch, das Gate prüft ihn mit `--diary`
+  (`diaryProblem` in `factory/tools/message-gate.mjs`). Pre-Push und CI
+  prüfen den Push-Bereich mit `--range`.
 - **`Generated with`/`Co-Authored-By`-Trailer sind verboten** — im Kopf, im
   Rumpf, in Merge- und in PR-Nachrichten. Der Hook blockt sie ohne Ausnahme.
 - Menschliche und agentische Änderungen gehen auf einen Themenzweig und werden
