@@ -45,6 +45,9 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
   const [agentFilter, setAgentFilter] = useState('')
   const [timeFilter, setTimeFilter] = useState('alle')
   const [target, setTarget] = useState('')
+  const [modelPin, setModelPin] = useState('')
+  const [modelGroups, setModelGroups] = useState([])
+  const [activeModel, setActiveModel] = useState(null)
   const [preview, setPreview] = useState(null)
   const listRef = useRef(null)
   const stick = useRef(true)
@@ -87,6 +90,30 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
     return () => { cancelAnimationFrame(raf); clearTimeout(late) }
   }, [visible.length])
 
+  // Modell-Pool aus der Konfiguration der Runtime: nur aktivierte
+  // Pool-Modelle, gruppiert je Provider. Die Gueltigkeit eines Pins
+  // entscheidet weiter die Runtime beim Absenden (serve-seitig geprueft).
+  useEffect(() => {
+    let alive = true
+    req('/api/config')
+      .then((data) => {
+        if (!alive) return
+        setActiveModel(data?.model || null)
+        const groups = (Array.isArray(data?.providers) ? data.providers : [])
+          .map((provider) => ({
+            id: provider.id,
+            name: provider.name || provider.id,
+            models: (Array.isArray(provider.models) ? provider.models : [])
+              .filter((model) => model && model.enabled && model.pool && model.id)
+              .map((model) => model.id),
+          }))
+          .filter((group) => group.models.length)
+        setModelGroups(groups)
+      })
+      .catch(() => { if (alive) setModelGroups([]) })
+    return () => { alive = false }
+  }, [])
+
   // Auto-Vorschau: die Intake-Klassifikation der Runtime nennt Rolle und
   // Grund, bevor der Auftrag lautet. Nur Anzeige — die Auswahl selbst
   // trifft weiter das Routing beim Absenden (Auto) oder der Nutzer (manuell).
@@ -118,7 +145,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
     const value = text.trim()
     if (!value || busy) return
     setText('')
-    onSend(value, target || undefined)
+    onSend(value, target || undefined, modelPin || undefined)
   }
 
   const quick = (value) => {
@@ -162,12 +189,24 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
         </div>
       ) : null}
       <form className="n-composer" onSubmit={submit}>
-        <label className="n-target-row">Agent
-          <select id="n-task-target" aria-label="Agentenauswahl für neuen Auftrag: Auto nutzt das Routing" value={target} onChange={(event) => setTarget(event.target.value)}>
-            <option value="">Auto (Routing)</option>
-            {agentOptions.map((option) => <option key={option.role} value={option.role}>{option.name}</option>)}
-          </select>
-        </label>
+        <div className="n-choice-row">
+          <label className="n-target-row">Agent
+            <select id="n-task-target" aria-label="Agentenauswahl für neuen Auftrag: Auto nutzt das Routing" value={target} onChange={(event) => setTarget(event.target.value)}>
+              <option value="">Auto (Routing)</option>
+              {agentOptions.map((option) => <option key={option.role} value={option.role}>{option.name}</option>)}
+            </select>
+          </label>
+          <label className="n-target-row">Modell
+            <select id="n-task-model" aria-label="Modellwahl für neuen Auftrag: Auto nutzt das Routing, ein Pin fixiert das Modell" value={modelPin} onChange={(event) => setModelPin(event.target.value)}>
+              <option value="">Auto{activeModel ? ' (aktiv: ' + activeModel + ')' : ''}</option>
+              {modelGroups.map((group) => (
+                <optgroup key={group.id} label={group.name}>
+                  {group.models.map((model) => <option key={model} value={model}>{model}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        </div>
         {!target && preview ? (
         <p className="n-note" role="status">Auto-Vorschau: <b>{preview.role ? nameFor(preview.role) : 'kein Auftrag erkannt'}</b>{preview.lane ? ' · ' + preview.lane : ''}{preview.reason ? ' · ' + preview.reason : ''}</p>
         ) : null}
