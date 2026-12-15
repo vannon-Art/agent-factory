@@ -290,7 +290,7 @@ export async function dispatchJobs(context = {}, args = {}) {
   const entries = entriesFrom(args)
   inheritAcceptance(entries)
   const stage = get('SELECT m.stage FROM jobs j JOIN missions m ON m.id = j.mission_id WHERE j.id = ?', context.jobId)?.stage || ''
-  if (stage === 'plan-review' && managerRole !== 'department-manager') {
+  if (stage === 'plan-review' && !['department-manager', 'orchestrator'].includes(managerRole)) {
     throw new Error(`Stufe plan-review: ${managerRole} ist Pruefrolle und delegiert nicht weiter; liefere das Pruefergebnis als Contract.`)
   }
   const limitProblem = planChildLimitProblem(managerRole, context, entries, stage)
