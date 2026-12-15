@@ -427,8 +427,11 @@ export const NATIVE_SUITES = [
   // 4f. Control Plane Ende-zu-Ende auf der echten DB: Klassifikation, Replan,
   //     parallele Zweige, Eskalation, Recovery, verifizierter Abschluss.
   { key: 'controlPlaneE2e', script: 'control-plane-e2e.mjs', estMs: 1600 },
-  // P3: Event-Choreografien, Prioritaeten, Coalescing und Reduced Motion.
-  //     Heisst `ui-scheduler.mjs`: `scheduler.mjs` gehoert der Control Plane (B7).
+  // P3: Event-Choreografien, Prioritaeten, Schritt-Dauern und Reduced Motion
+  //     des UI-Animations-Schedulers (`factory/ui/scheduler.js`). Heisst
+  //     `ui-scheduler.mjs` / Key `uiScheduler`: `scheduler.mjs` gehoert der
+  //     Control Plane (B7, Key `scheduler` oben).
+  { key: 'uiScheduler', script: 'ui-scheduler.mjs', estMs: 300, fast: true },
   // 4g. Nachtrag 07.12.2026: Suiten, die vorher NUR ueber ein npm-Skript liefen
   //     und damit in keinem Gate und keinem Tiefenlauf auftauchten. Eine rote
   //     Suite, die niemand faehrt, ist schlimmer als eine rote im Runner.
