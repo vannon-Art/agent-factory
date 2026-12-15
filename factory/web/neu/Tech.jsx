@@ -151,6 +151,48 @@ function HabitsSection() {
   )
 }
 
+// Atomisierung (Kern 1): Research und mechanische Vorpruefung laufen
+// deterministisch ohne Modell; die Pakete zeigen Scope, Rechte und
+// Vorpruefungs-Status je Datei. Unbekannt bleibt unbekannt.
+function AtomizerSection() {
+  const [goal, setGoal] = useState('')
+  const [result, setResult] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const run = async () => {
+    setBusy(true); setError(null)
+    try { setResult(await req('/api/atomize', { method: 'POST', body: JSON.stringify({ goal }) })) }
+    catch (failure) { setError(failure.message) } finally { setBusy(false) }
+  }
+  return (
+    <section className="n-tech-policy" aria-label="Atomisierung">
+      <p><b>Atomisierung.</b> Research, Arbeitspakete und mechanische Vorprüfung ohne Modelllauf.</p>
+      <div className="n-row">
+        <input aria-label="Auftragsziel für die Atomisierung" placeholder="Ziel, z. B. Skill-Runtime erweitern" value={goal} onChange={(event) => setGoal(event.target.value)} />
+        <button type="button" className="n-primary" disabled={busy} onClick={run}>{busy ? 'Prüft …' : 'Atomisieren + Vorprüfung'}</button>
+      </div>
+      {error ? <p className="n-note n-note-bad" role="status">{error}</p> : null}
+      {result ? (
+        <>
+          <p className="n-note" role="status">
+            {result.id}: {result.summary.packages} Pakete · Vorprüfung {result.summary.precheckPassed}× ok, {result.summary.precheckFailed}× nicht ok · Research {result.research.filesScanned} Dateien, {result.research.hitCount} Treffer{result.research.unknown ? ' · Research unbekannt' : ''}
+          </p>
+          <ul className="n-ws-list">
+            {result.packages.slice(0, 10).map((pkg) => (
+              <li key={pkg.id}>
+                <div>
+                  <b>{pkg.scope[0]}</b>
+                  <span>{pkg.precheck.ok ? 'Vorprüfung ok' : 'Vorprüfung nicht ok'} · Rechte {pkg.rights.join(', ')} · Kontext {pkg.contextRefs.length} Referenzen</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </section>
+  )
+}
+
 export function Tech({ open, onClose, view, status, progression, board, forum, agents, health }) {
   const closeRef = useRef(null)
   useEffect(() => {
@@ -192,6 +234,7 @@ export function Tech({ open, onClose, view, status, progression, board, forum, a
       </section>
       <ProjectSection />
       <HabitsSection />
+      <AtomizerSection />
       <ul className="n-tech-sources" aria-label="Quellen-Zusammenfassung">
         {payload.quellen.map((entry) => (
           <li key={entry.pfad}><code>{entry.pfad}</code><span>{sourceSummary(entry)}</span></li>

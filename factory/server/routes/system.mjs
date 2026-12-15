@@ -22,6 +22,7 @@ import { gachaView, pullGacha } from '../../lib/gacha.mjs'
 import { runSkillBlueprint, resumeSkillRun, getSkillRun, listSkillRuns } from '../../lib/skills/runtime/blueprint.mjs'
 import { getOrBuildProfile, createTestPlan, getTestPlan, listTestPlans, runTestPlan } from '../../lib/project-intelligence/index.mjs'
 import { listPatterns, precalibrateProject, createSkillset, recordPatternEvent, verifyPattern, HABIT_CONSENT_WARNING } from '../../lib/habit-patterns.mjs'
+import { atomizeProject, getAtomizeRun } from '../../lib/atomizer.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -302,6 +303,21 @@ export async function systemRoutes({ req, res, url, route }) {
     const verified = verifyPattern(decodeURIComponent(habitRoute[1]), { note: body?.note || '' })
     if (!verified) throw Object.assign(new Error('Arbeitsmuster unbekannt'), { code: 'not_found' })
     json(res, 200, verified)
+    return true
+  }
+
+  if (route === '/api/atomize' && req.method === 'POST') {
+    requireSameOrigin(req)
+    const body = await bodyOf(req)
+    json(res, 201, atomizeProject({ root: body?.root || REPO_ROOT, goal: body?.goal || '', changedFiles: body?.changedFiles ?? null, terms: body?.terms || [] }))
+    return true
+  }
+
+  const atomizeRoute = route.match(/^\/api\/atomize\/([^/]+)$/)
+  if (atomizeRoute && req.method === 'GET') {
+    const found = getAtomizeRun(decodeURIComponent(atomizeRoute[1]))
+    if (!found) throw Object.assign(new Error('Atomize-Lauf unbekannt'), { code: 'not_found' })
+    json(res, 200, found)
     return true
   }
 
