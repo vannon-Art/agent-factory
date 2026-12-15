@@ -224,12 +224,16 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     await trace('continuation.limit_reached', { jobId: job.id, role: job.role, depth, quelle: source })
     return null
   }
-  if (!repairAutoAllowed(job.session_id)) {
+  let approvals = []
+  try { approvals = JSON.parse(job.approvals || '[]') } catch { approvals = [] }
+  // Die edit-Freigabe am Job ist die Schreibentscheidung des Betreibers fuer
+  // genau diesen Arbeitsbaum (schreibbarer Workspace oder Repo-Bindung) —
+  // sie traegt die Fortsetzung wie das Session-Opt-in. Ohne sie bliebe ein
+  // Repo-Job ganz ohne Session fuer immer offen stehen.
+  if (!repairAutoAllowed(job.session_id) && !approvals.includes('edit')) {
     await trace('continuation.approval_pending', { jobId: job.id, role: job.role, quelle: source })
     return null
   }
-  let approvals = []
-  try { approvals = JSON.parse(job.approvals || '[]') } catch { approvals = [] }
   const preview = String(job.result_preview || '').slice(0, 3000)
   const grund = contractFailed
     ? `Fortsetzung von ${job.id} nach Vertragsfehler (Exit ${job.exit}): Der Contract war ungueltig (${String(job.contract_error).slice(0, 300)}). Korrigiere die Contract-Ausgabe (valides JSON nach CONTRACT:) und liefere Patch plus Evidenz erneut ab.`
@@ -251,6 +255,10 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     approvals,
     sessionId: job.session_id || undefined,
     workspace: job.workspace || '',
+    // Die Repo-Bindung wandert mit, aber nur ohne Session-Workspace: eine
+    // Mission traegt ihre Bindung selbst, und Queue verweigert repo plus
+    // Workspace zu Recht als zwei konkurrierende Ziele.
+    repo: job.session_id ? undefined : (job.repo_id || undefined),
     replacesJobId: job.id,
   }
   let created

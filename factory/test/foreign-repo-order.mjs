@@ -74,6 +74,7 @@ const { createSession } = await import('../lib/session-repo.mjs')
 const { enqueue } = await import('../lib/job-queue.mjs')
 const { jobFromRow } = await import('../lib/records.mjs')
 const { prepareTurn } = await import('../lib/orchestrator/turn/setup.mjs')
+const { queueOpenContinuation } = await import('../lib/self-repair.mjs')
 const { flowRoutes } = await import('../server/routes/flow.mjs')
 const { systemRoutes } = await import('../server/routes/system.mjs')
 const { githubRoutes } = await import('../server/routes/github.mjs')
@@ -202,6 +203,18 @@ await prepareTurn(repoTurn)
 ok('job_repo.turn_binds_worktree',
   repoTurn.job.factoryWorktree === path.resolve(cloneDir) && repoTurn.job.workspaceRoot === path.resolve(cloneDir),
   `worktree=${repoTurn.job.factoryWorktree}, root=${repoTurn.job.workspaceRoot}`)
+// Autonome Fortsetzung: ein offener Repo-Job (blocked/96) mit edit-Freigabe
+// bekommt seinen Folgejob ohne Session-Opt-in — und der Folgejob traegt
+// dieselbe Repo-Bindung weiter, sonst stuende er wieder im falschen Baum.
+run("UPDATE jobs SET state = 'blocked', exit = 96 WHERE id = ?", repoEditor.id)
+const continuation = await queueOpenContinuation(repoEditor.id, { source: 'test' })
+ok('job_repo.continuation_spawned', Boolean(continuation?.id) && continuation.id !== repoEditor.id,
+  `continuation=${continuation?.id || 'keine'}`)
+ok('job_repo.continuation_keeps_repo', continuation?.repoId === repo.id && continuation?.replacesJobId === repoEditor.id,
+  `repoId=${continuation?.repoId}, ersetzt=${continuation?.replacesJobId}`)
+const continuationAgain = await queueOpenContinuation(repoEditor.id, { source: 'test' })
+ok('job_repo.continuation_deduped', continuationAgain?.id === continuation?.id && continuationAgain?.deduped === true,
+  `again=${continuationAgain?.id}, deduped=${continuationAgain?.deduped}`)
 // Lesen im gebundenen Klon: echte Klone liegen unter factory/data und sind
 // dort absolut geschuetzt — relativ zum Arbeitsbaum darf das die Lesewege
 // nicht sperren, sonst sieht der Editor seine eigenen Zieldateien nicht.
