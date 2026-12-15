@@ -225,7 +225,7 @@
 }
 @media (max-width: 719px) {
   .n-quests { width: 68%; max-height: 26%; overflow-y: auto; }
-  .n-legend { right: .6rem; left: .6rem; top: 2.6rem; }
+  .n-legend { right: .6rem; left: .6rem; top: 2.6rem; max-height: 6.75rem; }
   .n-select-card { top: 6.4rem; bottom: auto; left: .6rem; right: .6rem; width: auto; }
 }
 @media (min-width: 720px) {

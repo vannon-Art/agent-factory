@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { buildAgentCard, readHistory, writeHistory } from './agent-card-model.mjs'
-import { shortTime } from './api.js'
+import { req, shortTime } from './api.js'
 
 // Eine Wahrheit je Figur: dieselbe Karte oeffnet aus Graph, Legende und
 // Figuren-Szene. Werte stehen oben und getrennt von der Lore; was die Runtime
@@ -76,11 +76,24 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
   const [error, setError] = useState(null)
   const [techOpen, setTechOpen] = useState(false)
   const [tab, setTab] = useState('details')
+  const [relation, setRelation] = useState(null)
   const closeRef = useRef(null)
   const boxRef = useRef(null)
 
   // Wechselt die Figur, gilt ihr eigener Verlauf (eine Wahrheit je Figur).
   useEffect(() => { setHistory(readHistory(storage, role)); setTab('details') }, [role]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Belegte Beziehungen dieser Instanz (/api/relation, read-only). Ein
+  // fehlender Vertrag oder eine leere Antwort bleibt sichtbar leer —
+  // die Karte erfindet keine Rivalität und keinen Fokus.
+  useEffect(() => {
+    let alive = true
+    const actorId = card.provider.agentId || card.canonicalRole
+    req('/api/relation?actorId=' + encodeURIComponent(actorId))
+      .then((data) => { if (alive) setRelation(data) })
+      .catch(() => { if (alive) setRelation(null) })
+    return () => { alive = false }
+  }, [card.provider.agentId, card.canonicalRole])
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -148,6 +161,12 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
 
         {tab === 'details' ? (
           <>
+        <dl className="n-card-tech" aria-label="Instanz">
+          <div><dt>Persona-ID</dt><dd>{card.personaId}</dd></div>
+          <div><dt>Runtime-Agent-ID</dt><dd>{card.provider.agentId || 'unbekannt'}</dd></div>
+          <div><dt>Owner</dt><dd>{card.relations.owner || 'unbekannt'}</dd></div>
+          <div><dt>Bilanz</dt><dd>{card.stats ? (card.stats.cleanJobs ?? 'unbekannt') + ' sauber · ' + (card.stats.failedExperiences ?? 'unbekannt') + ' Fehlversuche · ' + (card.stats.delegations ?? 'unbekannt') + ' Delegationen' : 'unbekannt'}</dd></div>
+        </dl>
         {/* Charakterbogen: Ganzkörper oder Silhouette, Antrieb, Bogen, Zitate.
             Die Silhouette blendet in die Figur über; danach steht sie ruhig. */}
         <section className="n-card-self" aria-label="Charakterbogen">
@@ -211,14 +230,18 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
 
         {tab === 'skills' ? (
         <section className="n-card-skills" aria-label="Fähigkeiten">
-          <h3>Fähigkeiten <small>{card.skills.length ? card.skills.length + ' gemeldet' : 'keine gemeldet'}</small></h3>
+          <h3>Fähigkeiten <small>{card.skills.length ? card.skills.length + ' gemeldet' : 'keine gemeldet'}{card.specialization ? ' · Pool: ' + card.specialization : ''}</small></h3>
           {card.skills.length ? (
             <ul className="n-skill-list">
               {card.skills.map((skill) => (
                 <li key={skill.id}>
                   <b>{skill.name}</b>
                   <span>{skill.level === null ? 'Stufe unbekannt' : 'Stufe ' + skill.level}</span>
+                  <span>{skill.specialization || card.specialization || 'Spezialisierung unbekannt'}</span>
                   <p>{skill.effect || 'Wirkung nicht gemeldet — als wirkungslos gekennzeichnet, bis die Runtime sie belegt.'}</p>
+                  {(skill.xp !== null || skill.activations !== null || skill.quality !== null) ? (
+                    <small>{[skill.xp !== null ? skill.xp + ' XP' : null, skill.activations !== null ? skill.activations + ' Aktivierungen' : null, skill.quality !== null ? 'Ø-Qualität ' + skill.quality.toFixed(2) : null].filter(Boolean).join(' · ')}</small>
+                  ) : null}
                   {skill.lastUsed ? <small>zuletzt {shortTime(skill.lastUsed) || skill.lastUsed}</small> : null}
                 </li>
               ))}
@@ -244,6 +267,21 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
               ))}
             </div>
           ) : <p className="n-card-note">Keine weitere Figur in dieser Gilde gemeldet. Rivalität wird nicht angezeigt, wenn die Runtime sie nicht meldet.</p>}
+          {relation ? (
+            <dl className="n-card-tech" aria-label="Belegte Beziehungen aus der Runtime">
+              <div><dt>Fokus</dt><dd>{relation.state?.focus ?? 'unbekannt'} (Schwelle {relation.state?.threshold ?? 'unbekannt'})</dd></div>
+              <div><dt>Als Reviewer belegt</dt><dd>{Array.isArray(relation.asReviewer) ? relation.asReviewer.length : 'unbekannt'}</dd></div>
+              <div><dt>Als Maker belegt</dt><dd>{Array.isArray(relation.asMaker) ? relation.asMaker.length : 'unbekannt'}</dd></div>
+              <div><dt>Rivalität</dt><dd>{relation.rivalry ? 'gemeldet' : 'keine gemeldet'}</dd></div>
+            </dl>
+          ) : <p className="n-card-note">Relationsdaten für diese Instanz werden geladen oder sind nicht gemeldet.</p>}
+          {Array.isArray(relation?.state?.lessons) && relation.state.lessons.length ? (
+            <ul className="n-card-evidence">
+              {relation.state.lessons.slice(0, 6).map((lesson, index) => (
+                <li key={index}>{typeof lesson === 'string' ? lesson : (lesson?.category || lesson?.reason || lesson?.label || 'Lerneintrag')}</li>
+              ))}
+            </ul>
+          ) : null}
         </section>
         ) : null}
 
@@ -257,6 +295,13 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
               ))}
             </ul>
           ) : <p className="n-card-note">Noch kein geprüfter Verlauf für diese Figur gemeldet.</p>}
+          {Array.isArray(card.milestones) && card.milestones.length ? (
+            <ul className="n-card-evidence">
+              {card.milestones.slice(0, 8).map((milestone, index) => (
+                <li key={index}>{'Meilenstein: ' + (typeof milestone === 'string' ? milestone : (milestone?.label || milestone?.title || milestone?.id || 'ohne Titel'))}</li>
+              ))}
+            </ul>
+          ) : null}
         </section>
         ) : null}
 
