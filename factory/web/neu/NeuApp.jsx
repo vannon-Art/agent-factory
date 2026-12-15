@@ -269,6 +269,18 @@ export function NeuApp() {
           <span>Stimmung <b>{frictionWord}</b></span>
           {s?.run ? <span title={'Laufende Runtime-Sitzung: ' + s.run}>Run <b>{String(s.run)}</b></span> : null}
         </div>
+        <nav className="n-head-nav" aria-label="Hauptnavigation">
+          {[
+            ['Übersicht', 'chat', () => setView('chat'), 'Bühne und Feed'],
+            ['Agenten', 'figures', () => setView('figures'), 'Agentenpool'],
+            ['Jobs', 'quests', () => setView('quests'), 'Warteschlange und Aufträge'],
+            ['Netzwerk', 'missions', () => setView('missions'), 'Missionen und Battles der Agenten'],
+          ].map(([label, id, action, hint]) => (
+            <button key={id} type="button" className={view === id ? 'is-on' : ''} aria-current={view === id ? 'page' : undefined} aria-label={label + ': ' + hint} onClick={action}>{label}</button>
+          ))}
+          <button type="button" className={techOpen ? 'is-on' : ''} aria-expanded={techOpen} aria-label="Tracing: Technik und Ereignisse" onClick={() => setTechOpen((value) => !value)}>Tracing</button>
+          <button type="button" className={settingsOpen ? 'is-on' : ''} aria-expanded={settingsOpen} aria-label="Konfiguration: Einstellungen" onClick={() => { unlockSound(); setSettingsOpen((value) => !value) }}>Konfiguration</button>
+        </nav>
         <div className="n-head-actions">
           <WorkspaceMenu sessionId={sessionId} />
           <button

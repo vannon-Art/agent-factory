@@ -16004,6 +16004,63 @@ function pi() {
 							}) : null
 						]
 					}),
+					/* @__PURE__ */ (0, I.jsxs)("nav", {
+						className: "n-head-nav",
+						"aria-label": "Hauptnavigation",
+						children: [
+							[
+								[
+									"Übersicht",
+									"chat",
+									() => r("chat"),
+									"Bühne und Feed"
+								],
+								[
+									"Agenten",
+									"figures",
+									() => r("figures"),
+									"Agentenpool"
+								],
+								[
+									"Jobs",
+									"quests",
+									() => r("quests"),
+									"Warteschlange und Aufträge"
+								],
+								[
+									"Netzwerk",
+									"missions",
+									() => r("missions"),
+									"Missionen und Battles der Agenten"
+								]
+							].map(([e, t, r, i]) => /* @__PURE__ */ (0, I.jsx)("button", {
+								type: "button",
+								className: n === t ? "is-on" : "",
+								"aria-current": n === t ? "page" : void 0,
+								"aria-label": e + ": " + i,
+								onClick: r,
+								children: e
+							}, t)),
+							/* @__PURE__ */ (0, I.jsx)("button", {
+								type: "button",
+								className: i ? "is-on" : "",
+								"aria-expanded": i,
+								"aria-label": "Tracing: Technik und Ereignisse",
+								onClick: () => a((e) => !e),
+								children: "Tracing"
+							}),
+							/* @__PURE__ */ (0, I.jsx)("button", {
+								type: "button",
+								className: o ? "is-on" : "",
+								"aria-expanded": o,
+								"aria-label": "Konfiguration: Einstellungen",
+								onClick: () => {
+									ct(), s((e) => !e);
+								},
+								children: "Konfiguration"
+							})
+						]
+					}),
 					/* @__PURE__ */ (0, I.jsxs)("div", {
 						className: "n-head-actions",
 						children: [
