@@ -302,3 +302,161 @@ Spezifikation; UI- und Runtime-Arbeit werden nicht vermischt.
   Netzwerk-Label in der Kopfzeile gegen die tatsächliche Ansicht ehrlich
   halten.
 
+## Zielkriterien (vollständiger Katalog)
+
+Status-Legende: **ERFÜLLT** = auf `sammel` vorhanden und verifiziert ·
+**TEILWEISE** = Grundlage vorhanden, Kriterium nicht vollständig erfüllt ·
+**OFFEN** = noch zu bauen, zuständiger Workstream in Klammern ·
+**BLOCKED** = Umgebung/ Voraussetzungen fehlen. Gamification darf
+Arbeitsweise real beeinflussen, aber nie eine künstliche Qualitätsgrenze
+erzeugen: Kein Kriterium darf Arbeit ohne sachlichen Grund blockieren,
+und kein Fortschritt wird erfunden.
+
+### Kern 1: Atomisierung und mechanische Kontrolle
+
+- [ ] Research vor Bearbeitung: relevante Dateien, Funktionen, Exports,
+  Variablen/Typen, Importe, Abhängigkeiten, Schnittstellen/Contracts,
+  Tests, Doku und bekannte Fehler werden ermittelt; Unbekanntes bleibt
+  `unknown`/`unverified`, nie plausible Vermutung als Referenz. (Runtime)
+- [ ] Granulare Arbeitspakete mit engem Scope, konkreter Aufgabe,
+  benötigtem Kontext, Abhängigkeiten, erwartetem Ergebnis,
+  Abnahmekriterien, betroffenen Bereichen, erforderlichen Rechten und
+  verfügbaren Belegen. (Runtime)
+- [ ] Dynamische Granularität: Einfaches nimmt den kurzen Weg, Komplexes
+  wird ausreichend zerlegt; verfügbare Agenten und mechanische Skills
+  werden berücksichtigt. Keine Sieben-Schritte-Pflicht für Einzeiler. (Runtime)
+- [ ] Mechanische Vorprüfung vor dem Coding: Import existiert, Symbol
+  existiert und ist exportiert, Signaturen stimmen, Dateien und
+  Abhängigkeiten existieren, keine Contract-Widersprüche, betroffene
+  Tests benannt. (Runtime)
+- [x] TEILWEISE: Contracts und Evidenz existieren als Runtime-Eingangstore
+  (Job-Contracts, Output-Nachweise, XP nur bei verifiziertem Abschluss).
+- [x] TEILWEISE: Editor-Kette ist ansatzweise vorhanden (Researcher/
+  Editor/Reviewer-Rollen, Mission-Stufen plan→review→implement→adversarial
+  →harden→final-gate→push); die vollständige Kette Research → Atomisierung
+  → mechanische Analyse → Contract → Bearbeitung → mechanische
+  Verifikation → unabhängige Prüfung → Abnahme ist offen. (Runtime)
+
+### Kern 2: Executable Skills und Runtime-Automatisierung
+
+- [ ] Gemeinsame Skill-Ausführung: versionierter Blueprint,
+  Executor-Registry, Abhängigkeitsgraph, parallel ausführbare Schritte,
+  deterministische Ein-/Ausgaben, persistente Run-Zustände,
+  Ressourcenbudgets, Deduplizierung, Wiederaufnahme, Ergebnisreferenzen,
+  Evidenz und Evaluation. (Runtime)
+- [ ] Execution Skills und Habit Skills laufen in derselben Skill-Runtime;
+  Unterschied nur in Zweck und Entstehung. (Runtime)
+- [ ] Execution-Skills für Testanalyse/-ausführung, Code-/Dependency-
+  Parsing, Import-/Exportprüfung, Contract-Prüfung, Evidenzsammlung,
+  Kontextaufbereitung, Regressionserkennung und Build-Validierung. (Runtime)
+- [ ] Skripte werden nicht unkontrolliert aus dynamischen Dateinamen
+  geladen; Plugins nur über registrierte, geprüfte Schnittstellen.
+  Berechtigungen stehen außerhalb des Prompts und sind technisch
+  kontrollierbar; ein Skill erzeugt nie selbst neue Rechte. (Runtime/Vertrag)
+- [x] TEILWEISE: Deterministische Registry vorhanden
+  (`factory/lib/skills/runtime/index.mjs`); `runSkillSet()` führt aber
+  noch keine vollständigen Verarbeitungsketten aus.
+- [ ] Deterministische Arbeit löst keine Modellanfrage aus; Modell nur bei
+  echter semantischer Notwendigkeit. Skill-Outjob wird evidenzbasiert
+  zur Kuration ausgelöst statt routinemäßig nach jedem Job. (Runtime)
+
+### Project Intelligence und automatisches Testsystem
+
+- [ ] Projektprofil bei Workspace-Registrierung: Technologien, Struktur,
+  Testframeworks und -befehle, Build-Konfiguration, Testdateien,
+  Import-/Abhängigkeitsgraphen, dokumentierte Prüfverfahren, CI,
+  relevante Historie — weitgehend ohne Modellaufrufe. (Runtime)
+- [ ] Projekt-Testparser-Plugin mit einheitlichem Adaptervertrag:
+  Framework-Erkennung, Konfigurationsinterpretation, Testabhängigkeiten,
+  betroffene Tests, Testgraphen, sichere Ausführungspläne, strukturierte
+  Ergebnisse, Erkennung veralteter Prüfpläne. Factory-Testmechanismus
+  (`factory/test/scope.mjs`) weiterentwickeln, nicht zur Universalanalyse
+  erklären. Beginn: Node.js. (Runtime)
+- [ ] Automatische Testausführung nach tatsächlichen Änderungen:
+  Unabhängiges parallel, Abhängiges sequenziell, gemeinsame Ressourcen
+  geschützt; unbekannte Shell-Konstrukte werden nicht blind zerlegt;
+  unvollständige Abhängigkeitsanalyse führt nie zu falscher Freigabe;
+  vollständig geprüft vs. nur teilweise geprüft ist sichtbar. (Runtime)
+- [ ] Isolation: Jeder Testlauf auf unveränderlichem Snapshot mit Hash,
+  getrennt von aktiven Agenten-Workspaces; kein agenteneigenes `sleep`/
+  Polling; zentrale Runtime verwaltet Prozesszustände und liefert
+  Ergebnisse über Events/Queue/Manager-Wakeup zugestellt mit
+  exakten Fehlerstellen, Zeilen, Stacktraces, Exit-Codes,
+  Snapshot-Hash und Evidenzreferenzen; vollständige Logs archiviert. (Runtime)
+
+### Adaptive Habit Skills und individuelles Nutzerlernen
+
+- [ ] Lokale Precalibration: erkannte Muster aus Code, Doku und Historie
+  als ausdrücklich **unverifizierte** Kandidaten mit Herkunft, Triggern
+  und Schwellen; Vermutung wird nie als gemessene Gewohnheit dargestellt. (Runtime)
+- [ ] API-gestützte Skillset-Erstellung nur nach ausdrücklicher
+  Nutzerfrage mit Kostenwarnung; Umfänge Fast (Doku + aktuelle Historie),
+  Deep (+ Quellcodeanalyse, vollständige Historie, Doku/Code-Abgleich),
+  Full (+ zugängliche GitHub-Aktivität); Zugriffsgrenze der gewählten
+  Stufe wird nie überschritten; API-Budget und genutzte Quellen sichtbar. (Runtime/UI)
+- [ ] Persistente Ticker mit Vorkommen, Aufgaben/Sessions, Aktualität,
+  Erfolgshäufigkeit, Fehl-/Bestätigungsaktivierungen, Nutzen,
+  eingesparter Agentenzeit/API-Aufrufen, Basis- und adaptiver Schwelle,
+  Verifikationsstatus. Wiederholung allein verifiziert nicht;
+  Fehlaktivierungen senken die Aktivierungswahrscheinlichkeit; kein
+  Selbstverstärken durch eigene Ausführungen. (Runtime)
+- [ ] Datentrennung: Nutzer-/Projektmuster getrennt von Agenteninstanz-
+  Fähigkeiten und deren persönlichen Learnings. (Runtime/Vertrag)
+- [x] TEILWEISE: Telemetrie-Grundlage vorhanden (Skill-Aktivierungen,
+  XP-Historie, Relations-Fokus) und in der UI sichtbar; Ticker-Logik,
+  Precalibration und Skillset-Erstellung sind offen.
+
+### Kern 3: Gacha, Agenten und echte Progression
+
+- [x] ERFÜLLT: Starterteam (Shinon, Vannon, Lhytaria, Lillith, Jenova) ist
+  von Beginn an verfügbar und produktiv einsetzbar — Ziehen ist nie
+  Voraussetzung für grundlegende Arbeit.
+- [ ] Agentenkarten als Persona-Rohlinge: Bild, Name, Lore, Basisrolle,
+  Klassen-/Berechtigungsvorlage, Seltenheit, mögliches Skill-Loadout.
+  Rekrutierung erzeugt neue persistente Runtime-Identität; Memory und
+  Learnings beginnen unabhängig. (Runtime + UI)
+- [ ] Klassen als Berechtigungsvorlagen, technisch durchgesetzt:
+  erlaubte Unterrollen, Fach-/Prüfungsscopes, max. direkte Unteragenten,
+  Rekursion, Hierarchietiefe, parallele Agenten, Delegationsverhalten.
+  Seltenheit und Skills erweitern niemals Rechte. Orchestrierung bleibt
+  standardmäßig automatisch, granular konfigurierbar wenn gewünscht. (Runtime)
+- [x] ERFÜLLT: XP entstehen nur aus nachweisbaren Job-Ergebnissen
+  (bestehende Regeln); 4 XP = 1 Coin über eigenen idempotenten
+  Coin-Ledger mit Herkunftsreferenz je Rolle (Replay-sicher über
+  Zielstand im Belegschlüssel, keine Mehrfachprägung).
+- [ ] Coins zum Ziehen: atomare Abbuchung mit Belegschlüssel, kein
+  negativer Kontostand bei Parallel-Zügen, idempotente Requests.
+  (Runtime-Zieh-Schnittstelle, dann UI)
+- [ ] Seltenheit steuert Start-Skill-Vererbung (fusionierte Skills
+  bestehender Agenten als Startausstattung mit definierter
+  Wahrscheinlichkeit) — Spezifikation ab 6.5 nur teilweise überliefert;
+  vor Umsetzung Wortlaut klären. (Runtime)
+- [x] ERFÜLLT: Jenova ohne freigegebenes Produktionsbild zeigt neutrales
+  Glyph statt Proto-Gesicht oder geliehener Figur; übrige Kernfiguren
+  nutzen freigegebene Assets (Status `keep` in `ASSET-SOURCES.json`).
+
+### Querschnitt: Architektur, Workstreams und Abnahme
+
+- [x] ERFÜLLT: Keine zweite Runtime, keine zweite UI, keine zweite
+  Wahrheit für Jobs/Skills/Identitäten/Progression; Runtime bleibt
+  Quelle der Wahrheit, UI steuert nur über Schnittstellen.
+- [x] ERFÜLLT: Arbeit ausschließlich über `sammel` als Integrationsbasis
+  mit Themenzweigen, Merge-Push je Slice, Nachrichten-/Diary-Gates.
+- [ ] UI- und Runtime-Workstream getrennt (UI: `factory/web/`,
+  `factory/ui/`, UI-Tests/Doku; Runtime: `factory/lib/`, `factory/server/`);
+  gemeinsame Verträge in `factory/shared/` nur nach Abstimmung; vor
+  Änderungen an parallel bearbeiteten Dateien SHA-256 prüfen und neu
+  lesen. Reihenfolge: Runtime-Härtung → Büro 2.0 UI-only → Integration.
+- [x] ERFÜLLT: Visual Truth Loop als Abnahmeform — gerenderte Anwendung
+  prüfen (Preview/Chromium + Vision), Interaktionen tatsächlich
+  ausführen, Animationen in Eintritt/Bewegung/Ende beobachten,
+  Typografie/Semantik/Responsive prüfen; Status ausschließlich
+  PASS/FAIL/BLOCKED/NOT TESTED.
+- [ ] BLOCKED (Umgebung): `npm run assets:check` läuft in dieser
+  Windows-Node-Umgebung vorbestehend nicht (ESM-Pfadfehler);
+  In-App-Preview-Werkzeuge sind in der WhatsApp-Session nicht verfügbar
+  (per Chromium+Vision ersetzt; formale Preview-Abnahme offen).
+- [x] ERFÜLLT: Ehrlichkeitsregeln der UI — unbekannt bleibt unbekannt,
+  Fehler heißt gescheitert, keine erfundenen Metriken/Aktivitäten/
+  Beziehungen, fehlende Werte nie als Null.
+
