@@ -104,6 +104,7 @@ export async function runToolCalls(calls, {
   workspaceRoot,
   workspaceName,
   workspaceReadOnly,
+  factoryWorktree,
   executeTool = execTool,
 } = {}) {
   const prepared = (Array.isArray(calls) ? calls : []).map((call) => {
@@ -136,7 +137,7 @@ export async function runToolCalls(calls, {
     const toolStarted = performance.now()
     try {
       const result = await executeTool(item.name, item.args, {
-        role, jobId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly, approvals,
+        role, jobId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly, factoryWorktree, approvals,
       })
       emitStage('tool', performance.now() - toolStarted, { jobId, sessionId, role, extra: { tool: item.name, ok: true } })
       await trace('tool.call', {

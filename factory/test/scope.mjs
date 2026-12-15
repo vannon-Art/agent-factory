@@ -106,6 +106,13 @@ export const AREAS = Object.freeze({
     prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs', 'factory/lib/store.mjs', 'factory/lib/debug-status.mjs', 'factory/lib/debug/', 'factory/server/debug.mjs', 'factory/server/debug-page.mjs', 'factory/server/routes/debug.mjs'],
     suites: ['runtimeMode', 'auth', 'authRead', 'controlPlaneE2e', 'hooks', 'daemonIdentity', 'rpmClock', 'ereignisSprache', 'workspaceRegistry', 'workspaceIsolation', 'baselineGate', 'debugInterface'],
   },
+  debug: {
+    // Der zweite Listener und seine Bausteine: Recorder/Parser/Puffer unter
+    // lib/debug, Statusbericht, Debug-CLI und die /api/debug-Routen. Ohne
+    // Eintrag bricht jeder Bereichslauf mit "Datei ohne Bereich" ab.
+    prefixes: ['factory/lib/debug/', 'factory/lib/debug-status.mjs', 'factory/tools/debug-status.mjs', 'factory/server/debug.mjs', 'factory/server/debug-page.mjs', 'factory/server/routes/debug.mjs'],
+    suites: ['debugInterface'],
+  },
   // Doku und Inventar: kein Fachverhalten, aber Gate 0 misst genau ihre
   // Bytes. Ein Doku-Commit ohne diesen Bereich liefe nie durch eine Pruefung.
   docs: {

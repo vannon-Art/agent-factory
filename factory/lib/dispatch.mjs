@@ -254,6 +254,8 @@ export async function dispatchJobs(context = {}, args = {}) {
   const { enqueueBatch } = await import('./orchestrator.mjs')
   let planned = null
   const created = await enqueueBatch([], {
+    workspace: context.workspaceName || '',
+    sessionId: context.sessionId || null,
     // Nur dieser Pfad darf Kind-Jobs anlegen. Der Guard in enqueueBatch
     // weist jeden direkten `parentId`-Insert ab, auch aus einem Tool.
     allowChildren: true,

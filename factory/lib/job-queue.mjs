@@ -244,7 +244,13 @@ export async function enqueueBatch(inputs = [], options = {}) {
   if (batchWorkspaces.size > 1) {
     throw Object.assign(new Error('Batch ueber mehrere Workspaces ist nicht erlaubt'), { code: 'bad_request', feld: 'workspace' })
   }
-  const batchWorkspace = [...batchWorkspaces][0] || ''
+  // Guard-only batches (e.g. manager dispatch) start with no input rows. Keep
+  // their transaction in the caller's store instead of silently switching to
+  // the global database before the guard has materialized its inputs.
+  const sessionWorkspace = options.sessionId ? workspaceOfSession(options.sessionId) : null
+  const batchWorkspace = batchWorkspaces.size
+    ? [...batchWorkspaces][0] || ''
+    : String(options.workspace || sessionWorkspace || '')
   const jobs = withWorkspace(batchWorkspace, () => tx(() => {
     const finalInputs = options.guard ? options.guard() : list
     // Dieselben Caps wie an der HTTP-Tuer (domain/job-input.mjs). Mission,

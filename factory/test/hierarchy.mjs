@@ -31,7 +31,7 @@ try {
   await init()
   const { createSession } = await import('../lib/session-repo.mjs')
   const { execTool, toolDefsFor, HIERARCHY } = await import('../lib/tools.mjs')
-  const { all, get, run } = await import('../lib/db.mjs')
+  const { all, get, run, withWorkspace } = await import('../lib/db.mjs')
 
   ok('hierarchy.roles', ['orchestrator', 'department-manager', 'team-lead'].every((r) => (HIERARCHY[r] || []).length), JSON.stringify(HIERARCHY))
   ok('hierarchy.tool_orchestrator', toolDefsFor('orchestrator').some((t) => t.function.name === 'dispatch_job'))
@@ -73,6 +73,42 @@ try {
   ok('hierarchy.editor_writable_workspace', writable.readOnly === false && (await readFile(path.join(writableRoot, 'proof.txt'), 'utf8')) === 'freigegeben', JSON.stringify(writable))
   if (previousWorkspaces === undefined) delete process.env.FACTORY_WORKSPACES
   else process.env.FACTORY_WORKSPACES = previousWorkspaces
+
+  // A guarded manager batch starts empty; it must retain the session's
+  // workspace store while the guard validates the parent and creates children.
+  const previousDispatchWorkspaces = process.env.FACTORY_WORKSPACES
+  process.env.FACTORY_WORKSPACES = `Edit=${writableRoot}|rw`
+  const workspaceSession = createSession({ name: 'Workspace-Dispatch-Beweis', project: 'factory', workspace: 'Edit' })
+  withWorkspace('Edit', () => run(
+    `INSERT INTO jobs(id, role, task, state, created_at, session_id, workspace)
+     VALUES ('job-parent-edit', 'orchestrator', 'Workspace-Parent', 'running', ?, ?, 'Edit')`,
+    new Date().toISOString(),
+    workspaceSession.id,
+  ))
+  let workspaceChild = null
+  let workspaceDispatchError = ''
+  try {
+    workspaceChild = await withWorkspace('Edit', () => execTool('dispatch_job', {
+      role: 'department-manager',
+      task: 'Pruefe den Workspace-gebundenen Dispatch.',
+      acceptance: 'Kindauftrag liegt im selben Workspace-Store wie seine Parent-Session.',
+    }, { role: 'orchestrator', jobId: 'job-parent-edit', sessionId: workspaceSession.id, workspaceName: 'Edit' }))
+  } catch (error) {
+    workspaceDispatchError = String(error?.message || error)
+  }
+  const workspaceChildRow = workspaceChild
+    ? withWorkspace('Edit', () => get('SELECT role, parent_id, session_id, workspace FROM jobs WHERE id = ?', workspaceChild.id))
+    : null
+  const leakedChild = workspaceChild
+    ? withWorkspace('', () => get('SELECT id FROM jobs WHERE id = ?', workspaceChild.id))
+    : null
+  ok('hierarchy.workspace_dispatch',
+    !workspaceDispatchError && workspaceChild?.role === 'department-manager' &&
+    workspaceChildRow?.parent_id === 'job-parent-edit' && workspaceChildRow?.session_id === workspaceSession.id &&
+    workspaceChildRow?.workspace === 'Edit' && leakedChild === null,
+    workspaceDispatchError || JSON.stringify({ workspaceChild, workspaceChildRow, leakedChild }))
+  if (previousDispatchWorkspaces === undefined) delete process.env.FACTORY_WORKSPACES
+  else process.env.FACTORY_WORKSPACES = previousDispatchWorkspaces
 
   const session = createSession({ name: 'Hierarchie-Beweis', project: 'factory' })
   run(

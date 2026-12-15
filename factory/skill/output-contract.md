@@ -34,6 +34,7 @@ Regeln:
   `blocked`, `invalid_input`, `invalid_output`.
 - `summary` ist nicht leer und behauptet nichts, was nicht belegt ist.
 - `evidence` ist eine Liste; jeder Eintrag nennt `path` und, sobald eine Zeile existiert, `line` und `note`. Fuer Missionsstufen muss mindestens ein Eintrag als `datei:zeile` im Arbeitsbaum aufloesbar sein; bei reinen Denkrollen ohne Evidenzpflicht darf die Liste leer bleiben, dann bleibt `summary` entsprechend vorsichtig.
+- `evidence`-Eintraege sind immer Objekte der Form `{ "path": "relativer/pfad", "line": 1, "note": "..." }`, niemals Strings. Ein Eintrag wie `"src/index.ts:78"` oder ein Satz als Eintrag wird von der Runtime als `evidence_entry` abgelehnt — auch wenn der Pfad stimmt.
 - Nur ein solcher Block, als letzter JSON-Block. Kein JSON in Fliesstext.
 - `board` ist Pflicht, nicht Dekoration: `state`, `summary`, die drei Arrays
   `openTasks`, `knownIssues`, `checked` und `handoff`. Die Runtime prueft das
