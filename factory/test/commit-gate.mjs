@@ -176,12 +176,28 @@ check('commit.message_gate_merge_header', merge.status === 0, `Exit ${merge.stat
 const mergeShort = message('Merge: Zweig x in sammel eingegliedert.\n')
 check('commit.message_gate_merge_requires_diary', mergeShort.status === 1 && /mindestens 100/.test(output(mergeShort)), `Exit ${mergeShort.status}: ${output(mergeShort)}`)
 // Tagebuch-Pruefung als reine Funktion: der Body muss die Quell-Bodies
-// woertlich enthalten, sonst ist der Merge kein Tagebuch.
+// woertlich enthalten, jeden Schritt mit Kopfzeile nennen, jede Datei
+// nennen und je Schritt eine Begruendung tragen — sonst ist der Merge
+// kein Tagebuch, sondern eine Aufzaehlung ohne Geschichte.
 const { diaryProblem } = await import('../tools/message-gate.mjs')
-const diaryOk = diaryProblem('Merge: Zweig x in sammel eingegliedert.\n\nTagebuch.\n\nDer Quell-Body steht hier woertlich drin.', [{ hash: 'abc1234', body: 'Der Quell-Body steht hier woertlich drin.' }])
+const diaryBodyText = 'Der Schritt aendert die Datei, weil das Gate sonst still durchlaeuft.'
+const diaryOk = diaryProblem(
+  `Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: Schritt 1 (abc1234): Der Schritt aendert die Datei.\n\n${diaryBodyText}\n\nGeaenderte Dateien: factory/tools/message-gate.mjs.`,
+  [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: diaryBodyText, files: ['factory/tools/message-gate.mjs'] }],
+)
 check('commit.message_gate_diary_contains_bodies', diaryOk.length === 0, diaryOk.join('; ') || 'woertlich enthalten')
-const diaryMissing = diaryProblem('Merge: Zweig x in sammel eingegliedert.\n\nNur eine Zusammenfassung ohne die Bodies.', [{ hash: 'abc1234', body: 'Der Quell-Body steht hier woertlich drin.' }])
-check('commit.message_gate_diary_missing_blocks', diaryMissing.length === 1 && /Tagebuch/.test(diaryMissing[0]), diaryMissing.join('; ') || 'kein Befund')
+const diaryMissing = diaryProblem('Merge: Zweig x in sammel eingegliedert.\n\nNur eine Zusammenfassung ohne die Bodies.', [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: diaryBodyText, files: ['factory/tools/message-gate.mjs'] }])
+check('commit.message_gate_diary_missing_blocks', diaryMissing.length > 0 && diaryMissing.some((p) => /Tagebuch/.test(p)), diaryMissing.join('; ') || 'kein Befund')
+const diaryNoFile = diaryProblem(
+  `Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: Schritt 1 (abc1234): Der Schritt aendert die Datei.\n\n${diaryBodyText}`,
+  [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: diaryBodyText, files: ['factory/tools/message-gate.mjs'] }],
+)
+check('commit.message_gate_diary_names_files', diaryNoFile.length === 1 && /Datei/.test(diaryNoFile[0]), diaryNoFile.join('; ') || 'kein Befund')
+const diaryNoReason = diaryProblem(
+  'Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: Schritt 1 (abc1234): Der Schritt aendert die Datei.\n\nDie Datei wurde geaendert und der Test laeuft.\n\nGeaenderte Dateien: factory/tools/message-gate.mjs.',
+  [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: 'Die Datei wurde geaendert und der Test laeuft.', files: ['factory/tools/message-gate.mjs'] }],
+)
+check('commit.message_gate_diary_requires_reason', diaryNoReason.length === 1 && /Begruendung/.test(diaryNoReason[0]), diaryNoReason.join('; ') || 'kein Befund')
 const commitMsg = readFileSync(path.join(ROOT, '.githooks', 'commit-msg'), 'utf8')
 check('commit.commit_msg_hook',
   /message-gate\.mjs/.test(commitMsg) && (statSync(path.join(ROOT, '.githooks', 'commit-msg')).mode & 0o111) !== 0,
