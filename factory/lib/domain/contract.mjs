@@ -435,6 +435,14 @@ export function normalizeContract(contract, schema) {
     changed.push('board.state:complete->done')
     contract.board.state = 'done'
   }
+  // Ein Pruefbericht mit verdict und findings, aber ohne summary, ist inhaltlich
+  // vollstaendig. Die Zusammenfassung wird dann aus dem ersten Finding oder dem
+  // Urteil abgeleitet, statt den ganzen Bericht als ungueltig zu verwerfen.
+  if (typeof contract.summary !== 'string' || !contract.summary.trim()) {
+    const first = Array.isArray(contract.findings) ? contract.findings[0] : null
+    const fallback = first?.problem || first?.required_correction || contract.verdict
+    if (fallback) { contract.summary = String(fallback).trim().slice(0, 400); changed.push('summary:derived') }
+  }
   // Modelle liefern scope/acceptance gern als Liste. Der Katalog verlangt
   // einen String, und alle nachgelagerten Verbraucher lesen einen String —
   // also wird die Liste hier, vor der Validierung, zu einem String gefuegt.
