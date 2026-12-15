@@ -173,7 +173,7 @@ Ich streiche „Demut“.
 
 ### ⇢ Delegation und Verantwortung
 
-Der Heartbeat schiebt eine Mission weiter, sobald der Delegationsbaum einer Stufe terminal ist. Ein wartendes Kind ist **offen, nicht gescheitert**: Exit `96` als `partial` hält den Stamm am Leben und macht den Parent `complete_with_warnings` (Exit `0`); `blocked` blockiert weiter. Wer `96` als Fehlschlag liest, tötet den Baum an einem Blatt, das nur auf Eingang wartet.
+Der Heartbeat schiebt eine Mission weiter, sobald der Delegationsbaum einer Stufe terminal ist. Ein wartendes Kind ist **offen, nicht gescheitert**: Exit `96` als `partial` hält den Stamm am Leben und macht den Parent `complete_with_warnings` (Exit `0`); `blocked` blockiert weiter. Wer `96` als Fehlschlag liest, tötet den Baum an einem Blatt, das nur auf Eingang wartet. Bleibt ein eigenständiger Job mit Exit `96` offen oder scheitert er am Vertrag (Exit `95`/`88` mit benanntem `contract_error`), spawnt der Heartbeat eine Fortsetzung mit gleicher Rolle, Session und Workspace, verlinkt über `replaces_job_id`; die Kette ist auf drei Generationen begrenzt und läuft nur mit Auto-Repair-Opt-in oder Schreibrecht im Workspace.
 
 ### ↯ Eskalation
 
@@ -218,7 +218,7 @@ Das ist die Ordnung. Sie hält, solange niemand die Werkzeuge anfasst. Dann komm
 
 Die Factory arbeitet nicht direkt im Originalcode. Jeder Workspace läuft in einem eigenen Git-Worktree mit eigener Datenbank (`factory/data/stores/<id>/factory.db`); der globale Store (`factory/data/factory.db`) hält Registry, Schlüssel-Overlay, Gilde und Events. Ein Schreiber ist der Daemon; die UI redet nur HTTP, der MCP-Server startet den Daemon bei Bedarf.
 
-Änderungen entstehen als Patches: JSON über `factory/patch.mjs`, Ziel nur unter `FACTORY_PATCH_ROOT`, kein Shell-Ersatz. Übernommen wird ein Patch nur mit Freigabe — automatisch bei definiertem Schreibrecht im Workspace oder per ausdrücklicher Freigabe. Werkzeuge sind standardmäßig read-only; Rechte vergibt die Runtime über Rollen und Capabilities, nicht der Prompt.
+Änderungen entstehen als Patches: JSON über `factory/patch.mjs`, Ziel nur unter `FACTORY_PATCH_ROOT`, kein Shell-Ersatz. Übernommen wird ein Patch nur mit Freigabe — automatisch bei definiertem Schreibrecht im Workspace oder per ausdrücklicher Freigabe. Analyse-Rollen sind read-only; der Editor hat im schreibbaren Workspace Schreibrecht und eine Workspace-Shell. Die einheitliche Factory-Shell bevorzugt bash (Linux und Windows/Git Bash) mit Fallbacks `/bin/sh`, PowerShell und `cmd.exe`, nennt ihre Version im Ergebnis und sperrt gesperrte Pfade, Runtime-Dateien für Schreibzugriffe sowie Git- und Veröffentlichungsbefehle. Rechte vergibt die Runtime über Rollen und Capabilities, nicht der Prompt.
 
 > <img src="docs/assets/readme/cast-vannon.png" width="88" align="right" alt="">
 >

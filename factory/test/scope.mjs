@@ -68,6 +68,7 @@ export const AREAS = Object.freeze({
   tools: {
     prefixes: [
       'factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs',
+      'factory/lib/hooks.mjs', 'factory/lib/paths.mjs',
       // Die Editor-Shell und ihre Runtime/Policy sind Werkzeuge, keine
       // Orchestrator-Logik; ihre Rechte und Testlaeufe pruefen hooks,
       // tool-calls und preflight.
@@ -124,7 +125,7 @@ export const AREAS = Object.freeze({
     // Konfiguration der Oberfläche (Agenten-Definition, Repo-Skills,
     // Live-Preview). Sie ändern kein Fachverhalten, gehören aber benannt
     // hierher, statt den Lauf zu brechen.
-    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE', '.github/agents/', '.github/skills/', '.vscode/'],
+    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'factory/hooks/', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE', '.github/agents/', '.github/skills/', '.vscode/'],
     suites: ['baselineGate'],
   },
   identity: {

@@ -1,6 +1,5 @@
 // Factory_tool: interne Werkzeugfassade. Terminal nur nach sichtbarer
 // Nutzerfreigabe; kein Modell kann sich seine Freigabe selbst erteilen.
-import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -12,6 +11,8 @@ import { assertSessionActive } from './session-repo.mjs'
 import { gitPublishVerb } from './hooks.mjs'
 import { trace } from './trace.mjs'
 import { matchIntent } from './chat/intent.mjs'
+import { runShellCommand } from './shell-runtime.mjs'
+import { shellCommandDenial } from './shell-guard.mjs'
 
 export const FACTORY_ACTIONS = new Set([
   'workspace', 'permissions', 'request_permission', 'run_command',
@@ -231,47 +232,39 @@ export function safeEnv(source = process.env, { home = '' } = {}) {
 
 // Der Terminalpfad selbst. Fuer den Test direkt aufrufbar: ein Test gegen eine
 // Kopie der Env-Regeln beweist nicht, was das Kind wirklich sieht.
-export function runTerminal(command, cwd) {
-  return new Promise((resolve) => {
-    const started = Date.now()
-    const home = createIsolatedHome()
-    let stdout = ''
-    let stderr = ''
-    let settled = false
-    let child
-    const finish = (result) => {
-      if (settled) return
-      settled = true
-      clearTimeout(timer)
-      // Das leere HOME verschwindet mit dem Aufruf; was ein Werkzeug dort
-      // ablegt, ueberlebt den Befehl nicht. Ein Fehler beim Raeumen ist kein
-      // Befund: der Prozess ist schon fertig.
-      try { rmSync(home, { recursive: true, force: true }) } catch {}
-      resolve({ durationMs: Date.now() - started, ...result })
+export async function runTerminal(command, cwd) {
+  const home = createIsolatedHome()
+  try {
+    // Dieselbe Factory-Shell wie die Editor-Shell: bash bevorzugt, sonst
+    // /bin/sh, PowerShell oder cmd. Kein Login, kein geerbtes HOME.
+    const result = await runShellCommand({
+      command,
+      cwd,
+      env: safeEnv(process.env, { home }),
+      timeoutMs: TIMEOUT_MS,
+      maxOutput: MAX_OUTPUT,
+    })
+    return {
+      durationMs: result.durationMs,
+      ok: result.ok,
+      exit: result.exit ?? null,
+      timeout: Boolean(result.timedOut),
+      stdout: result.stdout || '',
+      stderr: result.stderr || '',
+      error: result.error || null,
+      shell: result.shell || '',
+      shellFile: result.shellFile || '',
+      shellVersion: result.shellVersion || '',
     }
-    const timer = setTimeout(() => {
-      // Aufraeumen beim Timeout: SIGKILL auf einen toten Prozess ist kein Fehler.
-      try { child?.kill('SIGKILL') } catch {}
-      finish({ ok: false, exit: null, timeout: true, stdout, stderr: `${stderr}\n[Timeout ${TIMEOUT_MS} ms]`.trim() })
-    }, TIMEOUT_MS)
+  } finally {
+    // Aufraeumen: das leere HOME verschwindet mit dem Aufruf; was ein Werkzeug
+    // dort ablegt, ueberlebt den Befehl nicht.
     try {
-      // `-c` statt `-lc`: PATH steht in `env`, eine Login-Shell bringt fuer die
-      // Aufloesung nichts. Sie liest aber `/etc/profile` und `~/.profile` ein —
-      // genau die Dateien, in denen Key-Setups und Credential-Helper stehen.
-      // Mit leerem HOME ist der zweite Teil tot; `-l` wuerde nur den ersten
-      // wieder aufmachen.
-      child = spawn(process.env.FACTORY_SHELL || (process.platform === 'win32' ? 'bash' : '/bin/sh'), ['-c', command], {
-        cwd, env: safeEnv(process.env, { home }), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
-      })
-    } catch (error) {
-      finish({ ok: false, exit: null, error: error.message, stdout: '', stderr: '' })
-      return
+      rmSync(home, { recursive: true, force: true })
+    } catch {
+      // Aufraeumen: ein bereits entferntes HOME ist kein Fehler.
     }
-    child.stdout.on('data', (chunk) => { stdout = (stdout + chunk.toString('utf8')).slice(0, MAX_OUTPUT * 2) })
-    child.stderr.on('data', (chunk) => { stderr = (stderr + chunk.toString('utf8')).slice(0, MAX_OUTPUT * 2) })
-    child.on('error', (error) => finish({ ok: false, exit: null, error: error.message, stdout, stderr }))
-    child.on('close', (code) => finish({ ok: code === 0, exit: code, stdout: stdout.slice(0, MAX_OUTPUT), stderr: stderr.slice(0, MAX_OUTPUT) }))
-  })
+  }
 }
 
 export async function runFactoryCommand(args = {}, context = {}) {
@@ -284,6 +277,9 @@ export async function runFactoryCommand(args = {}, context = {}) {
   const workspaceName = String(args.workspace || context.workspaceName || session.workspace || '')
   const workspace = workspaceName ? getWorkspace(workspaceName) : null
   if (workspace?.readOnly) throw Object.assign(new Error('Workspace ist read-only; Terminal-Schreibzugriff ist gesperrt'), { code: 'bad_request' })
+  const root = path.resolve(workspace?.root || context.workspaceRoot || ROOT)
+  const shellDenied = shellCommandDenial({ command, root, blockGit: false })
+  if (shellDenied) throw Object.assign(new Error(shellDenied), { code: 'bad_request' })
   const key = commandKey(command)
   const grant = findGrant({ sessionId: session.id, workspace: workspaceName, commandExact: normalizeCommand(command) })
   if (!grant) {
@@ -294,11 +290,12 @@ export async function runFactoryCommand(args = {}, context = {}) {
       message: `Ich kann „${key}“ noch nicht ausfuehren. Dafuer brauche ich einmal deine Zustimmung im Freigabefenster.` }
   }
   run('UPDATE tool_grants SET uses = uses + 1 WHERE id = ?', grant.id)
-  const result = await runTerminal(command, workspace?.root || context.workspaceRoot || ROOT)
+  const result = await runTerminal(command, root)
   await trace('factory.terminal', { jobId: context.jobId || null, sessionId: session.id, commandKey: key, scope: grant.scope,
-    exit: result.exit, dauerMs: result.durationMs, timeout: Boolean(result.timeout) })
+    exit: result.exit, dauerMs: result.durationMs, timeout: Boolean(result.timeout), shell: result.shell, shellVersion: result.shellVersion })
   return { status: result.ok ? 'ok' : 'failed', commandKey: key, workspace: workspaceName || '/project', exit: result.exit,
-    durationMs: result.durationMs, timeout: Boolean(result.timeout), stdout: result.stdout, stderr: result.stderr, error: result.error || null }
+    durationMs: result.durationMs, timeout: Boolean(result.timeout), stdout: result.stdout, stderr: result.stderr, error: result.error || null,
+    shell: result.shell || '', shellFile: result.shellFile || '', shellVersion: result.shellVersion || '' }
 }
 
 export function requestContractChange(args = {}, context = {}) {

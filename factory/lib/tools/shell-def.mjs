@@ -4,7 +4,7 @@ export const SHELL_TOOL_DEF = {
   type: 'function',
   function: {
     name: 'shell',
-    description: 'Fuehrt einen Shell-Befehl im Workspace aus (nur Editor): Tests, Syntaxpruefung, Build, git diff. Kein Commit/Push; Arbeitsverzeichnis im Workspace; sanitisierte Umgebung, Timeout.',
+    description: 'Fuehrt einen Shell-Befehl ueber die einheitliche Factory-Shell im Workspace aus (nur Editor): Tests, Syntaxpruefung, Build. Normale Dateiaenderungen im Workspace sind erlaubt; gesperrte Pfade und Runtime-Dateien bleiben geschuetzt, Git-/Veroeffentlichungsbefehle sind gesperrt; sanitisierte Umgebung, Timeout, Shell-Version im Ergebnis.',
     parameters: {
       type: 'object',
       properties: {

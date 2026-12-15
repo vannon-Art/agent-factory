@@ -206,7 +206,7 @@ async function rightsVerdict({ tool, args = {}, context = {} } = {}) {
 const PRE_GUARDS = [
   {
     name: 'rolle-werkzeug',
-    check({ tool, context = {} }) {
+    check({ tool, args = {}, context = {} }) {
       const role = String(context.role || '').toLowerCase()
       if (!KNOWN_TOOLS.has(tool)) return deny(`unbekanntes Werkzeug: ${tool}`)
       if (!role) return deny('Rolle fehlt; ohne Rolle gibt es kein Werkzeug')
@@ -217,7 +217,7 @@ const PRE_GUARDS = [
       if (TEST_TOOLS.has(tool) && role !== 'test-agent') {
         return deny(`run_test nur fuer test-agent, nicht fuer ${role}`)
       }
-      const shellDenial = shellDenialReason(tool, context); if (shellDenial) return deny(shellDenial)
+      const shellDenial = shellDenialReason(tool, context, args); if (shellDenial) return deny(shellDenial)
       if ((MANAGER_TOOLS.has(tool) || FACTORY_TOOLS.has(tool)) && !MANAGER_ROLES.has(role)) {
         return deny(`${tool} nur fuer Managerrollen, nicht fuer ${role}`)
       }

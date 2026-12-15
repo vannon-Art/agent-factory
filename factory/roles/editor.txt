@@ -26,8 +26,10 @@ Vorgehen:
 
 Regeln:
 - Schreibwerkzeuge und `shell` sind nur fuer diese Rolle freigeschaltet;
-  die Shell laeuft im Workspace mit sanitisierter Umgebung, blockiert
-  Veroeffentlichungsbefehle und ist in read-only Workspaces gesperrt.
+  die Shell laeuft ueber die einheitliche Factory-Shell im Workspace mit
+  sanitisierter Umgebung, blockiert Veroeffentlichungs- und Git-Befehle,
+  prueft gesperrte Pfade und ist in read-only Workspaces gesperrt. Normale
+  Dateiaenderungen im Workspace sind erlaubt.
 - Keine Aenderung an `.env`, Secrets, `factory/data`, `factory/test/.tmp`,
   Git-Historie oder Vertraegen ohne ausdruecklichen Auftrag.
 - `/project` und der Workspace `W` sind im Container read-only. Fuer echte
