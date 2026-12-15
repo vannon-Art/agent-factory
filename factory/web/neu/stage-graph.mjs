@@ -4,7 +4,7 @@
 // deterministisch: derselbe Zustand ergibt dasselbe Bild, neue Knoten treten an
 // ihrer Zielposition auf, statt bei jedem Poll zu springen.
 import { jobGroup } from './api.js'
-import { nameFor } from '/ui/cast.js'
+import { nameFor } from '../../ui/cast.js'
 
 const DEPTH_MIN = -0.55
 const DEPTH_MAX = 0.55
@@ -106,12 +106,12 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
     // Jede Kante hat eine benennbare Bedeutung: Zugehörigkeit oder Delegation.
     // Energie fliesst nur, wenn der Auftrag wirklich arbeitet.
     edges.push({
-      id: id + '->fig-' + name, from: id, to: 'fig-' + name, flow: group === 'laeuft' ? 1 : 0,
+      id: id + '->fig-' + name, from: id, to: 'fig-' + name, kind: 'assignment', flow: group === 'laeuft' ? 1 : 0,
       meaning: 'Auftrag gehört zur Figur', fromLabel: String(job.task || job.id).slice(0, 40), toLabel: name,
     })
     if (job.parentId) {
       edges.push({
-        id: 'job-' + job.parentId + '->' + id, from: 'job-' + job.parentId, to: id,
+        id: 'job-' + job.parentId + '->' + id, from: 'job-' + job.parentId, to: id, kind: 'delegation',
         flow: group === 'laeuft' ? 0.8 : 0, meaning: 'Delegation: Elternauftrag an Kindauftrag',
         fromLabel: 'Auftrag ' + job.parentId, toLabel: 'Auftrag ' + job.id,
       })
@@ -182,7 +182,7 @@ export function stepPhysics(nodes, dt) {
 // aktuelle Position als Ziel — NICHT die frisch berechnete Layout-Position.
 // Sonst springt jede Figur bei jedem Poll (2,5 s) an ihre Layout-Stelle
 // zurück und die Feder zieht sie wieder los: sichtbares Flackern.
-export function syncTargets(nodes, previous) {
+export function syncTargets(nodes, previous, { snap = false } = {}) {
   const before = new Map((previous || []).map((node) => [node.id, node]))
   for (const node of nodes) {
     const old = before.get(node.id)
@@ -193,14 +193,20 @@ export function syncTargets(nodes, previous) {
       node.x = old.x
       node.y = old.y
     } else if (old) {
-      // Bestehende Figur: an Ort und Stelle bleiben (Ziel = Ist-Position).
-      // Nur Geschwindigkeit übernehmen, damit die Feder ruhig ausläuft.
-      node.tx = old.x
-      node.ty = old.y
+      // Bestehende Figur behaelt ihre aktuelle Position als Start und bekommt
+      // die neue Layoutposition als Ziel. Aendert sich das Layout nicht (gleicher
+      // Zustand), sind Start und Ziel gleich: kein Zittern. Bei echtem Wechsel
+      // (z. B. Figur rueckt nach vorn) interpoliert die Feder gedämpft; bei
+      // reduzierter Bewegung wird sofort gesetzt.
+      const targetX = node.x
+      const targetY = node.y
       node.x = old.x
       node.y = old.y
-      node.vx = old.vx || 0
-      node.vy = old.vy || 0
+      node.vx = snap ? 0 : (old.vx || 0)
+      node.vy = snap ? 0 : (old.vy || 0)
+      if (snap) { node.x = targetX; node.y = targetY }
+      node.tx = targetX
+      node.ty = targetY
     } else {
       node.tx = node.x
       node.ty = node.y

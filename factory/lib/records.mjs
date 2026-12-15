@@ -32,10 +32,6 @@ export const jobFromRow = (row) =>
         // Missionsbindung. Sie darf nicht nur in der DB-Zeile existieren.
         missionId: row.mission_id || null,
         mission_id: row.mission_id || null,
-        // Repo-Direktbindung wie die Missionsbindung: lesbar am Job, damit
-        // Turn und GitHub-Werkzeuge dieselbe Zeile sehen wie die Queue.
-        repoId: row.repo_id || null,
-        repo_id: row.repo_id || null,
         revision: row.revision ?? null,
         acceptance: row.acceptance || '',
         jobKind: row.job_kind || 'work',

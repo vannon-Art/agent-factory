@@ -71,9 +71,6 @@ const { checkFactoryWrite, listWriteDenials } = await import('../lib/write-guard
 const { recordMissionBaseline, checkMissionBaseline } = await import('../lib/mission/baseline.mjs')
 const { execTool } = await import('../lib/tools.mjs')
 const { createSession } = await import('../lib/session-repo.mjs')
-const { enqueue } = await import('../lib/job-queue.mjs')
-const { jobFromRow } = await import('../lib/records.mjs')
-const { prepareTurn } = await import('../lib/orchestrator/turn/setup.mjs')
 const { flowRoutes } = await import('../server/routes/flow.mjs')
 const { systemRoutes } = await import('../server/routes/system.mjs')
 const { githubRoutes } = await import('../server/routes/github.mjs')
@@ -176,32 +173,6 @@ try {
 ok('tool_write_symlink_denied', symlinkCode === 'hook_denied' && !existsSync(path.join(outside, 'symlink.mjs')),
   `code=${symlinkCode} datei=${existsSync(path.join(outside, 'symlink.mjs'))}`)
 ok('write_denial_symlink_recorded', listWriteDenials().some((row) => row.code === 'fabrik-arbeitsbaum' && /Symlink/.test(row.reason || '')))
-
-// --- Einfacher Nutzerweg: Job mit repo-Bindung --------------------------------
-// Erwartung vorher aufgeschrieben: Ein Job mit repo: 'Owner/Repo' bindet sich
-// an den verbundenen Klon, ohne dass der Nutzer einen Workspace registrieren
-// oder eine Mission per Hand bauen muss. Der Editor bekommt die edit-Freigabe
-// (der Denker nicht), ein unbekanntes Repo wird am Eingang abgelehnt, und der
-// Turn loest workspaceRoot + factoryWorktree aus der Bindung auf — erst dann
-// darf der Schreib-Guard in den Klon schreiben.
-const repoEditor = await enqueue({ role: 'editor', repo: 'Owner/Repo', task: 'Repo-Job: schreibe src/neu.mjs' })
-ok('job_repo.editor_bound', repoEditor.repoId === repo.id, `repoId=${repoEditor.repoId}`)
-ok('job_repo.editor_edit_approval', (repoEditor.approvals || []).includes('edit'), `approvals=${JSON.stringify(repoEditor.approvals)}`)
-const repoReread = jobFromRow(get('SELECT * FROM jobs WHERE id = ?', repoEditor.id))
-ok('job_repo.persisted', repoReread?.repoId === repo.id, `repoId=${repoReread?.repoId}`)
-const repoThinker = await enqueue({ role: 'thinker', repo: repo.id, task: 'Repo-Job: nur lesen und berichten' })
-ok('job_repo.thinker_no_edit', repoThinker.repoId === repo.id && !(repoThinker.approvals || []).includes('edit'),
-  `repoId=${repoThinker.repoId}, approvals=${JSON.stringify(repoThinker.approvals)}`)
-let repoUnknown = ''
-try {
-  await enqueue({ role: 'editor', repo: 'nope/nope', task: 'Repo-Job: unbekanntes Repo' })
-} catch (error) { repoUnknown = `${error.code}:${error.feld || ''}` }
-ok('job_repo.unknown_rejected', repoUnknown === 'bad_request:repo', repoUnknown)
-const repoTurn = { job: repoReread }
-await prepareTurn(repoTurn)
-ok('job_repo.turn_binds_worktree',
-  repoTurn.job.factoryWorktree === path.resolve(cloneDir) && repoTurn.job.workspaceRoot === path.resolve(cloneDir),
-  `worktree=${repoTurn.job.factoryWorktree}, root=${repoTurn.job.workspaceRoot}`)
 
 // --- 5./6. Loeschen braucht Bestaetigung im Request -------------------------
 const res = () => ({

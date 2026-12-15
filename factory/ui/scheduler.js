@@ -5,7 +5,29 @@
 // Dauer-Timer. Reduced-Motion und schwache Hardware fahren die reduzierten
 // Dauern. Reine Daten + reine Funktionen, testbar ohne Browser.
 // Die Canvas-Buehne (StageCanvas) liest ihre Dauern/Farben hieraus, statt
-// eine zweite Animationslogik zu fuehren.
+// eine zweite Animationslogik zu fuehren. Der zustandsbehaftete Teil
+// (Dedup, Lifecycle, Abbruch) liegt in scheduler-engine.js; diese Datei bleibt
+// die eine Quelle der Klassen, Choreografien und Verhalten.
+import { createSchedulerEngine } from './scheduler-engine.js'
+// Bewusste, endgueltige Entscheidung: `relation.confirmed` ist eine definierte
+// Klasse, wird aber von der Runtime nicht an die Oberflaeche geliefert (kein
+// Polling auf /api/relation, keine Relation im Status). Also bleibt sie ohne
+// Animation: der Scheduler nimmt sie nie an, und events.mjs erzeugt sie nie.
+// Eine Animation waere erfunden. Diese Liste ist die einzige Referenz.
+export const UNDELIVERED_EVENTS = Object.freeze(['relation.confirmed'])
+
+// Definierte Chat-zu-Buehne-Dauer: laenger als 1500 ms steht eine Sprechblase
+// nicht, auch wenn die Chat-Sequenz laenger waere.
+export const CHAT_TO_STAGE_MS = 1500
+
+// Runtime-Gruppe -> Zustandsbild. `failed` bleibt stehen, solange die Runtime
+// failed/blockiert meldet; `fertig` faellt nach der Done-Animation auf idle
+// zurueck. Die Buehne liest diese Tabelle, statt Posen doppelt zu fuehren.
+export const STATE_POSE = Object.freeze({
+  laeuft: 'work', wartet: 'waiting', blockiert: 'failed', fehler: 'failed',
+  fertig: 'idle', idle: 'idle', sonstig: 'idle', abgebrochen: 'idle',
+})
+
 export const EVENT_CLASSES = Object.freeze([
   'job.accepted',
   'job.delegated',
@@ -14,6 +36,12 @@ export const EVENT_CLASSES = Object.freeze([
   'message.answered',
   'job.completed',
   'job.failed',
+  'job.assigned',
+  'job.started',
+  'job.waiting',
+  'job.blocked',
+  'agent.message.received',
+  'relation.confirmed',
   'mission.stage',
   'routing.fallback',
   'release.gate',
@@ -69,16 +97,33 @@ export const CHOREOGRAPHIES = Object.freeze({
     { type: 'agent_react', delayMs: 340, durationMs: 460, reducedDurationMs: 220, color: 'var(--signal)' },
     { type: 'trace_highlight', delayMs: 420, durationMs: 700, reducedDurationMs: 320, color: 'var(--signal)' },
   ],
+  // Spezifikation 10.3: Done genau einmalig 620 ms, Failed genau einmalig
+  // 420 ms. Die Dauer ist die Ereignisdauer; kein zweiter Timer in Komponenten.
   'job.completed': [
-    { type: 'brief_flight', delayMs: 0, durationMs: 520, reducedDurationMs: 220, color: 'var(--signal)' },
-    { type: 'agent_react', delayMs: 180, durationMs: 580, reducedDurationMs: 260, color: 'var(--signal)' },
-    { type: 'counter_delta', delayMs: 260, durationMs: 440, reducedDurationMs: 220, color: 'var(--signal)' },
-    { type: 'trace_highlight', delayMs: 340, durationMs: 720, reducedDurationMs: 340, color: 'var(--signal)' },
+    { type: 'agent_react', delayMs: 0, durationMs: 620, reducedDurationMs: 260, color: 'var(--signal)' },
   ],
   'job.failed': [
-    { type: 'pulse', delayMs: 0, durationMs: 650, reducedDurationMs: 300, color: 'var(--state-failed)' },
-    { type: 'agent_react', delayMs: 120, durationMs: 600, reducedDurationMs: 280, color: 'var(--state-failed)' },
-    { type: 'trace_highlight', delayMs: 200, durationMs: 850, reducedDurationMs: 400, color: 'var(--state-failed)' },
+    { type: 'pulse', delayMs: 0, durationMs: 420, reducedDurationMs: 180, color: 'var(--state-failed)' },
+  ],
+  'job.assigned': [
+    { type: 'agent_react', delayMs: 0, durationMs: 480, reducedDurationMs: 200, color: 'var(--signal)' },
+  ],
+  'job.started': [
+    { type: 'pulse', delayMs: 0, durationMs: 600, reducedDurationMs: 240, color: 'var(--signal)' },
+  ],
+  'job.waiting': [
+    { type: 'pulse', delayMs: 0, durationMs: 600, reducedDurationMs: 240, color: 'var(--state-waiting)' },
+  ],
+  'job.blocked': [
+    { type: 'pulse', delayMs: 0, durationMs: 380, reducedDurationMs: 160, color: 'var(--state-blocked)' },
+  ],
+  'agent.message.received': [
+    { type: 'agent_react', delayMs: 0, durationMs: CHAT_TO_STAGE_MS, reducedDurationMs: CHAT_TO_STAGE_MS, color: 'var(--ink-primary)' },
+  ],
+  // relation.confirmed bleibt ohne Animation (UNDELIVERED_EVENTS): die
+  // Runtime liefert das Ereignis nicht, der Scheduler nimmt es nie an.
+  'relation.confirmed': [
+    { type: 'agent_react', delayMs: 0, durationMs: 500, reducedDurationMs: 200, color: 'var(--accent-cyan)' },
   ],
   'mission.stage': [
     { type: 'pulse', delayMs: 0, durationMs: 560, reducedDurationMs: 260, color: 'var(--state-done)' },
@@ -160,9 +205,9 @@ export function stepTiming(step, { reducedMotion = false, tier = 'full', overloa
 }
 
 export function priorityForClass(eventClass) {
-  if (eventClass === 'job.failed' || eventClass === 'capability.denied') return PRIORITIES.critical
+  if (eventClass === 'job.failed' || eventClass === 'job.blocked' || eventClass === 'capability.denied') return PRIORITIES.critical
   if (eventClass === 'job.completed' || eventClass === 'progression.level_up' || eventClass === 'skill.fused') return PRIORITIES.completed
-  if (eventClass.startsWith('message.') || eventClass === 'job.accepted' || eventClass === 'job.delegated') return PRIORITIES.communication
+  if (eventClass.startsWith('message.') || eventClass === 'agent.message.received' || eventClass === 'job.accepted' || eventClass === 'job.delegated' || eventClass === 'job.assigned' || eventClass === 'job.started' || eventClass === 'job.waiting') return PRIORITIES.communication
   if (eventClass === 'ambient.decor') return PRIORITIES.ambient
   return PRIORITIES.status
 }
@@ -173,7 +218,7 @@ export function priorityForClass(eventClass) {
 const KIND_TO_CLASS = Object.freeze({
   start: 'job.accepted',
   done: 'job.completed',
-  blocked: 'status.change',
+  blocked: 'job.blocked',
   failed: 'job.failed',
   level: 'progression.level_up',
   vote: 'message.delivered',
@@ -184,12 +229,46 @@ const KIND_TO_CLASS = Object.freeze({
 })
 
 export function classForKind(kind) {
+  if (typeof kind === 'string' && EVENT_CLASSES.includes(kind)) return kind
   return KIND_TO_CLASS[kind] || 'status.change'
 }
 
 export function choreographyFor(kind) {
   const eventClass = classForKind(kind)
   return { eventClass, priority: priorityForClass(eventClass), steps: CHOREOGRAPHIES[eventClass] || CHOREOGRAPHIES['status.change'] }
+}
+
+// Verhalten je Ereignisklasse fuer den zustandsbehafteten Scheduler: Pose,
+// Wiederholmodus und Effekt. Farben sind Canvas-taugliche Hex-Werte; die
+// Dauer kommt aus der ersten Stufe der Choreografie (eine Quelle).
+export const EVENT_BEHAVIOUR = Object.freeze({
+  'job.assigned': { motion: 'assigned', repeat: 'once', pose: null, whenState: null, fx: null, bubble: false },
+  'job.started': { motion: 'work', repeat: 'while-state', pose: 'work', whenState: 'laeuft', fx: null, bubble: false },
+  'job.waiting': { motion: 'waiting', repeat: 'while-state', pose: 'waiting', whenState: 'wartet', fx: null, bubble: false },
+  'job.blocked': { motion: 'blocked', repeat: 'once', pose: 'failed', whenState: 'blockiert', fx: null, bubble: false },
+  'job.completed': { motion: 'done', repeat: 'once', pose: 'done', whenState: 'fertig', fx: { kind: 'sparks', color: '#6ef7c8' }, bubble: false },
+  'job.failed': { motion: 'failed', repeat: 'once', pose: 'failed', whenState: 'fehler', fx: { kind: 'sparks', color: '#ff6961' }, bubble: false },
+  'agent.message.received': { motion: 'talk', repeat: 'once', pose: 'talk', whenState: null, fx: null, bubble: true },
+  'skill.activated': { motion: 'skill', repeat: 'once', pose: null, whenState: null, fx: null, bubble: false },
+  'skill.learned': { motion: 'learn', repeat: 'once', pose: 'done', whenState: null, fx: null, bubble: false },
+  'skill.upgraded': { motion: 'upgrade', repeat: 'once', pose: 'done', whenState: null, fx: { kind: 'neon', color: '#ffd166' }, bubble: false },
+  'skill.fused': { motion: 'fused', repeat: 'once', pose: 'done', whenState: null, fx: { kind: 'sparks', color: '#c29bff' }, bubble: false },
+  'progression.level_up': { motion: 'level', repeat: 'once', pose: 'done', whenState: null, fx: { kind: 'neon', color: '#ffd166' }, bubble: false },
+  'relation.confirmed': { motion: null, repeat: 'once', pose: null, whenState: null, fx: null, bubble: false },
+})
+
+// Der eine UI-Scheduler je Oberflaeche. Er liest Choreografien/Verhalten aus
+// dieser Datei und fuehrt selbst keinen zweiten Wahrheitsstand.
+export function createUiScheduler(options = {}) {
+  return createSchedulerEngine({
+    ...options,
+    classes: EVENT_CLASSES,
+    choreographies: CHOREOGRAPHIES,
+    behaviour: EVENT_BEHAVIOUR,
+    classFor: classForKind,
+    priorityFor: priorityForClass,
+    undelivered: UNDELIVERED_EVENTS,
+  })
 }
 
 // Idle-Motion der Canvas-Buehne (Referenz-Stil der Visual-Novel-Graph-

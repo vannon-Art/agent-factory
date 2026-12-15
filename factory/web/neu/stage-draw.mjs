@@ -7,12 +7,23 @@
 // (keine Ganzkörper im Graph); Ganzkörper bleiben Charakterblättern vorbehalten.
 import { byDepth, depthScale } from './stage-graph.mjs'
 import { emotionCache } from './portraits.js'
-import { accentFor } from '/ui/cast.js'
-import { IDLE_MOTION } from '../../ui/scheduler.js'
+import { imageReady, stateAsset } from './assets.js'
+import { accentFor } from '../../ui/cast.js'
+import { IDLE_MOTION, STATE_POSE } from '../../ui/scheduler.js'
 
 export const NODE_COLORS = Object.freeze({
   laeuft: '#dcff4a', wartet: '#b4a593', blockiert: '#ffbe55', fehler: '#ff6961', fertig: '#6ef7c8', idle: '#968776',
 })
+
+// Posen kommen aus STATE_POSE (scheduler.js). Rollen ohne Zustandsbild fallen
+// in drawPortraitNode auf ihre Bueste zurueck.
+function poseFor(node, visual) {
+  if (visual && visual.pose && visual.motion !== 'static') {
+    if (visual.repeat === 'while-state') return visual.pose
+    if (visual.progress !== null && visual.progress < 1) return visual.pose
+  }
+  return STATE_POSE[node.state] || null
+}
 
 export function drawEdges(ctx, state, tick, reduced = false) {
   const byId = new Map(state.graph.nodes.map((node) => [node.id, node]))
@@ -26,6 +37,10 @@ export function drawEdges(ctx, state, tick, reduced = false) {
     const flowColor = b.role ? accentFor(b.role) : 'rgba(220,255,74,0.55)'
     ctx.strokeStyle = edgeActive ? 'rgba(246,240,231,0.85)' : edge.flow ? flowColor : 'rgba(200,180,160,0.55)'
     ctx.lineWidth = edgeActive ? 3 : edge.flow ? 2 : 1.6
+    // Delegationskanten sind gestrichelt; nur bei echtem Datenfluss laufen
+    // die Striche langsam in Richtung des Kindauftrags. Ohne Arbeit stehen sie.
+    const delegation = edge.kind === 'delegation'
+    if (delegation) ctx.setLineDash(edge.flow && !reduced ? [6, 5] : [2, 5])
     ctx.beginPath()
     ctx.moveTo(a.x, a.y)
     const mx = (a.x + b.x) / 2
@@ -35,11 +50,12 @@ export function drawEdges(ctx, state, tick, reduced = false) {
     // (Referenz: animierter Dash auf aktiven Kanten). Ruht die Kante,
     // steht sie still — kein Dekor-Strich ohne Arbeit dahinter.
     if (edge.flow && !reduced) {
-      ctx.setLineDash([6, 6])
+      if (!delegation) ctx.setLineDash([6, 6])
       ctx.lineDashOffset = -(state.time || 0) * IDLE_MOTION.dashPxPerSec
     }
     ctx.stroke()
     ctx.setLineDash([])
+    ctx.lineDashOffset = 0
     if (edge.flow) {
       for (let dot = 0; dot < 2; dot += 1) {
         const t = (tick * 1.4 + dot * 0.5) % 1
@@ -74,81 +90,97 @@ export function drawEdges(ctx, state, tick, reduced = false) {
 
 // Runde Porträt-Knoten (Demo-Dynamik): Aura in der Identitätsfarbe, Puls
 // beim Sprechen/Arbeiten, Name als Platte darunter. Kein Ganzkörper.
-function drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced, time, speaking) {
+function drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced, time, speaking, visual, lowPower) {
   const accent = node.role ? accentFor(node.role) : color
-  const speakingPulse = speaking ? 1 + Math.sin(time * 4) * 0.06 : 1
-  // Ankunfts-Puls: ein Paket hat diesen Knoten gerade erreicht (in
-  // StageCanvas auf IDLE_MOTION.arrivalPulse gesetzt, dann federnd
-  // auf 1 zurueck). Er multipliziert nur den Radius, nie die Lage.
-  const r = radius * speakingPulse * (node.pulseScale || 1)
+  const speakingPulse = speaking && !reduced ? 1 + Math.sin(time * 4) * 0.06 : 1
+  // Einmalige Scheduler-Reaktion (Done 620 ms, Failed 420 ms, ...): genau
+  // eine Reaktion mit Fortschritt p; danach bleibt der echte Zustand.
+  const motion = visual && visual.repeat === 'once' && visual.progress !== null && visual.progress < 1 ? visual : null
+  const p = motion ? motion.progress : null
+  let pop = 1
+  let shakeX = 0
+  let glow = 0
+  let glowColor = null
+  if (motion) {
+    if (['done', 'learn', 'upgrade', 'fused', 'level'].includes(motion.motion)) {
+      pop = 1 + Math.sin(Math.PI * p) * 0.14
+      glow = (1 - p) * 0.85
+      glowColor = motion.fx?.color || NODE_COLORS.fertig
+    } else if (motion.motion === 'failed') {
+      if (!reduced) shakeX = Math.sin(p * Math.PI * 6) * 3 * (1 - p)
+      glow = (1 - p) * 0.85
+      glowColor = NODE_COLORS.fehler
+    } else if (['blocked', 'assigned', 'skill', 'relation'].includes(motion.motion)) {
+      glow = (1 - p) * 0.7
+      glowColor = NODE_COLORS[motion.motion === 'blocked' ? 'blockiert' : 'laeuft']
+    }
+  }
+  // Ankunfts-Puls: ein Paket hat diesen Knoten gerade erreicht (auf
+  // IDLE_MOTION.arrivalPulse gesetzt, dann federnd auf 1 zurueck).
+  const r = radius * pop * speakingPulse * (node.pulseScale || 1)
+  const nx = node.x + shakeX
   // Aura: weicher Schein in der Figurenfarbe (Demo glow).
-  const aura = ctx.createRadialGradient(node.x, node.y, r * 0.4, node.x, node.y, r * 1.5)
+  const aura = ctx.createRadialGradient(nx, node.y, r * 0.4, nx, node.y, r * 1.5)
   aura.addColorStop(0, accent + '55')
   aura.addColorStop(1, 'rgba(0,0,0,0)')
   ctx.fillStyle = aura
   ctx.beginPath()
-  ctx.arc(node.x, node.y, r * 1.5, 0, Math.PI * 2)
+  ctx.arc(nx, node.y, r * 1.5, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.arc(node.x, node.y, r * (1 + breath * 0.5), 0, Math.PI * 2)
+  ctx.arc(nx, node.y, r * (1 + breath * 0.5), 0, Math.PI * 2)
   ctx.fillStyle = 'rgba(35,23,16,0.95)'
   ctx.fill()
   ctx.lineWidth = selectedId === node.id || speaking ? 3 : 2
   ctx.strokeStyle = speaking ? '#f6f0e7' : accent
   ctx.stroke()
+  // Figur: Zustandsbild der Persona (nur vier mit Store-Lock), sonst Bueste.
   if (node.kind === 'figure') {
-    const image = emotionCache.get(node.role, node.state)
-    // naturalWidth>0: ein 404-Bild ist complete, aber leer — nie zeichnen.
+    const pose = poseFor(node, visual)
+    const asset = pose ? stateAsset(node.role, pose) : null
+    const fallback = emotionCache.get(node.role, node.state)
+    const image = asset && imageReady(asset.image) ? asset.image : fallback
     if (image && image.complete && image.naturalWidth > 0) {
       ctx.save()
       ctx.beginPath()
-      ctx.arc(node.x, node.y, r - 3, 0, Math.PI * 2)
+      ctx.arc(nx, node.y, r - 3, 0, Math.PI * 2)
       ctx.clip()
-      ctx.drawImage(image, node.x - r + 3, node.y - r + 3, (r - 3) * 2, (r - 3) * 2)
+      ctx.drawImage(image, nx - r + 3, node.y - r + 3, (r - 3) * 2, (r - 3) * 2)
       ctx.restore()
     }
   }
-  // Auftrags-Knoten tragen ihr Zustands-Symbol wie die Legende (Scene.jsx):
-  // der leere Kreis allein wirkte wie ein Platzhalter ohne Bedeutung.
+  // Auftrags-Knoten tragen ihr Zustands-Symbol wie die Legende (Scene.jsx).
   if (node.kind === 'quest') {
     const glyph = { laeuft: '⚙', wartet: '⏳', blockiert: '!', fehler: '✕', fertig: '✓' }[node.state] || '·'
     ctx.fillStyle = '#f6f0e7'
     ctx.font = '700 11px "JetBrains Mono", monospace'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.fillText(glyph, node.x, node.y + 1)
+    ctx.fillText(glyph, nx, node.y + 1)
     ctx.textBaseline = 'alphabetic'
   }
-  if ((node.state === 'laeuft' || speaking) && !reduced) {
+  if ((node.state === 'laeuft' || speaking) && !reduced && !lowPower) {
     ctx.globalAlpha = 0.35 + Math.sin(time * 3) * 0.2
     ctx.beginPath()
-    ctx.arc(node.x, node.y, r + 4 + breath * 6, 0, Math.PI * 2)
+    ctx.arc(nx, node.y, r + 4 + breath * 6, 0, Math.PI * 2)
     ctx.strokeStyle = color
     ctx.lineWidth = 2
     ctx.stroke()
     ctx.globalAlpha = 1
   }
-  // Sprechblase: Arbeitsfigur zeigt ihre echte Aufgabe (Referenz:
-  // Bubble mit Inhalt je aktiver Figur), Empfaenger sonst das Zustandswort.
-  // Auftrags-Knoten bekommen keine Blase — ihre Platte traegt schon die
-  // Kurzzeile, eine zweite Pille darueber war nur halb lesbar geclipt.
-  const bubbleText = node.kind === 'figure' && node.state === 'laeuft' && node.task
-    ? `${String(node.task).slice(0, 26)}${String(node.task).length > 26 ? '…' : ''}`
-    : speaking ? node.stateWord : ''
-  if (bubbleText) {
-    ctx.font = '700 9px "JetBrains Mono", monospace'
-    const w = ctx.measureText(bubbleText).width + 16
-    ctx.fillStyle = accent
+  if (glow > 0 && glowColor) {
+    ctx.save()
+    ctx.globalAlpha = glow
     ctx.beginPath()
-    ctx.roundRect(node.x - w / 2, node.y - r - 26, w, 18, 6)
-    ctx.fill()
-    ctx.fillStyle = '#0d0805'
-    ctx.textAlign = 'center'
-    ctx.fillText(bubbleText, node.x, node.y - r - 14)
+    ctx.arc(nx, node.y, r + 8, 0, Math.PI * 2)
+    ctx.strokeStyle = glowColor
+    ctx.lineWidth = 3
+    ctx.stroke()
+    ctx.restore()
   }
 }
 
-export function drawNodes(ctx, state, tick, selectedId, reduced) {
+export function drawNodes(ctx, state, tick, selectedId, reduced, lowPower = false) {
   // Der juengste Auftrag traegt seine Kurzzeile auch im Ruhezustand,
   // damit der Knoten nicht wie ein namenloser Platzhalter wirkt.
   const latestQuestId = [...state.graph.nodes].reverse().find((n) => n.kind === 'quest')?.id
@@ -157,7 +189,9 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
     const radius = (node.radius || 16) * scale
     const color = NODE_COLORS[node.state] || NODE_COLORS.idle
     const looping = node.state === 'laeuft' || node.state === 'wartet' || node.state === 'blockiert'
-    const breath = !reduced && looping ? Math.sin(state.time * 0.9 + (node.phase || 0)) * 0.05 + 0.05 : 0
+    const visual = state.visuals?.get(node.id) || null
+    const motionOn = !reduced && !lowPower
+    const breath = motionOn && looping ? Math.sin(state.time * 0.9 + (node.phase || 0)) * 0.05 + 0.05 : 0
     const speaking = state.speakingId === node.id
     if (tick < 1 && !reduced) {
       ctx.globalAlpha = 0.28 * (1 - tick)
@@ -178,13 +212,13 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
     // Idle-Bob der Referenz (sinusfoermiges Auf/Ab je Figur): nur mit
     // tragendem Zustand (laeuft/wartet/blockiert) und nie reduziert.
     // Der Schatten bleibt am Boden stehen, Figur samt Platte bobt.
-    const bobY = !reduced && looping
+    const bobY = motionOn && looping
       ? Math.sin(state.time * IDLE_MOTION.bobHz + (node.phase || 0)) * IDLE_MOTION.bobPx * scale
       : 0
     ctx.save()
     ctx.translate(0, bobY)
     // Alle Figuren als runde Porträts — Ganzkörper nur im Charakterblatt.
-    drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced, state.time, speaking)
+    drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced, state.time, speaking, visual, lowPower)
     ctx.font = '11px "JetBrains Mono", monospace'
     ctx.fillStyle = node.kind === 'guild' ? 'rgba(216,203,184,0.9)' : 'rgba(246,240,231,0.95)'
     ctx.textAlign = 'center'

@@ -3,7 +3,8 @@ import { nameFor } from '/ui/cast.js'
 import { jobGroup, stateLabel } from './api.js'
 import { StageCanvas } from './StageCanvas.jsx'
 import { VnLeiste } from './VnLeiste.jsx'
-import { choreographyFor, stepTiming } from '../../ui/scheduler.js'
+import { FxLayer } from './FxLayer.jsx'
+import { StageBubbles } from './StageBubbles.jsx'
 
 // Die Bühne: der Graph ist die Hauptfläche. Figuren stehen als Cutouts im
 // Raum, Aufträge und Gilden sind Knoten im selben Bild. Jeder Zustand trägt
@@ -47,25 +48,7 @@ function figuresOf(status) {
   return rows
 }
 
-function Sparks({ fx, reduced = false }) {
-  if (!fx) return null
-  // Choreografie aus dem Scheduler: ein Ereignis, eine Spur. Die Funken
-  // folgen dem ersten Schritt (pulse/agent_react), die Farbe kommt aus der
-  // Choreografie — keine zweite Farb-Wahrheit hier.
-  const { steps } = choreographyFor(fx.kind)
-  const step = steps[0] || { color: 'var(--signal)', delayMs: 0 }
-  const timing = stepTiming(step, { reducedMotion: reduced })
-  const spots = [-32, -18, -6, 8, 20, 34]
-  return (
-    <div className="n-fx" aria-hidden="true" data-event-class={choreographyFor(fx.kind).eventClass}>
-      {spots.map((x, index) => (
-        <i key={fx.key + index} style={{ left: `calc(50% + ${x}%)`, '--fx-color': step.color, '--fx-x': x + 'px', animationDelay: (timing.delayMs + index * 60) + 'ms', animationDuration: timing.durationMs + 'ms' }} />
-      ))}
-    </div>
-  )
-}
-
-export function Scene({ status, fx, enter, reduced = false, lowPower = false, board = null, globalStatus = null, waitingJob = null, onChoice, onOpenAgent, onNavigate }) {
+export function Scene({ status, animations = [], scheduler, enter = false, reduced = false, lowPower = false, board = null, globalStatus = null, waitingJob = null, onChoice, onOpenAgent, onNavigate }) {
   const figures = useMemo(() => figuresOf(status), [status])
   const jobs = Array.isArray(status?.jobs) ? status.jobs : []
   // Auswahl im Graph: Knoten oder Kante. Die Karte der Figur kommt aus der
@@ -96,6 +79,11 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, bo
   const blocked = jobs.filter((job) => jobGroup(job.state) === 'blockiert' || jobGroup(job.state) === 'fehler').slice(0, 2)
   const working = running.length
   const ticking = status && (Number(status.queue) || 0) > 0
+  // Übergangs-Effekte hängen nur an aktiven Scheduler-Records (echte
+  // Ereignisse), nicht an einem Komponenten-Timer.
+  const activeRecords = animations.filter((entry) => !entry.cancelledAt)
+  const fusionFx = activeRecords.find((entry) => entry.class === 'skill.fused')
+  const levelFx = activeRecords.find((entry) => entry.class === 'skill.upgraded' || entry.class === 'progression.level_up')
 
   return (
     <section className={'n-scene' + (working ? ' is-live' : '') + (enter ? ' enter' : '')} aria-label="Bühne">
@@ -104,9 +92,9 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, bo
       <div className="n-floor" aria-hidden="true" />
       <div className="n-fx-layer n-fx-vignette" aria-hidden="true" />
       <div className="n-fx-layer n-fx-dust" aria-hidden="true" />
-      {fx && (fx.kind === 'fusion' || fx.kind === 'level') ? <div className="n-fx-layer n-fx-scanlines" aria-hidden="true" /> : null}
-      {fx && fx.kind === 'level' ? <div className="n-fx-layer n-fx-bloom" aria-hidden="true" /> : null}
-      <Sparks fx={fx} reduced={reduced} />
+      {fusionFx ? <div className="n-fx-layer n-fx-scanlines" style={{ animationDuration: Math.max(1, Number(fusionFx.durationMs) || 900) + 'ms' }} aria-hidden="true" /> : null}
+      {levelFx ? <div className="n-fx-layer n-fx-bloom" style={{ animationDuration: Math.max(1, Number(levelFx.durationMs) || 900) + 'ms' }} aria-hidden="true" /> : null}
+      <FxLayer animations={animations} reduced={reduced} lowPower={lowPower} />
       <div className="n-scene-head">
         <span className="n-scene-title">Werkstatt <small>{working === 1 ? '1 Auftrag läuft' : working + ' Aufträge laufen'}</small></span>
         <span className={'n-scene-live' + (working ? '' : ' is-idle')}>
@@ -116,12 +104,13 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, bo
       </div>
       <StageCanvas
         status={status}
-        fx={fx}
+        scheduler={scheduler}
         reduced={reduced}
         lowPower={lowPower}
         onSelect={selectNode}
         onSelectEdge={selectEdge}
       />
+      <StageBubbles animations={animations} />
       {/* Rueckmeldung der Auswahl: Figur, Auftrag, Gilde oder Kante. */}
       {selected ? (
         <div className="n-canvas-card n-select-card" role="status">

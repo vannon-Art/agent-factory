@@ -50,9 +50,13 @@ Shell.
 | Szene (reine Daten) | `factory/web/neu/stage-graph.mjs` | 2,5D-Graph: Knoten (Figuren, Aufträge, Gilden), Kanten (Abhängigkeit, Delegation), deterministische Positionen und Physik | DOM, React |
 | Zeichen-Schicht | `factory/web/neu/stage-draw.mjs`, `stage-backdrop.mjs` | Canvas-Operationen: Kanten, Knoten, Pakete, Partikel, Raumplatte | Zustand ändern, Daten laden |
 | Bühne (Canvas) | `factory/web/neu/StageCanvas.jsx` | Drei Ebenen (Raumplatte, Graph, Vordergrund), Parallax, Kamera-Feder | Runtime schreiben |
-| Bühne (Komposition) | `factory/web/neu/Scene.jsx` | Figuren aus echtem Status, Zustands-Symbol und -Wort, Ereignis-Funke aus dem Scheduler | Jobs laden, Status ändern |
-| Ereignisse | `factory/web/neu/events.mjs` | Ereignis-Katalog: nur echte Zustandswechsel bekommen eine Animation (`start`, `done`, `blocked`, `failed`, `level`, `vote`, `approve`, `veto`, `fusion`, `ping`) | Dauer-Timer, erfundene Ereignisse |
-| Animation | `factory/ui/scheduler.js` | Ereignisklassen, Choreografien, Prioritäten, Schritt-Dauern (reduziert/kompakt/überlastet) | Daten verändern, zweite Engine |
+| Bühne (Komposition) | `factory/web/neu/Scene.jsx`, `FxLayer.jsx`, `StageBubbles.jsx` | Figuren aus echtem Status, Legende, Auswahl, Quest-Streifen, VN-Leiste; Effekt-PNGs und höchstens zwei Sprechblasen aus aktiven Scheduler-Records | Jobs laden, Status ändern |
+| Ereignisse | `factory/web/neu/events.mjs` | Ereignis-Katalog: `createFeed`, `deriveEvents`, `messageEvents`, `fusionEvent`, `agentStates`, `visualGroup`, `fusedId`; nur echte Änderungen nach Baseline, stabile IDs; `UNDELIVERED_EVENTS` nur re-exportiert | Dauer-Timer, erfundene Ereignisse |
+| Scheduler-Daten | `factory/ui/scheduler.js` | 28 Ereignisklassen, Choreografien (Schrittlisten), Prioritäten, `EVENT_BEHAVIOUR`, `STATE_POSE`, `CHAT_TO_STAGE_MS`, `IDLE_MOTION`, `UNDELIVERED_EVENTS` (endgültige `relation.confirmed`-Entscheidung), reine Helfer, `createUiScheduler` | Daten verändern, zweite Engine |
+| Scheduler-Zustand | `factory/ui/scheduler-engine.js` | Dedup, `lastAt`, Record-Lebenszyklus, Abbruch, `reconcile`, Reduced/Low Power, Timer, `visualFor`, Snapshot/Subscribe | Runtime-Zustände schreiben, DOM/React |
+| Scheduler-Hooks | `factory/web/neu/use-scheduler.js`, `use-stage-scheduler.js` | Scheduler einmal anlegen, Snapshot per `useSyncExternalStore`; Einspeisung aus Status/Progression/Level/Nachrichten, `reconcile`, Ton/Haptik, `pushFusion` | eigene Animationstimer, erfundene Events |
+| Canvas-Brücke | `factory/web/neu/stage-runtime.mjs` | Snapshot nur bei neuer Version lesen, Partikel/Pakete einmal je Ereignis-ID, Posen je Figur für `stage-draw.mjs` | React-Render, DOM, eigene Timer |
+| Assets | `factory/web/neu/assets.js` | Zentraler `Image`-Cache für Zustandsbilder (nur vier Personas über `avatarPersonaFor`) und FX-PNGs; `imageReady`, `assetFailed` | Bilder erfinden, pro Frame laden |
 | Bewegung | `factory/web/neu/motion.js` | `prefers-reduced-motion` und Leistungsgrenze (fps-Messung) | Zustand ändern |
 | Zustand (lokal) | `factory/web/neu/use-session.mjs`, `settings.mjs`, `chat-model.mjs` | Sitzung (localStorage), Einstellungen, Chat-Nachrichtenmodell | fachliche Wahrheit erfinden |
 | Ansichten | `factory/web/neu/Chat.jsx`, `Queue.jsx`, `Missions.jsx`, `Figures.jsx`, `Fusion.jsx`, `Forum.jsx` | je eine Ansicht der Registry | Runtime-Interna lesen |
@@ -80,10 +84,14 @@ Knoten; Rollen werden nicht zu Sammelknoten zusammengefasst.
   auf dieselbe Person auf.
 - `portraitSrc(role)`, `poolIdFor(role)` — Büste und Pool je Rolle.
 - `CORE` — die fünf Kernfiguren (Shinon, Vannon, Lhytaria, Lillith, Jenova).
+- `avatarPersonaFor(role)` / `AVATAR_ROLES` — Zustandsbilder nur für die vier
+  freigegebenen Personas und ihre Rollen-Aliasse (`orchestrator`/`legacy-shinon`,
+  `main`/`legacy-vannon`, `editor`/`legacy-lhytaria`, `evil-twin`/`legacy-lillith`);
+  alle anderen Rollen liefern `null` und zeigen ihre Büste/ihr Porträt.
 
 Die Bühne zeigt für jede Rolle eine Büste oder das neutrale Glyph; die
 Zustandsposen der vier Kernfiguren mit Lock (Shinon, Vannon, Lhytaria,
-Lillith) bleiben für Charakterblätter und Avatar. Jenova hat keinen
+Lillith) sind über `assets.js` an genau diese Personas gebunden. Jenova hat keinen
 Character-Lock im Store und bleibt beim neutralen Glyph mit Fragezeichen im
 Ring (`cast.js`) — in der Oberfläche kein Prototyp-Porträt, kein geliehenes Gesicht. Eine zweite
 Instanz derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
@@ -114,7 +122,12 @@ Instanz derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
 - `factory/web/neu/Onboarding.jsx` — Erststart-Einführung.
 - `factory/web/neu/Boot.jsx` — Boot-Screen: Kernfiguren und Daemon-Status,
   bis die App bereit ist.
-- `factory/web/neu/VnLeiste.jsx` — Visual-Novel-Leiste der Bühne.
+- `factory/web/neu/VnLeiste.jsx` — Visual-Novel-Leiste der Bühne (eigene
+  Lese-Rotation, keine Scheduler-Choreografie; stoppt bei Reduced Motion).
+- `factory/web/neu/FxLayer.jsx`, `StageBubbles.jsx`, `stage-runtime.mjs`,
+  `assets.js` — Ereignis-Effekte, DOM-Sprechblasen, Canvas-Brücke und
+  zentraler Asset-Cache. `Fusion.jsx` erzeugt `skill.fused` erst aus der
+  erfolgreichen API-Antwort (kein Komponenten-Timer).
 - `factory/web/neu/sound.mjs`, `recorder.mjs`, `use-recorder.mjs` —
   Ereignis-Ton und Aufnahme der UI-Probe.
 - `factory/web/neu/dialogues.mjs`, `character-lore.mjs` — Dialog- und
@@ -183,7 +196,12 @@ Ein Modul ist fertig, wenn:
 - seine Variante über den Vertrag austauschbar ist,
 - die bestehende Darstellung mit echten Daten weiterläuft.
 
-Geprüft wird mit `node factory/test/ui-scheduler.mjs` (Animations-Scheduler),
-`node factory/test/ui-runtime-contract.mjs` (Runtime-Vertrag gegen die
-echten Route-Zweige), `node factory/test/portraits.mjs` (Cast und Porträts)
-und `npm run build:ui`.
+Geprüft wird mit `node factory/test/ui-scheduler.mjs` (Scheduler-Vertrag,
+Engine-Lebenszyklus, Ereignis-Katalog, Baseline, Reduced/Low Power, Graph,
+Assets und Canvas-Brücke), `node factory/test/ui-runtime-contract.mjs`
+(Runtime-Vertrag gegen die echten Route-Zweige),
+`node factory/test/portraits.mjs` (Cast und Porträts), `ui-bundle-fresh`,
+`loc-limit` und `npm run build:ui`. Die vollständige Bühnenbeschreibung mit
+Ereignisklassen und Performance-Regeln steht in
+[`factory/ui/DESIGN.md`](../factory/ui/DESIGN.md) und
+[`docs/BUREAU-CONTRACT.md`](BUREAU-CONTRACT.md).
