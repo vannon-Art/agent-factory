@@ -3,11 +3,19 @@
   "slug": "wakusei-81",
   "issueUrl": "https://github.com/nakita628/wakusei/issues/81",
   "issueTitle": "merge: regenerating replaces an expression handler or a named handler with an empty stub",
+  "issueState": "closed (historisches Issue; Basis-Commit vor Upstream-Fix PR #86)",
   "repo": "nakita628/wakusei",
   "baseCommit": "f6b94072c191e893f35457ef3806dc28006d35ac",
-  "runDir": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/hard/r4",
-  "jobId": "job-mxolmhx7-68e150",
-  "attempt": "r4",
+  "runDir": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/hard/r5",
+  "factoryHead": "489408abed4f15e16dcc85eea7f3d5826243e400",
+  "factoryBranch": "sammel",
+  "freshDb": true,
+  "debugMode": true,
+  "debugPort": 43339,
+  "factoryDb": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/hard/r5/data/factory.db",
+  "startedAt": "2026-12-15T12:12:03.797Z",
+  "jobId": "job-mxonvnt0-6b9883",
+  "attempt": "r5",
   "attempts": [
     {
       "attempt": "r1",
@@ -40,6 +48,14 @@
       "exit": 0,
       "provider": "nvidia",
       "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "attempt": "r5",
+      "jobId": "job-mxonvnt0-6b9883",
+      "state": "complete",
+      "exit": 0,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
     }
   ],
   "state": "complete",
@@ -47,29 +63,2044 @@
   "provider": "nvidia",
   "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
   "usage": {
-    "prompt_tokens": 11588,
-    "completion_tokens": 653,
-    "total_tokens": 12241,
+    "prompt_tokens": 6740,
+    "completion_tokens": 1047,
+    "total_tokens": 7787,
     "prompt_tokens_details": {
       "cached_tokens": 0
     },
     "completion_tokens_details": {
-      "reasoning_tokens": 151
+      "reasoning_tokens": 295
     }
   },
-  "contractSummary": "Merge behält Expression-Arrow-Handler (.handler(async () => readA())) und benannte Handler-Referenzen (.handler(myHandler)) beim Regenerieren bei, ersetzt nur erkennbare leere Stubs und ist beim zweiten Lauf idempotent; zwei Regressionstests hinzugefügt.",
+  "contractSummary": "Merge in packages/wakusei/src/merge/index.ts erhält Expression-Arrow- und Named-Handler-Argumente beim Regenerieren (nur leere Stubs werden ersetzt, zweiter Lauf idempotent), mit zwei neuen Regressionstests in index.test.ts.",
   "changedFiles": [
     "packages/wakusei/src/merge/index.test.ts",
     "packages/wakusei/src/merge/index.ts"
   ],
   "ignoredUntracked": [],
   "patchFile": "docs/evidence/factory-issues/wakusei-81.patch",
-  "patchSha256": "e45dc82576065ed0c12077d453a85cb1e29420146618da786d4aca2858dd739e",
-  "patchBytes": 6637,
+  "patchSha256": "f52cca4d0132057d5ff48d46b853981f59936c56ba887c222435b381729b9a7e",
+  "patchBytes": 5612,
   "verifyClone": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-verify/wakusei-81",
   "testCommand": "corepack pnpm --filter wakusei test",
   "testExit": 0,
   "testSummary": "\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m18 passed\u001b[39m\u001b[22m\u001b[90m (18)\u001b[39m | \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m301 passed\u001b[39m\u001b[22m\u001b[90m (301)\u001b[39m",
-  "testOutputTail": "he edited config no longer names\u001b[33m 302\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/emit/index.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 16\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/helper/imports.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/openapi/index.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 52\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/vite-plugin/concurrency.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 662\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[32m✓\u001b[39m wakuseiVite \u001b[2m(1)\u001b[22m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m never runs two generations at once, so the merge never reads a half-written file\u001b[33m 661\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/helper/identifiers.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/utils/index.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/cli/watch.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 1871\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[32m✓\u001b[39m wakusei --watch \u001b[2m(5)\u001b[22m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m picks up a change to the config file itself\u001b[33m 435\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m keeps watching after a failing pass\u001b[33m 557\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m stays up when the config does not validate at startup\u001b[33m 305\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m follows input to another directory when the config moves it\u001b[33m 558\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/format/index.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 12\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m18 passed\u001b[39m\u001b[22m\u001b[90m (18)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m301 passed\u001b[39m\u001b[22m\u001b[90m (301)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:16:28\n\u001b[2m   Duration \u001b[22m 4.00s\u001b[2m (tests 53%, import 39%, transform 7%, worker 1%)\u001b[22m\n\n\u001b[2m    Isolate \u001b[22m \u001b[33m18 workers spawned\u001b[39m\u001b[2m · ~99ms startup each (spawn + environment, per file)\u001b[22m\n\u001b[2m            \u001b[22m \u001b[2mat least ~497ms faster with \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m — reuses workers across files instead of one per file\u001b[22m\n\n\n$ vp test",
-  "verifiedAt": "2026-12-15T11:16:32.169Z"
+  "testOutputTail": "\u001b[22m\u001b[2m10 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 25\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/emit/index.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 22\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/helper/imports.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/openapi/index.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 38\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/vite-plugin/concurrency.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 662\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[32m✓\u001b[39m wakuseiVite \u001b[2m(1)\u001b[22m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m never runs two generations at once, so the merge never reads a half-written file\u001b[33m 660\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/helper/identifiers.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/utils/index.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 6\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/cli/watch.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 1935\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[32m✓\u001b[39m wakusei --watch \u001b[2m(5)\u001b[22m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m picks up a change to the config file itself\u001b[33m 474\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m keeps watching after a failing pass\u001b[33m 565\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m stays up when the config does not validate at startup\u001b[33m 306\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m follows input to another directory when the config moves it\u001b[33m 564\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/format/index.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 10\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m18 passed\u001b[39m\u001b[22m\u001b[90m (18)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m301 passed\u001b[39m\u001b[22m\u001b[90m (301)\u001b[39m\n\u001b[2m   Start at \u001b[22m 12:17:19\n\u001b[2m   Duration \u001b[22m 4.21s\u001b[2m (tests 53%, import 39%, transform 7%, worker 1%)\u001b[22m\n\n\u001b[2m    Isolate \u001b[22m \u001b[33m18 workers spawned\u001b[39m\u001b[2m · ~109ms startup each (spawn + environment, per file)\u001b[22m\n\u001b[2m            \u001b[22m \u001b[2mat least ~546ms faster with \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m — reuses workers across files instead of one per file\u001b[22m\n\n\n$ vp test",
+  "traceEvents": [
+    {
+      "type": "job.queued",
+      "at": "2026-12-15T12:12:03.781Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "threadId": null,
+        "parentId": null,
+        "workspace": "E",
+        "id": 23,
+        "t": "2026-12-15T12:12:03.781Z",
+        "type": "job.queued"
+      }
+    },
+    {
+      "type": "routing.dispatch",
+      "at": "2026-12-15T12:12:03.782Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": null,
+        "batchId": "batch-mxonvnsy-8eb7f0",
+        "parentId": null,
+        "id": 24,
+        "t": "2026-12-15T12:12:03.782Z",
+        "type": "routing.dispatch"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:03.786Z",
+      "data": {
+        "stage": "queue_wait",
+        "ms": 6,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "id": 25,
+        "t": "2026-12-15T12:12:03.786Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.worktree",
+      "at": "2026-12-15T12:12:03.796Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "missionId": "mission-hard-r5",
+        "worktree": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/hard/r5/repo",
+        "grund": "gebunden",
+        "id": 26,
+        "t": "2026-12-15T12:12:03.796Z",
+        "type": "job.worktree"
+      }
+    },
+    {
+      "type": "guild.identity",
+      "at": "2026-12-15T12:12:03.865Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "identityId": "gld_4010792a3a0f",
+        "name": "Lysen",
+        "seat": 2,
+        "score": 0.127,
+        "id": 27,
+        "t": "2026-12-15T12:12:03.865Z",
+        "type": "guild.identity"
+      }
+    },
+    {
+      "type": "agent.run",
+      "at": "2026-12-15T12:12:03.870Z",
+      "data": {
+        "agentId": "agent-mxonvntw-96af5b",
+        "role": "editor",
+        "jobId": "job-mxonvnt0-6b9883",
+        "jobKind": "work",
+        "sourceJobId": null,
+        "id": 28,
+        "t": "2026-12-15T12:12:03.870Z",
+        "type": "agent.run"
+      }
+    },
+    {
+      "type": "routing.model",
+      "at": "2026-12-15T12:12:03.896Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "scope": "coding",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "score": 0.78875,
+        "keys": 3,
+        "freeSlots": 15,
+        "alternatives": [],
+        "id": 29,
+        "t": "2026-12-15T12:12:03.896Z",
+        "type": "routing.model"
+      }
+    },
+    {
+      "type": "job.workspace",
+      "at": "2026-12-15T12:12:03.898Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "workspace": "E",
+        "root": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/hard/r5/repo",
+        "readOnly": false,
+        "id": 30,
+        "t": "2026-12-15T12:12:03.898Z",
+        "type": "job.workspace"
+      }
+    },
+    {
+      "type": "job.start",
+      "at": "2026-12-15T12:12:03.899Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "mode": "normal",
+        "workspace": "E",
+        "id": 31,
+        "t": "2026-12-15T12:12:03.899Z",
+        "type": "job.start"
+      }
+    },
+    {
+      "type": "session.context",
+      "at": "2026-12-15T12:12:03.902Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "bytes": 80,
+        "budget": 32000,
+        "notes": 0,
+        "dropped": 0,
+        "id": 32,
+        "t": "2026-12-15T12:12:03.902Z",
+        "type": "session.context"
+      }
+    },
+    {
+      "type": "session.digest",
+      "at": "2026-12-15T12:12:03.903Z",
+      "data": {
+        "sessionId": "session-mxonvn9r-95548e",
+        "jobId": "job-mxonvnt0-6b9883",
+        "notes": 0,
+        "dropped": 0,
+        "droppedHigh": 0,
+        "droppedIds": [],
+        "bytes": 80,
+        "budget": 32000,
+        "missing": false,
+        "id": 33,
+        "t": "2026-12-15T12:12:03.903Z",
+        "type": "session.digest"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:03.906Z",
+      "data": {
+        "stage": "prompt_build",
+        "ms": 0.2,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "bytes": 7589,
+        "limit": 3112502,
+        "budget": 16000,
+        "used": 2046,
+        "dropped": [],
+        "id": 34,
+        "t": "2026-12-15T12:12:03.906Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.last_run_context",
+      "at": "2026-12-15T12:12:03.912Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "verfuegbar": true,
+        "grund": null,
+        "versuche": 1,
+        "zeichen": 377,
+        "id": 35,
+        "t": "2026-12-15T12:12:03.912Z",
+        "type": "job.last_run_context"
+      }
+    },
+    {
+      "type": "context.prompt",
+      "at": "2026-12-15T12:12:03.914Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "bytes": 7589,
+        "systemBytes": 8650,
+        "totalBytes": 16621,
+        "limit": 3121152,
+        "trimmed": false,
+        "overflow": false,
+        "sessionBytes": 80,
+        "resumeBytes": 0,
+        "inboxBytes": 0,
+        "lastRunBytes": 382,
+        "id": 36,
+        "t": "2026-12-15T12:12:03.914Z",
+        "type": "context.prompt"
+      }
+    },
+    {
+      "type": "capability.resolved",
+      "at": "2026-12-15T12:12:03.917Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "phase": "work",
+        "contractVersion": null,
+        "tools": [
+          "list_dir",
+          "read_file",
+          "read_job_result",
+          "read_session_note",
+          "replace_in_file",
+          "search_code",
+          "shell",
+          "write_file"
+        ],
+        "id": 37,
+        "t": "2026-12-15T12:12:03.917Z",
+        "type": "capability.resolved"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:03.921Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 1,
+        "id": 38,
+        "t": "2026-12-15T12:12:03.921Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:04.918Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 997,
+        "tokens": 5944,
+        "promptTokens": 5820,
+        "completionTokens": 124,
+        "promptBytes": 17012,
+        "id": 39,
+        "t": "2026-12-15T12:12:04.918Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "hook.rights_absent",
+      "at": "2026-12-15T12:12:04.924Z",
+      "data": {
+        "werkzeug": "read_file",
+        "role": "editor",
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "missionId": "mission-hard-r5",
+        "grund": "ohne-rechteblock",
+        "id": 40,
+        "t": "2026-12-15T12:12:04.924Z",
+        "type": "hook.rights_absent"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:04.931Z",
+      "data": {
+        "stage": "tool",
+        "ms": 7.7,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 41,
+        "t": "2026-12-15T12:12:04.931Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:04.934Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 42,
+        "t": "2026-12-15T12:12:04.934Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:04.938Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 2,
+        "id": 43,
+        "t": "2026-12-15T12:12:04.938Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:05.724Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 786,
+        "tokens": 10236,
+        "promptTokens": 10174,
+        "completionTokens": 62,
+        "promptBytes": 33394,
+        "id": 44,
+        "t": "2026-12-15T12:12:05.724Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:05.731Z",
+      "data": {
+        "stage": "tool",
+        "ms": 5.05,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 45,
+        "t": "2026-12-15T12:12:05.731Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:05.733Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 46,
+        "t": "2026-12-15T12:12:05.733Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:05.737Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 3,
+        "id": 47,
+        "t": "2026-12-15T12:12:05.737Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:06.375Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 638,
+        "tokens": 10811,
+        "promptTokens": 10754,
+        "completionTokens": 57,
+        "promptBytes": 35753,
+        "id": 48,
+        "t": "2026-12-15T12:12:06.375Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:06.377Z",
+      "data": {
+        "stage": "tool",
+        "ms": 1.05,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 49,
+        "t": "2026-12-15T12:12:06.377Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:06.378Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.test.ts",
+        "ok": true,
+        "id": 50,
+        "t": "2026-12-15T12:12:06.378Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:06.382Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 4,
+        "id": 51,
+        "t": "2026-12-15T12:12:06.382Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:10.194Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 3812,
+        "tokens": 16624,
+        "promptTokens": 16548,
+        "completionTokens": 76,
+        "promptBytes": 55413,
+        "id": 52,
+        "t": "2026-12-15T12:12:10.194Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:10.197Z",
+      "data": {
+        "stage": "tool",
+        "ms": 0.87,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 53,
+        "t": "2026-12-15T12:12:10.197Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:10.198Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.test.ts",
+        "ok": true,
+        "id": 54,
+        "t": "2026-12-15T12:12:10.198Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:10.202Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 5,
+        "id": 55,
+        "t": "2026-12-15T12:12:10.202Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:12:20.127Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#1",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 9925,
+        "tokens": 19846,
+        "promptTokens": 19085,
+        "completionTokens": 761,
+        "promptBytes": 63842,
+        "id": 56,
+        "t": "2026-12-15T12:12:20.127Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:12:20.143Z",
+      "data": {
+        "stage": "tool",
+        "ms": 14.58,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "search_code",
+        "ok": true,
+        "id": 57,
+        "t": "2026-12-15T12:12:20.143Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:12:20.146Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "search_code",
+        "ziel": "handlerBodyOf|extractCustomization|isStubBody|hasUserCode",
+        "ok": true,
+        "id": 58,
+        "t": "2026-12-15T12:12:20.146Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:12:20.150Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "provider": "nvidia",
+        "schritt": 6,
+        "id": 59,
+        "t": "2026-12-15T12:12:20.150Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:30.043Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#0",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "ms": 69892,
+        "tokens": 27418,
+        "promptTokens": 19226,
+        "completionTokens": 8192,
+        "promptBytes": 64497,
+        "id": 60,
+        "t": "2026-12-15T12:13:30.043Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:30.044Z",
+      "data": {
+        "stage": "provider_call",
+        "ms": 86128.62,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "id": 61,
+        "t": "2026-12-15T12:13:30.044Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:30.047Z",
+      "data": {
+        "stage": "contract_resolve",
+        "ms": 0.18,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "felder": 0,
+        "contractVersion": null,
+        "source": "factory/contracts/output.json",
+        "schemaVersion": 1,
+        "fallback": true,
+        "resolveError": null,
+        "id": 62,
+        "t": "2026-12-15T12:13:30.047Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:30.052Z",
+      "data": {
+        "stage": "validation",
+        "ms": 0.91,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "ok": false,
+        "problem": "CONTRACT-Block fehlt: weder \"CONTRACT:\" noch ein JSON-Block mit role/status/board",
+        "id": 63,
+        "t": "2026-12-15T12:13:30.052Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.contract",
+      "at": "2026-12-15T12:13:30.054Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "ok": false,
+        "versuch": 1,
+        "grund": "CONTRACT-Block fehlt: weder \"CONTRACT:\" noch ein JSON-Block mit role/status/board",
+        "id": 64,
+        "t": "2026-12-15T12:13:30.054Z",
+        "type": "job.contract"
+      }
+    },
+    {
+      "type": "routing.contract_advance",
+      "at": "2026-12-15T12:13:30.057Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "versuch": 1,
+        "von": "nvidia",
+        "vonModell": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nach": "agnes",
+        "nachModell": "agnes-2.5-flash",
+        "grund": "CONTRACT-Block fehlt: weder \"CONTRACT:\" noch ein JSON-Block mit role/status/board",
+        "rest": 6,
+        "id": 65,
+        "t": "2026-12-15T12:13:30.057Z",
+        "type": "routing.contract_advance"
+      }
+    },
+    {
+      "type": "capability.resolved",
+      "at": "2026-12-15T12:13:30.061Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "phase": "work",
+        "contractVersion": null,
+        "tools": [
+          "list_dir",
+          "read_file",
+          "read_job_result",
+          "read_session_note",
+          "replace_in_file",
+          "search_code",
+          "shell",
+          "write_file"
+        ],
+        "id": 66,
+        "t": "2026-12-15T12:13:30.061Z",
+        "type": "capability.resolved"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:13:30.064Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "von": "nvidia",
+        "nach": "agnes",
+        "grund": "contract_advance",
+        "schluessel": 3,
+        "pinInRangfolge": true,
+        "reihenfolge": [
+          "agnes/agnes-2.5-flash",
+          "agnes/agnes-2.0-flash",
+          "agnes/agnes-1.5-flash",
+          "openrouter/nvidia/nemotron-3.5-lightning:free"
+        ],
+        "id": 67,
+        "t": "2026-12-15T12:13:30.064Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:30.069Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#0",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 1,
+        "id": 68,
+        "t": "2026-12-15T12:13:30.069Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:32.349Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#0",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 2280,
+        "tokens": 6175,
+        "promptTokens": 6030,
+        "completionTokens": 145,
+        "promptBytes": 17613,
+        "id": 69,
+        "t": "2026-12-15T12:13:32.349Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:32.352Z",
+      "data": {
+        "stage": "tool",
+        "ms": 1.2,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 70,
+        "t": "2026-12-15T12:13:32.352Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:32.356Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.test.ts",
+        "ok": true,
+        "id": 71,
+        "t": "2026-12-15T12:13:32.356Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:32.358Z",
+      "data": {
+        "stage": "tool",
+        "ms": 7.13,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 72,
+        "t": "2026-12-15T12:13:32.358Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:32.360Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 73,
+        "t": "2026-12-15T12:13:32.360Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:32.365Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#1",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 2,
+        "id": 74,
+        "t": "2026-12-15T12:13:32.365Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:13:41.171Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#1",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 8805,
+        "tokens": 14873,
+        "promptTokens": 13005,
+        "completionTokens": 1868,
+        "promptBytes": 43650,
+        "id": 75,
+        "t": "2026-12-15T12:13:41.171Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:41.178Z",
+      "data": {
+        "stage": "tool",
+        "ms": 5.19,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 76,
+        "t": "2026-12-15T12:13:41.178Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:41.180Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 77,
+        "t": "2026-12-15T12:13:41.180Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:13:41.186Z",
+      "data": {
+        "stage": "tool",
+        "ms": 12.71,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 78,
+        "t": "2026-12-15T12:13:41.186Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:13:41.189Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.test.ts",
+        "ok": true,
+        "id": 79,
+        "t": "2026-12-15T12:13:41.189Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:13:41.195Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#2",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 3,
+        "id": 80,
+        "t": "2026-12-15T12:13:41.195Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:24.966Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#2",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 43771,
+        "tokens": 30126,
+        "promptTokens": 18701,
+        "completionTokens": 11425,
+        "promptBytes": 64434,
+        "id": 81,
+        "t": "2026-12-15T12:14:24.966Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:24.973Z",
+      "data": {
+        "stage": "tool",
+        "ms": 4.3,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "replace_in_file",
+        "ok": true,
+        "id": 82,
+        "t": "2026-12-15T12:14:24.973Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:24.988Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "replace_in_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 83,
+        "t": "2026-12-15T12:14:24.988Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:25.001Z",
+      "data": {
+        "stage": "tool",
+        "ms": 2.9,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "replace_in_file",
+        "ok": true,
+        "id": 84,
+        "t": "2026-12-15T12:14:25.001Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:25.003Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "replace_in_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 85,
+        "t": "2026-12-15T12:14:25.003Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:25.008Z",
+      "data": {
+        "stage": "tool",
+        "ms": 2.71,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "replace_in_file",
+        "ok": true,
+        "id": 86,
+        "t": "2026-12-15T12:14:25.008Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:25.010Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "replace_in_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 87,
+        "t": "2026-12-15T12:14:25.010Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:25.013Z",
+      "data": {
+        "stage": "tool",
+        "ms": 1.93,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "replace_in_file",
+        "ok": true,
+        "id": 88,
+        "t": "2026-12-15T12:14:25.013Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:25.015Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "replace_in_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 89,
+        "t": "2026-12-15T12:14:25.015Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:25.018Z",
+      "data": {
+        "stage": "tool",
+        "ms": 1.56,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "replace_in_file",
+        "ok": true,
+        "id": 90,
+        "t": "2026-12-15T12:14:25.018Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:25.019Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "replace_in_file",
+        "ziel": "packages/wakusei/src/merge/index.test.ts",
+        "ok": true,
+        "id": 91,
+        "t": "2026-12-15T12:14:25.019Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:25.024Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#3",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 4,
+        "id": 92,
+        "t": "2026-12-15T12:14:25.024Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:36.367Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#3",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 11342,
+        "tokens": 23152,
+        "promptTokens": 20550,
+        "completionTokens": 2602,
+        "promptBytes": 71766,
+        "id": 93,
+        "t": "2026-12-15T12:14:36.367Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:36.371Z",
+      "data": {
+        "stage": "tool",
+        "ms": 3.06,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "replace_in_file",
+        "ok": true,
+        "id": 94,
+        "t": "2026-12-15T12:14:36.371Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:36.374Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "replace_in_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 95,
+        "t": "2026-12-15T12:14:36.374Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:36.378Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#4",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 5,
+        "id": 96,
+        "t": "2026-12-15T12:14:36.378Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:43.386Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#4",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 7007,
+        "tokens": 21556,
+        "promptTokens": 21043,
+        "completionTokens": 513,
+        "promptBytes": 73768,
+        "id": 97,
+        "t": "2026-12-15T12:14:43.386Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:43.389Z",
+      "data": {
+        "stage": "tool",
+        "ms": 1.62,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "replace_in_file",
+        "ok": true,
+        "id": 98,
+        "t": "2026-12-15T12:14:43.389Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:43.391Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "replace_in_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 99,
+        "t": "2026-12-15T12:14:43.391Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:43.397Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#5",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 6,
+        "id": 100,
+        "t": "2026-12-15T12:14:43.397Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:45.091Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#5",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 1694,
+        "tokens": 21461,
+        "promptTokens": 21250,
+        "completionTokens": 211,
+        "promptBytes": 74653,
+        "id": 101,
+        "t": "2026-12-15T12:14:45.091Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:52.286Z",
+      "data": {
+        "stage": "tool",
+        "ms": 7192.29,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "shell",
+        "ok": true,
+        "id": 102,
+        "t": "2026-12-15T12:14:52.286Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:52.288Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "shell",
+        "ziel": "",
+        "ok": true,
+        "id": 103,
+        "t": "2026-12-15T12:14:52.288Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:52.293Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#6",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 7,
+        "id": 104,
+        "t": "2026-12-15T12:14:52.293Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:14:55.502Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#6",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 3208,
+        "tokens": 25402,
+        "promptTokens": 25085,
+        "completionTokens": 317,
+        "promptBytes": 80950,
+        "id": 105,
+        "t": "2026-12-15T12:14:55.502Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:14:55.504Z",
+      "data": {
+        "stage": "tool",
+        "ms": 0.82,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "tool": "read_file",
+        "ok": true,
+        "id": 106,
+        "t": "2026-12-15T12:14:55.504Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "tool.call",
+      "at": "2026-12-15T12:14:55.505Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "werkzeug": "read_file",
+        "ziel": "packages/wakusei/src/merge/index.ts",
+        "ok": true,
+        "id": 107,
+        "t": "2026-12-15T12:14:55.505Z",
+        "type": "tool.call"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:14:55.508Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#0",
+        "modell": "agnes-2.5-flash",
+        "provider": "agnes",
+        "schritt": 8,
+        "id": 108,
+        "t": "2026-12-15T12:14:55.508Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:15:02.269Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#0",
+        "provider": "agnes",
+        "modell": "agnes-2.5-flash",
+        "status": 200,
+        "ms": 6761,
+        "tokens": 27374,
+        "promptTokens": 25668,
+        "completionTokens": 1706,
+        "promptBytes": 83166,
+        "id": 109,
+        "t": "2026-12-15T12:15:02.269Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:15:02.271Z",
+      "data": {
+        "stage": "provider_call",
+        "ms": 92209.74,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "id": 110,
+        "t": "2026-12-15T12:15:02.271Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:15:02.272Z",
+      "data": {
+        "stage": "contract_resolve",
+        "ms": 0.01,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "felder": 0,
+        "contractVersion": null,
+        "source": "factory/contracts/output.json",
+        "schemaVersion": 1,
+        "fallback": true,
+        "resolveError": null,
+        "id": 111,
+        "t": "2026-12-15T12:15:02.272Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:15:02.275Z",
+      "data": {
+        "stage": "validation",
+        "ms": 1.14,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "ok": false,
+        "problem": "board.state ungueltig",
+        "id": 112,
+        "t": "2026-12-15T12:15:02.275Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "job.contract",
+      "at": "2026-12-15T12:15:02.276Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "ok": false,
+        "versuch": 2,
+        "grund": "board.state ungueltig",
+        "id": 113,
+        "t": "2026-12-15T12:15:02.276Z",
+        "type": "job.contract"
+      }
+    },
+    {
+      "type": "routing.contract_advance",
+      "at": "2026-12-15T12:15:02.277Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "versuch": 2,
+        "von": "agnes",
+        "vonModell": "agnes-2.5-flash",
+        "nach": "agnes",
+        "nachModell": "agnes-2.0-flash",
+        "grund": "board.state ungueltig",
+        "rest": 5,
+        "id": 114,
+        "t": "2026-12-15T12:15:02.277Z",
+        "type": "routing.contract_advance"
+      }
+    },
+    {
+      "type": "capability.resolved",
+      "at": "2026-12-15T12:15:02.279Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "phase": "work",
+        "contractVersion": null,
+        "tools": [
+          "list_dir",
+          "read_file",
+          "read_job_result",
+          "read_session_note",
+          "replace_in_file",
+          "search_code",
+          "shell",
+          "write_file"
+        ],
+        "id": 115,
+        "t": "2026-12-15T12:15:02.279Z",
+        "type": "capability.resolved"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:15:02.280Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "von": "nvidia",
+        "nach": "agnes",
+        "grund": "contract_advance",
+        "schluessel": 3,
+        "pinInRangfolge": true,
+        "reihenfolge": [
+          "agnes/agnes-2.0-flash",
+          "agnes/agnes-1.5-flash",
+          "openrouter/nvidia/nemotron-3.5-lightning:free",
+          "openrouter/nvidia/nemotron-3.5-super-vl:free"
+        ],
+        "id": 116,
+        "t": "2026-12-15T12:15:02.280Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:15:02.283Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#1",
+        "modell": "agnes-2.0-flash",
+        "provider": "agnes",
+        "schritt": 1,
+        "id": 117,
+        "t": "2026-12-15T12:15:02.283Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "llm.fehler",
+      "at": "2026-12-15T12:15:02.556Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#1",
+        "provider": "agnes",
+        "status": 500,
+        "body": "{\"error\":{\"code\":\"get_channel_failed\",\"message\":\"Model agnes-2.0-flash is temporarily unavailable. Please try again later (request id: 20261215121502642111006qq6IGSzJ)\",\"type\":\"AgnesAI_error\"}}",
+        "id": 118,
+        "t": "2026-12-15T12:15:02.556Z",
+        "type": "llm.fehler"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:15:02.559Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "von": "agnes",
+        "nach": "agnes",
+        "vonModell": "agnes-2.0-flash",
+        "nachModell": "agnes-1.5-flash",
+        "grund": "server_error",
+        "id": 119,
+        "t": "2026-12-15T12:15:02.559Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:15:02.563Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#5",
+        "modell": "agnes-1.5-flash",
+        "provider": "agnes",
+        "schritt": 1,
+        "id": 120,
+        "t": "2026-12-15T12:15:02.563Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "llm.fehler",
+      "at": "2026-12-15T12:15:02.861Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "agnes#key#5",
+        "provider": "agnes",
+        "status": 500,
+        "body": "{\"error\":{\"code\":\"get_channel_failed\",\"message\":\"Model agnes-1.5-flash is temporarily unavailable. Please try again later (request id: 20261215121502946191592hr7W8J2v)\",\"type\":\"AgnesAI_error\"}}",
+        "id": 121,
+        "t": "2026-12-15T12:15:02.861Z",
+        "type": "llm.fehler"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:15:02.861Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "von": "agnes",
+        "nach": "openrouter",
+        "vonModell": "agnes-1.5-flash",
+        "nachModell": "nvidia/nemotron-3.5-lightning:free",
+        "grund": "server_error",
+        "id": 122,
+        "t": "2026-12-15T12:15:02.861Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:15:02.866Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "openrouter#key#0",
+        "modell": "nvidia/nemotron-3.5-lightning:free",
+        "provider": "openrouter",
+        "schritt": 1,
+        "id": 123,
+        "t": "2026-12-15T12:15:02.866Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.rotation",
+      "at": "2026-12-15T12:15:02.997Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "openrouter#key#0",
+        "provider": "openrouter",
+        "status": 429,
+        "hinweis": "Limit erreicht, naechster Schluessel",
+        "id": 124,
+        "t": "2026-12-15T12:15:02.997Z",
+        "type": "routing.rotation"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:15:03.149Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "von": "openrouter",
+        "nach": "openrouter",
+        "vonModell": "nvidia/nemotron-3.5-lightning:free",
+        "nachModell": "nvidia/nemotron-3.5-super-vl:free",
+        "grund": "rpm_limit",
+        "id": 125,
+        "t": "2026-12-15T12:15:03.149Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:15:03.157Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "openrouter#key#1",
+        "modell": "nvidia/nemotron-3.5-super-vl:free",
+        "provider": "openrouter",
+        "schritt": 1,
+        "id": 126,
+        "t": "2026-12-15T12:15:03.157Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.rotation",
+      "at": "2026-12-15T12:15:03.285Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "openrouter#key#1",
+        "provider": "openrouter",
+        "status": 429,
+        "hinweis": "Limit erreicht, naechster Schluessel",
+        "id": 127,
+        "t": "2026-12-15T12:15:03.285Z",
+        "type": "routing.rotation"
+      }
+    },
+    {
+      "type": "routing.fallback",
+      "at": "2026-12-15T12:15:03.436Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "von": "openrouter",
+        "nach": "nvidia",
+        "vonModell": "nvidia/nemotron-3.5-super-vl:free",
+        "nachModell": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "grund": "rpm_limit",
+        "id": 128,
+        "t": "2026-12-15T12:15:03.436Z",
+        "type": "routing.fallback"
+      }
+    },
+    {
+      "type": "routing.pick",
+      "at": "2026-12-15T12:15:03.440Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "modell": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "provider": "nvidia",
+        "schritt": 1,
+        "id": 129,
+        "t": "2026-12-15T12:15:03.440Z",
+        "type": "routing.pick"
+      }
+    },
+    {
+      "type": "routing.done",
+      "at": "2026-12-15T12:15:12.818Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "key": "nvidia#key#2",
+        "provider": "nvidia",
+        "modell": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "status": 200,
+        "ms": 9378,
+        "tokens": 7787,
+        "promptTokens": 6740,
+        "completionTokens": 1047,
+        "promptBytes": 20542,
+        "id": 130,
+        "t": "2026-12-15T12:15:12.818Z",
+        "type": "routing.done"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:15:12.819Z",
+      "data": {
+        "stage": "provider_call",
+        "ms": 10540.38,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "provider": "nvidia",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "id": 131,
+        "t": "2026-12-15T12:15:12.819Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:15:12.820Z",
+      "data": {
+        "stage": "contract_resolve",
+        "ms": 0.01,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "felder": 0,
+        "contractVersion": null,
+        "source": "factory/contracts/output.json",
+        "schemaVersion": 1,
+        "fallback": true,
+        "resolveError": null,
+        "id": 132,
+        "t": "2026-12-15T12:15:12.820Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "stage.timing",
+      "at": "2026-12-15T12:15:12.821Z",
+      "data": {
+        "stage": "validation",
+        "ms": 0.96,
+        "jobId": "job-mxonvnt0-6b9883",
+        "sessionId": "session-mxonvn9r-95548e",
+        "role": "editor",
+        "ok": true,
+        "problem": null,
+        "id": 133,
+        "t": "2026-12-15T12:15:12.821Z",
+        "type": "stage.timing"
+      }
+    },
+    {
+      "type": "skill.violations",
+      "at": "2026-12-15T12:15:12.824Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "count": 2,
+        "violations": [
+          {
+            "skill": "unified-diff",
+            "code": "result",
+            "detail": "Ergebnis (leer) ungueltig"
+          },
+          {
+            "skill": "unified-diff",
+            "code": "status_body",
+            "detail": "Ergebnis steht nicht im Text"
+          }
+        ],
+        "id": 134,
+        "t": "2026-12-15T12:15:12.824Z",
+        "type": "skill.violations"
+      }
+    },
+    {
+      "type": "guild.turn",
+      "at": "2026-12-15T12:15:12.846Z",
+      "data": {
+        "id": 135,
+        "key": "agnes::agnes-1.5-flash#2",
+        "provider": "agnes",
+        "model": "agnes-1.5-flash",
+        "role": "editor",
+        "name": "Lysen",
+        "status": "Lysen. den Turn abgeschlossen. Der nächste Schritt liegt bei dir.",
+        "stage": "Lysen sagt leise. Der nächste Zug beginnt.",
+        "jobId": "job-mxonvnt0-6b9883",
+        "t": "2026-12-15T12:15:12.846Z",
+        "type": "guild.turn",
+        "producer": {
+          "id": "gld_4010792a3a0f"
+        }
+      }
+    },
+    {
+      "type": "job.end",
+      "at": "2026-12-15T12:15:12.871Z",
+      "data": {
+        "jobId": "job-mxonvnt0-6b9883",
+        "role": "editor",
+        "status": "complete",
+        "exit": 0,
+        "contractOk": true,
+        "id": 136,
+        "t": "2026-12-15T12:15:12.871Z",
+        "type": "job.end"
+      }
+    }
+  ],
+  "traceCount": 114,
+  "traceTypes": {
+    "job.queued": 1,
+    "routing.dispatch": 1,
+    "stage.timing": 29,
+    "job.worktree": 1,
+    "guild.identity": 1,
+    "agent.run": 1,
+    "routing.model": 1,
+    "job.workspace": 1,
+    "job.start": 1,
+    "session.context": 1,
+    "session.digest": 1,
+    "job.last_run_context": 1,
+    "context.prompt": 1,
+    "capability.resolved": 3,
+    "routing.pick": 19,
+    "routing.done": 15,
+    "hook.rights_absent": 1,
+    "tool.call": 18,
+    "job.contract": 2,
+    "routing.contract_advance": 2,
+    "routing.fallback": 6,
+    "llm.fehler": 2,
+    "routing.rotation": 2,
+    "skill.violations": 1,
+    "guild.turn": 1,
+    "job.end": 1
+  },
+  "job": {
+    "id": "job-mxonvnt0-6b9883",
+    "runId": "run-mxonvnkn-f5fb13",
+    "role": "editor",
+    "task": "[14 Zeichen]",
+    "context": "",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "provider": "nvidia",
+    "approvals": [
+      "edit"
+    ],
+    "priority": 0,
+    "sessionId": "session-mxonvn9r-95548e",
+    "workspace": "E",
+    "parentId": null,
+    "replacesJobId": null,
+    "missionId": "mission-hard-r5",
+    "mission_id": "mission-hard-r5",
+    "revision": 1,
+    "acceptance": "Issue #81 geloest: Merge in packages/wakusei/src/merge/index.ts erhaelt Expression-Arrow- und Named-Handler-Argumente, ersetzt nur leere Stubs, ist beim zweiten Lauf idempotent; Regressionstests fuer beide Formen vorhanden; corepack pnpm --filter wakusei test gruen; nur Merge-Quelle und Tests geaendert; gueltiger CONTRACT als letzter Block.",
+    "jobKind": "work",
+    "targetAgentKey": null,
+    "guildIdentityId": "gld_4010792a3a0f",
+    "sourceJobId": null,
+    "skillOutjob": false,
+    "activatedSkills": [],
+    "threadId": null,
+    "state": "complete",
+    "status": "complete",
+    "exit": 0,
+    "error": null,
+    "agentId": "agent-mxonvntw-96af5b",
+    "key": "nvidia#key#2",
+    "usage": {
+      "prompt_tokens": 6740,
+      "completion_tokens": 1047,
+      "total_tokens": 7787,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 295
+      }
+    },
+    "contract": {
+      "role": "editor",
+      "status": "complete",
+      "summary": "Merge in packages/wakusei/src/merge/index.ts erhält Expression-Arrow- und Named-Handler-Argumente beim Regenerieren (nur leere Stubs werden ersetzt, zweiter Lauf idempotent), mit zwei neuen Regressionstests in index.test.ts.",
+      "evidence": [
+        {
+          "path": "packages/wakusei/src/merge/index.ts",
+          "line": 166,
+          "note": "handlerArg greift das komplette .handler(...)-Argument für nicht-Block-Formen ab"
+        },
+        {
+          "path": "packages/wakusei/src/merge/index.ts",
+          "line": 175,
+          "note": "emptyArrow erkennt leer-Expression-Arrow, damit nur echte leere Stubs ersetzt werden"
+        },
+        {
+          "path": "packages/wakusei/src/merge/index.ts",
+          "line": 182,
+          "note": "handlerBody = textOf(code, handlerArg): Original-Argumenttext für Expression-Arrow/Named-Ref wird erhalten"
+        },
+        {
+          "path": "packages/wakusei/src/merge/index.ts",
+          "line": 188,
+          "note": "handlerArgWhole wird im Customization-Objekt mitgeführt und an mergeChain/isSameCustomization weitergegeben"
+        },
+        {
+          "path": "packages/wakusei/src/merge/index.test.ts",
+          "line": 470,
+          "note": "Neue Regressionstests für .handler(async()=>readA()) und .handler(myHandler), jeweils zweimal gemerged, idempotent"
+        }
+      ],
+      "board": {
+        "state": "done",
+        "summary": "Issue #81 im Merge gelöst: Expression-Arrow- und Named-Handler bleiben beim Regenerieren erhalten, leere Stubs werden weiter ersetzt, zweiter Lauf ist idempotent; alle 301 Tests (inkl. 2 neuer) grün.",
+        "openTasks": [],
+        "knownIssues": [],
+        "checked": [
+          "crosscheck"
+        ],
+        "handoff": "Nur packages/wakusei/src/merge/index.ts und index.test.ts geändert, kein package.json/Lockfile, kein Commit/Push. Git-Rollen können die zwei geänderten Dateien in einen QA-Plan aufnehmen; vor Merge-Änderungen crosscheck prüfen, ob isSameCustomization weitere Aufrufer hat."
+      }
+    },
+    "contractError": null,
+    "result": "Die Umsetzung steht: `packages/wakusei/src/merge/index.ts` wurde angepasst, sodass `extractCustomization` für nicht-Block-Handler-Argumente (Expression-Arrow wie `.handler(async () => readA())` und benannte Referenz wie `.handler(myHandler)`) das gesamte Argument als `handlerArgWhole` erfasst, der Original-Argumenttext in `handlerBody` landet, leere Stubs (`() => {}`) weiter erkannt und ersetzt werden, und `mergeChain` bei `handlerArgWhole` das komplette `.handler(...)`-Argument ersetzt. Zwei neue Regressionstests in `packages/wakusei/src/merge/index.test.ts` decken beide Formen ab, jeweils zweimal gemerged (idempotent). Der letzte Testlauf (`corepack pnpm --filter wakusei test`) war grün: 301 Tests insgesamt (299 bestehende + 2 neue). Nur die beiden genannten Dateien wurden geändert, kein Commit/Push.\n\nCONTRACT:\n```json\n{\n  \"role\": \"editor\",\n  \"status\": \"complete\",\n  \"summary\": \"Merge in packages/wakusei/src/merge/index.ts erhält Expression-Arrow- und Named-Handler-Argumente beim Regenerieren (nur leere Stubs werden ersetzt, zweiter Lauf idempotent), mit zwei neuen Regressionstests in index.test.ts.\",\n  \"evidence\": [\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 166, \"note\": \"handlerArg greift das komplette .handler(...)-Argument für nicht-Block-Formen ab\" },\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 175, \"note\": \"emptyArrow erkennt leer-Expression-Arrow, damit nur echte leere Stubs ersetzt werden\" },\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 182, \"note\": \"handlerBody = textOf(code, handlerArg): Original-Argumenttext für Expression-Arrow/Named-Ref wird erhalten\" },\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 188, \"note\": \"handlerArgWhole wird im Customization-Objekt mitgeführt und an mergeChain/isSameCustomization weitergegeben\" },\n    { \"path\": \"packages/wakusei/src/merge/index.test.ts\", \"line\": 470, \"note\": \"Neue Regressionstests für .handler(async()=>readA()) und .handler(myHandler), jeweils zweimal gemerged, idempotent\" }\n  ],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"Issue #81 im Merge gelöst: Expression-Arrow- und Named-Handler bleiben beim Regenerieren erhalten, leere Stubs werden weiter ersetzt, zweiter Lauf ist idempotent; alle 301 Tests (inkl. 2 neuer) grün.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"crosscheck\"],\n    \"handoff\": \"Nur packages/wakusei/src/merge/index.ts und index.test.ts geändert, kein package.json/Lockfile, kein Commit/Push. Git-Rollen können die zwei geänderten Dateien in einen QA-Plan aufnehmen; vor Merge-Änderungen crosscheck prüfen, ob isSameCustomization weitere Aufrufer hat.\"\n  }\n}\n```",
+    "resultPreview": "Die Umsetzung steht: `packages/wakusei/src/merge/index.ts` wurde angepasst, sodass `extractCustomization` für nicht-Block-Handler-Argumente (Expression-Arrow wie `.handler(async () => readA())` und benannte Referenz wie `.handler(myHandler)`) das gesamte Argument als `handlerArgWhole` erfasst, der Original-Argumenttext in `handlerBody` landet, leere Stubs (`() => {}`) weiter erkannt und ersetzt werden, und `mergeChain` bei `handlerArgWhole` das komplette `.handler(...)`-Argument ersetzt. Zwei neue Regressionstests in `packages/wakusei/src/merge/index.test.ts` decken beide Formen ab, jeweils zweimal gemerged (idempotent). Der letzte Testlauf (`corepack pnpm --filter wakusei test`) war grün: 301 Tests insgesamt (299 bestehende + 2 neue). Nur die beiden genannten Dateien wurden geändert, kein Commit/Push.\n\nCONTRACT:\n```json\n{\n  \"role\": \"editor\",\n  \"status\": \"complete\",\n  \"summary\": \"Merge in packages/wakusei/src/merge/index.ts erhält Expression-Arrow- und Named-Handler-Argumente beim Regenerieren (nur leere Stubs werden ersetzt, zweiter Lauf idempotent), mit zwei neuen Regressionstests in index.test.ts.\",\n  \"evidence\": [\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 166, \"note\": \"handlerArg greift das komplette .handler(...)-Argument für nicht-Block-Formen ab\" },\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 175, \"note\": \"emptyArrow erkennt leer-Expression-Arrow, damit nur echte leere Stubs ersetzt werden\" },\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 182, \"note\": \"handlerBody = textOf(code, handlerArg): Original-Argumenttext für Expression-Arrow/Named-Ref wird erhalten\" },\n    { \"path\": \"packages/wakusei/src/merge/index.ts\", \"line\": 188, \"note\": \"handlerArgWhole wird im Customization-Objekt mitgeführt und an mergeChain/isSameCustomization weitergegeben\" },\n    { \"path\": \"packages/wakusei/src/merge/index.test.ts\", \"line\": 470, \"note\": \"Neue Regressionstests für .handler(async()=>readA()) und .handler(myHandler), jeweils zweimal gemerged, idempotent\" }\n  ],\n  \"board\": {\n    \"state\": \"done\",\n    \"summary\": \"Issue #81 im Merge gelöst: Expression-Arrow- und Named-Handler bleiben beim Regenerieren erhalten, leere Stubs werden weiter ersetzt, zweiter Lauf ist idempotent; alle 301 Tests (inkl. 2 neuer) grün.\",\n    \"openTasks\": [],\n    \"knownIssues\": [],\n    \"checked\": [\"crosscheck\"],\n    \"handoff\": \"Nur packages/wakusei/src/merge/index.ts und index.test.ts geändert, kein package.json/Lockfile, kein Commit/Push. Git-Rollen können die zwei geänderten Dateien in einen QA-Plan aufnehmen; vor Merge-Änderungen crosscheck prüfen, ob isSameCustomization weitere Aufrufer hat.\"\n  }\n}\n```",
+    "trimmed": false,
+    "contextBytes": 0,
+    "contextWindow": 131072,
+    "createdAt": "2026-12-15T12:12:03.780Z",
+    "startedAt": "2026-12-15T12:12:03.796Z",
+    "finishedAt": "2026-12-15T12:15:12.822Z",
+    "stale": false,
+    "superseded": false,
+    "supersededBy": null,
+    "leaseUntil": null,
+    "children": [],
+    "mission": {
+      "id": "mission-hard-r5",
+      "revision": 1,
+      "stage": "implement",
+      "state": "blocked"
+    },
+    "escalation": null
+  },
+  "verifiedAt": "2026-12-15T12:17:23.732Z"
 }

@@ -18,7 +18,6 @@ import { makeStepHook } from './step-hook.mjs'
 import { releaseTurnRoute } from './route.mjs'
 import { advanceContractRoute, pushRetryPrompt } from './contract-route.mjs'
 import { repairableField } from './repair-prompt.mjs'
-import { stageForJob } from '../../tools/job-phase.mjs'
 
 export async function exchangeTurn(turn) {
   turn.contract = null
@@ -167,20 +166,13 @@ async function checkTurnContract(turn, response) {
   // orchestriert. Dieser Fehler hat Vorrang vor dem Board-Check; sonst
   // meldet die unbekannte checked-Rolle zuerst und der Retry bekommt den
   // falschen Auftrag.
-  // In plan-review ist evil-twin reine Pruefrolle und darf dort nicht
-  // delegieren; die Manager-Pflicht auf ein Kind gilt fuer sie nicht.
-  const reviewOnly = isReviewRole(job.role) && stageForJob(job.id) === 'plan-review'
-  const noChild = MANAGER_ROLES.has(job.role) && !reviewOnly && ['complete', 'complete_with_warnings'].includes(turn.contract?.status) && !childRoles.length
+  const noChild = MANAGER_ROLES.has(job.role) && ['complete', 'complete_with_warnings'].includes(turn.contract?.status) && !childRoles.length
   // Ein blockierter Schreibaufruf ist kein Ergebnis. Im echten Lauf
   // (mission-mxi9xbcy-13236b) meldete der Editor "complete", nachdem
   // `write_file` von der Schreibfreigabe gesperrt worden war — die Datei
   // existierte nicht, die Stufe haette sie aber abgenommen. Der Contract muss
   // die Wirklichkeit dieses Jobs abbilden; der Retry bekommt den Grund.
-  const stage = stageForJob(job.id)
-  // In plan und plan-review schreiben Orchestrator und Pruefer nicht in den
-  // Workspace. Ein gesperrter Versuch dort ist kein Phantom-Ergebnis.
-  const writableStage = !['plan', 'plan-review'].includes(stage)
-  const blockedWrites = writableStage && ['complete', 'complete_with_warnings'].includes(turn.contract?.status) ? blockedWritesOf(job.id) : []
+  const blockedWrites = ['complete', 'complete_with_warnings'].includes(turn.contract?.status) ? blockedWritesOf(job.id) : []
   const phantomWrite = blockedWrites.length
     ? `${job.role} meldet ${turn.contract.status}, aber ${blockedWrites.length} Schreibaufruf(e) wurden blockiert (${blockedWrites[0].ziel || 'ohne Pfad'}: ${String(blockedWrites[0].fehler || '').slice(0, 160)}) — eine Datei, die nicht geschrieben wurde, ist kein Ergebnis`
     : null

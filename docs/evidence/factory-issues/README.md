@@ -1,0 +1,107 @@
+# Factory-Issue-Belege
+
+Diese Belege stammen aus autonomen Editor-Läufen der Agent Factory auf
+gepinnten Klonen öffentlicher Fremd-Repositories. Jeder Lauf startete mit
+einer frischen Factory-DB (`freshDb: true`) und im Debug-Modus
+(`FACTORY_DEBUG=1`, eigener Debug-Port). Der Lauf-Harness liegt unter
+`factory/test/.task-runs/` und ist nicht Teil des Commits; die Belege sind die
+JSON-Dateien mit Job, Trace und Abnahme sowie die extrahierten Patch-Dateien.
+
+Basis-HEAD aller Läufe: `489408abed4f15e16dcc85eea7f3d5826243e400` auf
+`sammel`. Der Mid-Lauf `r7` nutzte den zwischen den Läufen reparierten
+Arbeitsbaum; der Fix ist mit diesem Stand committet.
+
+## Ergebnis
+
+| Stufe | Issue | Lauf | Job | Zustand | Patch | Testabnahme | Trace |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| easy | [RobinBeraud/hermes-skills #42](https://github.com/RobinBeraud/hermes-skills/issues/42), offen | r5 | `job-mxonvkwm-b02a43` | `complete`, Exit 0 | `hermes-skills-42.patch`, 3010 B, SHA256 `756e15542d6d22fadeaa4ffed5e3157c31f71f251113eae30cfbb5c5f1153cde` | `python3 -m unittest discover -s tests -v`: 54 Tests, 5 Skips, Exit 0 | 134 Events |
+| mid | [cartiq-ai/cartiq-crawler #12](https://github.com/cartiq-ai/cartiq-crawler/issues/12), offen | r7 | `job-mxooc7x3-f0e76d` | `complete`, Exit 0 | `cartiq-crawler-12.patch`, 7680 B, SHA256 `bdbf6ba12610b3ae604e68a0db5b0fdf04c9e78549cd02359fc60d33c7c2e317` | `.venv/bin/python -m pytest -q`: 51 Tests, Exit 0 | 254 Events |
+| hard | [nakita628/wakusei #81](https://github.com/nakita628/wakusei/issues/81), historisch geschlossen (Upstream-Fix PR #86) | r5 | `job-mxonvnt0-6b9883` | `complete`, Exit 0 | `wakusei-81.patch`, 5612 B, SHA256 `f52cca4d0132057d5ff48d46b853981f59936c56ba887c222435b381729b9a7e` | `corepack pnpm --filter wakusei test`: 18 Dateien, 301 Tests, Exit 0 | 114 Events |
+
+Die JSON-Dateien enthalten zusätzlich `baseCommit`, `factoryHead`,
+`factoryBranch`, `freshDb`, `debugMode`, `debugPort`, `factoryDb`, `job`,
+`traceEvents`, `traceTypes`, `changedFiles`, `patchSha256`, `patchBytes`,
+`testCommand`, `testExit` und `testOutputTail`. Die Patch-Dateien sind
+nicht leer; der Finalizer wendet jede Patch-Datei auf einen frischen Klon am
+jeweiligen Basis-Commit an und führt dort die Repo-Tests aus.
+
+## Issue-Bezug
+
+- **easy:** `tests/test_backup_verify.py` testet das reale Skript
+  `devops/backup-verifier/scripts/backup_verify.py` in vier Fällen:
+  gültiges Backup, fehlendes Target, nicht vorhandenes Pattern und korruptes
+  Archiv. Keine Produktionslogik geändert.
+- **mid:** `app/services/rate_limiter.py` speichert den Initial-Bucket mit
+  `json.dumps` statt `str()` und dokumentiert die Entscheidung, dass der erste
+  Request kein Token verbraucht. `tests/test_rate_limiter.py` deckt ersten und
+  zweiten Aufruf, Erschöpfung, Refill über `monkeypatch` von `time.time` sowie
+  `get_throttle_guidance` für leeren und fast leeren Bucket ab.
+- **hard:** `packages/wakusei/src/merge/index.ts` erhält Expression-Arrow- und
+  Named-Handler-Argumente beim Regenerieren; nur erkennbare leere Stubs werden
+  ersetzt, der zweite Lauf ist idempotent. Zwei Regressionstests in
+  `packages/wakusei/src/merge/index.test.ts` belegen beide Formen. Das Issue
+  wurde upstream durch PR #86 geschlossen; der gepinnte Basis-Commit
+  `f6b94072c191e893f35457ef3806dc28006d35ac` liegt davor und das Issue enthielt
+  eine Reproduktion. Der Beleg weist den historischen Issue-Stand aus.
+
+## Fehlversuche und Reparaturen
+
+Die JSON-Dateien enthalten die vollständige `attempts`-Liste. Wesentliche
+Fehlversuche und ihre Ursachen:
+
+- **easy r1:** Testfehler, weil ein `CompletedProcess` wie ein String
+  behandelt wurde; der Test wurde auf `.stdout`/`.stderr` umgestellt.
+- **easy r2:** Exit 96 (`partial`) ohne belastbaren Eingang; der Auftrag wurde
+  auf eine klare Testdatei und echte Skriptfälle zugeschnitten.
+- **mid r1:** Exit 88, kein Diff; der Auftrag verlangte zuerst eine
+  Entscheidung ohne Schreibbeleg.
+- **mid r2:** Exit 95, blockierte Schreibaufrufe auf Contract-Dateien; die
+  Prompt-Regeln verbieten Hilfsdateien und verlangen den Contract als Text.
+- **mid r4:** Testfehler; die Testdatei wurde erst nach dem letzten Lauf
+  korrigiert.
+- **mid r6:** Exit 95, obwohl beide Dateien geschrieben waren und 51 Tests
+  grün liefen. Die Runtime zählte drei fehlgeschlagene `replace_in_file`-
+  Aufrufe (`oldString` nicht gefunden bzw. mehrdeutig) als vom Guard
+  blockierte Schreibaufrufe. Das ist ein Eingabefehler des Modells, keine
+  Sperre. `blockedWritesOf` ignoriert diese Editierfehler jetzt; echte
+  Guard-Ablehnungen (`blockiert`, `gesperrt`, `nicht freigegeben`) bleiben
+  gezählt. Regressionstest: `result.trace_ignores_edit_input_errors`.
+- **hard r1:** Lauf lief in den Timeout; der Auftrag wurde auf wenige
+  Tool-Runden und die zwei Handler-Formen begrenzt.
+- **hard r2:** Testfehler; die Merge-Erwartung wurde am tatsächlichen
+  Parser-Offset ausgerichtet.
+- **hard r3:** Exit 95 wegen eines nicht mehr vorhandenen `oldString`; die
+  Prompt-Regel „vor jeder Ersetzung neu lesen“ wurde verschärft.
+
+## Debug- und Vorschau-Prüfung
+
+Die Debug-Fehler aus dem laufenden Betrieb sind an der Ursache behoben:
+
+- `factory/lib/debug-status.mjs` erkennt jetzt die `.git`-Datei eines
+  Worktrees, `commondir` und `hooksPath` im gemeinsamen Git-Verzeichnis.
+- `factory/server/debug.mjs` beendet offene SSE-Verbindungen beim Schließen
+  (`closeAllConnections`), damit der Debug-Server den Shutdown nicht blockiert.
+- `factory/server.mjs` setzt bei `SIGTERM`/`SIGINT` einen harten
+  1500-ms-Exit-Timer vor die asynchronen Aufräumarbeiten.
+- `factory/server/debug-page.mjs` liefert einen Data-URI-Favicon-Link, damit
+  `/debug` keine 404-Anfrage mehr erzeugt.
+
+Die Vorschau wurde manuell im Browser geöffnet. App und `/debug` zeigten keine
+Console- oder HTTP-Fehler; der Debug-Snapshot meldete `issues: []` und keine
+Plausibilitäts-Auffälligkeiten. Screenshots:
+`artifacts/preview/current.png` und `artifacts/preview/debug.png`.
+
+## Prüfbefehle
+
+```bash
+node factory/test/result-evidence.mjs
+node factory/test/debug-interface.mjs
+npm test
+node factory/test/baseline-gate.mjs
+node factory/test/loc-limit.mjs
+```
+
+Die Patch-Dateien lassen sich zusätzlich mit `git apply --check` gegen den
+jeweiligen `baseCommit` prüfen; der Finalizer hat diese Anwendung bereits
+ausgeführt und die Tests im frischen Klon bestanden.

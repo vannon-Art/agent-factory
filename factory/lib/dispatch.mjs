@@ -7,7 +7,7 @@ import { get } from './db.mjs'
 import { assertSessionActive } from './session-repo.mjs'
 import { HIERARCHY, MANAGER_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
 import { blockingFindings } from './domain/contract.mjs'
-import { STAGE_ROLES, STAGE_MANAGER_ROLES } from './mission/stage-roles.mjs'
+import { STAGE_ROLES } from './mission/stages.mjs'
 
 // Eine Quelle fuer HIERARCHY/MANAGER_ROLES: dispatch.mjs, der Orchestrator und
 // die internen Hooks importieren dieselbe reine Tabelle.
@@ -62,54 +62,11 @@ function entriesFrom(args = {}) {
 // sondern verteilen sie. Arbeitsrollen gelten nur in ihrer Stufe — ein Editor
 // in der Planung schreibt gegen einen Workspace, den es noch nicht gibt.
 export function stageRoleProblem(stage, role) {
-  const id = String(stage || '')
-  const allowed = STAGE_ROLES[id]
+  const allowed = STAGE_ROLES[String(stage || '')]
   if (!Array.isArray(allowed) || !allowed.length) return null
   const wanted = String(role || '').toLowerCase()
-  // Arbeitsrollen zuerst: evil-twin ist zugleich Pruefrolle und Manager.
-  // Die Manager-Liste darf eine ausdruecklich erlaubte Arbeitsrolle nicht
-  // aussperren, sonst findet plan-review ihren eigenen Falsifikator nicht.
-  if (allowed.includes(wanted)) return null
-  if (MANAGER_ROLES.has(wanted)) {
-    const managers = STAGE_MANAGER_ROLES[id]
-    if (!managers || managers.includes(wanted)) return null
-    return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager: ${managers.join(', ')})`
-  }
-  return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager als Zwischenebene)`
-}
-
-// In Planung und Plan-Review ist der Baum flach: der Orchestrator vergibt genau
-// einen Auftrag an den department-manager; der department-manager bekommt in
-// plan hoechstens ein Kind (Thinker) und in plan-review hoechstens drei
-// Pruefauftraege. Weitere Delegation flutet die read-only-Stufen mit parallelen
-// Baeumen und treibt sie in den Watchdog. Reparaturen mit replaces_job_id
-// bleiben erlaubt. Die Grenze zaehlt den bestehenden Baum und den Batch.
-function planChildLimitProblem(managerRole, context, entries, stage) {
-  const id = String(stage || '')
-  if (id !== 'plan' && id !== 'plan-review') return null
-  const fresh = entries.filter((entry) => !entry.replacesJobId)
-  if (!fresh.length) return null
-  if (managerRole === 'orchestrator') {
-    const managers = fresh.filter((entry) => entry.role === 'department-manager')
-    if (!managers.length) return null
-    if (managers.length > 1) {
-      return `Stufe ${id}: genau ein Auftrag an department-manager ist erlaubt; ${managers.length} Eintraege im Batch abgelehnt.`
-    }
-    const existing = get("SELECT id, task FROM jobs WHERE parent_id = ? AND role = 'department-manager' LIMIT 1", context.jobId)
-    if (!existing) return null
-    // Derselbe Auftrag ist derselbe Handoff und wird spaeter dedupliziert, kein neuer Plan-Auftrag.
-    if (fresh.length === 1 && String(fresh[0]?.task || '').trim() === String(existing.task || '').trim()) return null
-    return id === 'plan'
-      ? 'Stufe plan: der Plan-Auftrag ist bereits an department-manager vergeben; liefere den Plan-Contract mit plan.steps statt weiterer Delegation.'
-      : 'Stufe plan-review: der Falsifikationsauftrag ist bereits an department-manager vergeben; warte auf das Ergebnis statt weiterer Delegation.'
-  }
-  if (managerRole !== 'department-manager') return null
-  const max = id === 'plan' ? 1 : 3
-  const existing = Number(get('SELECT COUNT(*) AS n FROM jobs WHERE parent_id = ?', context.jobId)?.n || 0)
-  if (fresh.length > max || existing + fresh.length > max) {
-    return `Stufe ${id}: hoechstens ${max} Kind-Auftraege je department-manager; bestehend ${existing}, neu ${fresh.length} abgelehnt.`
-  }
-  return null
+  if (MANAGER_ROLES.has(wanted) || allowed.includes(wanted)) return null
+  return `Rolle ${wanted} arbeitet nicht in Stufe ${stage}; erlaubt: ${allowed.join(', ')} (Manager als Zwischenebene)`
 }
 
 function validateEntries(managerRole, entries, missionStage = '') {
@@ -292,11 +249,6 @@ export async function dispatchJobs(context = {}, args = {}) {
   const entries = entriesFrom(args)
   inheritAcceptance(entries)
   const stage = get('SELECT m.stage FROM jobs j JOIN missions m ON m.id = j.mission_id WHERE j.id = ?', context.jobId)?.stage || ''
-  if (stage === 'plan-review' && !['department-manager', 'orchestrator'].includes(managerRole)) {
-    throw new Error(`Stufe plan-review: ${managerRole} ist Pruefrolle und delegiert nicht weiter; liefere das Pruefergebnis als Contract.`)
-  }
-  const limitProblem = planChildLimitProblem(managerRole, context, entries, stage)
-  if (limitProblem) throw new Error(limitProblem)
   validateEntries(managerRole, entries, stage)
 
   const { enqueueBatch } = await import('./orchestrator.mjs')

@@ -117,61 +117,22 @@ function hardenedCatalog(catalog, { round, directives = [], escalation = 0 }) {
   }
 }
 
-// Ein Providerfehler ist kein Urteil ueber die Frage. Der Router parkt ein
-// Modell nach zwei 5xx selbst, aber die laufende Battle-Runde plante ihre Pins
-// nicht neu und riss damit die ganze Mission in den Block. Bei einem
-// voruebergehenden 500 (live bei agnes-2.0-flash) bekommt die Runde deshalb
-// eine frische Besetzung, bevor sie scheitert.
-const RETRYABLE_ROUND_CODES = new Set(['provider_unavailable', 'keys_busy'])
-const ROUND_PROVIDER_RETRIES = 4
-
-function retryableRoundError(error) {
-  const code = String(error?.code || '')
-  if (RETRYABLE_ROUND_CODES.has(code)) return true
-  return Number(error?.status) >= 500
-}
-
 /**
  * Standard-Runde: echte Antworten und Stimmen ueber `runBattle`. Nach einem
  * Veto werden die Pins neu geplant (neue Besetzung); sonst bleiben sie stehen,
- * damit der Vergleich zwischen den Runden gilt. Scheitert die Runde an einem
- * Providerfehler, wird sie mit frisch geplanter Besetzung wiederholt, statt
- * den Team-Meeting-Job sofort in den Block zu schicken.
+ * damit der Vergleich zwischen den Runden gilt.
  */
 function modelRound({ missionId, pins, deps }) {
   return async ({ catalog, round, directives, escalation }) => {
     const cat = hardenedCatalog(catalog, { round, directives, escalation })
     const planBattlePinsFn = deps.planBattlePins || planBattlePins
+    const planned = pins && !escalation
+      ? { pins }
+      : await planBattlePinsFn({ catalog: cat, config: deps.config, deps })
     // `deps.runBattle` ersetzt den Modellaufruf einer Runde. Die Abstimmung
     // selbst bleibt hier und ist nicht abschaltbar.
     const runBattleFn = deps.runBattle || runBattle
-    let plannedPins = pins && !escalation ? pins : null
-    let result = null
-    let lastError = null
-    for (let attempt = 1; attempt <= ROUND_PROVIDER_RETRIES; attempt += 1) {
-      const planned = plannedPins
-        ? { pins: plannedPins }
-        : await planBattlePinsFn({ catalog: cat, config: deps.config, deps })
-      try {
-        result = await runBattleFn({ catalog: cat, pins: planned.pins, missionId, deps })
-        break
-      } catch (error) {
-        lastError = error
-        if (!retryableRoundError(error) || attempt >= ROUND_PROVIDER_RETRIES) throw error
-        await trace('battle.floor.pin_retry', {
-          missionId: missionId || null,
-          round,
-          versuch: attempt,
-          code: error.code || null,
-          fehler: String(error.message || '').slice(0, 200),
-        })
-        // Frische Besetzung: die geparkten Modelle stehen jetzt in der
-        // Modell-Gesundheit und werden beim naechsten Planen nach unten
-        // sortiert. Die alte Pin-Liste ist nach einem Providerfehler wertlos.
-        plannedPins = null
-      }
-    }
-    if (!result) throw lastError
+    const result = await runBattleFn({ catalog: cat, pins: planned.pins, missionId, deps })
     // Ein Veto ist eine Ablehnung eines Team Leads, keine Mehrheitsfrage. Wo
     // die Besetzung Team Leads enthaelt, entsteht es hier ohne zweiten Pfad.
     const ballots = result?.battle?.vote?.ballots || result?.ballots || []

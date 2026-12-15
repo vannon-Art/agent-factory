@@ -105,11 +105,7 @@ export async function queueBlockedRepairs(parentId, { source = 'child_end', forc
     parentId,
   )
   const replaced = new Set(children.map((row) => String(row.replaces_job_id || '')).filter(Boolean))
-  // In plan-review ist verdict block ein gueltiges Pruefergebnis fuer die
-  // naechste Planrunde. Eine automatische Reparatur des Pruefers wuerde den
-  // Befund verdecken und die Stufe endlos wiederholen.
-  const stage = get('SELECT m.stage FROM jobs j JOIN missions m ON m.id = j.mission_id WHERE j.id = ?', parentId)?.stage || ''
-  const blocked = stage === 'plan-review' ? [] : children.filter((row) => {
+  const blocked = children.filter((row) => {
     if (['queued', 'running', 'waiting'].includes(row.state)) return false
     if (replaced.has(row.id)) return false
     let contract = null
@@ -223,14 +219,6 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     job.id,
   )
   if (active) return { id: active.id, deduped: true, replacesJobId: job.id }
-  // Eine erfolgreiche Ersatzkopie irgendwo in der Kette erledigt den
-  // Vorgaenger dauerhaft. Ohne diesen Halt erzeugt der Heartbeat fuer den
-  // alten Fehler immer neue Generationen, obwohl die Arbeit laengst fertig ist.
-  const resolved = get(
-    `WITH RECURSIVE chain(id) AS (SELECT id FROM jobs WHERE replaces_job_id = ? UNION ALL SELECT j.id FROM jobs j JOIN chain c ON j.replaces_job_id = c.id) SELECT id FROM jobs WHERE id IN (SELECT id FROM chain) AND state = 'complete' LIMIT 1`,
-    job.id,
-  )
-  if (resolved) return { id: resolved.id, deduped: true, resolved: true, replacesJobId: job.id }
   const depth = continuationDepth(job)
   if (depth >= MAX_OPEN_CONTINUATIONS) {
     await trace('continuation.limit_reached', { jobId: job.id, role: job.role, depth, quelle: source })
@@ -263,11 +251,6 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     approvals,
     sessionId: job.session_id || undefined,
     workspace: job.workspace || '',
-    // Die Fortsetzung bleibt im Missionsbaum: Abnahme, Revision und Bindung
-    // sonst getrennt zu uebergeben kostet genau diese Bindung (die Einreihung
-    // lehnt einen delegierenden Missionsjob ohne Abnahme ab und der Fallback
-    // verlor dann mission_id, Schreibrecht und Missionsboard).
-    acceptance: job.acceptance || '',
     replacesJobId: job.id,
   }
   let created

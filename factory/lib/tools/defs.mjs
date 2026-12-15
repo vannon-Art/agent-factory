@@ -1,7 +1,7 @@
 // Tool-Definitionen: das, was dem Modell angeboten wird. Reine Daten und die
 // rollenabhaengige Auswahl — keine Datei-, Netz- oder DB-Zugriffe.
 import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'
-import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'; import { stageAllowedChildren, stageJobSchema } from '../mission/stage-roles.mjs'
+import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'
 
 const JOB_INPUT_SCHEMA = {
   type: 'object',
@@ -316,7 +316,7 @@ export function resolveCapabilities({ role = '', phase = null, contract = null }
 
 export function toolDefsFor(role = '', options = {}) {
   const allowed = new Set(resolveCapabilities({ role, ...options }).tools)
-  const all = buildToolDefs(role, options)
+  const all = buildToolDefs(role)
   return all.filter((def) => allowed.has(def.function?.name))
 }
 
@@ -343,8 +343,8 @@ const FACTORY_TOOL_DEF = {
   },
 }
 
-function buildToolDefs(role = '', options = {}) {
-  const roleName = String(role).toLowerCase(); const children = stageAllowedChildren(HIERARCHY[roleName] || [], MANAGER_ROLES, options.stage, roleName)
+function buildToolDefs(role = '') {
+  const roleName = String(role).toLowerCase()
   const defs = WRITE_ROLES.has(roleName) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
   // Jede Rolle darf nachlesen, was aus ihrem Digest gefallen ist — nicht nur
   // Manager. Die Session-Pruefung sitzt im Handler, nicht in der Rollenliste.
@@ -356,15 +356,15 @@ function buildToolDefs(role = '', options = {}) {
       type: 'function',
       function: {
         name: 'dispatch_job',
-        description: `Legt direkten Kind-Job an; Rollen: ${children.join(', ')}. Pflicht: Ziel, Scope und Abnahme (acceptance) — ein Auftrag ohne pruefbares Kriterium wird abgewiesen.`,
-        parameters: stageJobSchema(JOB_INPUT_SCHEMA, children),
+        description: `Legt direkten Kind-Job an; Rollen: ${HIERARCHY[roleName].join(', ')}. Pflicht: Ziel, Scope und Abnahme (acceptance) — ein Auftrag ohne pruefbares Kriterium wird abgewiesen.`,
+        parameters: JOB_INPUT_SCHEMA,
       },
     })
     defs.push({
       type: 'function',
       function: {
         name: 'dispatch_jobs',
-        description: `Legt 1-12 Kind-Jobs atomar an; Rollen: ${children.join(', ')}.`,
+        description: `Legt 1-12 Kind-Jobs atomar an; Rollen: ${HIERARCHY[roleName].join(', ')}.`,
         parameters: {
           type: 'object',
           properties: {
@@ -372,7 +372,7 @@ function buildToolDefs(role = '', options = {}) {
               type: 'array',
               minItems: 1,
               maxItems: 12,
-              items: stageJobSchema(JOB_INPUT_SCHEMA, children),
+              items: JOB_INPUT_SCHEMA,
             },
             context: { type: 'string', description: 'Optionaler gemeinsamer Eingangskontext' },
           },

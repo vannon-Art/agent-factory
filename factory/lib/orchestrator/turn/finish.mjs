@@ -12,7 +12,6 @@ import { modelConfig } from '../../router.mjs'
 import { MANAGER_ROLES } from '../../domain/hierarchy.mjs'
 import { decideLoop } from '../../loop.mjs'
 import { statusToExit } from '../../domain/contract.mjs'
-import { isReviewRole } from '../../role-truth.mjs'
 import { jobSucceeded } from '../../job-ledger.mjs'
 import { transition } from '../../domain/transitions.mjs'
 import { activeChildren, clearWait } from '../prompt.mjs'
@@ -21,7 +20,6 @@ import { JOB_EXIT } from '../../job-exit.mjs'
 import { dispatchOutbox } from '../heartbeat.mjs'
 import { adjustRole } from '../role-mode.mjs'
 import { escalateForJob, escalateResultFailure } from './escalate.mjs'
-import { stageForJob } from '../../tools/job-phase.mjs'
 import { checkTurnSkills } from './skill-check.mjs'
 import {
   queueFollowUpOutjob, recordOutcomeScore, recordTurnTelemetry, syncTurnSkills, writeSessionNotes,
@@ -184,13 +182,8 @@ async function parkManagerTurn(turn, { round, limit, active }) {
 
 // Reine Abbildung Vertrag -> Ausgang, damit die Unterscheidung ohne Modell
 // und ohne Datenbank pruefbar ist.
-export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, childOpen = null, contractStatus = '', battleStarted = false, resultFailure = null, needsInput = false, reviewRole = false, verdict = '' } = {}) {
+export function outcomeFor({ cancelled = false, contractError = null, childFailure = null, childOpen = null, contractStatus = '', battleStarted = false, resultFailure = null, needsInput = false } = {}) {
   const limitReached = /Delegationslimit/.test(contractError || '')
-  // Ein Review mit verdict block hat seine Arbeit getan: es hat den Plan
-  // abgelehnt und die Findings geliefert. Das ist kein offener Auftrag und
-  // darf keine Reparaturkette ausloesen; der Manager uebernimmt die Findings.
-  const blockingReview = reviewRole && String(verdict || '').toLowerCase() === 'block'
-    && !cancelled && !contractError && !resultFailure
   // Ein gestartetes Battle ist der Weiterweg: der Einwand ist damit nicht
   // erledigt, aber er blockiert den Lauf nicht mehr.
   const failedChild = !contractError && Boolean(childFailure)
@@ -204,27 +197,24 @@ export function outcomeFor({ cancelled = false, contractError = null, childFailu
   const waiting = needsInput && !cancelled && !battleStarted && !noResult
   // Offenes Kind = Vermerk, kein Grabstein: `complete_with_warnings` mit Exit 0.
   const openChild = !cancelled && !battleStarted && !noResult && !waiting && !limitReached && !failedChild && Boolean(childOpen)
-  const status = blockingReview ? 'complete'
-    : cancelled ? 'cancelled'
-      : noResult ? 'failed'
-        : battleStarted ? 'complete_with_warnings'
-          : waiting ? 'partial'
-            : limitReached || failedChild ? 'blocked'
-              : openChild ? 'complete_with_warnings'
-                : contractError ? 'invalid_contract' : contractStatus || 'blocked'
-  const exit = blockingReview ? 0
-    : cancelled ? 98
-      : noResult ? JOB_EXIT.noResult
-        : battleStarted ? 0
-          : waiting ? 96
-            : limitReached || failedChild ? 96
-              : contractError ? JOB_EXIT.contractInvalid : statusToExit(contractStatus)
-  const jobState = blockingReview ? 'complete'
-    : cancelled ? 'cancelled'
-      : noResult ? 'failed'
-        : battleStarted ? 'complete'
-          : waiting ? 'complete_with_errors'
-            : exit === 0 ? 'complete' : status === 'blocked' ? 'blocked' : 'complete_with_errors'
+  const status = cancelled ? 'cancelled'
+    : noResult ? 'failed'
+      : battleStarted ? 'complete_with_warnings'
+        : waiting ? 'partial'
+          : limitReached || failedChild ? 'blocked'
+            : openChild ? 'complete_with_warnings'
+              : contractError ? 'invalid_contract' : contractStatus || 'blocked'
+  const exit = cancelled ? 98
+    : noResult ? JOB_EXIT.noResult
+      : battleStarted ? 0
+        : waiting ? 96
+          : limitReached || failedChild ? 96
+            : contractError ? JOB_EXIT.contractInvalid : statusToExit(contractStatus)
+  const jobState = cancelled ? 'cancelled'
+    : noResult ? 'failed'
+      : battleStarted ? 'complete'
+        : waiting ? 'complete_with_errors'
+          : exit === 0 ? 'complete' : status === 'blocked' ? 'blocked' : 'complete_with_errors'
   return { status, exit, jobState, error: noResult ? resultFailure : waiting ? null : contractError || childFailure || null }
 }
 
@@ -238,9 +228,7 @@ function computeOutcome(turn) {
   // gesetzt, wenn der Job wirklich auf `partial` steht; ein `complete` ohne
   // Beleg bleibt ein Fehlschlag (Exit 88).
   const needsInput = Boolean(turn.inputFailure) && turn.contract?.status === 'partial'
-  // Auch der Plan-Review-Manager gibt mit verdict block ein fertiges Pruefergebnis ab.
-  const managerReview = stageForJob(job.id) === 'plan-review' && job.role === 'department-manager'
-  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, childOpen: turn.childOpen, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure, needsInput, reviewRole: isReviewRole(job.role) || managerReview, verdict: turn.contract?.verdict })
+  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, childOpen: turn.childOpen, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure, needsInput })
   const usage = turn.result?.usage || null
   const tokens = (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0)
   return { finishedAt, cancelled, ...mapped, usage, tokens }

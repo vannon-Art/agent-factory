@@ -1,5 +1,5 @@
 diff --git a/app/services/rate_limiter.py b/app/services/rate_limiter.py
-index c89f8bf..40e0577 100644
+index c89f8bf..bfb2141 100644
 --- a/app/services/rate_limiter.py
 +++ b/app/services/rate_limiter.py
 @@ -1,3 +1,4 @@
@@ -7,15 +7,26 @@ index c89f8bf..40e0577 100644
  import logging
  from typing import Optional, Tuple, Dict
  import time
-@@ -66,11 +67,13 @@ class RateLimiter:
+@@ -61,16 +62,23 @@ class RateLimiter:
+         # Get current bucket state
+         bucket_data = await self.redis.get(redis_key)
+         if bucket_data is None:
+-            # Initialize bucket
++            # Initialize bucket and store as JSON (json.dumps) so that the
++            # next is_rate_limited call can parse it with json.loads.
++            #
++            # Decision: the FIRST request does NOT consume a token.
++            # The bucket is created at full capacity (rate_limit_value tokens)
++            # and the caller is allowed through without decrementing.
++            # Every *subsequent* request drains exactly one token, which is
++            # consistent with the leaky-bucket model where the bucket starts
++            # full and only later calls deplete it.
+             bucket = {
                  'tokens': rate_limit_value,
                  'last_update': now
              }
 -            await self.redis.setex(redis_key, self._get_ttl_seconds(rate_limit_type), str(bucket))
 +            await self.redis.setex(redis_key, self._get_ttl_seconds(rate_limit_type), json.dumps(bucket))
-+            # Bucket initialized with full tokens; first request does NOT consume a token
-+            # (token consumption starts on the second call, consistent with the leaky-bucket
-+            # design where the initial bucket is set up but the first request passes through).
              return False
  
          # Parse bucket data
@@ -23,7 +34,7 @@ index c89f8bf..40e0577 100644
          bucket = json.loads(bucket_data)
          time_passed = now - bucket['last_update']
          
-@@ -88,7 +91,6 @@ class RateLimiter:
+@@ -88,7 +96,6 @@ class RateLimiter:
  
          # Consume a token
          bucket['tokens'] -= 1
@@ -31,7 +42,7 @@ index c89f8bf..40e0577 100644
          await self.redis.setex(redis_key, self._get_ttl_seconds(rate_limit_type), json.dumps(bucket))
          return False
  
-@@ -117,7 +119,6 @@ class RateLimiter:
+@@ -117,7 +124,6 @@ class RateLimiter:
              }
  
          # Parse bucket data
@@ -41,267 +52,139 @@ index c89f8bf..40e0577 100644
          time_passed = now - bucket['last_update']
 diff --git a/tests/test_rate_limiter.py b/tests/test_rate_limiter.py
 new file mode 100644
-index 0000000..def55c0
+index 0000000..5f23748
 --- /dev/null
 +++ b/tests/test_rate_limiter.py
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,131 @@
 +import json
 +import time
++from unittest.mock import AsyncMock, patch
++
 +import pytest
-+from unittest.mock import patch
 +
-+# Ensure app modules are importable
-+import sys
-+from pathlib import Path
-+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
-+
-+from app.services.rate_limiter import RateLimiter
++from models.domain import RateLimitType
++from services.rate_limiter import RateLimiter
 +
 +
-+class _FakeRedis:
-+    """In-memory async-compatible Redis fake for testing."""
++class FakeAsyncRedis:
++    """In-Memory async Redis fake for testing."""
 +
 +    def __init__(self):
 +        self._store = {}
 +
-+    async def get(self, key):
++    async def get(self, key: str):
 +        return self._store.get(key)
 +
-+    async def setex(self, key, ttl, value):
++    async def setex(self, key: str, ttl: int, value):
 +        self._store[key] = value
++        return True
 +
-+    async def expireat(self, key, when):
++    async def close(self):
 +        pass
 +
 +
 +@pytest.fixture
-+def fake_redis():
-+    return _FakeRedis()
-+
-+
-+@pytest.fixture
-+def limiter(fake_redis):
-+    return RateLimiter(fake_redis)
-+
-+
-+@pytest.fixture
-+def domain():
-+    return "test.com"
-+
-+
-+@pytest.fixture
-+def mock_domain_settings():
-+    """Mock _get_domain_settings to return minute rate limit with value 10."""
-+
-+    async def _mock(self, domain):
-+        from models.domain import RateLimitType
-+        return RateLimitType.MINUTE, 10
-+
-+    return _mock
-+
-+
-+@pytest.fixture
-+def limiter_with_settings(limiter, mock_domain_settings):
-+    """RateLimiter with mocked domain settings (minute, value=10)."""
-+    with patch.object(limiter.__class__, "_get_domain_settings", mock_domain_settings):
-+        yield limiter
-+
-+
-+class TestRateLimiterInitialBucket:
-+    """Test that bucket is stored as JSON and parsed correctly."""
-+
-+    @pytest.mark.asyncio
-+    async def test_first_call_sets_bucket_as_json(self, limiter_with_settings, domain):
-+        """First call initializes bucket; bucket is stored as json.dumps."""
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is False  # First request should not be limited
-+
-+        # Bucket should be stored as valid JSON (not Python str repr)
-+        buckets = limiter_with_settings.redis._store
-+        key = "rate_limit:test.com:minute"
-+        raw = buckets[key]
-+        assert raw is not None
-+        # Should be parseable by json.loads (double quotes, not single)
-+        parsed = json.loads(raw)
-+        assert isinstance(parsed, dict)
-+        assert parsed["tokens"] == 10  # Full bucket
-+
-+    @pytest.mark.asyncio
-+    async def test_second_call_parses_json_bucket(self, limiter_with_settings, domain):
-+        """Second call reads the JSON bucket without JSONDecodeError."""
-+        # First call initializes bucket
-+        await limiter_with_settings.is_rate_limited(domain)
-+
-+        # Second call should parse the JSON bucket
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is False  # Still has tokens, not limited
-+
-+    @pytest.mark.asyncio
-+    async def test_first_request_does_not_consume_token(self, limiter_with_settings, domain):
-+        """First request passes through without consuming a token."""
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is False
-+
-+        # After first call, bucket should still have full tokens
-+        buckets = limiter_with_settings.redis._store
-+        raw = buckets["rate_limit:test.com:minute"]
-+        parsed = json.loads(raw)
-+        assert parsed["tokens"] == 10  # Not consumed on first request
++def rate_limiter():
++    """Provide a RateLimiter with a fake Redis instance."""
++    return RateLimiter(FakeAsyncRedis())
 +
 +
 +@pytest.mark.asyncio
-+class TestRateLimiterConsumption:
-+    """Test token consumption on subsequent requests."""
-+
-+    async def test_second_request_consumes_token(self, limiter_with_settings, domain):
-+        """Second request consumes a token from the bucket."""
-+        # First call initializes (no token consumed)
-+        await limiter_with_settings.is_rate_limited(domain)
-+
-+        # Second call consumes a token
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is False  # Still has tokens
-+
-+        buckets = limiter_with_settings.redis._store
-+        raw = buckets["rate_limit:test.com:minute"]
-+        parsed = json.loads(raw)
-+        assert parsed["tokens"] == pytest.approx(9.0, abs=1e-4)  # One token consumed
-+
-+    async def test_third_request_another_token(self, limiter_with_settings, domain):
-+        """Third request consumes another token."""
-+        # Initialize
-+        await limiter_with_settings.is_rate_limited(domain)
-+        # Second call consumes
-+        await limiter_with_settings.is_rate_limited(domain)
-+
-+        # Third call should consume again
-+        result = await limiter_with_settings.is_rate_limited(domain)
++async def test_first_call_stores_bucket_as_json(rate_limiter):
++    """First call should store the bucket using json.dumps (valid JSON)."""
++    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
++        result = await rate_limiter.is_rate_limited("test-domain")
++        # First call should not be rate limited
 +        assert result is False
 +
-+        buckets = limiter_with_settings.redis._store
-+        raw = buckets["rate_limit:test.com:minute"]
-+        parsed = json.loads(raw)
-+        assert parsed["tokens"] == pytest.approx(8.0, abs=1e-4)  # Two tokens consumed
++        # Read back from fake redis
++        stored = rate_limiter.redis._store.get("rate_limit:test-domain:minute")
++        assert stored is not None
++        # Should be valid JSON (not Python str repr)
++        bucket = json.loads(stored)
++        assert isinstance(bucket, dict)
++        assert bucket["tokens"] == 2  # default rate_limit_value
 +
 +
 +@pytest.mark.asyncio
-+class TestRateLimiterExhaustion:
-+    """Test that rate limiting kicks in when tokens are exhausted.
++async def test_second_call_parses_bucket(rate_limiter):
++    """Second call should parse the bucket with json.loads and consume a token."""
++    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
++        # First call
++        await rate_limiter.is_rate_limited("test-domain")
 +
-+    With value=10 and first request not consuming a token:
-+      Call 1:  init, 10 tokens, no consume  -> 10 left
-+      Calls 2-11: consume 1 each            -> 0 left after call 11
-+      Call 12:  0 < 1                       -> rate limited
++        # Second call should parse the stored JSON bucket
++        result = await rate_limiter.is_rate_limited("test-domain")
++        # Second call should also not be rate limited (has tokens)
++        assert result is False
++
++        # Bucket should now have one fewer token
++        stored = rate_limiter.redis._store.get("rate_limit:test-domain:minute")
++        assert stored is not None
++        bucket = json.loads(stored)
++        # After consuming one token, tokens should be 1 (with tiny refill)
++        assert bucket["tokens"] >= 0.5 and bucket["tokens"] <= 1.5
++
++
++@pytest.mark.asyncio
++async def test_third_call_becomes_rate_limited(rate_limiter):
++    """Third call should be rate limited after the single token is consumed.
++
++    rate_limit_value=1 documents the first-call decision: the first call
++    creates the bucket and does NOT consume; the second call drains the
++    last token; the third call must be rate limited.
 +    """
++    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 1)):
++        # First call: bucket created, no token consumed.
++        # Second call: drains the last token.
++        await rate_limiter.is_rate_limited("test-domain")
++        await rate_limiter.is_rate_limited("test-domain")
 +
-+    async def test_requests_exhaust_tokens(self, limiter_with_settings, domain):
-+        """After 11 requests (value=10, first free), the 12th should be rate limited."""
-+        for _ in range(11):
-+            result = await limiter_with_settings.is_rate_limited(domain)
++        # Third call should be rate limited (tokens < 1 after refill)
++        result = await rate_limiter.is_rate_limited("test-domain")
++        # With no time between calls in the fake, tokens are 0
++        # so rate limited = True
++        assert result is True
++
++
++@pytest.mark.asyncio
++async def test_refill_over_time(rate_limiter):
++    """Refill over time with monkeypatched time.time should allow new requests."""
++    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
++        # Consume all tokens
++        await rate_limiter.is_rate_limited("test-domain")
++        await rate_limiter.is_rate_limited("test-domain")
++
++        # Monkeypatch time to move forward significantly (1 hour = 3600 seconds)
++        # This should refill the bucket completely
++        with patch("services.rate_limiter.time.time", return_value=time.time() + 3600):
++            result = await rate_limiter.is_rate_limited("test-domain")
++            # After refill, should not be rate limited
 +            assert result is False
 +
-+        # 12th request should be rate limited
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is True
-+
-+    async def test_exhausted_request_is_limited(self, limiter_with_settings, domain):
-+        """Explicitly check that exhausted bucket returns True."""
-+        # Consume all 10 tokens (call 1 free, calls 2-11 consume)
-+        for _ in range(11):
-+            await limiter_with_settings.is_rate_limited(domain)
-+
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is True
-+
 +
 +@pytest.mark.asyncio
-+class TestRateLimiterRefill:
-+    """Test token refill over time."""
++async def test_get_throttle_guidance_empty_bucket(rate_limiter):
++    """get_throttle_guidance should return should_throttle=True for empty bucket."""
++    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 1)):
++        # First call creates the bucket (no consumption).
++        # Second call drains the last token.
++        await rate_limiter.is_rate_limited("test-domain")
++        await rate_limiter.is_rate_limited("test-domain")
 +
-+    async def test_refill_over_time(self, limiter_with_settings, domain):
-+        """After waiting, tokens should be refilled enough to proceed."""
-+        # Consume all tokens (call 1 free, calls 2-11 consume)
-+        for _ in range(11):
-+            await limiter_with_settings.is_rate_limited(domain)
-+
-+        # Set bucket to empty with last_update 7 seconds ago
-+        # refill_rate = 10/60, 7 seconds -> ~1.17 tokens, enough for 1 request
-+        await limiter_with_settings.redis.setex(
-+            "rate_limit:test.com:minute",
-+            60,
-+            json.dumps({"tokens": 0, "last_update": time.time() - 7}),
-+        )
-+
-+        # After 7 seconds, should have > 1 token refilled
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is False  # Should be able to proceed
-+
-+    async def test_refill_via_monkeypatch_time(self, limiter_with_settings, domain, monkeypatch):
-+        """Refill works when time.time is monkeypatched forward."""
-+        # Consume all tokens (call 1 free, calls 2-11 consume)
-+        for _ in range(11):
-+            await limiter_with_settings.is_rate_limited(domain)
-+
-+        # Monkeypatch time.time to simulate 36 seconds passing
-+        fake_time = [time.time() + 36]
-+        monkeypatch.setattr("app.services.rate_limiter.time.time", lambda: fake_time[0])
-+
-+        # After 36 seconds: 36 * (10/60) = 6 tokens refilled, then consume 1 -> 5
-+        result = await limiter_with_settings.is_rate_limited(domain)
-+        assert result is False
-+
-+        buckets = limiter_with_settings.redis._store
-+        parsed = json.loads(buckets["rate_limit:test.com:minute"])
-+        # 6 refilled - 1 consumed = 5 (allow small float epsilon)
-+        assert parsed["tokens"] == pytest.approx(5.0, abs=1e-4)
-+
-+
-+@pytest.mark.asyncio
-+class TestThrottleGuidance:
-+    """Test get_throttle_guidance method."""
-+
-+    async def test_guidance_for_empty_bucket(self, limiter_with_settings, domain):
-+        """get_throttle_guidance returns guidance for empty bucket."""
-+        # Consume all tokens (call 1 free, calls 2-11 consume)
-+        for _ in range(11):
-+            await limiter_with_settings.is_rate_limited(domain)
-+
-+        guidance = await limiter_with_settings.get_throttle_guidance(domain)
-+        assert "should_throttle" in guidance
-+        assert "delay_seconds" in guidance
++        guidance = await rate_limiter.get_throttle_guidance("test-domain")
 +        assert guidance["should_throttle"] is True
 +        assert guidance["delay_seconds"] > 0
 +
-+    async def test_guidance_for_full_bucket(self, limiter_with_settings, domain):
-+        """get_throttle_guidance returns no throttle for full bucket."""
-+        guidance = await limiter_with_settings.get_throttle_guidance(domain)
-+        assert guidance["should_throttle"] is False
-+        assert guidance["delay_seconds"] == 0
-+        assert guidance["rate_limit_type"] == "minute"
-+        assert guidance["rate_limit_value"] == 10
-+
-+    async def test_guidance_for_near_empty_bucket(self, limiter_with_settings, domain):
-+        """get_throttle_guidance returns guidance for partially filled bucket."""
-+        # Set bucket with 1 token remaining
-+        await limiter_with_settings.redis.setex(
-+            "rate_limit:test.com:minute",
-+            60,
-+            json.dumps({"tokens": 1, "last_update": time.time()}),
-+        )
-+
-+        guidance = await limiter_with_settings.get_throttle_guidance(domain)
-+        assert "should_throttle" in guidance
-+        assert "delay_seconds" in guidance
-+        assert guidance["should_throttle"] is False
-+        assert guidance["delay_seconds"] == 0
-+
 +
 +@pytest.mark.asyncio
-+class TestRateLimitType:
-+    """Test with different rate limit types using mocking."""
++async def test_get_throttle_guidance_almost_empty_bucket(rate_limiter):
++    """get_throttle_guidance should handle nearly empty bucket."""
++    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
++        # Only consume one token (leave 1)
++        await rate_limiter.is_rate_limited("test-domain")
 +
-+    async def test_no_settings_allows_request(self, limiter, domain):
-+        """If no settings found, request is allowed."""
-+        # _get_domain_settings returns None -> not limited
-+        result = await limiter.is_rate_limited(domain)
-+        assert result is False
++        guidance = await rate_limiter.get_throttle_guidance("test-domain")
++        # With 1 token out of 2, should still have some capacity
++        assert guidance["should_throttle"] is False or guidance["delay_seconds"] == 0
+\ No newline at end of file

@@ -171,11 +171,6 @@ export function writePlan(missionId, revision, plan, meta = {}) {
   const issue = validatePlan(plan)
   if (issue) throw Object.assign(new Error(issue), { code: 'invalid_plan' })
   const normalized = normalizePlan(plan)
-  // Ein Modell benennt gelegentlich alle Schritte mit `plan:` und meint die
-  // Ausfuehrung. Sonst sind nach der Planstufe alle Schritte erledigt und
-  // Implementierung, Review und Haertung werden uebersprungen.
-  const onlyPlan = normalized.steps.length > 0 && normalized.steps.every((step) => stepStage(step.id) === 'plan')
-  const stageKind = (step) => onlyPlan ? DEFAULT_STEP_STAGE : stepStage(step.id)
   const rev = Number(revision) || 1
   const at = nowIso()
   tx(() => {
@@ -194,7 +189,7 @@ export function writePlan(missionId, revision, plan, meta = {}) {
         JSON.stringify(step.depends_on.map((dep) => rowId(missionId, rev, dep))),
         step.expected_result,
         step.acceptance,
-        stageKind(step),
+        stepStage(step.id),
         at,
       )
     }
