@@ -105,7 +105,11 @@ export async function queueBlockedRepairs(parentId, { source = 'child_end', forc
     parentId,
   )
   const replaced = new Set(children.map((row) => String(row.replaces_job_id || '')).filter(Boolean))
-  const blocked = children.filter((row) => {
+  // In plan-review ist verdict block ein gueltiges Pruefergebnis fuer die
+  // naechste Planrunde. Eine automatische Reparatur des Pruefers wuerde den
+  // Befund verdecken und die Stufe endlos wiederholen.
+  const stage = get('SELECT m.stage FROM jobs j JOIN missions m ON m.id = j.mission_id WHERE j.id = ?', parentId)?.stage || ''
+  const blocked = stage === 'plan-review' ? [] : children.filter((row) => {
     if (['queued', 'running', 'waiting'].includes(row.state)) return false
     if (replaced.has(row.id)) return false
     let contract = null
