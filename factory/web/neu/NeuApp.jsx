@@ -89,10 +89,16 @@ export function NeuApp() {
 
   const s = status.data
   const jobs = useMemo(() => (Array.isArray(s?.jobs) ? s.jobs : []), [s])
-  const running = jobs.filter((job) => jobGroup(job.state) === 'laeuft')
-  const waiting = jobs.filter((job) => jobGroup(job.state) === 'wartet')
   const waitingForAnswer = jobs.find((job) => String(job.state) === 'waiting') || null
-  const lowPower = usePerformanceGuard(running.length > 0)
+  // Kopf, Buehne und Warteschlange sprechen die globale Wahrheit: Arbeit
+  // ohne Session (Repo-Jobs) ist echte Arbeit und darf nicht als "nichts
+  // laeuft" erscheinen, waehrend die Erzaehlung sie schon meldet. Der
+  // Session-Status bleibt Chat-Kontext (Antwort-Warten, Sendepfad).
+  const headStatus = globalStatus.data || s
+  const headJobs = Array.isArray(headStatus?.jobs) ? headStatus.jobs : jobs
+  const headRunning = headJobs.filter((job) => jobGroup(job.state) === 'laeuft')
+  const headWaiting = headJobs.filter((job) => jobGroup(job.state) === 'wartet')
+  const lowPower = usePerformanceGuard(headRunning.length > 0)
   const level = progression.data?.swarm ? Number(progression.data.swarm.avgLevel) : null
 
   // Boot mindestens 700 ms, damit der Übergang kein Zucken ist. Die
@@ -131,7 +137,7 @@ export function NeuApp() {
 
   // Verwandlung: Arbeit läuft -> Bühne tritt ein. Der Lichtvorhang hängt als
   // CSS-Animation an .is-live (echter Zustand, kein Komponenten-Timer).
-  const isStage = running.length > 0
+  const isStage = headRunning.length > 0
   useEffect(() => {
     if (!isStage) return undefined
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
@@ -153,8 +159,8 @@ export function NeuApp() {
   // hinein, die Szene stellt seinen Snapshot dar. Baseline ist der erste
   // vollständige Snapshot (Status + Progression), damit Neuladen nichts abspielt.
   const { scheduler, animations, pushFusion } = useStageScheduler({
-    status: s,
-    jobs: s ? jobs : null,
+    status: headStatus,
+    jobs: headStatus ? headJobs : null,
     progression: progression.data || null,
     messages: s && (progression.data || progression.error) ? messages : null,
     level,
@@ -234,24 +240,24 @@ export function NeuApp() {
     }
   }, [])
 
-  const connection = status.error ? 'offline' : s ? 'live' : 'stumm'
-  const blocked = Number(s?.blockedJobs) || 0
+  const connection = health.error ? 'offline' : headStatus ? 'live' : 'stumm'
+  const blocked = Number(headStatus?.blockedJobs ?? s?.blockedJobs) || 0
   // Kopf-Kennzahlen nur aus echten Feldern: XP/Level aus /api/progression,
   // Pipeline-Stufe nur wenn eine laufende Mission sie liefert, Reibung als
   // Wort aus blockierten Jobs/Eskalationen — kein Prozent, kein Shop.
   const swarm = progression.data?.swarm || null
   const missionStage = s?.missions?.current?.stage ?? s?.missions?.current?.currentStage ?? null
-  const frictionWord = blocked > 0 || (Number(s?.openEscalations) || 0) > 0
+  const frictionWord = blocked > 0 || (Number(headStatus?.openEscalations ?? s?.openEscalations) || 0) > 0
     ? 'angespannt'
-    : waiting.length > 0 ? 'wartend' : 'ruhig'
+    : headWaiting.length > 0 ? 'wartend' : 'ruhig'
 
   return (
     <div className={'n-app' + (isStage ? ' is-stage' : '') + (lowPower ? ' is-low-power' : '')}>
       {!ready ? <Boot health={health} onRetry={() => window.location.reload()} /> : null}
 
       <AppHeader
-        runningCount={running.length}
-        waitingCount={waiting.length}
+        runningCount={headRunning.length}
+        waitingCount={headWaiting.length}
         blocked={blocked}
         s={s}
         connection={connection}
@@ -277,7 +283,7 @@ export function NeuApp() {
           {view === 'chat'
             ? (
               <Scene
-                status={s}
+                status={headStatus}
                 animations={animations}
                 scheduler={scheduler}
                 enter={isStage && !reduced}
@@ -294,7 +300,7 @@ export function NeuApp() {
               />
             )
             : null}
-          {view === 'quests' ? <Queue status={s} /> : null}
+          {view === 'quests' ? <Queue status={headStatus} /> : null}
           {view === 'missions' ? <Missions /> : null}
           {view === 'figures' ? <Figures status={s} progression={progression.data} agents={agents.data} onOpenAgent={openAgent} /> : null}
           {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} onFused={pushFusion} /> : null}
@@ -331,8 +337,8 @@ export function NeuApp() {
             onClick={() => setView(entry.id)}
           >
             {entry.label}
-            {entry.id === 'quests' && waiting.length ? <em>{waiting.length}</em> : null}
-            {entry.id === 'chat' && running.length ? <em>{running.length}</em> : null}
+            {entry.id === 'quests' && headWaiting.length ? <em>{headWaiting.length}</em> : null}
+            {entry.id === 'chat' && headRunning.length ? <em>{headRunning.length}</em> : null}
           </button>
         ))}
       </nav>

@@ -1,6 +1,7 @@
 // Datenschicht der Oberfläche. Keine erfundenen Werte: was die API nicht
 // liefert, bleibt `null` und wird als "unbekannt" angezeigt.
-// Ein Polling je Quelle; die Szene entscheidet, was sie zeigt.
+// Kein Polling: Jede Quelle laedt beim Mount und bei jedem echten
+// SSE-Ereignis neu; Unveraendertes behaelt seine Identitaet.
 import { useEffect, useRef, useState } from 'react'
 
 export async function req(path, options = {}) {
@@ -21,10 +22,12 @@ export async function req(path, options = {}) {
 }
 
 // Live-Ticks aus dem Event-Strom (/api/events, SSE der Runtime): jeder
-// echte Frame loest einen sofortigen Neu-Ladeversuch aller Polls aus;
-// das Polling selbst bleibt als Fallback bestehen, falls der Strom
-// reisst. Replay-Frames nach Reconnect werden ignoriert (kein Sturm),
-// und enge Ereignisfolgen werden auf einen Tick je 800 ms gebuendelt.
+// echte Frame loest einen sofortigen Neu-Ladeversuch aller Quellen aus.
+// Es gibt kein Polling mehr: Kein Timer fragt dieselbe Wahrheit immer
+// wieder ab, nur das Ereignis tut es — und nach einem Reconnect laedt
+// der open-Frame einmal frisch, statt die Luecke zu ueberspringen.
+// Replay-Frames nach Reconnect werden ignoriert (kein Sturm),
+// enge Ereignisfolgen werden auf einen Tick je 800 ms gebuendelt.
 let tickVersion = 0
 let lastTickAt = 0
 let eventSource = null
@@ -34,17 +37,23 @@ function ensureEventSource() {
   if (eventSource || typeof EventSource === 'undefined') return
   try {
     eventSource = new EventSource('/api/events')
+    const bump = (force = false) => {
+      const now = Date.now()
+      if (!force && now - lastTickAt < 800) return
+      lastTickAt = now
+      tickVersion += 1
+      try { window.__factoryEventTicks = tickVersion } catch { /* kein Fenster */ }
+      for (const listener of tickListeners) listener(tickVersion)
+    }
+    // Nach (Wieder-)Verbindung einmal frisch laden: Replay-Frames selbst
+    // animieren nichts, aber die Luecke seit dem Abriss muss abgeholt werden.
+    eventSource.onopen = () => bump(true)
     eventSource.onmessage = (event) => {
       try {
         const payload = JSON.parse(event.data)
         if (payload?.replay) return
       } catch { /* kein JSON-Frame: trotzdem als Lebenszeichen werten */ }
-      const now = Date.now()
-      if (now - lastTickAt < 800) return
-      lastTickAt = now
-      tickVersion += 1
-      try { window.__factoryEventTicks = tickVersion } catch { /* kein Fenster */ }
-      for (const listener of tickListeners) listener(tickVersion)
+      bump()
     }
   } catch {
     eventSource = null
@@ -63,25 +72,48 @@ export function useEventTick() {
 }
 
 function usePoll(path, intervalMs = 3000, enabled = true) {
+  // intervalMs ist nur noch Signatur: Kein Timer fragt die Quelle ab.
+  // Geladen wird beim Mount und bei jedem echten SSE-Tick (siehe unten);
+  // die Aufrufstellen nennen ihre alten Takte nicht mehr als Wahrheit.
+  void intervalMs
   const tick = useEventTick()
   const [state, setState] = useState({ data: null, error: null, loading: true })
   const alive = useRef(true)
+  const loadRef = useRef(null)
+  const lastJson = useRef(null)
   useEffect(() => {
     alive.current = true
-    let timer = null
     if (!enabled || !path) { setState((prev) => ({ ...prev, loading: false })); return () => { alive.current = false } }
     const load = async () => {
       try {
         const data = await req(path)
-        if (alive.current) setState({ data, error: null, loading: false })
+        // Gleiche Daten, gleiche Identitaet: Ohne diesen Guard erzeugt jeder
+        // Tick-Refetch ein neues Objekt, die ganze Anzeige rendert neu und
+        // die Buehne flackert, auch wenn sich nichts geaendert hat.
+        const serialized = JSON.stringify(data)
+        if (alive.current && serialized !== lastJson.current) {
+          lastJson.current = serialized
+          setState({ data, error: null, loading: false })
+        } else if (alive.current) {
+          setState((prev) => (prev.error ? { data, error: null, loading: false } : prev))
+        }
       } catch (error) {
         if (alive.current) setState((prev) => ({ data: prev.data, error: error.message, loading: false }))
       }
-      if (alive.current) timer = setTimeout(load, intervalMs)
     }
+    loadRef.current = load
     load()
-    return () => { alive.current = false; clearTimeout(timer) }
-  }, [path, intervalMs, enabled, tick])
+    return () => { alive.current = false; loadRef.current = null }
+  }, [path, enabled])
+  // Der Tick loest nur einen Ladeversuch aus, statt den Effekt
+  // abzurueissen: Zustand und Identitaet bleiben stabil, wenn die
+  // Quelle unveraendert zurueckkommt.
+  const lastTick = useRef(tick)
+  useEffect(() => {
+    if (tick === lastTick.current) return
+    lastTick.current = tick
+    loadRef.current?.()
+  }, [tick])
   return state
 }
 
