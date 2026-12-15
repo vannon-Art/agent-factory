@@ -14,6 +14,7 @@ import {
   isAbsoluteProtectedPath, isAbsoluteWriteProtectedPath,
   normalizeRelative,
 } from './paths.mjs'
+import { copyTargetDir } from './shell-targets.mjs'
 
 const ENV_TEMPLATES = new Set(['.env.example', '.env.sample', '.env.template'])
 const GIT_DENIAL = 'Git-Befehl gesperrt: .git ist ein geschuetzter Pfad; Veroeffentlichung laeuft ausschliesslich ueber den Release-Service.'
@@ -102,8 +103,13 @@ function segmentsOf(tokens) {
 }
 
 function programName(word) {
-  const bare = String(word ?? '').replace(/^[`$]+/, '').split(/[\\/]/).pop() || ''
-  return bare.toLowerCase().replace(/\.(exe|cmd|bat)$/i, '')
+  // Kommandosubstitution faellt fuer den Namensvergleich weg — dieselbe
+  // Regel wie `programName` in hooks.mjs (`git$(echo)` ist `git`,
+  // `` `git` `` ist `git`). Nur fuehrende Zeichen zu streichen liesse
+  // Backtick-Substitution in Argumentposition unerkannt.
+  const bare = String(word ?? '').replace(/\$\([^)]*\)|`[^`]*`/g, '').replace(/^[`$]+/, '')
+  const base = bare.split(/[\\/]/).pop() || ''
+  return base.toLowerCase().replace(/\.(exe|cmd|bat)$/i, '')
 }
 
 function parseSegment(segment) {
@@ -139,8 +145,45 @@ function commandAt(words) {
   return null
 }
 
+// Kommandosubstitution laeuft vor dem Befehl, der sie enthaelt:
+// `` echo `git log` `` und `echo $(git log)` fuehren `git` aus, auch wenn
+// das erste Wort `echo` heisst. Dieselbe Regel wie `substitutionsOf` in
+// hooks.mjs — der Guard darf hier nicht blinder sein als der Publish-Filter.
+function substitutionsOf(text) {
+  const source = String(text ?? '')
+  const found = []
+  for (let i = 0; i < source.length; i += 1) {
+    if (source[i] === '`') {
+      const end = source.indexOf('`', i + 1)
+      if (end > i) {
+        found.push(source.slice(i + 1, end))
+        i = end
+      }
+      continue
+    }
+    if (source[i] === '$' && source[i + 1] === '(') {
+      let depth = 0
+      for (let j = i + 1; j < source.length; j += 1) {
+        if (source[j] === '(') depth += 1
+        else if (source[j] === ')') {
+          depth -= 1
+          if (depth === 0) {
+            found.push(source.slice(i + 2, j))
+            i = j
+            break
+          }
+        }
+      }
+    }
+  }
+  return found
+}
+
 function hasGitCommand(command, depth = 0) {
   if (depth > 4) return false
+  for (const inner of substitutionsOf(command)) {
+    if (hasGitCommand(inner, depth + 1)) return true
+  }
   for (const segment of segmentsOf(tokenize(command))) {
     const { words } = parseSegment(segment)
     const cmd = commandAt(words)
@@ -222,16 +265,19 @@ function protectedCandidate(candidate, { rootAbs, rootReal, cwdAbs }) {
     const rel = relOf(rootAbs, full)
     if (isProtectedPath(rel)) return rel
   }
-  // Absolute Liste nur ausserhalb des Baums: ein Klon unter factory/data
-  // ist innen ueber seine relativen Namen geschuetzt, nicht als Ganzes.
+  // Absolute Liste nur ausserhalb; ein Klon unter factory/data ist innen geschuetzt.
   if (!insideRoot(rootAbs, full) && isAbsoluteProtectedPath(full)) return relOf(rootAbs, full) || full
   const real = realNearest(full)
   if (real) {
     if (insideRoot(rootReal, real)) {
       const rel = relOf(rootReal, real)
       if (isProtectedPath(rel)) return rel
+    } else if (!insideRoot(rootAbs, full)) {
+      if (isAbsoluteProtectedPath(real)) return relOf(rootAbs, real) || real
+    } else {
+      // Symlink-Bruch (kein Klon-Fall): wie resolveSafe in tools.mjs sperren.
+      return relOf(rootAbs, real) || real
     }
-    if (!insideRoot(rootReal, real) && isAbsoluteProtectedPath(real)) return relOf(rootAbs, real) || real
   }
   return ''
 }
@@ -250,8 +296,12 @@ function writeProtectedCandidate(candidate, { rootAbs, rootReal, cwdAbs }) {
     if (insideRoot(rootReal, real)) {
       const rel = relOf(rootReal, real)
       if (isWriteProtectedPath(rel)) return rel
+    } else if (!insideRoot(rootAbs, full)) {
+      if (isAbsoluteWriteProtectedPath(real)) return relOf(rootAbs, real) || real
+    } else {
+      // Symlink aus dem Baum heraus: als Schreibziel immer sperren.
+      return relOf(rootAbs, real) || real
     }
-    if (!insideRoot(rootReal, real) && isAbsoluteWriteProtectedPath(real)) return relOf(rootAbs, real) || real
   }
   return ''
 }
@@ -283,7 +333,10 @@ function writeTargets(tokens) {
       continue
     }
     if (cmd.program === 'cp' || cmd.program === 'ln') {
-      if (args.length >= 2) targets.push(args[args.length - 1])
+      // `-t` nennt das Ziel explizit; das letzte Argument ist dann Quelle.
+      const targetDir = copyTargetDir(words, cmd.index)
+      if (targetDir) targets.push(targetDir)
+      else if (args.length >= 2) targets.push(args[args.length - 1])
       continue
     }
     if (cmd.program === 'mv') { targets.push(...args); continue }

@@ -159,8 +159,17 @@ export async function runShellCommand({
       resolve({ durationMs: Date.now() - started, ...value })
     }
     const timer = setTimeout(() => {
-      // Aufraeumen: das Kind kann beim Timeout schon beendet sein.
-      try { child?.kill('SIGKILL') } catch {}
+      // Aufraeumen: das Kind kann beim Timeout schon beendet sein. Auf POSIX
+      // laeuft die Shell in eigener Prozessgruppe (`detached` unten): der
+      // Kill trifft die Gruppe, nicht nur die Shell-PID — sonst ueberleben
+      // Enkelprozesse (`bash -c 'sleep 999 & …'`) den Timeout.
+      try {
+        if (process.platform !== 'win32' && child?.pid) process.kill(-child.pid, 'SIGKILL')
+        else child?.kill('SIGKILL')
+      } catch {
+        // Kind evtl. schon beendet; ein zweiter Kill ist kein Fehler.
+        try { child?.kill('SIGKILL') } catch { /* schon beendet */ }
+      }
       finish({
         ok: false, exit: null, timedOut: true,
         stdout: clipOutput(stdout, maxOutput),
@@ -172,6 +181,7 @@ export async function runShellCommand({
         cwd,
         env,
         windowsHide: true,
+        detached: process.platform !== 'win32',
         stdio: ['ignore', 'pipe', 'pipe'],
       })
     } catch (error) {

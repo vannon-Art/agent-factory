@@ -91,7 +91,7 @@ const toolWord = (tool) => TOOL_WORDS[String(tool || '')] || 'ein Werkzeug'
 // Ergebnis eines Laufs ohne Exit-Code im Text. Der Code bleibt in der
 // Aufzeichnung; der Satz nennt die Folge.
 const OUTCOMES = Object.freeze({
-  3: ['kein Platz für den Auftrag frei war', 'Warte auf einen freien Platz oder gib der Rolle mehr Raum.'],
+  3: ['keine Schlüssel für das Modell konfiguriert waren', 'Prüfe den Provider-Zugang, dann kann der Auftrag neu starten.'],
   89: ['die Anfrage unbrauchbar war', 'Formuliere den Auftrag klarer.'],
   90: ['das Modell nicht erreichbar war', 'Prüfe den Zugang zum Modell.'],
   91: ['der Zugang abgelehnt wurde', 'Prüfe den Zugang zum Modell.'],

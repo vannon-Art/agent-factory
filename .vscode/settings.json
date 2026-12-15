@@ -10,5 +10,12 @@
   "livePreview.openPreviewTarget": "internalPreview",
   "livePreview.autoRefreshPreview": true,
   "livePreview.serverKeepAliveAfterEmbeddedPreviewClose": true,
-  "livePreview.showServerStatusNotifications": true
+  "livePreview.showServerStatusNotifications": true,
+  "python.terminal.useEnvFile": true,
+  // Web Lens (eingebetteter Browser fuer Agent-Kontext): startet direkt auf
+  // der Factory-Debug-Seite. Der Proxy der Extension laeuft serverseitig im
+  // Codespace und erreicht 127.0.0.1:7718, egal wo das VS-Code-Fenster sitzt.
+  // Befehl: "Web Lens: Open" (wird beim Oeffnen mit dieser URL geladen).
+  "webLens.defaultUrl": "http://127.0.0.1:7717/debug",
+  "webLens.backend": "clipboard"
 }

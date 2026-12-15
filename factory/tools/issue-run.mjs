@@ -363,7 +363,10 @@ async function cmdRun() {
       })
     }
     const hasPatch = Boolean(extracted.patch.trim())
-    const verifyOk = !testResult || (testResult.applyOk && testResult.testExit === 0)
+    // Exit 0 verlangt einen gruenen Test (docs/EXTERNAL-ISSUES.md): ohne
+    // Testbefehl gibt es kein `testResult` — und keinen Erfolg. Vorher galt
+    // `!testResult` als gruen und der Lauf als Erfolg ohne jeden Test.
+    const verifyOk = Boolean(testResult) && testResult.applyOk && testResult.testExit === 0
     if (mission.state === 'complete' && hasPatch && verifyOk) exitCode = 0
     else if (mission.state === 'blocked' || mission.state === 'failed' || mission.state === 'cancelled') exitCode = 2
     else if (mission.state === 'complete' && !hasPatch) exitCode = 4

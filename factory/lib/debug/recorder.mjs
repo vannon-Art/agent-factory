@@ -58,6 +58,10 @@ export function createDebugRecorder({ config, buffer } = {}) {
     const normalized = normalizeEvent(envelope, { runStartMs })
     buf.push(normalized)
     pending.push({ env: normalized, at: Date.now() })
+    // `pending` ist sonst ungedeckelt: bei voller Live-Verzoegerung waechst
+    // die Warteschlange ohne Grenze, waehrend der Puffer laengst deckelt.
+    const cap = Math.max(10, cfg.bufferMax || 2000)
+    if (pending.length > cap) pending.splice(0, pending.length - cap)
     received += 1
     schedule()
     return true
@@ -79,6 +83,8 @@ export function createDebugRecorder({ config, buffer } = {}) {
       if (attachedBus && attachedHandler) attachedBus.off?.('event', attachedHandler)
       attachedBus = null
       attachedHandler = null
+      if (timer) { clearTimeout(timer); timer = null }
+      pending = []
     },
     subscribe(fn) {
       subscribers.add(fn)

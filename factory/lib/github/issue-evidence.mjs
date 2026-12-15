@@ -6,81 +6,60 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { execFile, spawn } from 'node:child_process'
-import { promisify } from 'node:util'
+import { git } from './git.mjs'
+import { getIssue } from './api.mjs'
+import { parseIssueUrl as parseIssueUrlBase } from '../debug/benchmark-format.mjs'
+import { runShellCommand } from '../shell-runtime.mjs'
+import { safeEnv } from '../factory-tool.mjs'
 
-const execFileAsync = promisify(execFile)
-const API = 'https://api.github.com'
 const ISSUE_URL = /^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/issues\/(\d+)\/?(?:[?#].*)?$/
 
+// Ein Parser fuer beide Flaechen: der Benchmark-Parser (`null` bei Fehler)
+// ist die Basis; hier kommt nur der werfende Vertrag fuer CLI-Aufrufer dazu.
+// Vorher standen zwei `parseIssueUrl` mit gegensaetzlicher Semantik im Baum.
 export function parseIssueUrl(input) {
-  const match = String(input || '').trim().match(ISSUE_URL)
-  if (!match) throw Object.assign(new Error(`Keine GitHub-Issue-URL: ${input}`), { code: 'bad_issue_url' })
-  const [, owner, repo, number] = match
+  const parsed = parseIssueUrlBase(input)
+  if (!parsed) throw Object.assign(new Error(`Keine GitHub-Issue-URL: ${input}`), { code: 'bad_issue_url' })
   return {
-    owner,
-    repo,
-    number: Number(number),
-    repoFull: `${owner}/${repo}`,
-    slug: `${repo}-${number}`.toLowerCase(),
-    url: `https://github.com/${owner}/${repo}/issues/${number}`,
+    ...parsed,
+    repoFull: `${parsed.owner}/${parsed.repo}`,
+    slug: `${parsed.repo}-${parsed.number}`.toLowerCase(),
   }
 }
 
+// Der eine git-Aufruf des Konnektors (`github/git.mjs`) — keine zweite
+// Fehlerbehandlung. `trim: false` (Patch-Diff) und Zusatz-Env (temporarer
+// Index) bleiben Aufrufer-Sache und werden hier durchgereicht.
 export async function runGit(args, cwd, { allowFailure = false, timeoutMs = 120000, env = {}, trim = true } = {}) {
-  try {
-    const { stdout, stderr } = await execFileAsync('git', args, {
-      cwd,
-      timeout: timeoutMs,
-      maxBuffer: 64 * 1024 * 1024,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_PAGER: 'cat', ...env },
-    })
-    return { ok: true, stdout: trim ? String(stdout).trim() : String(stdout), stderr: String(stderr).trim(), exit: 0 }
-  } catch (error) {
-    const result = {
-      ok: false,
-      stdout: trim ? String(error.stdout || '').trim() : String(error.stdout || ''),
-      stderr: String(error.stderr || error.message || '').trim(),
-      exit: error.code || 1,
-    }
-    if (allowFailure) return result
-    throw Object.assign(new Error(`git ${args.join(' ')} fehlgeschlagen: ${result.stderr.slice(0, 400)}`), {
+  const result = await git(args, cwd, { allowFailure: true, timeoutMs, env })
+  if (!result.ok && !allowFailure) {
+    throw Object.assign(new Error(`git ${args.join(' ')} fehlgeschlagen: ${String(result.stderr || '').slice(0, 400)}`), {
       code: 'git_failed',
-      exit: result.exit,
+      exit: 1,
       gitArgs: args,
     })
   }
-}
-
-async function githubJson(url, { token = '', timeoutMs = 30000 } = {}) {
-  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'agent-factory-issue-run' }
-  if (token) headers.Authorization = `Bearer ${token}`
-  const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) })
-  const text = await response.text()
-  let body = text
-  try {
-    body = JSON.parse(text)
-  } catch {
-    // Kein JSON: der Text bleibt fuer die Fehlermeldung erhalten.
+  return {
+    ok: result.ok,
+    stdout: trim ? String(result.stdout || '').trim() : String(result.stdout || ''),
+    stderr: String(result.stderr || '').trim(),
+    exit: result.ok ? 0 : 1,
   }
-  if (!response.ok) {
-    const detail = typeof body === 'string' ? body.slice(0, 200) : String(body?.message || '').slice(0, 200)
-    throw Object.assign(new Error(`GitHub API ${response.status}: ${detail}`), { code: 'github_api', status: response.status })
-  }
-  return body
 }
 
 export async function inspectIssue(issue, { token = '' } = {}) {
-  const data = await githubJson(`${API}/repos/${issue.owner}/${issue.repo}/issues/${issue.number}`, { token })
+  // `getIssue` aus `api.mjs` ist die eine Issue-Lesung: sie lehnt Pull
+  // Requests ab und kuerzt den Body. Die fruehere Kopie hier tat beides nicht.
+  const data = await getIssue(`${issue.owner}/${issue.repo}`, issue.number, { token: token || undefined })
   return {
     ...issue,
     title: String(data.title || ''),
     state: String(data.state || ''),
     body: String(data.body || ''),
     comments: Number(data.comments || 0),
-    createdAt: data.created_at || null,
-    updatedAt: data.updated_at || null,
-    htmlUrl: String(data.html_url || issue.url),
+    createdAt: data.createdAt || null,
+    updatedAt: data.updatedAt || null,
+    htmlUrl: String(data.htmlUrl || issue.url),
     usable: String(data.state || '') === 'open',
   }
 }
@@ -174,31 +153,23 @@ export async function extractPatch({ workspaceDir, baseCommit = '' }) {
   }
 }
 
-export function runShell(command, cwd, { timeoutMs = 900000, env = {} } = {}) {
-  return new Promise((resolve) => {
-    const child = spawn(command, { cwd, shell: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', ...env } })
-    let output = ''
-    let timedOut = false
-    const append = (chunk) => {
-      output += String(chunk)
-      if (output.length > 4 * 1024 * 1024) output = output.slice(-2 * 1024 * 1024)
-    }
-    child.stdout.on('data', append)
-    child.stderr.on('data', append)
-    const timer = setTimeout(() => {
-      timedOut = true
-      child.kill('SIGTERM')
-      setTimeout(() => child.kill('SIGKILL'), 3000)
-    }, timeoutMs)
-    child.on('error', (error) => {
-      clearTimeout(timer)
-      resolve({ exit: 1, timedOut, output: `${output}\n${error.message}` })
-    })
-    child.on('close', (code, signal) => {
-      clearTimeout(timer)
-      resolve({ exit: code ?? (signal ? 1 : 0), timedOut, output })
-    })
+// Testbefehl ueber den zentralen Shell-Runner mit `safeEnv`-Whitelist —
+// kein zweiter Ausfuehrungspfad mit vollem Prozess-Env mehr. Die Rueckgabe
+// bleibt `{ exit, timedOut, output }` fuer die Aufrufer hier.
+export async function runShell(command, cwd, { timeoutMs = 900000, env = {} } = {}) {
+  const result = await runShellCommand({
+    command,
+    cwd,
+    env: { ...safeEnv(process.env), ...env },
+    timeoutMs,
+    maxOutput: 4 * 1024 * 1024,
   })
+  const output = [result.stdout || '', result.stderr || ''].filter(Boolean).join('\n')
+  return {
+    exit: result.exit ?? (result.timedOut ? 1 : 0),
+    timedOut: Boolean(result.timedOut),
+    output: result.error ? `${output}\n${result.error}` : output,
+  }
 }
 
 export function summarizeTestOutput(output) {

@@ -10,6 +10,7 @@ export function AppHeader({
   coins, view, onView, techOpen, onTechToggle, settingsOpen, onSettingsToggle,
   sessionId, recording, recordCount, onRecordToggle, onDownloadScript,
 }) {
+  const avgLevel = typeof swarm?.avgLevel === 'number' ? swarm.avgLevel.toFixed(1) : swarm?.avgLevel
   return (
     <header className="n-head">
       <div className="n-brand">
@@ -20,7 +21,7 @@ export function AppHeader({
         <span><b>{runningCount}</b> in Arbeit</span>
         <span><b>{waitingCount + (Number(s?.queue) || 0)}</b> wartend</span>
         <span className={blocked ? 'is-bad' : ''}><b>{blocked}</b> blockiert</span>
-        {swarm ? <span><b>{swarm.totalXp ?? 'unbekannt'}</b> XP · Level {swarm.avgLevel ?? 'unbekannt'}</span> : null}
+        {swarm ? <span><b>{swarm.totalXp ?? 'unbekannt'}</b> XP · Level {avgLevel ?? 'unbekannt'}</span> : null}
         {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}
         <span>Stimmung <b>{frictionWord}</b></span>
         {s?.run ? <span title={'Laufende Runtime-Sitzung: ' + s.run}>Run <b>{String(s.run)}</b></span> : null}
@@ -32,11 +33,14 @@ export function AppHeader({
           ['Agenten', 'figures', () => onView('figures'), 'Agentenpool'],
           ['Jobs', 'quests', () => onView('quests'), 'Warteschlange und Aufträge'],
           ['Netzwerk', 'missions', () => onView('missions'), 'Missionen und Battles der Agenten'],
+          ['Fusion', 'fusion', () => onView('fusion'), 'Figuren fusionieren'],
+          ['Forum', 'forum', () => onView('forum'), 'Forum und Chronik'],
         ].map(([label, id, action, hint]) => (
           <button key={id} type="button" className={view === id ? 'is-on' : ''} aria-current={view === id ? 'page' : undefined} aria-label={label + ': ' + hint} onClick={action}>{label}</button>
         ))}
-        <button type="button" className={techOpen ? 'is-on' : ''} aria-expanded={techOpen} aria-label="Tracing: Technik und Ereignisse" onClick={onTechToggle}>Tracing</button>
-        <button type="button" className={settingsOpen ? 'is-on' : ''} aria-expanded={settingsOpen} aria-label="Konfiguration: Einstellungen" onClick={onSettingsToggle}>Konfiguration</button>
+        {/* Tracing/Konfiguration stehen als Technik/Einstellungen in den
+            Kopf-Aktionen — dieselben Schalter hier doppelt (und jede
+            Ansicht ohne Kopf-Gegenstueck wirkte aktivlos) war der Defekt. */}
       </nav>
       <div className="n-head-actions">
         <WorkspaceMenu sessionId={sessionId} />

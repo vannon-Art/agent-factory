@@ -70,7 +70,7 @@ function FigCard({ row, job, onOpenAgent }) {
             </div>
           </div>
           <SkillChips pool={row.pool} />
-          {job ? <p>{String(job.task || 'Auftragstext fehlt').slice(0, 120)}</p> : null}
+          {job ? <p>{(() => { const t = String(job.task || 'Auftragstext fehlt'); return t.length > 120 ? t.slice(0, 120).trimEnd() + '…' : t })()}</p> : null}
         </div>
       </button>
     </li>

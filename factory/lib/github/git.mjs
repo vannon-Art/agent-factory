@@ -6,11 +6,11 @@ import { conflict } from '../domain/errors.mjs'
 
 const execFileAsync = promisify(execFile)
 
-export async function git(args, cwd, { allowFailure = false, timeoutMs = 120000 } = {}) {
+export async function git(args, cwd, { allowFailure = false, timeoutMs = 120000, env = {} } = {}) {
   try {
     const { stdout, stderr } = await execFileAsync('git', args, {
       cwd,
-      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_PAGER: 'cat' },
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_PAGER: 'cat', ...env },
       timeout: Math.max(1, timeoutMs),
       windowsHide: true,
       maxBuffer: 32 * 1024 * 1024,

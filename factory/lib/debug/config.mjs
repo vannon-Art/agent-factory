@@ -22,6 +22,10 @@ export function dimensionForType(type) {
   return 'core'
 }
 
+// `session.context`/`session.digest` sind in beiden Funktionen `prompts`:
+// Dimension und Phase muessen dasselbe Event gleich einordnen, sonst
+// zerreissen die Zaehlungen nach Dimension und Phase auseinander.
+
 // Typ -> Phase fuer die Zeitachse eines Laufs (Vergleiche gruppieren
 // hierueber: wer kostet wo Zeit?).
 export function phaseForType(type) {
@@ -30,11 +34,11 @@ export function phaseForType(type) {
   if (t.startsWith('tool.') || t.startsWith('hook.') || t.startsWith('capability.')) return 'tool'
   if (t.startsWith('manager.') || t.startsWith('dispatch.') || t.startsWith('delegation.')) return 'manager'
   if (t.startsWith('job.')) return 'job'
+  if (t.startsWith('prompt.') || t.startsWith('context.') || t.startsWith('session.context') || t.startsWith('session.digest')) return 'prompt'
   if (t.startsWith('session.')) return 'session'
   if (t.startsWith('skill.')) return 'skill'
   if (t === 'factory.terminal' || t.startsWith('permission.') || t.startsWith('script.')) return 'script'
   if (t.startsWith('thinking.') || t.startsWith('reasoning.')) return 'thinking'
-  if (t.startsWith('prompt.') || t.startsWith('context.')) return 'prompt'
   return 'system'
 }
 

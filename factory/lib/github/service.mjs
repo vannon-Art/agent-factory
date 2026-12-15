@@ -111,6 +111,44 @@ async function currentWorktrees(repo) {
   return map
 }
 
+// Ohne Verbindung wird ein oeffentliches Repo direkt geklont; privat schlaes
+// der Klon mit klarem Auth-Fehler fehl, statt "nicht verbunden" zu behaupten.
+export async function ensureRepoByName(fullName, { root, allowFileUrls = false } = {}) {
+  const name = checkFullName(fullName)
+  const existing = findRepo(name)
+  if (existing && await isGitRepo(existing.local_path)) return existing
+  const token = connectionToken()
+  if (token) return connectRepo(name, { root, token, allowFileUrls })
+  const base = root ? path.join(root, 'repos') : REPOS_ROOT
+  const localPath = existing?.local_path || path.join(base, repoSlug(name))
+  if (existsSync(localPath)) {
+    if (await isGitRepo(localPath)) {
+      const branch = await git(['rev-parse', '--abbrev-ref', 'HEAD'], localPath, { allowFailure: true, timeoutMs: 10000 })
+      const clean = branch.ok && branch.stdout ? branch.stdout : 'main'
+      const repo = saveRepo({ fullName: name, defaultBranch: clean, localPath })
+      const workBranch = await ensureFactoryBranch(repo.local_path, { defaultBranch: repo.default_branch })
+      return { ...repo, workBranch, existing: true }
+    }
+    throw conflict(`Zielverzeichnis existiert und ist kein Git-Repository: ${localPath}`)
+  }
+  await mkdir(base, { recursive: true })
+  const staging = `${localPath}.clone-${process.pid}`
+  await rm(staging, { recursive: true, force: true })
+  try {
+    await git(['clone', '--quiet', `https://github.com/${name}.git`, staging], base, { timeoutMs: 180000 })
+    await rename(staging, localPath)
+  } catch (error) {
+    await rm(staging, { recursive: true, force: true })
+    const detail = String(error?.stderr || error?.message || error).slice(0, 400)
+    throw conflict(`Repository konnte nicht geklont werden: ${name} (${detail})${token ? '' : ' Bei privaten Repos ist eine GitHub-Verbindung oder ein Token erforderlich.'}`)
+  }
+  const branch = await git(['rev-parse', '--abbrev-ref', 'HEAD'], localPath, { allowFailure: true, timeoutMs: 10000 })
+  const defaultBranch = branch.ok && branch.stdout ? branch.stdout : 'main'
+  const repo = saveRepo({ fullName: name, defaultBranch, localPath })
+  const workBranch = await ensureFactoryBranch(repo.local_path, { defaultBranch: repo.default_branch })
+  return { ...repo, workBranch, existing: false }
+}
+
 // Read-only overview. A GET must not fetch, rebase or write: the sync route is
 // the only place that touches the remote. The table shows local and remote
 // branches because a branch that only exists on GitHub is still integration

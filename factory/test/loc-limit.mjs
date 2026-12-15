@@ -95,14 +95,21 @@ if (write) {
   // Die Liste ist ein Ratchet, keine Sammelstelle: sie schrumpft. Ein neuer
   // Eintrag wuerde einen gewachsenen Monolithen nachtragen, statt ihn zu teilen.
   let previous = null
+  let previousSizes = {}
   try {
     const old = JSON.parse(fs.readFileSync(BASELINE, 'utf8'))
     previous = old.files && typeof old.files === 'object' ? Object.keys(old.files).length : null
+    previousSizes = old.files && typeof old.files === 'object' ? old.files : {}
   } catch {
     previous = null
   }
   if (previous !== null && listed.length > previous) {
     console.error(`WRITE verweigert — ${listed.length} Eintraege waeren mehr als die ${previous} im Bestand. Die Liste schrumpft nur: eine Datei ueber ${LIMIT} ohne Eintrag ist rot und wird geteilt, nicht eingetragen.`)
+    process.exit(1)
+  }
+  const grown = listed.filter(([rel, lines]) => previousSizes[rel] != null && lines > Number(previousSizes[rel]))
+  if (grown.length) {
+    console.error(`WRITE verweigert — Wachstum: ${grown.map(([rel, lines]) => `${rel} ${previousSizes[rel]}→${lines}`).join(', ')}. Die Baseline ist ein Ratchet: reduzieren oder teilen, nicht eintragen.`)
     process.exit(1)
   }
   const payload = {

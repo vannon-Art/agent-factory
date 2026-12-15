@@ -209,6 +209,7 @@ function heartbeatInfo() {
 
 function jobEntry(j, jobList, model) {
   const raw = jobList.rawJob.get(j.id)
+  const taskText = j.task || ''
   return {
     id: j.id,
     role: j.role,
@@ -247,7 +248,9 @@ function jobEntry(j, jobList, model) {
     promptChars: (j.task || '').length + (j.context || '').length,
     contextBytes: j.contextBytes || 0,
     model: j.model || model.id,
-    task: (j.task || '').slice(0, 90),
+    // Vorschau gekuerzt, aber sichtbar: ohne Ellipse las die UI einen
+    // Auftrag als vollstaendig, der mitten im Wort endet.
+    task: taskText.length > 90 ? taskText.slice(0, 90) + '…' : taskText,
     contextWindow: modelConfig(j.model, j.provider).contextWindow,
     startedAt: j.startedAt || null,
   }

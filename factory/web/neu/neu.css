@@ -124,6 +124,9 @@ body { min-height: 100dvh; }
 }
 .n-row { display: flex; align-items: center; gap: .5rem; justify-content: space-between; flex-wrap: wrap; margin-top: .4rem; }
 .n-empty { color: var(--ink-secondary); font-size: .88rem; margin: .2rem 0; }
+/* `<b>Titel</b><small>Meta</small>` in den Thread-Listen (Gilde, Forum,
+   Missionen) braucht Luft, sonst kleben Name und Meta aneinander. */
+.n-threads li > small { margin-left: .5rem; }
 .n-note { font-size: .84rem; color: var(--ink-secondary); }
 .n-note-ok { color: var(--state-done); }
 .n-note-bad { color: var(--state-failed); }
@@ -365,7 +368,10 @@ body { min-height: 100dvh; }
      wie die Lage in Spalte 2: beide lagen uebereinander (Beleg
      13-desktop-buehne), der Knopf war nicht mehr treffbar. */
   .n-head-actions { grid-row: 1; grid-column: 3; }
-  .n-situation { grid-row: 1; grid-column: 2; justify-content: center; }
+  /* Lage in voller Breite unter der Kopfzeile: in Spalte 2 zwischen Marke
+     und Aktionen wurde sie auf eine Pill je Zeile gequetscht (gemessen:
+     257px Kopfhoehe bei 780px Fensterbreite). */
+  .n-situation { grid-row: 2; grid-column: 1 / -1; justify-content: center; }
   .n-msgs { max-height: 60dvh; }
 }
 @media (max-width: 719px) {

@@ -14,6 +14,7 @@ import { assertSessionActive, boundWorkspace } from './session-repo.mjs'
 import { workspaceOfSession } from './session/store-resolve.mjs'
 import { getWorkspace } from './workspaces.mjs'
 import { findRepo, repoById } from './github/store.mjs'
+import { resolveRepoBinding, requireRepoById } from './github/resolve-repo.mjs'
 import { jobShapeProblem } from './domain/job-input.mjs'
 import { MANAGER_ROLES, WRITE_ROLES } from './domain/hierarchy.mjs'
 
@@ -83,7 +84,10 @@ function queuedJob({ id = null, role, task, context = '', model, threadId = null
       repoBound = null
     }
     if (!repoBound) {
-      throw Object.assign(new Error(`GitHub-Repository nicht verbunden: ${repoInput}`), { code: 'bad_request', feld: 'repo' })
+      repoBound = repoInput.startsWith('repo-')
+        ? requireRepoById(repoInput)
+        : findRepo(repoInput)
+      if (!repoBound) throw Object.assign(new Error(`Repository nicht vorhanden oder nicht geklont: ${repoInput}`), { code: 'not_found', feld: 'repo' })
     }
     if (cleanWorkspace) {
       throw Object.assign(new Error('repo-Job braucht keine Workspace-Bindung; repo und workspace schliessen sich aus'), { code: 'bad_request', feld: 'repo' })
@@ -262,6 +266,13 @@ export async function enqueueBatch(inputs = [], options = {}) {
   const list = Array.isArray(inputs) ? inputs : [inputs]
   await ensureKnownRoles(list)
   if (!list.length && !options.guard) return []
+  // Repo-Bindung vor der Transaktion auflosen: ein fehlender Klon wird hier
+  // geklont, nicht spaeter im laufenden Turn als „nicht verbunden" abgelehnt.
+  const prepared = []
+  for (const input of list) {
+    const repo = await resolveRepoBinding(input)
+    prepared.push(repo ? { ...input, repoId: repo.id, repo: null, repo_id: null } : input)
+  }
   // Der optionale guard laeuft INNERHALB derselben BEGIN-IMMEDIATE-Transaktion
   // wie die Inserts. So bleiben Dedupe, Max-12-Pruefung und Schreiben atomar,
   // auch wenn zwei Manager-Tool-Calls gleichzeitig planen. Der guard validiert
@@ -289,7 +300,7 @@ export async function enqueueBatch(inputs = [], options = {}) {
     ? [...batchWorkspaces][0] || ''
     : String(options.workspace || sessionWorkspace || '')
   const jobs = withWorkspace(batchWorkspace, () => tx(() => {
-    const finalInputs = options.guard ? options.guard() : list
+    const finalInputs = options.guard ? options.guard() : prepared
     // Dieselben Caps wie an der HTTP-Tuer (domain/job-input.mjs). Mission,
     // Manager und Schwarm rufen hier vorbei an server.mjs — ohne diese Pruefung
     // ist nur die Tuer bewacht, nicht das Haus. Die Session-Existenz bleibt

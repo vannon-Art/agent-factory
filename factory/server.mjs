@@ -28,7 +28,9 @@ import { githubRoutes } from './server/routes/github.mjs'
 import { isDebugEnabled, buildDebugReport } from './lib/debug-status.mjs'
 import { createDebugRecorder } from './lib/debug/recorder.mjs'
 import { readDebugConfig } from './lib/debug/config.mjs'
-import { resolveDebugPort, startDebugServer } from './server/debug.mjs'
+import { createDebugHandler } from './server/routes/debug.mjs'
+import { createBenchmarkRunner } from './lib/debug/benchmark.mjs'
+import { DEBUG_PAGE } from './server/debug-page.mjs'
 import { providerStatus } from './lib/providers.mjs'
 
 // --debug-ui ist die Startalternative zu FACTORY_DEBUG=1 in der Umgebung:
@@ -43,7 +45,8 @@ if (process.argv.includes('--debug-ui')) process.env.FACTORY_DEBUG = '1'
 // zusätzlich sofort auf. Lesen der Session-Liste bleibt ohne Nebenwirkung.
 const ARCHIVE_SWEEP_MS = 60 * 60 * 1000
 let archiveSweep = null
-let debugServer = null
+let debugHandler = null
+let debugRecorder = null
 
 async function sweepArchives(reason) {
   try {
@@ -82,6 +85,16 @@ async function handle(req, res) {
 
   const ctx = { req, res, url, route }
   if (await serveStatic(ctx)) return
+  // Debug-Seite + Debug-API auf dem Daemon-Port: kein zweiter Listener.
+  // Die Seite gibt es nur mit aktiver Debug-Option; die API-Routen gatet
+  // der Handler selbst (FACTORY_DEBUG) — und beide stehen hinter der
+  // Token-Wand oben. Exponierte Bindung ohne Token bekommt die Seite nicht.
+  if (route === '/debug' && req.method === 'GET' && isDebugEnabled() && !(EXPOSED_BIND && !TOKEN)) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+    res.end(DEBUG_PAGE)
+    return
+  }
+  if (debugHandler && await debugHandler(ctx)) return
   if (await systemRoutes(ctx)) return
   if (await agentRoutes(ctx)) return
   if (await flowRoutes(ctx)) return
@@ -250,12 +263,12 @@ server.listen(PORT, HOST, async () => {
   if (isDebugEnabled()) {
     try {
       const recorder = createDebugRecorder({ config: readDebugConfig() })
+      debugRecorder = recorder
       recorder.attach(bus)
-      debugServer = await startDebugServer({
-        recorder,
-        port: resolveDebugPort(process.env, PORT),
-        host: String(process.env.FACTORY_DEBUG_HOST || '127.0.0.1'),
-        token: TOKEN,
+      // Debug auf dem Daemon-Host selbst: Handler haengt im Haupt-Router
+      // (siehe handle), kein zweiter Listener daneben. Ein Port, eine
+      // Token-Wand, keine Doppelinstanz.
+      const benchmarkRunner = createBenchmarkRunner({
         // Debug-Benchmark ohne vorregistrierten Lauf: echtes Issue rein,
         // Factory-Job raus — die Factory hat keine vorgegebene Aufgabe.
         startIssueJob: (issue) => enqueue({
@@ -264,17 +277,20 @@ server.listen(PORT, HOST, async () => {
           task: `GitHub-Issue ${issue.url} (${issue.key}) im Repo ${issue.owner}/${issue.repo} loesen: Lies das Issue zuerst mit dem Werkzeug github_issue, lies dann die betroffenen Dateien im Klon, setze die Aenderung nach den Konventionen des Repos um, ergaenze Tests und fuehre die Tests des Repos aus. Ergebnis ist der Diff auf dem Factory-Branch des Klons; keine Veroeffentlichung, kein Push.`,
         }),
         loadJob: async (id) => job(id),
+      })
+      debugHandler = createDebugHandler({
+        recorder,
+        token: TOKEN,
+        benchmarkRunner,
         getSnapshot: () => buildDebugReport({
           providers: providerStatus(),
           counts: { sessions: listSessions().length },
         }),
       })
-      if (debugServer) {
-        await trace('debug.listen', { port: debugServer.port, host: debugServer.host })
-        console.log(`factory debug: http://${debugServer.host}:${debugServer.port} (FACTORY_DEBUG)`)
-      }
+      await trace('debug.listen', { port: PORT, host: HOST, via: 'daemon-port' })
+      console.log(`factory debug: http://${HOST}:${PORT}/debug (FACTORY_DEBUG)`)
     } catch (error) {
-      console.error(`factory debug startet nicht: ${error.message} — FACTORY_DEBUG_PORT pruefen`)
+      console.error(`factory debug startet nicht: ${error.message}`)
       await trace('debug.listen_error', { error: error.message }).catch(() => {})
     }
   }
@@ -287,7 +303,7 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
     setTimeout(() => process.exit(0), 1500).unref()
     if (archiveSweep) clearInterval(archiveSweep)
     await unlink(pidFile()).catch(() => {})
-    await debugServer?.close().catch(() => {})
+    try { debugRecorder?.detach() } catch { /* Shutdown darf nicht haengen */ }
     await shutdown().catch(() => {})
     // SSE-Streams halten server.close() sonst offen.
     server.closeAllConnections?.()

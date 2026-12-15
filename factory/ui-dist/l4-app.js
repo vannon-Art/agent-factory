@@ -11840,6 +11840,7 @@ function on({ balance: e }) {
 }
 // factory/web/neu/AppHeader.jsx
 function sn({ runningCount: e, waitingCount: t, blocked: n, s: r, connection: i, swarm: a, missionStage: o, frictionWord: s, coins: c, view: l, onView: u, techOpen: d, onTechToggle: f, settingsOpen: p, onSettingsToggle: m, sessionId: h, recording: g, recordCount: _, onRecordToggle: v, onDownloadScript: y }) {
+	let b = typeof a?.avgLevel == "number" ? a.avgLevel.toFixed(1) : a?.avgLevel;
 	return /* @__PURE__ */ (0, L.jsxs)("header", {
 		className: "n-head",
 		children: [
@@ -11866,7 +11867,7 @@ function sn({ runningCount: e, waitingCount: t, blocked: n, s: r, connection: i,
 					a ? /* @__PURE__ */ (0, L.jsxs)("span", { children: [
 						/* @__PURE__ */ (0, L.jsx)("b", { children: a.totalXp ?? "unbekannt" }),
 						" XP · Level ",
-						a.avgLevel ?? "unbekannt"
+						b ?? "unbekannt"
 					] }) : null,
 					o == null ? null : /* @__PURE__ */ (0, L.jsxs)("span", { children: [
 						"Stufe ",
@@ -11881,60 +11882,54 @@ function sn({ runningCount: e, waitingCount: t, blocked: n, s: r, connection: i,
 					/* @__PURE__ */ (0, L.jsx)(on, { balance: c.data?.balance ?? null })
 				]
 			}),
-			/* @__PURE__ */ (0, L.jsxs)("nav", {
+			/* @__PURE__ */ (0, L.jsx)("nav", {
 				className: "n-head-nav",
 				"aria-label": "Hauptnavigation",
 				children: [
 					[
-						[
-							"Übersicht",
-							"chat",
-							() => u("chat"),
-							"Bühne und Feed"
-						],
-						[
-							"Agenten",
-							"figures",
-							() => u("figures"),
-							"Agentenpool"
-						],
-						[
-							"Jobs",
-							"quests",
-							() => u("quests"),
-							"Warteschlange und Aufträge"
-						],
-						[
-							"Netzwerk",
-							"missions",
-							() => u("missions"),
-							"Missionen und Battles der Agenten"
-						]
-					].map(([e, t, n, r]) => /* @__PURE__ */ (0, L.jsx)("button", {
-						type: "button",
-						className: l === t ? "is-on" : "",
-						"aria-current": l === t ? "page" : void 0,
-						"aria-label": e + ": " + r,
-						onClick: n,
-						children: e
-					}, t)),
-					/* @__PURE__ */ (0, L.jsx)("button", {
-						type: "button",
-						className: d ? "is-on" : "",
-						"aria-expanded": d,
-						"aria-label": "Tracing: Technik und Ereignisse",
-						onClick: f,
-						children: "Tracing"
-					}),
-					/* @__PURE__ */ (0, L.jsx)("button", {
-						type: "button",
-						className: p ? "is-on" : "",
-						"aria-expanded": p,
-						"aria-label": "Konfiguration: Einstellungen",
-						onClick: m,
-						children: "Konfiguration"
-					})
-				]
+						"Übersicht",
+						"chat",
+						() => u("chat"),
+						"Bühne und Feed"
+					],
+					[
+						"Agenten",
+						"figures",
+						() => u("figures"),
+						"Agentenpool"
+					],
+					[
+						"Jobs",
+						"quests",
+						() => u("quests"),
+						"Warteschlange und Aufträge"
+					],
+					[
+						"Netzwerk",
+						"missions",
+						() => u("missions"),
+						"Missionen und Battles der Agenten"
+					],
+					[
+						"Fusion",
+						"fusion",
+						() => u("fusion"),
+						"Figuren fusionieren"
+					],
+					[
+						"Forum",
+						"forum",
+						() => u("forum"),
+						"Forum und Chronik"
+					]
+				].map(([e, t, n, r]) => /* @__PURE__ */ (0, L.jsx)("button", {
+					type: "button",
+					className: l === t ? "is-on" : "",
+					"aria-current": l === t ? "page" : void 0,
+					"aria-label": e + ": " + r,
+					onClick: n,
+					children: e
+				}, t))
 			}),
 			/* @__PURE__ */ (0, L.jsxs)("div", {
 				className: "n-head-actions",
@@ -12687,7 +12682,7 @@ var R = (e, t = "Die Gilde") => Xn(e) || t, Zn = (e) => typeof e == "string" ? e
 	glob: "ein Suchwerkzeug",
 	grep: "ein Suchwerkzeug"
 }), or = (e) => ar[String(e || "")] || "ein Werkzeug", sr = Object.freeze({
-	3: ["kein Platz für den Auftrag frei war", "Warte auf einen freien Platz oder gib der Rolle mehr Raum."],
+	3: ["keine Schlüssel für das Modell konfiguriert waren", "Prüfe den Provider-Zugang, dann kann der Auftrag neu starten."],
 	89: ["die Anfrage unbrauchbar war", "Formuliere den Auftrag klarer."],
 	90: ["das Modell nicht erreichbar war", "Prüfe den Zugang zum Modell."],
 	91: ["der Zugang abgelehnt wurde", "Prüfe den Zugang zum Modell."],
@@ -14505,7 +14500,7 @@ function Xr({ job: e, rank: t }) {
 	});
 }
 function Zr({ job: e, reason: t }) {
-	let [n, r] = (0, _.useState)(!1);
+	let [n, r] = (0, _.useState)(!1), i = String(e.task || "Auftragstext fehlt");
 	return /* @__PURE__ */ (0, L.jsxs)("li", {
 		className: "n-quest-row is-locked",
 		children: [
@@ -14526,7 +14521,7 @@ function Zr({ job: e, reason: t }) {
 			}),
 			/* @__PURE__ */ (0, L.jsx)("p", {
 				className: "n-locked-text",
-				children: String(e.task || "Auftragstext fehlt").slice(0, 200)
+				children: i.length > 200 ? i.slice(0, 200).trimEnd() + "…" : i
 			}),
 			/* @__PURE__ */ (0, L.jsxs)("small", { children: [
 				"Gesperrt: ",
@@ -15069,7 +15064,10 @@ function si({ row: e, job: t, onOpenAgent: n }) {
 				})]
 			}),
 			/* @__PURE__ */ (0, L.jsx)(oi, { pool: e.pool }),
-			t ? /* @__PURE__ */ (0, L.jsx)("p", { children: String(t.task || "Auftragstext fehlt").slice(0, 120) }) : null
+			t ? /* @__PURE__ */ (0, L.jsx)("p", { children: (() => {
+				let e = String(t.task || "Auftragstext fehlt");
+				return e.length > 120 ? e.slice(0, 120).trimEnd() + "…" : e;
+			})() }) : null
 		] })]
 	}) });
 }
@@ -15342,7 +15340,7 @@ function mi({ board: e, forum: t, sessionId: n }) {
 							" Beiträge · ",
 							qe(e.createdAt) || "Zeit unbekannt"
 						] }),
-						(e.comments || []).length ? /* @__PURE__ */ (0, L.jsx)("p", { children: String(e.comments[e.comments.length - 1].body || "").slice(0, 200) }) : null
+						(e.comments || []).length ? /* @__PURE__ */ (0, L.jsxs)("p", { children: [String(e.comments[e.comments.length - 1].body || "").slice(0, 200), String(e.comments[e.comments.length - 1].body || "").length > 200 ? "…" : ""] }) : null
 					] }, e.id))
 				}) : /* @__PURE__ */ (0, L.jsx)("p", {
 					className: "n-empty",
@@ -15361,7 +15359,7 @@ function mi({ board: e, forum: t, sessionId: n }) {
 							] })
 						] }),
 						/* @__PURE__ */ (0, L.jsx)("small", { children: qe(e.occurredAt) || "Zeit unbekannt" }),
-						/* @__PURE__ */ (0, L.jsx)("p", { children: String(e.body || "").slice(0, 220) })
+						/* @__PURE__ */ (0, L.jsxs)("p", { children: [String(e.body || "").slice(0, 220), String(e.body || "").length > 220 ? "…" : ""] })
 					] }, e.id))
 				})] }) : null
 			]

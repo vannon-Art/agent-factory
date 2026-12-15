@@ -284,8 +284,11 @@ try {
   })
   const errorRun = errorRunner.start('https://github.com/sonnypyo/agent-cost-replay/issues/1')
   await new Promise((r) => setTimeout(r, 150))
-  check('benchmark.runner_generic_error_failed', errorRunner.get(errorRun.id)?.state === 'failed' && errorRunner.get(errorRun.id)?.metrics?.factory?.exit === 96, JSON.stringify(errorRunner.get(errorRun.id)))
+  // Exit 96/`complete_with_errors` ist offen (wartet auf Eingang), nicht
+  // gescheitert: der Lauf bleibt `running`, bis der Job terminal endet.
+  check('benchmark.runner_generic_open_stays_running', errorRunner.get(errorRun.id)?.state === 'running' && errorRunner.get(errorRun.id)?.metrics?.factory?.exit === 96, JSON.stringify(errorRunner.get(errorRun.id)))
   errorRunner.stopAll()
+  check('benchmark.runner_stop_generic_failed', errorRunner.get(errorRun.id)?.state === 'failed', JSON.stringify(errorRunner.get(errorRun.id)))
   const failRunner = createBenchmarkRunner({
     tickMs: 10,
     predefined: { 'vercel/ms#284': { solo: {}, traceFile, driverFile: path.join(fixture, 'driver.mjs') } },

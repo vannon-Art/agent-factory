@@ -40,8 +40,17 @@ export async function trace(type, data = {}) {
       writeFailed = true
       console.error(`factory: Trace nicht schreibbar (${error.message}) — Events gehen verloren, der Betrieb laeuft weiter`)
     }
+    // Der Recorder haengt am Bus und sieht nur persistierte Events. Ohne
+    // diesen Envelope waere er genau im Fehlerfall blind — dem Fall, fuer
+    // den Debug existiert. `id: 0` markiert "nicht persistiert".
+    try {
+      bus.emit('event', eventEnvelope({ id: 0, t: new Date().toISOString(), type, data: { ...data, persistError: String(error?.message || error) } }))
+    } catch { /* Bus-Fehler darf den Aufrufer nicht reissen */ }
     return null
   }
+  // Nach einem Erfolg darf die Warnung beim naechsten Fehler wieder laut
+  // sein: `writeFailed` latcht sonst fuer die Prozesslaufzeit.
+  writeFailed = false
   return eventEnvelope({ id: ev.id, t: ev.at, type, data })
 }
 
@@ -126,7 +135,10 @@ export function stream(res, { since = 0 } = {}) {
   // Live-Ereignisse erst nach dem Replay registrieren: `stream` laeuft
   // vollstaendig synchron, zwischen Replay und `bus.on` kann nichts emittiert
   // werden. Ein Puffer fuer "waehrend des Replays" waere toter Code.
-  bus.on('event', (ev) => writeEvent(ev, false))
+  // Die benannte Funktion ist Pflicht: `bus.off` muss dieselbe Referenz
+  // finden, sonst bleibt jeder geschlossene Stream als Listener im Bus.
+  const onLive = (ev) => writeEvent(ev, false)
+  bus.on('event', onLive)
   // Herzschlag als benannter Frame, nicht als SSE-Kommentar: `: ping` sieht
   // EventSource nie, ein offener, aber ruhiger Stream wuerde im Client
   // faelschlich "veraltet" — und ohne neues Ereignis nie wieder "live".
@@ -136,6 +148,6 @@ export function stream(res, { since = 0 } = {}) {
   res.on('close', () => {
     closed = true
     clearInterval(beat)
-    bus.off('event', writeEvent)
+    bus.off('event', onLive)
   })
 }

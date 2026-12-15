@@ -61,6 +61,7 @@ function QuestRow({ job, rank }) {
 
 function LockedRow({ job, reason }) {
   const [open, setOpen] = useState(false)
+  const taskText = String(job.task || 'Auftragstext fehlt')
   return (
     <li className="n-quest-row is-locked">
       <div className="n-quest-head">
@@ -68,7 +69,7 @@ function LockedRow({ job, reason }) {
         <b>{nameFor(job.role)}</b>
         <span className="n-tone">{stateLabel(job.state)}</span>
       </div>
-      <p className="n-locked-text">{String(job.task || 'Auftragstext fehlt').slice(0, 200)}</p>
+      <p className="n-locked-text">{taskText.length > 200 ? taskText.slice(0, 200).trimEnd() + '…' : taskText}</p>
       <small>Gesperrt: {reason}. Laufende und fertige Aufträge werden nicht bearbeitet.</small>
       <div className="n-row">
         <button type="button" className="n-ghost" aria-expanded={open} onClick={() => setOpen((value) => !value)}>

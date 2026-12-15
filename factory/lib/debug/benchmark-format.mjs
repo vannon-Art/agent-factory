@@ -4,12 +4,16 @@
 import { normalizeEvent } from './parser.mjs'
 import { dimensionForType, phaseForType } from './config.mjs'
 
+// Der eine Issue-URL-Parser des Baums (`null` bei Fehler). Die werfende
+// Variante fuer CLI-Aufrufer lebt in `github/issue-evidence.mjs` und baut
+// auf dieser Basis auf — zwei Parser mit gegensaetzlicher Semantik waren
+// der Drift, den diese Stelle beendet.
 export function parseIssueUrl(input) {
   const text = String(input || '').trim()
   if (!text) return null
   let url
   try { url = new URL(text) } catch { return null }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+  if (url.protocol !== 'https:') return null
   if (url.hostname !== 'github.com') return null
   const match = url.pathname.match(/^\/([^/]+)\/([^/]+)\/issues\/(\d+)\/?$/)
   if (!match) return null

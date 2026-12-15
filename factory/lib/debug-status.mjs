@@ -27,6 +27,9 @@ const DEBUG_CORE_NAMES = Object.freeze([
 export const DEBUG_ROUTES = Object.freeze([
   '/api/health', '/api/status', '/api/runs', '/api/trace', '/api/events',
   '/api/config', '/api/providers', '/api/pool', '/api/snapshot', '/api/debug',
+  '/api/debug/snapshot', '/api/debug/config', '/api/debug/history',
+  '/api/debug/job', '/api/debug/job/task', '/api/debug/events',
+  '/api/debug/stats', '/api/debug/benchmark',
 ])
 
 // Die Developer-Option ist eine ausdrueckliche Wahl, kein Modus-Default:

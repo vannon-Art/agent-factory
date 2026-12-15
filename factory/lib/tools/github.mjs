@@ -9,6 +9,10 @@ function resolveRepo(args, context) {
     if (args.repo) {
       const found = findRepo(args.repo)
       if (found) return found
+      // Ein explizit gesetztes, aber unbekanntes Repo darf nicht still auf
+      // Job-Bindung oder das einzige registrierte Repo fallen — das laese
+      // ein fremdes Repository, waehrend der Aufrufer ein anderes meinte.
+      throw new Error(`GitHub-Repository unbekannt: ${args.repo}`)
     }
     if (context.jobId) {
       const job = get('SELECT mission_id, repo_id FROM jobs WHERE id = ?', context.jobId)

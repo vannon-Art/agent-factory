@@ -155,23 +155,23 @@ async function rightsVerdict({ tool, args = {}, context = {} } = {}) {
       const rawRel = toolPath(args)
       const root = path.resolve(context.workspaceRoot || process.cwd())
       const rel = rawRel ? path.relative(root, path.resolve(root, rawRel)).split(path.sep).join('/') : ''
+      // Die Shell hat keinen Einzelpfad: ihr cwd ist der Bereich, nicht ein
+      // Einzelpfad. Ohne diese Zeile faellt rel === '' durch und das Recht
+      // waere fuer `shell` wirkungslos, obwohl es in Klasse `write` steht.
+      const shellRel = tool === 'shell'
+        ? path.relative(root, path.resolve(root, String(args?.cwd || '.'))).split(path.sep).join('/')
+        : ''
       if (!entry.paths.length) {
-        return {
-          state: 'deny',
-          right,
-          missionId,
-          jobId,
-          reason: `Recht ${right} ohne Pfadbereich: ${tool} braucht einen erlaubten Pfad (Quelle: ${entry.source})`,
-        }
+        return { state: 'deny', right, missionId, jobId,
+          reason: `Recht ${right} ohne Pfadbereich: ${tool} braucht einen erlaubten Pfad (Quelle: ${entry.source})` }
       }
       if (rel && !pathInAreas(rel, entry.paths)) {
-        return {
-          state: 'deny',
-          right,
-          missionId,
-          jobId,
-          reason: `${rel} liegt ausserhalb des Rechts ${right} (${entry.paths.join(', ')})`,
-        }
+        return { state: 'deny', right, missionId, jobId,
+          reason: `${rel} liegt ausserhalb des Rechts ${right} (${entry.paths.join(', ')})` }
+      }
+      if (tool === 'shell' && shellRel && !pathInAreas(shellRel, entry.paths)) {
+        return { state: 'deny', right, missionId, jobId,
+          reason: `cwd ${shellRel} liegt ausserhalb des Rechts ${right} (${entry.paths.join(', ')})` }
       }
     }
     return { state: 'allow', right, paths: entry.paths, source: entry.source, missionId, jobId }

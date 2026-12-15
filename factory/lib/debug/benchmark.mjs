@@ -5,7 +5,9 @@
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseIssueUrl, summarizeEvents } from './benchmark-format.mjs'
+import { isOpenJob, isTerminalState } from '../domain/hierarchy.mjs'
 
 export { parseIssueUrl, summarizeEvents } from './benchmark-format.mjs'
 
@@ -17,7 +19,11 @@ export { parseIssueUrl, summarizeEvents } from './benchmark-format.mjs'
 // FACTORY_BENCH_ROOT zeigt auf das _bench-Verzeichnis neben dem Repo; ohne
 // das Verzeichnis bleibt der Factory-Teil ehrlich "missing".
 export function defaultPredefined() {
-  const benchRoot = process.env.FACTORY_BENCH_ROOT || path.resolve(process.cwd(), '..', '_bench')
+  // Default relativ zum Repo, nicht zum Startverzeichnis: `_bench` liegt
+  // neben dem Repo-Root. Ein Daemon-Start aus einem anderen cwd darf den
+  // Trace nicht still verlieren.
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
+  const benchRoot = process.env.FACTORY_BENCH_ROOT || path.resolve(repoRoot, '..', '_bench')
   return {
     'vercel/ms#284': {
       title: 'Roundtrip Scientific Notation',
@@ -82,13 +88,14 @@ export function createBenchmarkRunner({
       clearInterval(timer)
       timers.delete(id)
     }
-    if (killChild(id)) {
-      const run = runs.get(id)
-      if (run && run.state === 'running') {
-        run.state = 'failed'
-        run.driverDone = true
-        run.message = 'Benchmark gestoppt'
-      }
+    const hadChild = Boolean(killChild(id))
+    const run = runs.get(id)
+    // Auch ein generischer Lauf ohne Treiber-Kind endet beim Stop: sonst
+    // bleibt er fuer immer `running` stehen, waehrend sein Timer laengst weg ist.
+    if (run && run.state === 'running' && (hadChild || run.jobId)) {
+      run.state = 'failed'
+      run.driverDone = true
+      run.message = 'Benchmark gestoppt'
     }
   }
 
@@ -136,9 +143,16 @@ export function createBenchmarkRunner({
         } else {
           const rec = loadJob ? await Promise.resolve().then(() => loadJob(run.jobId)).catch(() => null) : null
           if (rec) {
-            const done = ['complete', 'complete_with_warnings'].includes(rec.state)
             run.metrics.factory = { jobId: run.jobId, state: rec.state, exit: rec.exit ?? null, durationMs: rec.finishedAt && rec.startedAt ? Date.parse(rec.finishedAt) - Date.parse(rec.startedAt) : null }
-            if (done || ['blocked', 'failed', 'cancelled', 'complete_with_errors'].includes(rec.state)) {
+            // Eine Wahrheit fuer "fertig" und "offen": `complete_with_errors`
+            // mit Exit 96 ist offen (wartet auf Eingang), nicht gescheitert —
+            // `isOpenJob`/`isTerminalState` aus der Hierarchie entscheiden.
+            // `complete_with_warnings` ist kein Job-Zustand, nur Contract-Status.
+            if (isOpenJob(rec)) {
+              run.state = 'running'; run.steps.factory = 'running'
+              run.message = `Factory-Lauf ${run.jobId} wartet auf Eingang (${rec.state}, Exit ${rec.exit ?? '?'}).`
+            } else if (isTerminalState(rec.state)) {
+              const done = rec.state === 'complete'
               run.state = done ? 'done' : 'failed'; run.steps.factory = run.state
               run.message = `Factory-Lauf ${run.jobId} endete als ${rec.state} (Exit ${rec.exit ?? '?'}).`
               stop(run.id)
@@ -257,8 +271,8 @@ export function createBenchmarkRunner({
       driverDone: false,
     }
     runs.set(id, run)
-    void refresh(run)
-    const timer = setInterval(() => { void refresh(run) }, tickMs)
+    void refresh(run).catch(() => {})
+    const timer = setInterval(() => { void refresh(run).catch(() => {}) }, tickMs)
     timer.unref?.()
     timers.set(id, timer)
     return snapshot(run)

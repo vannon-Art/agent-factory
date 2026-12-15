@@ -74,6 +74,11 @@ const real = [
     want: 'Sora hat den Auftrag abgebrochen, weil kein Modell verfügbar war. Ohne fertigen Auftrag fehlt dieser Schritt im Ergebnis. Ordne der Rolle ein Modell zu, dann kann der Auftrag neu starten.',
   },
   {
+    name: 'job.end.exit3',
+    event: { id: 31, t: '2026-12-12T06:55:31.000Z', type: 'job.end', jobId: 'job-mxk28yf1-4d73da', role: 'thinker', status: 'failed', exit: 3, fehler: 'keine Schlüssel konfiguriert' },
+    want: 'Sora hat den Auftrag abgebrochen, weil keine Schlüssel für das Modell konfiguriert waren. Ohne fertigen Auftrag fehlt dieser Schritt im Ergebnis. Prüfe den Provider-Zugang, dann kann der Auftrag neu starten.',
+  },
+  {
     name: 'stage.timing',
     event: { id: 9, t: '2026-12-12T06:55:29.500Z', type: 'stage.timing', stage: 'queue_wait', ms: 6, jobId: 'job-mxk28yf1-4d73da', sessionId: null, role: 'thinker' },
     want: 'Sora hat den Abschnitt „Warten auf einen freien Platz“ beendet.',

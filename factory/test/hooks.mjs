@@ -97,6 +97,13 @@ try {
   ok('shell_runtime_write_denied', !(await preToolUse({ tool: 'shell', args: { command: 'printf x > factory/lib/tools.mjs' }, context: ctx('editor', ROOT) })).allow)
   ok('shell_runtime_read_allowed', (await preToolUse({ tool: 'shell', args: { command: 'cat factory/lib/tools.mjs' }, context: ctx('editor', ROOT) })).allow)
   ok('shell_workspace_write_allowed', (await preToolUse({ tool: 'shell', args: { command: 'printf x > src/shell-new.txt' }, context: ctx('editor') })).allow)
+  // `cp -t <ziel> <quelle>`: das Schreibziel ist das `-t`-Argument, nicht das
+  // letzte Wort. Ohne diese Form waere das Runtime-Ziel unerkannt.
+  ok('shell_cp_target_denied', !(await preToolUse({ tool: 'shell', args: { command: 'cp -t factory/lib/tools.mjs src/file.txt' }, context: ctx('editor', ROOT) })).allow)
+  ok('shell_cp_target_long_denied', !(await preToolUse({ tool: 'shell', args: { command: 'cp --target-directory=factory/lib/tools.mjs src/file.txt' }, context: ctx('editor', ROOT) })).allow)
+  // Backtick-Substitution in Argumentposition: der Guard muss `git` darin
+  // erkennen, wie `gitPublishVerb` es fuer Publish-Verben tut.
+  ok('shell_backtick_git_denied', !(await preToolUse({ tool: 'shell', args: { command: 'echo `git log`' }, context: ctx('editor') })).allow)
   const shellWrite = await execTool('shell', { command: 'printf hallo > src/shell-written.txt' }, ctx('editor'))
   ok('exec_shell_writes_workspace', shellWrite.ok && (await readFile(path.join(work, 'src', 'shell-written.txt'), 'utf8')) === 'hallo')
   const linuxShell = resolveShell({ platform: 'linux', env: { PATH: '/usr/bin' }, exists: (file) => file === '/usr/bin/bash' })
@@ -139,6 +146,15 @@ try {
   ok('symlink_dir_git_denied', dirGit && (await stat(path.join(work, '.git', 'config2')).catch(() => null)) === null)
   const dirState = await throws(() => execTool('write_file', { path: 'workspaces/edit/state/jobs.db', content: 'x' }, ctx('editor')), /gesperrt/)
   ok('symlink_dir_state_denied', dirState && (await stat(path.join(work, 'factory', 'state', 'jobs.db')).catch(() => null)) === null)
+
+  // Shell ueber einen Symlink aus dem Baum heraus: lexikalisch innen, real
+  // aussen. Der Guard muss das Schreibziel sperren, nicht nur die absolute
+  // Schutzliste pruefen (die den Ausbruch sonst durchliesse).
+  const outsideDir = await mkdtemp(path.join(tmpdir(), 'factory-hooks-outside-'))
+  await symlink(outsideDir, path.join(work, 'escape'))
+  ok('shell_symlink_escape_denied', !(await preToolUse({ tool: 'shell', args: { command: 'printf x > escape/pwned.txt' }, context: ctx('editor') })).allow)
+  ok('shell_symlink_escape_not_written', (await stat(path.join(outsideDir, 'pwned.txt')).catch(() => null)) === null)
+  await rm(outsideDir, { recursive: true, force: true })
 
   await writeFile(path.join(work, 'src', 'file2.txt'), 'old\n', 'utf8')
   await symlink(path.join(work, 'src', 'file2.txt'), path.join(work, 'src', 'link2'))

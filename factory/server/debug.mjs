@@ -1,8 +1,7 @@
-// Zweiter Listener desselben Daemon-Prozesses, nur fuer die
-// Developer-Oberflaeche: startet ausschliesslich mit aktiver
-// Debug-Option (FACTORY_DEBUG=1), lauscht sonst gar nicht. Der
-// Live-Bus und die Event-DB sind Prozess-Inventar — ein separater
-// Prozess braeuchte IPC oder DB-Polling fuer denselben Strom.
+// Isolierter Debug-Listener fuer Tests und Einzelstart: lauscht nur mit
+// aktiver Debug-Option (FACTORY_DEBUG=1), sonst gar nicht. Der Daemon
+// selbst nutzt ihn nicht mehr — Handler und Seite haengen auf dem
+// Daemon-Port in server.mjs (ein Port, keine Doppelinstanz).
 import http from 'node:http'
 import { timingSafeEqual } from 'node:crypto'
 import { json } from '../lib/http.mjs'

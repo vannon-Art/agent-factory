@@ -17,6 +17,23 @@ function offsetFor(ts, runStartMs) {
   return Number.isFinite(parsed) ? parsed - runStartMs : null
 }
 
+// Die Debug-Oberflaeche bekommt Arbeitsfelder, keine Vollobjekte: ein
+// Event-`data` kann `body`, `result` oder Schluessel mit Geheimnis im Namen
+// tragen. Dieselbe Redaktion gilt fuer History (DB) und Live (Bus) —
+// `normalizeEvent` ist die eine Naht, an der beide Formen entstehen.
+const SECRET_KEY = /key|token|secret|password|passwd|credential|authorization/i
+
+function redactData(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {}
+  const safe = {}
+  for (const [key, value] of Object.entries(data)) {
+    if (SECRET_KEY.test(key)) continue
+    if (value && typeof value === 'object') continue
+    safe[key] = value
+  }
+  return safe
+}
+
 export function normalizeEvent(raw, { runStartMs = null } = {}) {
   const isDbRow = raw && typeof raw === 'object' && 'seq' in raw && 'at' in raw && 'type' in raw
   const seq = Number(isDbRow ? raw.seq : raw?.id) || 0
@@ -45,7 +62,9 @@ export function normalizeEvent(raw, { runStartMs = null } = {}) {
     originalType: parseError ? originalType : undefined,
     parseError,
     phase: phaseForType(originalType),
-    dimension: parseError ? 'core' : dimensionForType(originalType),
+    // Parsefehler haben keinen Datenbeweis, aber den Typ; Dimension und
+    // Phase muessen fuer denselben Event zusammenpassen.
+    dimension: dimensionForType(originalType),
     jobId: pick(data, 'jobId'),
     sessionId: pick(data, 'sessionId'),
     role: pick(data, 'role'),
@@ -56,7 +75,7 @@ export function normalizeEvent(raw, { runStartMs = null } = {}) {
     tokens: pick(data, 'tokens', 'usageTokens'),
     status: pick(data, 'status'),
     exit: pick(data, 'exit'),
-    data: parseError ? {} : data,
+    data: parseError ? {} : redactData(data),
   }
 }
 

@@ -39,7 +39,7 @@ export function Forum({ board, forum, sessionId }) {
                 <b>{thread.title || 'ohne Titel'}</b>
                 <small>{thread.status === 'open' ? 'offen' : 'geschlossen'} · {(thread.comments || []).length} Beiträge · {shortTime(thread.createdAt) || 'Zeit unbekannt'}</small>
                 {(thread.comments || []).length
-                  ? <p>{String(thread.comments[thread.comments.length - 1].body || '').slice(0, 200)}</p>
+                  ? <p>{String(thread.comments[thread.comments.length - 1].body || '').slice(0, 200)}{String(thread.comments[thread.comments.length - 1].body || '').length > 200 ? '…' : ''}</p>
                   : null}
               </li>
             ))}
@@ -53,7 +53,7 @@ export function Forum({ board, forum, sessionId }) {
                 <li key={post.id}>
                   <b>{post.figure?.name || 'Figur unbekannt'} <small>{post.figure?.role || 'Rolle unbekannt'} · {post.kind || 'Beitrag'}</small></b>
                   <small>{shortTime(post.occurredAt) || 'Zeit unbekannt'}</small>
-                  <p>{String(post.body || '').slice(0, 220)}</p>
+                  <p>{String(post.body || '').slice(0, 220)}{String(post.body || '').length > 220 ? '…' : ''}</p>
                 </li>
               ))}
             </ul>
