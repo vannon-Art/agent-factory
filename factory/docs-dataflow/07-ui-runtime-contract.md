@@ -1,9 +1,9 @@
 # 07 — UI-Runtime-Vertrag
 
-Verbindliche Schnittstelle zwischen `factory/ui/` (Eigentümer: UI-Workstream)
-und der Runtime. Die Runtime ändert diesen Vertrag nur mit Änderung dieses
-Dokuments; `factory/test/ui-runtime-contract.mjs` prüft, dass jede hier
-genannte Route im Server existiert.
+Schnittstelle zwischen `factory/ui/` (Eigentümer: UI-Workstream) und der
+Runtime. Wenn sich Routen ändern, wird dieses Dokument mitgezogen;
+`factory/test/ui-runtime-contract.mjs` prüft, dass jede hier genannte Route
+im Server existiert.
 
 ## 1. Auth
 

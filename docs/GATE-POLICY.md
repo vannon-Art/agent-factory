@@ -1,8 +1,8 @@
 # Gate-Politik: fail closed, Warnung nur mit Etikett
 
-Stand: 2026-12-14. Diese Datei ist die lesbare Fassung von
+Stand: 2026-12-15. Diese Datei ist die lesbare Fassung von
 `factory/shared/gate-policy.mjs`. Code, CI und Oberfläche lesen dieselbe
-Liste; es gibt keine zweite Wahrheit.
+Liste.
 
 ## Regel
 
@@ -20,7 +20,7 @@ Liste; es gibt keine zweite Wahrheit.
 
 | ID | Funktion | Warum eine Warnung erlaubt ist | Wo sichtbar |
 |---|---|---|---|
-| `bench-live` | Live-Benchmark (`bench:metric:live`, `bench:harness`) | Braucht echte Provider-Schlüssel und Netz. Ohne beides ist die Zahl nicht belastbar; `bench:harness` endet ohne Schlüssel bei 0 % und würde den Lauf rot färben, ohne etwas zu messen. | Technik-Schrank, Workflow `experimental` |
+| `bench-live` | Live-Benchmark (`bench:metric:live`, `bench:harness`) | Braucht echte Provider-Schlüssel und Netz. Ohne beides ist die Zahl nicht belastbar; `bench:harness` endet ohne Schlüssel als Fehlschlag und würde den Lauf rot färben, ohne etwas zu messen. | Technik-Schrank, Workflow `experimental` |
 | `e2e-live` | Live-Provider-Lauf (`test:e2e:live`) | Prüft echte Modellantworten. Ein Fixture-Lauf ersetzt diesen Nachweis nicht. | Technik-Schrank, `npm run test:e2e:live` |
 
 ## Was fail closed ist
@@ -37,6 +37,6 @@ Alles andere, insbesondere:
 ## Wo das geprüft wird
 
 - `.github/workflows/ci.yml` — der Lauf auf `main` und in Pull Requests
-  (einzige CI-Wahrheit; die frühere GitLab-Pipeline ist entfernt).
+  (maßgebliche CI; die frühere GitLab-Pipeline ist entfernt).
 - `factory/test/baseline-gate.mjs` — prüft mechanisch, dass kein `|| true`
   in der CI steht und jede Lockerung in `gate-policy.mjs` registriert ist.

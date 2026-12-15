@@ -120,6 +120,10 @@ for (const [key,value] of Object.entries({
   if (!(Number(value)>0)) throw new Error(`factory: ${key} muss im Profil ${optimizationProfile} groesser 0 sein`)
 }
 if (process.env.FACTORY_WORKERS) config.workers = Number(process.env.FACTORY_WORKERS)
+if (process.env.FACTORY_MAX_STEPS) {
+  const maxSteps = Number(process.env.FACTORY_MAX_STEPS)
+  if (Number.isFinite(maxSteps) && maxSteps > 0) config.maxSteps = Math.floor(maxSteps)
+}
 // Notaus fuer Messlaeufe: die CPU-Last des Hosts darf die konfigurierte
 // Worker-Zahl nicht senken, wenn der Lauf die Zahl selbst bestimmt. Default
 // bleibt die gemessene Kapazitaet; nur ein explizites 0 schaltet sie ab.

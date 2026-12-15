@@ -547,7 +547,7 @@
     "sharp": "devDependency ^0.35.6 (bereits installiert)",
     "download": "raw.githubusercontent.com am Referenz-Commit"
   },
-  "authority": "Dieses JSON ist die Importwahrheit; docs/ASSET-INVENTORY.md ist die lesbare Zusammenfassung.",
+  "authority": "Dieses JSON ist ein Referenzstand für den Abgleich; aktueller Bestand und Herkunft stehen in factory/ui/ASSET-CREDITS.md und factory/ui/ASSET-SOURCES.json.",
   "indexTotals": {
     "indexed": 808,
     "keep": 513,

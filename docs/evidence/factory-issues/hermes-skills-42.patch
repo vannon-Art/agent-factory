@@ -1,0 +1,126 @@
+diff --git a/tests/test_backup_verify.py b/tests/test_backup_verify.py
+new file mode 100644
+index 0000000..6166afb
+--- /dev/null
++++ b/tests/test_backup_verify.py
+@@ -0,0 +1,119 @@
++#!/usr/bin/env python3
++"""Tests for the backup verify script. Standard library only: python3 -m unittest discover -s tests -v"""
++import gzip
++import os
++import subprocess
++import sys
++import tarfile
++import tempfile
++import time
++import unittest
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++PY = sys.executable
++
++
++def run(target, *args, ok=(0,)):
++    """Run backup_verify.py with the given target and args; raise if exit code not in ok."""
++    p = subprocess.run(
++        [PY, os.path.join(ROOT, "devops", "backup-verifier", "scripts", "backup_verify.py"),
++         target, *args],
++        capture_output=True,
++        text=True,
++        cwd=ROOT,
++        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
++    )
++    if p.returncode not in ok:
++        raise AssertionError(
++            f"backup_verify.py {target} {args} exited {p.returncode}\nstdout: {p.stdout}\nstderr: {p.stderr}"
++        )
++    return p
++
++
++class BackupVerifyNormalCase(unittest.TestCase):
++    """Normal case: valid backup archive is accepted."""
++
++    def setUp(self):
++        self.tmp = tempfile.mkdtemp(prefix="bv_test_")
++        # Create a directory with files totaling > 1024 bytes
++        src = os.path.join(self.tmp, "data")
++        os.makedirs(src)
++        # Write enough data to exceed the default min-size of 1024 bytes
++        with open(os.path.join(src, "payload.txt"), "wb") as f:
++            f.write(os.urandom(2048))
++        # Build a tar.gz archive
++        self.archive = os.path.join(self.tmp, "db-2026-01-02.tar.gz")
++        with tarfile.open(self.archive, "w:gz") as tf:
++            tf.add(src, arcname="data")
++        # Modification time is already set to now by the filesystem
++
++    def tearDown(self):
++        import shutil
++        shutil.rmtree(self.tmp, ignore_errors=True)
++
++    def test_valid_tar_gz_exits_ok(self):
++        """A valid tar.gz backup > 1024 bytes that is fresh should exit 0 (all OK)."""
++        p = run(self.archive, ok=(0,))
++        self.assertEqual(p.returncode, 0)
++        # stdout should contain the backup path and an OK summary
++        self.assertIn(os.path.basename(self.archive), p.stdout)
++        self.assertIn("OK", p.stdout)
++
++
++class BackupVerifyMissingTarget(unittest.TestCase):
++    """Error case: no target / empty input."""
++
++    def test_missing_target_exits_two(self):
++        """Running without a target should exit 2 (argparse error)."""
++        p = run("", ok=(2,))
++        self.assertEqual(p.returncode, 2)
++        # The error message "target is required" should be on stderr
++        self.assertIn("target is required", p.stderr)
++
++
++class BackupVerifyEmptyPattern(unittest.TestCase):
++    """Error case: pattern matches no files."""
++
++    def setUp(self):
++        self.tmp = tempfile.mkdtemp(prefix="bv_pattern_")
++
++    def tearDown(self):
++        import shutil
++        shutil.rmtree(self.tmp, ignore_errors=True)
++
++    def test_empty_pattern_results_in_failure(self):
++        """A pattern that matches no files should result in a non-zero exit."""
++        p = run(os.path.join(self.tmp, "nonexistent-*.bak"), ok=(1, 2))
++        # Expect exit 1 (WARN) or 2 (FAIL) — no file found is a failure condition
++        self.assertIn(p.returncode, (1, 2))
++
++
++class BackupVerifyStaleArchive(unittest.TestCase):
++    """Edge case: archive older than the default max-age-hours limit."""
++
++    def setUp(self):
++        self.tmp = tempfile.mkdtemp(prefix="bv_stale_")
++        src = os.path.join(self.tmp, "data")
++        os.makedirs(src)
++        with open(os.path.join(src, "old.txt"), "wb") as f:
++            f.write(os.urandom(2048))
++        self.archive = os.path.join(self.tmp, "db-old.tar.gz")
++        with tarfile.open(self.archive, "w:gz") as tf:
++            tf.add(src, arcname="data")
++        # Make the archive 72 hours old
++        old_time = time.time() - 72 * 3600
++        os.utime(self.archive, (old_time, old_time))
++
++    def tearDown(self):
++        import shutil
++        shutil.rmtree(self.tmp, ignore_errors=True)
++
++    def test_stale_archive_fails_freshness(self):
++        """An archive older than 26 hours should fail the freshness check."""
++        p = run(self.archive, "--max-age-hours", "24", ok=(1, 2))
++        # Freshness check should fail; exit code 1 (WARN) or 2 (FAIL) is expected
++        self.assertIn(p.returncode, (1, 2))
++
++
++if __name__ == "__main__":
++    unittest.main()
+\ No newline at end of file

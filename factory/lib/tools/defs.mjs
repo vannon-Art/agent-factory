@@ -1,7 +1,7 @@
 // Tool-Definitionen: das, was dem Modell angeboten wird. Reine Daten und die
 // rollenabhaengige Auswahl — keine Datei-, Netz- oder DB-Zugriffe.
 import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'
-import { WRITE_ROLES } from '../domain/hierarchy.mjs'
+import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'
 
 const JOB_INPUT_SCHEMA = {
   type: 'object',
@@ -248,6 +248,7 @@ export const TOOL_CAPABILITY = {
   read_job_result: 'read',
   write_file: 'write',
   replace_in_file: 'write',
+  shell: 'shell',
   run_test: 'test',
   dispatch_job: 'delegate',
   dispatch_jobs: 'delegate',
@@ -265,7 +266,7 @@ export const TOOL_CAPABILITY = {
 // ein Plan belegt sich nicht selbst.
 const PHASE_CAPABILITIES = {
   plan: ['read', 'delegate'],
-  work: ['read', 'write', 'test', 'delegate', 'artifact'],
+  work: ['read', 'write', 'shell', 'test', 'delegate', 'artifact'],
   review: ['read', 'test', 'delegate', 'artifact'],
 }
 
@@ -285,7 +286,7 @@ export function phaseForContract(contract) {
 export function roleCapabilities(role = '') {
   const roleName = String(role).toLowerCase()
   const caps = new Set(['read'])
-  if (WRITE_ROLES.has(roleName)) caps.add('write')
+  if (WRITE_ROLES.has(roleName)) { caps.add('write'); caps.add('shell') }
   if (roleName === 'test-agent') caps.add('test')
   if (MANAGER_ROLES.has(roleName)) caps.add('delegate')
   if (ARTIFACT_ROLES.has(roleName)) caps.add('artifact')
@@ -344,7 +345,7 @@ const FACTORY_TOOL_DEF = {
 
 function buildToolDefs(role = '') {
   const roleName = String(role).toLowerCase()
-  const defs = WRITE_ROLES.has(roleName) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS] : [...TOOL_DEFS]
+  const defs = WRITE_ROLES.has(roleName) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
   // Jede Rolle darf nachlesen, was aus ihrem Digest gefallen ist — nicht nur
   // Manager. Die Session-Pruefung sitzt im Handler, nicht in der Rollenliste.
   defs.push(READ_NOTE_TOOL_DEF)

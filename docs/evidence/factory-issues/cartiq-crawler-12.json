@@ -1,0 +1,75 @@
+{
+  "task": "mid",
+  "slug": "cartiq-crawler-12",
+  "issueUrl": "https://github.com/cartiq-ai/cartiq-crawler/issues/12",
+  "issueTitle": "Rate limiter writes the first bucket with `str()`, so the next check cannot parse it",
+  "repo": "cartiq-ai/cartiq-crawler",
+  "baseCommit": "461cf9f61aedbedce548a5fc882b608dd3f33d5c",
+  "runDir": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/mid/r5",
+  "jobId": "job-mxolhkyg-ed199d",
+  "attempt": "r5",
+  "attempts": [
+    {
+      "attempt": "r1",
+      "jobId": "job-mxojuobd-b340c7",
+      "state": "failed",
+      "exit": 88,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "attempt": "r2",
+      "jobId": "job-mxoka5j0-a2d114",
+      "state": "complete_with_errors",
+      "exit": 95,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "attempt": "r4",
+      "jobId": "job-mxol4xzt-7468d4",
+      "state": "complete",
+      "exit": 0,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+    },
+    {
+      "attempt": "r5",
+      "jobId": "job-mxolhkyg-ed199d",
+      "state": "complete",
+      "exit": 0,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    }
+  ],
+  "state": "complete",
+  "exit": 0,
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "usage": {
+    "prompt_tokens": 29609,
+    "completion_tokens": 622,
+    "total_tokens": 30231,
+    "prompt_tokens_details": {
+      "cached_tokens": 26016
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 120
+    }
+  },
+  "contractSummary": "Fixed RateLimiter to serialize initial bucket with json.dumps instead of str(), moved import json to top of rate_limiter.py, documented that the first request does NOT consume a token, and added tests/test_rate_limiter.py with an in-memory async Redis fake covering first call, second call parsing, exhaustion, refill via monkeypatch time.time, and throttle guidance.",
+  "changedFiles": [
+    "app/services/rate_limiter.py",
+    "tests/test_rate_limiter.py"
+  ],
+  "ignoredUntracked": [],
+  "patchFile": "docs/evidence/factory-issues/cartiq-crawler-12.patch",
+  "patchSha256": "834323f6028c796da32e87a9636d4d386bd0cfea633d99beffa845599ca4b847",
+  "patchBytes": 11883,
+  "verifyClone": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-verify/cartiq-crawler-12",
+  "testCommand": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external/cartiq-crawler/.venv/bin/python -m pytest -q",
+  "testExit": 0,
+  "testSummary": "58 passed, 13 warnings in 0.75s",
+  "testOutputTail": "124813146fa3/factory/test/.task-runs/external/cartiq-crawler/.venv/lib/python3.12/site-packages/aiohttp/web_urldispatcher.py:193: DeprecationWarning: Bare functions are deprecated, use async ones\n    warnings.warn(\n\ntests/test_validation.py::test_bad_domain_is_rejected[]\ntests/test_validation.py::test_bad_domain_is_rejected[localhost]\ntests/test_validation.py::test_bad_domain_is_rejected[-bad.com]\ntests/test_validation.py::test_bad_domain_is_rejected[no_tld]\ntests/test_validation.py::test_bad_domain_is_rejected[http://]\n  /workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-verify/cartiq-crawler-12/tests/test_validation.py:23: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.\n    validate_domain_name(raw)\n\ntests/test_validation.py::test_url_format\n  /workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-verify/cartiq-crawler-12/tests/test_validation.py:31: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.\n    validate_url_format(bad)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n58 passed, 13 warnings in 0.75s\n\n/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external/cartiq-crawler/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))",
+  "verifiedAt": "2026-12-15T11:15:20.512Z"
+}

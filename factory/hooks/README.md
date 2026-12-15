@@ -11,8 +11,9 @@ damit beide Seiten nicht auseinanderlaufen.
 
 Geprueft wird:
 
-- **Rolle → Werkzeug:** Schreiben nur `editor`, `run_test` nur `test-agent`,
-  Delegation/Freigabe nur Managerrollen. Ein manipuliertes Tool-Schema nuetzt
+- **Rolle → Werkzeug:** Schreiben und Workspace-Shell (`shell`) nur `editor`,
+  `run_test` nur `test-agent`, Delegation/Freigabe nur Managerrollen.
+  Analyserollen bleiben read-only. Ein manipuliertes Tool-Schema nuetzt
   nichts, weil der Guard im Ausfuehrungspfad sitzt.
 - **Pfad:** `factory/.env`, jede `.env`-Variante, `factory/secrets`,
   `factory/data`, `factory/state`, `factory/test/.tmp`, `.git` und der
@@ -85,8 +86,15 @@ Job-Templates, die Werkzeugmatrix und den Adapter-Exitcode ab.
 
 - Ohne installierten Adapter schuetzt nur der Daemon-Pfad. Der Adapter ist
   Komfort fuer den Host, keine zweite Sicherheitsgrenze.
-- Es gibt keinen allgemeinen Shell-Zugriff. Git laeuft ausschliesslich im
-  Release-Service mit Snapshot- und Pfadpruefung.
+- Die Workspace-Shell `shell` gehoert zum Editor: sie laeuft mit `cwd` im
+  Workspace, sanitisierter Umgebung (keine Secrets, isoliertes HOME),
+  Ausgabe- und Zeitlimit und blockiert Veroeffentlichungsbefehle (`git commit`,
+  `git push`, `git merge`, `gh pr create|merge`). Sie ist in read-only
+  Workspaces gesperrt und folgt der Rechteklasse `write`. Fuer gleiche Befehle
+  auf Linux und Windows waehlt sie bevorzugt `bash` (inkl. Git Bash auf
+  Windows); Fallback sind `/bin/sh` auf Unix und PowerShell auf Windows.
+  `FACTORY_SHELL` ueberschreibt die Auswahl. Git-Veroeffentlichung laeuft
+  ausschliesslich im Release-Service mit Snapshot- und Pfadpruefung.
 - Wer Dateisystemrechte am Host hat, kann die Guard-Dateien weiterhin direkt
   aendern. Der Schutz richtet sich gegen Modellwerkzeuge, nicht gegen den
   Betreiber.

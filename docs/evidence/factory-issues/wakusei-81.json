@@ -1,0 +1,75 @@
+{
+  "task": "hard",
+  "slug": "wakusei-81",
+  "issueUrl": "https://github.com/nakita628/wakusei/issues/81",
+  "issueTitle": "merge: regenerating replaces an expression handler or a named handler with an empty stub",
+  "repo": "nakita628/wakusei",
+  "baseCommit": "f6b94072c191e893f35457ef3806dc28006d35ac",
+  "runDir": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-runs/hard/r4",
+  "jobId": "job-mxolmhx7-68e150",
+  "attempt": "r4",
+  "attempts": [
+    {
+      "attempt": "r1",
+      "jobId": "job-mxojxrvv-7f07a9",
+      "state": "running",
+      "exit": null,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "attempt": "r2",
+      "jobId": "job-mxokerhb-40f852",
+      "state": "complete",
+      "exit": 0,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "attempt": "r3",
+      "jobId": "job-mxol96ne-1b2374",
+      "state": "complete_with_errors",
+      "exit": 95,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "attempt": "r4",
+      "jobId": "job-mxolmhx7-68e150",
+      "state": "complete",
+      "exit": 0,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    }
+  ],
+  "state": "complete",
+  "exit": 0,
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "usage": {
+    "prompt_tokens": 11588,
+    "completion_tokens": 653,
+    "total_tokens": 12241,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 151
+    }
+  },
+  "contractSummary": "Merge behält Expression-Arrow-Handler (.handler(async () => readA())) und benannte Handler-Referenzen (.handler(myHandler)) beim Regenerieren bei, ersetzt nur erkennbare leere Stubs und ist beim zweiten Lauf idempotent; zwei Regressionstests hinzugefügt.",
+  "changedFiles": [
+    "packages/wakusei/src/merge/index.test.ts",
+    "packages/wakusei/src/merge/index.ts"
+  ],
+  "ignoredUntracked": [],
+  "patchFile": "docs/evidence/factory-issues/wakusei-81.patch",
+  "patchSha256": "e45dc82576065ed0c12077d453a85cb1e29420146618da786d4aca2858dd739e",
+  "patchBytes": 6637,
+  "verifyClone": "/workspace/chats/055a8f40aca8124813146fa3/factory/test/.task-runs/external-verify/wakusei-81",
+  "testCommand": "corepack pnpm --filter wakusei test",
+  "testExit": 0,
+  "testSummary": "\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m18 passed\u001b[39m\u001b[22m\u001b[90m (18)\u001b[39m | \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m301 passed\u001b[39m\u001b[22m\u001b[90m (301)\u001b[39m",
+  "testOutputTail": "he edited config no longer names\u001b[33m 302\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/emit/index.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 16\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/helper/imports.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/openapi/index.test.ts \u001b[2m(\u001b[22m\u001b[2m2 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 52\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/vite-plugin/concurrency.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 662\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[32m✓\u001b[39m wakuseiVite \u001b[2m(1)\u001b[22m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m never runs two generations at once, so the merge never reads a half-written file\u001b[33m 661\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/helper/identifiers.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/utils/index.test.ts \u001b[2m(\u001b[22m\u001b[2m1 test\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 5\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/cli/watch.test.ts \u001b[2m(\u001b[22m\u001b[2m5 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[33m 1871\u001b[2mms\u001b[22m\u001b[39m\n   \u001b[32m✓\u001b[39m wakusei --watch \u001b[2m(5)\u001b[22m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m picks up a change to the config file itself\u001b[33m 435\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m keeps watching after a failing pass\u001b[33m 557\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m stays up when the config does not validate at startup\u001b[33m 305\u001b[2mms\u001b[22m\u001b[39m\n     \u001b[33m\u001b[2m✓\u001b[22m\u001b[39m follows input to another directory when the config moves it\u001b[33m 558\u001b[2mms\u001b[22m\u001b[39m\n \u001b[32m✓\u001b[39m src/format/index.test.ts \u001b[2m(\u001b[22m\u001b[2m3 tests\u001b[22m\u001b[2m)\u001b[22m\u001b[32m 12\u001b[2mms\u001b[22m\u001b[39m\n\n\u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m18 passed\u001b[39m\u001b[22m\u001b[90m (18)\u001b[39m\n\u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m301 passed\u001b[39m\u001b[22m\u001b[90m (301)\u001b[39m\n\u001b[2m   Start at \u001b[22m 11:16:28\n\u001b[2m   Duration \u001b[22m 4.00s\u001b[2m (tests 53%, import 39%, transform 7%, worker 1%)\u001b[22m\n\n\u001b[2m    Isolate \u001b[22m \u001b[33m18 workers spawned\u001b[39m\u001b[2m · ~99ms startup each (spawn + environment, per file)\u001b[22m\n\u001b[2m            \u001b[22m \u001b[2mat least ~497ms faster with \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m — reuses workers across files instead of one per file\u001b[22m\n\n\n$ vp test",
+  "verifiedAt": "2026-12-15T11:16:32.169Z"
+}

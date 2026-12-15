@@ -1,5 +1,7 @@
 # Slice 5 — Delta: Stand aus dem Worktree nachgezogen (Routing-Kalibrierung + Messhistorie)
 
+> Historische Bestandsaufnahme (datierter Snapshot). Pfade, Zahlen und Befunde sind Momentaufnahmen und werden nicht als Gegenwartsdoku gepflegt; die Systemübersicht steht in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
 Anlass: Der Arbeitsbaum `C:\Users\vanno\.freebuff\worktrees\4fbb5156\…\Factory_PreRelease`
 (Branch `freebuff/zip-entpacken-und-projekt-inventarisieren`, HEAD `b35b1f3`) enthielt
 einen neueren Stand als das entpackte Arbeitsverzeichnis. Dieser Stand ist jetzt

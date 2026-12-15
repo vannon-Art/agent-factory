@@ -116,10 +116,11 @@ export const AREAS = Object.freeze({
   // Doku und Inventar: kein Fachverhalten, aber Gate 0 misst genau ihre
   // Bytes. Ein Doku-Commit ohne diesen Bereich liefe nie durch eine Pruefung.
   docs: {
-    // `.github/agents/` und `.vscode/` sind Prozess-/Editor-Konfiguration der
-    // Oberfläche (Agenten-Definition, Live-Preview). Sie ändern kein
-    // Fachverhalten, gehören aber benannt hierher, statt den Lauf zu brechen.
-    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'README.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE', '.github/agents/', '.vscode/'],
+    // `.github/agents/`, `.github/skills/` und `.vscode/` sind Prozess-/Editor-
+    // Konfiguration der Oberfläche (Agenten-Definition, Repo-Skills,
+    // Live-Preview). Sie ändern kein Fachverhalten, gehören aber benannt
+    // hierher, statt den Lauf zu brechen.
+    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE', '.github/agents/', '.github/skills/', '.vscode/'],
     suites: ['baselineGate'],
   },
   identity: {

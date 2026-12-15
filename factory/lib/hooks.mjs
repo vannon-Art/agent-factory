@@ -3,15 +3,14 @@
 // Freigaben beruehrt. Ein Guard-Fehler ist ein Deny (fail-closed), kein
 // stilles Weiterlaufen. Die Evidenz landet im normalen Trace; der optionale
 // IDE-Adapter schreibt zusaetzlich nach factory/state/hooks.jsonl.
-import path from 'node:path'
-import { isProtectedPath, isWriteProtectedPath, normalizeRelative } from './paths.mjs'
+import path from 'node:path'; import { isProtectedPath, isWriteProtectedPath, normalizeRelative } from './paths.mjs'
 import { factoryWorktreeGuard } from './write-guard.mjs'
 import { MANAGER_ROLES, RELEASE_SCOPES, WRITE_ROLES } from './domain/hierarchy.mjs'
 import { RIGHT_PRIORITY, PATH_SCOPED_RIGHTS, decisiveRight, parseRightPaths, pathInAreas, rightClassOf } from './mission/tool-rights.mjs'
 import { parsePreflight } from './mission/preflight.mjs'
+import { SHELL_TOOLS, shellDenialReason } from './shell-policy.mjs'
 
-export const READ_TOOLS = new Set(['read_file', 'list_dir', 'search_code'])
-export const WRITE_TOOLS = new Set(['write_file', 'replace_in_file'])
+export const READ_TOOLS = new Set(['read_file', 'list_dir', 'search_code']); export const WRITE_TOOLS = new Set(['write_file', 'replace_in_file'])
 // report_progress und read_job_result gehoeren zur Managerrolle: ein Manager
 // berichtet dem Nutzer und liest das vollstaendige Kind-Ergebnis, auch wenn es
 // nicht in sein Prompt-Budget gepasst hat.
@@ -32,7 +31,7 @@ export const READ_SESSION_TOOLS = new Set(['read_session_note'])
 // Handler begrenzt Pfad und Groesse. Ein unbekanntes Werkzeug waere ein Deny
 // fuer die Rolle, die es braucht.
 export const ARTIFACT_TOOLS = new Set(['write_comparison_artifact'])
-export const KNOWN_TOOLS = new Set([...READ_TOOLS, ...WRITE_TOOLS, ...MANAGER_TOOLS, ...TEST_TOOLS, ...READ_SESSION_TOOLS, ...ARTIFACT_TOOLS, ...FACTORY_TOOLS])
+export const KNOWN_TOOLS = new Set([...READ_TOOLS, ...WRITE_TOOLS, ...MANAGER_TOOLS, ...TEST_TOOLS, ...SHELL_TOOLS, ...READ_SESSION_TOOLS, ...ARTIFACT_TOOLS, ...FACTORY_TOOLS])
 // search_code ist bewusst pfadlos: der rekursive Walker prueft die
 // geschuetzten Pfade selbst. Nur Werkzeuge mit einem konkreten Ziel brauchen
 // die Pfadgrenze.
@@ -218,6 +217,7 @@ const PRE_GUARDS = [
       if (TEST_TOOLS.has(tool) && role !== 'test-agent') {
         return deny(`run_test nur fuer test-agent, nicht fuer ${role}`)
       }
+      const shellDenial = shellDenialReason(tool, context); if (shellDenial) return deny(shellDenial)
       if ((MANAGER_TOOLS.has(tool) || FACTORY_TOOLS.has(tool)) && !MANAGER_ROLES.has(role)) {
         return deny(`${tool} nur fuer Managerrollen, nicht fuer ${role}`)
       }

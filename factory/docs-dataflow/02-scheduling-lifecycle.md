@@ -1,5 +1,7 @@
 # 02 — Taktung, Ausführungskoordination und Lebenszyklen (Bestandsaufnahme)
 
+> Historische Bestandsaufnahme (datierter Snapshot). Pfade, Zahlen und Befunde sind Momentaufnahmen und werden nicht als Gegenwartsdoku gepflegt; die Systemübersicht steht in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
 Stand: nur tatsächlich vorhandener Code in `factory/lib/...` gelesen, keine
 README-Aussagen. Keine Tests ausgeführt (read-only-Auftrag).
 

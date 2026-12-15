@@ -1,5 +1,7 @@
 # 03 — Datenweitergabe, Verträge, Events, Provenienz (Ist-Zustand)
 
+> Historische Bestandsaufnahme (datierter Snapshot). Pfade, Zahlen und Befunde sind Momentaufnahmen und werden nicht als Gegenwartsdoku gepflegt; die Systemübersicht steht in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
 Slice 3 der Bestandsaufnahme. Nur tatsächlicher Code in `factory/`, keine README-Aussagen.
 Legende Envelope-Matrix: ● vorhanden · ◐ teilweise/abgeleitet · ○ fehlt.
 
