@@ -13,12 +13,18 @@
   dem Turn in ihn gemerged (`npm run flow:close -- --push`). **Jeder Commit
   erreicht `main` nur über `sammel`** — per Merge Request;
   `.githooks/pre-push` weist einen Push nach `main` von jedem anderen Zweig ab.
-- **Nachrichten-Gate** (`.githooks/commit-msg`, `npm run gate:message`): die
-  Kopfzeile ist ein vollständiger Satz — Großbuchstabe am Anfang, mindestens
-  drei Wörter, Satzzeichen am Ende, höchstens 72 Zeichen. Nach dem Kopf steht
-  genau eine Leerzeile, Rumpfzeilen bleiben unter 100 Zeichen (Links
-  ausgenommen). Für PR-Titel und -Rumpf gilt dasselbe
-  (`npm run gate:message:pr -- <nummer>`).
+- **Nachrichten-Gate (Pflichtgate für jede Git-Operation)**
+  (`.githooks/commit-msg`, `npm run gate:message`): die Kopfzeile ist ein
+  vollständiger Satz — Großbuchstabe am Anfang, mindestens drei Wörter,
+  Satzzeichen am Ende, höchstens 72 Zeichen. Nach dem Kopf steht genau eine
+  Leerzeile, Rumpfzeilen bleiben unter 100 Zeichen (Links ausgenommen).
+  **Der Rumpf hat mindestens 100 Wörter** und erklärt jede Änderung des
+  Commits (was, warum, Beleg). Ein PR-Body fasst alle Commits des PR in
+  einem Body zusammen und nennt jeden Commit mit seiner Kopfzeile
+  (`npm run gate:message:pr -- <nummer>`). **Der Merge-Body ist das
+  Dev-Tagebuch**: er enthält die PR- und Commit-Bodies der eingegliederten
+  Commits wörtlich — `flow:close` baut ihn automatisch, das Gate prüft ihn
+  mit `--diary`. Pre-Push und CI prüfen den Push-Bereich mit `--range`.
 - **`Generated with`/`Co-Authored-By`-Trailer sind verboten** — im Kopf, im
   Rumpf, in Merge- und in PR-Nachrichten. Der Hook blockt sie ohne Ausnahme.
 - Menschliche und agentische Änderungen gehen auf einen Themenzweig und werden
