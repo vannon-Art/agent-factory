@@ -434,6 +434,10 @@ und kein Fortschritt wird erfunden.
 - [x] ERFÜLLT: Jenova ohne freigegebenes Produktionsbild zeigt neutrales
   Glyph statt Proto-Gesicht oder geliehener Figur; übrige Kernfiguren
   nutzen freigegebene Assets (Status `keep` in `ASSET-SOURCES.json`).
+- [x] TEILWEISE: Tägliche Benchmarks sind Teil des Produktversprechens —
+  Benchmark-Runner und API (`/api/debug/benchmark`) sind vorhanden;
+  eine tägliche Automatik mit festen Zeitpunkten ist zu prüfen und
+  ggf. nachzurüsten.
 
 ### Querschnitt: Architektur, Workstreams und Abnahme
 
@@ -459,4 +463,18 @@ und kein Fortschritt wird erfunden.
 - [x] ERFÜLLT: Ehrlichkeitsregeln der UI — unbekannt bleibt unbekannt,
   Fehler heißt gescheitert, keine erfundenen Metriken/Aktivitäten/
   Beziehungen, fehlende Werte nie als Null.
+
+### Rückverfolgbarkeit Spec → Kriterien
+
+| Spec-Abschnitt | Katalog-Abschnitt |
+|---|---|
+| 0 Produktdefinition / Leitplanke | Querschnitt (keine zweite Runtime/Wahrheit, Gamification ohne Qualitätsgrenze) |
+| 1 Ausgangspunkt | Querschnitt (sammel, Workstreams, Verträge) |
+| 2.1–2.4 Kern 1 Atomisierung | Kern 1 |
+| 3.1–3.3 Executable Skills | Kern 2 |
+| 4.1–4.4 Project Intelligence | Project Intelligence und automatisches Testsystem |
+| 5.1–5.3 Habit Skills | Adaptive Habit Skills und individuelles Nutzerlernen |
+| 6.1–6.5 Kern 3 Gacha/Progression | Kern 3 (ab 6.5 Wortlaut klären) |
+| 10.2–10.12 Animation | Animationsvertrag 10.3–10.12 + Bewegungs-Tabelle oben |
+| Visual Truth Loop | Querschnitt (Abnahmeform) + Übergabe-Abschnitt |
 
