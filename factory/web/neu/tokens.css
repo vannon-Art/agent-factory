@@ -51,6 +51,7 @@
   --motion-boot: 620ms;
   --motion-veil: 780ms;
   --motion-fx: 900ms;
+  --motion-glow: 3200ms;
   --ease-out: cubic-bezier(.16, .84, .3, 1);
   --ease-card: cubic-bezier(.22, 1, .36, 1);
   --ease-veil: cubic-bezier(.2, .8, .2, 1);

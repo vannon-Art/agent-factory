@@ -4,7 +4,7 @@
 // liest ihre Dauern und Farben hieraus — eine zweite Animationslogik waere
 // ein zweiter Wahrheitsstand. Eigenstaendig: `node factory/test/ui-scheduler.mjs`.
 import {
-  EVENT_CLASSES, PRIORITIES, CHOREOGRAPHIES,
+  EVENT_CLASSES, PRIORITIES, CHOREOGRAPHIES, IDLE_MOTION,
   stepTiming, priorityForClass, classForKind, choreographyFor,
 } from '../ui/scheduler.js'
 
@@ -94,6 +94,17 @@ for (const cls of ['skill.activated', 'skill.learned', 'skill.upgraded', 'skill.
     && CHOREOGRAPHIES[cls] !== CHOREOGRAPHIES['status.change'],
     `${CHOREOGRAPHIES[cls]?.length ?? 0} Schritte`)
 }
+
+// 8. Idle-Motion: eingefrorene Buehnen-Werte, endlich und positiv.
+ok('uiScheduler.idle_motion_frozen', Object.isFrozen(IDLE_MOTION), `Bob ${IDLE_MOTION?.bobHz} Hz`)
+ok('uiScheduler.idle_motion_wellformed',
+  Number.isFinite(IDLE_MOTION?.bobHz) && IDLE_MOTION.bobHz > 0
+  && Number.isFinite(IDLE_MOTION?.bobPx) && IDLE_MOTION.bobPx > 0
+  && Number.isFinite(IDLE_MOTION?.arrivalPulse) && IDLE_MOTION.arrivalPulse > 1
+  && Number.isFinite(IDLE_MOTION?.pulseDecayPerSec) && IDLE_MOTION.pulseDecayPerSec > 0
+  && Number.isFinite(IDLE_MOTION?.dashPxPerSec) && IDLE_MOTION.dashPxPerSec > 0
+  && Number.isFinite(IDLE_MOTION?.particleLifeDecayPerSec) && IDLE_MOTION.particleLifeDecayPerSec > 0,
+  JSON.stringify(IDLE_MOTION))
 
 if (failed) { console.log(`${failed} Pruefung(en) rot`); process.exitCode = 1 }
 else console.log('UI-Scheduler gruen')

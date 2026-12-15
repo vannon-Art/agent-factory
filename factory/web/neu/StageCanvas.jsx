@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { buildGraph, stepPhysics, syncTargets, byDepth, depthScale } from './stage-graph.mjs'
 import { nameFor } from '../../ui/cast.js'
+import { IDLE_MOTION } from '../../ui/scheduler.js'
 import { emotionCache } from './portraits.js'
 import { drawBackdrop } from './stage-backdrop.mjs'
 import { drawEdges, drawNodes, drawPackets, drawForeground } from './stage-draw.mjs'
@@ -162,6 +163,10 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
       camera.vy *= 0.86
 
       stepPhysics(state.graph.nodes, dt)
+      // Ankunfts-Puls federnd auf 1 zurueck (Wert aus dem Scheduler).
+      for (const node of state.graph.nodes) {
+        if (node.pulseScale) node.pulseScale += (1 - node.pulseScale) * Math.min(1, dt * IDLE_MOTION.pulseDecayPerSec)
+      }
       // Pakete fortschreiben; Ankunft löst Funken am Ziel aus (Demo).
       for (let i = state.packets.length - 1; i >= 0; i -= 1) {
         const pkt = state.packets[i]
@@ -169,6 +174,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
         if (pkt.progress >= 1) {
           const target = state.graph.nodes.find((n) => n.id === pkt.toId)
           if (target && !reduced && !lowPower) {
+            target.pulseScale = IDLE_MOTION.arrivalPulse
             for (let s = 0; s < 8; s += 1) {
               const angle = Math.random() * Math.PI * 2
               const spd = 28 + Math.random() * 75
@@ -189,7 +195,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
       ctx.translate(-camera.x * camera.zoom, -camera.y * camera.zoom)
       ctx.scale(camera.zoom, camera.zoom)
 
-      drawEdges(ctx, state, tick)
+      drawEdges(ctx, state, tick, reducedRef.current)
       drawPackets(ctx, state)
       drawNodes(ctx, state, tick, selectedRef.current, reducedRef.current)
       ctx.restore()
