@@ -267,7 +267,9 @@ try {
     tickMs: 10,
     predefined: {},
     startIssueJob: async () => ({ id: 'job-bench-generic-1' }),
-    loadJob: async () => ({ state: 'complete', exit: 0, startedAt: '2026-01-01T00:00:00.000Z', finishedAt: '2026-01-01T00:01:00.000Z' }),
+    // loadJob hier bewusst synchron: Die Verdrahtung liefert job() direkt
+    // zurueck; der Runner muss beide Formen (sync/async) vertragen.
+    loadJob: () => ({ state: 'complete', exit: 0, startedAt: '2026-01-01T00:00:00.000Z', finishedAt: '2026-01-01T00:01:00.000Z' }),
   })
   const genericRun = genericRunner.start('https://github.com/sonnypyo/agent-cost-replay/issues/1')
   await new Promise((r) => setTimeout(r, 150))

@@ -134,7 +134,7 @@ export function createBenchmarkRunner({
           run.state = 'running'; run.steps.factory = 'running'
           run.message = `Factory-Lauf ${run.jobId} bearbeitet ${run.issue.key}.`
         } else {
-          const rec = loadJob ? await loadJob(run.jobId).catch(() => null) : null
+          const rec = loadJob ? await Promise.resolve().then(() => loadJob(run.jobId)).catch(() => null) : null
           if (rec) {
             const done = ['complete', 'complete_with_warnings'].includes(rec.state)
             run.metrics.factory = { jobId: run.jobId, state: rec.state, exit: rec.exit ?? null, durationMs: rec.finishedAt && rec.startedAt ? Date.parse(rec.finishedAt) - Date.parse(rec.startedAt) : null }

@@ -263,7 +263,7 @@ server.listen(PORT, HOST, async () => {
           repo: `${issue.owner}/${issue.repo}`,
           task: `GitHub-Issue ${issue.url} (${issue.key}) im Repo ${issue.owner}/${issue.repo} loesen: Lies das Issue zuerst mit dem Werkzeug github_issue, lies dann die betroffenen Dateien im Klon, setze die Aenderung nach den Konventionen des Repos um, ergaenze Tests und fuehre die Tests des Repos aus. Ergebnis ist der Diff auf dem Factory-Branch des Klons; keine Veroeffentlichung, kein Push.`,
         }),
-        loadJob: (id) => job(id),
+        loadJob: async (id) => job(id),
         getSnapshot: () => buildDebugReport({
           providers: providerStatus(),
           counts: { sessions: listSessions().length },
