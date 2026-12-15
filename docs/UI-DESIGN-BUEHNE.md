@@ -69,37 +69,39 @@ Alle Textwerte liegen über 4,5:1, alle Zustandsflächen über 3:1.
 - Schatten: eine Stufe `--shadow-stage`, weich und farbig, Licht von
   unten (Bühnen-Scheinwerfer), Schattenwurf nach oben.
 
-## Bewegungs-Tabelle (vor dem Code festgelegt)
+## Bewegungs-Tabelle (Ist-Stand, aus dem Scheduler)
+
+Die maßgebliche Quelle ist `factory/ui/scheduler.js`; die Engine
+(`scheduler-engine.js`) führt den Lebenszyklus. Was hier nicht als Auslöser
+steht, animiert nicht.
 
 | Element | Was die Bewegung sagt | Dauer | Kurve/Feder |
 |---|---|---|---|
-| Chatnachricht erscheint | neue Nachricht ist da | 240 ms | Eintritt `cubic-bezier(.22,1,.36,1)` |
-| Chat → Bühne (Lichtvorhang) | Arbeit hat begonnen | 780 ms | Eintritt, einmalig |
-| Boot-Figur tritt ins Licht | Figur ist geladen | 620 ms | Eintritt, Versatz 90 ms |
-| Status-Poll | der Stand ist frisch | 1 200 ms | lineare Spur, einmal |
-| Figur arbeitet | jemand arbeitet gerade (Zustand) | 2 200 ms Loop | `ease-in-out` |
-| Figur wartet | wartet auf Antwort (Zustand) | 3 400 ms Loop | `ease-in-out` |
-| Figur blockiert | braucht eine Entscheidung (Zustand) | 1 800 ms Loop | `ease-in-out` |
-| Figur fertig | Abschluss ist eingetreten | 620 ms | `ease-out`, einmalig |
-| Figur Fehler | Fehlschlag ist eingetreten | 420 ms | `ease-in-out`, einmalig |
-| Partikel | ein echtes Ereignis (Start, Erfolg, Blockade) | 900 ms | `ease-out`, einmalig |
-| Fusion | Vorgang läuft, Ergebnis da | 260 ms nach erfolgreicher Runtime-Antwort | `ease-in-out` |
-| Knoten im Graph | Zustand oder Position ändert sich | ereignisgebunden | gedämpfte Feder (0,16 / 0,78) |
+| Chatnachricht erscheint | neue Nachricht ist da | 240 ms | Eintritt `cubic-bezier(.22,1,.36,1)` (Chat-CSS) |
+| Chat → Bühne (Lichtvorhang) | Arbeit hat begonnen (`isStage && !reduced`, CSS `.n-scene.enter`) | 780 ms | Eintritt, einmalig, kein Scheduler-Record |
+| Status-Poll | **keine Animation**; ein Tick-Ring entsteht nur bei echtem neuem Scheduler-Ereignis | – | – |
+| Figur arbeitet | laufender Zustand (`job.started`, `while-state`) | solange `laeuft` | Work-Pose; Canvas-Bob 2,4 Hz, 4 px (nicht bei Reduced/Low Power) |
+| Figur wartet | wartender Zustand (`job.waiting`, `while-state`) | solange `wartet` | Waiting-Pose; ruhige Bewegung, kein Timer-Ende |
+| Figur blockiert | `job.blocked` (einmalig), danach Failed-Pose bis Zustandswechsel | 380 ms | `ease-in-out`, einmalig |
+| Figur fertig | `job.completed` (einmalig), danach Idle-Pose | 620 ms | `ease-out`, einmalig |
+| Figur Fehler | `job.failed` (einmalig), Failed-Pose bleibt bei Runtime-`failed` | 420 ms | `ease-in-out`, einmalig |
+| Partikel/FX | nur bestätigte Ereignisse: Done, Failed, Fusion (`fx-sparks.png`), Upgrade/Level-Up (`fx-neon-bloom.png`) | Record-Dauer | `ease-out`, einmalig; CSS-Punkte als Fallback |
+| Fusion | erfolgreiche Runtime-Antwort → `skill.fused` (eine ID mit Progression-Impuls), kein 260-ms-Timer | 560 ms | einmalig, Sparks/Neon |
+| Knoten im Graph | echte Layoutänderung: `syncTargets` hält Ist-Position und fährt neue Zielposition an | gedämpfte Feder | bei Reduced sofort (`snap`) |
 | Tab/Antwort | Klick hat gewirkt | < 100 ms | sofort |
-| Figur spricht (Talking) | Nachricht wirklich gesendet/empfangen | ≤ Dauer des UI-Ereignisses (Chat→Bühne max. 780 ms) | Eintritt, einmalig |
-| Positionswechsel (Walking) | echte Bühnenpositionsänderung | Dauer der Scheduler-Animation | gedämpfte Feder |
-| Auftrag zugewiesen (job.assigned) | Agent erhält Arbeit | Übergang zur Arbeitsposition (Feder) | gedämpfte Feder |
-| Skill aktiviert/gelernt | Skill-Einsatz aus Telemetrie | kurz, einmalig (≤ 900 ms wie Partikel) | `ease-out` |
-| Level-Up (skill.upgraded) | Stufe aus Runtime gestiegen | 620 ms, einmalig | `ease-out` |
-| Beziehung bestätigt | Relationsänderung aus Runtime | dezente Kantenaktualisierung, kein Flash | ruhig |
+| Figur spricht (Talking) | echte Nachricht (`done-`/`bad-`/`imp-`, kein Platzhalter) | ≤ 1500 ms (`CHAT_TO_STAGE_MS`) | Blase statisch/Text; höchstens 2 gleichzeitig |
+| Positionswechsel (Walking) | nur echter Layoutwechsel, kein eigenes Event, keine Zufallspfade | Feder | gedämpft; Reduced `snap` |
+| Auftrag zugewiesen (`job.assigned`) | Agent erhält Arbeit | 480 ms | einmalig, Paket zur Figur |
+| Skill aktiviert/gelernt/verbessert | echte Telemetrie: `skill.activated` 480 ms, `skill.learned` 420 ms, `skill.upgraded` 560 ms | siehe Klassen | einmalig; Upgrade mit Neon |
+| Level-Up | `swarm.avgLevel` steigt (`progression.level_up`) | 780 ms | einmalig, Neon |
+| Beziehung bestätigt | **keine Animation, endgültig**: `relation.confirmed` wird von der Runtime nicht geliefert | – | siehe `UNDELIVERED_EVENTS` in `scheduler.js` |
 
-Regeln: Tap-Antwort unter 100 ms (gemessen 65 ms), nichts Blockierendes über
-400 ms, Versatz 60–90 ms statt alles gleichzeitig, Austritt schneller als
-Eintritt, reduzierende Bewegung ersetzt Bewegung durch kurze Blende.
-Die Zeilen „Figur arbeitet/wartet/blockiert/fertig/Fehler“ sind die
-Reaktionen auf `job.started`/`job.waiting`/`job.blocked`/
-`job.completed`/`job.failed` aus 10.4; fehlt ein Event, entfällt seine
-Zeile ersatzlos.
+Regeln: Tap-Antwort unter 100 ms, nichts Blockierendes über 400 ms, Austritt
+schneller als Eintritt; Reduced Motion ersetzt Bewegung durch sofortige
+Zustandswechsel (Sprechblasen bleiben als Text bis ≤ 1500 ms), Low Power
+lässt FX/Partikel weg. Die Zeilen zu `job.started`/`job.waiting`/`job.blocked`/
+`job.completed`/`job.failed` folgen den Klassen aus 10.4; fehlt ein Ereignis,
+entfällt seine Zeile ersatzlos.
 
 ## Schichten: was zeichnet was, und warum
 
@@ -199,49 +201,73 @@ Jede Animation benötigt einen eindeutigen Auslöser:
 | skill.learned | Sichtbare Lernreaktion |
 | skill.upgraded | Level-Up-Reaktion |
 | skill.fused | Fusionseffekt nach erfolgreicher Runtime-Antwort |
-| relation.confirmed | Beziehung wird sichtbar aktualisiert |
+| relation.confirmed | **Keine Animation, endgültig**: Runtime liefert das Ereignis nicht; `UNDELIVERED_EVENTS` in `scheduler.js`, Scheduler lehnt es ab. Kein Ersatz. |
 
 Nicht vorhandene Events werden nicht durch UI-Heuristiken ersetzt.
-Fehlt ein Event, gibt es auch keine dazugehörige Animation.
+Fehlt ein Event, gibt es auch keine dazugehörige Animation. Tatsächlich von
+`events.mjs` erzeugt werden derzeit `job.assigned`, `job.started`,
+`job.waiting`, `job.blocked`, `job.completed`, `job.failed`,
+`agent.message.received`, `skill.activated`, `skill.learned`,
+`skill.upgraded`, `skill.fused` und `progression.level_up`. Die übrigen
+Contract-Klassen (u. a. `mission.stage`, `release.gate`, `ambient.decor`)
+haben Choreografien, aber keinen Erzeuger und laufen nie von selbst.
+`cancelled`, `complete_with_errors`, `retired` und `xp`-Impulse lösen keine
+Animation aus. Verbindlicher Ist-Stand:
+[`factory/ui/DESIGN.md`](../factory/ui/DESIGN.md) und
+[`docs/BUREAU-CONTRACT.md`](BUREAU-CONTRACT.md).
 
 ### 10.5 Graph- und Netzwerkbewegung
 
 - Stabile Knotenpositionen, solange sich die Szenenstruktur nicht ändert.
 - Positionsänderungen werden gedämpft interpoliert; keine dauernde
   Neuberechnung mit sichtbarem Zittern.
-- Kanten ausschließlich aus echten Parent-/Child-, Delegations- oder
-  bestätigten Relations-Daten. Aktive Delegationen erhalten eine dezente
-  Richtungsanimation; abgeschlossene Verbindungen bleiben nach den
-  Filterregeln sichtbar oder werden ausgeblendet.
-- Keine Kanten allein zur optischen Verdichtung. Bei vielen Agenten
-  Gruppierung und Detailansichten statt Überlastung.
+- Kanten ausschließlich aus echten Job-/Parent-Daten: `assignment`
+  (Auftrag → Figur) und `delegation` (Elternauftrag → Kindauftrag). Es gibt
+  derzeit keine Relationskanten und keine bestätigte Beziehung im Graph.
+  Delegationskanten sind gestrichelt; nur bei echtem Datenfluss (arbeitender
+  Auftrag) laufen die Striche.
+- Keine Kanten allein zur optischen Verdichtung. Die Bühne zeigt bis zu 8
+  Figuren (Kappe wie die Legende), die letzten 5 Aufträge und einen
+  Gildenknoten je Team; weitere Figuren bleiben über Legende/Ansichten
+  erreichbar.
 
 ### 10.6 Chat- und Sprechblasen
 
 - Sprechblasen gehören immer zu einer konkreten Agenteninstanz; Inhalt
   stammt aus echten Nachrichten oder freigegebenen Runtime-Ereignissen.
   Keine erfundenen Kommentare, Gedanken oder Social-Aktivitäten.
-- Bei mehreren gleichzeitigen Nachrichten wird priorisiert,
-  Überlagerungen werden vermieden. Eine Nachricht erscheint nicht
-  mehrfach nur weil sie erneut per Polling geliefert wird. Nach Ablauf
-  bleibt sie im Aktivitäts-Feed nachvollziehbar. Auf Mobilgeräten
-  verdeckt die Sprechblase weder ausgewählten Agenten noch Auftragsleiste.
+- Bei mehreren gleichzeitigen Nachrichten wird priorisiert
+  (`StageBubbles`: höchstens zwei, sortiert nach Priorität und Alter),
+  Überlagerungen werden vermieden. Eine Nachricht erscheint nicht mehrfach,
+  nur weil sie erneut per Polling geliefert wird; stabile ID und Baseline
+  verhindern das. Nach Ablauf (≤ 1500 ms) bleibt sie im Chat-Feed
+  nachvollziehbar. Auf Mobilgeräten verdeckt die Sprechblase weder
+  ausgewählten Agenten noch Auftragsleiste (CSS-Reserve oberhalb der
+  VN-Leiste). Platzhalter ohne Zusammenfassung und Prozesszeilen
+  (`ask-`/`accept-`/`start-`) werden nicht gesprochen.
 
 ### 10.7 Effekte und Übergänge
 
-Die Effekt-Assets `fx-dust-motes.png`, `fx-sparks.png`,
-`fx-scanlines.png`, `fx-neon-bloom.png`, `fx-rain-fine.png`,
-`fx-fog-vignette.png` und `fx-halftone-dots.png` sind rein visuell:
+Die Effekt-Assets liegen in `factory/ui/` und werden über `assets.js`
+zentral geladen (`Image`-Cache, `decoding = async`):
+
+- `fx-sparks.png` und `fx-neon-bloom.png` werden über `FxLayer` nur aus
+  aktiven Scheduler-Records mit `fx` gezeigt (Done, Failed, Fusion → Sparks;
+  Upgrade, Level-Up → Neon). Fehlt das Bild oder scheitert der Ladevorgang,
+  zeichnet der zulässige CSS-Punkte-Fallback mit derselben Record-Dauer und
+  -Farbe.
+- `fx-scanlines.png` erscheint nur als CSS-Fläche bei aktivem
+  `skill.fused`-Record; `fx-neon-bloom.png` zusätzlich als Bloom bei aktivem
+  `skill.upgraded`/`progression.level_up`, jeweils für die Record-Dauer.
+- `fx-fog-vignette.png` und `fx-dust-motes.png` sind statische, dezente
+  Flächen (kein Dauerlauf) und keine Zustandsaussage.
+- `fx-rain-fine.png` und `fx-halftone-dots.png` sind im Bestand, werden von
+  der Bühne aber nicht als Ereignis- oder Dauerfläche verwendet.
 - Effekte dürfen keine nicht existierenden Runtime-Zustände darstellen.
-- Sparks nur bei tatsächlichem Ereignis (z. B. bestätigte Fusion),
-  Neon-Bloom nur als begrenzte Hervorhebung.
-- Dust/Fog beeinträchtigen die Lesbarkeit nicht; Scanlines/Halftone
-  liegen nicht permanent über Statusinformationen.
-- Keine Effekte pro Renderframe neu erzeugen oder laden.
-- Dauerhafte Effektflächen nur statisch und nicht ablenkend (z. B. ruhige
-  Vignette); Scanlines/Halftone liegen nie permanent über Status oder
-  Text — sie gelten nur ereignisgebunden oder gar nicht. Das Verbot
-  der Dauerdekoration in der Leitlinie geht dieser Liste vor.
+  Keine Effekte pro Renderframe neu erzeugen oder laden; dauerhafte
+  Effektflächen nur statisch und nicht ablenkend. Scanlines/Halftone liegen
+  nie permanent über Status oder Text. Reduced Motion und Low Power schalten
+  Ereignis-FX und Partikel aus.
 
 ### 10.8 Animation Lifecycle und Deduplizierung
 
@@ -256,9 +282,13 @@ definierte Dauer, Wiederholungsmodus und Abbruchzustand.
 
 ### 10.9 Reduced Motion und Barrierefreiheit
 
-- `prefers-reduced-motion` wird berücksichtigt; Positionsanimationen und
-  Partikel werden deaktiviert oder durch unmittelbare Zustandswechsel
-  ersetzt. Statusinformationen bleiben vollständig sichtbar.
+- `prefers-reduced-motion` und die Einstellung in `Settings.jsx` werden über
+  `effectiveReduced` berücksichtigt. Laufende Bewegungen werden abgebrochen
+  (`reduced_motion`); neue Einmal-Ereignisse werden nur als sofortiger
+  Zustandswechsel verbucht (kein Record, kein FX), `while-state` trägt keine
+  Bewegung, Layoutwechsel setzen sofort (`snap`). Sprechblasen bleiben als
+  Text bis ≤ 1500 ms sichtbar. Statusinformationen bleiben vollständig
+  sichtbar.
 - Kein Status wird ausschließlich durch Bewegung, Farbe oder Effekt
   vermittelt. Fokusführung und Tastaturbedienung funktionieren auch bei
   geöffnetem Inspektor. Animierte Elemente blockieren keine Eingaben.
@@ -269,23 +299,29 @@ definierte Dauer, Wiederholungsmodus und Abbruchzustand.
 
 ### 10.10 Performance
 
-- Keine Animation löst unnötige React-Renders aus. Vorhandene Canvas-
-  und Physics-Implementierungen werden weiterverwendet, sofern sie die
-  Anforderungen erfüllen. PNGs werden zentral geladen und wiederverwendet.
-- Offscreen- und nicht sichtbare Animationen werden gedrosselt oder
-  pausiert. Bei geringer Hardwareleistung wird die Effektqualität
-  reduziert, ohne Runtime-Funktionalität zu verlieren. Animationen
-  lösen keine zusätzlichen API-Abfragen pro Frame aus und blockieren
-  keine Runtime-Worker.
+- Keine Animation löst unnötige React-Renders aus: `useSyncExternalStore`
+  rendert nur bei neuer Scheduler-Version, nicht pro Frame. Vorhandene
+  Canvas- und Physics-Implementierungen werden weiterverwendet. PNGs werden
+  zentral in `assets.js` geladen und wiederverwendet.
+- Der Canvas pausiert bei `document.hidden` und wenn er per
+  `IntersectionObserver` nicht sichtbar ist. Der Scheduler-Snapshot wird nur
+  bei neuer Version gelesen; Partikel/Pakete entstehen einmal je Ereignis-ID.
+  Bei gemessener Schwäche (`usePerformanceGuard`: 40 Frames, unter 45 fps)
+  wird Low Power gesetzt: DPR-Deckel 1,5, keine Partikel/Pakete, kein Bob,
+  FX aus; Zustand und Bedienung bleiben vollständig. Animationen lösen keine
+  zusätzlichen API-Abfragen pro Frame aus und blockieren keine
+  Runtime-Worker.
 
 ### 10.11 Scheduler-Verantwortung
 
 Der UI-Scheduler ist alleiniger Besitzer der Bühnenchoreografie:
-Die Runtime liefert Ereignisse und Zustände, der Scheduler übersetzt
-sie in visuelle Sequenzen, Komponenten stellen den aktuellen visuellen
-Zustand dar. Komponenten erzeugen keine konkurrierenden eigenen
-Animationstimer. Keine zweite Scheduler-Implementierung; bestehende
-Scheduler-Verträge und Eigentumsregeln bleiben erhalten.
+Die Runtime liefert Ereignisse und Zustände, `factory/ui/scheduler.js`
+hält Klassen/Choreografien/Verhalten, `scheduler-engine.js` führt den
+Lebenszyklus, `use-scheduler.js` und `use-stage-scheduler.js` verbinden ihn
+mit React. Komponenten stellen den aktuellen visuellen Zustand dar und
+erzeugen keine konkurrierenden eigenen Animationstimer. Die VN-Lese-Rotation
+in `VnLeiste.jsx` ist ein Lesetimer der Leiste, keine Scheduler-Choreografie,
+und stoppt bei Reduced Motion. Keine zweite Scheduler-Implementierung.
 
 ### 10.12 Abnahmekriterien für Animationen
 

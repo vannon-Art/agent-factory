@@ -7,9 +7,9 @@ import {
 import { useSession } from './use-session.mjs'
 import { buildMessages, needsQuestion, planIntent, roleFromHint, situationLine } from './chat-model.mjs'
 import { useReducedMotion, usePerformanceGuard } from './motion.js'
-import { jobEvents, levelEvent } from './events.mjs'
 import { playSound, unlockSound } from './sound.mjs'
-import { readSettings, writeSettings, effectiveReduced, vibrate } from './settings.mjs'
+import { useStageScheduler } from './use-stage-scheduler.js'
+import { readSettings, writeSettings, effectiveReduced } from './settings.mjs'
 import { Chat } from './Chat.jsx'
 import { AppHeader } from './AppHeader.jsx'
 import { Scene } from './Scene.jsx'
@@ -54,7 +54,6 @@ export function NeuApp() {
   const [notice, setNotice] = useState(null)
   const [sending, setSending] = useState(false)
   const [details, setDetails] = useState({})
-  const [fx, setFx] = useState(null)
   // Eine Wahrheit je Figur: eine Karte, geöffnet aus Graph, Chat, Gilde,
   // Sammlung oder Figurenansicht. Schließen führt zum Auslöser zurück.
   const [cardRole, setCardRole] = useState(null)
@@ -69,7 +68,6 @@ export function NeuApp() {
     const opener = cardOpener.current
     setTimeout(() => { if (opener && opener.isConnected) opener.focus?.() }, 0)
   }, [])
-  const [stageEnter, setStageEnter] = useState(false)
   const [prefill, setPrefill] = useState('')
   const { recording, recordCount, toggleRecording, downloadScript } = useRecorder()
   const systemReduced = useReducedMotion()
@@ -95,6 +93,7 @@ export function NeuApp() {
   const waiting = jobs.filter((job) => jobGroup(job.state) === 'wartet')
   const waitingForAnswer = jobs.find((job) => String(job.state) === 'waiting') || null
   const lowPower = usePerformanceGuard(running.length > 0)
+  const level = progression.data?.swarm ? Number(progression.data.swarm.avgLevel) : null
 
   // Boot mindestens 700 ms, damit der Übergang kein Zucken ist. Die
   // Schriften werden mit abgewartet, sonst flackert die Bühne beim
@@ -129,34 +128,14 @@ export function NeuApp() {
     return () => { alive = false }
   }, [terminalKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Ereignisse: nur echte Zustandswechsel erzeugen Effekte (Katalog in
-  // events.mjs). Sound und Haptik folgen demselben Ereignis, nie allein.
-  const previous = useRef({ jobs: [], level: null })
-  const level = progression.data?.swarm ? Number(progression.data.swarm.avgLevel) : null
-  useEffect(() => {
-    const events = [
-      ...jobEvents(previous.current.jobs, jobs),
-      levelEvent(previous.current.level, level),
-    ].filter(Boolean)
-    previous.current = { jobs, level }
-    if (!events.length) return
-    const first = events[0]
-    setFx({ kind: first.kind, key: first.jobId || 'level-' + (first.level || '') + '-' + jobs.length, at: Date.now() })
-    playSound(first.kind, { enabled: settings.sound, reduced })
-    vibrate(first.kind, settings)
-    const timer = setTimeout(() => setFx(null), 1200)
-    return () => clearTimeout(timer)
-  }, [jobs, level, settings, reduced])
 
-  // Verwandlung: Arbeit läuft -> Bühne tritt ein. Danach bleibt sie ruhig.
+  // Verwandlung: Arbeit läuft -> Bühne tritt ein. Der Lichtvorhang hängt als
+  // CSS-Animation an .is-live (echter Zustand, kein Komponenten-Timer).
   const isStage = running.length > 0
   useEffect(() => {
     if (!isStage) return undefined
-    setStageEnter(true)
-    // Die Bühne ist die Hauptfläche: beim Eintritt nach oben, ohne Sprung.
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
-    const timer = setTimeout(() => setStageEnter(false), 900)
-    return () => clearTimeout(timer)
+    return undefined
   }, [isStage, reduced])
 
   const messages = useMemo(() => {
@@ -169,6 +148,20 @@ export function NeuApp() {
     })
     return [...rows, ...localMessages].sort((a, b) => String(a.at || '').localeCompare(String(b.at || ''))).slice(-80)
   }, [jobs, details, progression.data, escalations.data, userMessages, localMessages])
+
+  // Der eine UI-Scheduler: echte Änderungen aus Status/Progression/Chat gehen
+  // hinein, die Szene stellt seinen Snapshot dar. Baseline ist der erste
+  // vollständige Snapshot (Status + Progression), damit Neuladen nichts abspielt.
+  const { scheduler, animations, pushFusion } = useStageScheduler({
+    status: s,
+    jobs: s ? jobs : null,
+    progression: progression.data || null,
+    messages: s && (progression.data || progression.error) ? messages : null,
+    level,
+    reduced,
+    lowPower,
+    settings,
+  })
 
   const pushUser = useCallback((text, to = null) => {
     setUserMessages((rows) => [...rows, { id: 'u-' + Date.now() + (to ? '-' + to : ''), at: new Date().toISOString(), text, ...(to ? { to } : {}) }])
@@ -285,8 +278,9 @@ export function NeuApp() {
             ? (
               <Scene
                 status={s}
-                fx={fx}
-                enter={stageEnter && !reduced}
+                animations={animations}
+                scheduler={scheduler}
+                enter={isStage && !reduced}
                 reduced={reduced}
                 lowPower={lowPower}
                 progression={progression.data}
@@ -303,7 +297,7 @@ export function NeuApp() {
           {view === 'quests' ? <Queue status={s} /> : null}
           {view === 'missions' ? <Missions /> : null}
           {view === 'figures' ? <Figures status={s} progression={progression.data} agents={agents.data} onOpenAgent={openAgent} /> : null}
-          {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} /> : null}
+          {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} onFused={pushFusion} /> : null}
           {view === 'forum' ? <Forum board={board} forum={forum} sessionId={sessionId} /> : null}
         </div>
 

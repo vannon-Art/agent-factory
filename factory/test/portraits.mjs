@@ -124,10 +124,16 @@ ok('avatar_name_sources',
   names.every((name) => name === 'Shinon')
     ? [] : [names.map((name) => String(name)).join('/')],
   'Identitaet, Cast und Manifest nennen Shinon')
+const avatarPersonaIds = AVATAR_PERSONAS ? [...new Set(Object.values(AVATAR_PERSONAS).map((entry) => entry.id))].sort() : []
+const avatarRolesWithState = ['orchestrator', 'main', 'editor', 'evil-twin']
 ok('avatar_one_figure',
-  AVATAR_PERSONAS && new Set(Object.values(AVATAR_PERSONAS).map((entry) => entry.id)).size === 1 &&
-  shinonManifest?.avatar?.stateMachine === true
-    ? [] : ['mehr als eine Avatar-Figur oder State-Machine fehlt'])
+  AVATAR_PERSONAS
+  && avatarPersonaIds.join(',') === 'lhytaria,lillith,shinon,vannon'
+  && avatarRolesWithState.every((role) => avatarPersonaFor(role)?.id)
+  && avatarPersonaFor('thinker') === null
+  && Object.keys(AVATAR_PERSONAS).length === 8
+  && shinonManifest?.avatar?.stateMachine === true
+    ? [] : ['Avatar-Personas passen nicht zu den vier Zustandsbild-Personas oder State-Machine fehlt'])
 ok('avatar_state_mapping',
   avatarStateSrc('shinon', 'active') === '/ui/state-shinon-active-cut.png' &&
   avatarStateSrc('shinon', 'quatsch') === '/ui/state-shinon-idle-cut.png' &&

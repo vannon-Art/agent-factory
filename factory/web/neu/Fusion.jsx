@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { fuseSkills } from './api.js'
 
 // Fusion: der Unterschied steht VOR dem Ausloesen da — Quelle, Ziel, Stufe,
@@ -22,12 +22,10 @@ const num = (value) => (value === null || value === undefined ? 'unbekannt' : St
 // Quellstufen aus dem echten Pool lesen, wenn der Kandidat sie nicht nennt.
 const levelOf = (skills, name) => skills.find((skill) => skill.name === name)?.level
 
-function DiffRow({ candidate, agentId, skills = [], onDone }) {
+function DiffRow({ candidate, agentId, role = null, skills = [], onDone }) {
   const [state, setState] = useState('idle') // idle | fusing | fused | error
   const [error, setError] = useState(null)
   const [result, setResult] = useState(null)
-  const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
 
   const known = candidate.resultingLevel !== null && candidate.resultingLevel !== undefined
   const fuse = async () => {
@@ -37,12 +35,10 @@ function DiffRow({ candidate, agentId, skills = [], onDone }) {
     try {
       const answer = await fuseSkills(agentId, candidate.skillIds)
       setResult(answer)
-      // Die Animation endet mit dem echten Vorgang: kurz nach dem Ergebnis,
-      // nicht laenger, damit der Nutzer nicht auf Optik wartet.
-      timer.current = setTimeout(() => {
-        setState('fused')
-        onDone({ candidate, result: answer })
-      }, 260)
+      // Kein Komponenten-Timer: die erfolgreiche Runtime-Antwort ist das
+      // Ereignis und geht sofort an den UI-Scheduler (einmalige Fusion).
+      setState('fused')
+      onDone({ candidate, result: answer, role })
     } catch (failure) {
       setError(failure.message)
       setState('error')
@@ -84,7 +80,7 @@ function DiffRow({ candidate, agentId, skills = [], onDone }) {
   )
 }
 
-export function Fusion({ progression, loading, error }) {
+export function Fusion({ progression, loading, error, onFused }) {
   const pools = useMemo(() => poolsOf(progression), [progression])
   const [done, setDone] = useState([])
 
@@ -107,8 +103,9 @@ export function Fusion({ progression, loading, error }) {
                     key={entry.key + ':' + candidate.id}
                     candidate={candidate}
                     agentId={entry.agentId}
+                    role={entry.role}
                     skills={entry.pool.skills || []}
-                    onDone={(payload) => setDone((rows) => [...rows, payload])}
+                    onDone={(payload) => { setDone((rows) => [...rows, payload]); onFused?.(payload) }}
                   />
                 ))}
               </ul>

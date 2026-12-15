@@ -94,10 +94,30 @@
 .n-fx-scanlines { background: url(/ui/fx-scanlines.png) center / repeat; opacity: .5; animation: fx-scan-fade 900ms ease-out both; }
 .n-fx-bloom { background: url(/ui/fx-neon-bloom.png) center / cover no-repeat; opacity: .7; animation: fx-scan-fade 900ms ease-out both; }
 @keyframes fx-scan-fade { 0% { opacity: 0; } 25% { opacity: .65; } 100% { opacity: 0; } }
-.n-app.is-low-power .n-fx-dust, .n-app.is-low-power .n-fx-scanlines { display: none; }
+/* Effekt-PNG aus factory-assets, nur aus aktiven Scheduler-Records und
+   hoechstens fuer die Dauer des Ereignisses (Done 620 ms, Failed 420 ms,
+   Fusion/Upgrade je Choreografie). */
+.n-fx-img {
+  position: absolute; left: 50%; bottom: 20%; width: 14rem; max-width: 70%;
+  transform: translateX(-50%); object-fit: contain; pointer-events: none;
+  animation: fx-burst var(--fx-duration, 620ms) ease-out forwards;
+  filter: drop-shadow(0 0 10px var(--fx-color, var(--accent-cyan)));
+}
+.n-fx-img.n-fx-neon { top: 10%; bottom: auto; width: 70%; max-width: 24rem; opacity: 0; animation-name: neon-fade; }
+@keyframes fx-burst {
+  0% { opacity: 0; transform: translateX(-50%) scale(.72) translateY(6px); }
+  30% { opacity: .95; }
+  100% { opacity: 0; transform: translateX(-50%) scale(1.12) translateY(-14px); }
+}
+@keyframes neon-fade {
+  0% { opacity: 0; }
+  35% { opacity: .55; }
+  100% { opacity: 0; }
+}
+.n-app.is-low-power .n-fx-dust, .n-app.is-low-power .n-fx-scanlines, .n-app.is-low-power .n-fx-bloom, .n-app.is-low-power .n-fx-img { display: none; }
 
 /* Partikel: genau ein Ereignis, genau eine Wolke */
-.n-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.n-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
 .n-fx i {
   position: absolute; bottom: 24%; width: .45rem; height: .45rem; border-radius: 50%;
   background: var(--fx-color, var(--accent-cyan)); opacity: .9;
@@ -106,6 +126,27 @@
 @keyframes spark {
   from { transform: translate3d(0, 0, 0) scale(1); opacity: .95; }
   to { transform: translate3d(var(--fx-x, 0), -110px, 0) scale(.2); opacity: 0; }
+}
+
+/* Sprechblasen: nur echte Nachrichten aus dem Scheduler, hoechstens zwei.
+   Sie liegen ueber der Buehne, aber unter Charakter-Karte und ausserhalb der
+   Auftragsleiste; auf Mobilgeraeten oberhalb der VN-Leiste. Text bleibt
+   zusaetzlich im Chat-Feed nachvollziehbar. */
+.n-bubbles {
+  position: absolute; z-index: 5; left: .8rem; right: calc(25rem + 2rem);
+  bottom: 9.4rem; display: grid; gap: .35rem; pointer-events: none;
+  max-width: 34rem;
+}
+.n-bubble {
+  display: grid; gap: .05rem; padding: .35rem .55rem; border-radius: 10px;
+  border: 1px solid var(--accent-cyan); background: rgba(22, 14, 9, .94);
+  font-size: .78rem; max-width: 100%;
+}
+.n-bubble b { font-family: var(--font-mono), monospace; font-size: .68rem; letter-spacing: .03em; color: var(--accent-cyan); }
+.n-bubble span { color: var(--ink-primary); overflow-wrap: anywhere; }
+@media (max-width: 1023px) { .n-bubbles { right: .8rem; } }
+@media (max-width: 719px) {
+  .n-bubbles { left: .6rem; right: .6rem; bottom: calc(41dvh + 11.6rem); max-width: none; max-height: 22%; overflow: hidden; }
 }
 
 /* Quest-Streifen auf der Bühne: wartende Aufträge als Karten */
@@ -242,7 +283,7 @@
 @media (min-width: 720px) {
   .n-select-card { bottom: 4.8rem; }
 }
-@media (prefers-reduced-motion: reduce) { .n-canvas { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .n-canvas { scroll-behavior: auto; } .n-fx-img, .n-fx i { display: none; } .n-bubble { animation: none; } }
 
 /* Charakter-Karte: eine Wahrheit je Figur, aus Graph und Legende gleich.
    Werte oben, Lore getrennt darunter, Bilder mit Situations-Label. */

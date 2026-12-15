@@ -433,12 +433,12 @@ export function assignPortraits(agents = []) {
   return assignment
 }
 
-// P9: Avatar-Zustandsbranch. Vorher stand hier eine eigene Persona-Tabelle mit
-// Name, Akzent und Perspektive — also eine zweite Wahrheit neben CORE. Diese
-// Felder kommen jetzt aus derselben Quelle (CORE -> ROLE_CAST -> roleIdentity).
-// Was von P9 bleibt: genau eine Figur traegt Zustandsbilder, alle anderen
-// Rollen bleiben beim Portraet, und `legacy-shinon` zeigt dieselbe Figur.
-const AVATAR_ROLES = Object.freeze(['orchestrator', 'legacy-shinon'])
+// P9: Avatar-Zustandsbranch. Die Personen kommen aus CORE -> ROLE_CAST.
+// Zustandsbilder existieren nur fuer die vier Kernfiguren mit Store-Lock
+// (Shinon, Vannon, Lhytaria, Lillith); alle anderen Rollen zeigen ihr Portraet.
+const AVATAR_ROLES = Object.freeze([
+  'orchestrator', 'legacy-shinon', 'main', 'legacy-vannon', 'editor', 'legacy-lhytaria', 'evil-twin', 'legacy-lillith',
+])
 
 export function avatarPersonaFor(role) {
   const raw = String(role || '')

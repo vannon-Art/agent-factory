@@ -5,19 +5,20 @@ import { IDLE_MOTION } from '../../ui/scheduler.js'
 import { emotionCache } from './portraits.js'
 import { drawBackdrop } from './stage-backdrop.mjs'
 import { drawEdges, drawNodes, drawPackets, drawForeground } from './stage-draw.mjs'
+import { processScheduler, visualsFor } from './stage-runtime.mjs'
 
 // Canvas-Bühne: der Graph ist die Hauptfläche. Drei Ebenen (Raumplatte,
 // Graph, Vordergrund) mit Parallax, Tiefensortierung und Kamera-Feder.
 //
-// Bewegungsregel: keine Dauerdekoration. Jeder Poll ist ein Ereignis und
-// schickt einen sichtbaren Tick durch den Graph (Ring, Kantenlauf, Licht).
-// Dazwischen steht das Bild ruhig. Schleifen laufen nur, solange ein echter
-// Zustand (laeuft, wartet, blockiert) sie traegt. Farben = Warm-Tokens.
+// Bewegungsregel: keine Dauerdekoration und kein Tick pro Poll. Ein Tick,
+// Paket oder Partikel entsteht nur aus einem Scheduler-Ereignis (echter
+// Runtime-Wechsel). Posen und Fortschritt liest die Schleife aus dem
+// Scheduler-Snapshot, ohne React pro Frame zu rendern.
 
 // Deterministischer Startzustand: keine Zufallspositionen, kein Springen beim
 // ersten Bild. Alle Bewegung kommt aus Ereignissen (Poll, fx), nicht aus einem
 // Dekor-Timer.
-export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectEdge, onStats }) {
+export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, onSelectEdge, onStats }) {
   const canvasRef = useRef(null)
   const stateRef = useRef({
     graph: { nodes: [], edges: [] },
@@ -29,6 +30,9 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
     pointer: { x: 0, y: 0, active: false },
     drag: null,
     particles: [],
+    spawns: new Set(),
+    anim: { version: -1, list: [] },
+    visuals: new Map(),
     tickAt: 0,
     size: { width: 960, height: 520 },
     time: 0,
@@ -64,11 +68,9 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
       layout.width = Math.max(320, state.size.width - Math.min(400, state.size.width - 22) - 24)
     }
     const graph = buildGraph(status, layout)
-    syncTargets(graph.nodes, state.previous)
+    syncTargets(graph.nodes, state.previous, { snap: Boolean(reduced) })
     stateRef.current.graph = graph
     stateRef.current.previous = graph.nodes
-    // Jede neue Statusantwort ist ein Ereignis: ein Tick durch den Graph.
-    stateRef.current.tickAt = performance.now()
     // Bilder vorladen: ein Bild pro Rolle, kein Nachladen im Frame.
     // Nur runde Porträts — Ganzkörper werden im Graph nicht mehr gezeichnet.
     for (const node of graph.nodes) {
@@ -76,39 +78,8 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
         emotionCache.get(node.role, node.state)
       }
     }
-  }, [status])
+  }, [status, reduced])
 
-  useEffect(() => {
-    if (!fx) return
-    const state = stateRef.current
-    const color = fx.kind === 'blocked' ? '#ffbe55' : fx.kind === 'level' ? '#6ef7c8' : '#dcff4a'
-    const count = lowPower || reduced ? 0 : 14
-    for (let i = 0; i < count; i += 1) {
-      state.particles.push({
-        x: state.size.width / 2 + (Math.random() - 0.5) * 80,
-        y: state.size.height * 0.55,
-        vx: (Math.random() - 0.5) * 60,
-        vy: -40 - Math.random() * 60,
-        life: 1,
-        color,
-      })
-    }
-    // Demo-Dynamik aus echten Ereignissen: Paket vom Auftrag zur Figur
-    // (Delegation/Zugehörigkeit) + Puls am Ziel. Kein Zufalls-Tick.
-    // Figuren-ID ist 'fig-'+nameFor(role); jobNode.label ist der Aufgabentext.
-    const jobNode = fx.jobId ? state.graph.nodes.find((n) => n.id === 'job-' + fx.jobId) : null
-    const figNode = jobNode
-      ? state.graph.nodes.find((n) => n.id === 'fig-' + nameFor(jobNode.role || 'unbekannt'))
-      : state.graph.nodes.find((n) => n.kind === 'figure' && n.state === 'laeuft')
-    if (jobNode && figNode && !reduced) {
-      state.packets.push({
-        fromId: jobNode.id, toId: figNode.id,
-        label: fx.kind === 'done' ? 'FERTIG' : fx.kind === 'failed' ? 'FEHLER' : 'ARBEIT',
-        color, progress: 0, speed: 0.9,
-      })
-      state.speakingId = figNode.id
-    }
-  }, [fx, lowPower, reduced])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -119,6 +90,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
     let raf = 0
     let last = performance.now()
     let visible = true
+    let onScreen = true
     let frames = 0
     let slowFrames = 0
 
@@ -135,6 +107,14 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
     observer.observe(canvas)
     const onVisibility = () => { visible = !document.hidden }
     document.addEventListener('visibilitychange', onVisibility)
+    // Nicht sichtbare Buehne wird pausiert, nicht im Hintergrund weitergerechnet.
+    let intersection = null
+    if (typeof IntersectionObserver === 'function') {
+      intersection = new IntersectionObserver((entries) => {
+        onScreen = entries.some((entry) => entry.isIntersecting)
+      }, { threshold: 0.01 })
+      intersection.observe(canvas)
+    }
 
     const hit = (x, y) => {
       const camera = state.camera
@@ -150,7 +130,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      if (!visible) return
+      if (!visible || !onScreen) return
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       state.time += dt
@@ -169,6 +149,11 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
       camera.vy *= 0.86
 
       stepPhysics(state.graph.nodes, dt)
+      // Scheduler-Snapshot nur bei neuer Version lesen; Partikel/Pakete nur
+      // einmal je Ereignis-ID, nie pro Frame. Der Tick-Ring haengt an einem
+      // echten Ereignis, nicht am Polling.
+      if (processScheduler(scheduler, state, { width, height, reduced: reducedRef.current, lowPower })) state.tickAt = now
+      state.visuals = visualsFor(scheduler, state.graph, Date.now())
       // Ankunfts-Puls federnd auf 1 zurueck (Wert aus dem Scheduler).
       for (const node of state.graph.nodes) {
         if (node.pulseScale) node.pulseScale += (1 - node.pulseScale) * Math.min(1, dt * IDLE_MOTION.pulseDecayPerSec)
@@ -203,7 +188,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
 
       drawEdges(ctx, state, tick, reducedRef.current)
       drawPackets(ctx, state)
-      drawNodes(ctx, state, tick, selectedRef.current, reducedRef.current)
+      drawNodes(ctx, state, tick, selectedRef.current, reducedRef.current, lowPower)
       ctx.restore()
       drawForeground(ctx, state, width, height, dt)
 
@@ -343,6 +328,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
     return () => {
       cancelAnimationFrame(raf)
       observer.disconnect()
+      intersection?.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointermove', onMove)
@@ -351,7 +337,7 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('dblclick', onDouble)
     }
-  }, [lowPower])
+  }, [lowPower, scheduler])
 
   return (
     <div className="n-canvas-wrap">
