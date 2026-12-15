@@ -276,6 +276,16 @@ try {
   const genericGot = genericRunner.get(genericRun.id)
   check('benchmark.runner_generic_issue_done', genericGot?.state === 'done' && genericGot?.jobId === 'job-bench-generic-1' && genericGot?.metrics?.factory?.durationMs === 60000 && genericGot?.steps?.solo === 'missing', JSON.stringify(genericGot))
   genericRunner.stopAll()
+  const errorRunner = createBenchmarkRunner({
+    tickMs: 10,
+    predefined: {},
+    startIssueJob: async () => ({ id: 'job-bench-generic-2' }),
+    loadJob: () => ({ state: 'complete_with_errors', exit: 96 }),
+  })
+  const errorRun = errorRunner.start('https://github.com/sonnypyo/agent-cost-replay/issues/1')
+  await new Promise((r) => setTimeout(r, 150))
+  check('benchmark.runner_generic_error_failed', errorRunner.get(errorRun.id)?.state === 'failed' && errorRunner.get(errorRun.id)?.metrics?.factory?.exit === 96, JSON.stringify(errorRunner.get(errorRun.id)))
+  errorRunner.stopAll()
   const failRunner = createBenchmarkRunner({
     tickMs: 10,
     predefined: { 'vercel/ms#284': { solo: {}, traceFile, driverFile: path.join(fixture, 'driver.mjs') } },

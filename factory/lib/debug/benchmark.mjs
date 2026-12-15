@@ -138,7 +138,7 @@ export function createBenchmarkRunner({
           if (rec) {
             const done = ['complete', 'complete_with_warnings'].includes(rec.state)
             run.metrics.factory = { jobId: run.jobId, state: rec.state, exit: rec.exit ?? null, durationMs: rec.finishedAt && rec.startedAt ? Date.parse(rec.finishedAt) - Date.parse(rec.startedAt) : null }
-            if (done || ['blocked', 'failed', 'cancelled'].includes(rec.state)) {
+            if (done || ['blocked', 'failed', 'cancelled', 'complete_with_errors'].includes(rec.state)) {
               run.state = done ? 'done' : 'failed'; run.steps.factory = run.state
               run.message = `Factory-Lauf ${run.jobId} endete als ${rec.state} (Exit ${rec.exit ?? '?'}).`
               stop(run.id)
