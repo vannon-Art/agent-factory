@@ -176,10 +176,10 @@ export function NeuApp() {
     setLocalMessages((rows) => [...rows, { key: 'local-' + Date.now(), at: new Date().toISOString(), who: 'Shinon', role: 'orchestrator', tone, text }])
   }, [])
 
-  const onSend = useCallback(async (text) => {
+  const onSend = useCallback(async (text, targetRole) => {
     unlockSound()
     playSound('send', { enabled: settings.sound, reduced })
-    pushUser(text)
+    pushUser(text, targetRole || null)
     setNotice(null)
     if (needsQuestion(text)) {
       say('Das ist mir zu knapp für einen Auftrag. Sag mir bitte, was das Ergebnis sein soll und woran ich es erkenne — dann plane ich es.', 'wait')
@@ -196,7 +196,7 @@ export function NeuApp() {
         await messageJob(intent.jobId, text)
         setNotice({ tone: 'ok', text: 'Antwort an ' + intent.jobId + ' gesendet' })
       } else {
-        const role = roleFromHint(text)
+        const role = targetRole || roleFromHint(text)
         const created = await enqueueJob({ role, task: text, sessionId: sessionId || undefined })
         setNotice({ tone: 'ok', text: 'Angenommen als ' + nameFor(role) + ' · ' + (created?.id || 'ohne Kennung') })
       }
@@ -243,6 +243,7 @@ export function NeuApp() {
           {swarm ? <span><b>{swarm.totalXp ?? 'unbekannt'}</b> XP · Level {swarm.avgLevel ?? 'unbekannt'}</span> : null}
           {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}
           <span>Stimmung <b>{frictionWord}</b></span>
+          {s?.run ? <span title={'Laufende Runtime-Sitzung: ' + s.run}>Run <b>{String(s.run)}</b></span> : null}
         </div>
         <div className="n-head-actions">
           <button
@@ -378,6 +379,7 @@ export function NeuApp() {
           onClose={closeAgent}
           onMessage={(id, text) => messageJob(id, text)}
           onSent={(role, text) => pushUser(text, role)}
+          onOpenAgent={openAgent}
           onPrefill={(value) => { closeAgent(); setPrefill(value); setView('chat') }}
         />
       ) : null}

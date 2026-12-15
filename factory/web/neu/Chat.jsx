@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { portraitSrc } from '/ui/cast.js'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { portraitSrc, nameFor } from '/ui/cast.js'
 import { shortTime } from './api.js'
 
 // Chat: eine Liste, ein Feld, ein Knopf. Genau ein Eingabeweg fuer Auftraege,
@@ -40,8 +40,28 @@ function Message({ row, onOpenAgent }) {
 
 export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, status, extra, prefill, onPrefillUsed, onOpenAgent }) {
   const [text, setText] = useState('')
+  const [toneFilter, setToneFilter] = useState('alle')
+  const [agentFilter, setAgentFilter] = useState('')
+  const [timeFilter, setTimeFilter] = useState('alle')
+  const [target, setTarget] = useState('')
   const listRef = useRef(null)
   const stick = useRef(true)
+
+  // Auswahl für Filter und neuen Auftrag: dieselbe Personen-Wahrheit wie
+  // Bühne und Karte (Name aus dem Cast, Rolle aus der Runtime-Liste).
+  const agentOptions = useMemo(() => {
+    const seen = new Map()
+    for (const agent of status?.agents || []) {
+      const name = nameFor(agent.role)
+      if (!seen.has(name)) seen.set(name, agent.role)
+    }
+    return [...seen.entries()].map(([name, role]) => ({ name, role }))
+  }, [status])
+  const today = new Date().toISOString().slice(0, 10)
+  const visible = messages.filter((row) =>
+    (toneFilter === 'alle' || row.tone === toneFilter) &&
+    (!agentFilter || row.role === agentFilter) &&
+    (timeFilter !== 'heute' || String(row.at || '').slice(0, 10) === today))
 
   // Vorbefuellung aus einer Charakter-Karte: der Text landet im einen
   // Eingabefeld, nicht in einem zweiten Formular.
@@ -54,9 +74,16 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
 
   useEffect(() => {
     const node = listRef.current
-    if (!node || !stick.current) return
-    node.scrollTop = node.scrollHeight
-  }, [messages.length])
+    if (!node || !stick.current) return undefined
+    // Bilder und Schriften verschieben die Höhe nach dem ersten Paint:
+    // deshalb nach dem Commit und einmal spät nachkleben, solange der
+    // Nutzer selbst nicht weggescrollt hat (stick-Flag).
+    const stickIt = () => { if (stick.current) node.scrollTop = node.scrollHeight }
+    stickIt()
+    const raf = requestAnimationFrame(stickIt)
+    const late = setTimeout(stickIt, 350)
+    return () => { cancelAnimationFrame(raf); clearTimeout(late) }
+  }, [visible.length])
 
   const onScroll = () => {
     const node = listRef.current
@@ -69,7 +96,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
     const value = text.trim()
     if (!value || busy) return
     setText('')
-    onSend(value)
+    onSend(value, target || undefined)
   }
 
   const quick = (value) => {
@@ -80,10 +107,29 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
   return (
     <section className="n-card n-chat" aria-label="Chat mit der Factory">
       <h2>Chat <small>{status?.runningJobs?.length === 1 ? '1 Auftrag läuft' : status?.runningJobs?.length ? status.runningJobs.length + ' Aufträge laufen' : 'Auftrag, Korrektur, Freigabe'}</small></h2>
+      <div className="n-feed-filters">
+        <div className="n-chips" role="group" aria-label="Feed nach Ereignistyp filtern">
+          {[['alle', 'Alle'], ['run', 'läuft'], ['ok', 'fertig'], ['bad', 'Fehler'], ['xp', 'Fähigkeit'], ['info', 'Notiz']].map(([id, label]) => (
+            <button key={id} type="button" className={'n-ghost' + (toneFilter === id ? ' is-on' : '')} aria-pressed={toneFilter === id} onClick={() => setToneFilter(id)}>{label}</button>
+          ))}
+        </div>
+        <label>Agent
+          <select aria-label="Feed nach Agent filtern" value={agentFilter} onChange={(event) => setAgentFilter(event.target.value)}>
+            <option value="">Alle</option>
+            {agentOptions.map((option) => <option key={option.role} value={option.role}>{option.name}</option>)}
+          </select>
+        </label>
+        <label>Zeitraum
+          <select aria-label="Feed nach Zeitraum filtern" value={timeFilter} onChange={(event) => setTimeFilter(event.target.value)}>
+            <option value="alle">Alle Zeit</option>
+            <option value="heute">Heute</option>
+          </select>
+        </label>
+      </div>
       <ul className="n-msgs" ref={listRef} onScroll={onScroll} aria-live="polite">
-        {messages.length
-          ? messages.map((row) => <Message key={row.key} row={row} onOpenAgent={onOpenAgent} />)
-          : <li className="n-empty">Noch nichts gesagt. Schreib deinen Auftrag unten in normaler Sprache.</li>}
+        {visible.length
+          ? visible.map((row) => <Message key={row.key} row={row} onOpenAgent={onOpenAgent} />)
+          : <li className="n-empty">{messages.length ? 'Keine Nachricht passt zu den Filtern.' : 'Noch nichts gesagt. Schreib deinen Auftrag unten in normaler Sprache.'}</li>}
       </ul>
       {extra}
       {waitingJob ? (
@@ -94,6 +140,12 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
         </div>
       ) : null}
       <form className="n-composer" onSubmit={submit}>
+        <label className="n-target-row">Agent
+          <select id="n-task-target" aria-label="Agentenauswahl für neuen Auftrag: Auto nutzt das Routing" value={target} onChange={(event) => setTarget(event.target.value)}>
+            <option value="">Auto (Routing)</option>
+            {agentOptions.map((option) => <option key={option.role} value={option.role}>{option.name}</option>)}
+          </select>
+        </label>
         <div className="n-composer-row">
           <div>
             <label htmlFor="n-task">Dein Auftrag</label>
@@ -111,7 +163,7 @@ export function Chat({ messages, onSend, onCancel, busy, notice, waitingJob, sta
             {busy ? '…' : 'Senden'}
           </button>
         </div>
-        <p className="n-hint">Ein Feld für alles: Auftrag, Antwort, Korrektur, Freigabe.</p>
+        <p className="n-hint">Auto wählt die Rolle über das Routing; eine Auswahl schickt den Auftrag direkt an diese Figur. Ein Feld für alles: Auftrag, Antwort, Korrektur, Freigabe.</p>
         {notice ? <p className={'n-note n-note-' + (notice.tone || 'ok')} role="status">{notice.text}</p> : null}
       </form>
     </section>

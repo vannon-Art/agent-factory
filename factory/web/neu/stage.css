@@ -199,8 +199,9 @@
    verdecken (Befund der Bestandsaufnahme: Klick wurde abgefangen). */
 .n-legend {
   position: absolute; z-index: 5; left: .8rem; right: .8rem; top: 2.7rem;
-  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem;
-  max-width: 100%;
+  list-style: none; margin: 0; padding: 0 0 .2rem; display: flex; flex-wrap: wrap;
+  gap: .3rem; max-width: 100%; max-height: 9.75rem;
+  overflow-x: hidden; overflow-y: auto; scrollbar-width: thin;
 }
 .n-legend li { display: contents; }
 .n-legend-item { flex: 0 0 auto; background: rgba(22, 14, 9, .78); backdrop-filter: blur(6px); }
@@ -216,6 +217,12 @@
 .n-legend-item.s-blocked { border-color: rgba(255, 190, 85, .6); }
 .n-legend-item.s-failed { border-color: rgba(255, 105, 97, .6); }
 .n-legend-item.s-done { border-color: rgba(110, 247, 200, .6); }
+/* Ab 721px liegt das Chat-Dock fest rechts (25rem): Legende und Bühnenkopf
+   enden links davon, statt Pillen hinter dem Panel zu verstecken. */
+@media (min-width: 721px) {
+  .n-legend { right: calc(min(25rem, 100vw - 1.4rem) + 1.4rem); }
+  .n-scene-head { padding-right: calc(min(25rem, 100vw - 1.4rem) + 1.4rem); }
+}
 @media (max-width: 719px) {
   .n-quests { width: 68%; max-height: 26%; overflow-y: auto; }
   .n-legend { right: .6rem; left: .6rem; top: 2.6rem; }
