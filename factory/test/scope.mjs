@@ -55,7 +55,7 @@ export const AREAS = Object.freeze({
     // `artifacts/` sind die Belege der UI-Laeufe (Screenshots); ohne Zuordnung
     // wuerde ein lokaler Lauf mit untracked Bildern den Planer abbrechen.
     prefixes: ['factory/web/', 'factory/ui/', 'factory/ui-dist/', 'factory/shared/', 'artifacts/', 'vite.config.js'],
-    suites: ['uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'portraits', 'uiRuntimeContract', 'ereignisSprache', 'signalBatch'],
+    suites: ['uiBundleFresh', 'browserPin', 'poolUi', 'responsive', 'portraits', 'uiRuntimeContract', 'ereignisSprache', 'signalBatch', 'uiScheduler'],
   },
   mission: {
     prefixes: ['factory/lib/contract', 'factory/lib/domain/contract.mjs', 'factory/lib/review-independence.mjs', 'factory/lib/atomizer/', 'factory/contracts/'],
@@ -132,7 +132,7 @@ export const AREAS = Object.freeze({
     // der UI pruefen; die uebrigen UI-Suiten brauchen diesen Anlass nicht.
     // `factory/lib/version/` ist die Regel selbst: sie entscheidet ueber ein CI-Gate,
     // kein Fachverhalten. Aendert sie jemand, laeuft `versionGate` im selben Lauf.
-    prefixes: ['factory/test/', 'factory/tools/', 'factory/lib/version/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
+    prefixes: ['factory/test/', 'factory/tools/', 'factory/lib/version/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.github/workflows/', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
     suites: ['catchHygiene', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate', 'versionGate'],
   },
   metrics: {

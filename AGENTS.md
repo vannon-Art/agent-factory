@@ -42,16 +42,22 @@
 - Hooks (`npm run hooks:install` → `.githooks/`): pre-commit = Eskalations-
   Gate (`commit-gate --normalize`); commit-msg = Nachrichten-Gate; pre-push =
   Eskalations-Gate + Sammelzweig-Regel + nur Syntaxprüfung geänderter
-  `.mjs/.js`. Die echten Suiten laufen in der CI (`.gitlab-ci.yml`); lokal
-  `npm test` (Scope) bzw. `test:full` (voll).
+  `.mjs/.js`. Die echten Suiten laufen in der CI (`.github/workflows/ci.yml`);
+  lokal `npm test` (Scope) bzw. `test:full` (voll).
 
 ## Workstreams (parallel)
 - Es gibt zwei Workstreams: **Runtime** (Phase 3/Härtung) und **UI**
   (Phase 4 „Büro 2.0“). Dieser Ordner wird von beiden parallel bearbeitet.
 - Der UI-Workstream fasst **nur** UI-Dateien an (`factory/web/`,
   `factory/ui/` inkl. `factory/ui/scheduler.js` = UI-Animationsscheduler).
-  Runtime-Dateien (`factory/lib/`, `factory/server/`, `factory/shared/`)
-  gehören dem Runtime-Agenten.
+  Runtime-Dateien (`factory/lib/`, `factory/server/`) gehören dem
+  Runtime-Agenten. `factory/shared/` ist die gemeinsame Wahrheit beider
+  Workstreams (reine Regeln, sichtbare Sätze): Änderungen dort sind
+  UI-Änderungen, wenn die Oberfläche sie liest (`scope.mjs` Bereich `ui`
+  führt `factory/shared/`), und Runtime-Änderungen, wenn der Daemon sie
+  ausführt. Wer `shared/` anfasst, liest die Datei vorher neu und prüft
+  beide Seiten — keine Seite verweigert eine notwendige `shared/`-Änderung,
+  keine überschreibt still die Arbeit der anderen.
 - Vor jeder Änderung an einer Datei, die der andere Workstream geändert
   haben könnte: **SHA-256 der Arbeitskopie prüfen und Datei erneut lesen**.
   Keine stillen Überschreibungen, keine gleichzeitigen Schreibzugriffe auf
@@ -136,31 +142,41 @@ UI (factory/web/*.jsx, factory/ui/*.js)
 
 ## UI-Wahrheit
 
-- Genau eine Stage-Registry (`factory/web/ui/panels.jsx`), genau eine neue
-  Stage `bureau` (`panels.jsx:119`). Bestehende Ansichten (swarm, router,
-  Guild Hall, Missionen, Releases, Approvals, Trace, Sessions, Agentenakten,
-  Vorgänge) bleiben erhalten. Neue Panels werden dort registriert, nicht
-  in `App.jsx` verdrahtet.
-- Nur echte Runtime-Daten über die bestehenden Endpunkte
-  (`/api/status`, `/api/jobs/:id`, `/api/board`, `/api/forum`, `/api/events`,
-  `/api/trace`, `/api/progression`, `/api/guild`, `/api/relation`,
-  `/api/skills/activations`, `/api/routing`). Chat, Board und Forum getrennt.
-  `/api/status` ist session-scharf (`?sessionId=`), `/api/board` ebenso; ohne
-  Parameter der globale Bestand.
-- Animationen nur über den zentralen Scheduler (`factory/ui/scheduler.js`);
-  `RoomStage.jsx` darüber wiederverwenden, keine zweite Animationslogik.
+- Genau eine Oberfläche: `factory/web/main.jsx` mountet `NeuApp.jsx`
+  (`factory/web/neu/`). Boot-Kette: `factory/ui/l4-boot.js` lädt
+  `/ui-dist/l4-app.js` (gebaut aus `main.jsx`); im Dev-Server lädt der Boot
+  die Quellen statt des Bundles. Es gibt keine zweite Stage-Registry und
+  keine `bureau`-Stage — das Wort kommt nur noch in Asset-Credits vor.
+- Genau eine Ansichten-Registry (`factory/web/neu/registry.mjs`, `VIEWS`:
+  chat/quests/missions/figures/fusion/forum). Neue Ansichten werden dort
+  registriert (id, Label, Reihenfolge, `pane`) und in `NeuApp.jsx`
+  verdrahtet — die Registry ist reine Daten, kein React, kein DOM.
+- Nur echte Runtime-Daten über die bestehenden Endpunkte, gelesen in
+  `factory/web/neu/api.js` (`/api/status`, `/api/jobs/:id`, `/api/board`,
+  `/api/forum`, `/api/progression`, `/api/agents`, `/api/escalations`,
+  `/api/health`). Chat, Board und Forum getrennt. `/api/status` ist
+  session-scharf (`?sessionId=`), `/api/board` ebenso; ohne Parameter der
+  globale Bestand. Was die API nicht liefert, bleibt `null` und wird als
+  „unbekannt“ angezeigt — keine erfundenen Werte.
+- Animationen nur über den zentralen Scheduler (`factory/ui/scheduler.js`,
+  Suite `uiScheduler`); die Bühne (`Scene.jsx`/`StageCanvas.jsx`) liest
+  ihre Dauern und Farben daraus, keine zweite Animationslogik. Ereignisse
+  entstehen nur aus echten Zustandswechseln (`neu/events.mjs`), nie aus
+  einem Dauer-Timer.
 - Modulgrenze ist verbindlich in `docs/UI-ARCHITECTURE.md` (eine Datei = eine
-  Verantwortung, Abhängigkeitsrichtung Runtime → Adapter → Szene →
-  Darstellung/Interaktion) und `docs/BUREAU-CONTRACT.md` (Bureau-Eingang,
-  Verbindungzustände live/stale/reconnecting/offline/replay/truncated/missing).
-  Darstellung liest keine Runtime-Interna; Animation ändert kein fachliches
-  Ereignis.
+  Verantwortung, Abhängigkeitsrichtung Runtime → Adapter (`api.js`) →
+  Szene (`stage-graph.mjs`, reine Daten) → Darstellung/Interaktion) und
+  `docs/BUREAU-CONTRACT.md` (Eingang der Bühne, Verbindungzustände
+  live/offline/prüft). Darstellung liest keine Runtime-Interna; Animation
+  ändert kein fachliches Ereignis.
 - Vite-Aliase (`vite.config.js`) sind Teil der Wahrheit: `/ui/domain.js` →
   `factory/shared/domain.mjs`, `/ui/release-domain.js` → `lib/domain/release.mjs`,
-  `/ui/weights.js` → `lib/weighting.mjs`, `/ui/guild-icons.js` →
-  `shared/guild-icons.mjs`, Rest `/ui/*` → `factory/ui/*`. Im Dev-Server lädt
-  der Boot die Quellen statt des Bundles. Proxy ohne `changeOrigin` (sonst
-  403 auf Schreibrouten); Dev-Origin muss der Daemon in `FACTORY_EXTRA_ORIGINS`
+  `/ui/weights.js` → `lib/weighting-core.mjs` (die reine Hälfte;
+  `weighting.mjs` importiert den Store), `/ui/guild-icons.js` →
+  `shared/guild-icons.mjs`, `/ui/gate-policy.js` → `shared/gate-policy.mjs`,
+  Rest `/ui/*` → `factory/ui/*`. Im Dev-Server lädt der Boot die Quellen
+  statt des Bundles. Proxy ohne `changeOrigin` (sonst 403 auf
+  Schreibrouten); Dev-Origin muss der Daemon in `FACTORY_EXTRA_ORIGINS`
   führen.
 
 ## Assets
@@ -169,17 +185,22 @@ UI (factory/web/*.jsx, factory/ui/*.js)
   Referenz-Commit `497a76c8a045113669d58f8278d0b2d52ccfbae1`.
 - Nur Manifest-Einträge mit Status `keep` sind Produktionskandidaten.
   `prototype`/`regenerate`/`superseded`/`drop` und Nicht-Manifest-Einträge
-  nicht verwenden.
+  nicht verwenden. **Dokumentierte Ausnahme:** die 25 Rollen-Porträts und
+  Jenova nutzen Store-Prototypen (`store-prototype`, siehe
+  `factory/ui/ASSET-CREDITS.md`) — sie sind der ehrliche Ist-Stand, bis der
+  Store sie freigibt; neue Prototyp-Nutzung darüber hinaus ist nicht
+  erlaubt.
 - `MANIFEST.json` nie handeditieren (generiert). Neue Assets nach der
   `AGENTS.md` des Stores registrieren.
 - Attribution: Vannon (vannon-Art), CC BY 4.0.
 - Fehlendes Asset = neutrale Darstellung. Nichts erfinden: keine Agenten,
   Jobs, XP, Drops oder Character-Locks, die es in den echten Daten nicht gibt
   (Jenova hat aktuell keinen Character-Lock im Store).
-- Erwartete Namen kommen aus `factory/ui/cast.js` und `factory/web/ui/assets.js`
-  (`agent-*`, `state-*`, `room-*`, `prop-*`, `guild-*`); Cast-Wahrheit ist
-  `cast.js` (`CORE`: Shinon/Vannon/Lhytaria/Lillith/Jenova) — keine zweite
-  Namensliste. Nach Abruf: `npm run assets:check` muss 0 Verstösse zeigen.
+- Erwartete Namen kommen aus `factory/ui/cast.js` und
+  `factory/web/neu/portraits.js` (`agent-*`, `state-*`, `room-*`, `prop-*`,
+  `guild-*`); Cast-Wahrheit ist `cast.js` (`CORE`:
+  Shinon/Vannon/Lhytaria/Lillith/Jenova) — keine zweite Namensliste. Nach
+  Abruf: `npm run assets:check` muss 0 Verstösse zeigen.
 
 ## Tests — wie das Gate wirklich läuft
 
@@ -201,7 +222,7 @@ npm run test:full           # volles Gate (gate-probe, model-health, l4, cast, v
 npm run test:separated      # nur der serialisierte Block (Mission/Release/Progression/Delegation/poolKeys; echte Daemons, Git, HTTP)
 npm run test:native         # fast-Pool allein (--pool-only)
 npm run test:deep           # gate-probe + verify --deep | test:deep:e2e, test:e2e:live separat
-npm run test:ui             # Bureau/Layout/Projektion/Assets/Scheduler/Klick (BRAUCHT Chromium)
+npm run test:ui             # Layout/Projektion/Assets/Scheduler/Klick (BRAUCHT Chromium)
 npm run test:ui:install     # einmalig: Playwright-Chromium installieren
 npm run test:ui:libs        # einmalig: Browser-Libs (factory/tools/browser-libs.mjs)
 npm run gate:commit         # Eskalations-Gate mechanisch prüfen (Pre-Push-Kern)
@@ -223,19 +244,29 @@ npm run test:benchmark      # Benchmark-Suite (factory/test/benchmark-metric.mjs
   `port-7814`) und laufen nie parallel.
 - **Vor Push** laufen nur Eskalations-Gate (`factory/tools/commit-gate.mjs`,
   `npm run gate:commit`) und Syntaxprüfung der geänderten JS/MJS-Dateien
-  (`.githooks/pre-push`); die echten Suiten laufen in der GitLab-CI. Lokal
+  (`.githooks/pre-push`); die echten Suiten laufen in der GitHub-CI. Lokal
   denselben Scope mit `npm test` fahren, voll mit `test:full`. Ein roter
   Budget- oder Pflichtfall ist ein Befund an der Änderung, nicht am Gate.
 - **Einzel-Suiten** direkt mit `node factory/test/<name>.mjs` fahren (z. B.
   `npm run test:routing`, `test:patches`, `test:exit-codes`). Neue Prüfungen in
   bestehende Suiten einbauen und per `checks:record` ins Manifest eintragen,
   statt neue Aufrufer zu erfinden (siehe `factory/README.md` „Testmatrix“).
-- CI (`.gitlab-ci.yml`) ist mechanischer Plan aus `scope.mjs` (`ci:plan`), kein
-  LLM: `plan → scope (Child-Pipeline)`, auf Main `gate` + `separated` seriell,
-  `heavy` (Benchmarks, `allow_failure` ausser `test:performance`/`test:scheduler`)
-  async; `FACTORY_STRICT_REQUIRED=1` — fehlende Pflichtfälle werden sofort rot,
-  keine stillen Skips. Node-26-Image wegen `node:sqlite`; Chromium kommt aus
-  dem Lockfile/Pin (`browser-pin.json`), nicht aus dem Playwright-Image.
+- **Neue Suite — Checkliste** (alle vier Stellen, sonst läuft sie im Gate
+  nicht oder bricht den Planer): 1) Eintrag in `factory/test/suites.mjs`
+  (`key`, `script`, `estMs`; `fast: true` nur, wenn sie in die Standardlinie
+  gehört). 2) Bereich in `factory/test/scope.mjs` (`suites`-Liste des
+  Bereichs; eine Gate-Suite ohne Bereich ist rot). 3) Pflichtfälle per
+  `npm run checks:record` aus einem echten `verify`-Lauf ins Manifest
+  (`factory/test/checks.mjs`) schreiben. 4) Optional `test:<name>`-Skript in
+  `package.json` für den Einzelaufruf. Danach `npm test` (Scope) fahren.
+- CI (`.github/workflows/ci.yml`) ist die einzige Wahrheit: auf `main` und
+  in jedem Pull Request läuft die volle Kette (`test:docs` Gate 0,
+  `test:full`, `test:separated`, Benchmarks/Scheduler, UI mit Chromium,
+  `version:check`); `FACTORY_STRICT_REQUIRED=1` — fehlende Pflichtfälle
+  werden sofort rot, keine stillen Skips. Node 24 (`engines >=24.15.0`);
+  Chromium kommt aus dem Lockfile/Pin (`browser-pin.json`), nicht aus dem
+  Playwright-Image. Die frühere GitLab-Pipeline (`.gitlab-ci.yml`, Node 26)
+  ist entfernt — GitHub ist das einzige Remote.
 
 ## Konventionen und Gotchas
 
@@ -288,7 +319,7 @@ npm run test:benchmark      # Benchmark-Suite (factory/test/benchmark-metric.mjs
 | Providerprofile und Modelle | `factory/providers/README.md` |
 | Interne Hooks und Rechte | `factory/hooks/README.md` |
 | Leitstand-/UI-Design und Modulgrenze | `docs/UI-ARCHITECTURE.md`, `factory/ui/DESIGN.md` |
-| Bureau-Vertrag (Eingang, Zustände) | `docs/BUREAU-CONTRACT.md` |
+| Bühnen-Vertrag (Eingang, Zustände; Datei heißt historisch `BUREAU-CONTRACT.md`) | `docs/BUREAU-CONTRACT.md` |
 | Skill-Format | `factory/skill/README.md` |
 | Besetzung, Rollen, Identitäten | `factory/identities.csv`, `factory/ui/cast.js` |
 | Phase-4-Vorbereitung, SHA-Baselines, Befunde | `PHASE4-VORBEREITUNG.md`, `INVENTAR.md` |

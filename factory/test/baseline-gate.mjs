@@ -99,7 +99,7 @@ ok('gate0.npm_node_targets_exist', scriptMisses.length === 0, scriptMisses.slice
 // ------------------------------------------------------------ Gate-Politik
 // Fail closed ist mechanisch geprueft, nicht nur beschrieben: kein `|| true`
 // in der CI, und jede Lockerung ist in `shared/gate-policy.mjs` registriert.
-const CI_FILES = ['.gitlab-ci.yml', '.github/workflows/ci.yml']
+const CI_FILES = ['.github/workflows/ci.yml']
 // Kommentare duerfen die Regel erklaeren; nur echte Kommandos zaehlen.
 const forced = CI_FILES.filter((file) => text(file).split(/\r?\n/)
   .some((line) => !line.trim().startsWith('#') && /\|\|\s*true/.test(line)))

@@ -2,7 +2,7 @@
 // ist still: die Pipeline laeuft, nur eben die falschen Suiten. Deshalb prueft
 // dieser Test die reine Funktion, ohne Git und ohne Netz.
 import {
-  BROWSER_IMAGE, NODE_IMAGE, changedFiles, planFor, renderPipeline, resolveBase,
+  NODE_VERSION, changedFiles, planFor, renderPipeline, resolveBase,
 } from '../tools/ci-plan.mjs'
 import { FAST_SUITES } from '../tools/ci-plan.mjs'
 
@@ -25,15 +25,19 @@ const providerPlan = planFor(['factory/providers/index.json'])
 ok('ci.provider_template_area', providerPlan.areas.includes('router'), providerPlan.areas.join(','))
 
 const uiPlan = planFor(['factory/web/neu/Home.jsx'], { includeDependents: false })
-const uiYaml = renderPipeline(uiPlan)
-ok('ci.ui_browser_image', uiPlan.areas.includes('ui') && uiYaml.includes(BROWSER_IMAGE),
-  `${uiPlan.areas.join(',')} · ${BROWSER_IMAGE}`)
+const uiMatrix = JSON.parse(renderPipeline(uiPlan))
+ok('ci.ui_browser_area', uiPlan.areas.includes('ui')
+  && uiMatrix.include.length === 1 && uiMatrix.include[0].area === 'ui'
+  && uiMatrix.include[0].browser === true && uiMatrix.include[0].node === NODE_VERSION,
+  `${uiPlan.areas.join(',')} · browser=${uiMatrix.include[0]?.browser}`)
 
 const docsPlan = planFor(['factory/docs-dataflow/06-runtime-status.md'], { includeDependents: false })
 ok('ci.docs_area', docsPlan.areas.includes('docs') && docsPlan.suites.includes('baselineGate'),
   `${docsPlan.areas.join(',')} · ${docsPlan.suites.join(',')}`)
-const docsYaml = renderPipeline(docsPlan)
-ok('ci.docs_node_image', docsYaml.includes('scope-docs:') && docsYaml.includes(NODE_IMAGE))
+const docsMatrix = JSON.parse(renderPipeline(docsPlan))
+ok('ci.docs_node_version', docsMatrix.include.length === 1
+  && docsMatrix.include[0].area === 'docs' && docsMatrix.include[0].node === NODE_VERSION,
+  `node=${docsMatrix.include[0]?.node}`)
 
 const inventoryPlan = planFor(['INVENTAR.csv'], { includeDependents: false })
 ok('ci.inventory_is_docs', inventoryPlan.areas.includes('docs'), inventoryPlan.areas.join(','))
@@ -58,27 +62,26 @@ const fastPlan = planFor(['factory/lib/router.mjs'], { fast: true, includeDepend
 ok('ci.fast_only', fastPlan.suites.length > 0 && fastPlan.suites.every((key) => FAST_SUITES.has(key)),
   `${fastPlan.suites.length} von ${libPlan.suites.length}`)
 
-const emptyYaml = renderPipeline({ areas: [], suites: [] })
-ok('ci.empty_is_docs_job', emptyYaml.includes('scope-docs:') && emptyYaml.includes('npm run test:docs'))
+const emptyMatrix = JSON.parse(renderPipeline({ areas: [], suites: [] }))
+ok('ci.empty_is_docs_job', emptyMatrix.include.length === 1
+  && emptyMatrix.include[0].area === 'docs'
+  && emptyMatrix.include[0].command === 'npm run test:docs',
+  emptyMatrix.include[0]?.command || 'leer')
 
-const routerYaml = renderPipeline(libPlan)
-const jobs = routerYaml.split('\n').filter((line) => /^scope-[a-z]+:$/.test(line))
-ok('ci.yaml_job_count', jobs.length === libPlan.areas.length, `${jobs.length}/${libPlan.areas.length}`)
-ok('ci.yaml_structure',
-  jobs.length > 0 && routerYaml.includes('stage: test') && routerYaml.includes('npm ci') &&
-  routerYaml.includes(`node factory/test/verify.mjs --scope router`),
-  jobs.join(' '))
-// GitLab erzeugt eine Child-Pipeline aus einem MR-Parent nur, wenn deren
-// YAML eine Workflow-Regel hat; sonst greift das implizite `only: branches,tags`.
-ok('ci.child_pipeline_workflow',
-  routerYaml.includes('workflow:\n  rules:') && routerYaml.includes('parent_pipeline'),
-  'Workflow-Regel fuer parent_pipeline')
-ok('ci.child_pipeline_docs_workflow',
-  docsYaml.includes('workflow:\n  rules:') && docsYaml.includes('parent_pipeline'),
-  'auch der Doku-Job')
+const routerMatrix = JSON.parse(renderPipeline(libPlan))
+ok('ci.matrix_job_count', routerMatrix.include.length === libPlan.areas.length,
+  `${routerMatrix.include.length}/${libPlan.areas.length}`)
+ok('ci.matrix_structure',
+  routerMatrix.include.length > 0
+  && routerMatrix.include.every((job) => job.area && job.command && typeof job.browser === 'boolean' && job.node === NODE_VERSION)
+  && routerMatrix.include.some((job) => job.command.includes('node factory/test/verify.mjs --scope router')),
+  routerMatrix.include.map((job) => job.area).join(' '))
+ok('ci.matrix_docs_job', docsMatrix.include.length === 1 && docsMatrix.include[0].area === 'docs',
+  'auch der Doku-Job ist eine Matrix-Zeile')
 
-const fastYaml = renderPipeline(fastPlan, { fast: true })
-ok('ci.yaml_fast_flag', fastYaml.includes('--scope router --fast'), 'Flag steht im Skript')
+const fastMatrix = JSON.parse(renderPipeline(fastPlan, { fast: true }))
+ok('ci.matrix_fast_flag', fastMatrix.include.some((job) => job.command.includes('--scope router --fast')),
+  'Flag steht im Kommando')
 
 const nullSha = '0'.repeat(40)
 const fakeGit = (refs) => (_command, args) => {
@@ -87,8 +90,8 @@ const fakeGit = (refs) => (_command, args) => {
 }
 ok('ci.resolve_base_skips_null_sha',
   resolveBase('', { CI_COMMIT_BEFORE_SHA: nullSha }, fakeGit(['HEAD~1'])) === 'HEAD~1')
-ok('ci.resolve_base_prefers_mr',
-  resolveBase('', { CI_MERGE_REQUEST_DIFF_BASE_SHA: 'mr-base' }, fakeGit(['mr-base', 'HEAD~1'])) === 'mr-base')
+ok('ci.resolve_base_prefers_pr_base',
+  resolveBase('', { GITHUB_BASE_REF: 'main' }, fakeGit(['origin/main', 'HEAD~1'])) === 'origin/main')
 
 let excludesIgnoredFiles = false
 const fakeDiff = (command, args) => {
@@ -110,4 +113,4 @@ if (failed) {
   console.log(`${failed} Pruefung(en) rot`)
   process.exit(1)
 }
-console.log('CI-Planer gruen (Bereiche, Bilder, Doku-Job, Grenzen)')
+console.log('CI-Planer gruen (Bereiche, Matrix, Doku-Job, Grenzen)')
