@@ -17,10 +17,13 @@ export function useRecorder() {
   }, [recording])
 
   const toggleRecording = useCallback(() => {
+    // Nur stoppen geht per Knopf. Starten geht ausschliesslich ueber
+    // ?record=1 — sonst waere die Aktivierung ueber die UI doch erreichbar
+    // und die URL-Geste nur Dekoration.
     setRecording((on) => {
-      const next = !on
-      if (!next) setRecordCount(0)
-      return next
+      if (!on) return on
+      setRecordCount(0)
+      return false
     })
   }, [])
 

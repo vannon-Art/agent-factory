@@ -14879,10 +14879,7 @@ function Zr() {
 		recording: e,
 		recordCount: n,
 		toggleRecording: (0, _.useCallback)(() => {
-			t((e) => {
-				let t = !e;
-				return t || r(0), t;
-			});
+			t((e) => e && (r(0), !1));
 		}, []),
 		downloadScript: (0, _.useCallback)(() => {
 			let e = i.current?.script() || Xr();
