@@ -25,6 +25,58 @@ env:
   npm_config_cache: ${{ github.workspace }}/.npm
 
 jobs:
+  # Bereichslauf aus dem Diff: der Planer (`factory/tools/ci-plan.mjs`) liest
+  # `factory/test/scope.mjs` und schreibt die Matrix; dieser Job fährt sie.
+  # Ohne Änderungen fährt er nur den Doku-Job (Gate 0). Die volle Kette
+  # unten bleibt die Wahrheit für `main` und jeden Pull Request.
+  plan:
+    name: CI-Plan (Diff → Bereiche)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - id: plan
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_EVENT_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          node factory/tools/ci-plan.mjs --out scope.json
+          echo "matrix=$(cat scope.json)" >> "$GITHUB_OUTPUT"
+
+  scope:
+    name: Bereich ${{ matrix.area }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      FACTORY_TEST_JOBS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Chromium (nur Browser-Bereiche)
+        if: matrix.browser
+        run: npx --no-install playwright-core install --with-deps chromium
+      - name: Bereichslauf
+        run: ${{ matrix.command }}
+
   # Baseline, Inventar und volle lokale Kette. Kein `|| true`.
   gate:
     name: Volles Gate
@@ -41,6 +93,11 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Baseline und Inventar (Gate 0)
         run: npm run test:docs
+      - name: Nachrichten-Pflichtgate (100-Wort-Body, PR-/Merge-Tagebuch)
+        run: |
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then BASE="HEAD~1"; fi
+          node factory/tools/message-gate.mjs --range "$BASE..HEAD"
       - name: Volle Kette (gate-probe, model-health, cast, verify)
         run: npm run test:full
 

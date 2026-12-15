@@ -7,25 +7,30 @@
 // Stichwort ("fix", "update") statt eines Satzes, und im Rumpf fehlte die
 // Leerzeile nach dem Kopf.
 //
-// Regel:
+// Regel (Pflichtgate fuer jede Git-Operation):
 //   Kopf   — genau eine Zeile, hoechstens 72 Zeichen, beginnt gross, endet mit
 //            einem Satzzeichen, mindestens drei Woerter. Ein Merge beginnt mit
 //            "Merge" und nennt Quelle und Ziel.
 //   Rumpf  — eine Leerzeile nach dem Kopf, hoechstens 100 Zeichen je Zeile
-//            (Links ausgenommen), keine Trailer.
-//   PR     — Titel nach der Kopfregel, Rumpf nicht leer, keine Trailer.
+//            (Links ausgenommen), keine Trailer, und mindestens 100 Woerter:
+//            er erklaert jede Aenderung des Commits (was, warum, Beleg).
+//   PR     — Titel nach der Kopfregel; der Rumpf fasst alle Commits des PR
+//            in einem Body zusammen (mindestens 100 Woerter), keine Trailer.
+//   Merge  — der Body ist das Dev-Tagebuch: er enthaelt die PR- und
+//            Commit-Bodies der eingegliederten Commits woertlich.
 //
 // Aufruf:
 //   node factory/tools/message-gate.mjs --file .git/COMMIT_EDITMSG
 //   node factory/tools/message-gate.mjs --message "Satz."
 //   node factory/tools/message-gate.mjs --pr 12
 //   node factory/tools/message-gate.mjs --range origin/main..HEAD
+//   node factory/tools/message-gate.mjs --diary <merge-commit> <themenzweig>
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 
 // Trailer, die nie in einer Nachricht stehen. Sie nennen ein Werkzeug, nicht
 // die Aenderung, und widersprechen der Regel, dass der Autor die Arbeit traegt.
-const TRAILER = /(?:🤖\s*)?(?:generated\s*(?:with|by)|co-authored(?:[\s-]*by)?|codebuff|noreply@codebuff)/i
+const TRAILER = /(?:🤖\s*)?(?:generated[\s-]*(?:with|by)|co-authored(?:[\s-]*by)?|codebuff|noreply@codebuff)/i
 
 export function trailerProblem(line) {
   const match = String(line || '').match(TRAILER)
@@ -71,27 +76,54 @@ export function bodyProblem(body) {
   return problems
 }
 
+// Pflichtgate: der Rumpf erklaert jede Aenderung des Commits. Mindestens
+// 100 Woerter — was geaendert wurde, warum, und welcher Beleg es traegt.
+// Gezaehlt werden Woerter (getrennt durch Leerzeichen), nicht Zeichen:
+// Fuelltext aus einem Wort ist kein Tagebuch.
+export const MIN_BODY_WORDS = 100
+
+export function wordCount(text) {
+  return String(text || '').split(/\s+/).filter(Boolean).length
+}
+
+export function bodyWordProblem(body) {
+  const words = wordCount(body)
+  if (words >= MIN_BODY_WORDS) return ''
+  return `Der Rumpf hat ${words} Woerter (mindestens ${MIN_BODY_WORDS}): er muss jede Aenderung des Commits erklaeren — was, warum und welcher Beleg sie traegt.`
+}
+
 // Ganze Commit- oder PR-Nachricht: Kopf, Leerzeile, Rumpf.
 export function messageProblem(message) {
-  const lines = String(message || '')
-    .replace(/\r\n/g, '\n')
-    .split('\n')
-    // Kommentarzeilen der Vorlage (`.git/COMMIT_EDITMSG`) sind keine Nachricht.
-    .filter((line) => !/^\s*#/.test(line))
-  while (lines.length && !lines[0].trim()) lines.shift()
-  if (!lines.length) return ['Die Nachricht ist leer.']
+  const rawLines = String(message || '').replace(/\r\n/g, '\n').split('\n')
+  // Kommentarzeilen der Vorlage (`.git/COMMIT_EDITMSG`) sind keine Nachricht —
+  // aber ein verbotener Trailer bleibt verboten, auch als Kommentarzeile:
+  // mit `commit.cleanup=whitespace/verbatim` landet er sonst im Commit.
   const problems = []
+  for (const line of rawLines) {
+    if (!/^\s*#/.test(line)) continue
+    const trailer = trailerProblem(line)
+    if (trailer) problems.push(trailer)
+  }
+  const lines = rawLines.filter((line) => !/^\s*#/.test(line))
+  while (lines.length && !lines[0].trim()) lines.shift()
+  if (!lines.length) return problems.length ? problems : ['Die Nachricht ist leer.']
   const head = headerProblem(lines[0].trim())
   if (head) problems.push(head)
   const rest = lines.slice(1)
   const firstContent = rest.findIndex((line) => line.trim())
-  if (firstContent === -1) return problems
+  if (firstContent === -1) {
+    problems.push(bodyWordProblem(''))
+    return problems
+  }
   if (firstContent === 0) {
     problems.push('Nach der Kopfzeile fehlt die Leerzeile.')
   } else if (rest.slice(0, firstContent).length > 1) {
     problems.push('Zwischen Kopf und Rumpf steht mehr als eine Leerzeile.')
   }
-  problems.push(...bodyProblem(rest.slice(firstContent).join('\n')))
+  const body = rest.slice(firstContent).join('\n')
+  problems.push(...bodyProblem(body))
+  const words = bodyWordProblem(body)
+  if (words) problems.push(words)
   return problems
 }
 
@@ -132,7 +164,7 @@ function checkPr(number) {
     console.error('Aufruf: node factory/tools/message-gate.mjs --pr <nummer>')
     process.exit(2)
   }
-  const view = spawnSync('gh', ['pr', 'view', String(number), '--json', 'title,body'], { encoding: 'utf8' })
+  const view = spawnSync('gh', ['pr', 'view', String(number), '--json', 'title,body,commits'], { encoding: 'utf8' })
   if (view.status !== 0) {
     console.error(`MESSAGE GATE: gh pr view ${number} fehlgeschlagen — ${String(view.stderr || '').trim()}`)
     process.exit(2)
@@ -146,14 +178,70 @@ function checkPr(number) {
   }
   const body = String(data.body || '').trim()
   const problems = messageProblem(`${data.title || ''}\n\n${body}`)
-  if (!body) problems.push('Der PR-Rumpf ist leer: er nennt Aenderung, Grund und Beleg.')
-  if (body && messageProblem(`${data.title || ''}\n\n${body}`).length === 0) {
-    // Rumpf ohne Kopfproblem und ohne Trailer: der Satz nach dem Titel ist
-    // Pflicht, weil ein PR mehr erklaeren muss als sein Titel.
-    if (body.split(/\s+/).filter(Boolean).length < 3) problems.push('Der PR-Rumpf ist zu kurz fuer eine Erklaerung.')
+  if (!body) problems.push('Der PR-Rumpf ist leer: er fasst alle Commits des PR zusammen.')
+  // Pflichtgate: der PR-Body fasst alle Commits in einem Body zusammen.
+  // Jeder Commit des PR muss im Body mit seiner Kopfzeile genannt sein —
+  // sonst erklaert der Body einen Teil der Aenderungen nicht.
+  const commits = Array.isArray(data.commits) ? data.commits : []
+  for (const commit of commits) {
+    const headline = String(commit?.messageHeadline || commit?.headline || '').trim()
+    if (headline && !body.includes(headline)) {
+      problems.push(`Der PR-Body nennt den Commit "${headline}" nicht: er muss alle Commits zusammenfassen.`)
+    }
   }
   if (problems.length) fail(problems, `PR #${number}`)
-  console.log(`MESSAGE GATE pass — PR #${number}`)
+  console.log(`MESSAGE GATE pass — PR #${number} (${commits.length} Commit(s) zusammengefasst)`)
+}
+
+// Merge-Tagebuch: der Merge-Body enthaelt die PR- und Commit-Bodies der
+// eingegliederten Commits woertlich. Geprueft wird gegen die Commits, die
+// der Themenzweig vor dem Merge trug (`<merge>^1..<merge>^2` bzw. der
+// uebergebene Zweig). Ein Merge ohne Tagebuch ist kein Merge, sondern ein
+// stiller Verlust der Erklaerungen.
+export function diaryProblem(mergeMessage, sourceBodies) {
+  const problems = []
+  const text = String(mergeMessage || '')
+  for (const entry of sourceBodies || []) {
+    const body = String(entry?.body || '').trim()
+    if (!body) continue
+    if (!text.includes(body)) {
+      const label = entry?.hash ? `${String(entry.hash).slice(0, 8)}` : 'Commit'
+      problems.push(`Das Merge-Tagebuch enthaelt den Body von ${label} nicht woertlich.`)
+    }
+  }
+  return problems
+}
+
+function gitLogBodies(range) {
+  const log = spawnSync('git', ['log', '--format=%H%x00%B%x1e', range], { encoding: 'utf8' })
+  if (log.status !== 0) return []
+  return String(log.stdout || '').split('\x1e').map((block) => block.trim()).filter(Boolean)
+    .map((block) => {
+      const [hash, ...rest] = block.split('\x00')
+      const message = rest.join('\x00')
+      const lines = message.split('\n')
+      const body = lines.slice(1).join('\n').trim()
+      return { hash, headline: (lines[0] || '').trim(), body }
+    })
+}
+
+function checkDiary(mergeRef, topicRef) {
+  if (!mergeRef) {
+    console.error('Aufruf: node factory/tools/message-gate.mjs --diary <merge-commit> <themenzweig>')
+    process.exit(2)
+  }
+  const mergeLog = spawnSync('git', ['log', '-1', '--format=%B', mergeRef], { encoding: 'utf8' })
+  if (mergeLog.status !== 0) {
+    console.error(`MESSAGE GATE: ${mergeRef} nicht lesbar — ${String(mergeLog.stderr || '').trim()}`)
+    process.exit(2)
+  }
+  const mergeMessage = String(mergeLog.stdout || '')
+  const problems = messageProblem(mergeMessage)
+  const range = topicRef || `${mergeRef}^1..${mergeRef}^2`
+  const sources = gitLogBodies(range)
+  problems.push(...diaryProblem(mergeMessage, sources))
+  if (problems.length) fail(problems, `Merge ${mergeRef}`)
+  console.log(`MESSAGE GATE pass — Merge ${mergeRef} (Tagebuch: ${sources.length} Body(s) woertlich enthalten)`)
 }
 
 function checkRange(range) {
@@ -180,15 +268,23 @@ function checkRange(range) {
   console.log(`MESSAGE GATE pass — ${commits.length} Commit(s) in ${range}.`)
 }
 
-const file = option('--file') || option('--message-file')
-if (file) checkFile(file)
-else if (option('--message')) checkText(option('--message'), 'Kommandozeile')
-else if (process.argv.includes('--stdin')) {
-  const text = fs.readFileSync(0, 'utf8')
-  checkText(text, 'stdin')
-} else if (option('--pr')) checkPr(option('--pr'))
-else if (option('--range')) checkRange(option('--range'))
-else {
-  console.error('Aufruf: node factory/tools/message-gate.mjs --file <datei> | --message <text> | --stdin | --pr <nummer> | --range <base..head>')
-  process.exit(2)
+// CLI nur, wenn direkt ausgefuehrt — ein Import (Test) darf den Prozess
+// nicht beenden. Der Hook ruft die Datei immer direkt auf.
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
+if (isMain) {
+  const file = option('--file') || option('--message-file')
+  if (file) checkFile(file)
+  else if (option('--message')) checkText(option('--message'), 'Kommandozeile')
+  else if (process.argv.includes('--stdin')) {
+    const text = fs.readFileSync(0, 'utf8')
+    checkText(text, 'stdin')
+  } else if (option('--pr')) checkPr(option('--pr'))
+  else if (option('--range')) checkRange(option('--range'))
+  else if (process.argv.includes('--diary')) {
+    const at = process.argv.indexOf('--diary')
+    checkDiary(String(process.argv[at + 1] || ''), String(process.argv[at + 2] || ''))
+  } else {
+    console.error('Aufruf: node factory/tools/message-gate.mjs --file <datei> | --message <text> | --stdin | --pr <nummer> | --range <base..head> | --diary <merge> <zweig>')
+    process.exit(2)
+  }
 }

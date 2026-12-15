@@ -1,23 +1,25 @@
-# 08 — GitLab-Gate und lokale Kurzlinie
+# 08 — GitHub-Gate und lokale Kurzlinie
 
-Stand: 2026-12-13. Ziel: Ein Merge Request prüft nur die Bereiche, die er
+Stand: 2026-12-15. Ziel: Ein Pull Request prüft nur die Bereiche, die er
 anfasst. Ein voller Lauf bleibt dort, wo er hingehört: auf dem Default-Branch.
+Die GitHub-CI (`.github/workflows/ci.yml`) ist die einzige Wahrheit; die
+frühere GitLab-Pipeline (Node 26) ist entfernt.
 
 ## 1. Ablauf der Pipeline
 
-`trigger:` ist keine zweite Pipeline-Datei zum Pflegen. `plan` liest den Diff
-und schreibt `scope.yml`; `scope` startet genau diese Jobs.
+`plan` liest den Diff und schreibt die Matrix (`scope.json`); `scope` fährt
+genau diese Matrix-Zeilen. Die volle Kette (`gate`, `separated`, Benchmarks,
+UI, Version) läuft daneben auf `main` und in jedem Pull Request.
 
-| Stage | Job | Wann | Was |
-| --- | --- | --- | --- |
-| plan | `plan` | MR, web | `node factory/tools/ci-plan.mjs --out scope.yml` |
-| test | `scope` | MR, web | Child-Pipeline, ein Job je betroffenem Bereich |
-| gate | `gate` | Default-Branch | `npm run test:native` (die Standardlinie) |
-| gate | `separated` | Default-Branch | `npm run test:separated` (Mission, Delegation, Progression, Release lokal, poolKeys) |
+| Job | Wann | Was |
+| --- | --- | --- |
+| `plan` | PR, Push auf `main`, manuell | `node factory/tools/ci-plan.mjs --out scope.json` |
+| `scope` | PR, Push auf `main`, manuell | Matrix, ein Job je betroffenem Bereich |
+| `gate` | PR, Push auf `main` | `npm run test:full` (gate-probe, model-health, cast, verify) |
+| `separated` | PR, Push auf `main` | `npm run test:separated` (Mission, Delegation, Progression, Release lokal, poolKeys) |
 
 `gate` und `separated` laufen parallel. Zusammen sind sie der Lauf, den
-`verify.mjs` als `gate+separated` ausweist. Ein Push auf einen Neben-Branch
-ohne MR startet nichts; `Run pipeline` (web) geht jederzeit.
+`verify.mjs` als `gate+separated` ausweist.
 
 ## 2. Wer entscheidet, welche Suiten laufen
 
@@ -31,9 +33,9 @@ liest sie, eine YAML-Liste mit Pfaden gibt es nicht.
 - **`--fast`** (Default im Planer) schneidet auf die Suiten, die auch das Gate
   fährt. `--full` fährt alle Suiten des Bereichs.
 
-Basis der Änderungen, in dieser Reihenfolge: `--base`, 
-`CI_MERGE_REQUEST_DIFF_BASE_SHA`, `CI_MERGE_REQUEST_TARGET_BRANCH_SHA`,
-`CI_COMMIT_BEFORE_SHA` (Null-SHA wird übersprungen), `origin/main`, `HEAD~1`.
+Basis der Änderungen, in dieser Reihenfolge: `--base`,
+`origin/<GITHUB_BASE_REF>` (PR-Zielzweig), `github.event.before`
+(Null-SHA wird übersprungen), `origin/main`, `HEAD~1`.
 Neue, noch nicht hinzugefügte Dateien zählen mit (`git ls-files --others`).
 
 Ein Pfad ohne Bereich ist ein benannter Abbruch, kein „dann eben alles“.
@@ -46,10 +48,10 @@ ein Doku-Commit nicht ohne Gate 0 durchläuft.
 Browser, ist das laut `runner-gate.mjs` ein **Fehler**, kein Skip. Diese Jobs
 installieren Chromium aus dem Lockfile (`npx --no-install playwright-core
 install --with-deps chromium`); `factory/test/browser-pin.json` und die
-Installation kommen so aus derselben Version. Alle Jobs laufen auf Node 26
-(`node:sqlite`), auch das Gate. Das Playwright-Image bringt eine aeltere
-Node-Version und scheitert an `engines`. Die genauen Images stehen in
-`.gitlab-ci.yml` — hier nicht doppelt.
+Installation kommen so aus derselben Version. Alle Jobs laufen auf Node 24
+(`engines >=24.15.0`, `node:sqlite`), auch das Gate. Die Node-Version steht
+im Workflow (`node-version: '24'`) und im Planer (`NODE_VERSION`) — hier
+nicht doppelt.
 
 ## 4. Lokal
 

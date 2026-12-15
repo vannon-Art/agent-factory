@@ -45,10 +45,10 @@ const insert = (db, row) => db.prepare(
    VALUES (?, ?, ?, ?, ?, ?, 'open', ?)`,
 ).run(row.id, row.cause ?? 'gate_failed', row.evidence ?? 'factory/test/commit-gate.mjs:1', row.severity ?? 'normal', row.owner ?? 'orchestrator', row.next_action ?? 'reparieren', '2026-12-14T00:00:00.000Z')
 
-// 1. Pipeline ohne AI-Autofix
-const yaml = readFileSync(path.join(ROOT, '.gitlab-ci.yml'), 'utf8')
+// 1. Pipeline ohne AI-Autofix: die GitHub-CI ist die einzige Wahrheit.
+const yaml = readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8')
 check('commit.ci_no_autofix', !/^autofix:/m.test(yaml) && !/stage: heal/m.test(yaml) && !/ci-autofix/.test(yaml) && !existsSync(path.join(ROOT, 'factory', 'tools', 'ci-autofix.mjs')), 'kein autofix/heal/Datei')
-check('commit.ci_mechanical_gate', /^gate:/m.test(yaml) && /npm run test:native/.test(yaml) && /^separated:/m.test(yaml), 'gate + separated')
+check('commit.ci_mechanical_gate', /^  gate:/m.test(yaml) && /npm run test:full/.test(yaml) && /^  separated:/m.test(yaml), 'gate + separated')
 const hook = readFileSync(path.join(ROOT, '.githooks', 'pre-commit'), 'utf8')
 check('commit.hook_present', /commit-gate\.mjs/.test(hook) && !/verify\.mjs/.test(hook), 'nur Eskalation, Tests am Pre-Push')
 
@@ -140,18 +140,48 @@ const message = (text) => spawnSync(process.execPath, ['factory/tools/message-ga
   cwd: ROOT, encoding: 'utf8', timeout: 20000,
 })
 const sentence = 'Der Sammelzweig traegt jeden Commit.'
-const good = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n`)
+// Pflichtgate: der Rumpf hat mindestens 100 Woerter und erklaert jede
+// Aenderung. Der gute Fall traegt deshalb einen vollen Erklaerungsrumpf.
+const longBody = Array.from({ length: 12 }, (_, i) =>
+  `Satz ${i + 1} erklaert eine Aenderung mit Grund und Beleg aus dem Lauf.`).join('\n')
+const good = message(`${sentence}\n\n${longBody}\n`)
 check('commit.message_gate_accepts_sentence', good.status === 0 && /pass/.test(output(good)), `Exit ${good.status}: ${output(good)}`)
+const shortBody = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n`)
+check('commit.message_gate_requires_100_words', shortBody.status === 1 && /mindestens 100/.test(output(shortBody)), `Exit ${shortBody.status}: ${output(shortBody)}`)
+const noBody = message(`${sentence}\n`)
+check('commit.message_gate_requires_body', noBody.status === 1 && /mindestens 100/.test(output(noBody)), `Exit ${noBody.status}: ${output(noBody)}`)
 const trailer = message(`${sentence}\n\nGenerated with Codebuff\n`)
 check('commit.message_gate_trailer', trailer.status === 1 && /Trailer/.test(output(trailer)), `Exit ${trailer.status}: ${output(trailer)}`)
 const coauthor = message(`${sentence}\n\nCo-Authored-By: Codebuff <noreply@codebuff.com>\n`)
 check('commit.message_gate_coauthor', coauthor.status === 1 && /Trailer/.test(output(coauthor)), `Exit ${coauthor.status}`)
+// Regression: ein Trailer als Kommentarzeile (`# Generated with ...`) darf
+// nicht durchrutschen — mit `commit.cleanup=whitespace/verbatim` landet er
+// sonst im Commit, obwohl das Gate ihn als Vorlage-Kommentar wegfilterte.
+const hashTrailer = message(`${sentence}\n\n${longBody}\n\n# Generated with Muse\n`)
+check('commit.message_gate_hash_trailer', hashTrailer.status === 1 && /Trailer/.test(output(hashTrailer)), `Exit ${hashTrailer.status}: ${output(hashTrailer)}`)
+const hashCoauthor = message(`${sentence}\n\n${longBody}\n\n# Co-Authored-By: jemand\n`)
+check('commit.message_gate_hash_coauthor', hashCoauthor.status === 1 && /Trailer/.test(output(hashCoauthor)), `Exit ${hashCoauthor.status}: ${output(hashCoauthor)}`)
+const hyphenTrailer = message(`${sentence}\n\nGenerated-by Muse\n`)
+check('commit.message_gate_hyphen_trailer', hyphenTrailer.status === 1 && /Trailer/.test(output(hyphenTrailer)), `Exit ${hyphenTrailer.status}: ${output(hyphenTrailer)}`)
+// Harmlose Kommentarzeilen der Vorlage bleiben erlaubt.
+const hashComment = message(`${sentence}\n\n${longBody}\n\n# Bitte kurz halten\n`)
+check('commit.message_gate_hash_comment_ok', hashComment.status === 0, `Exit ${hashComment.status}: ${output(hashComment)}`)
 const noPeriod = message('Sammelzweig traegt jeden Commit\n')
 check('commit.message_gate_requires_sentence', noPeriod.status === 1 && /Satz/.test(output(noPeriod)), `Exit ${noPeriod.status}: ${output(noPeriod)}`)
 const oneLine = message(`${sentence}\nGrund: ein Zweig.\n`)
 check('commit.message_gate_body_blank_line', oneLine.status === 1 && /Leerzeile/.test(output(oneLine)), `Exit ${oneLine.status}`)
-const merge = message('Merge pull request #4 from vannon-Art/merge/rc-0.0.1\n\nDer Pre-Release kommt auf main.\n')
+const merge = message(`Merge pull request #4 from vannon-Art/merge/rc-0.0.1\n\n${longBody}\n`)
 check('commit.message_gate_merge_header', merge.status === 0, `Exit ${merge.status}: ${output(merge)}`)
+// Merge ohne Tagebuch: der Body ist zu kurz, das Pflichtgate blockt.
+const mergeShort = message('Merge: Zweig x in sammel eingegliedert.\n')
+check('commit.message_gate_merge_requires_diary', mergeShort.status === 1 && /mindestens 100/.test(output(mergeShort)), `Exit ${mergeShort.status}: ${output(mergeShort)}`)
+// Tagebuch-Pruefung als reine Funktion: der Body muss die Quell-Bodies
+// woertlich enthalten, sonst ist der Merge kein Tagebuch.
+const { diaryProblem } = await import('../tools/message-gate.mjs')
+const diaryOk = diaryProblem('Merge: Zweig x in sammel eingegliedert.\n\nTagebuch.\n\nDer Quell-Body steht hier woertlich drin.', [{ hash: 'abc1234', body: 'Der Quell-Body steht hier woertlich drin.' }])
+check('commit.message_gate_diary_contains_bodies', diaryOk.length === 0, diaryOk.join('; ') || 'woertlich enthalten')
+const diaryMissing = diaryProblem('Merge: Zweig x in sammel eingegliedert.\n\nNur eine Zusammenfassung ohne die Bodies.', [{ hash: 'abc1234', body: 'Der Quell-Body steht hier woertlich drin.' }])
+check('commit.message_gate_diary_missing_blocks', diaryMissing.length === 1 && /Tagebuch/.test(diaryMissing[0]), diaryMissing.join('; ') || 'kein Befund')
 const commitMsg = readFileSync(path.join(ROOT, '.githooks', 'commit-msg'), 'utf8')
 check('commit.commit_msg_hook',
   /message-gate\.mjs/.test(commitMsg) && (statSync(path.join(ROOT, '.githooks', 'commit-msg')).mode & 0o111) !== 0,
