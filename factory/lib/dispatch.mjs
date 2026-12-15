@@ -95,8 +95,10 @@ function planChildLimitProblem(managerRole, context, entries, stage) {
     if (managers.length > 1) {
       return `Stufe ${id}: genau ein Auftrag an department-manager ist erlaubt; ${managers.length} Eintraege im Batch abgelehnt.`
     }
-    const existing = get("SELECT id FROM jobs WHERE parent_id = ? AND role = 'department-manager' LIMIT 1", context.jobId)
+    const existing = get("SELECT id, task FROM jobs WHERE parent_id = ? AND role = 'department-manager' LIMIT 1", context.jobId)
     if (!existing) return null
+    // Derselbe Auftrag ist derselbe Handoff und wird spaeter dedupliziert, kein neuer Plan-Auftrag.
+    if (fresh.length === 1 && String(fresh[0]?.task || '').trim() === String(existing.task || '').trim()) return null
     return id === 'plan'
       ? 'Stufe plan: der Plan-Auftrag ist bereits an department-manager vergeben; liefere den Plan-Contract mit plan.steps statt weiterer Delegation.'
       : 'Stufe plan-review: der Falsifikationsauftrag ist bereits an department-manager vergeben; warte auf das Ergebnis statt weiterer Delegation.'
