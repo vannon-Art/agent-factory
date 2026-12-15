@@ -454,6 +454,10 @@ export const NATIVE_SUITES = [
   // CHANGELOG-Abschnitt. Echte CLI-Laeufe in Temp-Repos, kein Netz;
   // gemessen 0,5 s am 14.12.2026.
   { key: 'versionGate', script: 'version-gate.mjs', estMs: 1500, fast: true },
+  // Developer-Debug: Gate (FACTORY_DEBUG) und Bericht ohne Server, dazu die
+  // Route und das CLI-Werkzeug. Kein Netz; der Routenimport laedt den
+  // Server-Graphen — daher die grosszuegige Schaetzung.
+  { key: 'debugInterface', script: 'debug-interface.mjs', estMs: 20000, fast: true },
   // Legacy-Team und Kompression: eigene Temp-DB, kein Netz, kein LLM. Die zwei
   // schnellen Suiten sichern Identitaet, Jobbindung und die Verdichtungsbuchhaltung.
   { key: 'legacyTeam', script: 'legacy-team.mjs', estMs: 250 },

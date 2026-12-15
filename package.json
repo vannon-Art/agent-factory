@@ -49,6 +49,8 @@
     "test:edit-required": "node factory/test/edit-required.mjs",
     "test:context-recovery": "node factory/test/context-recovery.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
+    "debug:status": "node factory/tools/debug-status.mjs",
+    "debug:ui": "node factory/server.mjs --debug-ui",
     "gate:commit": "node factory/tools/commit-gate.mjs",
     "gate:commit:normalize": "node factory/tools/commit-gate.mjs --normalize",
     "gate:message": "node factory/tools/message-gate.mjs",
