@@ -57,6 +57,12 @@ export function StageCanvas({ status, fx, reduced, lowPower, onSelect, onSelectE
     if (typeof window !== 'undefined' && state.size.width < 720) {
       layout.height = Math.max(260, state.size.height - Math.min(window.innerHeight * 0.42, 380))
     }
+    if (state.size.width >= 720) {
+      // Chat-Dock rechts (25rem fest, .n-panel-col) freihalten: der Graph
+      // belegt nur die Flaeche links davon, sonst verschwindet die rechte
+      // Figurenspalte unter dem Dock (Screenshot-Befund Runde 2).
+      layout.width = Math.max(320, state.size.width - Math.min(400, state.size.width - 22) - 24)
+    }
     const graph = buildGraph(status, layout)
     syncTargets(graph.nodes, state.previous)
     stateRef.current.graph = graph

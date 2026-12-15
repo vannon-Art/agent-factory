@@ -42,8 +42,10 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
   const PRIORITY = { laeuft: 0, blockiert: 1, wartet: 2, fehler: 3, fertig: 4, sonstig: 5, idle: 5 }
   figures.sort((a, b) => (PRIORITY[a.state] ?? 5) - (PRIORITY[b.state] ?? 5))
   // Zwei Reihen: hinten die ruhigen, vorne die arbeitenden. Auf Handy-Breite
-  // wuerden sieben Gesichter in einer Reihe ihre Namen ueberdecken.
-  const shown = figures.slice(0, 6)
+  // wuerden acht Gesichter in einer Reihe ihre Namen ueberdecken. Die Kappe
+  // folgt der Legende (Scene.jsx zeigt bis zu acht) — vorher fehlten zwei
+  // Figuren auf der Buehne, die die Legende nannte.
+  const shown = figures.slice(0, 8)
   shown.forEach((figure, index) => {
     const row = index % 2
     const col = Math.floor(index / 2)
