@@ -130,3 +130,175 @@ heißen Schleife außer Partikeln.
 - Fusion nur mit sichtbarem Unterschied; ohne Unterschied kein Knopf.
 - Mock/Stub ist im Betrieb sichtbar: der Abnahmelauf nutzt einen lokalen
   Stub-Provider (kein Key, kein Netz) und meldet das im Bericht.
+
+## Animationsvertrag 10.3–10.12 (normative Fortsetzung)
+
+Diese Fortsetzung ist normativ ergänzt, keine wortgetreue Rekonstruktion
+des ursprünglichen, abgeschnittenen Spec-Textes. Sie gilt für jede
+Animation der Bühne und des Inspektors.
+
+### 10.3 Agentenbewegungen (Fortsetzung)
+
+- **Done:** Genau eine Abschlussanimation (620 ms). Auslöser ist
+  ausschließlich ein neu eingetroffenes `completed`-Ereignis. Danach
+  Rückkehr zum Idle-Bild. Keine Wiederholung durch Polling,
+  Re-Rendering oder erneutes Öffnen des Inspektors. Bei einem neuen
+  Auftrag beginnt die Zustandsanimation erst nach dem entsprechenden
+  Runtime-Ereignis.
+- **Failed:** Genau eine Fehlerreaktion (420 ms). Danach bleibt der
+  Agent im Fehlerzustand, solange die Runtime `failed` meldet. Keine
+  wiederholten Schreck- oder Zittern-Animationen. Bei einem Retry wird
+  erst nach dem tatsächlichen Statuswechsel erneut animiert.
+- **Talking:** Wechsel zum Talk-Bild nur bei tatsächlich empfangener
+  oder gesendeter Nachricht. Die Animation dauert höchstens so lange
+  wie das zugehörige UI-Ereignis bzw. die Chat-zu-Bühne-Sequenz. Keine
+  sprechenden Figuren aufgrund bloßer Hintergrundaktivität.
+- **Walking:** Nur bei einem realen Wechsel der Bühnenposition. Start-
+  und Zielposition stammen aus dem UI-Scheduler bzw. der tatsächlichen
+  Szenenänderung. Keine zufälligen Spaziergänge. Während der Bewegung
+  bleibt die Agentenidentität unverändert.
+
+### 10.4 Ereignisgebundene Animationen
+
+Jede Animation benötigt einen eindeutigen Auslöser:
+
+| Ereignis | Visuelle Reaktion |
+|---|---|
+| job.assigned | Agent erhält Auftrag, einmaliger Übergang zur Arbeitsposition |
+| job.started | Wechsel zu Work |
+| job.waiting | Wechsel zu Waiting |
+| job.blocked | Einmalige Blockade-Reaktion |
+| job.completed | Einmalige Done-Animation |
+| job.failed | Einmalige Failed-Animation |
+| agent.message.received | Chat-zu-Bühne-Animation |
+| skill.activated | Kurze Skill-Aktivierungsreaktion |
+| skill.learned | Sichtbare Lernreaktion |
+| skill.upgraded | Level-Up-Reaktion |
+| skill.fused | Fusionseffekt nach erfolgreicher Runtime-Antwort |
+| relation.confirmed | Beziehung wird sichtbar aktualisiert |
+
+Nicht vorhandene Events werden nicht durch UI-Heuristiken ersetzt.
+Fehlt ein Event, gibt es auch keine dazugehörige Animation.
+
+### 10.5 Graph- und Netzwerkbewegung
+
+- Stabile Knotenpositionen, solange sich die Szenenstruktur nicht ändert.
+- Positionsänderungen werden gedämpft interpoliert; keine dauernde
+  Neuberechnung mit sichtbarem Zittern.
+- Kanten ausschließlich aus echten Parent-/Child-, Delegations- oder
+  bestätigten Relations-Daten. Aktive Delegationen erhalten eine dezente
+  Richtungsanimation; abgeschlossene Verbindungen bleiben nach den
+  Filterregeln sichtbar oder werden ausgeblendet.
+- Keine Kanten allein zur optischen Verdichtung. Bei vielen Agenten
+  Gruppierung und Detailansichten statt Überlastung.
+
+### 10.6 Chat- und Sprechblasen
+
+- Sprechblasen gehören immer zu einer konkreten Agenteninstanz; Inhalt
+  stammt aus echten Nachrichten oder freigegebenen Runtime-Ereignissen.
+  Keine erfundenen Kommentare, Gedanken oder Social-Aktivitäten.
+- Bei mehreren gleichzeitigen Nachrichten wird priorisiert,
+  Überlagerungen werden vermieden. Eine Nachricht erscheint nicht
+  mehrfach nur weil sie erneut per Polling geliefert wird. Nach Ablauf
+  bleibt sie im Aktivitäts-Feed nachvollziehbar. Auf Mobilgeräten
+  verdeckt die Sprechblase weder ausgewählten Agenten noch Auftragsleiste.
+
+### 10.7 Effekte und Übergänge
+
+Die Effekt-Assets `fx-dust-motes.png`, `fx-sparks.png`,
+`fx-scanlines.png`, `fx-neon-bloom.png`, `fx-rain-fine.png`,
+`fx-fog-vignette.png` und `fx-halftone-dots.png` sind rein visuell:
+- Effekte dürfen keine nicht existierenden Runtime-Zustände darstellen.
+- Sparks nur bei tatsächlichem Ereignis (z. B. bestätigte Fusion),
+  Neon-Bloom nur als begrenzte Hervorhebung.
+- Dust/Fog beeinträchtigen die Lesbarkeit nicht; Scanlines/Halftone
+  liegen nicht permanent über Statusinformationen.
+- Keine Effekte pro Renderframe neu erzeugen oder laden.
+
+### 10.8 Animation Lifecycle und Deduplizierung
+
+Jede Animation besitzt: stabile Ereignis-ID (oder gleichwertige
+Deduplizierungsgrundlage), Agenten-/UI-Objektbezug, Startzeitpunkt,
+definierte Dauer, Wiederholungsmodus und Abbruchzustand.
+- Ein bereits verarbeitetes Ereignis startet keine zweite Animation.
+- Ein neuer Runtime-Zustand bricht eine unpassende laufende Animation ab.
+- Veraltete Ereignisse überschreiben keinen neueren Zustand.
+- Beim erneuten Laden werden abgeschlossene Einmal-Animationen nicht
+  abgespielt. Animationen verändern niemals Runtime-Status.
+
+### 10.9 Reduced Motion und Barrierefreiheit
+
+- `prefers-reduced-motion` wird berücksichtigt; Positionsanimationen und
+  Partikel werden deaktiviert oder durch unmittelbare Zustandswechsel
+  ersetzt. Statusinformationen bleiben vollständig sichtbar.
+- Kein Status wird ausschließlich durch Bewegung, Farbe oder Effekt
+  vermittelt. Fokusführung und Tastaturbedienung funktionieren auch bei
+  geöffnetem Inspektor. Animierte Elemente blockieren keine Eingaben.
+
+### 10.10 Performance
+
+- Keine Animation löst unnötige React-Renders aus. Vorhandene Canvas-
+  und Physics-Implementierungen werden weiterverwendet, sofern sie die
+  Anforderungen erfüllen. PNGs werden zentral geladen und wiederverwendet.
+- Offscreen- und nicht sichtbare Animationen werden gedrosselt oder
+  pausiert. Bei geringer Hardwareleistung wird die Effektqualität
+  reduziert, ohne Runtime-Funktionalität zu verlieren. Animationen
+  lösen keine zusätzlichen API-Abfragen pro Frame aus und blockieren
+  keine Runtime-Worker.
+
+### 10.11 Scheduler-Verantwortung
+
+Der UI-Scheduler ist alleiniger Besitzer der Bühnenchoreografie:
+Die Runtime liefert Ereignisse und Zustände, der Scheduler übersetzt
+sie in visuelle Sequenzen, Komponenten stellen den aktuellen visuellen
+Zustand dar. Komponenten erzeugen keine konkurrierenden eigenen
+Animationstimer. Keine zweite Scheduler-Implementierung; bestehende
+Scheduler-Verträge und Eigentumsregeln bleiben erhalten.
+
+### 10.12 Abnahmekriterien für Animationen
+
+Eine Animation gilt erst als fertig, wenn: ihr Auslöser nachweisbar ist,
+das richtige Asset verwendet wird, die definierte Dauer eingehalten
+wird, sie nicht durch Polling oder Re-Rendering dupliziert wird, sie
+bei Statuswechsel korrekt abbricht, sie bei fehlendem Asset auf einen
+zulässigen Fallback fällt, sie mit Reduced Motion funktioniert und sie
+in einem echten Runtime-Szenario visuell geprüft wurde.
+
+## Übergabe an den UI-Arbeitschat (Büro 2.0)
+
+Die eigentliche UI-Implementierung gehört in einen separaten Arbeitschat
+mit dem Kontext der Runden 1–5. Dieser Chat vervollständigt nur die
+Spezifikation; UI- und Runtime-Arbeit werden nicht vermischt.
+
+- Reihenfolge: Runtime-Härtung → Büro 2.0 als eigenständiger
+  UI-Workstream → Integration und Gesamthärtung.
+- UI-Workstream ausschließlich `factory/web/`, `factory/ui/`,
+  UI-Tests und UI-Dokumentation. Runtime-Änderungen bleiben dem
+  getrennten Runtime-Workstream vorbehalten. Gemeinsame Verträge werden
+  nicht stillschweigend verändert; vor Änderungen an gemeinsam
+  bearbeiteten Dateien SHA-256 prüfen und erneut lesen.
+- Asset-Quelle: `vannon-Art/factory-assets` am verbindlichen Commit
+  `497a76c8a045113669d58f8278d0b2d52ccfbae1`; `factory/ui/ASSET-SOURCES.json`
+  bleibt die lokale Importreferenz. Jenovas `proto/`-Assets sind nicht
+  freigegeben (neutrales Glyph, kein geliehenes Gesicht).
+- Stand bei Übergabe: `sammel` enthält die Slices 1–13 (UI-Slice mit
+  Kopfzeile/Leiste/Inspector-Tabs/Feed/Auftragsleiste, Mobile-Optimierungen
+  und Inspektor-Anreicherung, Jenova-Glyph, Motion-Kurven, Skills-Live mit
+  Intake-Vorschau und Aktivierungen, SSE-Live-Updates, Job-Details,
+  Modell-Pin, Workspace-Menü, Swarm-Teamaufträge, Kopfzeilen-Navigation,
+  Missions-Details mit Fortsetzungsweg, Coin-Ledger aus echten XP).
+- Verbindliche Prüfweise (Visual Truth Loop): Jede UI-Änderung wird an
+  der tatsächlich gerenderten Anwendung geprüft (Preview/Chromium plus
+  Vision), inkl. Interaktion, Animation in Eintritt/Bewegung/Ende,
+  Typografie, Semantik/UX-Heuristiken und Responsive (1600×1000,
+  1365×768, 1024×768, 768×1024, 390×844). Status ausschließlich PASS /
+  FAIL / BLOCKED / NOT TESTED; Build-Erfolg ist kein Visual-PASS.
+  Fehlende Preview-Möglichkeiten werden dokumentiert und blockieren nur
+  die visuelle Abnahme, nicht die Implementierung.
+- Offen für die Folgeschritte: Gacha-Zug verdrahten sobald der
+  Runtime-Workstream die Zieh-Schnittstelle liefert (Coin-Ledger trägt
+  Ausgaben als negative Einträge mit Belegschlüssel bereits vor),
+  Mission-Resume-Klick bei einer real blockierten Mission verifizieren,
+  Netzwerk-Label in der Kopfzeile gegen die tatsächliche Ansicht ehrlich
+  halten.
+
