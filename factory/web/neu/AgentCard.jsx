@@ -67,7 +67,7 @@ function Gallery({ tiles }) {
   )
 }
 
-export function AgentCard({ role, jobs, progression, agents, onClose, onMessage, onPrefill, onSent }) {
+export function AgentCard({ role, jobs, progression, agents, onClose, onMessage, onPrefill, onSent, onOpenAgent }) {
   const card = useMemo(() => buildAgentCard({ role, jobs, progression, agents }), [role, jobs, progression, agents])
   const storage = typeof window !== 'undefined' ? window.localStorage : null
   const [history, setHistory] = useState(() => readHistory(storage, role))
@@ -75,11 +75,12 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
   const [techOpen, setTechOpen] = useState(false)
+  const [tab, setTab] = useState('details')
   const closeRef = useRef(null)
   const boxRef = useRef(null)
 
   // Wechselt die Figur, gilt ihr eigener Verlauf (eine Wahrheit je Figur).
-  useEffect(() => { setHistory(readHistory(storage, role)) }, [role]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setHistory(readHistory(storage, role)); setTab('details') }, [role]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -129,6 +130,24 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
           <button type="button" className="n-ghost n-card-close" onClick={onClose} ref={closeRef} aria-label="Karte schließen">Schließen</button>
         </header>
 
+        {/* Inspector-Tabs (Büro 2.0): dieselbe Karte, fünf Sichten auf dieselbe
+            Instanz. Der Schreibbereich unten bleibt in jedem Tab erreichbar;
+            Werte kommen nur aus dem Modell (Runtime), nie aus der Karte selbst. */}
+        <nav className="n-card-tabs" role="tablist" aria-label="Kartenansichten">
+          {[['details', 'Details'], ['skills', 'Skills'], ['beziehungen', 'Beziehungen'], ['verlauf', 'Verlauf'], ['evidenz', 'Evidenz']].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={'n-card-tab' + (tab === id ? ' is-on' : '')}
+              onClick={() => setTab(id)}
+            >{label}</button>
+          ))}
+        </nav>
+
+        {tab === 'details' ? (
+          <>
         {/* Charakterbogen: Ganzkörper oder Silhouette, Antrieb, Bogen, Zitate.
             Die Silhouette blendet in die Figur über; danach steht sie ruhig. */}
         <section className="n-card-self" aria-label="Charakterbogen">
@@ -187,7 +206,10 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
           <h3>Lore <small>Erzähltext, keine Messwerte</small></h3>
           <p>{card.lore.join(' ')}</p>
         </section>
+          </>
+        ) : null}
 
+        {tab === 'skills' ? (
         <section className="n-card-skills" aria-label="Fähigkeiten">
           <h3>Fähigkeiten <small>{card.skills.length ? card.skills.length + ' gemeldet' : 'keine gemeldet'}</small></h3>
           {card.skills.length ? (
@@ -203,6 +225,53 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
             </ul>
           ) : <p className="n-card-note">Noch keine Fähigkeit. Sie entsteht aus geprüften Ergebnissen.</p>}
         </section>
+        ) : null}
+
+        {tab === 'beziehungen' ? (
+        <section className="n-card-relations" aria-label="Beziehungen">
+          <h3>Beziehungen <small>nur gemeldete Felder der Runtime</small></h3>
+          <dl className="n-card-tech">
+            <div><dt>Gilde / Team</dt><dd>{card.relations.team || 'unbekannt'}</dd></div>
+            <div><dt>Owner</dt><dd>{card.relations.owner || 'unbekannt'}</dd></div>
+            <div><dt>Rolle (roh)</dt><dd>{card.role}</dd></div>
+          </dl>
+          {card.relations.teammates.length ? (
+            <div className="n-chips">
+              {card.relations.teammates.map((member) => (
+                <button key={member.role} type="button" className="n-ghost" onClick={() => onOpenAgent?.(member.role)}>
+                  {member.name}{member.state ? ' · ' + member.state : ''}
+                </button>
+              ))}
+            </div>
+          ) : <p className="n-card-note">Keine weitere Figur in dieser Gilde gemeldet. Rivalität wird nicht angezeigt, wenn die Runtime sie nicht meldet.</p>}
+        </section>
+        ) : null}
+
+        {tab === 'verlauf' ? (
+        <section className="n-card-history" aria-label="Verlauf">
+          <h3>Verlauf <small>geprüfte Ergebnisse, neueste zuerst</small></h3>
+          {card.history.length ? (
+            <ul className="n-card-evidence">
+              {card.history.map((row, index) => (
+                <li key={index}>{shortTime(row.at) || 'Zeit unbekannt'} · {row.category} · {row.reason || 'ohne Grund'} · {row.xp > 0 ? '+' + row.xp + ' XP' : 'keine XP'}</li>
+              ))}
+            </ul>
+          ) : <p className="n-card-note">Noch kein geprüfter Verlauf für diese Figur gemeldet.</p>}
+        </section>
+        ) : null}
+
+        {tab === 'evidenz' ? (
+        <section className="n-card-evidence-sec" aria-label="Evidenz">
+          <h3>Evidenz <small>letzte geprüfte Ergebnisse</small></h3>
+          {card.evidence.length ? (
+            <ul className="n-card-evidence">
+              {card.evidence.map((row, index) => (
+                <li key={index}>{row.category} · {row.reason || 'ohne Grund'} · {row.xp > 0 ? '+' + row.xp + ' XP' : 'keine XP'}</li>
+              ))}
+            </ul>
+          ) : <p className="n-card-note">Keine geprüften Ergebnisse als Evidenz gemeldet.</p>}
+        </section>
+        ) : null}
 
         <section className="n-card-write" aria-label={'Schreiben an ' + card.name}>
           <h3>An {card.name} schreiben <small>geht an Auftrag {card.job?.id || '—'}</small></h3>
@@ -267,13 +336,7 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
               <div><dt>Rolle (roh)</dt><dd>{card.role}</dd></div>
             </dl>
           ) : null}
-          {card.evidence.length ? (
-            <ul className="n-card-evidence">
-              {card.evidence.map((row, index) => (
-                <li key={index}>{row.category} · {row.reason || 'ohne Grund'} · {row.xp > 0 ? '+' + row.xp + ' XP' : 'keine XP'}</li>
-              ))}
-            </ul>
-          ) : <p className="n-card-note">Keine geprüften Ergebnisse im Verlauf gemeldet.</p>}
+          <p className="n-card-note">Geprüfte Ergebnisse stehen im Tab „Evidenz“.</p>
         </section>
       </section>
     </div>

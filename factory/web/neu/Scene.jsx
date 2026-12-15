@@ -39,13 +39,12 @@ function figuresOf(status) {
   for (const job of jobs.filter((j) => jobGroup(j.state) === 'wartet' || jobGroup(j.state) === 'blockiert')) push(job)
   for (const job of jobs.filter((j) => jobGroup(j.state) === 'fertig' || jobGroup(j.state) === 'fehler')) push(job)
   for (const agent of status?.agents || []) {
-    if (rows.length >= 8) break
     const key = nameFor(agent.role)
     if (seen.has(key)) continue
     seen.add(key)
     rows.push({ role: agent.role, name: key, state: { group: 'idle', symbol: '·', word: 'ruht' }, task: '' })
   }
-  return rows.slice(0, 8)
+  return rows
 }
 
 function Sparks({ fx, reduced = false }) {
