@@ -345,6 +345,37 @@ npm run test:benchmark      # Benchmark-Suite (factory/test/benchmark-metric.mjs
   SQLite-Handles in Test-Tmp-Bäumen (`factory/test/.routing-*` u. a.) bleiben
   kurz nach dem Lauf gesperrt. Pfade in Befehlen mit Forward-Slashes.
 
+## Arbeitsweise aus der Session-Historie (Chronicle, 15.12.2026)
+
+Diese Regeln stehen hier, weil dieselbe Reibung in mehreren Sessions
+auftrat; sie ergänzen die Abschnitte oben, sie ersetzen sie nicht.
+
+- **Branch und Scope zuerst klären, dann arbeiten.** Vor jedem Review,
+  Audit oder Merge `git fetch` + `git branch -a` lesen und den tatsächlich
+  gemeinten Zweig benennen (`sammel` gegen `main`, nicht einen geratenen
+  Namen). Existiert der genannte Zweig nicht, ist das der erste Befund —
+  nicht still auf einen anderen ausweichen. „Nicht mergen“ heißt dann auch:
+  keine Merge-Commits erzeugen, sondern Fehler, Redundanz und Konflikte an
+  der Wurzel beheben.
+- **`sammel` ist der geprüfte Zweig.** Die CI (`.github/workflows/ci.yml`)
+  läuft auf Push nach `main` **und** `sammel` sowie auf jedem PR mit der
+  vollen Kette. Wer auf `sammel` arbeitet, rechnet mit diesem Lauf; ein
+  lokaler Scope-Lauf (`npm test`) ersetzt ihn nicht.
+- **UI nur gegen die benannte Referenz.** Bei Bühne, Figuren und Graph gilt:
+  Porträts statt Ganzkörper, wenn der Auftrag Porträts sagt; die interaktive
+  Dynamik des Single-HTML-Presets ist die Vorlage, nicht eine freie
+  Interpretation. Vor der Abnahme Screenshot gegen die Referenz legen und
+  Abweichungen benennen, statt sie als fertig zu melden.
+- **Gegen Code prüfen, nicht gegen Doku.** Behauptungen über tote Module,
+  fehlende Panels oder leere Metriken erst per Basisname, Import-Graph und
+  Laufzeit-Probe belegen (relative Imports wie `./battle-rules.mjs` enthalten
+  keinen Ordnernamen). Ein grünes Gate ohne den Fehlerfall ist kein Beweis;
+  die Fehlerbedingung herstellen, die kein Test herstellt.
+- **Kurz und strukturiert antworten.** Reviews und Audits in knapper
+  Gliederung (Befund, Beleg, Datei:Zeile), keine langen Fließtexte. Lange
+  Terminal-Ausgaben filtern (`head`, `grep`, `tail`), statt sie roh in den
+  Kontext zu kippen.
+
 ## Wohin mit was (kanonische Doku statt Kopie)
 
 | Frage | Wahrheit steht in |
