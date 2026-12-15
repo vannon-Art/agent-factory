@@ -75,25 +75,36 @@ export function stageRoleProblem(stage, role) {
   return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager als Zwischenebene)`
 }
 
-// In Planung und Plan-Review vergibt der Orchestrator genau einen Auftrag an
-// den department-manager. Weitere Delegation wuerde die read-only-Stufen mit
-// parallelen Manager-Baeumen fluten und die Stufe in den Watchdog treiben;
-// der Orchestrator muss stattdessen den Plan-Contract liefern bzw. das
-// Falsifikationsergebnis abwarten. Reparaturen mit replaces_job_id bleiben
-// erlaubt. Die Grenze zaehlt den bestehenden Baum und den aktuellen Batch.
+// In Planung und Plan-Review ist der Baum flach: der Orchestrator vergibt genau
+// einen Auftrag an den department-manager; der department-manager bekommt in
+// plan hoechstens ein Kind (Thinker) und in plan-review hoechstens drei
+// Pruefauftraege. Weitere Delegation flutet die read-only-Stufen mit parallelen
+// Baeumen und treibt sie in den Watchdog. Reparaturen mit replaces_job_id
+// bleiben erlaubt. Die Grenze zaehlt den bestehenden Baum und den Batch.
 function planChildLimitProblem(managerRole, context, entries, stage) {
   const id = String(stage || '')
-  if ((id !== 'plan' && id !== 'plan-review') || managerRole !== 'orchestrator') return null
-  const fresh = entries.filter((entry) => !entry.replacesJobId && entry.role === 'department-manager')
+  if (id !== 'plan' && id !== 'plan-review') return null
+  const fresh = entries.filter((entry) => !entry.replacesJobId)
   if (!fresh.length) return null
-  if (fresh.length > 1) {
-    return `Stufe ${id}: genau ein Auftrag an department-manager ist erlaubt; ${fresh.length} Eintraege im Batch abgelehnt.`
+  if (managerRole === 'orchestrator') {
+    const managers = fresh.filter((entry) => entry.role === 'department-manager')
+    if (!managers.length) return null
+    if (managers.length > 1) {
+      return `Stufe ${id}: genau ein Auftrag an department-manager ist erlaubt; ${managers.length} Eintraege im Batch abgelehnt.`
+    }
+    const existing = get("SELECT id FROM jobs WHERE parent_id = ? AND role = 'department-manager' LIMIT 1", context.jobId)
+    if (!existing) return null
+    return id === 'plan'
+      ? 'Stufe plan: der Plan-Auftrag ist bereits an department-manager vergeben; liefere den Plan-Contract mit plan.steps statt weiterer Delegation.'
+      : 'Stufe plan-review: der Falsifikationsauftrag ist bereits an department-manager vergeben; warte auf das Ergebnis statt weiterer Delegation.'
   }
-  const existing = get("SELECT id FROM jobs WHERE parent_id = ? AND role = 'department-manager' LIMIT 1", context.jobId)
-  if (!existing) return null
-  return id === 'plan'
-    ? 'Stufe plan: der Plan-Auftrag ist bereits an department-manager vergeben; liefere den Plan-Contract mit plan.steps statt weiterer Delegation.'
-    : 'Stufe plan-review: der Falsifikationsauftrag ist bereits an department-manager vergeben; warte auf das Ergebnis statt weiterer Delegation.'
+  if (managerRole !== 'department-manager') return null
+  const max = id === 'plan' ? 1 : 3
+  const existing = Number(get('SELECT COUNT(*) AS n FROM jobs WHERE parent_id = ?', context.jobId)?.n || 0)
+  if (fresh.length > max || existing + fresh.length > max) {
+    return `Stufe ${id}: hoechstens ${max} Kind-Auftraege je department-manager; bestehend ${existing}, neu ${fresh.length} abgelehnt.`
+  }
+  return null
 }
 
 function validateEntries(managerRole, entries, missionStage = '') {
