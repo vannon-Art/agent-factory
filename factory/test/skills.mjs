@@ -394,6 +394,32 @@ try {
   } finally {
     try { fsPI.rmSync(habitFixture, { recursive: true, force: true }) } catch {}
   }
+
+  // --- 14. Atomisierung: Research, Arbeitspakete, mechanische Vorpruefung -
+  const atomizer = await import('../lib/atomizer.mjs')
+  const atomFixture = fsPI.mkdtempSync(pathPI.join(osPI.tmpdir(), 'factory-atom-'))
+  try {
+    fsPI.mkdirSync(pathPI.join(atomFixture, 'src'), { recursive: true })
+    fsPI.writeFileSync(pathPI.join(atomFixture, 'src', 'helper.mjs'), 'export const helper = 42\n')
+    fsPI.writeFileSync(pathPI.join(atomFixture, 'src', 'widget.mjs'), "import { helper } from './helper.mjs'\nexport const answer = helper\n")
+    fsPI.writeFileSync(pathPI.join(atomFixture, 'src', 'broken.mjs'), "import { nope } from './missing.mjs'\nexport const broken = nope\n")
+    const research = atomizer.researchProject(atomFixture, ['answer'])
+    const answerHit = research.hits.find((h) => h.file === 'src/widget.mjs' && h.kind === 'export')
+    ok('atom.research_finds_export', Boolean(answerHit), research.hits.map((h) => `${h.file}:${h.kind}`).join(',') || 'none')
+    const result = atomizer.atomizeProject({ root: atomFixture, goal: 'Widget aendern', changedFiles: ['src/widget.mjs', 'src/broken.mjs', 'src/nope.mjs'] })
+    const byScope = Object.fromEntries(result.packages.map((p) => [p.scope[0], p]))
+    ok('atom.packages_per_file', result.packages.length === 3 && byScope['src/widget.mjs'].rights.includes('write:src/widget.mjs'), String(result.packages.length))
+    ok('atom.precheck_pass', byScope['src/widget.mjs'].precheck.ok === true, JSON.stringify(byScope['src/widget.mjs'].precheck.checks.map((c) => c.status)))
+    const brokenChecks = byScope['src/broken.mjs'].precheck
+    ok('atom.precheck_detects_missing_import', brokenChecks.ok === false && brokenChecks.checks.some((c) => c.name === 'imports-resolve' && c.status === 'fail'), JSON.stringify(brokenChecks.checks.map((c) => c.status)))
+    const nopeChecks = byScope['src/nope.mjs'].precheck
+    ok('atom.precheck_unknown_not_pass', nopeChecks.ok === false && nopeChecks.checks.some((c) => c.status === 'unknown'), JSON.stringify(nopeChecks.checks.map((c) => c.status)))
+    ok('atom.acceptance_and_evidence', byScope['src/widget.mjs'].acceptance.length >= 3 && byScope['src/widget.mjs'].evidenceRequired === true, byScope['src/widget.mjs'].id)
+    const fetchedRun = atomizer.getAtomizeRun(result.id)
+    ok('atom.run_persisted', fetchedRun?.summary?.packages === 3, fetchedRun?.id || 'none')
+  } finally {
+    try { fsPI.rmSync(atomFixture, { recursive: true, force: true }) } catch {}
+  }
 } finally {
   // Testaufbau: Fehler absichtlich ignoriert
   try { rmSync(TMP, { recursive: true, force: true }) } catch {}
