@@ -187,6 +187,15 @@ body { min-height: 100dvh; }
 .n-feed-filters select, .n-target-row select { font: inherit; color: var(--ink-primary); background: rgba(35, 23, 16, .7); border: 1px solid var(--stage-line); border-radius: 8px; padding: .3rem .5rem; min-height: var(--tap); max-width: 100%; }
 .n-choice-row { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
 .n-choice-row select { max-width: 15rem; }
+/* Workspace-Panel (Sitzungen der Runtime) */
+.n-ws-panel { position: fixed; top: 4.4rem; right: .7rem; z-index: 60; width: min(24rem, calc(100vw - 1.4rem)); display: grid; gap: .6rem; padding: .8rem; border-radius: 14px; border: 1px solid var(--stage-line); background: rgba(27, 20, 15, .97); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); }
+.n-ws-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.n-ws-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; max-height: 46dvh; overflow-y: auto; }
+.n-ws-list li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .45rem .55rem; border: 1px solid var(--stage-line); border-radius: 10px; }
+.n-ws-list li.is-current { border-color: var(--accent-cyan); }
+.n-ws-list span { display: block; font-size: .78rem; color: var(--ink-secondary); }
+.n-ws-create { display: grid; gap: .35rem; }
+.n-ws-create input { font: inherit; font-size: 16px; color: var(--ink-primary); background: rgba(35, 23, 16, .7); border: 1px solid var(--stage-line); border-radius: 8px; padding: .45rem .55rem; min-height: var(--tap); width: 100%; }
 /* Inspector-Tabs der Charakter-Karte */
 .n-card-tabs { display: flex; flex-wrap: wrap; gap: .35rem; padding: .2rem 0 .45rem; }
 .n-card-tab { border-radius: 999px; padding: .3rem .8rem; border: 1px solid var(--stage-line); background: transparent; color: var(--ink-secondary); }
