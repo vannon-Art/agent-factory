@@ -14642,7 +14642,122 @@ function Pr() {
 		]
 	});
 }
-function Fr({ open: e, onClose: t, view: n, status: r, progression: i, board: a, forum: o, agents: s, health: c }) {
+function Fr() {
+	let [e, t] = (0, _.useState)([]), [n, r] = (0, _.useState)(""), [i, a] = (0, _.useState)("fast"), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)(!1), [u, d] = (0, _.useState)(null), f = async () => {
+		try {
+			let e = await j("/api/habits");
+			t(e.patterns || []), r(e.warning || ""), d(null);
+		} catch (e) {
+			d(e.message);
+		}
+	};
+	(0, _.useEffect)(() => {
+		f();
+	}, []);
+	let p = async (e, t) => {
+		l(!0), d(null);
+		try {
+			await j(e, {
+				method: "POST",
+				body: JSON.stringify(t)
+			}), await f();
+		} catch (e) {
+			d(e.message);
+		} finally {
+			l(!1);
+		}
+	};
+	return /* @__PURE__ */ (0, I.jsxs)("section", {
+		className: "n-tech-policy",
+		"aria-label": "Arbeitsmuster",
+		children: [
+			/* @__PURE__ */ (0, I.jsxs)("p", { children: [
+				/* @__PURE__ */ (0, I.jsx)("b", { children: "Arbeitsmuster." }),
+				" ",
+				e.length ? `${e.length} Muster · ${e.filter((e) => e.verified).length} verifiziert — Kandidaten sind unverifiziert, bis echte Bestätigungen vorliegen.` : "Noch keine Muster erkannt."
+			] }),
+			/* @__PURE__ */ (0, I.jsxs)("div", {
+				className: "n-row",
+				children: [
+					/* @__PURE__ */ (0, I.jsx)("button", {
+						type: "button",
+						className: "n-ghost",
+						disabled: c,
+						onClick: () => p("/api/habits/precalibrate", {}),
+						children: "Precalibration"
+					}),
+					/* @__PURE__ */ (0, I.jsxs)("label", {
+						className: "n-check",
+						children: [/* @__PURE__ */ (0, I.jsx)("input", {
+							type: "checkbox",
+							checked: o,
+							onChange: (e) => s(e.target.checked)
+						}), "Skillset erlaubt"]
+					}),
+					/* @__PURE__ */ (0, I.jsxs)("select", {
+						"aria-label": "Analyseumfang",
+						value: i,
+						onChange: (e) => a(e.target.value),
+						children: [
+							/* @__PURE__ */ (0, I.jsx)("option", {
+								value: "fast",
+								children: "Fast"
+							}),
+							/* @__PURE__ */ (0, I.jsx)("option", {
+								value: "deep",
+								children: "Deep"
+							}),
+							/* @__PURE__ */ (0, I.jsx)("option", {
+								value: "full",
+								children: "Full"
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, I.jsx)("button", {
+						type: "button",
+						className: "n-primary",
+						disabled: c || !o,
+						onClick: () => p("/api/habits/skillset", {
+							scope: i,
+							consent: !0
+						}),
+						children: "Skillset anlegen"
+					})
+				]
+			}),
+			n ? /* @__PURE__ */ (0, I.jsx)("p", {
+				className: "n-note",
+				children: n
+			}) : null,
+			u ? /* @__PURE__ */ (0, I.jsx)("p", {
+				className: "n-note n-note-bad",
+				role: "status",
+				children: u
+			}) : null,
+			e.length ? /* @__PURE__ */ (0, I.jsx)("ul", {
+				className: "n-ws-list",
+				children: e.slice(0, 10).map((e) => /* @__PURE__ */ (0, I.jsxs)("li", { children: [/* @__PURE__ */ (0, I.jsxs)("div", { children: [/* @__PURE__ */ (0, I.jsx)("b", { children: e.name }), /* @__PURE__ */ (0, I.jsxs)("span", { children: [
+					e.verified ? "verifiziert" : "Kandidat",
+					" · ",
+					e.source,
+					" · ",
+					e.ticker.occurrences,
+					"× gesehen · Schwelle ",
+					e.ticker.effectiveThreshold,
+					" · Herkunft ",
+					e.provenance?.kind || "unbekannt"
+				] })] }), e.verified ? null : /* @__PURE__ */ (0, I.jsx)("button", {
+					type: "button",
+					className: "n-ghost",
+					disabled: c,
+					onClick: () => p("/api/habits/" + encodeURIComponent(e.id) + "/verify", { note: "manuell aus der Technik-Ansicht geprüft" }),
+					children: "Verifizieren"
+				})] }, e.id))
+			}) : null
+		]
+	});
+}
+function Ir({ open: e, onClose: t, view: n, status: r, progression: i, board: a, forum: o, agents: s, health: c }) {
 	let l = (0, _.useRef)(null);
 	if ((0, _.useEffect)(() => {
 		e && l.current?.focus();
@@ -14723,6 +14838,7 @@ function Fr({ open: e, onClose: t, view: n, status: r, progression: i, board: a,
 				]
 			}),
 			/* @__PURE__ */ (0, I.jsx)(Pr, {}),
+			/* @__PURE__ */ (0, I.jsx)(Fr, {}),
 			/* @__PURE__ */ (0, I.jsx)("ul", {
 				className: "n-tech-sources",
 				"aria-label": "Quellen-Zusammenfassung",
@@ -14736,7 +14852,7 @@ function Fr({ open: e, onClose: t, view: n, status: r, progression: i, board: a,
 	});
 }
 // factory/web/neu/Settings.jsx
-function Ir({ open: e, onClose: t, settings: n, onChange: r, onRestartOnboarding: i }) {
+function Lr({ open: e, onClose: t, settings: n, onChange: r, onRestartOnboarding: i }) {
 	let a = (0, _.useRef)(null);
 	return (0, _.useEffect)(() => {
 		e && a.current?.focus();
@@ -14843,7 +14959,7 @@ function Ir({ open: e, onClose: t, settings: n, onChange: r, onRestartOnboarding
 	}) : null;
 }
 // factory/web/neu/character-lore.mjs
-var Lr = Object.freeze({
+var Rr = Object.freeze({
 	orchestrator: {
 		name: "Shinon",
 		motive: "Ordnung, die auch dann hält, wenn niemand hinsieht.",
@@ -14965,8 +15081,8 @@ var Lr = Object.freeze({
 		]
 	}
 });
-function Rr(e, t, n) {
-	let r = Lr[e];
+function zr(e, t, n) {
+	let r = Rr[e];
 	if (r) return r;
 	let i = n?.archetype || "Rolle im Betrieb";
 	return {
@@ -14984,12 +15100,12 @@ function Rr(e, t, n) {
 	};
 }
 // factory/web/neu/agent-card-model.mjs
-var zr = /* @__PURE__ */ new Set([
+var Br = /* @__PURE__ */ new Set([
 	"shinon",
 	"vannon",
 	"lhytaria",
 	"lillith"
-]), Br = {
+]), Vr = {
 	laeuft: "arbeitet",
 	wartet: "wartet",
 	blockiert: "blockiert",
@@ -14997,7 +15113,7 @@ var zr = /* @__PURE__ */ new Set([
 	fertig: "fertig",
 	sonstig: "unbekannt",
 	idle: "ruht"
-}, Vr = {
+}, Hr = {
 	laeuft: "⚙",
 	wartet: "⏳",
 	blockiert: "!",
@@ -15006,7 +15122,7 @@ var zr = /* @__PURE__ */ new Set([
 	sonstig: "·",
 	idle: "·"
 };
-function Hr(e) {
+function Ur(e) {
 	let t = D(e), n = re[ne[t] || t] || re[t] || null, r = de(e);
 	if (!n) return [r.name + " traegt die Rolle " + t + " im Betrieb.", "Fuer diese Rolle ist keine Gattung im Cast hinterlegt; die Karte beschreibt deshalb nur, wofuer sie ansprechbar ist."];
 	let [i, a, o] = n.marks, s = ue(e);
@@ -15017,8 +15133,8 @@ function Hr(e) {
 		r.perspective ? "Blick auf die Arbeit: " + r.perspective + "." : "Die Figur arbeitet in ihrer Rolle, nicht daneben."
 	];
 }
-function Ur(e) {
-	let t = D(e), n = ne[t] || t, r = zr.has(n), i = A(e), a = (e, t, a) => r ? {
+function Wr(e) {
+	let t = D(e), n = ne[t] || t, r = Br.has(n), i = A(e), a = (e, t, a) => r ? {
 		key: e,
 		situation: t,
 		src: "/ui/state-" + n + "-" + e + "-cut.png",
@@ -15043,7 +15159,7 @@ function Ur(e) {
 		a("done", "Erfolg", "Zustandspose aus dem Store: Abschluss.")
 	];
 }
-var Wr = {
+var Gr = {
 	laeuft: 0,
 	wartet: 1,
 	blockiert: 2,
@@ -15051,11 +15167,11 @@ var Wr = {
 	fertig: 4,
 	sonstig: 5
 };
-function Gr(e, t) {
-	let n = Array.isArray(t) ? t : [], r = D(e), i = n.filter((e) => D(e.role) === r);
-	return i.sort((e, t) => (Wr[F(e.state)] ?? 9) - (Wr[F(t.state)] ?? 9)), i[0] || null;
-}
 function Kr(e, t) {
+	let n = Array.isArray(t) ? t : [], r = D(e), i = n.filter((e) => D(e.role) === r);
+	return i.sort((e, t) => (Gr[F(e.state)] ?? 9) - (Gr[F(t.state)] ?? 9)), i[0] || null;
+}
+function qr(e, t) {
 	let n = (e?.roles?.[D(t)] || e?.roles?.[t] || null)?.skillPool || null;
 	return (Array.isArray(n?.skills) ? n.skills : []).map((e) => ({
 		id: e.id || e.skillKey || e.name,
@@ -15071,7 +15187,7 @@ function Kr(e, t) {
 		secret: !!e.isSecretPower
 	}));
 }
-function qr(e, t) {
+function Jr(e, t) {
 	let n = Array.isArray(e) ? e : [], r = D(t), i = n.find((e) => D(e.role) === r) || null, a = i?.model || i?.status?.model || null, o = i?.provider || i?.status?.provider || null;
 	return {
 		agentId: i?.id || null,
@@ -15082,7 +15198,7 @@ function qr(e, t) {
 		label: a || o ? [o, a].filter(Boolean).join(" · ") : "nicht gemeldet"
 	};
 }
-function Jr(e, t, n) {
+function Yr(e, t, n) {
 	let r = Array.isArray(e) ? e : [], i = D(t);
 	if (!n) return {
 		team: null,
@@ -15105,15 +15221,15 @@ function Jr(e, t, n) {
 		teammates: o.slice(0, 12)
 	};
 }
-var Yr = /* @__PURE__ */ new Set([
+var Xr = /* @__PURE__ */ new Set([
 	"queued",
 	"waiting",
 	"claimed",
 	"running",
 	"blocked"
-]), Xr = (e) => !!(e && Yr.has(String(e.state)));
-function Zr({ role: e, jobs: t = [], progression: n = null, agents: r = [] } = {}) {
-	let i = D(e), a = Gr(e, t), o = Xr(a), s = a ? F(a.state) : "idle", c = n?.roles?.[i] || n?.roles?.[e] || null, l = c?.level ?? null, u = c?.xp ?? null, d = c?.nextThreshold ?? null, f = qr(r, e), p = re[ne[i] || i] || re[i] || null, m = Rr(i, de(e), p);
+]), Zr = (e) => !!(e && Xr.has(String(e.state)));
+function Qr({ role: e, jobs: t = [], progression: n = null, agents: r = [] } = {}) {
+	let i = D(e), a = Kr(e, t), o = Zr(a), s = a ? F(a.state) : "idle", c = n?.roles?.[i] || n?.roles?.[e] || null, l = c?.level ?? null, u = c?.xp ?? null, d = c?.nextThreshold ?? null, f = Jr(r, e), p = re[ne[i] || i] || re[i] || null, m = zr(i, de(e), p);
 	return {
 		role: e,
 		canonicalRole: i,
@@ -15134,11 +15250,11 @@ function Zr({ role: e, jobs: t = [], progression: n = null, agents: r = [] } = {
 		xp: u,
 		next: d,
 		progress: l !== null && d !== null && d > 0 && u !== null ? Math.min(100, Math.round(u / d * 100)) : null,
-		skills: Kr(n, e),
+		skills: qr(n, e),
 		state: {
 			group: s,
-			word: Br[s] || Br.sonstig,
-			symbol: Vr[s] || "·",
+			word: Vr[s] || Vr.sonstig,
+			symbol: Hr[s] || "·",
 			raw: a?.state || null
 		},
 		job: a ? {
@@ -15148,8 +15264,8 @@ function Zr({ role: e, jobs: t = [], progression: n = null, agents: r = [] } = {
 			priority: a.priority ?? null
 		} : null,
 		provider: f,
-		lore: Hr(e),
-		gallery: Ur(e),
+		lore: Ur(e),
+		gallery: Wr(e),
 		story: m,
 		fullBody: Zt(e) ? Qt(e, s === "idle" ? "idle" : s) : null,
 		open: o,
@@ -15167,28 +15283,28 @@ function Zr({ role: e, jobs: t = [], progression: n = null, agents: r = [] } = {
 			reason: e.reason,
 			xp: e.xpDelta
 		})) : [],
-		relations: Jr(r, e, f.team),
+		relations: Yr(r, e, f.team),
 		milestones: Array.isArray(c?.milestones) ? c.milestones : []
 	};
 }
-var Qr = (e) => "factory.ui.agentchat." + D(e);
-function $r(e, t) {
+var $r = (e) => "factory.ui.agentchat." + D(e);
+function ei(e, t) {
 	try {
-		let n = e?.getItem(Qr(t)), r = n ? JSON.parse(n) : [];
+		let n = e?.getItem($r(t)), r = n ? JSON.parse(n) : [];
 		return Array.isArray(r) ? r.slice(-60) : [];
 	} catch {
 		return [];
 	}
 }
-function ei(e, t, n) {
+function ti(e, t, n) {
 	try {
-		return e?.setItem(Qr(t), JSON.stringify((n || []).slice(-60))), !0;
+		return e?.setItem($r(t), JSON.stringify((n || []).slice(-60))), !0;
 	} catch {
 		return !1;
 	}
 }
 // factory/web/neu/AgentCard.jsx
-function ti({ tiles: e }) {
+function ni({ tiles: e }) {
 	let [t, n] = (0, _.useState)(0), [r, i] = (0, _.useState)({}), a = (0, _.useRef)(null), o = e[t], s = (t) => n((n) => (n + t + e.length) % e.length);
 	return (0, _.useEffect)(() => {
 		for (let t of e) {
@@ -15280,8 +15396,8 @@ function ti({ tiles: e }) {
 		]
 	});
 }
-function ni({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage: a, onPrefill: o, onSent: s, onOpenAgent: c }) {
-	let l = (0, _.useMemo)(() => Zr({
+function ri({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage: a, onPrefill: o, onSent: s, onOpenAgent: c }) {
+	let l = (0, _.useMemo)(() => Qr({
 		role: e,
 		jobs: t,
 		progression: n,
@@ -15291,9 +15407,9 @@ function ni({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage
 		t,
 		n,
 		r
-	]), u = typeof window < "u" ? window.localStorage : null, [d, f] = (0, _.useState)(() => $r(u, e)), [p, m] = (0, _.useState)(""), [h, g] = (0, _.useState)(!1), [v, y] = (0, _.useState)(null), [b, x] = (0, _.useState)(!1), [S, ee] = (0, _.useState)("details"), [C, w] = (0, _.useState)(null), [te, T] = (0, _.useState)(null), ne = (0, _.useRef)(null), E = (0, _.useRef)(null);
+	]), u = typeof window < "u" ? window.localStorage : null, [d, f] = (0, _.useState)(() => ei(u, e)), [p, m] = (0, _.useState)(""), [h, g] = (0, _.useState)(!1), [v, y] = (0, _.useState)(null), [b, x] = (0, _.useState)(!1), [S, ee] = (0, _.useState)("details"), [C, w] = (0, _.useState)(null), [te, T] = (0, _.useState)(null), ne = (0, _.useRef)(null), E = (0, _.useRef)(null);
 	(0, _.useEffect)(() => {
-		f($r(u, e)), ee("details");
+		f(ei(u, e)), ee("details");
 	}, [e]), (0, _.useEffect)(() => {
 		let e = !0, t = l.provider.agentId || l.canonicalRole;
 		return j("/api/relation?actorId=" + encodeURIComponent(t)).then((t) => {
@@ -15322,7 +15438,7 @@ function ni({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage
 		return document.addEventListener("keydown", e), () => document.removeEventListener("keydown", e);
 	}, [i]);
 	let re = (t) => {
-		f(t), ei(typeof window < "u" ? window.localStorage : null, e, t);
+		f(t), ti(typeof window < "u" ? window.localStorage : null, e, t);
 	}, ie = async (t) => {
 		let n = String(t || "").trim();
 		if (!n || h || !l.canWrite) return;
@@ -15335,12 +15451,12 @@ function ni({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage
 		};
 		re([...d, r]), m(""), y(null), g(!0);
 		try {
-			await a(l.job.id, n), re([...$r(window.localStorage, e).filter((e) => e.id !== r.id), {
+			await a(l.job.id, n), re([...ei(window.localStorage, e).filter((e) => e.id !== r.id), {
 				...r,
 				status: "sent"
 			}]), s?.(e, n);
 		} catch (t) {
-			re([...$r(window.localStorage, e).filter((e) => e.id !== r.id), {
+			re([...ei(window.localStorage, e).filter((e) => e.id !== r.id), {
 				...r,
 				status: "failed",
 				error: t.message
@@ -15488,7 +15604,7 @@ function ni({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage
 							]
 						})]
 					}),
-					/* @__PURE__ */ (0, I.jsx)(ti, { tiles: l.gallery }),
+					/* @__PURE__ */ (0, I.jsx)(ni, { tiles: l.gallery }),
 					/* @__PURE__ */ (0, I.jsxs)("section", {
 						className: "n-card-stats",
 						"aria-label": "Fortschritt",
@@ -15827,20 +15943,20 @@ function ni({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage
 	});
 }
 // factory/web/neu/Onboarding.jsx
-var ri = "factory.ui.onboarding.done", ii = "Prüfe die Ablage und nenne in drei Sätzen den Stand der Oberfläche.";
-function ai(e = null) {
+var ii = "factory.ui.onboarding.done", ai = "Prüfe die Ablage und nenne in drei Sätzen den Stand der Oberfläche.";
+function oi(e = null) {
 	try {
-		return (e || (typeof localStorage < "u" ? localStorage : null))?.getItem(ri) === "1";
+		return (e || (typeof localStorage < "u" ? localStorage : null))?.getItem(ii) === "1";
 	} catch {
 		return !1;
 	}
 }
-function oi(e, t = null) {
+function si(e, t = null) {
 	try {
-		(t || (typeof localStorage < "u" ? localStorage : null))?.setItem(ri, e ? "1" : "0");
+		(t || (typeof localStorage < "u" ? localStorage : null))?.setItem(ii, e ? "1" : "0");
 	} catch {}
 }
-function si({ onPrefill: e, onClose: t }) {
+function ci({ onPrefill: e, onClose: t }) {
 	let [n, r] = (0, _.useState)(0), i = (0, _.useRef)(null), a = y[n];
 	(0, _.useEffect)(() => {
 		i.current?.focus();
@@ -15850,7 +15966,7 @@ function si({ onPrefill: e, onClose: t }) {
 		return document.addEventListener("keydown", e), () => document.removeEventListener("keydown", e);
 	}, []);
 	let o = (n) => {
-		oi(!0), t?.(), n && e?.(ii);
+		si(!0), t?.(), n && e?.(ai);
 	};
 	if (!a) return null;
 	let s = n >= y.length - 1;
@@ -15933,8 +16049,8 @@ function si({ onPrefill: e, onClose: t }) {
 	});
 }
 // factory/web/neu/recorder.mjs
-var ci = "factory.ui.record.script";
-function li(e) {
+var li = "factory.ui.record.script";
+function ui(e) {
 	if (!e || e === document.body) return null;
 	let t = e.getAttribute?.("role"), n = e.getAttribute?.("aria-label"), r = (e.innerText || e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40), i = e.tagName.toLowerCase();
 	if (n) return `page.getByRole('${t || "button"}', { name: '${n.replace(/'/g, "\\'")}' })`;
@@ -15946,14 +16062,14 @@ function li(e) {
 	}
 	return r ? `page.getByText('${r.replace(/'/g, "\\'")}', { exact: false }).first()` : `page.locator('${i}')`;
 }
-function ui(e = "") {
+function di(e = "") {
 	try {
 		return new URLSearchParams(e).get("record") === "1";
 	} catch {
 		return !1;
 	}
 }
-function di(e = []) {
+function fi(e = []) {
 	return [
 		"// Playwright-Aufnahme aus der Editor-Preview (recorder.mjs).",
 		"// Wiedergabe: node artifacts/recordings/<name>.spec.js",
@@ -15970,7 +16086,7 @@ function di(e = []) {
 		""
 	].join("\n");
 }
-function fi({ onAction: e } = {}) {
+function pi({ onAction: e } = {}) {
 	if (typeof document > "u") return null;
 	let t = [], n = (n) => {
 		let r = {
@@ -15979,41 +16095,41 @@ function fi({ onAction: e } = {}) {
 		};
 		t.push(r);
 		try {
-			localStorage.setItem(ci, JSON.stringify(t));
+			localStorage.setItem(li, JSON.stringify(t));
 		} catch {}
 		e?.(r, t);
 	}, r = (e) => {
 		let t = e.target.closest?.("button, a, [role=\"button\"], textarea, input, select");
 		if (!t) return;
-		let r = li(t);
+		let r = ui(t);
 		r && (t.tagName === "TEXTAREA" || t.tagName, n(`await ${r}.click();`));
 	}, i = (e) => {
 		let t = e.target;
 		if (t.tagName !== "TEXTAREA" && t.tagName !== "INPUT") return;
-		let r = li(t);
+		let r = ui(t);
 		r && t.value && n(`await ${r}.fill(''); // Wert nicht aufgezeichnet`);
 	};
 	return document.addEventListener("click", r, !0), document.addEventListener("change", i, !0), {
 		actions: t,
 		stop() {
-			return document.removeEventListener("click", r, !0), document.removeEventListener("change", i, !0), di(t);
+			return document.removeEventListener("click", r, !0), document.removeEventListener("change", i, !0), fi(t);
 		},
-		script: () => di(t)
+		script: () => fi(t)
 	};
 }
-function pi(e = null) {
+function mi(e = null) {
 	try {
-		let t = (e || (typeof localStorage < "u" ? localStorage : null))?.getItem(ci);
-		return t ? di(JSON.parse(t)) : "";
+		let t = (e || (typeof localStorage < "u" ? localStorage : null))?.getItem(li);
+		return t ? fi(JSON.parse(t)) : "";
 	} catch {
 		return "";
 	}
 }
 // factory/web/neu/use-recorder.mjs
-function mi() {
-	let [e, t] = (0, _.useState)(() => ui(typeof window < "u" ? window.location.search : "")), [n, r] = (0, _.useState)(0), i = (0, _.useRef)(null);
+function hi() {
+	let [e, t] = (0, _.useState)(() => di(typeof window < "u" ? window.location.search : "")), [n, r] = (0, _.useState)(0), i = (0, _.useRef)(null);
 	return (0, _.useEffect)(() => {
-		if (e) return i.current = fi({ onAction: (e, t) => r(t.length) }), () => {
+		if (e) return i.current = pi({ onAction: (e, t) => r(t.length) }), () => {
 			i.current?.stop(), i.current = null;
 		};
 	}, [e]), {
@@ -16023,7 +16139,7 @@ function mi() {
 			t((e) => e && (r(0), !1));
 		}, []),
 		downloadScript: (0, _.useCallback)(() => {
-			let e = i.current?.script() || pi();
+			let e = i.current?.script() || mi();
 			if (!e) return;
 			let t = new Blob([e], { type: "text/javascript" }), n = URL.createObjectURL(t), r = document.createElement("a");
 			r.href = n, r.download = "ui-markierung.spec.js", r.click(), URL.revokeObjectURL(n);
@@ -16035,7 +16151,7 @@ Object.freeze([
 	"stage",
 	"overlay"
 ]);
-var hi = Object.freeze([
+var gi = Object.freeze([
 	Object.freeze({
 		id: "chat",
 		label: "Chat",
@@ -16074,7 +16190,7 @@ var hi = Object.freeze([
 	})
 ]);
 // factory/web/neu/Boot.jsx
-function gi({ health: e, onRetry: t }) {
+function _i({ health: e, onRetry: t }) {
 	let n = e.error ? "Daemon antwortet nicht: " + e.error : e.data ? `Daemon verbunden · Port ${e.data.port ?? "unbekannt"} · Datenbank ${e.data.db ? "geöffnet" : "unbekannt"}` : "Daemon wird geprüft …";
 	return /* @__PURE__ */ (0, I.jsxs)("div", {
 		className: "n-boot",
@@ -16108,26 +16224,26 @@ function gi({ health: e, onRetry: t }) {
 	});
 }
 // factory/web/neu/NeuApp.jsx
-var _i = {
+var vi = {
 	session: "factory.ui.session",
 	messages: "factory.ui.messages"
-}, vi = (e, t) => {
+}, yi = (e, t) => {
 	try {
 		let n = localStorage.getItem(e);
 		return n ? JSON.parse(n) : t;
 	} catch {
 		return t;
 	}
-}, yi = (e, t) => {
+}, bi = (e, t) => {
 	try {
 		localStorage.setItem(e, JSON.stringify(t));
 	} catch {}
 };
-function bi() {
-	let [e, t] = (0, _.useState)(!1), [n, r] = (0, _.useState)("chat"), [i, a] = (0, _.useState)(!1), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)(() => ht()), [u, d] = (0, _.useState)(() => !ai()), f = Xe(e, (e) => y({
+function xi() {
+	let [e, t] = (0, _.useState)(!1), [n, r] = (0, _.useState)("chat"), [i, a] = (0, _.useState)(!1), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)(() => ht()), [u, d] = (0, _.useState)(() => !oi()), f = Xe(e, (e) => y({
 		tone: "bad",
 		text: "Sitzung nicht angelegt: " + e.message
-	})), [p, m] = (0, _.useState)(() => vi(_i.messages, [])), [h, g] = (0, _.useState)([]), [v, y] = (0, _.useState)(null), [b, x] = (0, _.useState)(!1), [S, ee] = (0, _.useState)({}), [C, w] = (0, _.useState)(null), [te, T] = (0, _.useState)(null), ne = (0, _.useRef)(null), E = (0, _.useCallback)((e) => {
+	})), [p, m] = (0, _.useState)(() => yi(vi.messages, [])), [h, g] = (0, _.useState)([]), [v, y] = (0, _.useState)(null), [b, x] = (0, _.useState)(!1), [S, ee] = (0, _.useState)({}), [C, w] = (0, _.useState)(null), [te, T] = (0, _.useState)(null), ne = (0, _.useRef)(null), E = (0, _.useCallback)((e) => {
 		e && (ne.current = typeof document < "u" ? document.activeElement : null, T(e));
 	}, []), re = (0, _.useCallback)(() => {
 		T(null);
@@ -16135,7 +16251,7 @@ function bi() {
 		setTimeout(() => {
 			e && e.isConnected && e.focus?.();
 		}, 0);
-	}, []), [ie, ae] = (0, _.useState)(!1), [oe, D] = (0, _.useState)(""), { recording: O, recordCount: se, toggleRecording: ce, downloadScript: le } = mi(), k = _t(c, nt()), ue = (0, _.useCallback)((e) => {
+	}, []), [ie, ae] = (0, _.useState)(!1), [oe, D] = (0, _.useState)(""), { recording: O, recordCount: se, toggleRecording: ce, downloadScript: le } = hi(), k = _t(c, nt()), ue = (0, _.useCallback)((e) => {
 		l((t) => gt({
 			...t,
 			...e
@@ -16151,7 +16267,7 @@ function bi() {
 			};
 		}
 	}, [de.data, de.error]), (0, _.useEffect)(() => {
-		yi(_i.messages, p.slice(-200));
+		bi(vi.messages, p.slice(-200));
 	}, [p]);
 	let Ie = N.filter((e) => F(e.state) === "fertig" || F(e.state) === "blockiert" || F(e.state) === "fehler").map((e) => e.id + ":" + e.state).slice(-4).join(",");
 	(0, _.useEffect)(() => {
@@ -16326,7 +16442,7 @@ function bi() {
 	return /* @__PURE__ */ (0, I.jsxs)("div", {
 		className: "n-app" + (ze ? " is-stage" : "") + (Ne ? " is-low-power" : ""),
 		children: [
-			e ? null : /* @__PURE__ */ (0, I.jsx)(gi, {
+			e ? null : /* @__PURE__ */ (0, I.jsx)(_i, {
 				health: de,
 				onRetry: () => window.location.reload()
 			}),
@@ -16532,7 +16648,7 @@ function bi() {
 			/* @__PURE__ */ (0, I.jsx)("nav", {
 				className: "n-nav",
 				"aria-label": "Ansichten",
-				children: hi.map((e) => /* @__PURE__ */ (0, I.jsxs)("button", {
+				children: gi.map((e) => /* @__PURE__ */ (0, I.jsxs)("button", {
 					type: "button",
 					className: "n-tab" + (n === e.id ? " is-on" : ""),
 					"aria-current": n === e.id ? "page" : void 0,
@@ -16544,7 +16660,7 @@ function bi() {
 					]
 				}, e.id))
 			}),
-			/* @__PURE__ */ (0, I.jsx)(Fr, {
+			/* @__PURE__ */ (0, I.jsx)(Ir, {
 				open: i,
 				onClose: () => a(!1),
 				view: n,
@@ -16555,22 +16671,22 @@ function bi() {
 				agents: _e,
 				health: de
 			}),
-			/* @__PURE__ */ (0, I.jsx)(Ir, {
+			/* @__PURE__ */ (0, I.jsx)(Lr, {
 				open: o,
 				onClose: () => s(!1),
 				settings: c,
 				onChange: ue,
 				onRestartOnboarding: () => {
-					s(!1), oi(!1), d(!0);
+					s(!1), si(!1), d(!0);
 				}
 			}),
-			u && e ? /* @__PURE__ */ (0, I.jsx)(si, {
+			u && e ? /* @__PURE__ */ (0, I.jsx)(ci, {
 				onPrefill: (e) => {
 					D(e), r("chat");
 				},
 				onClose: () => d(!1)
 			}) : null,
-			te ? /* @__PURE__ */ (0, I.jsx)(ni, {
+			te ? /* @__PURE__ */ (0, I.jsx)(ri, {
 				role: te,
 				jobs: N,
 				progression: j.data,
@@ -16587,17 +16703,17 @@ function bi() {
 	});
 }
 // factory/web/main.jsx
-var xi = null;
-function Si(e) {
+var Si = null;
+function Ci(e) {
 	if (!e) throw Error("Mount-Container fehlt");
-	if (xi) try {
-		xi.unmount();
+	if (Si) try {
+		Si.unmount();
 	} catch {}
-	return e.innerHTML = "", xi = (0, v.createRoot)(e), xi.render(/* @__PURE__ */ (0, I.jsx)(bi, {})), { unmount: () => {
+	return e.innerHTML = "", Si = (0, v.createRoot)(e), Si.render(/* @__PURE__ */ (0, I.jsx)(xi, {})), { unmount: () => {
 		try {
-			xi?.unmount();
+			Si?.unmount();
 		} catch {}
-		xi = null;
+		Si = null;
 	} };
 }
-export { bi as NeuApp, Si as mountL4App };
+export { xi as NeuApp, Ci as mountL4App };

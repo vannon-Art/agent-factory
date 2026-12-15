@@ -252,4 +252,24 @@ export const SKILLS_SQL = `
   );
   CREATE INDEX IF NOT EXISTS test_runs_plan ON test_runs(plan_id, started_at);
 
+  -- Habit Skills: vom Nutzer/Projekt besessene Arbeitsmuster (getrennt
+  -- von Agenteninstanzen). Ticker wird nur durch echte Ereignisse
+  -- fortgeschrieben; eigene Ausfuehrungen verstaerken nie das Muster.
+  CREATE TABLE IF NOT EXISTS habit_patterns (
+    id TEXT PRIMARY KEY,
+    project_key TEXT NOT NULL,
+    pattern_key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    source TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'candidate',
+    provenance_json TEXT NOT NULL DEFAULT '{}',
+    ticker_json TEXT NOT NULL DEFAULT '{}',
+    threshold_base INTEGER NOT NULL DEFAULT 5,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(project_key, pattern_key)
+  );
+  CREATE INDEX IF NOT EXISTS habit_patterns_project ON habit_patterns(project_key, status);
+  CREATE INDEX IF NOT EXISTS habit_patterns_key ON habit_patterns(pattern_key);
+
 `

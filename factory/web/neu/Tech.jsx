@@ -85,6 +85,72 @@ function ProjectSection() {
   )
 }
 
+// Arbeitsmuster (Habit Skills): Kandidaten bleiben unverifiziert, bis
+// echte Bestaetigungen und eine Evidenz-Notiz vorliegen. Die
+// Skillset-Erstellung fragt vorher ausdruecklich und zeigt die
+// Kostenwarnung; die lokale Quellenanalyse loest hier keinen
+// Modellaufruf aus.
+function HabitsSection() {
+  const [patterns, setPatterns] = useState([])
+  const [warning, setWarning] = useState('')
+  const [scope, setScope] = useState('fast')
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+
+  const load = async () => {
+    try {
+      const data = await req('/api/habits')
+      setPatterns(data.patterns || [])
+      setWarning(data.warning || '')
+      setError(null)
+    } catch (failure) { setError(failure.message) }
+  }
+  useEffect(() => { void load() }, [])
+
+  const act = async (path, body) => {
+    setBusy(true); setError(null)
+    try { await req(path, { method: 'POST', body: JSON.stringify(body) }); await load() }
+    catch (failure) { setError(failure.message) } finally { setBusy(false) }
+  }
+
+  return (
+    <section className="n-tech-policy" aria-label="Arbeitsmuster">
+      <p><b>Arbeitsmuster.</b> {patterns.length ? `${patterns.length} Muster · ${patterns.filter((p) => p.verified).length} verifiziert — Kandidaten sind unverifiziert, bis echte Bestätigungen vorliegen.` : 'Noch keine Muster erkannt.'}</p>
+      <div className="n-row">
+        <button type="button" className="n-ghost" disabled={busy} onClick={() => act('/api/habits/precalibrate', {})}>Precalibration</button>
+        <label className="n-check">
+          <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+          Skillset erlaubt
+        </label>
+        <select aria-label="Analyseumfang" value={scope} onChange={(event) => setScope(event.target.value)}>
+          <option value="fast">Fast</option>
+          <option value="deep">Deep</option>
+          <option value="full">Full</option>
+        </select>
+        <button type="button" className="n-primary" disabled={busy || !consent} onClick={() => act('/api/habits/skillset', { scope, consent: true })}>Skillset anlegen</button>
+      </div>
+      {warning ? <p className="n-note">{warning}</p> : null}
+      {error ? <p className="n-note n-note-bad" role="status">{error}</p> : null}
+      {patterns.length ? (
+        <ul className="n-ws-list">
+          {patterns.slice(0, 10).map((pattern) => (
+            <li key={pattern.id}>
+              <div>
+                <b>{pattern.name}</b>
+                <span>{pattern.verified ? 'verifiziert' : 'Kandidat'} · {pattern.source} · {pattern.ticker.occurrences}× gesehen · Schwelle {pattern.ticker.effectiveThreshold} · Herkunft {pattern.provenance?.kind || 'unbekannt'}</span>
+              </div>
+              {!pattern.verified ? (
+                <button type="button" className="n-ghost" disabled={busy} onClick={() => act('/api/habits/' + encodeURIComponent(pattern.id) + '/verify', { note: 'manuell aus der Technik-Ansicht geprüft' })}>Verifizieren</button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  )
+}
+
 export function Tech({ open, onClose, view, status, progression, board, forum, agents, health }) {
   const closeRef = useRef(null)
   useEffect(() => {
@@ -125,6 +191,7 @@ export function Tech({ open, onClose, view, status, progression, board, forum, a
         <p className="n-note">Alles andere ist fail-closed: rot heißt rot, auch auf <code>main</code>.</p>
       </section>
       <ProjectSection />
+      <HabitsSection />
       <ul className="n-tech-sources" aria-label="Quellen-Zusammenfassung">
         {payload.quellen.map((entry) => (
           <li key={entry.pfad}><code>{entry.pfad}</code><span>{sourceSummary(entry)}</span></li>
