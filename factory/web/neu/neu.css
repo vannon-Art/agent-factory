@@ -192,6 +192,12 @@ body { min-height: 100dvh; }
 /* Fortschrittsbalken je Skill (progressPct der Runtime, ehrlich nur wenn gemeldet) */
 .n-skill-prog { display: block; height: .45rem; border: 1px solid var(--stage-line); border-radius: 999px; overflow: hidden; background: rgba(35, 23, 16, .7); margin-top: .25rem; }
 .n-skill-prog > i { display: block; height: 100%; background: var(--fig-accent, var(--accent-cyan)); }
+/* Aufklappbares Job-Detail in der Quest-Ansicht */
+.n-job-detail { border-top: 1px solid var(--stage-line); margin-top: .5rem; padding-top: .5rem; display: grid; gap: .4rem; }
+.n-job-detail dl { display: grid; gap: .2rem; margin: 0; }
+.n-job-detail dt { font-family: var(--font-mono), monospace; font-size: .7rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }
+.n-job-detail dd { margin: 0; font-size: .88rem; overflow-wrap: anywhere; }
+.n-job-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .85rem; background: rgba(35, 23, 16, .55); border: 1px solid var(--stage-line); border-radius: 10px; padding: .5rem .6rem; margin: 0; max-height: 12rem; overflow: auto; }
 @media (max-width: 719px) {
   /* Filter gestapelt lassen (kein horizontales Überlaufen), nur kompakter:
      die Nachrichtenliste bekommt den Platz zurück. */
