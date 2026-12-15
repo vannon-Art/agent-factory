@@ -66,12 +66,15 @@ export function stageRoleProblem(stage, role) {
   const allowed = STAGE_ROLES[id]
   if (!Array.isArray(allowed) || !allowed.length) return null
   const wanted = String(role || '').toLowerCase()
+  // Arbeitsrollen zuerst: evil-twin ist zugleich Pruefrolle und Manager.
+  // Die Manager-Liste darf eine ausdruecklich erlaubte Arbeitsrolle nicht
+  // aussperren, sonst findet plan-review ihren eigenen Falsifikator nicht.
+  if (allowed.includes(wanted)) return null
   if (MANAGER_ROLES.has(wanted)) {
     const managers = STAGE_MANAGER_ROLES[id]
     if (!managers || managers.includes(wanted)) return null
     return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager: ${managers.join(', ')})`
   }
-  if (allowed.includes(wanted)) return null
   return `Rolle ${wanted} arbeitet nicht in Stufe ${id}; erlaubt: ${allowed.join(', ')} (Manager als Zwischenebene)`
 }
 
