@@ -3,7 +3,8 @@
 import { portraitSrc, poolIdFor } from '/ui/cast.js'
 
 // Nur diese Rollen haben freigegebene Zustandsposen im Store. Jenova hat
-// keinen Lock; sie bleibt bei ihrer Büste (und wird nicht geliehen).
+// noch kein freigegebenes Bild; ihre Büste ist das neutrale Rollen-Glyph
+// aus cast.js (nie ein Proto-Gesicht, nie eine andere Figur).
 const FIGURE_ART = new Set(['shinon', 'vannon', 'lhytaria', 'lillith'])
 // Pose folgt dem echten Zustand: kein Bild zeigt etwas, das nicht gilt.
 const POSE = {

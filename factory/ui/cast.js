@@ -300,8 +300,27 @@ export function poolIdFor(role) {
   return ROLE_PORTRAIT[key] || POOL[hashOf(key) % POOL.length]
 }
 
+// Neutrales Rollen-Glyph fuer Pools ohne freigegebenes Produktionsbild.
+// Erzeugt im Code (kein Laden zur Laufzeit, kein geliehenes Gesicht).
+// Funktionsdeklaration statt Konstante: portraitById wird beim Modulaufbau
+// (Zeile ~255, Cast-Listen) schon gerufen — eine Konstante waere im TDZ.
+function unreleasedGlyph() {
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'
+    + '<rect width="512" height="512" fill="#241a10"/>'
+    + '<circle cx="256" cy="256" r="150" fill="none" stroke="#caa76d" stroke-width="14"/>'
+    + '<text x="256" y="324" text-anchor="middle" font-family="Georgia, serif" font-size="200" fill="#ecdfc2">?</text>'
+    + '</svg>',
+  )
+}
+
 export function portraitById(poolId) {
   const id = POOL.includes(poolId) ? poolId : 'runner'
+  // Jenova hat noch kein freigegebenes Produktionsbild: agent-jenova.png ist
+  // nur store-prototype aus proto/ und gehoert nicht in die Produktion.
+  // Bis zur Freigabe (factory-assets 497a76c) zeigt die UI das neutrale
+  // Glyph; das Gesicht einer anderen Figur wird nie geliehen.
+  if (id === 'jenova') return unreleasedGlyph()
   return '/ui/agent-' + id + '.png'
 }
 
