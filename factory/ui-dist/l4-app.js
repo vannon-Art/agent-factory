@@ -10977,7 +10977,7 @@ function Jt(e, t, n, r = !1) {
 		let o = i.get(a.from), s = i.get(a.to);
 		if (!o || !s) continue;
 		let c = t.selectedEdge === (a.id || a.from + a.to), l = s.role ? de(s.role) : "rgba(220,255,74,0.55)";
-		e.strokeStyle = c ? "rgba(246,240,231,0.85)" : a.flow ? l : "rgba(150,135,118,0.25)", e.lineWidth = c ? 3 : a.flow ? 2 : 1, e.beginPath(), e.moveTo(o.x, o.y);
+		e.strokeStyle = c ? "rgba(246,240,231,0.85)" : a.flow ? l : "rgba(200,180,160,0.55)", e.lineWidth = c ? 3 : a.flow ? 2 : 1.6, e.beginPath(), e.moveTo(o.x, o.y);
 		let u = (o.x + s.x) / 2, d = (o.y + s.y) / 2 - 18;
 		if (e.quadraticCurveTo(u, d, s.x, s.y), a.flow && !r && (e.setLineDash([6, 6]), e.lineDashOffset = -(t.time || 0) * Nt.dashPxPerSec), e.stroke(), e.setLineDash([]), a.flow) {
 			for (let t = 0; t < 2; t += 1) {
@@ -11014,20 +11014,21 @@ function Yt(e, t, n, r, i, a, o, s, c) {
 	}
 }
 function Xt(e, t, n, r, i) {
-	for (let a of [...t.graph.nodes].sort(wt)) {
-		let o = Tt(a.depth), s = (a.radius || 16) * o, c = qt[a.state] || qt.idle, l = a.state === "laeuft" || a.state === "wartet" || a.state === "blockiert", u = !i && l ? Math.sin(t.time * .9 + (a.phase || 0)) * .05 + .05 : 0, d = t.speakingId === a.id;
-		n < 1 && !i && (e.globalAlpha = .28 * (1 - n), e.beginPath(), e.arc(a.x, a.y, s + n * 26, 0, Math.PI * 2), e.strokeStyle = c, e.lineWidth = 1.2, e.stroke(), e.globalAlpha = 1), e.save(), e.globalAlpha = .22 + o * .5, e.fillStyle = "rgba(13,8,5,0.55)", e.beginPath(), e.ellipse(a.x, a.y + s * .9, s * 1.25, s * .36, 0, 0, Math.PI * 2), e.fill(), e.globalAlpha = 1;
-		let f = !i && l ? Math.sin(t.time * Nt.bobHz + (a.phase || 0)) * Nt.bobPx * o : 0;
-		e.save(), e.translate(0, f), Yt(e, a, s, c, u, r, i, t.time, d), e.font = "11px \"JetBrains Mono\", monospace", e.fillStyle = a.kind === "guild" ? "rgba(216,203,184,0.9)" : "rgba(246,240,231,0.95)", e.textAlign = "center";
-		let p = a.kind === "figure" ? a.y + s + 15 : a.y - s - 8, m = a.kind === "guild" ? a.label + " · " + a.count : a.kind === "quest" ? r === a.id ? String(a.label || "").slice(0, 28) : a.state === "laeuft" ? `${String(a.label || "").slice(0, 18)}${String(a.label || "").length > 18 ? "…" : ""}` : "" : String(a.label || "").slice(0, 14);
-		if (m) {
-			let n = e.measureText(m).width / 2;
-			if (!t.graph.nodes.some((e) => e === a || e.kind !== "figure" ? !1 : Math.abs(e.x - a.x) < n + 18 && Math.abs(e.y - a.y) < s + 22)) {
-				if (a.kind === "figure" || a.kind === "quest" && a.state === "laeuft") {
+	let a = [...t.graph.nodes].reverse().find((e) => e.kind === "quest")?.id;
+	for (let o of [...t.graph.nodes].sort(wt)) {
+		let s = Tt(o.depth), c = (o.radius || 16) * s, l = qt[o.state] || qt.idle, u = o.state === "laeuft" || o.state === "wartet" || o.state === "blockiert", d = !i && u ? Math.sin(t.time * .9 + (o.phase || 0)) * .05 + .05 : 0, f = t.speakingId === o.id;
+		n < 1 && !i && (e.globalAlpha = .28 * (1 - n), e.beginPath(), e.arc(o.x, o.y, c + n * 26, 0, Math.PI * 2), e.strokeStyle = l, e.lineWidth = 1.2, e.stroke(), e.globalAlpha = 1), e.save(), e.globalAlpha = .22 + s * .5, e.fillStyle = "rgba(13,8,5,0.55)", e.beginPath(), e.ellipse(o.x, o.y + c * .9, c * 1.25, c * .36, 0, 0, Math.PI * 2), e.fill(), e.globalAlpha = 1;
+		let p = !i && u ? Math.sin(t.time * Nt.bobHz + (o.phase || 0)) * Nt.bobPx * s : 0;
+		e.save(), e.translate(0, p), Yt(e, o, c, l, d, r, i, t.time, f), e.font = "11px \"JetBrains Mono\", monospace", e.fillStyle = o.kind === "guild" ? "rgba(216,203,184,0.9)" : "rgba(246,240,231,0.95)", e.textAlign = "center";
+		let m = o.kind === "figure" ? o.y + c + 15 : o.y - c - 8, h = o.kind === "guild" ? o.label + " · " + o.count : o.kind === "quest" ? r === o.id ? String(o.label || "").slice(0, 28) : o.state === "laeuft" ? `${String(o.label || "").slice(0, 18)}${String(o.label || "").length > 18 ? "…" : ""}` : o.id === a ? `${String(o.label || "").slice(0, 14)}${String(o.label || "").length > 14 ? "…" : ""}` : "" : String(o.label || "").slice(0, 14);
+		if (h) {
+			let n = e.measureText(h).width / 2;
+			if (!t.graph.nodes.some((e) => e === o || e.kind !== "figure" ? !1 : Math.abs(e.x - o.x) < n + 18 && Math.abs(e.y - o.y) < c + 22)) {
+				if (o.kind === "figure" || o.kind === "quest" && (o.state === "laeuft" || o.id === a)) {
 					let t = n * 2 + 16;
-					e.beginPath(), e.roundRect(a.x - t / 2, p - 11, t, 18, 9), e.fillStyle = "rgba(22,14,9,0.92)", e.fill(), e.strokeStyle = a.role ? de(a.role) : c, e.lineWidth = 1, e.stroke(), e.fillStyle = "rgba(246,240,231,0.95)";
+					e.beginPath(), e.roundRect(o.x - t / 2, m - 11, t, 18, 9), e.fillStyle = "rgba(22,14,9,0.92)", e.fill(), e.strokeStyle = o.role ? de(o.role) : l, e.lineWidth = 1, e.stroke(), e.fillStyle = "rgba(246,240,231,0.95)";
 				}
-				e.fillText(m, a.x, p + 1);
+				e.fillText(h, o.x, m + 1);
 			}
 		}
 		e.restore(), e.restore();
@@ -12796,7 +12797,11 @@ function $n({ status: e, fx: t, enter: n, reduced: r = !1, lowPower: i = !1, boa
 					children: ["Werkstatt ", /* @__PURE__ */ (0, M.jsx)("small", { children: C === 1 ? "1 Auftrag läuft" : C + " Aufträge laufen" })]
 				}), /* @__PURE__ */ (0, M.jsxs)("span", {
 					className: "n-scene-live" + (C ? "" : " is-idle"),
-					children: [/* @__PURE__ */ (0, M.jsx)("i", { "aria-hidden": "true" }), C ? "läuft" : w ? "Takt" : "ruht"]
+					children: [
+						/* @__PURE__ */ (0, M.jsx)("i", { "aria-hidden": "true" }),
+						"Bühne · ",
+						C ? "läuft" : w ? "Takt" : "ruht"
+					]
 				})]
 			}),
 			/* @__PURE__ */ (0, M.jsx)(Qt, {
