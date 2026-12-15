@@ -222,14 +222,16 @@ function protectedCandidate(candidate, { rootAbs, rootReal, cwdAbs }) {
     const rel = relOf(rootAbs, full)
     if (isProtectedPath(rel)) return rel
   }
-  if (isAbsoluteProtectedPath(full)) return relOf(rootAbs, full) || full
+  // Absolute Liste nur ausserhalb des Baums: ein Klon unter factory/data
+  // ist innen ueber seine relativen Namen geschuetzt, nicht als Ganzes.
+  if (!insideRoot(rootAbs, full) && isAbsoluteProtectedPath(full)) return relOf(rootAbs, full) || full
   const real = realNearest(full)
   if (real) {
     if (insideRoot(rootReal, real)) {
       const rel = relOf(rootReal, real)
       if (isProtectedPath(rel)) return rel
     }
-    if (isAbsoluteProtectedPath(real)) return relOf(rootAbs, real) || real
+    if (!insideRoot(rootReal, real) && isAbsoluteProtectedPath(real)) return relOf(rootAbs, real) || real
   }
   return ''
 }
@@ -242,14 +244,14 @@ function writeProtectedCandidate(candidate, { rootAbs, rootReal, cwdAbs }) {
     const rel = relOf(rootAbs, full)
     if (isWriteProtectedPath(rel)) return rel
   }
-  if (isAbsoluteWriteProtectedPath(full)) return relOf(rootAbs, full) || full
+  if (!insideRoot(rootAbs, full) && isAbsoluteWriteProtectedPath(full)) return relOf(rootAbs, full) || full
   const real = realNearest(full)
   if (real) {
     if (insideRoot(rootReal, real)) {
       const rel = relOf(rootReal, real)
       if (isWriteProtectedPath(rel)) return rel
     }
-    if (isAbsoluteWriteProtectedPath(real)) return relOf(rootAbs, real) || real
+    if (!insideRoot(rootReal, real) && isAbsoluteWriteProtectedPath(real)) return relOf(rootAbs, real) || real
   }
   return ''
 }
@@ -301,14 +303,14 @@ function protectedCwd(cwd, rootAbs, rootReal) {
     const rel = relOf(rootAbs, full)
     if (isProtectedPath(rel)) return rel
   }
-  if (isAbsoluteProtectedPath(full)) return full
+  if (!insideRoot(rootAbs, full) && isAbsoluteProtectedPath(full)) return full
   const real = realNearest(full)
   if (real) {
     if (insideRoot(rootReal, real)) {
       const rel = relOf(rootReal, real)
       if (isProtectedPath(rel)) return rel
     }
-    if (isAbsoluteProtectedPath(real)) return real
+    if (!insideRoot(rootReal, real) && isAbsoluteProtectedPath(real)) return real
   }
   return ''
 }

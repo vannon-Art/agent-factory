@@ -5,7 +5,7 @@ import { get } from './db.mjs'
 import { dispatchJobs } from './dispatch.mjs'
 import { repairChild, releaseChild, runApprovedTest } from './self-repair.mjs'
 import {
-  isAbsoluteProtectedPath, isAbsoluteWriteProtectedPath,
+  isAbsoluteProtectedPath,
   isProtectedPath, isWriteProtectedPath, isWalkSkipped,
 } from './paths.mjs'
 import { WRITE_ROLES } from './domain/hierarchy.mjs'
@@ -35,7 +35,12 @@ function inside(root, full) {
 function assertWritableReal(realPath, rootReal) {
   if (!inside(rootReal, realPath)) throw new Error('Pfad ausserhalb des Workspaces (Symlink)')
   const rel = path.relative(rootReal, realPath).split(path.sep).join('/')
-  if (isProtectedPath(rel) || isWriteProtectedPath(rel) || isAbsoluteWriteProtectedPath(realPath) || isAbsoluteProtectedPath(realPath)) {
+  // Keine absolute Schutzliste hier: realPath liegt per Pruefung oben im
+  // Arbeitsbaum. Ist der Baum selbst ein Klon unter factory/data, wuerde
+  // die absolute Liste den Baum als Ganzes sperren und kein relativer
+  // Schutz mehr greifen muessen. Die relativen Listen schuetzen die
+  // geschuetzten Namen innerhalb jedes Baums.
+  if (isProtectedPath(rel) || isWriteProtectedPath(rel)) {
     throw new Error(`Pfad ist gesperrt: ${rel}`)
   }
 }
@@ -51,7 +56,12 @@ async function resolveSafe(rel, root = ROOT) {
     throw error
   })
   const realNormalized = real ? path.relative(rootReal, real).split(path.sep).join('/') : normalized
-  if (isProtectedPath(normalized) || isProtectedPath(realNormalized) || isAbsoluteProtectedPath(real || lexical)) {
+  // Die absolute Schutzliste greift nur ausserhalb des Arbeitsbaums: ein
+  // Baum unter factory/data (GitHub-Klon) ist innen ueber die relativen
+  // Namen geschuetzt, nicht als Ganzes. Ein Symlink nach draussen faellt
+  // weiter der inside-Pruefung unten zum Opfer.
+  if (isProtectedPath(normalized) || isProtectedPath(realNormalized)
+    || (real && !inside(rootReal, real) && isAbsoluteProtectedPath(real))) {
     throw new Error(`Pfad ist gesperrt: ${normalized}`)
   }
   if (real && !inside(rootReal, real)) throw new Error('Pfad ausserhalb des Workspaces (Symlink)')
@@ -301,7 +311,9 @@ async function runTool(name, args = {}, context = {}) {
         const full = path.join(dir, e.name)
         const rel = path.relative(root, full).split(path.sep).join('/')
         if (isWalkSkipped(rel) || isWalkSkipped(e.name)) continue
-        if (isProtectedPath(rel) || isAbsoluteProtectedPath(full)) continue
+        // Kein absoluter Schutz: die Suche laeuft ab dem Arbeitsbaum; ein
+        // Baum unter factory/data waere sonst komplett unsichtbar.
+        if (isProtectedPath(rel)) continue
         if (e.isDirectory()) {
           await walk(path.join(dir, e.name))
           continue

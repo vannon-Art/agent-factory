@@ -19,7 +19,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { mkdtempSync, mkdirSync, existsSync, writeFileSync, symlinkSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, existsSync, writeFileSync, symlinkSync, rmSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const execFileAsync = promisify(execFile)
@@ -202,6 +202,27 @@ await prepareTurn(repoTurn)
 ok('job_repo.turn_binds_worktree',
   repoTurn.job.factoryWorktree === path.resolve(cloneDir) && repoTurn.job.workspaceRoot === path.resolve(cloneDir),
   `worktree=${repoTurn.job.factoryWorktree}, root=${repoTurn.job.workspaceRoot}`)
+// Lesen im gebundenen Klon: echte Klone liegen unter factory/data und sind
+// dort absolut geschuetzt — relativ zum Arbeitsbaum darf das die Lesewege
+// nicht sperren, sonst sieht der Editor seine eigenen Zieldateien nicht.
+// Der Probe-Klon steht deshalb bewusst unter factory/data wie ein echter.
+const dataClone = path.join(ROOT, 'factory', 'data', 'github', 'repos', 'probe-lesezugriff')
+mkdirSync(path.join(dataClone, 'src'), { recursive: true })
+writeFileSync(path.join(dataClone, 'src', 'feature.mjs'), 'export function doThing() { return "neu" }\n')
+const repoReadCtx = { role: 'editor', workspaceRoot: dataClone, factoryWorktree: dataClone, approvals: ['edit'] }
+const repoRead = await execTool('read_file', { path: 'src/feature.mjs' }, repoReadCtx).catch((error) => ({ error: error.message }))
+ok('job_repo.read_inside_clone', String(repoRead?.text || '').includes('doThing'),
+  `error=${repoRead?.error || ''}`)
+const repoList = await execTool('list_dir', { path: '.' }, repoReadCtx).catch((error) => ({ error: error.message }))
+ok('job_repo.list_inside_clone', Array.isArray(repoList?.entries) && repoList.entries.includes('src/'),
+  `error=${repoList?.error || ''}, entries=${JSON.stringify(repoList?.entries)}`)
+const repoSearch = await execTool('search_code', { pattern: 'doThing' }, repoReadCtx).catch((error) => ({ error: error.message }))
+ok('job_repo.search_inside_clone', (repoSearch?.hits || []).length > 0,
+  `error=${repoSearch?.error || ''}, hits=${(repoSearch?.hits || []).length}`)
+const repoShell = await execTool('shell', { command: 'ls src' }, repoReadCtx).catch((error) => ({ error: error.message }))
+ok('job_repo.shell_inside_clone', repoShell?.ok === true && String(repoShell.stdout || '').includes('feature.mjs'),
+  `error=${repoShell?.error || ''}, stdout=${String(repoShell?.stdout || '').slice(0, 80)}`)
+rmSync(dataClone, { recursive: true, force: true })
 
 // --- 5./6. Loeschen braucht Bestaetigung im Request -------------------------
 const res = () => ({
