@@ -1746,6 +1746,7 @@ export const REQUIRED = {
     "result.real_missing_key_allowed",
     "result.review_role_not_touched",
     "result.trace_counts_real_writes",
+    "result.trace_counts_writes_in_workspace",
     "result.trace_ignores_other_job",
     "result.wired_in_contract_path",
   ],

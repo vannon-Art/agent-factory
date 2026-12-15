@@ -350,14 +350,14 @@ try {
   const histRes = fakeHttpRes()
   await histHandler({ req: { method: 'GET', headers: {}, url: '/x' }, res: histRes, url: new URL('http://127.0.0.1/api/debug/history?limit=2'), route: '/api/debug/history' })
   let histBody2 = null
-  try { histBody2 = JSON.parse(histRes.body || 'null') } catch {}
+  try { histBody2 = JSON.parse(histRes.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debugroute.history_latest_window', histRes.status === 200 && histBody2.events.map((e) => e.seq).join(',') === '4,5' && histBody2.count === 5, JSON.stringify(histBody2?.events?.map((e) => e.seq)))
   const manyRows = Array.from({ length: 2500 }, (_, i) => ({ seq: i + 1, at: nowIso, type: 'tool.call', data: '{"jobId":"j1"}' }))
   const capHandler = createDebugHandler({ recorder: rec, fetchHistory: async () => manyRows })
   const capRes = fakeHttpRes()
   await capHandler({ req: { method: 'GET', headers: {}, url: '/x' }, res: capRes, url: new URL('http://127.0.0.1/api/debug/history?limit=5000'), route: '/api/debug/history' })
   let capBody = null
-  try { capBody = JSON.parse(capRes.body || 'null') } catch {}
+  try { capBody = JSON.parse(capRes.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debugroute.history_cap_2000', capBody?.events?.length === 2000 && capBody.events[capBody.events.length - 1].seq === 2500 && capBody.count === 2500, `len=${capBody?.events?.length}`)
   const cfgGet = await callRoute('/api/debug/config')
   let cfgBody = null
@@ -370,7 +370,7 @@ try {
   const jobRes2 = fakeHttpRes()
   await jobHandler({ req: { method: 'GET', headers: {}, url: '/api/debug/job?id=j1' }, res: jobRes2, url: new URL('http://127.0.0.1/api/debug/job?id=j1'), route: '/api/debug/job' })
   let jobBody2 = null
-  try { jobBody2 = JSON.parse(jobRes2.body || 'null') } catch {}
+  try { jobBody2 = JSON.parse(jobRes2.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debugroute.job_whitelist', jobRes2.status === 200 && jobBody2?.job?.task === 't' && !JSON.stringify(jobBody2).includes('SENSITIVE') && !JSON.stringify(jobBody2).includes('SECRET-KEY') && jobBody2?.job?.contract?.ok === true)
   const editorHandler = createDebugHandler({
     recorder: rec,
@@ -386,7 +386,7 @@ try {
     req.emit('end')
     await pending
     let parsed = null
-    try { parsed = JSON.parse(res.body || 'null') } catch {}
+    try { parsed = JSON.parse(res.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
     return { res, parsed }
   }
   const created = await postJson(editorHandler, '/api/debug/job', { role: 'editor', task: 'Fixe den Roundtrip' })
@@ -455,7 +455,7 @@ try {
   const auditRes = fakeHttpRes()
   await editorHandler({ req: { method: 'GET', headers: {}, url: '/api/debug/stats' }, res: auditRes, url: new URL('http://127.0.0.1/api/debug/stats'), route: '/api/debug/stats' })
   let auditBody = null
-  try { auditBody = JSON.parse(auditRes.body || 'null') } catch {}
+  try { auditBody = JSON.parse(auditRes.body || 'null') } catch { /* Testaufbau: ungueltiges JSON bleibt null */ }
   check('debugroute.editor_audit_log', Array.isArray(auditBody?.audit) && auditBody.audit.some((e) => e.action === 'job.create') && auditBody.audit.some((e) => e.action === 'job.task.edit'))
   check('debugserver.port_resolution', resolveDebugPort({}, 7717) === 7718 && resolveDebugPort({ FACTORY_DEBUG_PORT: '7901' }, 7717) === 7901)
   const dbg = await startDebugServer({ recorder: rec, port: 0, host: '127.0.0.1', getSnapshot: () => ({ debug: true, marker: 'srv' }) })

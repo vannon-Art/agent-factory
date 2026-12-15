@@ -1,0 +1,160 @@
+diff --git a/packages/wakusei/src/merge/index.test.ts b/packages/wakusei/src/merge/index.test.ts
+index cda9718..75060aa 100644
+--- a/packages/wakusei/src/merge/index.test.ts
++++ b/packages/wakusei/src/merge/index.test.ts
+@@ -450,6 +450,54 @@ export const listPosts=os.route({method:'GET',path:'/posts'}).handler(async({inp
+ })
+ `)
+   })
++
++  it('keeps an expression-bodied arrow handler across re-generation', () => {
++    const userEdited = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++import {readA} from '../repo.js'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({})).handler(async () => readA())
++`
++    const generated = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({id:z.string()})).handler(async({input})=>{})
++`
++    const first = mergeProcedureFile(userEdited, generated)
++    expect(first).toBe(
++      "import {os} from '@orpc/server'\n" +
++        "import * as z from 'zod/v4'\n" +
++        "import {readA} from '../repo.js'\n" +
++        '\n' +
++        "export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({id:z.string()})).handler(async () => readA())\n",
++    )
++    const second = mergeProcedureFile(first, generated)
++    expect(second).toBe(first)
++  })
++
++  it('keeps a named handler reference across re-generation', () => {
++    const userEdited = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++import {myHandler} from '../handlers.js'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({})).handler(myHandler)
++`
++    const generated = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({id:z.string()})).handler(async({input})=>{})
++`
++    const first = mergeProcedureFile(userEdited, generated)
++    expect(first).toBe(
++      "import {os} from '@orpc/server'\n" +
++        "import * as z from 'zod/v4'\n" +
++        "import {myHandler} from '../handlers.js'\n" +
++        '\n' +
++        "export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({id:z.string()})).handler(myHandler)\n",
++    )
++    const second = mergeProcedureFile(first, generated)
++    expect(second).toBe(first)
++  })
+ })
+ 
+ describe('procedureNames', () => {
+diff --git a/packages/wakusei/src/merge/index.ts b/packages/wakusei/src/merge/index.ts
+index 87f345a..1fd7ecd 100644
+--- a/packages/wakusei/src/merge/index.ts
++++ b/packages/wakusei/src/merge/index.ts
+@@ -130,20 +130,27 @@ function findCall(procedure: Procedure, method: string) {
+   return procedure.calls.find((entry) => entry.method === method)?.call
+ }
+ 
+-function handlerBodyOf(
+-  call: CallExpression | undefined,
+-): BlockStatement | FunctionBody | undefined {
+-  const arg = call?.arguments[0]
+-  if (arg?.type === 'ArrowFunctionExpression') {
+-    return arg.body.type === 'BlockStatement' ? arg.body : undefined
+-  }
+-  return arg?.type === 'FunctionExpression' ? (arg.body ?? undefined) : undefined
+-}
+-
+ function isStubBody(body: string) {
+   return body.replaceAll(/\s/gu, '') === '{}'
+ }
+ 
++/**
++ * The text to carry from a user's handler call into the generated statement.
++ * Block-bodied arrows/functions contribute the inner block; expression-bodied
++ * arrows and bare identifiers contribute their full argument text.
++ */
++function handlerBodyText(code: string, handlerCall: CallExpression | undefined): string {
++  const arg = handlerCall?.arguments[0]
++  if (arg?.type === 'ArrowFunctionExpression') {
++    return arg.body.type === 'BlockStatement' ? textOf(code, arg.body) : textOf(code, arg)
++  }
++  if (arg?.type === 'FunctionExpression') {
++    return arg.body !== undefined ? textOf(code, arg.body) : textOf(code, arg)
++  }
++  if (arg?.type === 'Identifier') return textOf(code, arg)
++  return '{}'
++}
++
+ function extractCustomization(source: Source, procedure: Procedure): Customization {
+   const { code } = source
+   const handlerCall = findCall(procedure, 'handler')
+@@ -155,16 +162,19 @@ function extractCustomization(source: Source, procedure: Procedure): Customizati
+     }))
+   const postHandler =
+     handlerCall === undefined ? '' : code.slice(handlerCall.end, procedure.statement.end).trimEnd()
+-  const body = handlerBodyOf(handlerCall)
+   return {
+-    handlerBody: body === undefined ? '{}' : textOf(code, body),
++    handlerBody: handlerBodyText(code, handlerCall),
+     useNodes,
+     postHandler,
+   }
+ }
+ 
+ function hasUserCode(custom: Customization) {
+-  return !isStubBody(custom.handlerBody) || custom.useNodes.length > 0 || custom.postHandler !== ''
++  return (
++    !isStubBody(custom.handlerBody) ||
++    custom.useNodes.length > 0 ||
++    custom.postHandler !== ''
++  )
+ }
+ 
+ /** Re-applies the user's `.use()` calls, handler body and post-handler calls to a generated statement. */
+@@ -185,14 +195,30 @@ function mergeChain(source: Source, procedure: Procedure, custom: Customization)
+     const pos = callee.property.start - 1 - start
+     return [{ start: pos, end: pos, insert: useNode.text }]
+   })
+-  const body = isStubBody(custom.handlerBody)
+-    ? undefined
+-    : handlerBodyOf(findCall(procedure, 'handler'))
++  const generatedArg = findCall(procedure, 'handler')?.arguments[0]
++  let replaceNode: Node | undefined
++  if (!isStubBody(custom.handlerBody) && generatedArg !== undefined) {
++    // Block body (text starts with '{'): replace only the inner block of the
++    // generated handler. Expression body or identifier: replace the whole
++    // generated argument so the user's form is preserved.
++    const isBlock = custom.handlerBody.trimStart().startsWith('{')
++    if (isBlock) {
++      if (generatedArg.type === 'ArrowFunctionExpression') {
++        replaceNode = generatedArg.body.type === 'BlockStatement' ? generatedArg.body : generatedArg
++      } else if (generatedArg.type === 'FunctionExpression' && generatedArg.body !== undefined) {
++        replaceNode = generatedArg.body
++      } else {
++        replaceNode = generatedArg
++      }
++    } else {
++      replaceNode = generatedArg
++    }
++  }
+   const replacements = [
+     ...useInsertions,
+-    ...(body === undefined
++    ...(replaceNode === undefined
+       ? []
+-      : [{ start: body.start - start, end: body.end - start, insert: custom.handlerBody }]),
++      : [{ start: replaceNode.start - start, end: replaceNode.end - start, insert: custom.handlerBody }]),
+   ].toSorted((a, b) => b.start - a.start)
+   const merged = replacements.reduce(
+     (text, rep) => `${text.slice(0, rep.start)}${rep.insert}${text.slice(rep.end)}`,

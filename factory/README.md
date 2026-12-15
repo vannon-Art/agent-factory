@@ -1,20 +1,20 @@
 # factory — lokaler Daemon
 
-Ein Prozess, ein Worker-Pool (Default 3, bis 8), SQLite je Workspace.
+Ein Prozess, ein Worker-Pool laut `factory/config.json`, SQLite je Workspace.
 Rollen aus `factory/roles`, Skills aus `skill/`, Contracts aus
 `factory/contracts`. Standardadresse: `http://127.0.0.1:7717`.
-Keine Laufzeit-Abhängigkeiten außer Node ≥ 24.15 (`node:sqlite`).
+Keine Laufzeit-Abhängigkeiten außer Node (`node:sqlite`); die Mindestversion steht in `package.json` (`engines`).
 
-Diese Datei ist das Betreiber-Handbuch des Daemons. Sie führt **keine**
-zweite Mechanik und keinen zweiten Messstand — was hier steht, verweist
-auf die kanonischen Dokumente, statt sie zu kopieren:
+Diese Datei beschreibt Betrieb, Start und HTTP-Schnittstelle des Daemons.
+Details verweisen auf die kanonischen Dokumente, statt sie zu kopieren:
 
 | Frage | Wahrheit steht in |
 |---|---|
 | Betrieb, Start, HTTP, Grenzen | diese Datei |
 | Providerprofile und Modelle | [`providers/README.md`](providers/README.md) |
 | Interne Hooks und Rechte | [`hooks/README.md`](hooks/README.md) |
-| Leitstand-Design | [`ui/DESIGN.md`](ui/DESIGN.md) |
+| Systemarchitektur | [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) |
+| UI — aktueller Stand | [`../docs/UI-ARCHITECTURE.md`](../docs/UI-ARCHITECTURE.md) |
 | Skill-Format | [`skill/README.md`](skill/README.md) |
 | Besetzung, Rollen, Identitäten | [`identities.csv`](identities.csv) und [`ui/cast.js`](ui/cast.js) |
 
@@ -30,12 +30,16 @@ npm run dev:ui                     # Vite-Dev-Server (proxyt API auf den Daemon)
 
 ## Assets
 
-- Bilder liegen nicht im Paket. Sie kommen aus dem Asset-Store-Repository,
-  nachdem sie sichtgeprüft wurden. Die erwarteten Namen ergeben sich aus
-  `ui/cast.js` und `web/ui/assets.js` (`agent-*`, `state-*`, `room-*`,
-  `prop-*`, `guild-*`). Fehlt ein Bild, zeigen Avatare Initialen und die Bühne
-  bleibt leer; es wird kein Bild erfunden. Nach dem Abruf prüft
-  `npm run assets:check` die Dateien und das Format der Bühnenfassung.
+- Der Asset-Store [vannon-Art/factory-assets](https://github.com/vannon-Art/factory-assets) ist eine
+  optionale Bezugsquelle; die Nutzung ist freiwillig. Aktuell liegen die Bilder unter `ui/`; Herkunft,
+  konkrete Store-Dateien und Prototypstatus stehen in
+  [`ui/ASSET-CREDITS.md`](ui/ASSET-CREDITS.md) und maschinenlesbar in
+  [`ui/ASSET-SOURCES.json`](ui/ASSET-SOURCES.json).
+- Die erwarteten Namen ergeben sich aus `ui/cast.js` und
+  `web/neu/portraits.js` (`agent-*`, `state-*`, `room-*`, `prop-*`,
+  `guild-*`). Fehlt ein Bild, zeigen Avatare Initialen oder Silhouetten; es
+  wird kein Bild erfunden. `npm run assets:check` prüft die aktuell erwarteten
+  Dateien und Formate.
 
 Für den Browser-E2E einmalig `npm run test:ui:install` und
 `npm run test:ui:libs` ausführen.
@@ -83,14 +87,14 @@ nie als Rohtext des Modells.
 
 Annehmen, zerlegen, delegieren, ausführen, prüfen, bewerten: Ein Auftrag
 wird in der Intake-Leiter entschieden (direkt antworten, ein kurzer Job oder
-eine siebenstufige Mission), von Rollen mit Werkzeugrechten ausgeführt und
+eine gestufte Mission), von Rollen mit Werkzeugrechten ausgeführt und
 gegen seinen Contract geprüft. Freigaben, Zustände, Routing-Entscheidungen
 und Evidenz gehören der Runtime, nicht dem Prompt.
 
 ## HTTP
 
-Die API ist die einzige Schnittstelle der UI (Loopback, Token- und
-Origin-Gates; Fehlerform `{ error, code, feld?, nextAction? }`):
+Die UI spricht über die API (Loopback, Token- und Origin-Gates; Fehlerform
+`{ error, code, feld?, nextAction? }`):
 
 - `GET /api/health` — Bereit vor/nach dem Boot (`503 booting` bis `ready`).
 - Sessions & Chat: `GET/POST /api/sessions`, Nachrichten, Archiv/Wiederherstellen/Löschen (Löschen braucht `confirm=1`).

@@ -13,7 +13,7 @@ process.env.FACTORY_WORKERS = '0'
 const { missingInputProblem, measurementProblem, resultEvidenceProblem } = await import('../lib/domain/result-evidence.mjs')
 const { successfulWritesOf } = await import('../lib/orchestrator/prompt.mjs')
 const { outcomeFor } = await import('../lib/orchestrator/turn/finish.mjs')
-const { run, closeDb } = await import('../lib/db.mjs')
+const { run, closeDb, withWorkspace } = await import('../lib/db.mjs')
 const { readFileSync } = await import('node:fs')
 
 let failed = 0
@@ -124,6 +124,10 @@ call('job-w2', 'write_file', 'fremd.txt', true)
 const writes = successfulWritesOf('job-w1')
 ok('result.trace_counts_real_writes', JSON.stringify(writes) === JSON.stringify(['a.txt', 'b.txt']), JSON.stringify(writes))
 ok('result.trace_ignores_other_job', successfulWritesOf('job-unbekannt').length === 0)
+// Events leben im globalen Store. Ein Workspace-Job, der im Store seines
+// Workspace laeuft, muss seine Schreibbelege trotzdem im globalen Stream sehen.
+const workspaceWrites = withWorkspace('result-ws', () => successfulWritesOf('job-w1'))
+ok('result.trace_counts_writes_in_workspace', JSON.stringify(workspaceWrites) === JSON.stringify(['a.txt', 'b.txt']), JSON.stringify(workspaceWrites))
 
 // 6. Eskalation statt Block: Ein Battle nimmt dem Fehlschlag den Grabstein.
 const noMission = outcomeFor({ contractError: 'kein Ergebnis', resultFailure: 'kein Diff und keine Messung', contractStatus: 'complete' })

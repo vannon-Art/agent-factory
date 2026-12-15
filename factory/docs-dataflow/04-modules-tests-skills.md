@@ -1,5 +1,7 @@
 # 04 — Modularisierung, Testbestand, Skills (Slice 4)
 
+> Historische Bestandsaufnahme (datierter Snapshot). Pfade, Zahlen und Befunde sind Momentaufnahmen und werden nicht als Gegenwartsdoku gepflegt; die Systemübersicht steht in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
 Bestandsaufnahme aus dem tatsächlichen Code, Stand: dieser Snapshot (kein `.git` im Workspace).
 Methode: Dateizählung (`wc -l`), Importgraph der 273 Dateien unter `factory/lib` + `factory/shared`
 (1.121 interne `from '…'`-Kanten, Python-Auswertung gegen `grep`-Zählung gegengeprüft),

@@ -3,7 +3,7 @@
    Signalfarbe für Lebendiges. Identitätsfarben tragen nie Status.
    Die Zustandsfarben tragen nie allein die Bedeutung: jede Stelle zeigt
    Symbol und Text dazu (siehe neu.css/stage.css).
-   Kontraste werden im Test gemessen (docs/DESKTOP-UI-ABNAHME.md). */
+   Kontraste werden im UI-Test gemessen. */
 :root {
   /* Farben: warme Werkstatt */
   --stage-void: #0d0805;

@@ -1,5 +1,7 @@
 # Slice 1 — DB, Persistenz, Versionierung, Locking, Journal/Fingerprint
 
+> Historische Bestandsaufnahme (datierter Snapshot). Pfade, Zahlen und Befunde sind Momentaufnahmen und werden nicht als Gegenwartsdoku gepflegt; die Systemübersicht steht in [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+
 Bestandsaufnahme aus dem tatsächlichen Code (kein README). Pfade relativ zu `factory/`.
 Kurzurteil: SQLite/WAL + transaktionale Kernpfade sind real und ordentlich. Versionierung
 existiert punktuell stark (Mission-Revision, Job-CAS, Event-Outbox, Patcher-Hashes),

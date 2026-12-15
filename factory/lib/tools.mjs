@@ -1,6 +1,5 @@
 // Read-only Werkzeuge fuer Modelljobs. Kein Schreiben, kein Secret-Pfad.
-import path from 'node:path'
-import { readFile, readdir, stat, lstat, writeFile, mkdir, realpath } from 'node:fs/promises'
+import path from 'node:path'; import { readFile, readdir, stat, lstat, writeFile, mkdir, realpath } from 'node:fs/promises'
 import { ROOT } from './store.mjs'
 import { get } from './db.mjs'
 import { dispatchJobs } from './dispatch.mjs'
@@ -234,6 +233,7 @@ async function runTool(name, args = {}, context = {}) {
       slug: args.slug,
     })
   }
+  if (name === 'shell') return (await import('./shell-tool.mjs')).runShellTool(args, context)
   if (name === 'run_test') return runApprovedTest(args, context)
   if (name === 'release_job') return releaseChild(args, context)
   if (name === 'repair_job') return repairChild(args, context)

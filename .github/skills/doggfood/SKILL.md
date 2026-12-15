@@ -7,7 +7,7 @@ user-invocable: true
 
 # Doggfood — LLM-Slop-Erkennung und Web-Suche
 
-Dieser Skill ergänzt den deutschen **Dogfooder-Agenten** (`~/.copilot/agents/Dogfooder.agent.md`)
+Dieser Skill ergänzt den deutschen **Dogfooder-Agenten** (`.github/agents/Dogfooder.agent.md`)
 um die fehlende externe-Evidenz-Ebene. Der Agent beherrscht das Repository: Audit, Reparatur,
 Validierung, UI-Grading. Er hat aber **kein Web**. Dieser Skill liefert:
 
@@ -108,8 +108,10 @@ Jede Verifikation landet in dieser Tabelle, die der Agent in seinen Abschlussber
 
 | Behauptung | Quelle im Repo | Version | Status | Beleg-URL | Zugriffsdatum | P-Level |
 |---|---|---|---|---|---|---|
-| `dispatch_jobs` blockiert ohne `FACTORY_PATCH_MCP_APPLY=1` | `factory/mcp.mjs:341` | n/a (eigener Daemon) | BESTÄTIGT | (lokale Prüfung) | 2026-12-15 | — |
-| HTTP 409 auf geschlossener Session | `factory/lib/http.mjs` (`STATUS_BY_CODE: session_closed → 409`) | v0.0.1-alpha | BESTÄTIGT | (lokale Prüfung, `factory/test/session-api.mjs`) | 2026-12-15 | — |
+| MCP-Sperre für Patches ist `factory_patches` mit `action: "apply"` ohne `FACTORY_PATCH_MCP_APPLY=1`; `dispatch_jobs` ist ein Delegationswerkzeug und keine Patch-Sperre | `factory/mcp.mjs:193-194,338-343` (Guard Zeile 341); `factory/lib/tools/defs.mjs:365`; `factory/lib/tools.mjs:152`; `factory/lib/dispatch.mjs:35` | n/a (eigener Daemon) | BESTÄTIGT | Lokale Code-Prüfung; Schema und Guard-Text in `factory/test/mcp-schemas.mjs:134-137` | 2026-12-15 | — |
+| Auf geschlossener/archivierter Session liefern `POST /api/sessions/:id/swarm` und `POST /api/missions` HTTP 409 (`session_closed`); `POST /api/jobs` und `POST /api/intake` liefern HTTP 400 (`bad_request`) | `factory/lib/swarm-service.mjs:16-21`; `factory/lib/mission.mjs:249-253`; `factory/server/routes/flow.mjs:48-67,235-241`; `factory/server/routes/agents.mjs:192-206`; `factory/lib/http.mjs:57,64` | v0.0.1-alpha | BESTÄTIGT | `factory/test/session-api.mjs:330,337,357,363,369,376`; `factory/test/job-input.mjs` (Job-Eingang 400 bei Formatfehlern) | 2026-12-15 | — |
+| `POST /api/sessions/:id/archive` liefert HTTP 409 (`conflict`) nur bei aktiven Aufträgen; auf einer bereits archivierten Session ohne aktive Aufträge liefert sie HTTP 200 | `factory/server/routes/flow.mjs:179-183`; `factory/lib/session/lifecycle.mjs:124-152` (Guard 130-138, Rückgabe 144); `factory/lib/http.mjs:64` | v0.0.1-alpha | BESTÄTIGT | Lokale Code-Prüfung; `factory/test/session-lifecycle.mjs:52-56` (aktive Aufträge blockieren), `factory/test/session-api.mjs:386-388` (Archiv-Route) | 2026-12-15 | — |
+| Der Skill verweist auf den Agenten unter `.github/agents/Dogfooder.agent.md` | `.github/skills/doggfood/SKILL.md:10`; Datei `.github/agents/Dogfooder.agent.md` | n/a | BESTÄTIGT | Lokale Existenzprüfung der Datei | 2026-12-15 | — |
 
 ## Beispielauftrag
 

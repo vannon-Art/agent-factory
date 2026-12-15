@@ -173,7 +173,7 @@ const editorDefs = names('editor')
 const testerDefs = names('test-agent')
 const managerDefs = names('team-lead')
 ok('capabilities.editor_has_write_not_test',
-  editorDefs.includes('write_file') && !editorDefs.includes('run_test') && editorDefs.includes('read_file'),
+  editorDefs.includes('write_file') && editorDefs.includes('shell') && !editorDefs.includes('run_test') && editorDefs.includes('read_file'),
   editorDefs.join(','))
 ok('capabilities.roles_differ',
   testerDefs.includes('run_test') && !testerDefs.includes('write_file') &&
@@ -184,9 +184,9 @@ const planCaps = resolveCapabilities({ role: 'editor', contract: { status: 'plan
 const workCaps = resolveCapabilities({ role: 'editor', contract: { status: 'in_progress', version: 7 } })
 const reviewCaps = resolveCapabilities({ role: 'editor', contract: { status: 'complete', version: 7 } })
 ok('capabilities.phase_grants_and_revokes',
-  planCaps.phase === 'plan' && !planCaps.tools.includes('write_file') &&
-  workCaps.phase === 'work' && workCaps.tools.includes('write_file') &&
-  reviewCaps.phase === 'review' && !reviewCaps.tools.includes('write_file'),
+  planCaps.phase === 'plan' && !planCaps.tools.includes('write_file') && !planCaps.tools.includes('shell') &&
+  workCaps.phase === 'work' && workCaps.tools.includes('write_file') && workCaps.tools.includes('shell') &&
+  reviewCaps.phase === 'review' && !reviewCaps.tools.includes('write_file') && !reviewCaps.tools.includes('shell'),
   `${planCaps.phase}/${workCaps.phase}/${reviewCaps.phase}`)
 ok('capabilities.contract_version_passes_through',
   planCaps.contractVersion === 7 && reviewCaps.contractVersion === 7,

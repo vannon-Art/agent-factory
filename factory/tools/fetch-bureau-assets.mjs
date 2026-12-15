@@ -164,19 +164,20 @@ const portraits = Object.keys(PLAN.portraits)
 await fs.writeFile(path.join(UI, 'asset-presence.js'), `// Vom Import erzeugt. Nur wirklich vorhandene Portraets stehen hier.\n// Neu schreiben: node factory/tools/fetch-bureau-assets.mjs\nexport const PORTRAIT_ASSETS = Object.freeze(${JSON.stringify(portraits)})\n`)
 
 const plateCredit = plateStatus === 'generated-local'
-  ? 'Die Buehnenplatte bureau-office-plate.png ist ein lokal generiertes Cutaway-Panorama (Status generated-local, Lizenz project-local) und kein Store-Asset. Die sieben Zonen sind im Bild angelegt.'
-  : 'Die Buehnenplatte bureau-office-plate.png ist ein auf 1060x560 beschnittener Import aus ' + plateSource + ' und kein registriertes Store-keep.'
+  ? 'Die Buehnenplatte bureau-office-plate.png ist ein lokal generiertes Cutaway-Panorama (Lizenz project-local) und kein Store-Asset. Die Zonen sind im Bild angelegt.'
+  : 'Die Buehnenplatte bureau-office-plate.png ist ein beschnittener Import aus ' + plateSource + ' und kein Store-Asset.'
 const credits = `# Asset-Credits
 
 Figuren, Requisiten und Hintergruende: **Vannon (vannon-Art)**,
-vannon-Art/factory-assets @ ${COMMIT}, Lizenz **CC BY 4.0**.
+[vannon-Art/factory-assets](https://github.com/vannon-Art/factory-assets) @ ${COMMIT}, Lizenz **CC BY 4.0**.
+Der Store ist eine optionale Bezugsquelle; die hier beschriebenen Dateien sind der aktuelle Bestand im Projekt.
 
-${plateCredit} Die sechs Raumvarianten sind Farbableitungen davon.
+${plateCredit} Die Raumvarianten sind Farbableitungen davon.
 Jenova hat keinen Store-Lock. Das Etikett „Lock fehlt“ bleibt sichtbar; das
 Template-Porträt ist ein Prototyp. Fällt es aus, zeigt die Bühne eine
 Silhouette.
 
-Details und Hashes: ASSET-SOURCES.json.
+Details, Hashes und Herkunftspfade: [ASSET-SOURCES.json](ASSET-SOURCES.json).
 `
 await fs.writeFile(path.join(UI, 'ASSET-CREDITS.md'), credits)
 

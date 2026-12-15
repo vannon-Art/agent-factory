@@ -16,7 +16,7 @@ export const PREFLIGHT_VERSION = 1
 // Klasse ohne konkrete Werkzeuge waere Prosa.
 export const RIGHT_TOOL_NAMES = Object.freeze({
   read: ['read_file', 'list_dir', 'search_code', 'read_job_result', 'read_session_note'],
-  write: ['write_file', 'replace_in_file'],
+  write: ['write_file', 'replace_in_file', 'shell'],
   test: ['run_test'],
   delegate: ['dispatch_job', 'dispatch_jobs', 'release_job', 'repair_job', 'report_progress'],
   artifact: ['write_comparison_artifact'],

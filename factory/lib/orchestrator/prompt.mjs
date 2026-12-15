@@ -1,7 +1,7 @@
 // Kleine, zustandsfreie Helfer rund um Job-Zeilen und Prompt-Budgets. Sie
 // liegen ausserhalb des Orchestrators, damit Manager-, Abschluss- und
 // Versuchs-Pfad dieselben Funktionen benutzen statt Kopien.
-import { all, get, run } from '../db.mjs'
+import { all, get, run, withGlobal } from '../db.mjs'
 import { transition } from '../domain/transitions.mjs'
 import { trace } from '../trace.mjs'
 
@@ -42,10 +42,13 @@ export function clearWait(jobId) {
 export function blockedWritesOf(jobId) {
   const id = String(jobId || '')
   if (!id) return []
-  const rows = all(
+  // Events sind der globale Strom (events/emit.mjs schreibt immer mit
+  // withGlobal). Ein Job im Workspace-Store darf seine Schreibbelege nicht
+  // in der eigenen, leeren events-Tabelle suchen.
+  const rows = withGlobal(() => all(
     `SELECT data FROM events WHERE type = 'tool.call' AND data LIKE ?`,
     `%"jobId":"${id}"%`,
-  )
+  ))
   const out = []
   for (const row of rows) {
     let payload
@@ -64,10 +67,13 @@ export function blockedWritesOf(jobId) {
 export function successfulWritesOf(jobId) {
   const id = String(jobId || '')
   if (!id) return []
-  const rows = all(
+  // Gleiche Quelle wie blockedWritesOf: der globale Event-Strom, nicht der
+  // Workspace-Store des Jobs. Sonst zaehlt ein erfolgreicher Workspace-Edit
+  // als null Schreibaufrufe und der Contract wird als "kein Diff" abgelehnt.
+  const rows = withGlobal(() => all(
     `SELECT data FROM events WHERE type = 'tool.call' AND data LIKE ?`,
     `%"jobId":"${id}"%`,
-  )
+  ))
   const targets = new Set()
   for (const row of rows) {
     let payload
