@@ -94,6 +94,7 @@ export const useStatus = (sessionId) => usePoll(withSession('/api/status', sessi
 // frischen Sitzung aus dem, was wirklich da ist (Jobs/Agenten global).
 export const useGlobalStatus = () => usePoll('/api/status', 8000)
 export const useProgression = () => usePoll('/api/progression', 5000)
+export const useCoins = () => usePoll('/api/coins?limit=20', 15000)
 export const useBoard = (sessionId) => usePoll(withSession('/api/board', sessionId), 5000)
 export const useForum = () => usePoll('/api/forum?limit=12', 9000)
 export const useAgents = () => usePoll('/api/agents', 9000)
