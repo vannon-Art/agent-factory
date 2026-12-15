@@ -228,6 +228,20 @@ try {
     const swept = await sweepOpenContinuations({ limit: 10 })
     const sweptRow = get(`SELECT id FROM jobs WHERE replaces_job_id = 'job-open-5'`)
     ok('continuation.sweep_spawns', swept.queued >= 1 && Boolean(sweptRow), `queued=${swept.queued} row=${sweptRow?.id || 'none'}`)
+    // Verhungern darf der Sweep nicht: drei aeltere, nicht spawnbare Jobs
+    // (cancel_requested) vor einem spawnbaren duerfen ihn nicht aussperren,
+    // auch nicht bei limit=1. Frueher schnitt der Sweep die Kandidatenliste
+    // vor jeder Entscheidung auf limit ab — dieselben drei Pending-Jobs
+    // verbrauchten jeden Durchlauf, neuere offene Arbeit kam nie dran.
+    run(`UPDATE jobs SET state = 'complete', exit = 0 WHERE id IN ('job-open-1','job-open-2','job-open-3','job-open-4','job-open-5')`)
+    insertJob(run, 'job-starve-1', { state: 'blocked', exit: 96, cancel_requested: 1, approvals: '["edit"]' })
+    insertJob(run, 'job-starve-2', { state: 'blocked', exit: 96, cancel_requested: 1, approvals: '["edit"]' })
+    insertJob(run, 'job-starve-3', { state: 'blocked', exit: 96, cancel_requested: 1, approvals: '["edit"]' })
+    insertJob(run, 'job-starve-9', { state: 'blocked', exit: 96, approvals: '["edit"]', task: 'Spawnbar nach den Cancel-Jobs' })
+    const sweptStarved = await sweepOpenContinuations({ limit: 1 })
+    const starvedRow = get(`SELECT id FROM jobs WHERE replaces_job_id = 'job-starve-9'`)
+    ok('continuation.sweep_no_starvation', sweptStarved.queued >= 1 && Boolean(starvedRow),
+      `queued=${sweptStarved.queued} row=${starvedRow?.id || 'none'}`)
     insertJob(run, 'job-done-1', { state: 'complete', exit: 0 })
     const none = await queueOpenContinuation('job-done-1')
     ok('continuation.ignores_terminal_done', none === null, String(none?.id || 'null'))

@@ -285,6 +285,10 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
 // Heartbeat-Sweep: je Store die aeltesten offenen (blocked/96) Jobs als
 // Fortsetzungs-Kandidaten. queueOpenContinuation entscheidet pro Job
 // (Dedup, Tiefe, Freigabe) — der Sweep selbst schreibt keine Jobs blind.
+// Er schneidet die Liste nicht vor der Entscheidung ab: Frueher verbrauchten
+// die drei aeltesten Pending-Jobs jeden Durchlauf, neuere offene Arbeit
+// kam nie an die Reihe (live an continuation.approval_pending gesehen).
+// Das Limit zaehlt jetzt echte Spawns, nicht gepruefte Kandidaten.
 export async function sweepOpenContinuations({ limit = 3 } = {}) {
   let queued = 0
   const hits = mapStores(() => all(
@@ -292,11 +296,12 @@ export async function sweepOpenContinuations({ limit = 3 } = {}) {
      WHERE (state = 'blocked' AND exit = 96)
         OR (state IN ('failed', 'complete_with_errors') AND exit IN (95, 88) AND contract_error IS NOT NULL AND contract_error != '')
      ORDER BY created_at ASC LIMIT ?`,
-    Math.max(1, limit * 3),
+    Math.max(50, limit * 10),
   ))
   for (const hit of hits) {
     const rows = Array.isArray(hit?.value) ? hit.value : []
-    for (const row of rows.slice(0, limit)) {
+    for (const row of rows) {
+      if (queued >= limit) return { queued }
       const created = await withWorkspace(hit.storeId || '', async () => queueOpenContinuation(row.id, { source: 'heartbeat_sweep' }))
       if (created && !created.deduped) queued += 1
     }

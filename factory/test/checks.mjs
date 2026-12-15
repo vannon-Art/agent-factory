@@ -1762,6 +1762,7 @@ export const REQUIRED = {
     "continuation.ignores_body_error",
     "continuation.ignores_terminal_done",
     "continuation.spawned",
+    "continuation.sweep_no_starvation",
     "continuation.sweep_spawns",
     "resume.after_db_restart",
     "resume.approvals_unreadable",
