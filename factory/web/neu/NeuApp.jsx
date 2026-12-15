@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { nameFor } from '/ui/cast.js'
 import {
   useHealth, useStatus, useGlobalStatus, useProgression, useBoard, useForum, useAgents, useEscalations,
-  jobDetail, enqueueJob, messageJob, cancelJob, jobGroup, stateLabel,
+  jobDetail, enqueueJob, startSwarm, messageJob, cancelJob, jobGroup, stateLabel,
 } from './api.js'
 import { useSession } from './use-session.mjs'
 import { buildMessages, needsQuestion, planIntent, roleFromHint, situationLine } from './chat-model.mjs'
@@ -208,6 +208,29 @@ export function NeuApp() {
     setSending(false)
   }, [jobs, sessionId, pushUser, say, settings.sound, reduced])
 
+  // Team-Auftrag (Swarm): die Runtime baut aus Ziel + Policy echte Jobs —
+  // flach parallel je Rolle oder hierarchisch ueber einen Orchestrator.
+  // Die Rueckmeldung nennt die tatsaechliche Job-Zahl der Antwort.
+  const onSwarm = useCallback(async (body) => {
+    unlockSound()
+    playSound('send', { enabled: settings.sound, reduced })
+    pushUser(body.goal)
+    if (!sessionId) {
+      setNotice({ tone: 'bad', text: 'Sitzung wird noch vorbereitet — gleich erneut senden.' })
+      return
+    }
+    setSending(true)
+    try {
+      const result = await startSwarm(sessionId, body)
+      const count = Array.isArray(result?.jobs) ? result.jobs.length : 0
+      setNotice({ tone: 'ok', text: 'Team gestartet · ' + count + ' Job' + (count === 1 ? '' : 's') + (result?.policy?.hierarchical ? ' (hierarchisch)' : ' (parallel)') })
+    } catch (error) {
+      setNotice({ tone: 'bad', text: error.message })
+    } finally {
+      setSending(false)
+    }
+  }, [sessionId, settings.sound, reduced, pushUser])
+
   const onCancel = useCallback(async (id) => {
     try {
       await cancelJob(id, 'Im Chat abgebrochen')
@@ -319,6 +342,7 @@ export function NeuApp() {
             <Chat
               messages={messages}
               onSend={onSend}
+              onSwarm={onSwarm}
               onCancel={onCancel}
               busy={sending}
               notice={notice}

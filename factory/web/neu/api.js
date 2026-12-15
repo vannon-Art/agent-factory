@@ -102,6 +102,8 @@ export const useEscalations = () => usePoll('/api/escalations?state=open', 6000)
 export const jobDetail = (id) => req('/api/jobs/' + encodeURIComponent(id))
 export const createSession = (name) => req('/api/sessions', { method: 'POST', body: JSON.stringify({ name, project: 'factory' }) })
 export const enqueueJob = (body) => req('/api/jobs', { method: 'POST', body: JSON.stringify(body) })
+export const startSwarm = (sessionId, body) =>
+  req('/api/sessions/' + encodeURIComponent(sessionId) + '/swarm', { method: 'POST', body: JSON.stringify(body) })
 export const setPriority = (id, priority) =>
   req('/api/jobs/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify({ priority }) })
 export const setTask = (id, task) =>
