@@ -108,7 +108,7 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, bo
         <span className="n-scene-title">Werkstatt <small>{working === 1 ? '1 Auftrag läuft' : working + ' Aufträge laufen'}</small></span>
         <span className={'n-scene-live' + (working ? '' : ' is-idle')}>
           <i aria-hidden="true" />
-          {working ? 'läuft' : ticking ? 'Takt' : 'ruht'}
+          Bühne · {working ? 'läuft' : ticking ? 'Takt' : 'ruht'}
         </span>
       </div>
       <StageCanvas

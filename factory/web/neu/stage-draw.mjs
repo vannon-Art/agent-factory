@@ -24,8 +24,8 @@ export function drawEdges(ctx, state, tick, reduced = false) {
     // Fluss in der Identitaetsfarbe der Zielfigur (Referenz: farbcodierte
     // Verbindungspfeile je Agent) statt Einheits-Lime fuer alles.
     const flowColor = b.role ? accentFor(b.role) : 'rgba(220,255,74,0.55)'
-    ctx.strokeStyle = edgeActive ? 'rgba(246,240,231,0.85)' : edge.flow ? flowColor : 'rgba(150,135,118,0.25)'
-    ctx.lineWidth = edgeActive ? 3 : edge.flow ? 2 : 1
+    ctx.strokeStyle = edgeActive ? 'rgba(246,240,231,0.85)' : edge.flow ? flowColor : 'rgba(200,180,160,0.55)'
+    ctx.lineWidth = edgeActive ? 3 : edge.flow ? 2 : 1.6
     ctx.beginPath()
     ctx.moveTo(a.x, a.y)
     const mx = (a.x + b.x) / 2
@@ -149,6 +149,9 @@ function drawPortraitNode(ctx, node, radius, color, breath, selectedId, reduced,
 }
 
 export function drawNodes(ctx, state, tick, selectedId, reduced) {
+  // Der juengste Auftrag traegt seine Kurzzeile auch im Ruhezustand,
+  // damit der Knoten nicht wie ein namenloser Platzhalter wirkt.
+  const latestQuestId = [...state.graph.nodes].reverse().find((n) => n.kind === 'quest')?.id
   for (const node of [...state.graph.nodes].sort(byDepth)) {
     const scale = depthScale(node.depth)
     const radius = (node.radius || 16) * scale
@@ -189,7 +192,7 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
     const caption = node.kind === 'guild'
       ? node.label + ' · ' + node.count
       : node.kind === 'quest'
-        ? (selectedId === node.id ? String(node.label || '').slice(0, 28) : node.state === 'laeuft' ? `${String(node.label || '').slice(0, 18)}${String(node.label || '').length > 18 ? '…' : ''}` : '')
+        ? (selectedId === node.id ? String(node.label || '').slice(0, 28) : node.state === 'laeuft' ? `${String(node.label || '').slice(0, 18)}${String(node.label || '').length > 18 ? '…' : ''}` : node.id === latestQuestId ? `${String(node.label || '').slice(0, 14)}${String(node.label || '').length > 14 ? '…' : ''}` : '')
         : String(node.label || '').slice(0, 14)
     if (caption) {
       const half = ctx.measureText(caption).width / 2
@@ -200,9 +203,10 @@ export function drawNodes(ctx, state, tick, selectedId, reduced) {
       if (!collides) {
         // Namensplatte der Referenz: dunkle Pille mit Akzentrand unter
         // der Figur, damit der Name auf dem Foto lesbar bleibt. Figuren
-        // tragen sie immer, laufende Auftraege mit ihrer Kurzzeile —
-        // ruhende Gilde/Auftrag bleiben plain.
-        if (node.kind === 'figure' || (node.kind === 'quest' && node.state === 'laeuft')) {
+        // tragen sie immer, laufende Auftraege mit ihrer Kurzzeile und
+        // der juengste ruhende Auftrag mit seiner Zeile — aeltere
+        // Auftraege und Gilden bleiben plain.
+        if (node.kind === 'figure' || (node.kind === 'quest' && (node.state === 'laeuft' || node.id === latestQuestId))) {
           const plateW = half * 2 + 16
           ctx.beginPath()
           ctx.roundRect(node.x - plateW / 2, labelY - 11, plateW, 18, 9)

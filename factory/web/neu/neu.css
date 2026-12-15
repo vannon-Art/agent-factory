@@ -240,10 +240,15 @@ body { min-height: 100dvh; }
 
 /* Technik: Rohdaten je Ansicht, erst nach dem Klick */
 .n-tech {
-  position: fixed; inset: 0; z-index: 70;
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 70;
+  width: min(56rem, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem);
   display: grid; grid-template-rows: auto auto auto auto; align-content: start; gap: .5rem;
-  padding: .8rem; overflow-y: auto; background: var(--stage-void);
+  padding: .8rem; overflow-y: auto;
+  background: linear-gradient(180deg, #231710, var(--stage-void) 60%);
+  border: 1px solid var(--stage-line); border-radius: 16px; box-shadow: var(--shadow-stage);
+  animation: tech-in 240ms cubic-bezier(.22, 1, .36, 1) both;
 }
+@keyframes tech-in { from { opacity: 0; transform: translate(-50%, -48%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 .n-tech-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--stage-line); padding-bottom: .5rem; }
 .n-tech-head strong { font-family: var(--font-mono), monospace; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
 .n-tech pre { margin: 0; overflow: auto; font-family: var(--font-mono), monospace; font-size: .72rem; color: #c9d2ee; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -274,7 +279,9 @@ body { min-height: 100dvh; }
 .n-tech-sources { display: grid; gap: .3rem; margin: .2rem 0 0; padding: 0; list-style: none; }
 .n-tech-sources li { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; padding: .45rem .6rem; border: 1px solid var(--stage-line); border-radius: 10px; font-size: .82rem; color: var(--ink-secondary); }
 .n-tech-sources code { font-family: var(--font-mono), monospace; color: var(--ink-primary); }
-.n-tech-raw summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-size: .84rem; color: var(--ink-secondary); }
+.n-tech-raw summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: .4rem; font-size: .84rem; color: var(--ink-secondary); list-style: none; }
+.n-tech-raw summary::before { content: '▸'; font-size: .7rem; }
+.n-tech-raw[open] summary::before { content: '▾'; }
 
 @media (min-width: 720px) {
   .n-head { grid-template-columns: auto 1fr auto; }
