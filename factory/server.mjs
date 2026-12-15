@@ -9,9 +9,9 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { ROOT } from './lib/store.mjs'
 import { init, shutdown } from './lib/orchestrator.mjs'
-import { trace } from './lib/trace.mjs'
+import { trace, bus } from './lib/trace.mjs'
 import { syncCapabilityRegistry } from './lib/capability-store.mjs'
-import { purgeExpiredSessions } from './lib/session-repo.mjs'
+import { purgeExpiredSessions, listSessions } from './lib/session-repo.mjs'
 import { json, statusFor } from './lib/http.mjs'
 import {
   corsFor, errorPayload, isInternalPayload, isProduction, MODE, bindHint,
@@ -25,6 +25,17 @@ import { systemRoutes } from './server/routes/system.mjs'
 import { agentRoutes } from './server/routes/agents.mjs'
 import { flowRoutes } from './server/routes/flow.mjs'
 import { githubRoutes } from './server/routes/github.mjs'
+import { isDebugEnabled, buildDebugReport } from './lib/debug-status.mjs'
+import { createDebugRecorder } from './lib/debug/recorder.mjs'
+import { readDebugConfig } from './lib/debug/config.mjs'
+import { resolveDebugPort, startDebugServer } from './server/debug.mjs'
+import { providerStatus } from './lib/providers.mjs'
+
+// --debug-ui ist die Startalternative zu FACTORY_DEBUG=1 in der Umgebung:
+// dieselbe Developer-Option, nur am Kommando gesetzt. Die Gates lesen die
+// Umgebung erst zur Laufzeit (isDebugEnabled/readDebugConfig), deshalb
+// steht das Setzen hier oben und nicht in den Importen.
+if (process.argv.includes('--debug-ui')) process.env.FACTORY_DEBUG = '1'
 
 // Der Heartbeat läuft nur, solange ein Manager arbeitet. Ein Daemon ohne Job
 // würde abgelaufene Archive sonst bis zum nächsten Neustart behalten. Der
@@ -32,6 +43,7 @@ import { githubRoutes } from './server/routes/github.mjs'
 // zusätzlich sofort auf. Lesen der Session-Liste bleibt ohne Nebenwirkung.
 const ARCHIVE_SWEEP_MS = 60 * 60 * 1000
 let archiveSweep = null
+let debugServer = null
 
 async function sweepArchives(reason) {
   try {
@@ -235,12 +247,36 @@ server.listen(PORT, HOST, async () => {
   await writeFile(pidFile(), `${JSON.stringify({ pid: process.pid, port: PORT, host: HOST, mode: MODE, seit: new Date().toISOString() })}\n`, 'utf8')
   await trace('http.listen', { host: HOST, port: PORT, portSource: PORT_SOURCE, mode: MODE, db: dbLabel() })
   console.log(`factory daemon [${MODE}]: http://${HOST}:${PORT}  db=${dbLabel()}${isProduction ? '' : '  (Entwicklung)'}`)
+  if (isDebugEnabled()) {
+    try {
+      const recorder = createDebugRecorder({ config: readDebugConfig() })
+      recorder.attach(bus)
+      debugServer = await startDebugServer({
+        recorder,
+        port: resolveDebugPort(process.env, PORT),
+        host: String(process.env.FACTORY_DEBUG_HOST || '127.0.0.1'),
+        token: TOKEN,
+        getSnapshot: () => buildDebugReport({
+          providers: providerStatus(),
+          counts: { sessions: listSessions().length },
+        }),
+      })
+      if (debugServer) {
+        await trace('debug.listen', { port: debugServer.port, host: debugServer.host })
+        console.log(`factory debug: http://${debugServer.host}:${debugServer.port} (FACTORY_DEBUG)`)
+      }
+    } catch (error) {
+      console.error(`factory debug startet nicht: ${error.message} — FACTORY_DEBUG_PORT pruefen`)
+      await trace('debug.listen_error', { error: error.message }).catch(() => {})
+    }
+  }
 })
 
 for (const sig of ['SIGINT', 'SIGTERM']) {
   process.on(sig, async () => {
     if (archiveSweep) clearInterval(archiveSweep)
     await unlink(pidFile()).catch(() => {})
+    await debugServer?.close().catch(() => {})
     await shutdown().catch(() => {})
     // SSE-Streams halten server.close() sonst offen.
     server.closeAllConnections?.()

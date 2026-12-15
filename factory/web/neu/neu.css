@@ -33,18 +33,13 @@ body { min-height: 100dvh; }
 /* Kopf: Marke, Lage, Technik. Die Lage steht nie zusammengeklebt. */
 .n-head {
   position: sticky; top: 0; z-index: 30;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem .8rem;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .4rem .8rem;
   padding: .55rem .8rem;
-  /* Die Lage-Zeile (grid-column 1/-1) treibt die implizite Spur auf ihre
-     Inhaltsbreite; ohne Obergrenze waechst der Kopf ueber das Fenster. */
-  max-width: 100vw;
-  min-width: 0;
   background: linear-gradient(180deg, rgba(11, 14, 26, .96), rgba(11, 14, 26, .82));
   border-bottom: 1px solid var(--stage-line);
   backdrop-filter: blur(8px);
 }
-.n-brand { display: flex; align-items: baseline; gap: .6rem; min-width: 0; flex-wrap: wrap; }
-.n-brand > * { min-width: 0; }
+.n-brand { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
 .n-mark { font-family: 'Display', serif; font-size: 1.1rem; letter-spacing: .16em; text-transform: uppercase; }
 .n-live { font-family: 'Mono', monospace; font-size: .7rem; letter-spacing: .06em; color: var(--ink-secondary); display: inline-flex; align-items: center; gap: .35rem; }
 .n-live i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--ink-faint); display: inline-block; }
@@ -56,7 +51,6 @@ body { min-height: 100dvh; }
   grid-column: 1 / -1; grid-row: 2;
   display: flex; flex-wrap: wrap; gap: .4rem;
   font-family: 'Mono', monospace; font-size: .74rem; color: var(--ink-secondary);
-  min-width: 0; max-width: 100%;
 }
 .n-situation span {
   display: inline-flex; align-items: baseline; gap: .3rem;
@@ -65,43 +59,18 @@ body { min-height: 100dvh; }
 }
 .n-situation b { color: var(--ink-primary); font-size: .86rem; }
 .n-situation .is-bad { color: var(--state-blocked); border-color: color-mix(in srgb, var(--state-blocked) 55%, var(--stage-line)); }
-.n-head-actions { grid-column: 2; grid-row: 1; display: flex; gap: .4rem; justify-self: end; flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
 .n-tech-toggle {
+  grid-column: 2; grid-row: 1;
   font-family: 'Mono', monospace; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
   padding: .3rem .8rem; border-radius: 10px;
   background: transparent; color: var(--ink-secondary); border: 1px solid var(--stage-line);
 }
-@media (max-width: 719px) {
-  /* Mobil: Kopf-Aktionen kompakt (nur Symbol, Text im aria-label), damit
-     beide Knöpfe im Bild bleiben. Die Spalte schrumpft mit, statt zu
-     überlaufen: min-width 0 auf der Grid-Spalte ist der eigentliche Fix.
-     Diese Regel steht NACH der Basis-Regel, sonst gewinnt die Basis. */
-  .n-head { grid-template-columns: minmax(0, 1fr) auto; }
-  /* Spezifitaet: `.n-app button { font: inherit }` wuerde sonst gewinnen. */
-  .n-app .n-tech-toggle { padding: .3rem .45rem; font-size: 0; min-width: var(--tap); }
-  .n-tech-toggle::before { font-size: .9rem; }
-  .n-tech-toggle[aria-expanded]::before { content: '⚙'; }
-}
 .n-tech-toggle.is-on { background: var(--accent-shinon); color: #14060f; border-color: var(--accent-shinon); }
 
-/* Hauptfläche: der Graph ist die Fläche, der Chat ein Dock darüber.
-   Keine Panel-Spalte neben der Bühne, keine Kartenwand. */
-.n-main { display: block; padding: .7rem .8rem 5.2rem; min-height: 0; }
-.n-main.is-scene { position: relative; padding: 0 0 4.6rem; min-height: calc(100dvh - 3.2rem); }
-.n-main.is-scene .n-scene-col { position: absolute; inset: 0; }
+/* Hauptfläche */
+.n-main { display: grid; gap: .7rem; padding: .7rem .8rem 1rem; min-height: 0; }
 .n-scene-col { display: grid; gap: .6rem; min-width: 0; }
-.n-panel-col {
-  position: fixed; z-index: 26; right: max(.7rem, env(safe-area-inset-right));
-  bottom: calc(4.4rem + env(safe-area-inset-bottom));
-  width: min(25rem, calc(100vw - 1.4rem));
-  display: grid; gap: .4rem; min-width: 0; align-content: end;
-  max-height: min(44dvh, 30rem);
-}
-.n-panel-col .n-chat {
-  background: linear-gradient(180deg, rgba(17, 23, 44, .92), rgba(9, 12, 24, .95));
-  backdrop-filter: blur(14px) saturate(1.15); border-color: rgba(120, 200, 255, .22);
-}
-.n-scene-note { position: fixed; right: 1rem; bottom: 8.4rem; z-index: 27; font-family: 'Mono', monospace; font-size: .7rem; color: var(--ink-faint); max-width: 24rem; text-align: right; pointer-events: none; }
+.n-panel-col { display: grid; gap: .6rem; min-width: 0; align-content: start; }
 .n-view { display: grid; gap: .6rem; min-width: 0; }
 .n-card {
   background: linear-gradient(180deg, var(--stage-panel), var(--stage-floor));
@@ -137,7 +106,7 @@ body { min-height: 100dvh; }
 /* Chat */
 .n-chat { display: grid; gap: .5rem; }
 .n-msgs {
-  display: grid; gap: .5rem; max-height: 24dvh; overflow-y: auto; padding-right: .2rem;
+  display: grid; gap: .5rem; max-height: 56dvh; overflow-y: auto; padding-right: .2rem;
   overscroll-behavior: contain; scroll-padding-top: 1rem;
 }
 .n-msg {
@@ -174,13 +143,12 @@ body { min-height: 100dvh; }
 .n-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .n-chips button { border-radius: 999px; padding: .3rem .8rem; }
 
-/* Navigation: mobil unten, immer sechs Ziele, je 44px */
+/* Navigation: mobil unten, immer fuenf Ziele, je 44px */
 .n-nav {
   position: sticky; bottom: 0; z-index: 30;
   display: flex; gap: .3rem; padding: .4rem .5rem calc(.4rem + env(safe-area-inset-bottom));
   background: rgba(11, 14, 26, .96); border-top: 1px solid var(--stage-line);
   backdrop-filter: blur(8px);
-  max-width: 100vw; min-width: 0;
 }
 .n-tab {
   flex: 1 1 0; min-width: 0; min-height: var(--tap);
@@ -223,50 +191,22 @@ body { min-height: 100dvh; }
 .n-tech-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; border-bottom: 1px solid var(--stage-line); padding-bottom: .5rem; }
 .n-tech-head strong { font-family: 'Mono', monospace; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
 .n-tech pre { margin: 0; overflow: auto; font-family: 'Mono', monospace; font-size: .72rem; color: #c9d2ee; white-space: pre-wrap; overflow-wrap: anywhere; }
-.n-settings { display: grid; gap: .6rem; overflow-y: auto; align-content: start; }
-.n-ghost.is-on { background: var(--ink-primary); color: #0b0e1a; border-color: var(--ink-primary); font-weight: 700; }
-.n-onboard {
-  width: min(34rem, 100%); max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
-  display: grid; gap: 1rem; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  border: 1px solid var(--stage-line); border-top: 3px solid var(--accent-cyan);
-  background: linear-gradient(180deg, #171f3c 0%, var(--stage-void) 60%);
-  box-shadow: 0 -12px 40px rgba(4, 6, 14, .7);
-  animation: card-in 320ms cubic-bezier(.22, 1, .36, 1) both;
-}
-.n-onboard-figure { display: grid; justify-items: center; gap: .3rem; text-align: center; }
-.n-onboard-figure img { width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover; object-position: 50% 16%; border: 2px solid var(--accent-cyan); background: #1a2444; }
-.n-onboard-figure h2 { margin: 0; font-family: 'Display', serif; font-size: 1.35rem; }
-.n-onboard-figure p { margin: .2rem 0; font-size: .92rem; line-height: 1.5; max-width: 26rem; }
-.n-onboard-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
-@media (min-width: 720px) { .n-onboard { border-radius: var(--radius-card); max-height: 86dvh; } }
-
-/* Prüfpolitik im Technik-Schrank: experimentell ist sichtbar markiert. */
-.n-tech-policy { display: grid; gap: .3rem; padding: .6rem .7rem; border: 1px solid var(--stage-line); border-radius: 10px; background: rgba(28, 36, 64, .6); }
-.n-tech-policy p { margin: 0; font-size: .84rem; }
-.n-tech-policy ul { margin: .1rem 0 0; padding-left: 1.1rem; display: grid; gap: .2rem; font-size: .8rem; color: var(--ink-secondary); }
-.n-exp-badge { font-family: 'Mono', monospace; font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; padding: .05rem .4rem; border-radius: 999px; border: 1px solid var(--state-blocked); color: var(--state-blocked); }
 
 @media (min-width: 720px) {
   .n-head { grid-template-columns: auto 1fr auto; }
-  /* Aktionen gehoeren in die dritte Spalte. Vorher stand der Technik-Knopf
-     wie die Lage in Spalte 2: beide lagen uebereinander (Beleg
-     13-desktop-buehne), der Knopf war nicht mehr treffbar. */
-  .n-head-actions { grid-row: 1; grid-column: 3; }
+  /* Der Technik-Knopf gehoert in die dritte Spalte. Vorher stand er wie die
+     Lage in Spalte 2: beide lagen uebereinander, der Knopf war 1208 px breit
+     und nicht mehr treffbar. */
+  .n-tech-toggle { grid-row: 1; grid-column: 3; }
   .n-situation { grid-row: 1; grid-column: 2; justify-content: center; }
   .n-msgs { max-height: 60dvh; }
 }
-@media (max-width: 719px) {
-  .n-main.is-scene { min-height: calc(100dvh - 3rem); }
-  .n-panel-col { left: max(.5rem, env(safe-area-inset-left)); right: max(.5rem, env(safe-area-inset-right)); width: auto; max-height: 40dvh; }
-  .n-scene-note { display: none; }
-}
 @media (min-width: 980px) {
-  .n-main { padding: .9rem 1.2rem 5.4rem; }
-  .n-main.is-scene { padding: 0 0 4.4rem; }
+  .n-main { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; padding: .9rem 1.2rem 1.4rem; }
+  .n-scene-col { position: sticky; top: 4.6rem; }
   .n-nav { justify-content: center; gap: .5rem; }
   .n-tab { flex: 0 1 10rem; }
-  .n-msgs { max-height: 22dvh; }
+  .n-msgs { max-height: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .n-app *, .n-app *::before, .n-app *::after {

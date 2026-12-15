@@ -121,7 +121,7 @@ export function effectiveEnv() {
 // Provider-Aufruf laeuft und keinen Katalog-Import ziehen darf (Import-Kreis:
 // provider-catalog liest effectiveEnv). Ein neuer Provider-Key braucht hier
 // eine Zeile — sichtbar, statt still aus einem Cache zu fehlen.
-const KNOWN_SECRET_NAMES = [
+export const KNOWN_SECRET_NAMES = [
   ...ENV_NAMES,
   'AGNES_API_KEY', 'AGNES_API_KEY_2', 'ANTHROPIC_API_KEY', 'CEREBRAS_API_KEY',
   'CUSTOM_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GROQ_API_KEY',

@@ -4,10 +4,9 @@ import { jobGroup, stateLabel } from './api.js'
 import { StageCanvas } from './StageCanvas.jsx'
 import { AgentCard } from './AgentCard.jsx'
 
-// Die Bühne: der Graph ist die Hauptfläche. Figuren stehen als Cutouts im
-// Raum, Aufträge und Gilden sind Knoten im selben Bild. Jeder Zustand trägt
-// Text und Symbol; Farbe ist nie das einzige Merkmal. Bewegung entsteht aus
-// Ereignissen (Poll, Abschluss, Blockade), nie aus einem Dauer-Timer.
+// Die Buehne: Figuren treten auf, sobald Arbeit laeuft. Jeder Zustand traegt
+// Text und Symbol; Farbe ist nie das einzige Merkmal. Partikel nur beim
+// Ereignis (Abschluss, Blockade), nie als Dauerdekoration.
 const STATE_CLASS = { laeuft: 's-work', wartet: 's-wait', blockiert: 's-blocked', fehler: 's-failed', fertig: 's-done' }
 const STATE_SYMBOL = { laeuft: '⚙', wartet: '⏳', blockiert: '!', fehler: '✕', fertig: '✓', sonstig: '·' }
 const STATE_WORD = { laeuft: 'arbeitet', wartet: 'wartet', blockiert: 'blockiert', fehler: 'Fehler', fertig: 'fertig', sonstig: 'ruht' }
@@ -60,7 +59,7 @@ function Sparks({ fx }) {
   )
 }
 
-export function Scene({ status, fx, enter, reduced = false, lowPower = false, progression = null, onMessage, onPrefill }) {
+export function Scene({ status, fx, enter, reduced = false, lowPower = false, compact = false, progression = null, onMessage, onPrefill }) {
   const figures = useMemo(() => figuresOf(status), [status])
   const jobs = Array.isArray(status?.jobs) ? status.jobs : []
   // Eine Karte je Figur. Geoeffnet wird sie aus Graph und Legende; beim
@@ -73,6 +72,8 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, pr
     openerLabel.current = label || null
     setOpenRole(role)
   }, [])
+  // Fokus zurueck zum Ausloeser. Nach einem Poll ist der Knopf neu gezeichnet;
+  // dann findet der Name denselben Eintrag wieder, statt ins Leere zu greifen.
   const closeCard = useCallback(() => {
     setOpenRole(null)
     const target = opener.current
@@ -87,21 +88,16 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, pr
   const running = jobs.filter((job) => jobGroup(job.state) === 'laeuft')
   const waiting = jobs.filter((job) => jobGroup(job.state) === 'wartet').slice(0, 3)
   const blocked = jobs.filter((job) => jobGroup(job.state) === 'blockiert' || jobGroup(job.state) === 'fehler').slice(0, 2)
-  const working = running.length
-  const ticking = status && (Number(status.queue) || 0) > 0
 
   return (
-    <section className={'n-scene' + (working ? ' is-live' : '') + (enter ? ' enter' : '')} aria-label="Bühne">
+    <section className={'n-scene' + (running.length ? ' is-live' : '') + (enter ? ' enter' : '')} aria-label="Bühne">
       <div className="n-scene-veil" aria-hidden="true" />
       <div className="n-spotlight" aria-hidden="true" />
       <div className="n-floor" aria-hidden="true" />
       <Sparks fx={fx} />
       <div className="n-scene-head">
-        <span className="n-scene-title">Werkstatt <small>{working === 1 ? '1 Auftrag läuft' : working + ' Aufträge laufen'}</small></span>
-        <span className={'n-scene-live' + (working ? '' : ' is-idle')}>
-          <i aria-hidden="true" />
-          {working ? 'läuft' : ticking ? 'Takt' : 'ruht'}
-        </span>
+        <span className="n-scene-title">Bühne <small>{running.length === 1 ? '1 Auftrag läuft' : running.length + ' Aufträge laufen'}</small></span>
+        {running.length ? <span className="n-scene-live"><i aria-hidden="true" />läuft</span> : <span className="n-scene-live" style={{ color: 'var(--ink-secondary)' }}>ruht</span>}
       </div>
       <StageCanvas
         status={status}
@@ -113,7 +109,7 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, pr
       {/* Dieselbe Wahrheit als Text: der Graph ist Bedienung, die Liste ist
           Vorlesen und Kontrolle. Jeder Eintrag ist ein Knopf mit 44 px Ziel
           und oeffnet dieselbe Charakter-Karte wie der Knoten im Graph. */}
-      <ul className="n-legend" aria-label="Figuren auf der Bühne">
+      <ul className="n-legend">
         {figures.length ? figures.map((figure) => (
           <li key={figure.name}>
             <button
@@ -129,7 +125,7 @@ export function Scene({ status, fx, enter, reduced = false, lowPower = false, pr
           </li>
         )) : <li className="n-empty">Keine Figur gemeldet. Die Bühne erfindet niemanden.</li>}
       </ul>
-      {waiting.length || blocked.length || running.length ? (
+      {waiting.length || blocked.length ? (
         <div className="n-quests">
           {running.slice(0, 1).map((job) => (
             <div key={job.id} className="n-quest is-run">

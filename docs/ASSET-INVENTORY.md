@@ -30,17 +30,10 @@ Nennung „Vannon (vannon-Art)“.
 | `references` | 170 | — | Referenz, kein Produktionsbild |
 
 Nur `keep` ist Produktionskandidat. `regenerate`, `superseded` und `drop`
-fliegen raus. Die fünf Kernfiguren tragen freigegebene Büsten
-(`*-close-neutral`), die vier mit Lock zusätzlich ihre Zustandsposen. Die 25
-weiteren Pipeline-Rollen nutzen `proto/proto-cast-agent-<rolle>-cut.png` und
-stehen im Manifest ehrlich als `store-prototype`. Sie sind kein `keep` und
-dürfen nicht als freigegeben gelten, bis der Store sie hochstuft. Jenova nutzt
-`proto-cast-jenova-stylefill.png` (ebenfalls `store-prototype`).
-
-Die alten Template-Porträts der fünf Kernrollen sind ersetzt: Sie zeigten
-andere Gesichter als die freigegebenen Cutouts (Shinons Porträt war eine
-Elfe, Vannons ein bärtiger Mann). Für die Bühne zählt dieselbe Identität in
-Bild und Name.
+fliegen raus. Eine Ausnahme ist bewusst und sichtbar: 30 Porträts aus
+`proto/proto-cast-agent-<rolle>-cut.png` tragen die Bühne, stehen im Manifest
+aber ehrlich als `store-prototype`. Sie sind kein `keep` und dürfen nicht als
+freigegeben gelten, bis der Store sie hochstuft.
 
 ## Kanonischer Cast: 9 Zustände
 
@@ -67,10 +60,10 @@ Maßen und SHA-256. Die Tabelle hier ist die lesbare Zusammenfassung.
 
 **Jenova hat null Cutouts und keinen Character-Lock.** Sie steht im
 Manifest-Vertrag nicht drin (dort: vannon, lillith, shinon, lhytaria, vex,
-morrow). Die Karte nutzt für sie `proto-cast-jenova-stylefill.png` (Prototyp);
-das bleibt ein Prototyp, kein freigegebenes Lock, und ist so etikettiert.
-Fällt das Bild aus, zeigt die Karte eine Silhouette aus ihrem eigenen Porträt,
-kein geliehenes Gesicht.
+morrow). Die Bühne nutzt für sie das Store-Template-Porträt
+`proto-cast-agent-jenova-cut.png`; das ist ein Prototyp, kein freigegebenes
+Lock. Das Etikett „Lock fehlt“ bleibt sichtbar. Fällt das Bild aus, zeigt die
+Bühne eine Silhouette, kein geliehenes Gesicht.
 
 ## Green-Screen-Bestand
 
@@ -110,11 +103,11 @@ und schneidet nicht still ab. Ruhende Agenten bleiben als `idle` sichtbar.
 - **34 kanonische Rollen, 34 eigene Zeichen** (`factory/ui/agent-icons.js`).
   Das sind 30 Pool-Rollen plus die vier Git-Rollen (Scout, Rebaser,
   Conflict-Thinker, Integrator).
-- **Alle 30 Pool-Rollen tragen ein Porträt** aus den Store-Templates; die
-  fünf Kernrollen tragen stattdessen ihre freigegebenen Cutouts beziehungsweise
-  Büsten. Importiert sind 30 Rollenbilder, 36 Zustandsposen (`keep`), 8
-  Requisiten und 12 Gildenrisse. Die Bühne zeigt die Zustandspose der Figur
-  (arbeitet, wartet, blockiert, fertig, Fehler) und sonst ihre Ruhepose.
+- **Alle 30 Pool-Rollen tragen ein Porträt** aus den Store-Templates.
+  Importiert sind 30 Porträts (`store-prototype`), 36 Posen (`keep`), 8
+  Requisiten und 12 Gildenrisse. `factory/ui/asset-presence.js` listet alle 30.
+  Die Bühne zeigt dieselbe Büste für jede Rolle; Zustand und Bewegung kommen
+  aus CSS. Die 36 Posen bleiben für Avatar und Datenbestand.
 - **Kein geliehenes Gesicht.** Eine zweite Instanz derselben Rolle bekommt
   ihr Zeichen, nicht das Porträt einer anderen Figur.
 - **Zustand am Ring:** die sechs Health-Zustände (running, verifying, waiting,
@@ -158,8 +151,7 @@ Canvas und WebGL.
    produktiven Release.
 5. **Keine dedizierten `talk`/`review`/`cheer`-Posen.** Die Tabelle oben
    nutzt ehrliche Stellvertreter (lean, desk-wary, hero). Keine neuen
-   Zustände behaupten. Die Bühne mappt `blockiert` deshalb auf `review` und
-   nicht auf eine erfundene Pose.
+   Zustände behaupten.
 6. **36 `state-<figur>-<zustand>-cut.png`-Dateien sind vorhanden.** Sie kommen
    aus dem Import; fehlt eine Pose, fällt die Figur auf `idle` und dann auf
    ihr Rollenzeichen zurück.

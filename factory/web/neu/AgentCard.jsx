@@ -15,7 +15,7 @@ function Gallery({ tiles }) {
     <section className="n-card-gallery" aria-label="Bilder der Figur">
       <div className="n-shot">
         {tile.src && !broken[tile.key]
-          ? <img key={tile.key} src={tile.src} alt={tile.caption} loading="lazy" decoding="async" onError={() => setBroken((prev) => ({ ...prev, [tile.key]: true }))} />
+          ? <img src={tile.src} alt={tile.caption} loading="lazy" decoding="async" onError={() => setBroken((prev) => ({ ...prev, [tile.key]: true }))} />
           : (
             <div className="n-shot-missing" role="img" aria-label={tile.situation + ': kein Bild im Store'}>
               <span className="n-shot-mark" aria-hidden="true">◍</span>
@@ -100,39 +100,6 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
           </div>
           <button type="button" className="n-ghost n-card-close" onClick={onClose} ref={closeRef} aria-label="Karte schließen">Schließen</button>
         </header>
-
-        {/* Charakterbogen: Ganzkörper oder Silhouette, Antrieb, Bogen, Zitate.
-            Die Silhouette blendet in die Figur über; danach steht sie ruhig. */}
-        <section className="n-card-self" aria-label="Charakterbogen">
-          <figure className="n-card-full">
-            {card.fullBody
-              ? <img src={card.fullBody} alt={'Ganzkörper von ' + card.name} loading="lazy" decoding="async" />
-              : (
-                <div className="n-card-silhouette" role="img" aria-label={'Silhouette von ' + card.name + ': kein Ganzkörperbild im Store'}>
-                  <img src={card.gallery[0].src} alt="" aria-hidden="true" />
-                  <b>{card.name}</b>
-                  <small>Kein Cutout im Store. Hier steht keine geliehene Figur.</small>
-                </div>
-              )}
-            <span className="n-card-reveal" aria-hidden="true" />
-            <figcaption>{card.fullBody ? 'Ganzkörper aus dem Store · Zustand ' + card.state.word : 'Silhouette, weil der Store kein Cutout hat'}</figcaption>
-          </figure>
-          <div className="n-card-arc">
-            <h3>Antrieb <small>Erzähltext, kein Messwert</small></h3>
-            <p className="n-card-motive">{card.story.motive}</p>
-            <ol className="n-card-beats">
-              {card.story.arc.map((beat) => (
-                <li key={beat.phase}><b>{beat.phase}</b><p>{beat.text}</p></li>
-              ))}
-            </ol>
-            {card.story.quotes.length ? (
-              <blockquote className="n-card-quotes">
-                {card.story.quotes.map((quote) => <p key={quote}>„{quote}“</p>)}
-                <cite>— {card.name}, Charakterbogen</cite>
-              </blockquote>
-            ) : null}
-          </div>
-        </section>
 
         <Gallery tiles={card.gallery} />
 

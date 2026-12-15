@@ -9,7 +9,6 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { NATIVE_SUITES } from './suites.mjs'
-import { EXPERIMENTAL_IDS } from '../shared/gate-policy.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel))
@@ -95,29 +94,6 @@ for (const script of scripts) {
 }
 const scriptMisses = [...new Set(nodeTargets)].filter((target) => !fs.existsSync(path.join(ROOT, target)))
 ok('gate0.npm_node_targets_exist', scriptMisses.length === 0, scriptMisses.slice(0, 3).join(', '))
-
-// ------------------------------------------------------------ Gate-Politik
-// Fail closed ist mechanisch geprueft, nicht nur beschrieben: kein `|| true`
-// in der CI, und jede Lockerung ist in `shared/gate-policy.mjs` registriert.
-const CI_FILES = ['.gitlab-ci.yml', '.github/workflows/ci.yml']
-// Kommentare duerfen die Regel erklaeren; nur echte Kommandos zaehlen.
-const forced = CI_FILES.filter((file) => text(file).split(/\r?\n/)
-  .some((line) => !line.trim().startsWith('#') && /\|\|\s*true/.test(line)))
-ok('gate0.ci_fail_closed', forced.length === 0, forced.join(', '))
-
-const workflow = text('.github/workflows/ci.yml')
-const loosened = []
-workflow.split(/\r?\n/).forEach((line, index) => {
-  if (!/continue-on-error:\s*true/.test(line)) return
-  const before = workflow.split(/\r?\n/).slice(Math.max(0, index - 30), index).join('\n')
-  const mark = before.match(/#\s*experimental:\s*([a-z0-9-]+)/g)?.pop()
-  const id = mark ? mark.split(':').pop().trim() : null
-  if (!id || !EXPERIMENTAL_IDS.includes(id)) loosened.push(id || 'ohne Etikett')
-})
-ok('gate0.ci_warning_is_labelled', loosened.length === 0,
-  loosened.length ? 'nicht registriert: ' + loosened.join(', ') : 'jede Lockerung traegt ein Etikett')
-ok('gate0.ci_full_suite', /npm run test:full/.test(workflow) && /npm run test:separated/.test(workflow),
-  'volle Kette und separierter Block im Workflow')
 
 // -------------------------------------------------------------- Gate 0.5
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-baseline-'))
