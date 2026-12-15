@@ -1,12 +1,13 @@
 // Contract-Domaene: Parsen, Kanonisieren und Validieren des Modellvertrags.
 // Reine Funktionen; die bekannten Agentenstatus werden vom Orchestrator
 // hereingereicht, damit dieses Modul ohne DB und ohne Seiteneffekte testbar ist.
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { reviewIndependenceProblem } from '../review-independence.mjs'
 import { HIERARCHY } from './hierarchy.mjs'
 import { roleCast, checkedRoleProblem } from './role-cast.mjs'
+import { resolveEvidencePath } from './evidence-path.mjs'
 
 export function statusToExit(status) {
   if (status === 'complete' || status === 'complete_with_warnings') return 0
@@ -291,11 +292,10 @@ export function evidenceProblem(contract, root = null) {
       file = token.replace(/:\d+(?:-\d+)?$/, '')
     }
     if (path.isAbsolute(file)) return `Evidenz-Pfad ist absolut: ${file}`
-    const resolved = path.resolve(base, file)
-    if (resolved !== base && !resolved.startsWith(base + path.sep)) return `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}`
-    if (!existsSync(resolved)) return `Evidenz-Datei fehlt: ${file}`
+    const resolved = resolveEvidencePath(base, file)
+    if (resolved.error) return resolved.error
     let real = null
-    try { real = realpathSync(resolved) } catch { return `Evidenz-Datei fehlt: ${file}` }
+    try { real = realpathSync(resolved.path) } catch { return `Evidenz-Datei fehlt: ${file}` }
     // Ein Symlink, der aus dem Baum zeigt, ist ein Ausbruch und kein Beleg.
     if (real !== base && !real.startsWith(base + path.sep)) return `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}`
     let stat = null
