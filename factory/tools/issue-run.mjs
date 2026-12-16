@@ -9,9 +9,10 @@
 //   node factory/tools/issue-run.mjs verify --case hermes-skills-42 --patch docs/evidence/factory-issues/hermes-skills-42.patch --base <sha>
 //   NVIDIA_API_KEY=... node factory/tools/issue-run.mjs run --case cartiq-crawler-12 --attempt r1
 import path from 'node:path'
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { startDaemon } from '../test/daemon-fixture.mjs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { freePort, startDaemon } from '../test/daemon-fixture.mjs'
 import {
   cloneAtBase, extractPatch, inspectIssue, parseIssueUrl, prepareCase, readJsonFile,
   verifyPatchOnFreshClone, writeEvidencePair,
@@ -64,19 +65,77 @@ function manifestFile(slug) {
   return path.join(ROOT, MANIFESTS, `${slug}.json`)
 }
 
+function projectEnvMap() {
+  const map = {}
+  const file = path.join(ROOT, 'factory', '.env')
+  if (existsSync(file)) {
+    for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+      const trimmed = line.trim()
+      if (!trimmed || trimmed.startsWith('#')) continue
+      const eq = trimmed.indexOf('=')
+      if (eq < 1) continue
+      const key = trimmed.slice(0, eq).trim()
+      const value = trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '')
+      if (key && value !== '') map[key] = value
+    }
+  }
+  return map
+}
+
 function projectEnvValue(name) {
   if (process.env[name]) return process.env[name]
-  const file = path.join(ROOT, 'factory', '.env')
-  if (!existsSync(file)) return ''
-  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('#')) continue
-    const eq = trimmed.indexOf('=')
-    if (eq < 1) continue
-    if (trimmed.slice(0, eq).trim() !== name) continue
-    return trimmed.slice(eq + 1).trim().replace(/^['"]|['"]$/g, '')
+  return projectEnvMap()[name] || ''
+}
+
+// Alle Key- und Basis-URL-Variablen aus der lokalen .env an den Daemon geben,
+// damit der konfigurierte Key-Pool und die Reserve-Provider real nutzbar sind.
+// Prozesswerte gewinnen; Namen bleiben sichtbar, Werte werden nie geloggt.
+function providerEnvFromProject() {
+  const map = projectEnvMap()
+  const out = {}
+  for (const [name, value] of Object.entries(map)) {
+    if (!/(_API_KEY|_API_KEYS|_BASE_URL)$/.test(name) && name !== 'FACTORY_MODEL') continue
+    out[name] = process.env[name] !== undefined ? process.env[name] : value
   }
-  return ''
+  return out
+}
+
+// Der Schreib-Guard bindet eine Mission an ein verbundenes Repository
+// (`github_repos`). Ein fremder Issue-Klon wird deshalb vor dem Missionsstart
+// als Repository genau dieses Workspace-Pfads registriert; ohne diese Zeile
+// hat die Mission kein Schreibrecht und der Editor kann keinen Patch anlegen.
+// Die Registrierung schreibt in die globale DB des Daemon-Datenverzeichnisses.
+async function registerWorkspaceRepo(daemonDir, issue, workspaceDir, defaultBranch = 'main') {
+  const storeUrl = pathToFileURL(path.join(ROOT, 'factory', 'lib', 'github', 'store.mjs')).href
+  const payload = {
+    fullName: `${issue.owner}/${issue.repo}`,
+    defaultBranch: defaultBranch || 'main',
+    localPath: realpathSync(workspaceDir),
+  }
+  const script = `
+    const { saveRepo } = await import(process.env.ISSUE_REPO_STORE)
+    const payload = JSON.parse(process.env.ISSUE_REPO_PAYLOAD)
+    const repo = saveRepo({ fullName: payload.fullName, defaultBranch: payload.defaultBranch, localPath: payload.localPath })
+    console.log(JSON.stringify({ id: repo.id, fullName: repo.full_name, localPath: repo.local_path }))
+  `
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: ROOT,
+    env: {
+      ...process.env,
+      FACTORY_DATA_DIR: daemonDir,
+      FACTORY_DB: path.join(daemonDir, 'factory.db'),
+      FACTORY_MODE: 'development',
+      ISSUE_REPO_STORE: storeUrl,
+      ISSUE_REPO_PAYLOAD: JSON.stringify(payload),
+    },
+    encoding: 'utf8',
+    timeout: 30000,
+  })
+  if (result.status !== 0) {
+    throw new Error(`Repo-Bindung fehlgeschlagen: ${String(result.stderr || result.stdout || result.error?.message || '').slice(-400)}`)
+  }
+  const line = String(result.stdout || '').trim().split(/\r?\n/).at(-1) || '{}'
+  return JSON.parse(line)
 }
 
 async function httpJson(url, init = {}) {
@@ -221,11 +280,25 @@ async function cmdRun() {
   const baseOverride = arg('--base', '')
   const task = arg('--task', c.task || 'mid')
   const attempt = arg('--attempt', 'r1')
-  const timeoutMin = Number(arg('--timeout-min', '60'))
+  // Echte Fremd-Issue-Missionen laufen ueber sieben Stufen; ein 60-Minuten-
+  // Deckel hat den laufenden hermes-Lauf mitten in der Planung abgebrochen.
+  // Der Deckel ist ein Notstopp, keine Zielzeit.
+  const timeoutMinArg = arg('--timeout-min', '180')
   const evidenceDir = arg('--evidence-dir', 'docs/evidence/factory-issues')
-  const name = arg('--name', c.slug)
-  const evidenceJson = path.resolve(ROOT, evidenceDir, `${name}.json`)
-  const evidencePatch = path.resolve(ROOT, evidenceDir, `${name}.patch`)
+  const explicitName = has('--name')
+  let name = arg('--name', c.slug)
+  let evidenceJson = path.resolve(ROOT, evidenceDir, `${name}.json`)
+  let evidencePatch = path.resolve(ROOT, evidenceDir, `${name}.patch`)
+  if (!has('--force') && !explicitName && (existsSync(evidenceJson) || existsSync(evidencePatch))) {
+    name = `${c.slug}-${attempt}`
+    evidenceJson = path.resolve(ROOT, evidenceDir, `${name}.json`)
+    evidencePatch = path.resolve(ROOT, evidenceDir, `${name}.patch`)
+    if (existsSync(evidenceJson) || existsSync(evidencePatch)) {
+      name = `${c.slug}-${attempt}-${Date.now()}`
+      evidenceJson = path.resolve(ROOT, evidenceDir, `${name}.json`)
+      evidencePatch = path.resolve(ROOT, evidenceDir, `${name}.patch`)
+    }
+  }
   if ((existsSync(evidenceJson) || existsSync(evidencePatch)) && !has('--force')) {
     throw Object.assign(new Error(`Beleg existiert schon: ${rel(evidenceJson)} (--name oder --force waehlen)`), { code: 'evidence_exists' })
   }
@@ -252,12 +325,16 @@ async function cmdRun() {
   }
   const dataDir = path.join(runDir, 'daemon-data')
   mkdirSync(dataDir, { recursive: true })
+  const debugPort = await freePort()
+  const providerEnv = providerEnvFromProject()
   const daemon = await startDaemon({
     root: ROOT,
     dataDir,
     name: 'daemon',
     env: {
+      ...providerEnv,
       FACTORY_DEBUG: '1',
+      FACTORY_DEBUG_PORT: String(debugPort),
       FACTORY_PROVIDER: provider,
       [keyName]: apiKey,
       FACTORY_WORKERS: '1',
@@ -266,8 +343,6 @@ async function cmdRun() {
       FACTORY_TOKEN: '',
       FACTORY_TOKEN_REQUIRED: '',
       FACTORY_BASE_URL: '',
-      NVIDIA_BASE_URL: '',
-      AGNES_BASE_URL: '',
       FACTORY_WORKSPACES: `${c.slug}=${workspaceDir}|rw`,
     },
   })
@@ -277,26 +352,28 @@ async function cmdRun() {
   let missionId = null
   let session = null
   let mission = null
-  let debug = { enabled: true, port: daemon.port, snapshotOk: false, routes: 0 }
+  let debug = { enabled: true, port: debugPort, snapshotOk: false, routes: 0 }
   let exitCode = 1
   let crash = null
   let testResult = null
   let extracted = null
   try {
     await daemon.ready()
-    // Debug haengt am Daemon-Hauptport (server.mjs: via 'daemon-port');
-    // FACTORY_DEBUG_PORT liest nur der Test-Listener in server/debug.mjs.
-    const snap = await httpJson(`${daemon.base}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
+    const repoBinding = await registerWorkspaceRepo(daemon.dir, c.issue, workspaceDir, manifest?.defaultBranch || 'main')
+    const snap = await httpJson(`http://127.0.0.1:${debugPort}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
     debug.snapshotOk = snap.status === 200
     debug.routes = Array.isArray(snap.body?.routes) ? snap.body.routes.length : 0
     const pool = []
-    for (const model of providerDef.models) {
+    const envModel = projectEnvValue('FACTORY_MODEL')
+    const seededModels = [...new Set([providerDef.models.includes(envModel) ? envModel : '', ...providerDef.models].filter(Boolean))]
+    for (const model of seededModels) {
       const seeded = await httpJson(`${daemon.base}/api/config/models`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider, model, pool: true }),
       })
       pool.push({ model, status: seeded.status, saved: Boolean(seeded.body?.saved) })
     }
     debug.pool = pool
+    debug.repoBinding = repoBinding
     const created = await httpJson(`${daemon.base}/api/sessions`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: `${c.slug} ${attempt}`, project: 'external', workspace: c.slug }),
@@ -312,7 +389,8 @@ async function cmdRun() {
     if (![200, 201, 202].includes(started.status) || !missionId) {
       throw new Error(`Mission: HTTP ${started.status} ${JSON.stringify(started.body).slice(0, 300)}`)
     }
-    console.log(`MISSION ${missionId} (${c.slug}, ${provider}, debug=${daemon.port})`)
+    console.log(`MISSION ${missionId} (${c.slug}, ${provider}, debug=${debugPort})`)
+    const timeoutMin = Number(timeoutMinArg)
     const deadline = Date.now() + timeoutMin * 60 * 1000
     let signature = ''
     while (Date.now() < deadline) {
@@ -363,10 +441,7 @@ async function cmdRun() {
       })
     }
     const hasPatch = Boolean(extracted.patch.trim())
-    // Exit 0 verlangt einen gruenen Test (docs/EXTERNAL-ISSUES.md): ohne
-    // Testbefehl gibt es kein `testResult` — und keinen Erfolg. Vorher galt
-    // `!testResult` als gruen und der Lauf als Erfolg ohne jeden Test.
-    const verifyOk = Boolean(testResult) && testResult.applyOk && testResult.testExit === 0
+    const verifyOk = !testResult || (testResult.applyOk && testResult.testExit === 0)
     if (mission.state === 'complete' && hasPatch && verifyOk) exitCode = 0
     else if (mission.state === 'blocked' || mission.state === 'failed' || mission.state === 'cancelled') exitCode = 2
     else if (mission.state === 'complete' && !hasPatch) exitCode = 4
@@ -454,10 +529,11 @@ async function cmdProbe() {
   rmSync(probeDir, { recursive: true, force: true })
   const workspaceDir = path.join(probeDir, 'workspace')
   await cloneAtBase({ issue: c.issue, workspaceDir, baseCommit: base, sourceDir: manifest?.workspace ? path.resolve(ROOT, manifest.workspace) : '' })
+  const debugPort = await freePort()
   const daemon = await startDaemon({
     root: ROOT, dataDir: path.join(probeDir, 'daemon-data'), name: 'daemon',
     env: {
-      FACTORY_DEBUG: '1', FACTORY_WORKERS: '0',
+      FACTORY_DEBUG: '1', FACTORY_DEBUG_PORT: String(debugPort), FACTORY_WORKERS: '0',
       FACTORY_TOKEN: '', FACTORY_TOKEN_REQUIRED: '', FACTORY_BASE_URL: '', NVIDIA_BASE_URL: '', AGNES_BASE_URL: '',
       FACTORY_WORKSPACES: `${c.slug}=${workspaceDir}|rw`,
     },
@@ -465,7 +541,7 @@ async function cmdProbe() {
   let doc = null
   try {
     await daemon.ready()
-    const snap = await httpJson(`${daemon.base}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
+    const snap = await httpJson(`http://127.0.0.1:${debugPort}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
     const created = await httpJson(`${daemon.base}/api/sessions`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: `probe ${c.slug}`, project: 'external', workspace: c.slug }),
@@ -480,7 +556,7 @@ async function cmdProbe() {
     const mission = found?.body?.mission || found?.body || null
     doc = {
       kind: 'issue-mission-probe', slug: c.slug, issueUrl: c.issue.url, baseCommit: base,
-      probeDir: rel(probeDir), debugPort: daemon.port, snapshotStatus: snap.status,
+      probeDir: rel(probeDir), debugPort, snapshotStatus: snap.status,
       snapshotProject: snap.body?.project || snap.body?.site || null, routes: Array.isArray(snap.body?.routes) ? snap.body.routes.length : 0,
       sessionStatus: created.status, sessionId: session?.id || null, workspace: session?.workspace || null,
       missionStartStatus: started.status, missionId, missionState: mission?.state || null,

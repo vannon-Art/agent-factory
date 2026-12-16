@@ -227,19 +227,14 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     job.id,
   )
   if (active) return { id: active.id, deduped: true, replacesJobId: job.id }
-  // Erledigt ist erledigt: Hat eine Fortsetzung den Auftrag abgeschlossen,
-  // ist dieser Vorgaenger durch sie ersetzt — auch wenn seine eigene Zeile
-  // fuer immer blocked/96 bleibt. Sonst spawnt der Sweep nach jedem
-  // Abschluss erneut und die Kette dreht endlos weiter.
-  const completedSuccessor = get(
-    `SELECT id FROM jobs WHERE replaces_job_id = ? AND state IN ('complete', 'complete_with_warnings') LIMIT 1`,
+  // Eine erfolgreiche Ersatzkopie irgendwo in der Kette erledigt den
+  // Vorgaenger dauerhaft. Ohne diesen Halt erzeugt der Heartbeat fuer den
+  // alten Fehler immer neue Generationen, obwohl die Arbeit laengst fertig ist.
+  const resolved = get(
+    `WITH RECURSIVE chain(id) AS (SELECT id FROM jobs WHERE replaces_job_id = ? UNION ALL SELECT j.id FROM jobs j JOIN chain c ON j.replaces_job_id = c.id) SELECT id FROM jobs WHERE id IN (SELECT id FROM chain) AND state IN ('complete', 'complete_with_warnings') LIMIT 1`,
     job.id,
   )
-  const settledDescendant = get(
-    `SELECT id FROM jobs WHERE replaces_job_id IN (SELECT id FROM jobs WHERE replaces_job_id = ?) AND state IN ('complete', 'complete_with_warnings') LIMIT 1`,
-    job.id,
-  )
-  if (completedSuccessor || settledDescendant) return null
+  if (resolved) return null
   const depth = continuationDepth(job)
   // Gescheiterte Nachfolger zaehlen mit: Ein Nachfolger, der mit einem
   // Provider-/Auth-Fehler (Exit 3/90/91/93/94) oder als failed endet,
@@ -306,6 +301,9 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     // Die Repo-Bindung wandert mit, aber nur ohne Session-Workspace: eine
     // Mission traegt ihre Bindung selbst, und Queue verweigert repo plus
     // Workspace zu Recht als zwei konkurrierende Ziele.
+    // Die Fortsetzung bleibt im Missionsbaum: Abnahme, Revision und Bindung
+    // sonst getrennt zu uebergeben kostet genau diese Bindung.
+    acceptance: job.acceptance || '',
     repo: job.session_id ? undefined : (job.repo_id || undefined),
     replacesJobId: job.id,
   }

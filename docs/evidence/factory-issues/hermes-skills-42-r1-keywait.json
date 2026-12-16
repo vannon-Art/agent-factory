@@ -1,0 +1,26 @@
+{
+  "kind": "factory-issue-mission-failure",
+  "slug": "hermes-skills-42",
+  "attempt": "r1",
+  "missionId": "mission-mxotr6bb-2eafdb",
+  "stage": "plan-review",
+  "state": "running",
+  "reason": "plan_review_openrouter_key_wait",
+  "summary": "Lauf nach 21 Minuten in plan-review blockiert: unabhaengige Pruefroute war nur OpenRouter, alle vier Keys im 429-Cooldown; Alternative Agnes/NVIDIA nicht in der Routenfolge; kein Patch erzeugt.",
+  "jobCountsByRole": {
+    "department-manager": 2,
+    "evil-twin": 1,
+    "orchestrator": 2,
+    "static-analyst": 1,
+    "team-lead": 1,
+    "thinker": 1
+  },
+  "jobCountsByState": {
+    "complete": 3,
+    "failed": 1,
+    "running": 1,
+    "waiting": 3
+  },
+  "patch": null,
+  "recordedAt": "2026-12-15T15:18:40Z"
+}

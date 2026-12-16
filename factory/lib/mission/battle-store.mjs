@@ -2,7 +2,7 @@
 // bleibt das validierte JSON aus `battle.mjs`; hier liegen nur Adresse, Job,
 // Status und der Missionsbezug. Ein Neustart darf eine Freigabe nicht verlieren.
 import { get, run } from '../db.mjs'
-import { nowIso } from '../store.mjs'
+import { newId, nowIso } from '../store.mjs'
 import { badRequest } from '../domain/errors.mjs'
 import { BATTLE_OF, buildTeamMeetingJob, parseBattle, planBattlePins, validateBattle } from './battle.mjs'
 import { disputeCatalog, runBattleFloor } from './battle-floor.mjs'
@@ -215,6 +215,12 @@ export async function escalateMissionToBattle({
     workspace: mission.workspace || '',
     acceptance: acceptance || `Battle-Abnahme fuer: ${String(problem).slice(0, 300)}`,
   })
+  // Die Job-ID steht VOR dem Einordnen in der Stufenzeile. Ohne sie sieht
+  // der Advance-Heartbeat eine Team-Meeting-Stufe ohne Job, versucht den
+  // Vorlauf ueber enqueueStage einzuordnen und blockt die Mission mit
+  // "Altbestand ohne Job-ID". Der Team-Meeting-Job ist kein Legacy-Kandidat
+  // (Rolle thinker, nicht orchestrator), also muss die Bindung hier entstehen.
+  job.id = job.id || newId('job')
   const at = nowIso()
   run(
     "UPDATE missions SET state = 'running', stage = 'team-meeting', stage_index = 0, stall_at = NULL, updated_at = ? WHERE id = ?",
@@ -230,17 +236,21 @@ export async function escalateMissionToBattle({
   )
   if (stageRow) {
     run(
-      "UPDATE mission_stages SET state = 'starting', error = NULL, updated_at = ? WHERE mission_id = ? AND stage = 'team-meeting'",
-      at, mission.id,
+      "UPDATE mission_stages SET state = 'starting', job_id = ?, error = NULL, updated_at = ? WHERE mission_id = ? AND stage = 'team-meeting'",
+      job.id, at, mission.id,
     )
   } else {
     run(
-      "INSERT INTO mission_stages(mission_id, stage, state, updated_at) VALUES (?, 'team-meeting', 'starting', ?)",
-      mission.id, at,
+      "INSERT INTO mission_stages(mission_id, stage, state, job_id, updated_at) VALUES (?, 'team-meeting', 'starting', ?, ?)",
+      mission.id, job.id, at,
     )
   }
   const enqueueBatchFn = deps.enqueue || (await import('../job-queue.mjs')).enqueueBatch
   const stored = await enqueueBatchFn([job])
+  run(
+    "UPDATE mission_stages SET state = 'running', job_id = COALESCE(job_id, ?), updated_at = ? WHERE mission_id = ? AND stage = 'team-meeting'",
+    stored?.[0]?.id || job.id, nowIso(), mission.id,
+  )
   await reportStage(
     mission.id,
     'team-meeting',

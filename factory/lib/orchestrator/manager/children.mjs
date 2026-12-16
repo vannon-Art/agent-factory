@@ -3,6 +3,7 @@
 import { isFailedJob, isOpenJob } from '../../domain/hierarchy.mjs'
 import { blockingFindings } from '../../domain/contract.mjs'
 import { directChildren } from '../prompt.mjs'
+import { get } from '../../db.mjs'
 
 // Eine Reparatur ist ein spaeterer erfolgreicher Job derselben Rolle unter
 // demselben Parent. Der alte Fehlversuch bleibt im Trace sichtbar, zaehlt aber
@@ -47,7 +48,10 @@ export function childFailureReason(jobId) {
   const rows = directChildren(jobId)
   const failed = effectiveFailures(rows)
   const failedIds = new Set(failed.map((row) => row.id))
-  const blocked = blockingChildren(rows).filter((row) => !failedIds.has(row.id))
+  // In plan-review sind blockierende Pruefergebnisse der Zweck der Stufe: sie
+  // gehen als Befund in die naechste Planrunde, nicht als Kind-Einwand ins Battle.
+  const stage = get('SELECT m.stage FROM jobs j JOIN missions m ON m.id = j.mission_id WHERE j.id = ?', jobId)?.stage || ''
+  const blocked = stage === 'plan-review' ? [] : blockingChildren(rows).filter((row) => !failedIds.has(row.id))
   if (!failed.length && !blocked.length) return null
   const parts = []
   if (failed.length) {

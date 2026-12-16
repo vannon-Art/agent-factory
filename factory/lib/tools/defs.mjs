@@ -1,6 +1,6 @@
 // Tool-Definitionen: das, was dem Modell angeboten wird. Reine Daten und die
 // rollenabhaengige Auswahl — keine Datei-, Netz- oder DB-Zugriffe.
-import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'; import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'
+import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'; import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'; import { stageAllowedChildren, stageJobSchema } from '../mission/stage-roles.mjs'
 import { hasWorkCapability, capableAgentIds } from '../capabilities.mjs'
 import { GITHUB_TOOL_CAPABILITY, GITHUB_TOOL_DEFS } from './github-defs.mjs'
 const JOB_INPUT_SCHEMA = {
@@ -316,7 +316,7 @@ export function resolveCapabilities({ role = '', phase = null, contract = null, 
 
 export function toolDefsFor(role = '', options = {}) {
   const allowed = new Set(resolveCapabilities({ role, ...options }).tools)
-  const all = buildToolDefs(role, options.agentId || null)
+  const all = buildToolDefs(role, options)
   return all.filter((def) => allowed.has(def.function?.name))
 }
 
@@ -343,9 +343,9 @@ const FACTORY_TOOL_DEF = {
   },
 }
 
-function buildToolDefs(role = '', agentId = null) {
-  const roleName = String(role).toLowerCase()
-  const defs = hasWorkCapability(roleName, agentId) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
+function buildToolDefs(role = '', options = {}) {
+  const roleName = String(role).toLowerCase(); const agentId = options.agentId || null
+  const children = stageAllowedChildren(HIERARCHY[roleName] || [], MANAGER_ROLES, options.stage, roleName); const defs = hasWorkCapability(roleName, agentId) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
   // Jede Rolle darf nachlesen, was aus ihrem Digest gefallen ist — nicht nur
   // Manager. Die Session-Pruefung sitzt im Handler, nicht in der Rollenliste.
   defs.push(READ_NOTE_TOOL_DEF)
@@ -356,15 +356,15 @@ function buildToolDefs(role = '', agentId = null) {
       type: 'function',
       function: {
         name: 'dispatch_job',
-        description: `Legt direkten Kind-Job an; Rollen: ${HIERARCHY[roleName].join(', ')}. Pflicht: Ziel, Scope und Abnahme (acceptance) — ein Auftrag ohne pruefbares Kriterium wird abgewiesen.`,
-        parameters: JOB_INPUT_SCHEMA,
+        description: `Legt direkten Kind-Job an; Rollen: ${children.join(', ')}. Pflicht: Ziel, Scope und Abnahme (acceptance) — ein Auftrag ohne pruefbares Kriterium wird abgewiesen.`,
+        parameters: stageJobSchema(JOB_INPUT_SCHEMA, children),
       },
     })
     defs.push({
       type: 'function',
       function: {
         name: 'dispatch_jobs',
-        description: `Legt 1-12 Kind-Jobs atomar an; Rollen: ${HIERARCHY[roleName].join(', ')}.`,
+        description: `Legt 1-12 Kind-Jobs atomar an; Rollen: ${children.join(', ')}.`,
         parameters: {
           type: 'object',
           properties: {
@@ -372,7 +372,7 @@ function buildToolDefs(role = '', agentId = null) {
               type: 'array',
               minItems: 1,
               maxItems: 12,
-              items: JOB_INPUT_SCHEMA,
+              items: stageJobSchema(JOB_INPUT_SCHEMA, children),
             },
             context: { type: 'string', description: 'Optionaler gemeinsamer Eingangskontext' },
           },

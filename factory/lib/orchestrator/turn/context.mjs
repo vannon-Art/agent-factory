@@ -13,6 +13,8 @@ import { guildRivalryDirective } from '../../guild.mjs'
 import { matchAndInjectSkillsForJob } from '../../skills.mjs'
 import { planSkillStepJobs } from '../../skills/steps.mjs'
 import { routeUserPrompt, routeUserPromptParts } from '../../board-context.mjs'
+import { stageForJob } from '../../tools/job-phase.mjs'
+import { stageRoleDirective } from '../../mission/stage-roles.mjs'
 import { setJob, trimContext, fitPromptText } from '../prompt.mjs'
 
 // Kontext-Tiering war verdrahtet, aber nie wirksam: `budgetTokens` stand auf 0,
@@ -84,8 +86,10 @@ function buildSystemContent(turn) {
   const personaMemory = contextDirective(job.guildIdentityId || agent?.id)
   // P0-Contract bleibt der letzte Systemblock. Guard und Gedaechtnis sind
   // Hinweise davor; sie duerfen die Abnahmeregeln nicht ueberschreiben.
+  const stageDirective = stageRoleDirective(job.id ? stageForJob(job.id) : null)
   const systemContent = [
     systemPlan.roleText,
+    stageDirective,
     skillMetadataGuard,
     personaMemory,
     contractText,

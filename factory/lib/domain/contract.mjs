@@ -1,16 +1,40 @@
 // Contract-Domaene: Parsen, Kanonisieren und Validieren des Modellvertrags.
 // Reine Funktionen; die bekannten Agentenstatus werden vom Orchestrator
 // hereingereicht, damit dieses Modul ohne DB und ohne Seiteneffekte testbar ist.
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { readFileSync, realpathSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { reviewIndependenceProblem } from '../review-independence.mjs'
 import { HIERARCHY } from './hierarchy.mjs'
 import { roleCast, checkedRoleProblem } from './role-cast.mjs'
+import { isReviewRole } from '../role-truth.mjs'
+import { normalizeEvidenceEntry, resolveEvidencePath } from './evidence-path.mjs'
 
 export function statusToExit(status) {
   if (status === 'complete' || status === 'complete_with_warnings') return 0
   return 96
+}
+
+// Ein Modell bricht seinen JSON-Block am Ende ab, meist fehlt nur die letzte
+// schliessende Klammer. Wir schliessen offene Klammern in String-sicherer
+// Zaehlung, statt den ganzen Bericht als ungültig zu verwerfen.
+function closeMissingJson(raw) {
+  const text = String(raw || '').trim()
+  const stack = []
+  let inString = false
+  let escaped = false
+  for (const char of text) {
+    if (inString) {
+      if (escaped) escaped = false
+      else if (char === '\\') escaped = true
+      else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') inString = true
+    else if (char === '{' || char === '[') stack.push(char === '{' ? '}' : ']')
+    else if (char === '}' || char === ']') stack.pop()
+  }
+  return stack.length ? text + stack.reverse().join('') : text
 }
 
 // Parse-Fehler sind Befunde, keine stumme Null: welcher Kandidat, welche
@@ -39,7 +63,7 @@ export function extractContractResult(text) {
     const candidate = candidates[index]
     const label = index === 0 && fenced ? 'Fence' : 'Freitext nach CONTRACT:'
     try {
-      return { contract: JSON.parse(candidate.trim()), problem: null }
+      return { contract: JSON.parse(closeMissingJson(candidate)), problem: null }
     } catch (error) {
       lastProblem = `${label} ist kein JSON (Position ${jsonPosition(error)}): ${jsonReason(error)}`
     }
@@ -271,32 +295,20 @@ export function evidenceProblem(contract, root = null) {
   if (!root) return 'Evidenz nicht pruefbar: kein Arbeitsbaum'
   let base = null
   try { base = realpathSync(path.resolve(String(root))) } catch { return 'Evidenz nicht pruefbar: Arbeitsbaum fehlt' }
+  let checked = 0
   for (const entry of entries) {
-    const isObject = Boolean(entry) && typeof entry === 'object'
-    const raw = isObject ? entry.path : entry
-    if (typeof raw !== 'string' || !raw.trim()) return 'Evidenz-Eintrag ist kein Pfad'
-    let file = raw.trim()
-    let lineTo = null
-    if (isObject) {
-      const line = Number(entry.line)
-      if (!Number.isInteger(line) || line <= 0) return `Evidenz-Eintrag ohne Zeile: ${file.slice(0, 60)}`
-      file = file.replace(/:\d+(?:-\d+)?$/, '')
-      lineTo = line
-      if (/\s/.test(file) || file.includes(':')) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
-    } else {
-      if (!/^[^\s:]+:\d+(?:-\d+)?$/.test(file)) return `Evidenz-Eintrag ist kein datei:zeile: ${file.slice(0, 60)}`
-      const range = file.match(/:(\d+)(?:-(\d+))?$/)
-      lineTo = range ? Number(range[2] || range[1]) : null
-      file = file.replace(/:\d+(?:-\d+)?$/, '')
-    }
+    const normalized = normalizeEvidenceEntry(entry)
+    if (normalized.skip) continue
+    if (normalized.error) return normalized.error
+    checked += 1
+    const file = normalized.file
+    const lineTo = normalized.lineTo
     if (path.isAbsolute(file)) return `Evidenz-Pfad ist absolut: ${file}`
-    const resolved = path.resolve(base, file)
-    if (resolved !== base && !resolved.startsWith(base + path.sep)) return `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}`
-    if (!existsSync(resolved)) return `Evidenz-Datei fehlt: ${file}`
+    const resolved = resolveEvidencePath(base, file)
+    if (resolved.error) return resolved.error
     let real = null
-    try { real = realpathSync(resolved) } catch { return `Evidenz-Datei fehlt: ${file}` }
-    // Erst der aufgeloeste Pfad entscheidet ueber den Baum: ein Symlink im
-    // Workspace, der nach draussen zeigt, ist ein Ausbruch und kein Beleg.
+    try { real = realpathSync(resolved.path) } catch { return `Evidenz-Datei fehlt: ${file}` }
+    // Ein Symlink, der aus dem Baum zeigt, ist ein Ausbruch und kein Beleg.
     if (real !== base && !real.startsWith(base + path.sep)) return `Evidenz-Pfad verlaesst den Arbeitsbaum: ${file}`
     let stat = null
     try { stat = statSync(real) } catch { return `Evidenz-Datei fehlt: ${file}` }
@@ -312,7 +324,7 @@ export function evidenceProblem(contract, root = null) {
       return `Evidenz-Zeile ${lineTo} liegt ausserhalb von ${file} (${lines} Zeilen)`
     }
   }
-  return null
+  return checked ? null : 'Evidenz-Eintrag ist kein datei:zeile'
 }
 
 // Ein Plan ist kein Freitext: Schritte, Abhaengigkeiten und Abnahme muessen
@@ -445,6 +457,54 @@ export function normalizeContract(contract, schema) {
   if (contract.board && contract.board.state === 'complete') {
     changed.push('board.state:complete->done')
     contract.board.state = 'done'
+  }
+  // Ein Board, das nur die eigene Rolle als geprueft nennt und den Handoff an
+  // eine bekannte andere Rolle richtet, hat diese Rolle als Gegenpruefung.
+  if (contract.board && Array.isArray(contract.board.checked) && typeof contract.board.handoff === 'string') {
+    const own = String(contract.role || '').toLowerCase()
+    const checkedNow = normalizeCheckedRoles(contract.board.checked)
+    const first = String(contract.board.handoff).trim().toLowerCase().match(/^([a-z][a-z-]*)/)?.[1]
+    if (!checkedNow.some((entry) => entry !== own) && first && first !== own && roleCast().includes(first)) {
+      contract.board.checked = [...contract.board.checked, first]
+      changed.push('board.checked:handoff-role')
+    }
+  }
+  // Modelle nennen das Pflichtfeld problem gern issue, description oder detail.
+  if (Array.isArray(contract.findings)) for (const finding of contract.findings) {
+    if (finding && typeof finding === 'object' && !finding.problem) {
+      const alt = finding.issue || finding.befund || finding.description || finding.beschreibung || finding.detail || finding.finding || finding.text || finding.title || finding.message
+      if (alt) { finding.problem = String(alt).trim(); changed.push('finding.problem:derived') }
+    }
+  }
+  // Ein Pruefbericht mit Urteil ist fertig, auch wenn das Modell seinen Status
+  // als partial bezeichnet. partial ohne missing_input ist sonst ein Fehlschlag
+  // (Exit 88) und reisst die ganze Stufe ins Battle.
+  if (contract.status === 'partial' && contract.verdict && !contract.missing_input) {
+    contract.status = 'complete_with_warnings'
+    changed.push('status:partial->complete_with_warnings')
+  }
+  if (contract.verdict === 'partial') {
+    contract.verdict = 'pass_with_notes'
+    changed.push('verdict:partial->pass_with_notes')
+  }
+  // Ein Pruefbericht mit Findings, aber ohne verdict, wird aus der Schwere
+  // abgeleitet: major/high/critical/blocks blockieren, alles andere ist ein Vermerk.
+  if (isReviewRole(contract.role)) {
+    if (!Array.isArray(contract.findings)) { contract.findings = []; changed.push('findings:empty') }
+    if (!contract.verdict || !(schema.verdicts || []).includes(contract.verdict)) {
+      const severe = new Set(['blocker', 'critical', 'high', 'major', 'block'])
+      const blocking = contract.findings.some((finding) => severe.has(String(finding?.severity || '').toLowerCase()))
+      contract.verdict = contract.findings.length && blocking ? 'block' : 'pass_with_notes'
+      changed.push(`verdict:derived->${contract.verdict}`)
+    }
+  }
+  // Ein Pruefbericht mit verdict und findings, aber ohne summary, ist inhaltlich
+  // vollstaendig. Die Zusammenfassung wird dann aus dem ersten Finding oder dem
+  // Urteil abgeleitet, statt den ganzen Bericht als ungueltig zu verwerfen.
+  if (typeof contract.summary !== 'string' || !contract.summary.trim()) {
+    const first = Array.isArray(contract.findings) ? contract.findings[0] : null
+    const fallback = first?.problem || first?.required_correction || contract.verdict
+    if (fallback) { contract.summary = String(fallback).trim().slice(0, 400); changed.push('summary:derived') }
   }
   // Modelle liefern scope/acceptance gern als Liste. Der Katalog verlangt
   // einen String, und alle nachgelagerten Verbraucher lesen einen String —

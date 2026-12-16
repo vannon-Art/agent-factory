@@ -4,6 +4,7 @@
 import { all } from '../db.mjs'
 import { shapeGuide } from '../intake/classify.mjs'
 import { splitMechanical } from '../atomizer.mjs'
+import { STAGE_ROLES } from './stage-roles.mjs'
 import { BATTLE_STAGE } from './battle.mjs'
 import { preflightBlock } from './preflight.mjs'
 import { baselineNote } from './baseline-note.mjs'
@@ -14,7 +15,7 @@ export const MISSION_STAGES = [
   {
     id: 'plan',
     title: 'Planung',
-    instruction: 'Zerlege das Ziel zuerst mechanisch mit der Runtime (`atomizer.mjs`): explizite Listen, Dateien und belegte Sätze. Dein erster Zug delegiert die Planung an einen Abteilungsmanager — nur Delegation, noch kein Plan-Contract. Den maschinenlesbaren Plan liest die Runtime danach aus dem Kind-Ergebnis (oder aus dem mechanischen Split); dein Abschluss-Contract nach der Rückkehr des Kindes darf ihn als `plan.steps[]` spiegeln (id mit Stufen-Präfix, z.B. `implement:api`, title, purpose, depends_on[], expected_result, acceptance), muss es aber nicht. Kein Code, kein Edit. Ohne Kind gibt es keinen Plan: ohne Delegation endet die Stufe als Fehlversuch.',
+    instruction: 'Zerlege das Ziel zuerst mechanisch mit der Runtime (`atomizer.mjs`): explizite Listen, Dateien und belegte Sätze. Dein erster Zug delegiert die Planung an einen Abteilungsmanager — nur Delegation, noch kein Plan-Contract. Den maschinenlesbaren Plan liest die Runtime danach aus dem Kind-Ergebnis (oder aus dem mechanischen Split); dein Abschluss-Contract nach der Rückkehr des Kindes darf ihn als `plan.steps[]` spiegeln (id mit Stufen-Präfix, z.B. `implement:api`, title, purpose, depends_on[], expected_result, acceptance), muss es aber nicht. Kein Code, kein Edit, keine Schreibauftraege, keine team-lead-Kette und keine zweite Delegation nach dem ersten department-manager-Auftrag. Auch der erste Zug liefert einen gueltigen CONTRACT-Block (status complete oder complete_with_warnings, board.state working, board.checked mit anderer Rolle); nach Rueckkehr des Plan-Kindes folgt der Plan-Contract mit plan.steps. Ohne Kind gibt es keinen Plan: ohne Delegation endet die Stufe als Fehlversuch.',
   },
   {
     id: 'plan-review',
@@ -80,21 +81,9 @@ export const PUSH_GATE_TEXT = 'Release-Gate: Push nur mit konfiguriertem Git-Rem
 // versprach, aber keinen Aufrufer hatte; geloescht statt verdrahtet, weil
 // `startMission` die Entscheidung schon traegt.
 
-// Welche Spezialisten eine Stufe tatsaechlich braucht. Vorher war das nur ein
-// Satz Prosa ("adversarial pruefen") bei identischer Rollenmenge fuer alle
-// Stufen; jetzt steht die Rollenabsicht im Prompt und der Graph kann sie tragen.
-// Die Stufe nennt ihre Rollen im Prompt. Damit sie auch als Pruefung gilt,
-// liest sie der Dispatch-Guard; sonst bleibt "kein Code" eine Bitte.
-export const STAGE_ROLES = {
-  'team-meeting': BATTLE_STAGE.panel,
-  plan: ['thinker', 'atomizer'],
-  'plan-review': ['evil-twin', 'red-team', 'static-analyst'],
-  implement: ['code-researcher', 'code-searcher', 'editor', 'crosscheck', 'test-agent'],
-  'adversarial-review': ['red-team', 'static-analyst', 'crosscheck'],
-  harden: ['editor', 'test-agent', 'static-analyst'],
-  'final-gate': ['crosscheck', 'static-analyst'],
-  push: [],
-}
+// Die Stufenrollen stehen in `stage-roles.mjs` (reine Daten, ohne DB-Import),
+// damit Dispatch-Guard, Tool-Definitionen und Prompt dieselbe Tabelle lesen.
+export { STAGE_ROLES } from './stage-roles.mjs'
 
 // Jede Kuerzung traegt ihren Grund und ihre Groesse. Ein Auszug ohne Marker
 // ist eine Luege ueber die Vollstaendigkeit.
