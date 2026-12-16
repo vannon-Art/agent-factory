@@ -9,9 +9,16 @@ const HEADERS = {
   'x-github-api-version': '2022-11-28',
 }
 
-const upstreamError = (status, what) => {
+const upstreamError = (status, what, response = null) => {
   if (status === 401) return Object.assign(new Error('GitHub-Token ungueltig oder abgelaufen'), { code: 'github_unauthorized' })
-  if (status === 403 || status === 429) return Object.assign(new Error(`GitHub verweigert ${what} (Rate-Limit oder Rechte)`), { code: 'github_rate_limited' })
+  if (status === 403 || status === 429) {
+    const resetRaw = response?.headers?.get?.('x-ratelimit-reset')
+    const resetAt = resetRaw ? new Date(Number(resetRaw) * 1000) : null
+    const hint = resetAt && Number.isFinite(resetAt.getTime())
+      ? ` — Kontingent erschöpft, Reset um ${resetAt.toISOString().slice(11, 16)} UTC (ohne Token gilt das geteilte IP-Kontingent)`
+      : ' (Kontingent oder Rechte — ohne Token gilt das geteilte IP-Kontingent)'
+    return Object.assign(new Error(`GitHub verweigert ${what}: Rate-Limit erreicht${hint}`), { code: 'github_rate_limited', resetAt: resetAt ? resetAt.toISOString() : null })
+  }
   if (status === 404) return notFound(`GitHub kennt ${what} nicht`)
   return Object.assign(new Error(`GitHub ${what}: HTTP ${status}`), { code: 'github_error' })
 }
@@ -35,7 +42,7 @@ export async function githubRequest(pathname, { token, allowAnonymous = false, m
   } catch (error) {
     throw Object.assign(new Error(`GitHub nicht erreichbar: ${error?.message || error}`), { code: 'github_error' })
   }
-  if (!response.ok) throw upstreamError(response.status, pathname)
+  if (!response.ok) throw upstreamError(response.status, pathname, response)
   if (response.status === 204) return null
   return response.json()
 }

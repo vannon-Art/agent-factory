@@ -3,6 +3,7 @@
 // Richtung GitHub-API — nie in einer HTTP-Antwort, nie im Trace.
 import path from 'node:path'
 import { DATA_DIR, all, get, run } from '../db.mjs'
+import { resolveEnv } from '../env.mjs'
 import { newId, nowIso } from '../store.mjs'
 import { badRequest, conflict, notFound } from '../domain/errors.mjs'
 
@@ -59,8 +60,22 @@ export function connection() {
   return get('SELECT login, scopes, connected_at FROM github_connection WHERE id = 1') || null
 }
 
+export function envGithubToken() {
+  // Gleiche Aufloesung wie der OAuth-Pfad (resolveEnv): Prozess →
+  // Daten-Overlay → Projekt-.env → /run/secrets. Der Wert verlaesst
+  // diese Funktion nur Richtung GitHub-API/-Git-Auth, nie in Antworten.
+  return resolveEnv('GITHUB_TOKEN').value.trim() || null
+}
+
 export function connectionToken() {
-  return get('SELECT token FROM github_connection WHERE id = 1')?.token || null
+  return get('SELECT token FROM github_connection WHERE id = 1')?.token || envGithubToken()
+}
+
+// Woher der Token kommt, ohne ihn je zu zeigen: OAuth-Verbindung (DB)
+// oder Umgebung (GITHUB_TOKEN aus Prozess/.env des Betreibers).
+export function tokenSource() {
+  if (get('SELECT token FROM github_connection WHERE id = 1')?.token) return 'oauth-db'
+  return envGithubToken() ? 'env' : null
 }
 
 export function saveConnection({ login, token, scopes }) {

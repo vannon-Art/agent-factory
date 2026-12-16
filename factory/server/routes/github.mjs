@@ -5,7 +5,7 @@ import { PORT, requireSameOrigin } from '../shared.mjs'
 import { badRequest } from '../../lib/domain/errors.mjs'
 import { oauthConfig, requireConfig, newState, authorizeUrl, exchangeCode } from '../../lib/github/oauth.mjs'
 import {
-  putState, takeState, saveConnection, dropConnection, connection, connectionToken, removeRepo, repoById,
+  putState, takeState, saveConnection, dropConnection, connection, connectionToken, tokenSource, removeRepo, repoById,
   pushTarget, setPushTarget, checkFullName,
 } from '../../lib/github/store.mjs'
 import { whoami, listRepos as githubListRepos, listIssues, getIssue } from '../../lib/github/api.mjs'
@@ -47,6 +47,8 @@ export async function githubRoutes({ req, res, url, route }) {
       connected: Boolean(conn),
       login: conn?.login || null,
       connectedAt: conn?.connected_at || null,
+      tokenSource: tokenSource(),
+      tokenEnv: tokenSource() === 'env',
       gh: { available: gh.available, login: gh.login },
       repos: connectedRepos(),
     })
