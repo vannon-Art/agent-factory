@@ -1,7 +1,6 @@
 // Read-only Werkzeuge fuer Modelljobs. Kein Schreiben, kein Secret-Pfad.
 import path from 'node:path'; import { readFile, readdir, stat, lstat, writeFile, mkdir, realpath } from 'node:fs/promises'
-import { ROOT } from './store.mjs'
-import { get } from './db.mjs'
+import { ROOT } from './store.mjs'; import { get } from './db.mjs'
 import { dispatchJobs } from './dispatch.mjs'
 import { repairChild, releaseChild, runApprovedTest } from './self-repair.mjs'
 import {
@@ -12,6 +11,7 @@ import { WRITE_ROLES } from './domain/hierarchy.mjs'
 import { preToolUse, postToolUse, WRITE_TOOLS } from './hooks.mjs'
 import { guardWriteTarget, noteWriteDenial } from './write-guard.mjs'
 import { contractOrNull, resolveCapabilities } from './tools/defs.mjs'
+import { hasWorkCapability } from './capabilities.mjs'
 import { phaseForJob } from './tools/job-phase.mjs'
 import { trace } from './trace.mjs'
 export { HIERARCHY } from './dispatch.mjs'
@@ -338,8 +338,8 @@ async function runTool(name, args = {}, context = {}) {
   }
 
   if (name === 'write_file' || name === 'replace_in_file') {
-    if (!WRITE_ROLES.has(String(context.role || '').toLowerCase())) {
-      throw new Error(`Schreibwerkzeug nur fuer editor, nicht fuer ${context.role || 'unbekannt'}`)
+    if (!hasWorkCapability(String(context.role || '').toLowerCase(), context.agentId || null)) {
+      throw new Error(`Schreibwerkzeug braucht Work-Fähigkeit (Rolle editor oder Agent in FACTORY_CAPABLE_AGENTS), nicht für ${context.role || 'unbekannt'}`)
     }
     if (context.workspaceReadOnly) throw new Error('Workspace ist read-only; Schreiben ist gesperrt')
     // Der Arbeitsbaum kommt aus dem Auftrag; `..`, absolute Pfade und

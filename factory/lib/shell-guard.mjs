@@ -1,5 +1,4 @@
-// Pfad- und Git-Schutz fuer die Editor-Shell. Der Editor hat Schreibrecht im
-// Workspace; Analyse-Rollen sind read-only. Die Shell darf deshalb normale
+// Pfad- und Git-Schutz fuer die Editor-Shell. Der Editor hat Schreibrecht im Workspace; Analyse-Rollen sind read-only. Die Shell darf deshalb normale
 // Dateien aendern, aber PROTECTED_PATHS bleiben unantastbar und
 // WRITE_PROTECTED_PATHS sind nur lesbar. Geprueft werden die Woerter, die die
 // Shell bildet (Quotes, Backslashes, $IFS, Redirektionen, git in Skripten).
@@ -15,9 +14,10 @@ import {
   normalizeRelative,
 } from './paths.mjs'
 import { copyTargetDir } from './shell-targets.mjs'
+import { gitReadOnlyAllowed } from './git-guard.mjs'
 
 const ENV_TEMPLATES = new Set(['.env.example', '.env.sample', '.env.template'])
-const GIT_DENIAL = 'Git-Befehl gesperrt: .git ist ein geschuetzter Pfad; Veroeffentlichung laeuft ausschliesslich ueber den Release-Service.'
+const GIT_DENIAL = 'Git-Schreibbefehl gesperrt: commit, push, pull, switch, reset und Co. laufen nicht über die Shell; lesende Befehle (status, log, diff, show) sind erlaubt. Veröffentlichung läuft über den Release-Service.'
 const WRAPPERS = new Set(['sudo', 'env', 'command', 'exec', 'time', 'nohup', 'nice', 'builtin'])
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'ash', 'busybox', 'powershell', 'pwsh', 'cmd'])
 const MUTATING = new Set([
@@ -179,16 +179,16 @@ function substitutionsOf(text) {
   return found
 }
 
-function hasGitCommand(command, depth = 0) {
+function hasForbiddenGit(command, depth = 0) {
   if (depth > 4) return false
   for (const inner of substitutionsOf(command)) {
-    if (hasGitCommand(inner, depth + 1)) return true
+    if (hasForbiddenGit(inner, depth + 1)) return true
   }
   for (const segment of segmentsOf(tokenize(command))) {
     const { words } = parseSegment(segment)
     const cmd = commandAt(words)
     if (!cmd) continue
-    if (cmd.program === 'git') return true
+    if (cmd.program === 'git' && !gitReadOnlyAllowed(words, cmd.index)) return true
     if (!SHELLS.has(cmd.program)) continue
     const args = words.slice(cmd.index + 1)
     const flagAt = args.findIndex((arg) => /^-[a-z]*c[a-z]*$/i.test(arg) || /^\/c$/i.test(arg) || arg === '-Command')
@@ -196,7 +196,7 @@ function hasGitCommand(command, depth = 0) {
     const nested = cmd.program === 'cmd' || cmd.program === 'powershell' || cmd.program === 'pwsh'
       ? args[flagAt + 1]
       : args.slice(flagAt + 1).join(' ')
-    if (hasGitCommand(nested, depth + 1)) return true
+    if (hasForbiddenGit(nested, depth + 1)) return true
   }
   return false
 }
@@ -378,7 +378,7 @@ export function shellCommandDenial({ command = '', cwd = '.', root = process.cwd
   if (!insideRoot(rootAbs, cwdFull)) return 'cwd ausserhalb des Workspaces'
   const badCwd = protectedCwd(String(cwd || '.'), rootAbs, rootReal)
   if (badCwd) return `Pfad ist gesperrt: ${badCwd}`
-  if (blockGit && hasGitCommand(commandText)) return GIT_DENIAL
+  if (blockGit && hasForbiddenGit(commandText)) return GIT_DENIAL
   const tokens = tokenize(commandText)
   const ctx = { rootAbs, rootReal, cwdAbs: cwdFull }
   for (const token of tokens) {

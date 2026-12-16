@@ -40,7 +40,7 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
   const { steps, toolDefs, routes, state, advance: rawAdvance } = await prepareChat({
     config, messages, model: wantedModel, providerId: pinnedProvider,
     allowGlobalBase, routes: routed, fallbackReason, maxSteps, role, jobId,
-    contract, sessionId,
+    contract, sessionId, agentId,
   })
   let content = ''
   let usage = null
@@ -377,7 +377,7 @@ export async function chat({ config, messages, model: wantedModel, providerId: p
 
     messages.push({ role: 'assistant', content: message.content || '', tool_calls: calls })
 
-    await runToolCalls(calls, { messages, role, jobId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly, factoryWorktree })
+    await runToolCalls(calls, { messages, role, jobId, agentId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly, factoryWorktree })
     step += 1
   }
 

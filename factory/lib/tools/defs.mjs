@@ -1,7 +1,7 @@
 // Tool-Definitionen: das, was dem Modell angeboten wird. Reine Daten und die
 // rollenabhaengige Auswahl — keine Datei-, Netz- oder DB-Zugriffe.
-import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'
-import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'
+import { HIERARCHY, MANAGER_ROLES } from '../dispatch.mjs'; import { WRITE_ROLES } from '../domain/hierarchy.mjs'; import { SHELL_TOOL_DEF } from './shell-def.mjs'
+import { hasWorkCapability, capableAgentIds } from '../capabilities.mjs'
 import { GITHUB_TOOL_CAPABILITY, GITHUB_TOOL_DEFS } from './github-defs.mjs'
 const JOB_INPUT_SCHEMA = {
   type: 'object',
@@ -283,21 +283,21 @@ export function phaseForContract(contract) {
   return 'work'
 }
 
-export function roleCapabilities(role = '') {
+export function roleCapabilities(role = '', agentId = null) {
   const roleName = String(role).toLowerCase()
   const caps = new Set(['read'])
-  if (WRITE_ROLES.has(roleName)) { caps.add('write'); caps.add('shell') }
+  if (hasWorkCapability(roleName, agentId)) { caps.add('write'); caps.add('shell') }
   if (roleName === 'test-agent') caps.add('test')
   if (MANAGER_ROLES.has(roleName)) caps.add('delegate')
   if (ARTIFACT_ROLES.has(roleName)) caps.add('artifact')
   return caps
 }
 
-export function resolveCapabilities({ role = '', phase = null, contract = null } = {}) {
+export function resolveCapabilities({ role = '', phase = null, contract = null, agentId = null } = {}) {
   const resolvedPhase = CAPABILITY_PHASES.includes(String(phase || '').toLowerCase())
     ? String(phase).toLowerCase()
     : phaseForContract(contract)
-  const roleGranted = roleCapabilities(role)
+  const roleGranted = roleCapabilities(role, agentId)
   const phaseGranted = PHASE_CAPABILITIES[resolvedPhase]
   const capabilities = [...roleGranted].filter((cap) => phaseGranted.includes(cap)).sort()
   const tools = Object.entries(TOOL_CAPABILITY)
@@ -310,13 +310,13 @@ export function resolveCapabilities({ role = '', phase = null, contract = null }
     capabilities,
     tools,
     contractVersion: contract && typeof contract === 'object' ? (contract.version ?? null) : null,
-    reason: `rolle=${String(role).toLowerCase() || '-'};phase=${resolvedPhase}`,
+    reason: `rolle=${String(role).toLowerCase() || '-'};phase=${resolvedPhase}${agentId && capableAgentIds().includes(String(agentId)) ? ';agent-capable' : ''}`,
   }
 }
 
 export function toolDefsFor(role = '', options = {}) {
   const allowed = new Set(resolveCapabilities({ role, ...options }).tools)
-  const all = buildToolDefs(role)
+  const all = buildToolDefs(role, options.agentId || null)
   return all.filter((def) => allowed.has(def.function?.name))
 }
 
@@ -343,9 +343,9 @@ const FACTORY_TOOL_DEF = {
   },
 }
 
-function buildToolDefs(role = '') {
+function buildToolDefs(role = '', agentId = null) {
   const roleName = String(role).toLowerCase()
-  const defs = WRITE_ROLES.has(roleName) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
+  const defs = hasWorkCapability(roleName, agentId) ? [...TOOL_DEFS, ...WRITE_TOOL_DEFS, SHELL_TOOL_DEF] : [...TOOL_DEFS]
   // Jede Rolle darf nachlesen, was aus ihrem Digest gefallen ist — nicht nur
   // Manager. Die Session-Pruefung sitzt im Handler, nicht in der Rollenliste.
   defs.push(READ_NOTE_TOOL_DEF)

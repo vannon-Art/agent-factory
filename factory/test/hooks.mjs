@@ -90,10 +90,11 @@ try {
   const shellOut = await execTool('shell', { command: 'printf shell-ok' }, ctx('editor'))
   ok('exec_shell_editor', shellOut.ok && shellOut.exit === 0 && shellOut.stdout.includes('shell-ok'))
   ok('exec_shell_version', typeof shellOut.shellVersion === 'string' && shellOut.shellVersion.length > 0, `${shellOut.shell} ${shellOut.shellVersion}`)
-  ok('exec_shell_publish_denied', await throws(() => execTool('shell', { command: 'git push origin main' }, ctx('editor')), /Veroeffentlichung/))
+  ok('exec_shell_publish_denied', await throws(() => execTool('shell', { command: 'git push origin main' }, ctx('editor')), /Veröffentlichung|Release-Service/))
   ok('shell_secret_denied', !(await preToolUse({ tool: 'shell', args: { command: 'cat factory/secrets/key.txt' }, context: ctx('editor') })).allow)
   ok('shell_env_denied', !(await preToolUse({ tool: 'shell', args: { command: 'cat .env' }, context: ctx('editor') })).allow)
-  ok('shell_git_log_denied', !(await preToolUse({ tool: 'shell', args: { command: 'git log --oneline -5' }, context: ctx('editor') })).allow)
+  ok('shell_git_log_allowed', (await preToolUse({ tool: 'shell', args: { command: 'git log --oneline -5' }, context: ctx('editor') })).allow)
+  ok('shell_git_commit_denied', !(await preToolUse({ tool: 'shell', args: { command: 'git commit -m x' }, context: ctx('editor') })).allow)
   ok('shell_runtime_write_denied', !(await preToolUse({ tool: 'shell', args: { command: 'printf x > factory/lib/tools.mjs' }, context: ctx('editor', ROOT) })).allow)
   ok('shell_runtime_read_allowed', (await preToolUse({ tool: 'shell', args: { command: 'cat factory/lib/tools.mjs' }, context: ctx('editor', ROOT) })).allow)
   ok('shell_workspace_write_allowed', (await preToolUse({ tool: 'shell', args: { command: 'printf x > src/shell-new.txt' }, context: ctx('editor') })).allow)
@@ -103,7 +104,7 @@ try {
   ok('shell_cp_target_long_denied', !(await preToolUse({ tool: 'shell', args: { command: 'cp --target-directory=factory/lib/tools.mjs src/file.txt' }, context: ctx('editor', ROOT) })).allow)
   // Backtick-Substitution in Argumentposition: der Guard muss `git` darin
   // erkennen, wie `gitPublishVerb` es fuer Publish-Verben tut.
-  ok('shell_backtick_git_denied', !(await preToolUse({ tool: 'shell', args: { command: 'echo `git log`' }, context: ctx('editor') })).allow)
+  ok('shell_backtick_git_denied', !(await preToolUse({ tool: 'shell', args: { command: 'echo `git push`' }, context: ctx('editor') })).allow)
   const shellWrite = await execTool('shell', { command: 'printf hallo > src/shell-written.txt' }, ctx('editor'))
   ok('exec_shell_writes_workspace', shellWrite.ok && (await readFile(path.join(work, 'src', 'shell-written.txt'), 'utf8')) === 'hallo')
   const linuxShell = resolveShell({ platform: 'linux', env: { PATH: '/usr/bin' }, exists: (file) => file === '/usr/bin/bash' })

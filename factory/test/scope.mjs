@@ -79,6 +79,9 @@ export const AREAS = Object.freeze({
       // Die Schreibgrenze: tools.mjs und hooks.mjs pruefen jeden Schreibziel
       // dagegen. Ein Fehler hier ist ein Tool-Fehler, kein Orchestrator.
       'factory/lib/write-guard.mjs',
+      // Capability je Agentenidentitaet (FACTORY_CAPABLE_AGENTS) und die
+      // lesenden Git-Befehle der Shell: Rechte der Werkzeugschicht.
+      'factory/lib/capabilities.mjs', 'factory/lib/git-guard.mjs',
     ],
     suites: ['tools', 'toolCalls', 'safeEnv', 'pathsGuard', 'editRequired', 'editApproval', 'mcpSchemas', 'hooks', 'preflight'],
   },

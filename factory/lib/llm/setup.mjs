@@ -13,14 +13,14 @@ import { guardRouteTools } from './tool-guard.mjs'
 // Eine Zeile, damit llm.mjs und die Provider-Schicht dieselbe Aufloesung sehen.
 // `phase` kommt nicht vom Modell, sondern aus der Mission-Stage des Jobs;
 // ohne Mission entscheidet der gespeicherte Contract.
-function resolveCapabilitySet(role, contract, phase = null) {
-  return resolveCapabilities({ role, contract, phase: phase || undefined })
+function resolveCapabilitySet(role, contract, phase = null, agentId = null) {
+  return resolveCapabilities({ role, contract, phase: phase || undefined, agentId })
 }
 
 export async function prepareChat({
   config, messages, model: wantedModel, providerId: pinnedProvider,
   allowGlobalBase = false, routes: routed = null, fallbackReason = null,
-  role, jobId, contract = null, sessionId = null, maxSteps,
+  role, jobId, agentId = null, contract = null, sessionId = null, maxSteps,
 }) {
   // maxSteps: 0 ist ein gueltiger Auftrag — genau ein Completion ohne
   // Werkzeuge. Vorher fiel die 0 auf den Config-Default zurueck, und die
@@ -33,8 +33,8 @@ export async function prepareChat({
   // serverseitig; sie ist die einzige Quelle.
   const jobContract = contractOrNull(contract)
   const actualPhase = jobId ? phaseForJob(jobId) : null
-  const capability = resolveCapabilitySet(role, jobContract, actualPhase)
-  const toolDefs = steps > 0 ? toolDefsFor(role, { contract: jobContract, phase: actualPhase || undefined }) : []
+  const capability = resolveCapabilitySet(role, jobContract, actualPhase, agentId)
+  const toolDefs = steps > 0 ? toolDefsFor(role, { contract: jobContract, phase: actualPhase || undefined, agentId }) : []
   if (steps > 0 && jobId) {
     emitEvent('capability.resolved', {
       jobId,

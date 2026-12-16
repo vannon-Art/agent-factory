@@ -53,7 +53,7 @@ export const ROTATION_EST_MS = {
 // latenzkritische Pruefung allein fahren will, braucht dafuer erst einen Beleg.
 export const NATIVE_SUITES = [
   // 1. Interne Guards und Rollenrechte.
-  { key: 'hooks', script: 'hooks.mjs', estMs: 2286 },
+  { key: 'hooks', script: 'hooks.mjs', estMs: 6500 },
   // Modus: Entwicklung und Produktion starten, Unterschiede messen statt
   // behaupten. Gate, weil ein Modus ohne Pruefung nur ein neuer Name ist.
   { key: 'runtimeMode', script: 'runtime-mode.mjs', estMs: 9000 },

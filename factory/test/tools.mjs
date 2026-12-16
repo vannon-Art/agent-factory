@@ -155,6 +155,34 @@ ok('tools.read_file_too_large_names_alternative',
   Boolean(hugeError) && /search_code/.test(String(hugeError.message)),
   hugeError ? hugeError.message : 'kein Fehler geworfen')
 
+// Capability per Agentenidentitaet: gelistete Agenten bekommen Work-Rechte
+// auch ohne Editor-Rolle; lesende Git-Befehle laufen, schreibende nicht.
+{
+  process.env.FACTORY_CAPABLE_AGENTS = 'agent-capable-1'
+  const { hasWorkCapability } = await import('../lib/capabilities.mjs')
+  const { shellDenialReason } = await import('../lib/shell-policy.mjs')
+  const { shellCommandDenial } = await import('../lib/shell-guard.mjs')
+  ok('capability.listed_identity_has_work', hasWorkCapability('code-researcher', 'agent-capable-1') === true)
+  ok('capability.unlisted_identity_no_work', hasWorkCapability('code-researcher', 'agent-other') === false)
+  ok('capability.editor_keeps_work_by_role', hasWorkCapability('editor', null) === true)
+  const capableDefs = toolDefsFor('code-researcher', { agentId: 'agent-capable-1', phase: 'work' }).map((def) => def.function?.name)
+  ok('capability.defs_include_write_and_shell', capableDefs.includes('write_file') && capableDefs.includes('shell'), capableDefs.join(','))
+  const plainDefs = toolDefsFor('code-researcher', { phase: 'work' }).map((def) => def.function?.name)
+  ok('capability.defs_without_listing_no_write', !plainDefs.includes('write_file') && !plainDefs.includes('shell'))
+  ok('capability.shell_gate_by_identity',
+    shellDenialReason('shell', { role: 'code-researcher', agentId: 'agent-capable-1', workspaceRoot: TREE }, { command: 'git status --short' }) === ''
+    && shellDenialReason('shell', { role: 'code-researcher', agentId: 'agent-other', workspaceRoot: TREE }, { command: 'git status' }) !== '')
+  ok('capability.git_read_allowed_write_denied',
+    shellCommandDenial({ command: 'git status --short', root: TREE }) === ''
+    && shellCommandDenial({ command: 'git log -1 --oneline', root: TREE }) === ''
+    && shellCommandDenial({ command: 'git branch', root: TREE }) === ''
+    && shellCommandDenial({ command: 'git commit -m x', root: TREE }) !== ''
+    && shellCommandDenial({ command: 'git branch neu', root: TREE }) !== ''
+    && shellCommandDenial({ command: 'echo $(git push)', root: TREE }) !== ''
+    && shellCommandDenial({ command: 'git log --output=/tmp/x', root: TREE }) !== '')
+  delete process.env.FACTORY_CAPABLE_AGENTS
+}
+
 // Windows haelt eine offene SQLite-Datei im Baum gesperrt. Erst schliessen,
 // dann den Temp-Baum entfernen; sonst stirbt die Suite nach dem letzten PASS
 // an EBUSY und das Gate sieht 19/20 statt 20/20.

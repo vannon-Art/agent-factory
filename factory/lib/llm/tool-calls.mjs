@@ -100,6 +100,7 @@ export async function runToolCalls(calls, {
   messages,
   role,
   jobId,
+  agentId = null,
   sessionId,
   workspaceRoot,
   workspaceName,
@@ -137,7 +138,7 @@ export async function runToolCalls(calls, {
     const toolStarted = performance.now()
     try {
       const result = await executeTool(item.name, item.args, {
-        role, jobId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly, factoryWorktree, approvals,
+        role, jobId, agentId, sessionId, workspaceRoot, workspaceName, workspaceReadOnly, factoryWorktree, approvals,
       })
       emitStage('tool', performance.now() - toolStarted, { jobId, sessionId, role, extra: { tool: item.name, ok: true } })
       await trace('tool.call', {
