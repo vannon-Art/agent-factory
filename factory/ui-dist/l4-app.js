@@ -17129,7 +17129,16 @@ function V({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage:
 								"aria-label": "Fortschritt " + e.name + ": " + Math.round(e.progressPct) + " Prozent",
 								children: /* @__PURE__ */ (0, R.jsx)("i", { style: { width: Math.max(0, Math.min(100, e.progressPct)) + "%" } })
 							}),
-							e.lastUsed ? /* @__PURE__ */ (0, R.jsxs)("small", { children: ["zuletzt ", rt(e.lastUsed) || e.lastUsed] }) : null
+							e.lastUsed ? /* @__PURE__ */ (0, R.jsxs)("small", { children: ["zuletzt ", rt(e.lastUsed) || e.lastUsed] }) : null,
+							Array.isArray(e.steps) && e.steps.length ? /* @__PURE__ */ (0, R.jsxs)("small", { children: ["Schritte: ", e.steps.map((e) => e.title + " (" + ({
+								complete: "fertig",
+								done: "fertig",
+								running: "läuft",
+								queued: "bereit",
+								waiting: "wartet",
+								failed: "fehlgeschlagen",
+								blocked: "blockiert"
+							}[e.state] || e.state || "offen") + ")").join(" · ")] }) : null
 						] }, e.id))
 					}) : /* @__PURE__ */ (0, R.jsx)("p", {
 						className: "n-card-note",

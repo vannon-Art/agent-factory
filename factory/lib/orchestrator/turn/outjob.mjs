@@ -6,7 +6,8 @@ import { get, run } from '../../db.mjs'
 import { trace } from '../../trace.mjs'
 import { chat } from '../../llm.mjs'
 import { modelConfig } from '../../router.mjs'
-import { applyOutjobSkillResult, buildSkillOutjobMessages, collectAgentSkillOutjobContext } from '../../skills.mjs'
+import { applyOutjobSkillResult, buildSkillOutjobMessages, collectAgentSkillOutjobContext, parseSkillOutjobResponse } from '../../skills.mjs'
+import { persistSkillSteps } from '../../skills/steps.mjs'
 import { transition } from '../../domain/transitions.mjs'
 import { fitPromptText, clearWait } from '../prompt.mjs'
 import { releaseTurnRoute } from './route.mjs'
@@ -71,6 +72,15 @@ async function completeOutjob(turn, response, outjobMessages) {
     outjob: { ...job, finishedAt }, sourceJob: sourceRow, agentId: agent.id,
     rawContent: response?.content || '', allowFusion: autonomyPolicy.fusion,
   }) : null
+  // Schritt-Spezifikation aus dem Modell persistieren (validiert):
+  // Ein Skill mit Schritten wird bei der naechsten Aktivierung als
+  // abhaengige Folge-Jobs ausgefuehrt statt nur als Direktive.
+  try {
+    const skillId = outjobResult?.skill?.id
+    const parsedSteps = parseSkillOutjobResponse(response?.content || '')?.skill?.steps
+    if (skillId && Array.isArray(parsedSteps)) persistSkillSteps(skillId, agent.id, parsedSteps)
+  // Schritt-Persistenz darf den Outjob-Abschluss nie kippen.
+  } catch {}
   const contract = { role: job.role, status: 'complete', summary: outjobResult?.summary || 'Skill-Outjob abgeschlossen', evidence: [] }
   transition(job.id, 'finish', {
     state: 'complete', status: 'complete', exit: 0, finished_at: finishedAt,

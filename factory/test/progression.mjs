@@ -273,6 +273,41 @@ ok('progression.failure_focus_injected_from_telemetry',
   focusResult.injectedText.includes('Bekannte Fehlerquelle') && focusResult.injectedText.includes('2 fehlgeschlagene Jobs'),
   `domain=${focusDomain}`)
 
+// Skill-Schritte: Plan erzeugt abhaengige Jobs, Abschluss gibt den
+// naechsten frei, die Pool-Sicht meldet die Schritt-Zustaende.
+const { planSkillStepJobs, advanceSkillSteps } = await import('../lib/skills/steps.mjs')
+const edSkillRow = get('SELECT * FROM agent_skills WHERE agent_id = ? ORDER BY slot_index ASC, created_at ASC LIMIT 1', 'ag-ed-1')
+run(`INSERT INTO skill_steps (id, skill_id, agent_id, step_index, step_key, title, directive, depends_on_key, created_at, updated_at)
+     VALUES (?, ?, 'ag-ed-1', 0, 'analyse', 'Analyse', 'Pruefe die Lage.', NULL, ?, ?),
+            (?, ?, 'ag-ed-1', 1, 'umsetzen', 'Umsetzung', 'Setze um.', 'analyse', ?, ?),
+            (?, ?, 'ag-ed-1', 2, 'bericht', 'Bericht', 'Berichte parallel.', NULL, ?, ?)`,
+  'step-focus-1', edSkillRow.id, now, now,
+  'step-focus-2', edSkillRow.id, now, now,
+  'step-focus-3', edSkillRow.id, now, now)
+const plannedSteps = planSkillStepJobs({ id: 'job-ed-focus', role: 'editor' }, 'ag-ed-1', [{ skillId: edSkillRow.id, skillName: edSkillRow.name }])
+const stepRunRow = (stepId) => get('SELECT * FROM skill_step_runs WHERE step_id = ? AND source_job_id = ?', stepId, 'job-ed-focus')
+const run1 = stepRunRow('step-focus-1')
+const run2 = stepRunRow('step-focus-2')
+const run3 = stepRunRow('step-focus-3')
+ok('progression.skill_steps_plan',
+  plannedSteps.length === 3 && Boolean(run1 && run2 && run3) &&
+  get('SELECT state FROM jobs WHERE id = ?', run1.job_id)?.state === 'queued' &&
+  get('SELECT state FROM jobs WHERE id = ?', run3.job_id)?.state === 'queued' &&
+  get('SELECT state FROM jobs WHERE id = ?', run2.job_id)?.state === 'waiting',
+  `planned=${plannedSteps.length}`)
+run("UPDATE jobs SET state = 'complete', status = 'complete' WHERE id = ?", run1.job_id)
+const advancedSteps = advanceSkillSteps(run1.job_id)
+ok('progression.skill_steps_advance_on_complete',
+  advancedSteps === 1 && get('SELECT state FROM jobs WHERE id = ?', run2.job_id)?.state === 'queued',
+  `advanced=${advancedSteps}`)
+const poolWithSteps = buildSkillPoolView('ag-ed-1', 'editor')
+const edPoolSkill = (poolWithSteps.skills || []).find((s) => s.id === edSkillRow.id)
+ok('progression.skill_steps_in_pool_view',
+  Array.isArray(edPoolSkill?.steps) && edPoolSkill.steps.length === 3 &&
+  edPoolSkill.steps.find((s) => s.key === 'umsetzen')?.state === 'queued' &&
+  edPoolSkill.steps.find((s) => s.key === 'analyse')?.state === 'complete',
+  JSON.stringify(edPoolSkill?.steps || []))
+
 // --- Empirische Skill-Telemetrie: isolierter Agent, echte SQLite-Transaktionen ---
 const telemetryAgentId = 'ag-ed-telemetry'
 run('INSERT INTO agents (id, role, owner, state, jobs, tokens, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',

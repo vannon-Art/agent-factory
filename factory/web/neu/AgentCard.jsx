@@ -208,6 +208,9 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
                     </span>
                   ) : null}
                   {skill.lastUsed ? <small>zuletzt {shortTime(skill.lastUsed) || skill.lastUsed}</small> : null}
+                  {Array.isArray(skill.steps) && skill.steps.length ? (
+                    <small>Schritte: {skill.steps.map((s) => s.title + ' (' + ({ complete: 'fertig', done: 'fertig', running: 'läuft', queued: 'bereit', waiting: 'wartet', failed: 'fehlgeschlagen', blocked: 'blockiert' }[s.state] || s.state || 'offen') + ')').join(' · ')}</small>
+                  ) : null}
                 </li>
               ))}
             </ul>

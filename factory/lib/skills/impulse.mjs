@@ -9,6 +9,7 @@ import { classifyWorkDomain, selectSkillSpec, computeWorkDifficulty, resolvePool
 import { detectWorkSpecialization } from './specializations.mjs'
 import { hydrateSkillRow, hydrateImpulseRow, findFusionCandidates, performFusionTx, compactAgentSlots, recipeForPair, addXpToSkillRow } from './fusion.mjs'
 import { sanitizeAnimationSpec, defaultAnimationSpecForDomain, sanitizeSkillDirective, sanitizeSkillPromptLabel } from './sanitize.mjs'
+import { skillStepsView } from './steps.mjs'
 export function resolveAgentForWork(jobAgentId, role) {
   if (jobAgentId) {
     const exact = get('SELECT id, role FROM agents WHERE id = ?', jobAgentId)
@@ -290,6 +291,8 @@ export function buildSkillPoolView(agentId, role, agentLevel = 1) {
   const autoFuse = Number(prefRow?.auto_fuse || 0) === 1
   const skillRows = all('SELECT * FROM agent_skills WHERE agent_id = ? ORDER BY slot_index ASC, created_at ASC', agentId)
   const skills = skillRows.map(hydrateSkillRow)
+  const stepsBySkill = skillStepsView(agentId)
+  for (const skill of skills) skill.steps = stepsBySkill.get(skill.id) || []
   const fusionCandidates = findFusionCandidates(skills)
   const isFull = skills.length >= capacity
   const hasRedundancy = fusionCandidates.some((c) => c.isRedundant)
@@ -315,12 +318,7 @@ export function buildSkillPoolView(agentId, role, agentLevel = 1) {
     specialization,
     skillFrequencyBoost: workMetrics.skillFrequencyBoost || 1,
     comboStats,
-    preferredDirections: roleAffinity(role).preferred.map((d) => ({
-      id: d,
-      label: DOMAIN_META[d]?.label || d,
-      short: DOMAIN_META[d]?.short || d,
-      icon: DOMAIN_META[d]?.icon || '◆',
-    })),
+    preferredDirections: roleAffinity(role).preferred.map((d) => ({ id: d, label: DOMAIN_META[d]?.label || d, short: DOMAIN_META[d]?.short || d, icon: DOMAIN_META[d]?.icon || '◆' })),
     skills,
     fusionCandidates,
     recentImpulses,

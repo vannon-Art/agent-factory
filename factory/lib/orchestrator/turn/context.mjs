@@ -11,6 +11,7 @@ import { capabilityInputBytes } from '../../model-capabilities.mjs'
 import { contextDirective } from '../../relation.mjs'
 import { guildRivalryDirective } from '../../guild.mjs'
 import { matchAndInjectSkillsForJob } from '../../skills.mjs'
+import { planSkillStepJobs } from '../../skills/steps.mjs'
 import { routeUserPrompt, routeUserPromptParts } from '../../board-context.mjs'
 import { setJob, trimContext, fitPromptText } from '../prompt.mjs'
 
@@ -172,6 +173,10 @@ async function injectTurnSkills(turn) {
       summary: `Fähigkeit aktiviert: ${activation.skillName} (Lv.${activation.level}, ${activation.matchReason})`,
     })
   }
+  // Schritt-Runner: Skills mit Schritten erzeugen abhaengige Folge-Jobs.
+  try { planSkillStepJobs(job, agent.id, skillInjection.activations) }
+  // Ein Fehler hier darf den Turn nie brechen — die Aktivierung steht.
+  catch {}
 }
 
 async function buildUserPrompt(turn) {

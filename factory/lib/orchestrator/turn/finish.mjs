@@ -21,6 +21,7 @@ import { dispatchOutbox } from '../heartbeat.mjs'
 import { adjustRole } from '../role-mode.mjs'
 import { escalateForJob, escalateResultFailure } from './escalate.mjs'
 import { checkTurnSkills } from './skill-check.mjs'
+import { advanceSkillSteps } from '../../skills/steps.mjs'
 import {
   queueFollowUpOutjob, recordOutcomeScore, recordTurnTelemetry, syncTurnSkills, writeSessionNotes,
 } from './settle.mjs'
@@ -255,23 +256,11 @@ async function recordTurnStatus(turn, outcome) {
   // Buehne ist eine Sicht, kein Gate.
   if (!contract || !(outcome.jobState === 'complete' || outcome.jobState === 'complete_with_errors')) return
   try {
-    recordTurnIdentity({
-      role: agent.role,
-      result: contract.summary || outcome.status,
-      followUp: contract.board?.handoff || '',
-      stageText: contract.stageText || '',
-      jobId: job.id,
-    })
-    recordGuildTurn({
-      provider: turn.result?.provider || turn.providerId,
-      model: turn.result?.model || turn.model.id,
-      role: agent.role,
-      identityId: job.guildIdentityId || null,
-      result: contract.summary || outcome.status,
-      followUp: contract.board?.handoff || '',
-      stageText: contract.stageText || '',
-      jobId: job.id,
-    })
+    recordTurnIdentity({ role: agent.role, result: contract.summary || outcome.status,
+      followUp: contract.board?.handoff || '', stageText: contract.stageText || '', jobId: job.id })
+    recordGuildTurn({ provider: turn.result?.provider || turn.providerId, model: turn.result?.model || turn.model.id,
+      role: agent.role, identityId: job.guildIdentityId || null, result: contract.summary || outcome.status,
+      followUp: contract.board?.handoff || '', stageText: contract.stageText || '', jobId: job.id })
   // Bestand: ein fehlender Kontext-Frame ist kein Abschlussfehler; der Job-Zustand ist bereits geschrieben.
   } catch {}
 }
@@ -297,4 +286,6 @@ function writeTerminal(turn, outcome) {
     context_window: modelConfig(turn.result?.model || job.model, turn.result?.provider || turn.providerId).contextWindow,
   })
   clearWait(job.id)
+  // Skill-Schritte: Abschluss dieses Jobs gibt abhaengige Schritte frei.
+  try { advanceSkillSteps(job.id) } catch {}
 }

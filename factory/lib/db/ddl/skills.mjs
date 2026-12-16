@@ -281,4 +281,35 @@ export const SKILLS_SQL = `
     created_at TEXT NOT NULL
   );
 
+  -- Skill-Schritte: Ein Skill kann aus mehreren Schritten bestehen, die
+  -- als abhaengige Jobs laufen (Step-Runner auf Job-Basis, keine
+  -- Parallelwelt). Abhaengigkeit ueber depends_on_key; NULL = parallel.
+  CREATE TABLE IF NOT EXISTS skill_steps (
+    id TEXT PRIMARY KEY,
+    skill_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    step_index INTEGER NOT NULL,
+    step_key TEXT NOT NULL,
+    title TEXT NOT NULL,
+    directive TEXT NOT NULL DEFAULT '',
+    depends_on_key TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(skill_id, step_key)
+  );
+  CREATE INDEX IF NOT EXISTS skill_steps_skill ON skill_steps(skill_id, step_index);
+  CREATE TABLE IF NOT EXISTS skill_step_runs (
+    id TEXT PRIMARY KEY,
+    step_id TEXT NOT NULL,
+    skill_id TEXT NOT NULL,
+    agent_id TEXT NOT NULL,
+    source_job_id TEXT NOT NULL,
+    job_id TEXT NOT NULL UNIQUE,
+    state TEXT NOT NULL DEFAULT 'waiting',
+    created_at TEXT NOT NULL,
+    finished_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS skill_step_runs_job ON skill_step_runs(job_id);
+  CREATE INDEX IF NOT EXISTS skill_step_runs_step ON skill_step_runs(step_id, created_at);
+
 `

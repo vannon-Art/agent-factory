@@ -246,11 +246,13 @@ Tokenzahlen je nach Schema/Version unterschiedlich ausgewiesen.
   Wiederholte Vertrags-/Qualitätsfehler in der aktuellen
   Domäne werden als belegter Telemetrie-Hinweis mit Job-
   Kennungen in die Injektion gelegt (das Lillith-Muster aus
-  der Vision). Offen bleibt die Vision der mehrschrittigen
-  ausführbaren Skills mit Schritt-Status, Evidenz je Schritt
-  und Fortsetzung einzelner Schritte: Heute sind Skills
-  Direktiven im Job-Prompt plus ein Lernschritt, kein
-  Schritt-Graph. Nächster Bauschritt ist ein Schritt-Runner
-  auf Job-Basis (Outjob-Kette mit persistierten Schritten)
-  statt einer parallelen Welt; Gacha und Coins bleiben
-  optionale Rekrutierung ohne Arbeits-Gate.
+  der Vision). Der Schritt-Runner ist gebaut: Skills koennen Schritte
+  tragen (persistiert in `skill_steps`, vom Outjob-Modell
+  geliefert und validiert), die Aktivierung erzeugt daraus
+  abhaengige Folge-Jobs (sequentiell ueber `depends_on_key`
+  oder parallel), der Abschluss gibt Abhaengige frei
+  (`advanceSkillSteps` im Finish-Pfad), Fehlgeschlagene laufen
+  ueber die bestehende Continuation weiter, ohne die Kette zu
+  wiederholen, und die Pool-Sicht meldet je Schritt den
+  juengsten Zustand in die Charakter-Karte. Gacha und Coins
+  bleiben optionale Rekrutierung ohne Arbeits-Gate.
