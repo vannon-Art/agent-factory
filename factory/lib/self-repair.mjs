@@ -196,13 +196,9 @@ export async function runApprovedRepair(request) {
 // ueber replaces_job_id verlinkt. Als eigenstaendiger Job statt Kind-Job,
 // weil Kind-Jobs nur ueber dispatchJobs entstehen duerfen und ein
 // blockierter Arbeiter kein Manager-Elternteil ist. Gedeckelt auf drei
-// Generationen (Tiefe ueber die Ersetzt-Kette), dedupliziert je
-// Vorgaenger und nur mit Auto-Repair-Opt-in oder Schreibrecht im
-// Workspace — sonst bleibt der Block sichtbar stehen. Die Deckelung
-// zaehlt zusaetzlich die gescheiterten Nachfolger je Vorgaenger: sonst
-// spawnt der Sweep bei einem Provider-Ausfall alle 30 s einen neuen
-// Nachfolger, der sofort mit Exit 3 stirbt, und die Tiefe bleibt fuer
-// immer 0 — eine Endlosschleife auf Kosten des Betreibers.
+// Generationen (Tiefe ueber die Ersetzt-Kette), dedupliziert je Vorgaenger
+// und nur mit Auto-Repair-Opt-in oder Schreibrecht. Gescheiterte Nachfolger
+// zaehlen mit, sonst spawnt der Sweep bei Provider-Ausfall endlos.
 export const MAX_OPEN_CONTINUATIONS = 3
 
 function continuationDepth(job) {
@@ -244,7 +240,11 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     `SELECT id FROM jobs WHERE replaces_job_id = ? AND state IN ('complete', 'complete_with_warnings') LIMIT 1`,
     job.id,
   )
-  if (completedSuccessor) return null
+  const settledDescendant = get(
+    `SELECT id FROM jobs WHERE replaces_job_id IN (SELECT id FROM jobs WHERE replaces_job_id = ?) AND state IN ('complete', 'complete_with_warnings') LIMIT 1`,
+    job.id,
+  )
+  if (completedSuccessor || settledDescendant) return null
   const depth = continuationDepth(job)
   // Gescheiterte Nachfolger zaehlen mit: Ein Nachfolger, der mit einem
   // Provider-/Auth-Fehler (Exit 3/90/91/93/94) oder als failed endet,
@@ -255,11 +255,11 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
   const failedSuccessors = Number(get(
     `SELECT COUNT(*) AS n FROM jobs
       WHERE replaces_job_id = ?
-        AND state IN ('failed', 'blocked', 'cancelled', 'complete_with_errors')`,
+        AND state IN ('failed', 'blocked', 'cancelled', 'complete_with_errors', 'retired')`,
     job.id,
   )?.n || 0)
   if (depth >= MAX_OPEN_CONTINUATIONS || failedSuccessors >= MAX_OPEN_CONTINUATIONS) {
-    await trace('continuation.limit_reached', { jobId: job.id, role: job.role, depth, failedSuccessors, quelle: source })
+    await traceApprovalPendingOnce('continuation.limit_reached', job.id, { role: job.role, depth, failedSuccessors, quelle: source })
     return null
   }
   let approvals = []

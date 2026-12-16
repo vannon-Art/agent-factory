@@ -2,7 +2,7 @@
 // Bloecke sind zeilengleich verschoben; nur Importe und Exportliste sind neu.
 
 import { existsSync } from 'node:fs'
-import { all, get, run, tx } from '../db.mjs'
+import { all, get, mapStores, run, tx } from '../db.mjs'
 import { emitEvent } from '../events/emit.mjs'
 import { composeStage, composeStatus, identityFor } from '../identities.mjs'
 import { withGlobal as withGlobalStore } from '../db.mjs'
@@ -76,11 +76,17 @@ function persistTeam(team) {
 }
 
 function latestFocus(identityId) {
-  const row = get(
+  // agent_context_state liegt je Workspace (project): unter dem globalen
+  // Snapshot-Fenster laege nur die leere Schatten-Tabelle. Je Store lesen
+  // und den juengsten Stand nehmen, statt immer null zu melden.
+  let row = null
+  for (const { value: found } of mapStores(() => get(
     `SELECT focus, threshold, markers, maker_ticks, ticker_ticks, turns, summary, updated_at
      FROM agent_context_state WHERE actor_id = ?`,
     identityId,
-  )
+  ))) {
+    if (found && (!row || String(found.updated_at || '') > String(row.updated_at || ''))) row = found
+  }
   return row ? {
     focus: Number(row.focus) || 0,
     threshold: Number(row.threshold) || 0.15,
@@ -163,15 +169,20 @@ function projectIdentities(rows, metrics) {
  * ein terminaler Job noch keine Ledger-Zeile hat — der Normalfall nach einem
  * Jobende ist bereits synchronisiert.
  */
-function progressionNeedsSync() {
+function collectTerminalJobs() {
+  // Jobs liegen je Workspace: terminale Jobs aus jedem Store sammeln
+  // (der Ledger selbst ist global, sein Fehlen entscheidet global).
+  const byId = new Map()
+  for (const { value: rows } of mapStores(() => all(
+    `SELECT * FROM jobs WHERE state IN ('complete', 'failed', 'cancelled', 'blocked')`,
+  ))) for (const job of rows) byId.set(job.id, job)
+  return [...byId.values()]
+}
+
+function progressionNeedsSync(jobs) {
   try {
-    return Boolean(get(
-      `SELECT 1 AS pending FROM jobs_active j
-       WHERE j.state IN ('complete', 'failed', 'cancelled', 'blocked')
-         AND COALESCE(j.job_kind, 'work') != 'skill_outjob'
-         AND NOT EXISTS (SELECT 1 FROM progression_ledger l WHERE l.source_key = 'job:' || j.id)
-       LIMIT 1`,
-    ))
+    const ledgerKeys = new Set(all('SELECT source_key FROM progression_ledger').map((row) => String(row.source_key)))
+    return jobs.some((job) => String(job.job_kind || 'work') !== 'skill_outjob' && !ledgerKeys.has('job:' + job.id))
   } catch {
     return false
   }
@@ -218,9 +229,10 @@ function guildSnapshotInStore({ role = '', taskDomain = '' } = {}) {
   ensureGuildTables()
   // Kein blinder Ledger-Vollsync in einem GET: nur wenn ein terminaler Job
   // noch keine Ledger-Zeile hat. Der Normalfall ist am Jobende synchronisiert.
-  if (progressionNeedsSync()) {
+  const terminalJobs = collectTerminalJobs()
+  if (progressionNeedsSync(terminalJobs)) {
     try {
-      syncProgression()
+      syncProgression({ jobs: terminalJobs })
     } catch {
       // Ein kaputter Ledger darf den Snapshot nicht kippen.
     }

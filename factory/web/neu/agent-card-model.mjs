@@ -10,9 +10,9 @@ import { jobGroup } from './api.js'
 import { arcFor } from './character-lore.mjs'
 import { figureSrc, hasFigureArt, hasCutArt } from './portraits.js'
 
-// Nur diese Rollen haben im Asset-Store ein zugeschnittenes Portraet. Alles
-// andere ist ein ehrlicher Platzhalter, keine fremde Figur.
-const CUT_ROLES = new Set(['shinon', 'vannon', 'lhytaria', 'lillith'])
+// Zustandsposen im Store: Kern-4 (work/done/…) und Jenova (active/done/…).
+// Alle anderen Pool-Rollen haben Ganzkoerper-Cuts ohne Zustandsposen; die
+// Galerie zeigt dann den Cut einmal ehrlich statt zwei erfundene Posen.
 
 export const STATE_WORD = {
   laeuft: 'arbeitet', wartet: 'wartet', blockiert: 'blockiert',
@@ -58,14 +58,25 @@ export function loreFor(role) {
 export function galleryFor(role) {
   const key = canonicalRole(role)
   const poolId = ROLE_PORTRAIT[key] || key
-  const hasCut = CUT_ROLES.has(poolId)
   const name = nameFor(role)
   // Drei Situationen aus derselben Figur: Ruhe, Arbeit, Erfolg. Die Posen
   // sind Store-Zustandsbilder (`state-<id>-<zustand>-cut.png`), keine fremde
-  // Figur. Fehlt das Bild, steht der ehrliche Platzhalter mit Situationsname.
-  const pose = (state, situation, caption) => hasCut
-    ? { key: state, situation, src: '/ui/state-' + poolId + '-' + state + '-cut.png', caption, missing: null }
-    : { key: state, situation, src: null, caption: 'Kein ' + situation + '-Bild im Store.', missing: 'Fuer ' + name + ' liegt im Store nur das Portraet, keine ' + situation + '-Aufnahme. Die Karte erfindet keine.' }
+  // Figur. Jenova nutzt ihre eigenen Posennamen (active statt work).
+  // Rollen mit Ganzkoerper-Cut ohne Zustandsposen zeigen den Cut einmal
+  // (Arbeit) und sonst den ehrlichen Platzhalter. Fehlt alles, steht der
+  // Platzhalter mit Situationsname statt eines kaputten Bildes.
+  const pose = (state, situation, caption) => {
+    if (hasFigureArt(role)) {
+      return { key: state, situation, src: '/ui/state-' + poolId + '-' + state + '-cut.png', caption, missing: null }
+    }
+    if (poolId === 'jenova') {
+      return { key: state, situation, src: figureSrc(role, state === 'work' ? 'laeuft' : 'fertig'), caption, missing: null }
+    }
+    if (hasCutArt(role) && state === 'work') {
+      return { key: state, situation, src: figureSrc(role, 'idle'), caption: 'Ganzkoerper-Cut aus dem Store (keine eigene Zustandspose).', missing: null }
+    }
+    return { key: state, situation, src: null, caption: 'Kein ' + situation + '-Bild im Store.', missing: 'Fuer ' + name + ' liegt im Store nur das Portraet, keine ' + situation + '-Aufnahme. Die Karte erfindet keine.' }
+  }
   return [
     { key: 'idle', situation: 'Ruhe', src: portraitSrc(role), caption: 'Bueste aus dem Store, Ruhepose.', missing: null },
     pose('work', 'Arbeit', 'Zustandspose aus dem Store: Arbeit am Platz.'),

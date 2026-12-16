@@ -112,6 +112,8 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
       </div>
       <StageCanvas
         status={status}
+        selectedId={selected?.id ?? null}
+        selectedEdgeId={selectedEdge ? (selectedEdge.id || selectedEdge.from + selectedEdge.to) : null}
         scheduler={scheduler}
         reduced={reduced}
         lowPower={lowPower}

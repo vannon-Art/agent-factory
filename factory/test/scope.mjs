@@ -26,7 +26,10 @@ export const AREAS = Object.freeze({
       'factory/lib/orchestrator/', 'factory/lib/orchestrator.mjs', 'factory/lib/dispatch.mjs',
       'factory/lib/job-queue.mjs', 'factory/lib/mission.mjs', 'factory/lib/mission/',
       'factory/lib/self-repair.mjs',       'factory/lib/agent-state.mjs', 'factory/lib/agent-repo.mjs', 'factory/lib/domain/hierarchy.mjs',
-      'factory/lib/intake.mjs', 'factory/lib/job-exit.mjs',
+      'factory/lib/intake.mjs', 'factory/lib/intake/', 'factory/lib/job-exit.mjs',
+      'factory/lib/loop.mjs', 'factory/lib/inbox.mjs', 'factory/lib/escalations.mjs',
+      'factory/lib/job-rules.mjs', 'factory/lib/last-run.mjs', 'factory/lib/permissions-store.mjs',
+      'factory/lib/swarm-service.mjs', 'factory/lib/self-repair/',
     ],
     // `battleMandatory` steht hier, weil die Battle-Dateien unter
     // `factory/lib/mission/` liegen: aendert sie jemand, muss der Test, der die
@@ -44,7 +47,7 @@ export const AREAS = Object.freeze({
       // Die Env-/Key-Schicht: provider-keys, provider-catalog, model-router
       // und routing/keystore lesen ihre Keys daraus. Wer env.mjs aendert,
       // aendert die Key-Wahrheit aller Provider.
-      'factory/lib/env.mjs',
+      'factory/lib/env.mjs', 'factory/lib/capability-cache.mjs', 'factory/lib/model-capabilities.mjs', 'factory/lib/model-catalog.mjs', 'factory/lib/model-policy.mjs', 'factory/lib/keycheck.mjs', 'factory/lib/keys.mjs', 'factory/lib/reasoning.mjs',
     ],
     suites: ['weights', 'fallback', 'keyless', 'cooldown', 'ledger', 'routingMetrics', 'rpmWindow', 'rpmWave', 'rpmCalibration', 'exhausted', 'routeProvenance', 'poolKeys', 'llmAuth', 'models', 'llmBudget', 'catalogDrift', 'agnesFlash', 'reasoning', 'routingPolicy', 'routingMatrix', 'routingDb', 'routingLive', 'capabilities', 'statusTable', 'keystoreCorrupt', 'externalProviders'],
   },
@@ -62,12 +65,12 @@ export const AREAS = Object.freeze({
     suites: ['mission', 'missionMarkers', 'missionOrphan', 'battlePath', 'battleMandatory', 'contractPlan', 'contractAdvance', 'gate', 'contractSchema', 'contractFields', 'plan', 'rightsGuard', 'escalationClose'],
   },
   db: {
-    prefixes: ['factory/lib/db.mjs', 'factory/lib/db/', 'factory/lib/records.mjs', 'factory/lib/trace.mjs', 'factory/lib/events/'],
+    prefixes: ['factory/lib/db.mjs', 'factory/lib/db/', 'factory/lib/records.mjs', 'factory/lib/trace.mjs', 'factory/lib/events/', 'factory/lib/job-ledger.mjs'],
     suites: ['schema', 'events', 'recovery', 'contextRecovery', 'jobInput', 'ledgerOrphans', 'cancelLedger'],
   },
   tools: {
     prefixes: [
-      'factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs',
+      'factory/lib/tools.mjs', 'factory/lib/tools/', 'factory/lib/factory-tool.mjs', 'factory/lib/safe-env.mjs', 'factory/mcp.mjs',
       'factory/lib/hooks.mjs', 'factory/lib/paths.mjs',
       // Die Editor-Shell und ihre Runtime/Policy sind Werkzeuge, keine
       // Orchestrator-Logik; ihre Rechte und Testlaeufe pruefen hooks,
@@ -80,15 +83,15 @@ export const AREAS = Object.freeze({
     suites: ['tools', 'toolCalls', 'safeEnv', 'pathsGuard', 'editRequired', 'editApproval', 'mcpSchemas', 'hooks', 'preflight'],
   },
   patches: {
-    prefixes: ['factory/lib/patch', 'factory/lib/patches/', 'factory/lib/paths-guard.mjs'],
+    prefixes: ['factory/lib/patch', 'factory/lib/patches/', 'factory/lib/paths-guard.mjs', 'factory/patch.mjs', 'factory/patches/'],
     suites: ['patches', 'patchCrash', 'patchesApi', 'locLimit'],
   },
   session: {
-    prefixes: ['factory/lib/session-repo.mjs', 'factory/lib/session/', 'factory/lib/context-compression.mjs', 'factory/lib/compression/', 'factory/lib/context-recovery.mjs'],
+    prefixes: ['factory/lib/session-repo.mjs', 'factory/lib/session/', 'factory/lib/context-compression.mjs', 'factory/lib/compression/', 'factory/lib/context-recovery.mjs', 'factory/lib/chat/', 'factory/lib/workspaces.mjs', 'factory/lib/workspaces-tree.mjs', 'factory/workspaces/'],
     suites: ['sessionApi', 'sessionLifecycle', 'idleChannel', 'contextLifecycle', 'compression', 'contextGamma', 'sessions'],
   },
   release: {
-    prefixes: ['factory/lib/release', 'factory/lib/domain/release.mjs'],
+    prefixes: ['factory/lib/release', 'factory/lib/domain/release.mjs', 'factory/release.json'],
     suites: ['release', 'releaseLocal', 'releaseApi', 'releaseLock', 'releaseApprove'],
   },
   github: {
@@ -100,15 +103,15 @@ export const AREAS = Object.freeze({
   skills: {
     // `factory/skill/` sind die Markdown-Anleitungen; die Laufzeit-Skripte
     // lesen sie als Eingabe. Ein Tippfehler dort ist ein Skill-Fehler.
-    prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/progression.mjs', 'factory/lib/progression/coins.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'factory/lib/project-intelligence/', 'factory/lib/habit-patterns.mjs', 'factory/lib/gacha.mjs', 'skill/', 'factory/skill/'],
+    prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/guild/', 'factory/lib/progression/', 'factory/lib/progression.mjs', 'factory/lib/progression/coins.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'factory/lib/project-intelligence/', 'factory/lib/habit-patterns.mjs', 'factory/lib/gacha.mjs', 'factory/lib/skill-quality.mjs', 'factory/lib/skill-telemetry.mjs', 'skill/', 'factory/skill/'],
     suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'skillScripts', 'rankingQualityRisk', 'rankingCostRisk'],
   },
   analytics: {
-    prefixes: ['factory/lib/analytics/', 'factory/lib/review-', 'factory/lib/run-summary.mjs', 'factory/bench/', 'factory/benchmark-live.mjs', 'factory/benchmark-runtime.mjs'],
+    prefixes: ['factory/lib/analytics/', 'factory/lib/scoring/', 'factory/lib/review-', 'factory/lib/run-summary.mjs', 'factory/bench/', 'factory/benchmark-live.mjs', 'factory/benchmark-runtime.mjs', 'factory/benchmark-', 'factory/report-weights.mjs', 'factory/lib/report-substance.mjs'],
     suites: ['analyticsRisk', 'analyticsTail', 'gammaCalibration', 'weightsDecay', 'runSummary', 'analyticsCusum', 'contextGammaGuard', 'benchmarkMetric'],
   },
   config: {
-    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs', 'factory/lib/store.mjs', 'factory/lib/debug-status.mjs', 'factory/lib/debug/', 'factory/server/debug.mjs', 'factory/server/debug-page.mjs', 'factory/server/routes/debug.mjs'],
+    prefixes: ['factory/config.json', 'factory/server/', 'factory/server.mjs', 'factory/shared/', 'shared/', 'factory/lib/runtime-metrics.mjs', 'factory/lib/store.mjs', 'factory/lib/config-view.mjs', 'factory/lib/http.mjs', 'factory/lib/debug-status.mjs', 'factory/lib/debug/', 'factory/server/debug.mjs', 'factory/server/debug-page.mjs', 'factory/server/routes/debug.mjs'],
     suites: ['runtimeMode', 'auth', 'authRead', 'controlPlaneE2e', 'hooks', 'daemonIdentity', 'rpmClock', 'ereignisSprache', 'workspaceRegistry', 'workspaceIsolation', 'baselineGate', 'debugInterface'],
   },
   debug: {
@@ -125,13 +128,13 @@ export const AREAS = Object.freeze({
     // Konfiguration der Oberfläche (Agenten-Definition, Repo-Skills,
     // Live-Preview). Sie ändern kein Fachverhalten, gehören aber benannt
     // hierher, statt den Lauf zu brechen.
-    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'factory/hooks/', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE', '.github/agents/', '.github/skills/', '.vscode/'],
+    prefixes: ['docs/', 'factory/docs-dataflow/', 'factory/README.md', 'factory/hooks/', 'README.md', 'ROADMAP.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'CITATION.cff', 'INVENTAR.csv', 'INVENTAR.md', 'PHASE4-VORBEREITUNG.md', 'AGENTS.md', 'LICENSE', '.github/agents/', '.github/skills/', '.vscode/', 'THIRD-PARTY.md'],
     suites: ['baselineGate'],
   },
   identity: {
     // `factory/roles/` sind die Rollen-Prompts selbst; `promptPlan` misst ihre
     // Bytes, also gehoeren sie hierher und nicht zum Orchestrator.
-    prefixes: ['factory/lib/identities.mjs', 'factory/lib/roles.mjs', 'factory/lib/forum/', 'factory/lib/prompt', 'factory/lib/legacy-team.mjs', 'factory/lib/review-independence.mjs', 'factory/roles/'],
+    prefixes: ['factory/lib/identities.mjs', 'factory/identities.csv', 'factory/lib/roles.mjs', 'factory/lib/forum/', 'factory/lib/prompt', 'factory/lib/legacy-team.mjs', 'factory/lib/board-context.mjs', 'factory/lib/board-repo.mjs', 'factory/lib/role-truth.mjs', 'factory/lib/review-independence.mjs', 'factory/roles/'],
     suites: ['identities', 'legacyTeam', 'forum', 'promptPlan', 'reviewIndependence', 'preflight'],
   },
   domain: {
@@ -145,12 +148,12 @@ export const AREAS = Object.freeze({
     // der UI pruefen; die uebrigen UI-Suiten brauchen diesen Anlass nicht.
     // `factory/lib/version/` ist die Regel selbst: sie entscheidet ueber ein CI-Gate,
     // kein Fachverhalten. Aendert sie jemand, laeuft `versionGate` im selben Lauf.
-    prefixes: ['factory/test/', 'factory/tools/', 'factory/lib/version/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.github/workflows/', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
+    prefixes: ['factory/test/', 'factory/tools/', 'factory/jobs/', 'factory/experiments/', 'factory/lib/version/', 'package.json', 'package-lock.json', '.gitattributes', '.gitignore', '.npmrc', '.github/workflows/', '.gitlab-ci.yml', '.githooks/', 'factory/.env.'],
     suites: ['catchHygiene', 'gateBudgetScope', 'harnessE2e', 'uiBundleFresh', 'ciPlan', 'benchmarkMetric', 'commitGate', 'versionGate'],
   },
   metrics: {
     // `factory/metrics/sync.mjs` schreibt nach `factory/data/metrics/`.
-    prefixes: ['factory/metrics/'],
+    prefixes: ['factory/metrics/', 'factory/lib/metrics.mjs'],
     suites: ['metricsSync'],
   },
 })

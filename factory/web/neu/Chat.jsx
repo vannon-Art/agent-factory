@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { portraitSrc, nameFor } from '/ui/cast.js'
-import { req } from './api.js'
+import { getConfig, previewIntake, req } from './api.js'
 import { shortTime } from './api.js'
 
 // Chat: eine Liste, ein Feld, ein Knopf. Genau ein Eingabeweg fuer Auftraege,
@@ -98,7 +98,7 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
   // entscheidet weiter die Runtime beim Absenden (serve-seitig geprueft).
   useEffect(() => {
     let alive = true
-    req('/api/config')
+    getConfig()
       .then((data) => {
         if (!alive) return
         setActiveModel(data?.model || null)
@@ -125,7 +125,7 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
     if (target || mode === 'team' || task.length < 8) { setPreview(null); return undefined }
     let alive = true
     const timer = setTimeout(() => {
-      req('/api/intake/preview', { method: 'POST', body: JSON.stringify({ task }) })
+      previewIntake(task)
         .then((data) => {
           if (!alive) return
           // Lane ohne Rolle (reines Gespraech) wird ebenfalls gezeigt, sonst

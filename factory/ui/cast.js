@@ -159,6 +159,7 @@ const ROLE_PORTRAIT_EXTRA = Object.freeze({
   'team-lead': 'team-lead',
   thinker: 'thinker',
   atomizer: 'atomizer',
+  'art-director': 'runner', // kein eigenes Bild im Store: Reserveplatz statt Hash-Gesicht
   'static-analyst': 'static-analyst',
   'test-agent': 'test-agent',
   'code-searcher': 'code-searcher',
@@ -319,8 +320,7 @@ export function portraitById(poolId) {
   // Jenova: kein Store-Lock (nur Prototyp). Die UI zeigt trotzdem ihr
   // vorhandenes Bild agent-jenova.png (stylefill) — ausdrueckliche
   // Entscheidung des Eigentuemers vom 2026-12-15: sichtbare Figur statt
-  // Glyph, wie bis gestern. Status bleibt prototype (ASSET-CREDITS.md);
-  // bei einer Store-Freigabe bleibt dieser Pfad richtig.
+  // Glyph, wie bis gestern. Status bleibt prototype (ASSET-CREDITS.md), bei Store-Freigabe bleibt dieser Pfad richtig.
   return '/ui/agent-' + id + '.png'
 }
 

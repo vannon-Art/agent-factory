@@ -4,7 +4,23 @@
 // SSE-Ereignis neu; Unveraendertes behaelt seine Identitaet.
 import { useEffect, useRef, useState } from 'react'
 
-export async function req(path, options = {}) {
+// Gleiche GET zur gleichen Zeit teilen sich einen Flug: ein Tick darf
+// nicht neun identische Requests desselben Pfades ausloesen.
+const inflight = new Map()
+
+export function req(path, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase()
+  if (method === 'GET' && !options.body) {
+    const pending = inflight.get(path)
+    if (pending) return pending
+    const flight = reqFetch(path, options).finally(() => inflight.delete(path))
+    inflight.set(path, flight)
+    return flight
+  }
+  return reqFetch(path, options)
+}
+
+async function reqFetch(path, options = {}) {
   const response = await fetch(path, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -27,9 +43,15 @@ export async function req(path, options = {}) {
 // wieder ab, nur das Ereignis tut es — und nach einem Reconnect laedt
 // der open-Frame einmal frisch, statt die Luecke zu ueberspringen.
 // Replay-Frames nach Reconnect werden ignoriert (kein Sturm),
-// enge Ereignisfolgen werden auf einen Tick je 800 ms gebuendelt.
+// enge Ereignisfolgen werden auf einen Tick je 800 ms gebuendelt —
+// mit Nachlauf: was im Fenster faellt, loest am Fensterende genau
+// einen Tick aus, statt verworfen zu werden. Sonst fehlt der
+// Endzustand einer schnellen Folge, wenn danach kein Ereignis mehr
+// kommt (Zwischenzustaende bleiben der Animation trotzdem erhalten,
+// weil der Scheduler sie aus den Polls davor ableitet).
 let tickVersion = 0
 let lastTickAt = 0
+let trailTimer = null
 let eventSource = null
 const tickListeners = new Set()
 
@@ -39,7 +61,13 @@ function ensureEventSource() {
     eventSource = new EventSource('/api/events')
     const bump = (force = false) => {
       const now = Date.now()
-      if (!force && now - lastTickAt < 800) return
+      if (!force && now - lastTickAt < 800) {
+        if (!trailTimer) {
+          trailTimer = setTimeout(() => { trailTimer = null; bump(true) }, 800 - (now - lastTickAt))
+        }
+        return
+      }
+      if (trailTimer) { clearTimeout(trailTimer); trailTimer = null }
       lastTickAt = now
       tickVersion += 1
       try { window.__factoryEventTicks = tickVersion } catch { /* kein Fenster */ }
@@ -71,11 +99,11 @@ export function useEventTick() {
   return version
 }
 
-function usePoll(path, intervalMs = 3000, enabled = true) {
-  // intervalMs ist nur noch Signatur: Kein Timer fragt die Quelle ab.
-  // Geladen wird beim Mount und bei jedem echten SSE-Tick (siehe unten);
-  // die Aufrufstellen nennen ihre alten Takte nicht mehr als Wahrheit.
-  void intervalMs
+function useSource(path, enabled = true) {
+  // Kein Timer fragt die Quelle ab: geladen wird beim Mount und bei
+  // jedem echten SSE-Tick (siehe oben). Der fruehere Interval-Parameter
+  // war nur noch Signatur ohne Wirkung — Name und Signatur sagen jetzt,
+  // was geschieht.
   const tick = useEventTick()
   const [state, setState] = useState({ data: null, error: null, loading: true })
   const alive = useRef(true)
@@ -120,17 +148,22 @@ function usePoll(path, intervalMs = 3000, enabled = true) {
 const withSession = (path, sessionId) =>
   sessionId ? `${path}${path.includes('?') ? '&' : '?'}sessionId=${encodeURIComponent(sessionId)}` : path
 
-export const useHealth = () => usePoll('/api/health', 8000)
-export const useStatus = (sessionId) => usePoll(withSession('/api/status', sessionId), 2500)
+export const useHealth = () => useSource('/api/health')
+export const useStatus = (sessionId) => useSource(withSession('/api/status', sessionId))
 // Globaler Bestand ohne Session-Filter: die Bühne spricht auch in einer
 // frischen Sitzung aus dem, was wirklich da ist (Jobs/Agenten global).
-export const useGlobalStatus = () => usePoll('/api/status', 8000)
-export const useProgression = () => usePoll('/api/progression', 5000)
-export const useCoins = () => usePoll('/api/coins?limit=20', 15000)
-export const useBoard = (sessionId) => usePoll(withSession('/api/board', sessionId), 5000)
-export const useForum = () => usePoll('/api/forum?limit=12', 9000)
-export const useAgents = () => usePoll('/api/agents', 9000)
-export const useEscalations = () => usePoll('/api/escalations?state=open', 6000)
+export const useGlobalStatus = () => useSource('/api/status')
+export const useProgression = () => useSource('/api/progression')
+export const useCoins = () => useSource('/api/coins?limit=20')
+export const useBoard = (sessionId) => useSource(withSession('/api/board', sessionId))
+export const useForum = () => useSource('/api/forum?limit=12')
+export const useAgents = () => useSource('/api/agents')
+export const useEscalations = () => useSource('/api/escalations?state=open')
+
+// Chat-Aufrufe gehoeren in den Adapter statt direkt in die Komponente:
+// eine Fehlerform, ein Dedup-Verhalten, eine Stelle fuer Pfade.
+export const getConfig = () => req('/api/config')
+export const previewIntake = (task) => req('/api/intake/preview', { method: 'POST', body: JSON.stringify({ task }) })
 
 export const jobDetail = (id) => req('/api/jobs/' + encodeURIComponent(id))
 export const createSession = (name) => req('/api/sessions', { method: 'POST', body: JSON.stringify({ name, project: 'factory' }) })

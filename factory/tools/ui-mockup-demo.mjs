@@ -4,6 +4,13 @@
 // Tap-Antwort, Bildrate, Layout-Spruenge (CLS) und Kontraste der Tokens und
 // schreibt Screenshots + Bericht nach artifacts/mockup-demo/.
 // Aufruf: node factory/tools/ui-mockup-demo.mjs [--headed] [--url http://127.0.0.1:7717]
+// Zwei Modi: ohne --seed das feste Drehbuch (Smoke-Test, reproduzierbar);
+// mit --seed <n> ein variabler Szenario-Lauf (gleicher Seed = gleiche
+// Folge): gemischte Ansichten-Reihenfolge, wechselnde Viewports, zufaellige
+// Verweildauern und ein Schnellwechsel-Burst. Der feste Lauf bleibt
+// Smoke-Beleg; der Seed-Lauf ist der eigentliche Belastungstest, den
+// ein Optimierer nicht auswendig lernen kann (Holdout-Szenarien sind
+// andere Seeds).
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -20,6 +27,19 @@ const option = (name, fallback) => {
 const URL_BASE = option('--url', 'http://127.0.0.1:7717').replace(/\/+$/, '')
 const OUT = path.resolve(ROOT, option('--out', path.join('artifacts', 'mockup-demo')))
 const HEADED = args.includes('--headed') || process.env.FACTORY_TEST_HEADED === '1'
+const SEED_RAW = option('--seed', '')
+const scenario = SEED_RAW !== ''
+
+// Deterministischer Zufall je Seed (mulberry32): derselbe Seed erzeugt
+// dieselbe Folge — Fehler sind reproduzierbar, unbekannte Seeds nicht.
+function mulberry32(a) {
+  return function next() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
 
 fs.mkdirSync(path.join(OUT, 'screens'), { recursive: true })
 const log = []
@@ -54,17 +74,20 @@ function contrast(a, b) {
   return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100
 }
 
+// Paare werden zur Laufzeit aus den echten CSS-Variablen der Seite
+// gelesen — frueher standen hier hartcodierte Hex-Werte einer alten
+// Palette, die Demo mass also Kontraste, die es nie gab.
 const TOKEN_PAIRS = [
-  ['--ink-primary', '#f2f4ff', '--stage-void', '#0b0e1a'],
-  ['--ink-secondary', '#a8b2d8', '--stage-void', '#0b0e1a'],
-  ['--ink-faint', '#7c86ad', '--stage-void', '#0b0e1a'],
-  ['--ink-primary', '#f2f4ff', '--stage-panel', '#1c2440'],
-  ['--ink-secondary', '#a8b2d8', '--stage-panel', '#1c2440'],
-  ['--state-done', '#34d399', '--stage-void', '#0b0e1a'],
-  ['--state-blocked', '#f59e0b', '--stage-void', '#0b0e1a'],
-  ['--state-failed', '#f87171', '--stage-void', '#0b0e1a'],
-  ['--accent-cyan', '#22d3ee', '--stage-void', '#0b0e1a'],
-  ['--gold-xp', '#fbbf24', '--stage-void', '#0b0e1a'],
+  ['--ink-primary', '--stage-void'],
+  ['--ink-secondary', '--stage-void'],
+  ['--ink-faint', '--stage-void'],
+  ['--ink-primary', '--stage-panel'],
+  ['--ink-secondary', '--stage-panel'],
+  ['--state-done', '--stage-void'],
+  ['--state-blocked', '--stage-void'],
+  ['--state-failed', '--stage-void'],
+  ['--accent-cyan', '--stage-void'],
+  ['--gold-xp', '--stage-void'],
 ]
 
 async function main() {
@@ -110,6 +133,59 @@ async function main() {
   await page.waitForTimeout(900)
   await step('screenshot-boot-oder-app', async () => 'Bild: ' + (await shot('01-start')))
 
+  if (scenario) {
+    const rnd = mulberry32((parseInt(SEED_RAW, 10) >>> 0) || 1)
+    const VIEWS = ['Chat', 'Quests', 'Missionen', 'Figuren', 'Fusion', 'Forum']
+    const VIEWPORTS = [[1440, 900], [1024, 768], [768, 1024], [390, 844]]
+    const sequence = []
+    report.seed = SEED_RAW
+    report.scenario = { rounds: 3, sequence }
+    await step('onboarding', async () => {
+      const onboard = page.locator('.n-onboard')
+      if (await onboard.count()) {
+        await page.getByRole('button', { name: 'Überspringen' }).click()
+        await page.waitForTimeout(300)
+        return 'Onboarding übersprungen'
+      }
+      return 'keine Tour offen'
+    })
+    const clickView = (name) => page.evaluate((n) => {
+      const b = [...document.querySelectorAll('.n-nav button')].find((x) => x.textContent.trim().startsWith(n))
+      if (b) { b.click(); return true }
+      return false
+    }, name)
+    for (let round = 1; round <= 3; round += 1) {
+      const order = [...VIEWS]
+      for (let i = order.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(rnd() * (i + 1))
+        ;[order[i], order[j]] = [order[j], order[i]]
+      }
+      const vp = VIEWPORTS[Math.floor(rnd() * VIEWPORTS.length)]
+      await page.setViewportSize({ width: vp[0], height: vp[1] })
+      for (const view of order) {
+        const dwell = Math.round(300 + rnd() * 1200)
+        sequence.push({ round, view, viewport: vp, dwellMs: dwell })
+        await step(`seed${SEED_RAW}-r${round}-${view.toLowerCase()}`, async () => {
+          if (!(await clickView(view))) throw new Error(`Ansicht ${view} nicht gefunden`)
+          await page.waitForTimeout(dwell)
+          await shot(`s${SEED_RAW}-r${round}-${view.toLowerCase()}`)
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+          if (overflow) throw new Error(`Überlauf bei ${view} @${vp[0]}px`)
+          return `${view} @${vp[0]}×${vp[1]}, ${dwell} ms`
+        })
+      }
+      if (round === 2) {
+        await step(`seed${SEED_RAW}-burst`, async () => {
+          for (const view of order.slice(0, 4)) {
+            await clickView(view)
+            await page.waitForTimeout(120)
+          }
+          await page.waitForTimeout(600)
+          return '4 Schnellwechsel à 120 ms'
+        })
+      }
+    }
+  } else {
   // Onboarding ist beim ersten Start offen — das ist der Einstieg.
   await step('onboarding', async () => {
     const onboard = page.locator('.n-onboard')
@@ -170,6 +246,7 @@ async function main() {
     return 'Einstellungen geöffnet'
   })
 
+  }
   // Bildrate der Canvas-Bühne über 2 s messen (echte Frames).
   await step('bildrate', async () => {
     const fps = await page.evaluate(() => new Promise((resolve) => {
@@ -229,9 +306,29 @@ async function main() {
     return '390×844 ohne Überlauf'
   })
 
-  report.measurements.contrasts = TOKEN_PAIRS.map(([fgName, fg, bgName, bg]) => ({
-    pair: fgName + ' auf ' + bgName, fg, bg, ratio: contrast(fg, bg),
-  }))
+  const varNames = [...new Set(TOKEN_PAIRS.flat())]
+  const varValues = await page.evaluate((names) => {
+    const cs = getComputedStyle(document.documentElement)
+    const out = {}
+    for (const n of names) out[n] = cs.getPropertyValue(n).trim()
+    return out
+  }, varNames)
+  const toHex = (v) => {
+    if (/^#[0-9a-f]{6}$/i.test(v || '')) return v
+    const m = String(v || '').match(/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/)
+    if (!m) return null
+    return '#' + [m[1], m[2], m[3]].map((x) => Number(x).toString(16).padStart(2, '0')).join('')
+  }
+  report.measurements.contrasts = TOKEN_PAIRS.map(([fgName, bgName]) => {
+    const fg = toHex(varValues[fgName])
+    const bg = toHex(varValues[bgName])
+    return {
+      pair: fgName + ' auf ' + bgName,
+      fg: fg || varValues[fgName] || null,
+      bg: bg || varValues[bgName] || null,
+      ratio: fg && bg ? contrast(fg, bg) : null,
+    }
+  })
   report.errors = errors.filter((e) => !/favicon|WebSocket|HMR/i.test(e))
   report.finishedAt = new Date().toISOString()
   fs.writeFileSync(path.join(OUT, 'bericht.json'), JSON.stringify(report, null, 2))

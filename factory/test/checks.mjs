@@ -52,7 +52,7 @@ export const REQUIRED = {
     "risk.stability_measures_independently",
     "risk.stability_null_when_swinging",
     "risk.stability_reports_12",
-    "risk.weighted_sum_untouched",
+    "risk.ranking_reads_quality",
     "risk.wilson_below_rate",
     "risk.wilson_bounds",
     "risk.wilson_empty_null",

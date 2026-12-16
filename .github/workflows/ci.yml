@@ -51,7 +51,9 @@ jobs:
           GITHUB_EVENT_BEFORE_SHA: ${{ github.event.before }}
         run: |
           node factory/tools/ci-plan.mjs --out scope.json
-          echo "matrix=$(cat scope.json)" >> "$GITHUB_OUTPUT"
+          echo "matrix<<SCOPE_EOF" >> "$GITHUB_OUTPUT"
+          cat scope.json >> "$GITHUB_OUTPUT"
+          echo "SCOPE_EOF" >> "$GITHUB_OUTPUT"
 
   scope:
     name: Bereich ${{ matrix.area }}
@@ -94,6 +96,8 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Baseline und Inventar (Gate 0)
         run: npm run test:docs
+      - name: Asset-Store pruefen
+        run: npm run assets:check
       - name: Nachrichten-Pflichtgate (100-Wort-Body, PR-/Merge-Tagebuch)
         run: |
           BASE="${{ github.event.before }}"

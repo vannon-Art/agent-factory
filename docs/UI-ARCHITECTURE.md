@@ -46,10 +46,10 @@ Shell.
 
 | Ebene | Ort | Verantwortung | Darf nicht |
 |---|---|---|---|
-| Datenadapter | `factory/web/neu/api.js` | Polling je Quelle (`/api/status`, `/api/board`, `/api/forum`, `/api/progression`, `/api/agents`, `/api/escalations`, `/api/health`), `req()` mit Fehlerform `{ error, code, feld? }` | rendern, Werte erfinden |
+| Datenadapter | `factory/web/neu/api.js` | SSE-getrieben je Quelle (`/api/status`, `/api/board`, `/api/forum`, `/api/progression`, `/api/agents`, `/api/escalations`, `/api/health`): Mount-Ladung + ein gebündelter Tick je 800 ms mit Nachlauf (kein Intervall-Polling), GET-Dedup gleicher Pfade, `req()` mit Fehlerform `{ error, code, feld? }` | rendern, Werte erfinden |
 | Szene (reine Daten) | `factory/web/neu/stage-graph.mjs` | 2,5D-Graph: Knoten (Figuren, Aufträge, Gilden), Kanten (Abhängigkeit, Delegation), deterministische Positionen und Physik | DOM, React |
 | Zeichen-Schicht | `factory/web/neu/stage-draw.mjs`, `stage-backdrop.mjs` | Canvas-Operationen: Kanten, Knoten, Pakete, Partikel, Raumplatte | Zustand ändern, Daten laden |
-| Bühne (Canvas) | `factory/web/neu/StageCanvas.jsx` | Drei Ebenen (Raumplatte, Graph, Vordergrund), Parallax, Kamera-Feder | Runtime schreiben |
+| Bühne (Canvas) | `factory/web/neu/StageCanvas.jsx` | Drei Ebenen (Raumplatte, Graph, Vordergrund), Parallax, Kamera-Feder; meldet Klicks nach oben — die Auswahl selbst besitzt die Scene | Runtime schreiben, eigene fachliche Auswahl |
 | Bühne (Komposition) | `factory/web/neu/Scene.jsx`, `FxLayer.jsx`, `StageBubbles.jsx` | Figuren aus echtem Status, Legende, Auswahl, Quest-Streifen, VN-Leiste; Effekt-PNGs und höchstens zwei Sprechblasen aus aktiven Scheduler-Records | Jobs laden, Status ändern |
 | Ereignisse | `factory/web/neu/events.mjs` | Ereignis-Katalog: `createFeed`, `deriveEvents`, `messageEvents`, `fusionEvent`, `agentStates`, `visualGroup`, `fusedId`; nur echte Änderungen nach Baseline, stabile IDs; `UNDELIVERED_EVENTS` nur re-exportiert | Dauer-Timer, erfundene Ereignisse |
 | Scheduler-Daten | `factory/ui/scheduler.js` | 28 Ereignisklassen, Choreografien (Schrittlisten), Prioritäten, `EVENT_BEHAVIOUR`, `STATE_POSE`, `CHAT_TO_STAGE_MS`, `IDLE_MOTION`, `UNDELIVERED_EVENTS` (endgültige `relation.confirmed`-Entscheidung), reine Helfer, `createUiScheduler` | Daten verändern, zweite Engine |

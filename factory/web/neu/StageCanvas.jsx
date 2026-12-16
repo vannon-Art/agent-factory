@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { buildGraph, stepPhysics, syncTargets, byDepth, depthScale } from './stage-graph.mjs'
 import { nameFor } from '../../ui/cast.js'
 import { jobGroup } from './api.js'
@@ -19,7 +19,7 @@ import { processScheduler, visualsFor } from './stage-runtime.mjs'
 // Deterministischer Startzustand: keine Zufallspositionen, kein Springen beim
 // ersten Bild. Alle Bewegung kommt aus Ereignissen (Poll, fx), nicht aus einem
 // Dekor-Timer.
-export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, onSelectEdge, onStats }) {
+export function StageCanvas({ status, scheduler, reduced, lowPower, selectedId, selectedEdgeId, onSelect, onSelectEdge, onStats }) {
   const canvasRef = useRef(null)
   const stateRef = useRef({
     graph: { nodes: [], edges: [] },
@@ -38,9 +38,14 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, on
     size: { width: 960, height: 520 },
     time: 0,
   })
-  const [selected, setSelected] = useState(null)
-  const selectedRef = useRef(null)
-  selectedRef.current = selected
+  // Die Auswahl gehoert der Scene (eine Wahrheit je Fassade): der Canvas
+  // meldet Klicks nur noch nach oben und zeichnet den Prop-Wert. Frueher
+  // hielten Canvas und Scene je eine Auswahl + je einen Kanten-State —
+  // zwei Wahrheiten, die bei Polls auseinanderlaufen konnten.
+  const selectedRef = useRef(selectedId)
+  selectedRef.current = selectedId
+  const selectedEdgeRef = useRef(selectedEdgeId)
+  selectedEdgeRef.current = selectedEdgeId
   // Callbacks per Ref lesen: der Canvas-Effect darf bei Auswahlwechsel oder
   // neuem Handler nicht abgerissen werden (RAF-Loop + Listener bleiben).
   const onSelectRef = useRef(onSelect)
@@ -182,6 +187,32 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, on
           state.packets.splice(i, 1)
         }
       }
+      // Kanten-Highlight kommt aus dem Prop der Scene (eine Wahrheit);
+      // der Loop schreibt ihn nur in den Zeichen-State.
+      state.selectedEdge = selectedEdgeRef.current
+      // Leerlauf-Skip: Nichts zeichnen, wenn nichts lebt — keine Pakete,
+      // keine Partikel, keine aktiven Choreografien, ruhende Kamera,
+      // kein Finger. Der naechste echte Poll/Eingriff weckt das Bild
+      // von selbst; der letzte Frame bleibt stehen statt zu flackern.
+      const busy = state.packets.length > 0 || state.particles.length > 0
+        || state.visuals.size > 0 || state.pointer.active
+        || Math.abs(camera.vx) + Math.abs(camera.vy) > 0.01
+        || Math.abs(camera.targetZoom - camera.zoom) > 0.001
+        || Math.abs(camera.targetX - camera.x) > 0.5 || Math.abs(camera.targetY - camera.y) > 0.5
+        || state.graph.nodes.some((n) => n.pulseScale && Math.abs(n.pulseScale - 1) > 0.01)
+      if (!busy) {
+        frames += 1
+        if (!state.windowStart) state.windowStart = now
+        if (now - state.windowStart >= 2000) {
+          const seconds = (now - state.windowStart) / 1000
+          state.lastStats = { fps: Math.round(frames / seconds), slow: slowFrames, frames, dpr: Math.min(window.devicePixelRatio || 1, dprCap()) }
+          onStatsRef.current?.(state.lastStats)
+          frames = 0
+          slowFrames = 0
+          state.windowStart = now
+        }
+        return
+      }
       drawBackdrop(ctx, state, width, height, state.pointer)
       // Tick: der Lauf nach dem letzten Poll ist eine echte Ereignisspur.
       // Nach 1,2 s ist er zu Ende; ohne neuen Poll bewegt sich nichts.
@@ -278,14 +309,11 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, on
         const node = downAt.node
         // Zweites Antippen löst den Fokus; die Kamera kehrt in die Mitte.
         if (selectedRef.current === node.id) {
-          setSelected(null)
-          state.selectedEdge = null
           state.camera.targetX = 0
           state.camera.targetY = 0
           onSelectRef.current?.(null)
+          onSelectEdgeRef.current?.(null)
         } else {
-          setSelected(node.id)
-          state.selectedEdge = null
           const camera = state.camera
           camera.targetX = node.x - state.size.width / (2 * camera.zoom)
           camera.targetY = node.y - state.size.height / (2 * camera.zoom)
@@ -294,13 +322,9 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, on
       } else if (quick && moved && !downAt?.node) {
         const edge = hitEdge(point.x, point.y)
         if (edge) {
-          setSelected(null)
-          state.selectedEdge = edge.id || edge.from + edge.to
           onSelectRef.current?.(null)
           onSelectEdgeRef.current?.(edge)
         } else {
-          setSelected(null)
-          state.selectedEdge = null
           state.camera.targetX = 0
           state.camera.targetY = 0
           onSelectRef.current?.(null)
@@ -319,7 +343,7 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, on
       state.camera.targetZoom = 1
       state.camera.targetX = 0
       state.camera.targetY = 0
-      state.selectedEdge = null
+      onSelectEdgeRef.current?.(null)
       for (const node of state.graph.nodes) node.pinned = false
     }
     canvas.addEventListener('pointerdown', onDown)
