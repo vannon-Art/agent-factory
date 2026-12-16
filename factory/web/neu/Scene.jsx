@@ -200,7 +200,7 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
         ) : null}
       </div>
       <ul className="n-legend" aria-label="Figuren auf der Bühne">
-        {figures.length ? figures.map((figure) => (
+        {figures.length ? figures.slice(0, 8).map((figure) => (
           <li key={figure.name}>
             <button
               type="button"

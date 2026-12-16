@@ -14483,7 +14483,7 @@ function li({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 			/* @__PURE__ */ (0, z.jsx)("ul", {
 				className: "n-legend",
 				"aria-label": "Figuren auf der Bühne",
-				children: m.length ? m.map((e) => /* @__PURE__ */ (0, z.jsx)("li", { children: /* @__PURE__ */ (0, z.jsxs)("button", {
+				children: m.length ? m.slice(0, 8).map((e) => /* @__PURE__ */ (0, z.jsx)("li", { children: /* @__PURE__ */ (0, z.jsxs)("button", {
 					type: "button",
 					className: "n-legend-item " + (ii[e.state.group] || "s-idle"),
 					onClick: (t) => u?.(e.role),
