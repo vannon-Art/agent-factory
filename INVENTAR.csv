@@ -693,7 +693,7 @@
 "factory/test/cast-consistency.mjs","factory/test","9119","189","mjs","Der Cast-Vertrag: eine Rolle, ein Name, eine Quelle."
 "factory/test/catalog-drift.mjs","factory/test","9709","174","mjs","Der Drift-Test: eine Menge, vier Buecher, ein Abgleich."
 "factory/test/catch-hygiene.mjs","factory/test","4204","98","mjs","Testaufbau: Fehler absichtlich ignoriert"
-"factory/test/checks.mjs","factory/test","76199","2322","mjs","Pflichtfaelle je Suite. Geschrieben von `npm run checks:record` aus einem"
+"factory/test/checks.mjs","factory/test","106440","3278","mjs","Pflichtfaelle je Suite. Geschrieben von `npm run checks:record` aus einem"
 "factory/test/ci-plan.mjs","factory/test","5959","116","mjs","Der CI-Planer ist die Stelle, an der ein Diff zu Jobs wird. Ein Fehler hier"
 "factory/test/cleanup.mjs","factory/test","1200","29","mjs","Temp-Baum loeschen, ohne den Lauf zu toeten."
 "factory/test/commit-gate.mjs","factory/test","14191","209","mjs","!/usr/bin/env node"
