@@ -64,6 +64,7 @@ function DiffRow({ candidate, agentId, role = null, skills = [], onDone }) {
         </div>
       </div>
       <p className="n-fusion-reason">{candidate.reason || 'Kein Grund genannt.'}{candidate.isRedundant ? ' (Redundanz)' : ''}</p>
+      <p className="n-fusion-reason">Preis: die Quell-Skills gehen in der Fusion auf — keine Coins in dieser Runtime.</p>
       <div className="n-row">
         <button type="button" className="n-primary" disabled={state === 'fusing' || state === 'fused' || !known} onClick={fuse}>
           {state === 'fusing' ? 'Fusion läuft …' : state === 'fused' ? 'Verschmolzen' : 'Fusion auslösen'}

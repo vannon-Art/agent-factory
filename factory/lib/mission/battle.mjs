@@ -1,11 +1,10 @@
-// Battle als optionaler Mission-Start.
+// Battle als optionaler Mission-Start (autonom, ohne Freigabe-Tor).
 //
-// Ein freigegebener Fragenkatalog geht an fuenf unabhaengige Panel-Rollen.
-// Jede Rolle waehlt genau eine Option pro Frage. Daraus entsteht ein
-// Overlay-Protokoll mit n/5 und den Differenzen. Danach stimmen dieselben
-// fuenf Rollen ab. Der Nutzer gibt frei oder legt Veto ein; bei Gleichstand
-// entscheidet der Nutzer. `assertBattleCleared()` ist das Gate: ohne Freigabe
-// verlaesst kein Folgejob das Battle.
+// Ein freigegebener Fragenkatalog geht an die Panel-Rollen (BATTLE_PANEL,
+// sieben Sitze). Jede Rolle waehlt eine Option je Frage; daraus entsteht
+// ein Protokoll n/7. Danach stimmen dieselben Sitze ab; die Entscheidung
+// folgt battle-rules/battle-floor. Der Nutzer greift nur per Stop/Chat
+// ein, und ein Modellfehler wird Enthaltung statt Rundenabbruch.
 //
 // Protokoll/Vote sind rein; nur `runBattle` und die Einreihung sprechen
 // mit Modell, DB oder Queue — beides ueber `deps` injizierbar.
@@ -184,7 +183,7 @@ function makePin({ panel, provider, model, capability, learned }) {
 }
 
 /**
- * Fuenf Pins, fuenf verschiedene Modelle, fuenf Fingerprints. Der Pin ist die
+ * Ein Pin je Panel-Sitz, verschiedene Modelle und Fingerprints. Der Pin ist die
  * eine Wahrheit fuer einen Teilnehmer; ein Modell darf nicht zweimal vorkommen.
  */
 export function validatePins(pins) {
@@ -290,9 +289,9 @@ async function routerDeps(deps = {}) {
 }
 
 /**
- * Pinnt fuenf verschiedene Modelle fuer die fuenf Panel-Rollen. Die Auswahl
+ * Pinnt verschiedene Modelle fuer alle Panel-Rollen. Die Auswahl
  * kommt aus der Rangfolge des Routers; ein bereits benutztes Modell wird
- * uebersprungen. Weniger als fuenf verschiedene Modelle sind ein harter
+ * uebersprungen. Weniger verschiedene Modelle als Panel-Sitze sind ein harter
  * Fehler, kein stiller Doppel-Pin.
  */
 export async function planBattlePins({ catalog, task = null, config = {}, deps = {} } = {}) {
@@ -333,6 +332,8 @@ function answerErrors(answer, catalog, roles = panelRoles()) {
   if (!answer || typeof answer !== 'object') return ['Antwort fehlt']
   const role = String(answer.role || '')
   if (!roles.includes(role)) errors.push(`Rolle ${role || 'leer'} ist nicht im Panel`)
+  // Fehlgeschlagene Stimme: Enthaltung mit Fehler statt erfundener Auswahl.
+  if (answer.failed === true) return errors
   const questions = battleQuestions(catalog)
   const known = new Map(questions.map((question) => [question.key, question]))
   if (!Array.isArray(answer.selections)) {
@@ -580,7 +581,7 @@ export function buildVoteMessages({ catalog, protocol, panel, rivalry = null }) 
   const system = [
     `Du bist ${panel.role} (${panel.lens}) im Team-Meeting der Factory.`,
     'Du stimmst unabhaengig ab, ob die Mission mit diesem Protokoll starten soll.',
-    'Deine Stimme ist eine Empfehlung. Der Nutzer entscheidet danach.',
+    'Deine Stimme zaehlt im autonomen Verfahren. Der Nutzer greift nur per Stop oder Chat ein.',
     'Ein Rivalitaets-Gewicht zwischen -1 und 1 ist eine gelernte Vorannahme, kein Beleg. Pruefe die Gegenseite, aber waehle nach Evidenz.',
     'Antworte NUR mit JSON: {"vote":"approve|reject|abstain","reason":"..."}',
   ].join(' ')
@@ -641,7 +642,7 @@ function normalizeBallot(raw, panel, meta = {}) {
 }
 
 /**
- * Genau fuenf Stimmen, eine pro Panel-Rolle. Mehrheit gewinnt; Gleichstand ist
+ * Genau so viele Stimmen wie Panel-Sitze (BATTLE_OF), eine pro Rolle. Mehrheit gewinnt; Gleichstand ist
  * ausdruecklich ein Gleichstand und wird nicht stillschweigend aufgeloest.
  */
 export function tallyVotes(ballots = []) {
@@ -872,47 +873,43 @@ export async function runBattle({ catalog, pins = null, missionId = null, deps =
   const answers = await Promise.all(BATTLE_PANEL.map(async (panel) => {
     const pin = pinByRole.get(panel.role)
     if (!pin) throw invalid('pins', `Pin fuer ${panel.role} fehlt`)
-    const actorId = actorFn({ role: panel.role, provider: pin.provider, model: pin.model })
-    const rivalry = battleRivalryFor({ role: panel.role, questions, actorId, biasFn })
-    rivalries.set(panel.role, rivalry)
-    const { messages } = buildAnswerMessages({ catalog, panel, rivalry })
-    const response = await withBattleSlot(pin, traceFn, missionId, () => chatFn({
-      config,
-      messages,
-      routes: [routeForPin(pin)],
-      role: panel.role,
-      maxSteps: 0,
-      limitRpm: Number(config.rpmLimit || 0),
-      jobId: deps.jobId || null,
-      sessionId: deps.sessionId || null,
-    }))
-    return normalizeAnswer(response?.content, panel, catalog, {
-      model: pin.model,
-      provider: pin.provider,
-      fingerprint: pin.fingerprint,
-    })
+    try {
+      const actorId = actorFn({ role: panel.role, provider: pin.provider, model: pin.model })
+      const rivalry = battleRivalryFor({ role: panel.role, questions, actorId, biasFn })
+      rivalries.set(panel.role, rivalry)
+      const { messages } = buildAnswerMessages({ catalog, panel, rivalry })
+      const response = await withBattleSlot(pin, traceFn, missionId, () => chatFn({
+        config, messages, routes: [routeForPin(pin)], role: panel.role, maxSteps: 0,
+        limitRpm: Number(config.rpmLimit || 0), jobId: deps.jobId || null, sessionId: deps.sessionId || null,
+      }))
+      return normalizeAnswer(response?.content, panel, catalog, { model: pin.model, provider: pin.provider, fingerprint: pin.fingerprint })
+    } catch (error) {
+      // Ein Modellfehler toetet die Runde nicht: Enthaltung (failed) statt Abbruch.
+      return {
+        role: panel.role, lens: panel.lens, selections: [], note: '', evidence: '', confidence: null,
+        model: pin.model, provider: pin.provider, fingerprint: pin.fingerprint, failed: true, error: String(error?.message || error).slice(0, 300),
+      }
+    }
   }))
   const protocol = buildProtocol(catalog, answers)
   const ballots = await Promise.all(BATTLE_PANEL.map(async (panel) => {
     const pin = pinByRole.get(panel.role)
     if (!pin) throw invalid('pins', `Pin fuer ${panel.role} fehlt`)
-    const rivalry = rivalries.get(panel.role) || null
-    const { messages } = buildVoteMessages({ catalog, protocol, panel, rivalry })
-    const response = await withBattleSlot(pin, traceFn, missionId, () => chatFn({
-      config,
-      messages,
-      routes: [routeForPin(pin)],
-      role: panel.role,
-      maxSteps: 0,
-      limitRpm: Number(config.rpmLimit || 0),
-      jobId: deps.jobId || null,
-      sessionId: deps.sessionId || null,
-    }))
-    return normalizeBallot(response?.content, panel, {
-      model: pin.model,
-      provider: pin.provider,
-      fingerprint: pin.fingerprint,
-    })
+    try {
+      const rivalry = rivalries.get(panel.role) || null
+      const { messages } = buildVoteMessages({ catalog, protocol, panel, rivalry })
+      const response = await withBattleSlot(pin, traceFn, missionId, () => chatFn({
+        config, messages, routes: [routeForPin(pin)], role: panel.role, maxSteps: 0,
+        limitRpm: Number(config.rpmLimit || 0), jobId: deps.jobId || null, sessionId: deps.sessionId || null,
+      }))
+      return normalizeBallot(response?.content, panel, { model: pin.model, provider: pin.provider, fingerprint: pin.fingerprint })
+    } catch (error) {
+      // Fehlgeschlagene Stimme = Enthaltung mit Fehlertext, kein Abbruch.
+      return {
+        role: panel.role, lens: panel.lens, vote: 'abstain', reason: `Modellfehler: ${String(error?.message || error).slice(0, 460)}`,
+        model: pin.model, provider: pin.provider, fingerprint: pin.fingerprint,
+      }
+    }
   }))
   const battle = buildBattle({ catalog, answers, ballots, pins: plan.pins, missionId })
   await traceFn('battle.complete', {

@@ -280,6 +280,7 @@ export const NATIVE_SUITES = [
   // 180 s statt 60 s: die Suite startet einen echten Daemon und Chromium; der
   // Daemonstart war unter Last der Engpass, nicht die Browserpruefung.
   { key: 'responsive', script: 'responsive-ui.mjs', estMs: 12000, requires: 'chromium' },
+  { key: 'uiEvidence', script: 'ui-evidence.mjs', estMs: 120000, requires: 'chromium' },
   // 3. Der vollstaendige lokale E2E-Lauf gegen den echten lokalen Daemon.
   { key: 'e2e', script: 'e2e.mjs', estMs: 23032, lock: 'tmp-root', summary: /(\d+)\/(\d+) Prüfungen grün/ },
   // 3a2. Echter Lauf gegen einen echten Provider (NVIDIA/Agnes). Braucht einen

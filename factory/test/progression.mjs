@@ -85,12 +85,12 @@ run(`INSERT INTO events (seq, at, type, data) VALUES (?, ?, ?, ?)`,
 // Warnung (10 XP), laufend (0 XP / nicht terminal), fehlgeschlagen/abgebrochen (0 XP experience_only).
 run(`INSERT INTO jobs (id, role, task, context, agent_id, state, status, exit, contract, usage, created_at, finished_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  'job-orch-root', 'orchestrator', 'Plane', '{}', 'ag-orch-1', 'complete', 'complete', 0, '{"ok":true}',
+  'job-orch-root', 'orchestrator', 'Plane', '{}', 'ag-orch-1', 'complete', 'complete', 0, '{"ok":true,"evidence":["progression-fixture:root"]}',
   JSON.stringify({ prompt_tokens: 500, completion_tokens: 300 }), now, '2026-12-06T15:01:00.000Z')
 
 run(`INSERT INTO jobs (id, role, task, context, agent_id, parent_id, state, status, exit, contract, usage, created_at, finished_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  'job-ed-clean', 'editor', 'Baue UI', '{}', 'ag-ed-1', 'job-orch-root', 'complete', 'complete', 0, '{"ok":true}',
+  'job-ed-clean', 'editor', 'Baue UI', '{}', 'ag-ed-1', 'job-orch-root', 'complete', 'complete', 0, '{"ok":true,"evidence":["progression-fixture:clean"]}',
   JSON.stringify({ prompt_tokens: 800, completion_tokens: 400 }), now, '2026-12-06T15:02:00.000Z')
 
 run(`INSERT INTO jobs (id, role, task, context, agent_id, state, status, exit, contract, usage, created_at, finished_at)
@@ -170,6 +170,21 @@ ok('progression.xp_rules_exact',
   edProg.level === 2 &&
   orchProg.level === 2,
   `editor=${edProg.xp} XP (Lvl ${edProg.level}), orchestrator=${orchProg.xp} XP (Lvl ${orchProg.level})`)
+
+// Ohne Evidenz kein XP: Ein sauberer Abschluss mit Contract ohne
+// Belege bekommt keinen Ledger-Eintrag (Phase 3).
+syncProgression({
+  jobs: [{
+    id: 'job-unverified-xp', role: 'editor', job_kind: 'work', agent_id: 'ag-ed-1', parent_id: null,
+    state: 'complete', status: 'complete', exit: 0,
+    contract: JSON.stringify({ ok: true }),
+    usage: JSON.stringify({ prompt_tokens: 10, completion_tokens: 5 }),
+    created_at: now, finished_at: '2026-12-06T15:05:00.000Z',
+  }],
+})
+ok('progression.unverified_complete_zero_xp',
+  !get("SELECT id FROM progression_ledger WHERE source_key = 'job:job-unverified-xp'"),
+  'kein Ledger-Eintrag ohne Evidenz')
 
 ok('progression.failures_zero_xp_with_history',
   thProg.xp === 0 &&

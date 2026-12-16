@@ -7,7 +7,7 @@ import { nameFor } from '/ui/cast.js'
 // laufende sind abbrechbar, gescheiterte/blockierte erneut versuchbar —
 // aber kein Text-Edit an fremder Arbeit. Die Prioritaet wirkt: der
 // Scheduler claimt mit `ORDER BY priority DESC`.
-function QuestRow({ job, rank }) {
+function QuestRow({ job, rank, selected = false, onSelect = null }) {
   // Die Status-Liste liefert nur eine 90-Zeichen-Vorschau (taskTruncated).
   // Editieren startet deshalb nie aus der Vorschau: Bei gekuerztem Text
   // wird zuerst der Volltext per Job-Detail geladen, bis dahin bleibt
@@ -55,8 +55,8 @@ function QuestRow({ job, rank }) {
   }
 
   return (
-    <li className="n-quest-row">
-      <div className="n-quest-head">
+    <li className={'n-quest-row' + (selected ? ' is-selected' : '')}>
+      <div className="n-quest-head" onClick={() => onSelect?.(selected ? null : job.id)} title="Auftrag in der Bühne hervorheben">
         <span className="n-rank-badge">#{rank}</span>
         <b>{nameFor(job.role)}</b>
         <span className={'n-tone' + (tax.tone ? ' n-tone-' + tax.tone : '')}>{tax.symbol} {tax.label}</span>
@@ -102,7 +102,7 @@ function QuestRow({ job, rank }) {
   )
 }
 
-function LockedRow({ job, reason }) {
+function LockedRow({ job, reason, selected = false, onSelect = null }) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)
@@ -136,8 +136,8 @@ function LockedRow({ job, reason }) {
     ? (group === 'laeuft' ? 'läuft' : 'blockiert') + ' seit ' + Math.floor(elapsedSec / 60) + ':' + String(elapsedSec % 60).padStart(2, '0') + ' · gestartet ' + (shortTime(job.startedAt || job.createdAt) || 'unbekannt')
     : null
   return (
-    <li className="n-quest-row is-locked">
-      <div className="n-quest-head">
+    <li className={'n-quest-row is-locked' + (selected ? ' is-selected' : '')}>
+      <div className="n-quest-head" onClick={() => onSelect?.(selected ? null : job.id)} title="Auftrag in der Bühne hervorheben">
         <span className="n-tone" aria-hidden="true">🔒</span>
         <b>{nameFor(job.role)}</b>
         <span className={'n-tone' + (tax.tone ? ' n-tone-' + tax.tone : '')}>{tax.symbol} {tax.label}</span>
@@ -259,7 +259,7 @@ function JobDetailPanel({ jobId }) {
   )
 }
 
-export function Queue({ status }) {
+export function Queue({ status, selectedJobId = null, onSelectJob = null }) {
   const jobs = useMemo(() => (Array.isArray(status?.jobs) ? status.jobs : []), [status])
   const groups = useMemo(() => {
     const result = { wartet: [], laeuft: [], fertig: [], blockiert: [], fehler: [] }
@@ -276,14 +276,14 @@ export function Queue({ status }) {
           <p className="n-note">Liste gekappt: neueste {status.jobs?.length ?? 0} von {status.jobsTotal ?? 'unbekannt'} Jobs — ältere Arbeit kann laufen, ist hier aber nicht sichtbar.</p>
         ) : null}
         {groups.wartet.length
-          ? <ul className="n-queue">{groups.wartet.map((job, index) => <QuestRow key={job.id} job={job} rank={index + 1} />)}</ul>
+          ? <ul className="n-queue">{groups.wartet.map((job, index) => <QuestRow key={job.id} job={job} rank={index + 1} selected={job.id === selectedJobId} onSelect={onSelectJob} />)}</ul>
           : <p className="n-empty">Nichts wartet. Neue Aufträge entstehen im Chat.</p>}
       </section>
 
       <section className="n-card">
         <h2>In Arbeit <small>beobachtbar · abbrechbar</small></h2>
         {groups.laeuft.length
-          ? <ul className="n-queue">{groups.laeuft.map((job) => <LockedRow key={job.id} job={job} reason="läuft gerade" />)}</ul>
+          ? <ul className="n-queue">{groups.laeuft.map((job) => <LockedRow key={job.id} job={job} reason="läuft gerade" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}</ul>
           : <p className="n-empty">Niemand arbeitet gerade.</p>}
       </section>
 
@@ -292,9 +292,9 @@ export function Queue({ status }) {
         {(groups.fertig.length + groups.blockiert.length + groups.fehler.length)
           ? (
             <ul className="n-queue">
-              {groups.fertig.map((job) => <LockedRow key={job.id} job={job} reason="fertig" />)}
-              {groups.blockiert.map((job) => <LockedRow key={job.id} job={job} reason="blockiert" />)}
-              {groups.fehler.map((job) => <LockedRow key={job.id} job={job} reason="gescheitert" />)}
+              {groups.fertig.map((job) => <LockedRow key={job.id} job={job} reason="fertig" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
+              {groups.blockiert.map((job) => <LockedRow key={job.id} job={job} reason="blockiert" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
+              {groups.fehler.map((job) => <LockedRow key={job.id} job={job} reason="gescheitert" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
             </ul>
           )
           : <p className="n-empty">Noch kein Abschluss.</p>}

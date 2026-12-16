@@ -82,6 +82,9 @@ const queueSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/Queue.jsx'), '
 ok('contract.queue_names_cap', queueSrc.includes('jobsCapped') && queueSrc.includes('jobsTotal'), 'Kappung wird benannt')
 const intentSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/chat-intent.mjs'), 'utf8')
 ok('contract.stop_only_as_command', intentSrc.includes('STOP_WORD') && intentSrc.includes('tokens.length === 1 || named'), 'Stop nur als Befehl')
+const appSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/NeuApp.jsx'), 'utf8')
+const sceneSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/Scene.jsx'), 'utf8')
+ok('contract.selection_sync', appSrc.includes('selectedJobId') && sceneSrc.includes('onSelectJob') && queueSrc.includes('is-selected'), 'ein Auswahlmodell für Bühne und Queue')
 
 if (failed) {
   console.log(`${failed} Vertragspruefung(en) rot`)

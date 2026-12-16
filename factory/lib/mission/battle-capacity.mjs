@@ -1,4 +1,4 @@
-// Battle-Kapazitaet (Audit): fuenf parallele Modellaufrufe waren fuer die
+// Battle-Kapazitaet (Audit): parallele Modellaufrufe des Panels waren fuer die
 // Kapazitaetsplanung unsichtbar. Sie laufen durch dieselbe In-flight-Grenze,
 // die ihr Pin deklariert (`inflightLimit` je Provider/Modell): wer keinen
 // Slot hat, wartet sichtbar im Trace statt die Grenze zu umfahren. Ohne

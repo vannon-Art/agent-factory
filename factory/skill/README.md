@@ -35,6 +35,7 @@ Die Runtime entfernt die `SKILLS:`-Zeile aus dem Prompt und injiziert den Inhalt
 | `execution-evidence.md` | Eigene oder extern belegte Befehle, Exit-Codes und Nachweise | Basher, Test Runner, Preflight, Gate |
 | `unified-diff.md` | Konkreter Änderungsvorschlag ohne Schreiben | Editor |
 | `output-contract.md` | Maschinenlesbarer Abschluss mit `CONTRACT` | Alle Rollen |
+| `factory-ui.md` | UI nach Ereignis-Projektions-Pattern bauen und mit ui-evidence beweisen | Editor, Researcher |
 
 ## Gemeinsame Qualitätsregeln
 

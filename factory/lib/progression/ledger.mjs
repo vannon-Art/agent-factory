@@ -107,6 +107,13 @@ export function syncProgression({ jobs: providedJobs = null, stages: providedSta
       const usage = safeParse(job.usage, {})
       const hasTokens = Number(usage.prompt_tokens || 0) + Number(usage.completion_tokens || 0) > 0
       const createdAt = job.finished_at || job.created_at || nowIso()
+      // Gepruefte Arbeit heisst: Evidenz im Contract. Ohne sie gibt es
+      // keinen Basis-XP — der Abschluss bleibt sichtbar, verdient aber
+      // nichts (Phase 3: XP nur aus gepruefter Arbeit).
+      const parsedContract = safeParse(job.contract, null)
+      const evidenceCount = Array.isArray(parsedContract?.evidence)
+        ? parsedContract.evidence.filter(Boolean).length
+        : 0
 
       // Exit und Urteil: ein `verdict: block` bei Exit 0 verdient keinen
       // Erfolgs-XP und keine clean_delegation. Die Regel steht in
@@ -130,8 +137,8 @@ export function syncProgression({ jobs: providedJobs = null, stages: providedSta
             createdAt,
           )
           if (res.changes) inserted += 1
-        } else {
-          const bonus = job.contract && hasTokens ? XP_RULES.job_verified_bonus.xp : 0
+        } else if (evidenceCount > 0) {
+          const bonus = hasTokens ? XP_RULES.job_verified_bonus.xp : 0
           const totalXp = XP_RULES.job_success.xp + bonus
           const reason = bonus
             ? `${XP_RULES.job_success.label} + Contract/Output-Nachweis (${job.id.slice(-8)})`
@@ -149,7 +156,7 @@ export function syncProgression({ jobs: providedJobs = null, stages: providedSta
             'success',
             reason,
             job.id,
-            JSON.stringify({ exit: 0, contractBonus: bonus }),
+            JSON.stringify({ exit: 0, contractBonus: bonus, evidenceCount }),
             createdAt,
           )
           if (res.changes) inserted += 1

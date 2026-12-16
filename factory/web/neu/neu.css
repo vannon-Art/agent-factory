@@ -18,6 +18,9 @@ body { min-height: 100dvh; }
   font-size: 16px;
   line-height: 1.5;
   overflow-x: hidden;
+  /* Die Navigation ist fixiert: Ohne diesen Puffer liegt sie über den
+     letzten Bedienelementen (Composer-Zeile wurde verdeckt). */
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
 }
 .n-app *, .n-app *::before, .n-app *::after { box-sizing: border-box; }
 /* Schrift-Regel je Screen: Display (Cinzel) nur für Marke, Boot,
@@ -31,6 +34,7 @@ body { min-height: 100dvh; }
 .n-app small { font-size: .8rem; color: var(--ink-secondary); }
 .n-app :focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
 .n-app button { font: inherit; cursor: pointer; min-height: var(--tap); }
+.n-app select { text-overflow: ellipsis; }
 .n-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Kopf: Marke, Lage, Technik. Die Lage steht nie zusammengeklebt. */

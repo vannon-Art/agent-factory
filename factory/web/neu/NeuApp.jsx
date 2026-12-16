@@ -51,6 +51,7 @@ export function NeuApp() {
   const sessionId = useSession(ready, (error) => setNotice({ tone: 'bad', text: 'Sitzung nicht angelegt: ' + error.message }))
   const [userMessages, setUserMessages] = useState(() => readStore(STORE.messages, []))
   const [localMessages, setLocalMessages] = useState([])
+  const [selectedJobId, setSelectedJobId] = useState(null)
   const [notice, setNotice] = useState(null)
   const [sending, setSending] = useState(false)
   const [details, setDetails] = useState({})
@@ -296,11 +297,13 @@ export function NeuApp() {
                 onChoice={(text) => onSend(text)}
                 onOpenAgent={openAgent}
                 onNavigate={(target) => setView(target)}
+                selectedJobId={selectedJobId}
+                onSelectJob={setSelectedJobId}
                 onPrefill={(value) => { setPrefill(value); setView('chat') }}
               />
             )
             : null}
-          {view === 'quests' ? <Queue status={headStatus} /> : null}
+          {view === 'quests' ? <Queue status={headStatus} selectedJobId={selectedJobId} onSelectJob={setSelectedJobId} /> : null}
           {view === 'missions' ? <Missions /> : null}
           {view === 'figures' ? <Figures status={s} progression={progression.data} agents={agents.data} onOpenAgent={openAgent} /> : null}
           {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} onFused={pushFusion} /> : null}

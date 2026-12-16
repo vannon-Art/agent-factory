@@ -1,8 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { nameFor } from '/ui/cast.js'
 import { jobGroup, stateLabel, shortTime } from './api.js'
 import { StageCanvas } from './StageCanvas.jsx'
-import { elapsedOf } from './stage-graph.mjs'
+import { buildGraph, elapsedOf } from './stage-graph.mjs'
 import { VnLeiste } from './VnLeiste.jsx'
 import { emotionSrc } from './portraits.js'
 import { FxLayer } from './FxLayer.jsx'
@@ -50,7 +50,7 @@ function figuresOf(status) {
   return rows
 }
 
-export function Scene({ status, animations = [], scheduler, enter = false, reduced = false, lowPower = false, board = null, globalStatus = null, waitingJob = null, onChoice, onOpenAgent, onNavigate }) {
+export function Scene({ status, animations = [], scheduler, enter = false, reduced = false, lowPower = false, board = null, globalStatus = null, waitingJob = null, onChoice, onOpenAgent, onNavigate, selectedJobId = undefined, onSelectJob = null }) {
   const figures = useMemo(() => figuresOf(status), [status])
   const jobs = Array.isArray(status?.jobs) ? status.jobs : []
   // Auswahl im Graph: Knoten oder Kante. Die Karte der Figur kommt aus der
@@ -61,11 +61,30 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
   const selectNode = useCallback((node) => {
     setSelectedEdge(null)
     setSelected(node || null)
-  }, [])
+    // Dieselbe Auswahl wie in der Queue: Quest-Knoten setzen die
+    // Job-Auswahl, alles andere hebt sie auf (ein Modell, ein Zustand).
+    onSelectJob?.(node?.kind === 'quest' && String(node.id || '').startsWith('job-') ? node.id.slice(4) : null)
+  }, [onSelectJob])
   const selectEdge = useCallback((edge) => {
     setSelected(null)
     setSelectedEdge(edge || null)
-  }, [])
+    onSelectJob?.(null)
+  }, [onSelectJob])
+  const graphNodes = useMemo(() => {
+    try { return buildGraph(status).nodes || [] } catch { return [] }
+  }, [status])
+  useEffect(() => {
+    if (selectedJobId === undefined) return
+    if (!selectedJobId) {
+      if (selected?.kind === 'quest') setSelected(null)
+      return
+    }
+    const want = 'job-' + selectedJobId
+    if (selected?.id === want) return
+    const node = graphNodes.find((entry) => entry.id === want)
+    if (node) { setSelected(node); setSelectedEdge(null) }
+    // selected absichtlich keine Abhaengigkeit: nur externe Wechsel zaehlen.
+  }, [selectedJobId, graphNodes])
   const members = useMemo(() => {
     const seen = new Set()
     const rows = []

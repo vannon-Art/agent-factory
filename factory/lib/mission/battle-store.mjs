@@ -174,10 +174,10 @@ async function markFailedInner(missionId, job, error) {
 }
 
 /**
- * Fuehrt den Job `team_meeting` aus: Kontext lesen, fuenf Antworten und fuenf
- * Stimmen holen, Battle validieren und persistieren. Der Job endet danach;
- * die Mission bleibt bis zur Nutzer-Freigabe blockiert. Kein normaler
- * Denker-Prompt, kein Agent-Contract.
+ * Fuehrt den Job `team_meeting` aus: Kontext lesen, Antworten und Stimmen
+ * aller Panel-Sitze holen, Battle validieren und persistieren. Der Job endet
+ * danach; die Mission bleibt bis zur Battle-Entscheidung blockiert. Kein
+ * normaler Denker-Prompt, kein Agent-Contract.
  */
 // Oeffentliche Naht fuer den Job-Handler: ein Fehler vor dem Executor muss
 // dieselbe Endlage schreiben wie ein Fehler im Executor.

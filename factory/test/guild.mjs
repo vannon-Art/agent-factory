@@ -67,8 +67,8 @@ check('snapshot.lines_seeded', snapshot.identities.every((entry) => entry.lines.
 for (const [index, model] of MODELS.entries()) {
   const at = new Date(Date.now() - index * 60000).toISOString()
   run(
-    `INSERT INTO jobs(id, role, task, model, provider, state, status, exit, usage, created_at, finished_at, job_kind)
-     VALUES (?, ?, ?, ?, 'custom', 'complete', 'complete', 0, ?, ?, ?, 'work')`,
+    `INSERT INTO jobs(id, role, task, model, provider, state, status, exit, contract, usage, created_at, finished_at, job_kind)
+     VALUES (?, ?, ?, ?, 'custom', 'complete', 'complete', 0, '{"ok":true,"evidence":["guild-fixture"]}', ?, ?, ?, 'work')`,
     `guild-job-${index}`,
     ROLES[index],
     `Testauftrag ${index}`,

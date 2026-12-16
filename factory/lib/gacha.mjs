@@ -4,7 +4,7 @@
 // persistente Agenteninstanz entstehen in derselben Transaktion —
 // schlägt ein Teil fehl, wird nichts gebucht und niemand rekrutiert.
 
-import { randomInt } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { all, get, run, tx } from './db.mjs'
 import { nowIso } from './store.mjs'
 import { CORE, ROLE_CAST, CAST_ROLES } from '../ui/cast.js'
@@ -41,9 +41,12 @@ export const GACHA_CARDS = Object.freeze([
     })),
 ])
 
-function drawCard() {
+function drawCard(seed = '') {
   const total = GACHA_CARDS.reduce((sum, card) => sum + card.weight, 0)
-  let ticket = randomInt(total)
+  // Deterministisch aus der Zug-ID: dieselbe ID zieht dieselbe Karte.
+  // Zufall bleibt nur in der ID selbst (vom Aufrufer erzeugt); die
+  // Ziehung ist nachvollziehbar statt hinter einer Zufallszahl versteckt.
+  const ticket = createHash('sha256').update(String(seed)).digest().readUInt32BE(0) % total
   for (const card of GACHA_CARDS) {
     if (ticket < card.weight) return card
     ticket -= card.weight
@@ -76,7 +79,7 @@ export function pullGacha({ requestId } = {}) {
   tx(() => {
     const existing = get('SELECT * FROM gacha_pulls WHERE request_id = ?', id)
     if (existing) return
-    const card = drawCard()
+    const card = drawCard(id)
     const spend = spendCoins({
       amount: GACHA_COST,
       requestId: id,

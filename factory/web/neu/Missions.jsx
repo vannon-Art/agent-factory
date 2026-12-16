@@ -127,6 +127,7 @@ function MissionDetail({ missionId, onChanged }) {
         <div><dt>Status</dt><dd>{stateLabel(data.state)}{data.stage ? ' · Stufe ' + data.stage : ''}</dd></div>
         <div><dt>Ziel</dt><dd>{String(data.goal || 'Kein Ziel gemeldet').slice(0, 220)}</dd></div>
         <div><dt>Form</dt><dd>{data.workShape || 'unbekannt'}{data.stageIndex !== null && data.stageIndex !== undefined ? ' · Schritt ' + (data.stageIndex + 1) + ' von ' + stages.length : ''}</dd></div>
+        <div><dt>Fortschritt</dt><dd>{stages.filter((s) => s.state === 'complete' || s.state === 'done').length} von {stages.length} Stufen fertig{stages.length ? '' : ' (keine Stufen gemeldet)'}</dd></div>
       </dl>
       <p><b>Stufen</b> <small>Workflow-Schritte der Mission</small></p>
       {stages.length ? (

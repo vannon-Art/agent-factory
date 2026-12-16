@@ -2156,6 +2156,7 @@ export const REQUIRED = {
     "progression.telemetry_records_evidence_for_terminal_work",
     "progression.telemetry_replay_is_idempotent_and_tracks_combinations",
     "progression.telemetry_rolls_quality_into_skills",
+    "progression.unverified_complete_zero_xp",
     "progression.xp_rules_exact",
   ],
   "promptPlan": [
@@ -3053,6 +3054,14 @@ export const REQUIRED = {
     "uiBundle.build_ok",
     "uiBundle.byte_equal",
   ],
+  "uiEvidence": [
+    "evidence.browser_clean",
+    "evidence.daemon_clean",
+    "evidence.hashes_match",
+    "evidence.manifest_bound_to_commit",
+    "evidence.no_page_errors",
+    "evidence.shots_at_viewports",
+  ],
   "uiRuntimeContract": [
     "contract.auth_gate",
     "contract.chat_no_fake_preview",
@@ -3065,6 +3074,7 @@ export const REQUIRED = {
     "contract.routing_confidence",
     "contract.routing_phase",
     "contract.routing_safeRpm",
+    "contract.selection_sync",
     "contract.sse_documented",
     "contract.stop_only_as_command",
     "contract.table_present",

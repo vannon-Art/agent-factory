@@ -73,6 +73,7 @@ export function GachaMenu({ balance }) {
                 Stand <b>{data.balance}</b> Coins · Zug kostet <b>{data.cost}</b>
                 <small> Starterteam bleibt immer verfügbar — Ziehen ist optional.</small>
               </p>
+              <p className="n-card-note">Zug deterministisch aus der Zug-ID: gleiche ID, gleiche Karte — Gewichte je Karte offen.</p>
               <button type="button" className="n-primary" disabled={!canPull} onClick={pull}>
                 {busy ? 'Ziehe …' : 'Karte ziehen (' + data.cost + ' Coins)'}
               </button>
@@ -91,7 +92,7 @@ export function GachaMenu({ balance }) {
                   <li key={card.key}>
                     <div>
                       <b>{card.name}</b>
-                      <span>{card.role} · {card.rarity}</span>
+                      <span>{card.role} · {card.rarity} · Gewicht {card.weight}</span>
                     </div>
                   </li>
                 ))}
