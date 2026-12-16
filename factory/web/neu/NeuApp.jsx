@@ -91,16 +91,16 @@ export function NeuApp() {
   const s = status.data
   const jobs = useMemo(() => (Array.isArray(s?.jobs) ? s.jobs : []), [s])
   const waitingForAnswer = jobs.find((job) => String(job.state) === 'waiting') || null
-  // Kopf, Buehne und Warteschlange sprechen die globale Wahrheit: Arbeit
-  // ohne Session (Repo-Jobs) ist echte Arbeit und darf nicht als "nichts
-  // laeuft" erscheinen, waehrend die Erzaehlung sie schon meldet. Der
-  // Session-Status bleibt Chat-Kontext (Antwort-Warten, Sendepfad).
+  // Kopf, Buehne und Warteschlange sprechen genau eine Wahrheit je
+  // Ansicht: mit aktiver Session die Session-Jobs (s.jobs), sonst der
+  // globale Bestand. Vermischte Quellen (Session-Wartend neben globalem
+  // Blockiert aus einem 50er-Fenster) widersprachen sich im Kopfbild.
   const headStatus = globalStatus.data || s
   // Fortschritts-Ansichten (Figuren, Fusion) bleiben bis zur ersten
   // geprueft abgeschlossenen Arbeit gesperrt; operative Wahrheit
   // (Chat, Quests, Missionen, Forum) ist immer offen.
   const progressionLocked = Number(headStatus?.jobsTotal || 0) > 0 && !headStatus?.firstVerifiedAt
-  const headJobs = Array.isArray(headStatus?.jobs) ? headStatus.jobs : jobs
+  const headJobs = sessionId && Array.isArray(s?.jobs) ? s.jobs : Array.isArray(headStatus?.jobs) ? headStatus.jobs : jobs
   const headRunning = headJobs.filter((job) => jobGroup(job.state) === 'laeuft')
   const headWaiting = headJobs.filter((job) => jobGroup(job.state) === 'wartet')
   const lowPower = usePerformanceGuard(headRunning.length > 0)
@@ -308,7 +308,7 @@ export function NeuApp() {
               />
             )
             : null}
-          {view === 'quests' ? <Queue status={headStatus} selectedJobId={selectedJobId} onSelectJob={setSelectedJobId} /> : null}
+          {view === 'quests' ? <Queue status={sessionId && s ? s : headStatus} selectedJobId={selectedJobId} onSelectJob={setSelectedJobId} onNavigate={setView} /> : null}
           {view === 'missions' ? <Missions /> : null}
           {view === 'figures' ? (progressionLocked ? <section className="n-view"><p className="n-empty">Figuren schalten nach der ersten geprüften Fertigstellung frei — ein abgeschlossener Auftrag mit Evidenz im Contract zählt.</p></section> : <Figures status={s} progression={progression.data} agents={agents.data} onOpenAgent={openAgent} />) : null}
           {view === 'fusion' ? (progressionLocked ? <section className="n-view"><p className="n-empty">Fusion schaltet nach der ersten geprüften Fertigstellung frei — ein abgeschlossener Auftrag mit Evidenz im Contract zählt.</p></section> : <Fusion progression={progression.data} loading={progression.loading} error={progression.error} onFused={pushFusion} />) : null}

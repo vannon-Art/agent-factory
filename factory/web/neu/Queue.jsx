@@ -274,7 +274,7 @@ function JobDetailPanel({ jobId }) {
   )
 }
 
-export function Queue({ status, selectedJobId = null, onSelectJob = null }) {
+export function Queue({ status, selectedJobId = null, onSelectJob = null, onNavigate = null }) {
   const jobs = useMemo(() => (Array.isArray(status?.jobs) ? status.jobs : []), [status])
   const groups = useMemo(() => {
     const result = { wartet: [], laeuft: [], fertig: [], blockiert: [], fehler: [] }
@@ -292,28 +292,32 @@ export function Queue({ status, selectedJobId = null, onSelectJob = null }) {
         ) : null}
         {groups.wartet.length
           ? <ul className="n-queue">{groups.wartet.map((job, index) => <QuestRow key={job.id} job={job} rank={index + 1} selected={job.id === selectedJobId} onSelect={onSelectJob} />)}</ul>
-          : <p className="n-empty">Nichts wartet. Neue Aufträge entstehen im Chat.</p>}
+          : <p className="n-empty">Nichts wartet. {onNavigate ? <button type="button" className="n-ghost" onClick={() => onNavigate('chat')}>Zum Chat — dort entstehen neue Aufträge</button> : 'Neue Aufträge entstehen im Chat.'}</p>}
       </section>
 
-      <section className="n-card">
-        <h2>In Arbeit <small>beobachtbar · abbrechbar</small></h2>
-        {groups.laeuft.length
-          ? <ul className="n-queue">{groups.laeuft.map((job) => <LockedRow key={job.id} job={job} reason="läuft gerade" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}</ul>
-          : <p className="n-empty">Niemand arbeitet gerade.</p>}
-      </section>
+      {groups.laeuft.length ? (
+        <section className="n-card">
+          <h2>In Arbeit <small>beobachtbar · abbrechbar</small></h2>
+          <ul className="n-queue">{groups.laeuft.map((job) => <LockedRow key={job.id} job={job} reason="läuft gerade" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}</ul>
+        </section>
+      ) : null}
 
-      <section className="n-card">
-        <h2>Fertig, blockiert, gescheitert <small>blockierte und gescheiterte erneut versuchbar</small></h2>
-        {(groups.fertig.length + groups.blockiert.length + groups.fehler.length)
-          ? (
-            <ul className="n-queue">
-              {groups.fertig.map((job) => <LockedRow key={job.id} job={job} reason="fertig" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
-              {groups.blockiert.map((job) => <LockedRow key={job.id} job={job} reason="blockiert" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
-              {groups.fehler.map((job) => <LockedRow key={job.id} job={job} reason="gescheitert" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
-            </ul>
-          )
-          : <p className="n-empty">Noch kein Abschluss.</p>}
-      </section>
+      {(groups.blockiert.length + groups.fehler.length) ? (
+        <section className="n-card">
+          <h2>Blockiert &amp; gescheitert <small>erneut versuchbar — zuerst hier schauen</small></h2>
+          <ul className="n-queue">
+            {groups.blockiert.map((job) => <LockedRow key={job.id} job={job} reason="blockiert" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
+            {groups.fehler.map((job) => <LockedRow key={job.id} job={job} reason="gescheitert" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}
+          </ul>
+        </section>
+      ) : null}
+
+      {groups.fertig.length ? (
+        <section className="n-card">
+          <h2>Fertig <small>abgeschlossen</small></h2>
+          <ul className="n-queue">{groups.fertig.map((job) => <LockedRow key={job.id} job={job} reason="fertig" selected={job.id === selectedJobId} onSelect={onSelectJob} />)}</ul>
+        </section>
+      ) : null}
     </div>
   )
 }

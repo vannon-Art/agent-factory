@@ -14927,8 +14927,8 @@ function pi({ jobId: e }) {
 		]
 	});
 }
-function mi({ status: e, selectedJobId: t = null, onSelectJob: n = null }) {
-	let r = (0, _.useMemo)(() => Array.isArray(e?.jobs) ? e.jobs : [], [e]), i = (0, _.useMemo)(() => {
+function mi({ status: e, selectedJobId: t = null, onSelectJob: n = null, onNavigate: r = null }) {
+	let i = (0, _.useMemo)(() => Array.isArray(e?.jobs) ? e.jobs : [], [e]), a = (0, _.useMemo)(() => {
 		let e = {
 			wartet: [],
 			laeuft: [],
@@ -14936,16 +14936,16 @@ function mi({ status: e, selectedJobId: t = null, onSelectJob: n = null }) {
 			blockiert: [],
 			fehler: []
 		};
-		for (let t of r) e[N(t.state)]?.push(t);
+		for (let t of i) e[N(t.state)]?.push(t);
 		return e.wartet.sort((e, t) => Number(t.priority || 0) - Number(e.priority || 0) || String(e.createdAt).localeCompare(String(t.createdAt))), e;
-	}, [r]);
+	}, [i]);
 	return /* @__PURE__ */ (0, R.jsxs)("div", {
 		className: "n-view",
 		children: [
 			/* @__PURE__ */ (0, R.jsxs)("section", {
 				className: "n-card",
 				children: [
-					/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Quests ", /* @__PURE__ */ (0, R.jsxs)("small", { children: [i.wartet.length, " wartend, bedienbar"] })] }),
+					/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Quests ", /* @__PURE__ */ (0, R.jsxs)("small", { children: [a.wartet.length, " wartend, bedienbar"] })] }),
 					e?.jobsCapped ? /* @__PURE__ */ (0, R.jsxs)("p", {
 						className: "n-note",
 						children: [
@@ -14956,64 +14956,66 @@ function mi({ status: e, selectedJobId: t = null, onSelectJob: n = null }) {
 							" Jobs — ältere Arbeit kann laufen, ist hier aber nicht sichtbar."
 						]
 					}) : null,
-					i.wartet.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
+					a.wartet.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
 						className: "n-queue",
-						children: i.wartet.map((e, r) => /* @__PURE__ */ (0, R.jsx)(di, {
+						children: a.wartet.map((e, r) => /* @__PURE__ */ (0, R.jsx)(di, {
 							job: e,
 							rank: r + 1,
 							selected: e.id === t,
 							onSelect: n
 						}, e.id))
-					}) : /* @__PURE__ */ (0, R.jsx)("p", {
+					}) : /* @__PURE__ */ (0, R.jsxs)("p", {
 						className: "n-empty",
-						children: "Nichts wartet. Neue Aufträge entstehen im Chat."
+						children: ["Nichts wartet. ", r ? /* @__PURE__ */ (0, R.jsx)("button", {
+							type: "button",
+							className: "n-ghost",
+							onClick: () => r("chat"),
+							children: "Zum Chat — dort entstehen neue Aufträge"
+						}) : "Neue Aufträge entstehen im Chat."]
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, R.jsxs)("section", {
+			a.laeuft.length ? /* @__PURE__ */ (0, R.jsxs)("section", {
 				className: "n-card",
-				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["In Arbeit ", /* @__PURE__ */ (0, R.jsx)("small", { children: "beobachtbar · abbrechbar" })] }), i.laeuft.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
+				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["In Arbeit ", /* @__PURE__ */ (0, R.jsx)("small", { children: "beobachtbar · abbrechbar" })] }), /* @__PURE__ */ (0, R.jsx)("ul", {
 					className: "n-queue",
-					children: i.laeuft.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
+					children: a.laeuft.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
 						job: e,
 						reason: "läuft gerade",
 						selected: e.id === t,
 						onSelect: n
 					}, e.id))
-				}) : /* @__PURE__ */ (0, R.jsx)("p", {
-					className: "n-empty",
-					children: "Niemand arbeitet gerade."
 				})]
-			}),
-			/* @__PURE__ */ (0, R.jsxs)("section", {
+			}) : null,
+			a.blockiert.length + a.fehler.length ? /* @__PURE__ */ (0, R.jsxs)("section", {
 				className: "n-card",
-				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Fertig, blockiert, gescheitert ", /* @__PURE__ */ (0, R.jsx)("small", { children: "blockierte und gescheiterte erneut versuchbar" })] }), i.fertig.length + i.blockiert.length + i.fehler.length ? /* @__PURE__ */ (0, R.jsxs)("ul", {
+				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Blockiert & gescheitert ", /* @__PURE__ */ (0, R.jsx)("small", { children: "erneut versuchbar — zuerst hier schauen" })] }), /* @__PURE__ */ (0, R.jsxs)("ul", {
 					className: "n-queue",
-					children: [
-						i.fertig.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
-							job: e,
-							reason: "fertig",
-							selected: e.id === t,
-							onSelect: n
-						}, e.id)),
-						i.blockiert.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
-							job: e,
-							reason: "blockiert",
-							selected: e.id === t,
-							onSelect: n
-						}, e.id)),
-						i.fehler.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
-							job: e,
-							reason: "gescheitert",
-							selected: e.id === t,
-							onSelect: n
-						}, e.id))
-					]
-				}) : /* @__PURE__ */ (0, R.jsx)("p", {
-					className: "n-empty",
-					children: "Noch kein Abschluss."
+					children: [a.blockiert.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
+						job: e,
+						reason: "blockiert",
+						selected: e.id === t,
+						onSelect: n
+					}, e.id)), a.fehler.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
+						job: e,
+						reason: "gescheitert",
+						selected: e.id === t,
+						onSelect: n
+					}, e.id))]
 				})]
-			})
+			}) : null,
+			a.fertig.length ? /* @__PURE__ */ (0, R.jsxs)("section", {
+				className: "n-card",
+				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Fertig ", /* @__PURE__ */ (0, R.jsx)("small", { children: "abgeschlossen" })] }), /* @__PURE__ */ (0, R.jsx)("ul", {
+					className: "n-queue",
+					children: a.fertig.map((e) => /* @__PURE__ */ (0, R.jsx)(fi, {
+						job: e,
+						reason: "fertig",
+						selected: e.id === t,
+						onSelect: n
+					}, e.id))
+				})]
+			}) : null
 		]
 	});
 }
@@ -17764,7 +17766,7 @@ function xa() {
 			...t,
 			...e
 		}));
-	}, []), se = Te(), ce = Ee(f), le = De(), ue = Oe(), de = ke(), fe = Ae(f), pe = je(), me = Me(), he = Ne(), ge = ce.data, P = (0, _.useMemo)(() => Array.isArray(ge?.jobs) ? ge.jobs : [], [ge]), F = P.find((e) => String(e.state) === "waiting") || null, _e = le.data || ge, ve = Number(_e?.jobsTotal || 0) > 0 && !_e?.firstVerifiedAt, ye = Array.isArray(_e?.jobs) ? _e.jobs : P, be = ye.filter((e) => N(e.state) === "laeuft"), xe = ye.filter((e) => N(e.state) === "wartet"), I = mt(be.length > 0), Se = ue.data?.swarm ? Number(ue.data.swarm.avgLevel) : null;
+	}, []), se = Te(), ce = Ee(f), le = De(), ue = Oe(), de = ke(), fe = Ae(f), pe = je(), me = Me(), he = Ne(), ge = ce.data, P = (0, _.useMemo)(() => Array.isArray(ge?.jobs) ? ge.jobs : [], [ge]), F = P.find((e) => String(e.state) === "waiting") || null, _e = le.data || ge, ve = Number(_e?.jobsTotal || 0) > 0 && !_e?.firstVerifiedAt, ye = f && Array.isArray(ge?.jobs) ? ge.jobs : Array.isArray(_e?.jobs) ? _e.jobs : P, be = ye.filter((e) => N(e.state) === "laeuft"), xe = ye.filter((e) => N(e.state) === "wartet"), I = mt(be.length > 0), Se = ue.data?.swarm ? Number(ue.data.swarm.avgLevel) : null;
 	(0, _.useEffect)(() => {
 		if (se.data || se.error) {
 			let e = !1, n = typeof document < "u" && document.fonts ? document.fonts.ready.catch(() => void 0) : Promise.resolve();
@@ -17983,9 +17985,10 @@ function xa() {
 							}
 						}) : null,
 						n === "quests" ? /* @__PURE__ */ (0, R.jsx)(mi, {
-							status: _e,
+							status: f && ge ? ge : _e,
 							selectedJobId: v,
-							onSelectJob: y
+							onSelectJob: y,
+							onNavigate: r
 						}) : null,
 						n === "missions" ? /* @__PURE__ */ (0, R.jsx)(vi, {}) : null,
 						n === "figures" ? ve ? /* @__PURE__ */ (0, R.jsx)("section", {
