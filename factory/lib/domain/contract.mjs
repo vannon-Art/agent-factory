@@ -472,7 +472,7 @@ export function normalizeContract(contract, schema) {
   // Modelle nennen das Pflichtfeld problem gern issue, description oder detail.
   if (Array.isArray(contract.findings)) for (const finding of contract.findings) {
     if (finding && typeof finding === 'object' && !finding.problem) {
-      const alt = finding.issue || finding.description || finding.detail || finding.title || finding.message
+      const alt = finding.issue || finding.befund || finding.description || finding.beschreibung || finding.detail || finding.finding || finding.text || finding.title || finding.message
       if (alt) { finding.problem = String(alt).trim(); changed.push('finding.problem:derived') }
     }
   }
