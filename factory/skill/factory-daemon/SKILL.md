@@ -42,23 +42,41 @@ Schluessel. Laufzeitdaten in `factory/data/`, Agenten-Workspace unter
 | Methode und Pfad | Zweck |
 |---|---|
 | `GET /api/health` | Lebenszeichen, immer frei |
-| `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt |
+| `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt, `missions` (Mission-View-Liste) |
 | `GET /api/jobs`, `POST /api/jobs` | Jobs lesen / einreihen (`{role, goal, missionId?, stage?}`) |
 | `GET /api/jobs/:id`, `GET /api/jobs/:id/deliverable` | Job-Detail / Deliverable des Jobs |
+| `GET /api/missions`, `POST /api/missions` | Missionen lesen / starten (`{goal}`: String, getrimmt, 1–4000 Zeichen, nur dieses Feld; 201 `{mission}`, Tick als Mikrotask) |
+| `GET /api/missions/:id` | Mission-Detail; unbekannte oder fremde ID 404 `mission_missing` |
 | `GET /api/deliverables` | alle Deliverables (mit `jobId`) |
-| `POST /api/deliverables/:id/apply` | Deliverable strikt auf den Workspace anwenden |
+| `POST /api/deliverables/:id/apply` | Deliverable in das getrennte Ziel (`FACTORY_APPLY_DIR`) anwenden |
 | `GET /api/skills`, `GET /api/agents` | Skill-Bibliothek / Rollen-Fortschritt |
 | `GET /api/events?after=N` | Ereignisse als Liste |
 | `GET /api/events/stream?after=N` | SSE: Replay, Live-Teil, Ping alle 15 s; `after` groesser als `lastSeq` ergibt 400 |
 
-Fehler kommen als `{ error, code }`: 400 fuer ungueltige Eingaben (auch
-unbekannte Rolle oder Stufe), 401 ohne Token, 404 fuer Unbekanntes, 405 mit
-`allow`, 409 bei fehlgeschlagener Anwendung, 413 bei Body ueber 1 MB.
-`POST /api/jobs` reiht ein und startet den Tick als Mikrotask; die Runtime
-arbeitet die Queue sequenziell ab. Es gibt noch keinen HTTP-Endpunkt fuer
-Missionen; `createRuntime().submitMission({goal})` legt sie an und fuehrt sie
+Fehler kommen als `{ error, code }`: 400 `bad_request` fuer fehlende oder
+ungueltige Felder (z. B. Missionseingaben); Jobs melden unbekannte Rolle als
+400 `unknown_role` und unbekannte Stufe als 400 `unknown_stage`; 401
+`unauthorized` ohne Token, 404 `not_found` fuer Unbekanntes (Mission:
+`mission_missing`), 405 `method_not_allowed` mit `allow`, 409 bei
+fehlgeschlagener Anwendung oder `mission_exists`, 413 `payload_too_large` bei
+Body ueber 1 MB.
+`POST /api/jobs` und `POST /api/missions` starten den Tick als Mikrotask;
+die Runtime arbeitet die Queue sequenziell ab. `POST /api/missions` startet
+eine Mission nicht blockierend: Der Body ist `{ goal }` (getrimmter String,
+1–4000 Zeichen, nur Feld `goal`; sonst 400 `bad_request`), die Antwort 201
+`{ mission }` enthaelt `id`, `goal`, `stageIndex`, `stage`, `state`,
+`jobIds`, `createdAt` und `updatedAt` und kommt vor dem Hintergrund-Tick.
+`GET /api/missions` und `GET /api/missions/:id` lesen Missionen;
+`GET /api/snapshot` liefert sie als `missions`. Die bestehende Auth-Wand
+schuetzt alle `/api/missions*`-Routen automatisch (ohne Token 401); es gibt
+keine Owner- oder Mandantentrennung. Missionen erzeugen keine eigenen
+`mission.*`-Events: `createRuntime().submitMission({goal})` legt die Mission
+an, der erste Stufen-Job loggt `job.assigned`, und die Runtime fuehrt sie
 ueber die sieben Stufen (`plan` → `plan-review` → `implement` →
-`adversarial-review` → `harden` → `final-gate` → `push`).
+`adversarial-review` → `harden` → `final-gate` → `push`). Die Missions-UI
+in `factory/app/` (Missionsbereich, Startknopf, Refresh auf `job.assigned`)
+und die Browser-Abnahme stehen noch aus und duerfen nicht vorgetaeuscht
+werden.
 
 ## Keys und Anbieter
 

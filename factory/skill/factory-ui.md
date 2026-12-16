@@ -7,13 +7,17 @@ sie erfindet keine Quest-, XP- oder Beute-Werte.
 ## Schichten (real im Baum)
 
 1. Quellen: `GET /api/snapshot` (Basis: Jobs, Deliverables mit `applied`,
-   `appliedAt`, `appliedTo`, Fortschritt, `apply: { ready }`, `lastSeq`) und
-   `GET /api/events/stream?after=<lastSeq>` (SSE mit Replay, Live-Teil und
-   Ping alle 15 s). Weitere echte Endpunkte: `POST /api/jobs`,
+   `appliedAt`, `appliedTo`, Fortschritt, `apply: { ready }`, `lastSeq` und
+   `missions`) und `GET /api/events/stream?after=<lastSeq>` (SSE mit Replay,
+   Live-Teil und Ping alle 15 s). Weitere echte Endpunkte: `POST /api/jobs`,
    `GET /api/jobs/:id`, `GET /api/jobs/:id/deliverable`, `GET /api/deliverables`,
-   `POST /api/deliverables/:id/apply`, `GET /api/skills`, `GET /api/agents`.
-   Missionen laufen in der Runtime (`submitMission`); es gibt noch keinen
-   HTTP-Endpunkt und keine Missionsliste im Snapshot.
+   `POST /api/deliverables/:id/apply`, `GET /api/skills`, `GET /api/agents`,
+   `GET /api/missions`, `POST /api/missions`, `GET /api/missions/:id`.
+   Die Missionsendpunkte und `snapshot.missions` existieren; Missionen laufen
+   in der Runtime (`submitMission`). In `factory/app/` gibt es weiterhin
+   keinen Missionsbereich, keinen Startknopf und keinen Missions-Refresh
+   (`job.assigned` fehlt in `SNAPSHOT_REFRESH_EVENTS`); die Missions-UI ist
+   der naechste Slice und darf nicht vorgetaeuscht werden.
 2. Datenschicht (ohne DOM testbar): `factory/app/client/store.mjs` ist der
    reine Reducer (`applySnapshot`, `applyEvent`, `setConnected`,
    `needsSnapshotRefresh`), `client/sse.mjs` der SSE-Parser und
