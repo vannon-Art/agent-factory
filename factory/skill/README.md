@@ -36,6 +36,8 @@ Die Runtime entfernt die `SKILLS:`-Zeile aus dem Prompt und injiziert den Inhalt
 | `unified-diff.md` | Konkreter Änderungsvorschlag ohne Schreiben | Editor |
 | `output-contract.md` | Maschinenlesbarer Abschluss mit `CONTRACT` | Alle Rollen |
 | `factory-ui.md` | UI nach Ereignis-Projektions-Pattern bauen und mit ui-evidence beweisen | Editor, Researcher |
+| `game-projection.md` | Runtime-Ereignisse als ehrliche Spielverben projizieren (Quest, Encounter, XP, Gacha) | Editor, Researcher |
+| `docs-consistency.md` | Doku am Code verifizieren und ausschließlich auf IST-Stand halten | Researcher, Editor |
 
 ## Gemeinsame Qualitätsregeln
 
