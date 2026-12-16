@@ -1,5 +1,5 @@
 diff --git a/app/services/rate_limiter.py b/app/services/rate_limiter.py
-index c89f8bf..bfb2141 100644
+index c89f8bf..61ec69f 100644
 --- a/app/services/rate_limiter.py
 +++ b/app/services/rate_limiter.py
 @@ -1,3 +1,4 @@
@@ -7,20 +7,17 @@ index c89f8bf..bfb2141 100644
  import logging
  from typing import Optional, Tuple, Dict
  import time
-@@ -61,16 +62,23 @@ class RateLimiter:
+@@ -61,16 +62,20 @@ class RateLimiter:
          # Get current bucket state
          bucket_data = await self.redis.get(redis_key)
          if bucket_data is None:
 -            # Initialize bucket
-+            # Initialize bucket and store as JSON (json.dumps) so that the
-+            # next is_rate_limited call can parse it with json.loads.
-+            #
-+            # Decision: the FIRST request does NOT consume a token.
-+            # The bucket is created at full capacity (rate_limit_value tokens)
-+            # and the caller is allowed through without decrementing.
-+            # Every *subsequent* request drains exactly one token, which is
-+            # consistent with the leaky-bucket model where the bucket starts
-+            # full and only later calls deplete it.
++            # Initialize bucket. Entscheidung: der erste Request verbraucht
++            # KEIN Token – er legt nur den Bucket mit voller Kapazität
++            # (rate_limit_value Tokens) an. Token-Verbrauch beginnt mit dem
++            # zweiten Aufruf. Dadurch bleibt die erste Crawl-Aktion pro
++            # TTL-Fenster kostenlos, und die Kapazität des Buckets entspricht
++            # exakt den konfigurierten Limits.
              bucket = {
                  'tokens': rate_limit_value,
                  'last_update': now
@@ -34,7 +31,7 @@ index c89f8bf..bfb2141 100644
          bucket = json.loads(bucket_data)
          time_passed = now - bucket['last_update']
          
-@@ -88,7 +96,6 @@ class RateLimiter:
+@@ -88,7 +93,6 @@ class RateLimiter:
  
          # Consume a token
          bucket['tokens'] -= 1
@@ -42,7 +39,7 @@ index c89f8bf..bfb2141 100644
          await self.redis.setex(redis_key, self._get_ttl_seconds(rate_limit_type), json.dumps(bucket))
          return False
  
-@@ -117,7 +124,6 @@ class RateLimiter:
+@@ -117,7 +121,6 @@ class RateLimiter:
              }
  
          # Parse bucket data
@@ -52,139 +49,187 @@ index c89f8bf..bfb2141 100644
          time_passed = now - bucket['last_update']
 diff --git a/tests/test_rate_limiter.py b/tests/test_rate_limiter.py
 new file mode 100644
-index 0000000..5f23748
+index 0000000..76d646f
 --- /dev/null
 +++ b/tests/test_rate_limiter.py
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,180 @@
++"""Tests for app/services/rate_limiter.py (Issue #12).
++
++Deckt ab: erster Aufruf (Initial-Bucket als JSON, kein Token-Verbrauch),
++zweiter Aufruf (gespeichertes Bucket laesst sich mit json.loads lesen),
++Erschoepfung, Refill ueber die Zeit und get_throttle_guidance (leerer,
++fast leerer Bucket und ohne Settings). Es wird ein kleiner
++In-Memory-Async-Redis-Fake verwendet, damit keine neue
++Laufzeitabhaengigkeit (z. B. fakeredis) noetig ist.
++"""
++
 +import json
-+import time
-+from unittest.mock import AsyncMock, patch
 +
 +import pytest
 +
++import services.rate_limiter as rate_limiter_module
 +from models.domain import RateLimitType
 +from services.rate_limiter import RateLimiter
 +
 +
 +class FakeAsyncRedis:
-+    """In-Memory async Redis fake for testing."""
++    """Minimaler In-Memory-Ersatz fuer redis.asyncio (get/setex)."""
 +
 +    def __init__(self):
-+        self._store = {}
++        self.store = {}
++        self.ttls = {}
 +
-+    async def get(self, key: str):
-+        return self._store.get(key)
++    async def get(self, key):
++        return self.store.get(key)
 +
-+    async def setex(self, key: str, ttl: int, value):
-+        self._store[key] = value
-+        return True
-+
-+    async def close(self):
-+        pass
++    async def setex(self, key, ttl, value):
++        self.store[key] = value
++        self.ttls[key] = ttl
 +
 +
-+@pytest.fixture
-+def rate_limiter():
-+    """Provide a RateLimiter with a fake Redis instance."""
-+    return RateLimiter(FakeAsyncRedis())
++class FakeClock:
++    """Stellbarer Zeitstempel: ersetzt time.time() im RateLimiter-Modul."""
++
++    def __init__(self, t=1000.0):
++        self.now = t
++
++    def time(self):
++        return self.now
++
++    def advance(self, seconds):
++        self.now += seconds
 +
 +
-+@pytest.mark.asyncio
-+async def test_first_call_stores_bucket_as_json(rate_limiter):
-+    """First call should store the bucket using json.dumps (valid JSON)."""
-+    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
-+        result = await rate_limiter.is_rate_limited("test-domain")
-+        # First call should not be rate limited
-+        assert result is False
++def make_limiter(monkeypatch, redis, settings=(RateLimitType.MINUTE, 3)):
++    """Legt einen RateLimiter mit gemockten Domain-Settings (kein
++    Datenbankzugriff) an; Zeit wird ueber eine FakeClock gesteuert.
 +
-+        # Read back from fake redis
-+        stored = rate_limiter.redis._store.get("rate_limit:test-domain:minute")
-+        assert stored is not None
-+        # Should be valid JSON (not Python str repr)
-+        bucket = json.loads(stored)
-+        assert isinstance(bucket, dict)
-+        assert bucket["tokens"] == 2  # default rate_limit_value
-+
-+
-+@pytest.mark.asyncio
-+async def test_second_call_parses_bucket(rate_limiter):
-+    """Second call should parse the bucket with json.loads and consume a token."""
-+    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
-+        # First call
-+        await rate_limiter.is_rate_limited("test-domain")
-+
-+        # Second call should parse the stored JSON bucket
-+        result = await rate_limiter.is_rate_limited("test-domain")
-+        # Second call should also not be rate limited (has tokens)
-+        assert result is False
-+
-+        # Bucket should now have one fewer token
-+        stored = rate_limiter.redis._store.get("rate_limit:test-domain:minute")
-+        assert stored is not None
-+        bucket = json.loads(stored)
-+        # After consuming one token, tokens should be 1 (with tiny refill)
-+        assert bucket["tokens"] >= 0.5 and bucket["tokens"] <= 1.5
-+
-+
-+@pytest.mark.asyncio
-+async def test_third_call_becomes_rate_limited(rate_limiter):
-+    """Third call should be rate limited after the single token is consumed.
-+
-+    rate_limit_value=1 documents the first-call decision: the first call
-+    creates the bucket and does NOT consume; the second call drains the
-+    last token; the third call must be rate limited.
++    Liefert (limiter, clock).
 +    """
-+    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 1)):
-+        # First call: bucket created, no token consumed.
-+        # Second call: drains the last token.
-+        await rate_limiter.is_rate_limited("test-domain")
-+        await rate_limiter.is_rate_limited("test-domain")
++    limiter = RateLimiter(redis)
++    clock = FakeClock()
 +
-+        # Third call should be rate limited (tokens < 1 after refill)
-+        result = await rate_limiter.is_rate_limited("test-domain")
-+        # With no time between calls in the fake, tokens are 0
-+        # so rate limited = True
-+        assert result is True
++    async def fake_get_domain_settings(domain):
++        return settings
++
++    monkeypatch.setattr(limiter, "_get_domain_settings", fake_get_domain_settings)
++    monkeypatch.setattr(rate_limiter_module, "time", clock)
++    return limiter, clock
 +
 +
-+@pytest.mark.asyncio
-+async def test_refill_over_time(rate_limiter):
-+    """Refill over time with monkeypatched time.time should allow new requests."""
-+    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
-+        # Consume all tokens
-+        await rate_limiter.is_rate_limited("test-domain")
-+        await rate_limiter.is_rate_limited("test-domain")
-+
-+        # Monkeypatch time to move forward significantly (1 hour = 3600 seconds)
-+        # This should refill the bucket completely
-+        with patch("services.rate_limiter.time.time", return_value=time.time() + 3600):
-+            result = await rate_limiter.is_rate_limited("test-domain")
-+            # After refill, should not be rate limited
-+            assert result is False
++def bucket_of(redis, domain, rate_limit_type):
++    key = f"rate_limit:{domain}:{rate_limit_type.value}"
++    return json.loads(redis.store[key])
 +
 +
 +@pytest.mark.asyncio
-+async def test_get_throttle_guidance_empty_bucket(rate_limiter):
-+    """get_throttle_guidance should return should_throttle=True for empty bucket."""
-+    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 1)):
-+        # First call creates the bucket (no consumption).
-+        # Second call drains the last token.
-+        await rate_limiter.is_rate_limited("test-domain")
-+        await rate_limiter.is_rate_limited("test-domain")
++async def test_first_call_initializes_bucket_without_consuming_token(monkeypatch):
++    """Erster Request: Bucket wird mit voller Kapazitaet als JSON angelegt.
 +
-+        guidance = await rate_limiter.get_throttle_guidance("test-domain")
-+        assert guidance["should_throttle"] is True
-+        assert guidance["delay_seconds"] > 0
++    Dokumentierte Entscheidung im RateLimiter: der erste Request
++    verbraucht KEIN Token, er liefert False und legt den Bucket mit
++    rate_limit_value Tokens an.
++    """
++    redis = FakeAsyncRedis()
++    limiter, clock = make_limiter(monkeypatch, redis)
++
++    assert await limiter.is_rate_limited("example.com") is False
++
++    raw = redis.store["rate_limit:example.com:minute"]
++    # Bucket muss valide JSON sein (kein str() der Dict-Representation).
++    bucket = json.loads(raw)
++    assert bucket["tokens"] == 3
++    assert bucket["last_update"] == clock.now
 +
 +
 +@pytest.mark.asyncio
-+async def test_get_throttle_guidance_almost_empty_bucket(rate_limiter):
-+    """get_throttle_guidance should handle nearly empty bucket."""
-+    with patch.object(rate_limiter, "_get_domain_settings", return_value=(RateLimitType.MINUTE, 2)):
-+        # Only consume one token (leave 1)
-+        await rate_limiter.is_rate_limited("test-domain")
++async def test_second_call_parses_stored_bucket_and_consumes_token(monkeypatch):
++    """Zweiter Request: gespeichertes Bucket wird mit json.loads gelesen
++    und verbraucht ein Token (frueher: JSONDecodeError durch str(bucket))."""
++    redis = FakeAsyncRedis()
++    limiter, _clock = make_limiter(monkeypatch, redis)
 +
-+        guidance = await rate_limiter.get_throttle_guidance("test-domain")
-+        # With 1 token out of 2, should still have some capacity
-+        assert guidance["should_throttle"] is False or guidance["delay_seconds"] == 0
-\ No newline at end of file
++    assert await limiter.is_rate_limited("example.com") is False
++    assert await limiter.is_rate_limited("example.com") is False
++
++    bucket = bucket_of(redis, "example.com", RateLimitType.MINUTE)
++    assert bucket["tokens"] == 2
++
++
++@pytest.mark.asyncio
++async def test_exhaustion_returns_true(monkeypatch):
++    """Limit 2/Minute: init (kein Verbrauch), dann 2 Requests, danach True."""
++    redis = FakeAsyncRedis()
++    limiter, _clock = make_limiter(monkeypatch, redis, settings=(RateLimitType.MINUTE, 2))
++
++    assert await limiter.is_rate_limited("example.com") is False  # Init, keine Ersoepfung
++    assert await limiter.is_rate_limited("example.com") is False  # 2 -> 1
++    assert await limiter.is_rate_limited("example.com") is False  # 1 -> 0
++    assert await limiter.is_rate_limited("example.com") is True   # 0 Tokens: begrenzt
++
++
++@pytest.mark.asyncio
++async def test_refill_over_time(monkeypatch):
++    """Refill: 3 Tokens/Minute = 0.05 Token/s; 20 s spalten 1 Token auf."""
++    redis = FakeAsyncRedis()
++    limiter, clock = make_limiter(monkeypatch, redis, settings=(RateLimitType.MINUTE, 3))
++
++    assert await limiter.is_rate_limited("example.com") is False  # Init
++    assert await limiter.is_rate_limited("example.com") is False  # 3 -> 2
++    assert await limiter.is_rate_limited("example.com") is False  # 2 -> 1
++    assert await limiter.is_rate_limited("example.com") is False  # 1 -> 0
++    assert await limiter.is_rate_limited("example.com") is True   # erstoepft
++
++    clock.advance(20)  # +1.0 Token
++    assert await limiter.is_rate_limited("example.com") is False  # 1.0 -> 0.0
++
++    bucket = bucket_of(redis, "example.com", RateLimitType.MINUTE)
++    assert abs(bucket["tokens"]) < 1e-9
++
++
++@pytest.mark.asyncio
++async def test_get_throttle_guidance_empty_bucket(monkeypatch):
++    """Leerer Bucket (noch nie gesehen): kein Throttling, Delay 0."""
++    redis = FakeAsyncRedis()
++    limiter, _clock = make_limiter(monkeypatch, redis, settings=(RateLimitType.MINUTE, 5))
++
++    guidance = await limiter.get_throttle_guidance("example.com")
++    assert guidance == {
++        "should_throttle": False,
++        "delay_seconds": 0,
++        "rate_limit_type": "minute",
++        "rate_limit_value": 5,
++    }
++
++
++@pytest.mark.asyncio
++async def test_get_throttle_guidance_nearly_empty_bucket(monkeypatch):
++    """Fast leerer Bucket (0.4 Tokens): Throttling mit Delay 12 s."""
++    redis = FakeAsyncRedis()
++    limiter, clock = make_limiter(monkeypatch, redis, settings=(RateLimitType.MINUTE, 3))
++
++    # Bucket mit 0.4 Tokens; Refill-Rate 3/60 = 0.05 Token/s -> Delay (1-0.4)/0.05 = 12 s
++    redis.store["rate_limit:example.com:minute"] = json.dumps(
++        {"tokens": 0.4, "last_update": clock.now}
++    )
++
++    guidance = await limiter.get_throttle_guidance("example.com")
++    assert guidance["should_throttle"] is True
++    assert abs(guidance["delay_seconds"] - 12.0) < 1e-9
++    assert guidance["rate_limit_type"] == "minute"
++    assert guidance["rate_limit_value"] == 3
++
++
++@pytest.mark.asyncio
++async def test_get_throttle_guidance_no_settings(monkeypatch):
++    """Ohne Domain-Settings: kein Throttling, Werte null."""
++    redis = FakeAsyncRedis()
++    limiter, _clock = make_limiter(monkeypatch, redis, settings=None)
++
++    guidance = await limiter.get_throttle_guidance("example.com")
++    assert guidance == {
++        "should_throttle": False,
++        "delay_seconds": 0,
++        "rate_limit_type": None,
++        "rate_limit_value": None,
++    }
