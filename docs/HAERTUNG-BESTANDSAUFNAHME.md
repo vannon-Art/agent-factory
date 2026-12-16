@@ -216,11 +216,14 @@ Tokenzahlen je nach Schema/Version unterschiedlich ausgewiesen.
   eingemerged (Merge `0d7b336`); mein Zweig führt danach die
   Phase- und Befund-Commits bis `fed867c`. Im Haupttree arbeitet
   parallel eine fremde Session mit ungespeicherten Änderungen
-  an Bühne und Kopf — ein Push oder Merge nach `main` ist darum
-  blockiert, bis diese Session ihre Arbeit gesichert hat; ein
-  Force-Push der neuen Init-History würde sie verwerfen. Die
-  vorbereitete saubere Geschichte liegt lokal als `init-clean`
-  (ein Wurzel-Commit, Baum identisch zum Zweig).
+  an Bühne und Kopf — ein Push oder Merge nach `main` war darum
+  blockiert, bis diese Session ihre Arbeit gesichert hatte. Die
+  saubere Geschichte (`init-clean`, ein Wurzel-Commit, Baum
+  identisch zum Zweig) ist inzwischen gepusht: `main`, `sammel`
+  und der Tag `rc-0.0.1-alpha` zeigen auf denselben Init-Head
+  (`e227133`); `sammel` ist der einzige Upstream-Kanal bis zum
+  Release. Der Push lief über den Init-Worktree, damit das
+  Eskalations-Gate der Live-Missionen unberührt bleibt.
 - **Testlinie neu verifiziert**: Fast-Gate 815/815 inkl.
   Gate 0 (Inventar/Längen); UI-Scope komplett grün inkl.
   reparierter `poolUi`-Suite (prüft jetzt die heutige
