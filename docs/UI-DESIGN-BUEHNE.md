@@ -1,6 +1,6 @@
 # Design der Bühne (Chat wird Spiel)
 
-Stand: 2026-12-14. Diese Datei ist die Design-Wahrheit der Oberfläche
+Stand: 2026-12-16. Diese Datei ist die Design-Wahrheit der Oberfläche
 `factory/web/neu/`. Tokens stehen in `factory/web/neu/tokens.css`; Komponenten
 lesen nur diese Werte.
 
@@ -20,9 +20,10 @@ echten Runtime-Zustand oder ein echtes Ereignis. Kann eine Animation diese
 Frage nicht beantworten (welches Ereignis war das?), wird sie entfernt.
 
 **Keine Dauerdekoration.** Es gibt keinen Staub, der nur der Optik wegen
-driftet, und keine Kamera, die ohne Anlass schwenkt. Der Status-Poll ist ein
-Ereignis: jeder neue Stand schickt einen Tick durch den Graphen (Ring,
-Kantenlauf) — Polling ohne Änderung löst keinen Tick aus. Danach steht das Bild ruhig. Schleifen laufen nur, solange ein
+driftet, und keine Kamera, die ohne Anlass schwenkt. Die Status-Aktualisierung
+(SSE, gebündelt) ist ein Ereignis: jeder neue Stand schickt einen Tick durch
+den Graphen (Ring, Kantenlauf) — eine Aktualisierung ohne Änderung löst keinen
+Tick aus. Danach steht das Bild ruhig. Schleifen laufen nur, solange ein
 echter Zustand sie trägt (`laeuft`, `wartet`, `blockiert`). `prefers-reduced-motion`
 schaltet Tick und Schleifen ab; die Information bleibt vollständig.
 
@@ -79,7 +80,7 @@ steht, animiert nicht.
 |---|---|---|---|
 | Chatnachricht erscheint | neue Nachricht ist da | 240 ms | Eintritt `cubic-bezier(.22,1,.36,1)` (Chat-CSS) |
 | Chat → Bühne (Lichtvorhang) | Arbeit hat begonnen (`isStage && !reduced`, CSS `.n-scene.enter`) | 780 ms | Eintritt, einmalig, kein Scheduler-Record |
-| Status-Poll | **keine Animation**; ein Tick-Ring entsteht nur bei echtem neuem Scheduler-Ereignis | – | – |
+| Status-Aktualisierung (SSE) | **keine Animation**; ein Tick-Ring entsteht nur bei echtem neuem Scheduler-Ereignis | – | – |
 | Figur arbeitet | laufender Zustand (`job.started`, `while-state`) | solange `laeuft` | Work-Pose; Canvas-Bob 2,4 Hz, 4 px (nicht bei Reduced/Low Power) |
 | Figur wartet | wartender Zustand (`job.waiting`, `while-state`) | solange `wartet` | Waiting-Pose; ruhige Bewegung, kein Timer-Ende |
 | Figur blockiert | `job.blocked` (einmalig), danach Failed-Pose bis Zustandswechsel | 380 ms | `ease-in-out`, einmalig |
@@ -167,8 +168,8 @@ Animation der Bühne und des Inspektors.
 
 - **Done:** Genau eine Abschlussanimation (620 ms). Auslöser ist
   ausschließlich ein neu eingetroffenes `completed`-Ereignis. Danach
-  Rückkehr zum Idle-Bild. Keine Wiederholung durch Polling,
-  Re-Rendering oder erneutes Öffnen des Inspektors. Bei einem neuen
+  Rückkehr zum Idle-Bild. Keine Wiederholung durch Status-Aktualisierungen
+  (SSE), Re-Rendering oder erneutes Öffnen des Inspektors. Bei einem neuen
   Auftrag beginnt die Zustandsanimation erst nach dem entsprechenden
   Runtime-Ereignis.
 - **Failed:** Genau eine Fehlerreaktion (420 ms). Danach bleibt der
@@ -239,8 +240,8 @@ Animation aus. Verbindlicher Ist-Stand:
 - Bei mehreren gleichzeitigen Nachrichten wird priorisiert
   (`StageBubbles`: höchstens zwei, sortiert nach Priorität und Alter),
   Überlagerungen werden vermieden. Eine Nachricht erscheint nicht mehrfach,
-  nur weil sie erneut per Polling geliefert wird; stabile ID und Baseline
-  verhindern das. Nach Ablauf (≤ 1500 ms) bleibt sie im Chat-Feed
+  nur weil sie bei einer Status-Aktualisierung erneut geliefert wird; stabile
+  ID und Baseline verhindern das. Nach Ablauf (≤ 1500 ms) bleibt sie im Chat-Feed
   nachvollziehbar. Auf Mobilgeräten verdeckt die Sprechblase weder
   ausgewählten Agenten noch Auftragsleiste (CSS-Reserve oberhalb der
   VN-Leiste). Platzhalter ohne Zusammenfassung und Prozesszeilen
@@ -327,7 +328,7 @@ und stoppt bei Reduced Motion. Keine zweite Scheduler-Implementierung.
 
 Eine Animation gilt erst als fertig, wenn: ihr Auslöser nachweisbar ist,
 das richtige Asset verwendet wird, die definierte Dauer eingehalten
-wird, sie nicht durch Polling oder Re-Rendering dupliziert wird, sie
+wird, sie nicht durch Status-Aktualisierungen (SSE) oder Re-Rendering dupliziert wird, sie
 bei Statuswechsel korrekt abbricht, sie bei fehlendem Asset auf einen
 zulässigen Fallback fällt, sie mit Reduced Motion funktioniert und sie
 in einem echten Runtime-Szenario visuell geprüft wurde.
@@ -347,11 +348,15 @@ Spezifikation; UI- und Runtime-Arbeit werden nicht vermischt.
   bearbeiteten Dateien SHA-256 prüfen und erneut lesen.
 - Asset-Quelle: `vannon-Art/factory-assets` am verbindlichen Commit
   `497a76c8a045113669d58f8278d0b2d52ccfbae1`; `factory/ui/ASSET-SOURCES.json`
-  bleibt die lokale Importreferenz. Jenovas `proto/`-Assets sind nicht
-  freigegeben (neutrales Glyph, kein geliehenes Gesicht).
+  bleibt die lokale Importreferenz der Store-Importe. Ganzkörper-Cuts und
+  Jenovas Zustands-Cuts stammen aus dem Schwester-Repo
+  `vannon091118/agent-factory` (AGPLv3, Eigentümer-Entscheidung 2026-12-15).
+  Jenova hat keinen Store-Lock; die UI zeigt ihr Prototyp-Porträt
+  `agent-jenova.png` (Status `prototype`) und ihre Zustands-Cuts, kein
+  neutrales Glyph. Herkunft und Status: `factory/ui/ASSET-CREDITS.md`.
 - Stand bei Übergabe: `sammel` enthält die Slices 1–13 (UI-Slice mit
   Kopfzeile/Leiste/Inspector-Tabs/Feed/Auftragsleiste, Mobile-Optimierungen
-  und Inspektor-Anreicherung, Jenova-Glyph, Motion-Kurven, Skills-Live mit
+  und Inspektor-Anreicherung, Jenova-Prototyp-Porträt, Motion-Kurven, Skills-Live mit
   Intake-Vorschau und Aktivierungen, SSE-Live-Updates, Job-Details,
   Modell-Pin, Workspace-Menü, Swarm-Teamaufträge, Kopfzeilen-Navigation,
   Missions-Details mit Fortsetzungsweg, Coin-Ledger aus echten XP).
@@ -499,9 +504,11 @@ und kein Fortschritt wird erfunden.
   bestehender Agenten als Startausstattung mit definierter
   Wahrscheinlichkeit) — Spezifikation ab 6.5 nur teilweise überliefert;
   vor Umsetzung Wortlaut klären. (Runtime)
-- [x] ERFÜLLT: Jenova ohne freigegebenes Produktionsbild zeigt neutrales
-  Glyph statt Proto-Gesicht oder geliehener Figur; übrige Kernfiguren
-  nutzen freigegebene Assets (Status `keep` in `ASSET-SOURCES.json`).
+- [x] ERFÜLLT: Jenova hat keinen freigegebenen Character-Lock im Store und
+  zeigt auf Eigentümer-Entscheidung (2026-12-15) ihr Prototyp-Porträt
+  `agent-jenova.png` (Status `prototype`) sowie ihre eigenen Zustands-Cuts
+  statt eines neutralen Glyphs; übrige Kernfiguren nutzen freigegebene Assets
+  (Status `keep` in `ASSET-SOURCES.json`). Herkunft/Status: `factory/ui/ASSET-CREDITS.md`.
 - [ ] TEILWEISE: Tägliche Benchmarks sind Teil des Produktversprechens —
   Benchmark-Runner und API (`/api/debug/benchmark`) sind vorhanden;
   eine tägliche Automatik mit festen Zeitpunkten ist zu prüfen und
@@ -538,7 +545,7 @@ und kein Fortschritt wird erfunden.
 |---|---|
 | 0 Produktdefinition / Leitplanke | Querschnitt (keine zweite Runtime/Wahrheit, Gamification ohne Qualitätsgrenze) |
 | 1 Ausgangspunkt | Querschnitt (sammel, Workstreams, Verträge) |
-| 10.1 Bild-Fallback-Regel | Animationsvertrag + Asset-Regeln (kein fremdes Gesicht, Jenova-Glyph) |
+| 10.1 Bild-Fallback-Regel | Animationsvertrag + Asset-Regeln (kein fremdes Gesicht, Jenova-Prototyp statt Glyph) |
 | 2.1–2.4 Kern 1 Atomisierung | Kern 1 |
 | 3.1–3.3 Executable Skills | Kern 2 |
 | 4.1–4.4 Project Intelligence | Project Intelligence und automatisches Testsystem |

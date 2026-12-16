@@ -40,7 +40,8 @@ und dort sichtbar als Prototyp geführt.
 Die Ganzkörper-Cuts (`agent-<rolle>-cut.png` fuer alle Pool-Rollen) und
 Jenovas Zustands-Cuts (`state-jenova-*-cut.png`) stammen aus dem
 Schwester-Repo `vannon091118/agent-factory` (AGPLv3) und wurden am
-2026-12-15 auf Entscheidung des Eigentuemers hierher uebernommen;
-Hashes und Einzelherkunft je Datei stehen in `ASSET-SOURCES.json`.
+2026-12-15 auf Entscheidung des Eigentuemers hierher uebernommen.
+`ASSET-SOURCES.json` fuehrt die Store-Importe aus `factory-assets` mit ihren
+Hashes; diese zusaetzlichen Cuts sind hier dokumentiert.
 
-Details und Hashes: `ASSET-SOURCES.json`.
+Details und Hashes der Store-Importe: `ASSET-SOURCES.json`.

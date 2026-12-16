@@ -1,6 +1,6 @@
 # Bühnen-Vertrag (ehemals Büro 2.0)
 
-Stand: 2026-12-15. UI-only. Keine Runtime-Änderung, keine neue Datenquelle.
+Stand: 2026-12-16. UI-only. Keine Runtime-Änderung, keine neue Datenquelle.
 Der Name bleibt aus historischen Gründen (Links, Agenten-Anweisungen); die
 Bureau-Oberfläche selbst ist entfernt. Dieser Vertrag beschreibt den Eingang
 der heutigen Bühne (`factory/web/neu/Scene.jsx` + `StageCanvas.jsx`), den
@@ -36,7 +36,7 @@ dann ruhende; Schlüssel ist der Personenname). `status.pings` liefert die API
 nicht; es gibt keinen daraus abgeleiteten Gesprächszustand.
 
 Verbindungszustände (`NeuApp.jsx`): `live` (Status geladen), `offline`
-(Status-Poll mit Fehler), `prüft` (noch keine Antwort). Unbekannt bleibt als
+(Health-Fehler), `stumm` (noch keine Status-Antwort). Unbekannt bleibt als
 Text sichtbar.
 
 ## Scheduler und Ereignisklassen
@@ -49,11 +49,13 @@ Der UI-Scheduler ist alleiniger Besitzer der Bühnenchoreografie:
   `CHAT_TO_STAGE_MS = 1500`, `UNDELIVERED_EVENTS`, `stepTiming`,
   `priorityForClass`, `classForKind`, `choreographyFor`, `createUiScheduler`.
 - `factory/ui/scheduler-engine.js` — zustandsbehafteter Kern: `ingest`,
-  `reconcile`, `setEnvironment`, `visualFor`, `getRecord`, `cancel`,
+  `reconcile`, `setEnvironment`, `visualFor`, `getRecord`, `getSnapshot`,
+  `getStats` (Zähler `played`, `coalesced`, `dropped`), `cancel`,
   `cancelTarget`, `clear`, `subscribe`, `dispose`. Dedup über stabile
   Ereignis-IDs (`seen`, max. 512), `lastAt` je Ziel gegen veraltete
   Ereignisse, Record-Abbruch (`superseded`, `state_change`, `state_changed`,
-  `state_missing`, `replaced`, `reduced_motion`), Timer für Einmal-Records.
+  `state_missing`, `replaced`, `reduced_motion`, `manual`, `cleared`,
+  `disposed`), Timer für Einmal-Records.
   Die Engine akzeptiert nur bekannte Klassen bzw. bei fehlendem `class` die
   Abbildung über `classForKind`; ein erfundenes `class` wird abgelehnt.
 - `use-scheduler.js` legt den Scheduler einmal an und liefert den Snapshot
@@ -100,8 +102,9 @@ Prioritäten: 5 critical (`job.failed`, `job.blocked`, `capability.denied`),
 ### Bewusste, endgültige Entscheidung: `relation.confirmed`
 
 `relation.confirmed` bleibt **ohne Animation, endgültig**. Die Runtime liefert
-das Ereignis nicht an die Oberfläche (kein Polling auf `/api/relation`, kein
-Relationseintrag im Status). Eine Animation wäre erfunden. Die Klasse steht
+das Ereignis nicht an die Oberfläche: der Status enthält keinen
+Relationseintrag, und die Bühne ruft `/api/relation` nicht ab. Eine Animation
+wäre erfunden. Die Klasse steht
 als Vertrag in `EVENT_CLASSES`; `UNDELIVERED_EVENTS` in
 `factory/ui/scheduler.js` ist die einzige Referenz. Der Scheduler lehnt sie in
 `ingest` immer ab, `events.mjs` erzeugt sie nie und re-exportiert nur die
@@ -121,7 +124,8 @@ nie von selbst; die Oberfläche erfindet dafür keine Auslöser.
 
 - Erster Snapshot nach Laden/Reload (Baseline) für Jobs, Progression, Level
   und Nachrichten.
-- Unverändertes Polling, Re-Render, Ansichtswechsel, erneute gesehene IDs.
+- Unveränderte Status-/Daten-Ticks (SSE-Nachladen), Re-Render,
+  Ansichtswechsel, erneute gesehene IDs.
 - `cancelled` (Gruppe `abgebrochen`), `complete_with_errors` (Gruppe
   `sonstig`), `retired`: kein Done, kein Failed.
 - Progression-Impuls `xp` und unbekannte Aktionen.
@@ -185,7 +189,7 @@ vermittelt.
   setzt Größe; DPR-Deckel 2 (Low Power 1,5). Snapshot wird nur bei neuer
   `version` gelesen; `visualsFor` liefert je Figur die aktive Pose.
   Partikel/Pakete entstehen einmal je Ereignis-ID (`spawns`, max. 64), nicht
-  pro Poll oder Frame. Der Tick-Ring nur nach echtem neuem Ereignis.
+  pro Daten-Tick oder Frame. Der Tick-Ring nur nach echtem neuem Ereignis.
 - **Bilder:** `assets.js` lädt Zustandsbilder und Effekt-PNGs einmal in den
   `Image`-Cache (`decoding = 'async'`), merkt Fehler; `StageCanvas` lädt
   Porträts im Status-Effekt vor. `imageReady` verlangt
@@ -226,15 +230,15 @@ Offscreen-Canvas. Ohne Bild bleibt der Farbverlauf.
 
 | Schicht | Dateien | Aufgabe |
 |---|---|---|
-| Datenadapter | `api.js` | Polling je Quelle, `req()` mit `{ error, code, feld? }`; nichts erfinden |
+| Datenadapter | `api.js` | SSE-getrieben (`/api/events`): Mount-Ladung + gebündelter Tick je 800 ms mit Nachlauf (kein Intervall-Polling), GET-Dedup gleicher Pfade, `req()` mit `{ error, code, feld? }`; nichts erfinden |
 | Ereignisse | `events.mjs` | echte Ableitung, Feed/Baseline, stabile IDs, `agentStates`, `fusionEvent`, `UNDELIVERED_EVENTS` (Re-Export) |
 | Scheduler-Daten | `scheduler.js` | Klassen, Choreografien, Prioritäten, Verhalten, Posen, Idle-Motion, `relation.confirmed`-Entscheidung |
 | Scheduler-Zustand | `scheduler-engine.js` | Dedup, Lebenszyklus, Abbruch, Reduced/Low Power, Snapshot/Timer |
 | Hooks | `use-scheduler.js`, `use-stage-scheduler.js` | Snapshot-Abo, Einspeisung, Ton/Haptik, Fusion |
-| Bühne (Komposition) | `Scene.jsx`, `NeuApp.jsx` | Figuren und Auswahl, Legende, Quest-Streifen, VN, Fusion |
-| Bühne (Canvas) | `StageCanvas.jsx`, `stage-graph.mjs`, `stage-draw.mjs`, `stage-runtime.mjs`, `stage-backdrop.mjs` | Kamera, Graph, Zeichnen, Scheduler-Brücke |
+| Bühne (Komposition) | `Scene.jsx`, `NeuApp.jsx` | Figuren und Auswahl (inkl. synchronisierter externer Job-Auswahl), Legende, Quest-Streifen, VN, Fusion |
+| Bühne (Canvas) | `StageCanvas.jsx`, `stage-graph.mjs`, `stage-draw.mjs`, `stage-runtime.mjs`, `stage-backdrop.mjs` | Kamera, Graph, Zeichnen, Klickmeldung an `Scene`, Scheduler-Brücke |
 | DOM-Effekte | `FxLayer.jsx`, `StageBubbles.jsx`, `VnLeiste.jsx` | Effekt-PNGs, Sprechblasen, Dialog |
-| Assets | `assets.js`, `portraits.js`, `cast.js` | Zustandsbild-/FX-Cache, Büsten, Persona-Bindung |
+| Assets | `assets.js`, `portraits.js`, `cast.js` | Zustandsbild-/FX-Cache, Büsten, Persona-Bindung, Jenova-Sonderfall |
 | CSS | `stage.css`, `neu.css`, `tokens.css` | Layout, Tiefe, Zustandsfarben, Reduced/Low-Power-Regeln |
 
 Runtime-Daten sind in allen Ansichten dieselben. Die vorhandenen
@@ -244,40 +248,58 @@ Kompatibilitätsfunktionen in `events.mjs` (`jobEvents`, `battleEvents`,
 
 ## Zustände
 
-Jede Figur trägt Text, Symbol und Farbe; Farbe ist nie das einzige Merkmal
-(`Scene.jsx`):
+`Scene.jsx` und `stage-graph.mjs` gruppieren Aufträge über `jobGroup`
+(`jobGroupState` aus `status-taxonomy.mjs`). Jede Figur trägt Text, Symbol
+und Farbe; Farbe ist nie das einzige Merkmal:
 
-| Gruppe | Symbol | Wort | Runtime-Beleg | Zustandsbild (vier Personas) |
+| Gruppe | Symbol | Wort | Runtime-Beleg | Zustandsbild (Canvas) |
 |---|---|---|---|---|
-| `laeuft` | ⚙ | arbeitet | `running`/`claimed` | `work` |
-| `wartet` | ⏳ | wartet | `queued`/`waiting` → Figur wartet | `waiting` |
+| `laeuft` | ⚙ | arbeitet | `running`/`claimed` | `work` (Jenova `active`) |
+| `wartet` | ⏳ | wartet | `queued`/`waiting` | `waiting` |
 | `blockiert` | ! | blockiert | `blocked` | `failed` (bleibt bis Zustandswechsel) |
-| `fehler` | ✕ | gescheitert | `failed` | `failed` |
-| `fertig` | ✓ | fertig mit Beleg | `complete`/`done` | `idle` nach Done |
-| `abgebrochen` | – | – | `cancelled` (keine Fehleranimation) | `idle` |
-| `sonstig` | · | ruht | `complete_with_errors` u. a. | `idle` |
-| `idle` | · | ruht | kein Job dieser Rolle | `idle` |
+| `fehler` | ✕ | Fehler | `failed`, `cancelled`, `complete_with_errors` | `failed` |
+| `fertig` | ✓ | fertig | `complete`/`done` | `idle` nach Done |
+| `sonstig` | · | ruht | übrige Zustände, u. a. `complete_with_warnings`, `retired` | `idle` |
+| `idle` | · | ruht | kein Job/Agent dieser Figur | `idle` |
+
+Der Scheduler (`events.mjs`, `agentStates`) führt `cancelled` dagegen als
+`abgebrochen` und `complete_with_errors` als `sonstig`; beide erzeugen keine
+Animation. `retired` erzeugt ebenfalls keine. Die Anzeige in Scene und Graph
+nutzt `jobGroupState`; deshalb erscheinen `cancelled` und
+`complete_with_errors` dort in der Gruppe `fehler` (✕, „Fehler“), nicht als
+eigene Gruppe `abgebrochen`.
 
 Die Bühne wählt die Pose so: aktiver Einmal-Record mit `progress < 1` →
-`visual.pose`; `while-state` → `visual.pose`; sonst `STATE_POSE[Runtime-Gruppe]`.
-Danach das Zustandsbild der Persona, sonst die Büste/das Porträt
-(`emotionCache`). Es wird keine Pose erfunden.
+`visual.pose`; `while-state` → `visual.pose`; sonst `STATE_POSE[node.state]`.
+Danach das Zustandsbild (`stateAsset`: vier Kern-Personas oder Jenova), sonst
+die Büste/das Porträt (`emotionCache`). Es wird keine Pose erfunden.
 
 ## Assets
 
-Die Bühne nutzt dieselben Store-Assets wie der Rest der Oberfläche. Quelle:
-`factory-assets` @ `497a76c8a045113669d58f8278d0b2d52ccfbae1`;
-`factory/ui/ASSET-SOURCES.json` ist die lokale Importreferenz. Fehlende
-Assets werden nicht nachgebaut; der zulässige Fallback greift.
+Die Bühne nutzt die Store-Assets aus `vannon-Art/factory-assets` @
+`497a76c8a045113669d58f8278d0b2d52ccfbae1` (CC BY 4.0) sowie die
+Ganzkörper-Cuts `agent-<rolle>-cut.png` und Jenovas Zustands-Cuts
+`state-jenova-*-cut.png` aus dem Schwester-Repo `vannon091118/agent-factory`
+(AGPLv3, Eigentümer-Entscheidung 2026-12-15). Herkunft und Status stehen in
+`factory/ui/ASSET-CREDITS.md`; `factory/ui/ASSET-SOURCES.json` ist die
+Referenz der Store-Importe. Fehlende Assets werden nicht nachgebaut; der
+zulässige Fallback greift.
 
-- **Zustandsbilder:** `state-<persona>-<pose>-cut.png` sind nur für die vier
-  freigegebenen Personas gebunden (Shinon, Vannon, Lhytaria, Lillith). Die
-  Rollen-Aliasse stehen in `AVATAR_ROLES` (`factory/ui/cast.js`):
-  `orchestrator`/`legacy-shinon` → shinon, `main`/`legacy-vannon` → vannon,
-  `editor`/`legacy-lhytaria` → lhytaria,
-  `evil-twin`/`legacy-lillith` → lillith. Alle anderen Rollen liefern
-  `avatarPersonaFor === null`; `stateAsset` gibt `null` zurück. Die Bühne
-  zeigt dort Büste/Porträt, kein Zustandsbild, keinen Platzhalter.
+- **Zustandsbilder:** `state-<persona>-<pose>-cut.png` sind für die vier
+  Kern-Personas gebunden (Shinon, Vannon, Lhytaria, Lillith; 36 Store-Dateien,
+  Status `keep`). Die Rollen-Aliasse stehen in `AVATAR_ROLES`
+  (`factory/ui/cast.js`): `orchestrator`/`legacy-shinon` → shinon,
+  `main`/`legacy-vannon` → vannon, `editor`/`legacy-lhytaria` → lhytaria,
+  `evil-twin`/`legacy-lillith` → lillith. Jenova wird separat behandelt:
+  Wenn `poolIdFor(role) === 'jenova'` gilt, liefert `stateAsset`
+  `/ui/state-jenova-<pose>-cut.png` mit `work` → `active`; vorhanden sind
+  `active`, `waiting`, `review`, `failed`, `done` und `idle` (sechs Cuts).
+  `portraits.js` nutzt dieselben Cuts in `figureSrc` (`JENOVA_POSE`:
+  `laeuft` → `active`, `wartet` → `waiting`, `blockiert` → `review`,
+  `fehler` → `failed`, `fertig` → `done`, sonst `idle`). Alle übrigen Rollen
+  liefern `avatarPersonaFor === null` und `stateAsset === null`; die Bühne
+  zeigt dort Büste/Porträt, kein Zustandsbild, keinen Platzhalter. Fehlt
+  eine Jenova-Datei, greift derselbe Fallback.
 - **Effekt-PNGs:** `fx-sparks.png` (Done, Failed, Fusion) und
   `fx-neon-bloom.png` (Upgrade, Level-Up) werden über `fxAsset` zentral
   geladen. Unbekannte Effektarten liefern `null`; `FxLayer` fällt bei
@@ -288,19 +310,24 @@ Assets werden nicht nachgebaut; der zulässige Fallback greift.
   Store-Büsten (`*-close-neutral`, bei Shinon `close-neutral-red`), Status
   `keep`. Die übrigen 25 Rollen tragen Store-Prototyp-Porträts
   (`store-prototype`) — dokumentierte Ausnahme, siehe `AGENTS.md` „Assets“.
-- **Jenova:** kein Store-Lock und kein freigegebenes Bild. Die Bühne zeigt
-  das neutrale Glyph mit Fragezeichen im Ring aus `cast.js` — kein
-  Prototyp-Porträt, kein geliehenes Gesicht. Das Etikett „Lock fehlt“ bleibt
-  sichtbar; die Freigabe bleibt offen.
+- **Jenova:** kein Store-Lock, kein freigegebenes Bild. Die Oberfläche zeigt
+  auf Eigentümer-Entscheidung (2026-12-15) ihr Prototyp-Porträt
+  `agent-jenova.png` (Store-Prototyp `proto/proto-cast-jenova-stylefill.png`,
+  Status `prototype`) und ihre eigenen sechs Zustands-Cuts — kein neutrales
+  Glyph und kein „Lock fehlt“-Etikett. Der Status `prototype` bleibt bis zur
+  Store-Freigabe dokumentiert.
 - **Raumplatte:** lokal generiertes Cutaway-Panorama, Status
   `generated-local`, kein Store-`keep`.
 
 ## Grenzen
 
 - Die 25 Rollen-Porträts sind Prototypen, nicht `keep`. Vor einem
-  produktiven Release muss der Store sie freigeben. Jenova bleibt bis zu
-  einem Character-Lock beim neutralen Glyph.
-- Zustandsbilder existieren nur für die vier freigegebenen Personas; weitere
+  produktiven Release muss der Store sie freigeben. Jenova hat keinen
+  Character-Lock; ihr Prototyp-Porträt und ihre Zustands-Cuts werden auf
+  Eigentümer-Entscheidung gezeigt (Status `prototype`, siehe
+  `ASSET-CREDITS.md`).
+- Zustandsbilder: 36 Store-Dateien (Status `keep`) für die vier
+  Kern-Personas; Jenovas sechs eigene Cuts sind kein Store-`keep`. Weitere
   Bindungen nur, wenn wirklich passende, freigegebene Bilder vorliegen.
 - `relation.confirmed` bleibt endgültig ohne Animation, solange die Runtime
   das Ereignis nicht liefert.

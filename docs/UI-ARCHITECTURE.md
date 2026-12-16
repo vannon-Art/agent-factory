@@ -1,6 +1,6 @@
 # UI-Architektur
 
-Stand: 2026-12-15. Diese Datei ist die verbindliche Modulgrenze für die
+Stand: 2026-12-16. Diese Datei ist die verbindliche Modulgrenze für die
 Weboberfläche. Sie beschreibt, was zusammengehört, was getrennt bleibt und
 welche Varianten austauschbar sind.
 
@@ -47,7 +47,7 @@ Shell.
 | Ebene | Ort | Verantwortung | Darf nicht |
 |---|---|---|---|
 | Datenadapter | `factory/web/neu/api.js` | SSE-getrieben je Quelle (`/api/status`, `/api/board`, `/api/forum`, `/api/progression`, `/api/agents`, `/api/escalations`, `/api/health`): Mount-Ladung + ein gebündelter Tick je 800 ms mit Nachlauf (kein Intervall-Polling), GET-Dedup gleicher Pfade, `req()` mit Fehlerform `{ error, code, feld? }` | rendern, Werte erfinden |
-| Szene (reine Daten) | `factory/web/neu/stage-graph.mjs` | 2,5D-Graph: Knoten (Figuren, Aufträge, Gilden), Kanten (Abhängigkeit, Delegation), deterministische Positionen und Physik | DOM, React |
+| Szene (reine Daten) | `factory/web/neu/stage-graph.mjs` | 2,5D-Graph: Knoten (Figuren, Aufträge, Gilden), Kanten `assignment` (Auftrag → Figur) und `delegation` (Elternauftrag → Kindauftrag), deterministische Positionen und Physik | DOM, React |
 | Zeichen-Schicht | `factory/web/neu/stage-draw.mjs`, `stage-backdrop.mjs` | Canvas-Operationen: Kanten, Knoten, Pakete, Partikel, Raumplatte | Zustand ändern, Daten laden |
 | Bühne (Canvas) | `factory/web/neu/StageCanvas.jsx` | Drei Ebenen (Raumplatte, Graph, Vordergrund), Parallax, Kamera-Feder; meldet Klicks nach oben — die Auswahl selbst besitzt die Scene | Runtime schreiben, eigene fachliche Auswahl |
 | Bühne (Komposition) | `factory/web/neu/Scene.jsx`, `FxLayer.jsx`, `StageBubbles.jsx` | Figuren aus echtem Status, Legende, Auswahl (inkl. synchronisierter externer Job-Auswahl aus `NeuApp`), Quest-Streifen, VN-Leiste; Effekt-PNGs und höchstens zwei Sprechblasen aus aktiven Scheduler-Records | Jobs laden, Status ändern |
@@ -56,7 +56,7 @@ Shell.
 | Scheduler-Zustand | `factory/ui/scheduler-engine.js` | Dedup, `lastAt`, Record-Lebenszyklus, Abbruch, `reconcile`, Reduced/Low Power, Timer, `visualFor`, Snapshot/Subscribe | Runtime-Zustände schreiben, DOM/React |
 | Scheduler-Hooks | `factory/web/neu/use-scheduler.js`, `use-stage-scheduler.js` | Scheduler einmal anlegen, Snapshot per `useSyncExternalStore`; Einspeisung aus Status/Progression/Level/Nachrichten, `reconcile`, Ton/Haptik, `pushFusion` | eigene Animationstimer, erfundene Events |
 | Canvas-Brücke | `factory/web/neu/stage-runtime.mjs` | Snapshot nur bei neuer Version lesen, Partikel/Pakete einmal je Ereignis-ID, Posen je Figur für `stage-draw.mjs` | React-Render, DOM, eigene Timer |
-| Assets | `factory/web/neu/assets.js` | Zentraler `Image`-Cache für Zustandsbilder (nur vier Personas über `avatarPersonaFor`) und FX-PNGs; `imageReady`, `assetFailed` | Bilder erfinden, pro Frame laden |
+| Assets | `factory/web/neu/assets.js` | Zentraler `Image`-Cache für Zustandsbilder (vier Kern-Personas über `avatarPersonaFor`, Jenova über `poolIdFor(role) === 'jenova'` mit `work` → `active`) und FX-PNGs; `imageReady`, `assetFailed` | Bilder erfinden, pro Frame laden |
 | Bewegung | `factory/web/neu/motion.js` | `prefers-reduced-motion` und Leistungsgrenze (fps-Messung) | Zustand ändern |
 | Zustand (lokal) | `factory/web/neu/use-session.mjs`, `settings.mjs`, `chat-model.mjs`, `status-taxonomy.mjs`, `chat-intent.mjs` | Sitzung (localStorage), Einstellungen, Chat-Nachrichtenmodell; Status-Taxonomie und Chat-Absicht als reine Funktionen über den Adapter-Daten | fachliche Wahrheit erfinden |
 | Ansichten | `factory/web/neu/Chat.jsx`, `Queue.jsx`, `Missions.jsx`, `Figures.jsx`, `Fusion.jsx`, `Forum.jsx` | je eine Ansicht der Registry | Runtime-Interna lesen |
@@ -84,17 +84,22 @@ Knoten; Rollen werden nicht zu Sammelknoten zusammengefasst.
   auf dieselbe Person auf.
 - `portraitSrc(role)`, `poolIdFor(role)` — Büste und Pool je Rolle.
 - `CORE` — die fünf Kernfiguren (Shinon, Vannon, Lhytaria, Lillith, Jenova).
-- `avatarPersonaFor(role)` / `AVATAR_ROLES` — Zustandsbilder nur für die vier
-  freigegebenen Personas und ihre Rollen-Aliasse (`orchestrator`/`legacy-shinon`,
+- `avatarPersonaFor(role)` / `AVATAR_ROLES` — Zustandsbilder der vier
+  Kern-Personas und ihre Rollen-Aliasse (`orchestrator`/`legacy-shinon`,
   `main`/`legacy-vannon`, `editor`/`legacy-lhytaria`, `evil-twin`/`legacy-lillith`);
-  alle anderen Rollen liefern `null` und zeigen ihre Büste/ihr Porträt.
+  alle anderen Rollen, auch Jenova, liefern `null` und zeigen ihre Büste/ihr
+  Porträt. `stateAsset` in `assets.js` bindet Jenova separat über
+  `poolIdFor(role) === 'jenova'` an `state-jenova-*-cut.png` (`work` → `active`).
 
-Die Bühne zeigt für jede Rolle eine Büste oder das neutrale Glyph; die
-Zustandsposen der vier Kernfiguren mit Lock (Shinon, Vannon, Lhytaria,
-Lillith) sind über `assets.js` an genau diese Personas gebunden. Jenova hat keinen
-Character-Lock im Store und bleibt beim neutralen Glyph mit Fragezeichen im
-Ring (`cast.js`) — in der Oberfläche kein Prototyp-Porträt, kein geliehenes Gesicht. Eine zweite
-Instanz derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
+Die Bühne zeigt für jede Rolle eine Büste oder ein Porträt; die Zustandsposen
+der vier Kernfiguren mit Lock (Shinon, Vannon, Lhytaria, Lillith) sind über
+`assets.js` an genau diese Personas gebunden. Jenova hat keinen
+Character-Lock im Store, zeigt aber auf Eigentümer-Entscheidung vom
+2026-12-15 ihr Prototyp-Porträt `agent-jenova.png` (`portraitSrc`/
+`portraitById`) und ihre eigenen Zustands-Cuts (`state-jenova-*-cut.png`) in
+Bühne und Charakterkarte; Status `prototype`, siehe `factory/ui/ASSET-CREDITS.md`.
+Eine zweite Instanz derselben Rolle bekommt nicht dasselbe Gesicht (Pool in
+`cast.js`).
 
 **Bausteine:**
 
@@ -180,13 +185,11 @@ wachsen noch schrumpfen ohne `--write`).
 Das sind Kandidaten, keine Ausrede. Neue Arbeit darf sie nicht weiter
 aufblähen; wer sie anfasst, schneidet den berührten Teil heraus.
 
-Der Eintrag `factory/ui/cast.js` wurde von 439 auf 458 nachgezogen, weil
-Commit `c2b59a6` das neutrale Jenova-Glyph ergänzt hat. Der Grund ist
-fachlich belegt: Jenova hat keinen Character-Lock und kein freigegebenes
-Produktionsporträt (AGENTS.md, Abschnitt Assets); das Glyph verhindert ein
-geliehenes Gesicht. Die Datei bleibt ohne Imports, weil `portraits.mjs` sie
-als Browser-Modul über eine Data-URL lädt; die Daten bleiben in einer
-Cast-Quelle. `portraits` und `cast-consistency` prüfen die Regel.
+Der Eintrag `factory/ui/cast.js` steht bei 458 Zeilen (Baseline). Die Datei
+bleibt ohne Imports, weil `portraits.mjs` sie als Browser-Modul über eine
+Data-URL lädt; die Cast-Daten bleiben in einer Quelle. `portraits` und
+`cast-consistency` prüfen die Regeln; Jenovas Prototyp-Porträt und
+Zustands-Cuts sind in `factory/ui/ASSET-CREDITS.md` dokumentiert.
 
 ## Qualitäts-Gates
 
