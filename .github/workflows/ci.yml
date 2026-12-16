@@ -162,6 +162,8 @@ jobs:
         run: npm run test:ui
       - name: Mockup-Messlauf
         run: npm run test:mockup
+      - name: Mockup-Szenario (Seed, variabel statt Drehbuch)
+        run: npm run test:mockup -- --seed 1404 --out artifacts/mockup-seed
       - name: Bericht sichern
         if: always()
         uses: actions/upload-artifact@v4
