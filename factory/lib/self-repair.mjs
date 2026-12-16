@@ -217,6 +217,11 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
   // contract_error): beides ist fortsetzbare Arbeit, kein Endurteil.
   // Provider-/Auth-/Kapazitaetsfehler (3/90/91/93/94) bleiben aussen vor.
   const open96 = ['blocked', 'complete_with_errors'].includes(String(job.state || '')) && Number(job.exit) === 96
+  // Ein Manager-Block (Delegationslimit, Kind-Fehler, Warte-Timeout) ist ein
+  // Ergebnis seiner Kette, keine offene Arbeit: Der autonome Sweep wuerde sonst
+  // einen Ersatz-Manager starten, den Deckel umgehen und den Agentenstatus
+  // ueberschreiben. Manager-Reparaturen laufen ueber Parent und Wake-Pfad.
+  if (open96 && MANAGER_ROLES.has(String(job.role || '').toLowerCase())) return null
   const contractFailed = ['failed', 'complete_with_errors'].includes(String(job.state || ''))
     && [95, 88].includes(Number(job.exit))
     && Boolean(String(job.contract_error || '').trim())
@@ -335,7 +340,7 @@ export async function sweepOpenContinuations({ limit = 3 } = {}) {
   // Rueckstau-Schutz: Bei tiefer Queue keine neuen Fortsetzungen spawnen,
   // sonst waechst der Rueckstau schneller als die Worker abarbeiten.
   const depthNow = mapStores(() => get(`SELECT COUNT(*) AS n FROM jobs WHERE state IN ('queued', 'waiting')`)?.n || 0).reduce((sum, hit) => sum + Number(hit?.value || 0), 0)
-  if (depthNow > 30) { await trace('continuation.backpressure', { depth: depthNow, quelle: source }); return { queued: 0, deferred: depthNow } }
+  if (depthNow > 30) { await trace('continuation.backpressure', { depth: depthNow, quelle: 'heartbeat_sweep' }); return { queued: 0, deferred: depthNow } }
   let queued = 0; const hits = mapStores(() => all(
     // Neueste zuerst, Erledigtes per SQL ausgeschlossen: frische Fehlschlaege verhungern sonst hinter Altlast.
     `SELECT id FROM jobs

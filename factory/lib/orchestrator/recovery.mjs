@@ -137,18 +137,22 @@ function sweepOrphanChildren(out, budget) {
   }
 }
 
-// 3. Stale Wait: eine Wartemarke auf einem Job, der nicht mehr wartet, ist
-// eine Zeile, die den naechsten Wake falsch adressiert.
+// 3. Stale Wait: eine Wartemarke auf einem terminalen Job ist eine Zeile,
+// die den naechsten Wake falsch adressiert. Auf queued/running bleibt sie
+// stehen: der Wake setzt den Manager auf queued und der gestartete Resume-Turn
+// liest Runden und Handoff erst danach aus `job_waits`. Ein Sweep in diesem
+// Fenster wuerde den Rundenstand loeschen und den Manager wie Runde 1 starten.
 function sweepStaleWaits(out, budget) {
   const staleWaits = all(
     `SELECT w.job_id FROM job_waits w JOIN jobs_active j ON j.id = w.job_id
-      WHERE j.state <> 'waiting' LIMIT ?`,
+      WHERE j.state IN (${TERMINAL_PARENTS.map(() => '?').join(',')}) LIMIT ?`,
+    ...TERMINAL_PARENTS,
     Math.max(1, budget - out.actions),
   )
   for (const row of staleWaits) {
     if (out.actions >= budget) break
     run('DELETE FROM job_waits WHERE job_id = ?', row.job_id)
-    recordRecovery('stale_wait', row.job_id, 'Job ist nicht waiting', 'delete', 'wait entfernt')
+    recordRecovery('stale_wait', row.job_id, 'Job ist terminal', 'delete', 'wait entfernt')
     out.waits += 1
     out.actions += 1
   }
