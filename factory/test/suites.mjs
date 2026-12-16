@@ -376,7 +376,7 @@ export const NATIVE_SUITES = [
   { key: 'capabilities', script: 'capabilities.mjs', estMs: 142 },
   // Delegationsregeln: Rolle gegen Rolle, Ablehnung ohne Session.
   //     07.12.2026 nachgemessen: ~809 ms.
-  { key: 'hierarchy', script: 'hierarchy.mjs', estMs: 809 },
+  { key: 'hierarchy', script: 'hierarchy.mjs', estMs: 8000 },
   // Sessions ohne HTTP: Retired-Guard, Close, Rebudge. Die HTTP-Sicht ist
   // `sessionApi`; hier bleibt die Domaenenschicht.
   //     07.12.2026 nachgemessen: ~310 ms.

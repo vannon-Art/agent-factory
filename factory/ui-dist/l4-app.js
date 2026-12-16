@@ -12627,7 +12627,9 @@ function sr({ status: e, scheduler: t, reduced: n, lowPower: r, selectedId: i, s
 					a.speakingId === t.toId && (a.speakingId = null), a.packets.splice(e, 1);
 				}
 			}
-			if (a.selectedEdge = f.current, !(a.packets.length > 0 || a.particles.length > 0 || a.visuals.size > 0 || a.pointer.active || Math.abs(m.vx) + Math.abs(m.vy) > .01 || Math.abs(m.targetZoom - m.zoom) > .001 || Math.abs(m.targetX - m.x) > .5 || Math.abs(m.targetY - m.y) > .5 || a.graph.nodes.some((e) => e.pulseScale && Math.abs(e.pulseScale - 1) > .01))) {
+			a.selectedEdge = f.current;
+			let C = !g.current && !r && a.graph.nodes.some((e) => e.state === "laeuft" || e.state === "wartet" || e.state === "blockiert");
+			if (!(!a.paintedOnce || C || a.packets.length > 0 || a.particles.length > 0 || a.visuals.size > 0 || a.pointer.active || Math.abs(m.vx) + Math.abs(m.vy) > .01 || Math.abs(m.targetZoom - m.zoom) > .001 || Math.abs(m.targetX - m.x) > .5 || Math.abs(m.targetY - m.y) > .5 || a.graph.nodes.some((e) => e.pulseScale && Math.abs(e.pulseScale - 1) > .01))) {
 				if (y += 1, a.windowStart ||= e, e - a.windowStart >= 2e3) {
 					let t = (e - a.windowStart) / 1e3;
 					a.lastStats = {
@@ -12640,8 +12642,8 @@ function sr({ status: e, scheduler: t, reduced: n, lowPower: r, selectedId: i, s
 				return;
 			}
 			Un(i, a, u, p, a.pointer);
-			let C = a.tickAt ? Math.min(1, (e - a.tickAt) / 1200) : 1;
-			if (i.save(), i.translate(-m.x * m.zoom, -m.y * m.zoom), i.scale(m.zoom, m.zoom), Qn(i, a, C, g.current), tr(i, a), er(i, a, C, d.current, g.current, r), i.restore(), nr(i, a, u, p, l), y += 1, l > .02 && (b += 1), a.windowStart ||= e, e - a.windowStart >= 2e3) {
+			let w = a.tickAt ? Math.min(1, (e - a.tickAt) / 1200) : 1;
+			if (i.save(), i.translate(-m.x * m.zoom, -m.y * m.zoom), i.scale(m.zoom, m.zoom), Qn(i, a, w, g.current), tr(i, a), er(i, a, w, d.current, g.current, r), a.paintedOnce = !0, i.restore(), nr(i, a, u, p, l), y += 1, l > .02 && (b += 1), a.windowStart ||= e, e - a.windowStart >= 2e3) {
 				let t = (e - a.windowStart) / 1e3;
 				a.lastStats = {
 					fps: Math.round(y / t),

@@ -82,7 +82,7 @@ globalThis.fetch = async (url, init = {}) => {
 const { measurePrompt, printPromptTable } = await import('./benchmark-prompt.mjs')
 const { init, shutdown } = await import('./lib/orchestrator.mjs')
 const { createSession } = await import('./lib/session-repo.mjs')
-const { run, get } = await import('./lib/db.mjs')
+const { run, get, findRowStoreId, withWorkspace } = await import('./lib/db.mjs')
 
 const now = new Date().toISOString()
 // Pool-Auswahl ist Betreiberentscheidung, nicht Fetch-Ergebnis: genau eine
@@ -102,11 +102,17 @@ const submittedAt = Date.now()
 let job = null
 let terminalAt = 0
 await init()
+// Der Parent-Job laeuft nach der Migration im Workspace-Store; aus der
+// globalen DB gelesen bliebe sein Zustand fuer immer offen (`unbekannt`).
+const benchmarkStore = findRowStoreId('jobs', 'id', 'stage-parent')
+const readParent = () => benchmarkStore === null
+  ? get("SELECT id, state, exit, contract FROM jobs WHERE id = 'stage-parent'")
+  : withWorkspace(benchmarkStore, () => get("SELECT id, state, exit, contract FROM jobs WHERE id = 'stage-parent'"))
 const stageRows = []
 let sseFrames = 0
 try {
   while (Date.now() < deadline) {
-    job = get("SELECT id, state, exit, contract FROM jobs WHERE id = 'stage-parent'")
+    job = readParent()
     if (job && ['complete', 'done', 'failed', 'blocked', 'cancelled', 'invalid_contract'].includes(job.state)) { terminalAt = Date.now(); break }
     await new Promise((resolve) => setTimeout(resolve, 150))
   }

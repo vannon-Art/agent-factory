@@ -265,9 +265,8 @@ try {
 
   // Der Rueckweg: ein blockierender Befund wird als Reparaturjob eingeordnet,
   // mit `replaces_job_id` auf den blockierten Job. Genau einer pro Block.
-  // Weg 2 (Auto-Reparatur) braucht ein Opt-in — sonst entsteht erst eine
-  // Freigabe-Anfrage (Weg 1). Der Pending-Fall steht in job-contract.mjs;
-  // hier wird der sofortige Reparaturweg ueber config.autoRepair geprueft.
+  // Die Fortsetzung ist autonomer Normalfall (kein Opt-in, keine
+  // Freigabe-Frage); hier wird der Reparaturweg geprueft.
   const { createSession } = await import('../lib/session-repo.mjs')
   const { queueBlockedRepairs } = await import('../lib/self-repair.mjs')
   const { config } = await import('../lib/store.mjs')

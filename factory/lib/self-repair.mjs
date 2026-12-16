@@ -10,10 +10,9 @@ import { MANAGER_ROLES, dispatchJobs } from './dispatch.mjs'
 import { enqueue } from './job-queue.mjs'
 import { HIERARCHY, RELEASE_SCOPES, WRITE_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
 import { blockingFindings } from './domain/contract.mjs'
-import { trace } from './trace.mjs'
-import { config } from './store.mjs'
-import { getWorkspace } from './workspaces.mjs'
-import { requestPermission } from './factory-tool.mjs'
+import { trace } from './trace.mjs'; import { config } from './store.mjs'
+import { getWorkspace } from './workspaces.mjs'; import { requestPermission } from './factory-tool.mjs'
+import { hasWorkCapability } from './capabilities.mjs'
 
 export { runApprovedTest } from './self-repair/test-exec.mjs'
 
@@ -74,9 +73,10 @@ async function createRepair(target, context, text) {
   return { ...job, replacesJobId: target.id }
 }
 
-// Auto-Reparatur ist Opt-in (Audit Weg 2): Konfig-Schalter (`autoRepair`),
-// Env (`FACTORY_AUTO_REPAIR=1`) oder Schreibrecht im Workspace der Session.
-// Sonst fragt die Runtime zuerst — Weg 1 (Freigabe) steht vor Weg 2 (Automatik).
+// Eigenstaendige Jobs setzen sich autonom fort (kein Opt-in, keine
+// Freigabe-Frage); Kinder unter einem Manager bleiben im Opt-in des
+// Managers (session workspace schreibbar oder Konfig/Env). Grenzen
+// bleiben Tiefe (max. 3), Dedup und der Abbruch-Wunsch am Job selbst.
 function repairAutoAllowed(sessionId) {
   if (config.autoRepair === true || process.env.FACTORY_AUTO_REPAIR === '1') return true
   try {
@@ -84,7 +84,6 @@ function repairAutoAllowed(sessionId) {
     const ws = session?.workspace ? getWorkspace(session.workspace) : null
     return ws?.readOnly === false
   } catch {
-    // Workspace unlesbar: keine Auto-Freigabe, die Frage steht.
     return false
   }
 }
@@ -268,7 +267,7 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
   // genau diesen Arbeitsbaum (schreibbarer Workspace oder Repo-Bindung) —
   // sie traegt die Fortsetzung wie das Session-Opt-in. Ohne sie bliebe ein
   // Repo-Job ganz ohne Session fuer immer offen stehen.
-  if (!repairAutoAllowed(job.session_id) && !approvals.includes('edit')) {
+  if (job.parent_id && !repairAutoAllowed(job.session_id) && !approvals.includes('edit')) {
     await traceApprovalPendingOnce('continuation.approval_pending', job.id, { role: job.role, quelle: source })
     return null
   }
@@ -286,8 +285,8 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
       ...boardTasks.map((entry, index) => `${index + 1}. ${entry}`),
       board.handoff ? `Uebergabe des Vorgaengers: ${String(board.handoff)}` : ''].filter(Boolean).join('\n')
     : ''
-  const grund = contractFailed
-    ? `Fortsetzung von ${job.id} nach Vertragsfehler (Exit ${job.exit}): Der Contract war ungueltig (${String(job.contract_error).slice(0, 300)}). Korrigiere die Contract-Ausgabe (valides JSON nach CONTRACT:) und liefere Patch plus Evidenz erneut ab.`
+  const canWrite = hasWorkCapability(job.role, null), grund = contractFailed
+    ? `Fortsetzung von ${job.id} nach Vertragsfehler (Exit ${job.exit}): Der Contract war ungueltig (${String(job.contract_error).slice(0, 300)}). Korrigiere die Contract-Ausgabe (valides JSON nach CONTRACT:) und liefere ${canWrite ? 'Patch plus Evidenz' : 'den korrigierten Bericht mit Evidenz (keine Dateiänderung, deine Rolle ist read-only)'} erneut ab.`
     : `Fortsetzung von ${job.id} nach Rundenlimit (Exit 96): Die Arbeit ist offen, nicht gescheitert.`
   const baseInput = {
     role: job.role,
@@ -296,8 +295,8 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
       boardText || `Ursprungsauftrag: ${String(job.task || '').slice(0, 2000)}`,
       preview ? `Vorarbeit des Vorgaengers:\n${preview}` : '',
       boardText
-        ? 'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Lies nur die Stellen, die du fuer die Ersetzung brauchst — keine erneute Grundanalyse, keine Volllektüre von Tests oder Beispielen ohne Anlass.'
-        : 'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Keine erneute Grundanalyse ohne Anlass.',
+        ? (canWrite ? 'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Lies nur die Stellen, die du fuer die Ersetzung brauchst — keine erneute Grundanalyse, keine Volllektüre von Tests oder Beispielen ohne Anlass.' : 'Liefere jetzt den korrigierten Bericht mit gültigem Contract und Evidenz ab. Keine Dateiänderung — deine Rolle ist read-only. Lies nur die Stellen, die du für die Korrektur brauchst — keine erneute Grundanalyse, keine Volllektüre von Tests oder Beispielen ohne Anlass.')
+        : (canWrite ? 'Schreibe jetzt die eigentliche Aenderung (Patch) und liefere den Contract mit Evidenz ab. Keine erneute Grundanalyse ohne Anlass.' : 'Liefere jetzt den korrigierten Bericht mit gültigem Contract und Evidenz ab. Keine Dateiänderung — deine Rolle ist read-only. Keine erneute Grundanalyse ohne Anlass.'),
     ].filter(Boolean).join('\n').slice(0, 8000),
     context: [
       `Vorgaenger ${job.id} (${job.role}, ${contractFailed ? `Vertragsfehler/${job.exit}` : 'blocked/96'}, Generation ${depth + 1}/${MAX_OPEN_CONTINUATIONS}).`,

@@ -1354,8 +1354,8 @@ export const REQUIRED = {
     "hierarchy.repair_child",
     "hierarchy.repair_not_failed",
     "hierarchy.roles",
+    "hierarchy.run_test_by_role",
     "hierarchy.run_test_node_check",
-    "hierarchy.run_test_requires_approval",
     "hierarchy.run_test_sandbox",
     "hierarchy.run_test_secret_isolated",
     "hierarchy.run_test_wrong_role",
@@ -2528,7 +2528,7 @@ export const REQUIRED = {
     "responsive.target",
   ],
   "restartResume": [
-    "continuation.approval_pending_once",
+    "continuation.auto_by_default",
     "continuation.complete_with_errors96_spawned",
     "continuation.completed_successor_resolves",
     "continuation.contract95_spawned",
@@ -3106,6 +3106,14 @@ export const REQUIRED = {
     "skills.specialization_editor_design_vs_engine",
     "skills.specialization_role_catalogs",
     "skills.telemetry_persists_specialization_and_exposes_ui_fields",
+  ],
+  "stageRuntime": [
+    "stage.all_seven_have_events",
+    "stage.db_persisted",
+    "stage.job_completes",
+    "stage.prompt_table_present",
+    "stage.sse_replay_delivers_events",
+    "stageRuntime",
   ],
   "statusTable": [
     "exit.capacity_is_3",

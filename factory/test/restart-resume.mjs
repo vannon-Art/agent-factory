@@ -250,21 +250,13 @@ try {
     insertJob(run, 'job-done-chain-2', { state: 'complete', exit: 0, replaces_job_id: 'job-done-chain-1', approvals: '["edit"]' })
     const resolved = await queueOpenContinuation('job-done-chain-1')
     ok('continuation.completed_successor_resolves', resolved === null, String(resolved?.id || 'null'))
-    // Sweep-Takt: Dieselbe ausstehende Freigabe traegt nur einmal je
-    // Prozess einen Trace, nicht alle 30 s einen neuen (live gesehen:
-    // Phantom-Zeilen in der Debug-Uebersicht).
-    const { bus } = await import('../lib/trace.mjs')
-    const pendingSeen = []
-    const onEv = (e) => { if (e?.type === 'continuation.approval_pending' && (e?.data?.jobId || e?.jobId) === 'job-pending-trace-1') pendingSeen.push(e) }
-    bus.on('event', onEv)
-    storeMod.config.autoRepair = false
+    // Kein Opt-in mehr: ein offener Job ohne Freigaben setzt sich von
+    // selbst fort (Blocker entfernt statt umgangen); ein zweiter Anruf
+    // deduped auf denselben Nachfolger, statt einen neuen zu spawnen.
     insertJob(run, 'job-pending-trace-1', { state: 'blocked', exit: 96, approvals: '[]' })
-    const pendingRow = job(get, 'job-pending-trace-1')
-    const pendingFirst = await queueOpenContinuation('job-pending-trace-1')
-    await queueOpenContinuation('job-pending-trace-1')
-    bus.off('event', onEv)
-    storeMod.config.autoRepair = true
-    ok('continuation.approval_pending_once', pendingSeen.length === 1, `seen=${pendingSeen.length} row=${pendingRow?.state}/${pendingRow?.exit} first=${pendingFirst?.id || 'null'}`)
+    const autoFirst = await queueOpenContinuation('job-pending-trace-1')
+    const autoAgain = await queueOpenContinuation('job-pending-trace-1')
+    ok('continuation.auto_by_default', Boolean(autoFirst?.id) && autoAgain?.deduped === true && autoAgain?.id === autoFirst?.id, `first=${autoFirst?.id || 'null'} again=${autoAgain?.id || 'null'}`)
     insertJob(run, 'job-done-1', { state: 'complete', exit: 0 })
     const none = await queueOpenContinuation('job-done-1')
     ok('continuation.ignores_terminal_done', none === null, String(none?.id || 'null'))

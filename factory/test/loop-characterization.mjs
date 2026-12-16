@@ -65,18 +65,18 @@ insertJob('parent-1', 'team-lead', 'waiting')
 insertJob('child-1', 'editor', 'running', 'parent-1')
 configureManager({ pump: () => {} })
 
-const blockedWake = await wakeParent('parent-1', 'characterization')
+const blockedWake = await wakeParent('parent-1', 'child_end')
 ok('wake.blocked_by_active_child',
   blockedWake === false && get("SELECT state FROM jobs WHERE id = 'parent-1'")?.state === 'waiting',
   `woke=${blockedWake}`)
 
 run("UPDATE jobs SET state = 'complete', status = 'complete', exit = 0, finished_at = ? WHERE id = 'child-1'", at)
-const woke = await wakeParent('parent-1', 'characterization')
+const woke = await wakeParent('parent-1', 'child_end')
 ok('wake.resumes_once',
   woke === true && get("SELECT state FROM jobs WHERE id = 'parent-1'")?.state === 'queued',
   `woke=${woke}`)
 
-const wokeAgain = await wakeParent('parent-1', 'characterization')
+const wokeAgain = await wakeParent('parent-1', 'child_end')
 ok('wake.idempotent',
   wokeAgain === false && get("SELECT state FROM jobs WHERE id = 'parent-1'")?.state === 'queued',
   `woke=${wokeAgain}`)

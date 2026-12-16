@@ -42,7 +42,7 @@ try {
   // read_session_note ist Lesen des eigenen Session-Kontexts (auch archivierter
   // Notizen) und deshalb fuer jede Rolle erlaubt; die Session-Grenze prueft der
   // Handler, nicht die Rollenliste. Kein Schreibwerkzeug, kein Dispatch.
-  ok('hierarchy.test_agent_readonly', JSON.stringify([...testAgentTools].sort()) === JSON.stringify(['list_dir', 'read_file', 'read_session_note', 'run_test', 'search_code']), JSON.stringify(testAgentTools))
+  ok('hierarchy.test_agent_readonly', JSON.stringify([...testAgentTools].sort()) === JSON.stringify(['github_issue', 'github_issues', 'list_dir', 'read_file', 'read_session_note', 'run_test', 'search_code']), JSON.stringify(testAgentTools))
   const { loadRole } = await import('../lib/roles.mjs')
   const testAgentPrompt = (await loadRole('test-agent')).text
   const normalizedPrompt = testAgentPrompt.replace(/\s+/g, ' ')
@@ -134,7 +134,8 @@ try {
     new Date().toISOString(),
     session.id,
   )
-  await rejects('hierarchy.run_test_requires_approval', () => execTool('run_test', { suite: 'node-check', path: 'factory/test/hierarchy.mjs' }, { role: 'test-agent', jobId: 'job-test-agent', workspaceRoot: ROOT }), 'Freigabe test-exec fehlt')
+  const checkByRole = await execTool('run_test', { suite: 'node-check', path: 'factory/test/hierarchy.mjs' }, { role: 'test-agent', jobId: 'job-test-agent', workspaceRoot: ROOT })
+  ok('hierarchy.run_test_by_role', checkByRole?.suite === 'node-check' && checkByRole?.exit === 0, JSON.stringify(checkByRole).slice(0, 160))
   run('UPDATE jobs SET approvals = ? WHERE id = ?', JSON.stringify(['test-exec']), 'job-test-agent')
   const checked = await execTool('run_test', { suite: 'node-check', path: 'factory/test/hierarchy.mjs' }, { role: 'test-agent', jobId: 'job-test-agent', workspaceRoot: ROOT })
   ok('hierarchy.run_test_node_check', checked.exit === 0 && checked.sandbox === 'syntax-only', JSON.stringify({ exit: checked.exit, command: checked.command }))

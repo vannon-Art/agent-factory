@@ -190,11 +190,15 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, selectedId, 
       // Kanten-Highlight kommt aus dem Prop der Scene (eine Wahrheit);
       // der Loop schreibt ihn nur in den Zeichen-State.
       state.selectedEdge = selectedEdgeRef.current
-      // Leerlauf-Skip: Nichts zeichnen, wenn nichts lebt — keine Pakete,
+      // Leerlauf-Skip: Nichts zeichnen, wenn nichts lebt und schon gemalt wurde — keine Pakete,
       // keine Partikel, keine aktiven Choreografien, ruhende Kamera,
       // kein Finger. Der naechste echte Poll/Eingriff weckt das Bild
       // von selbst; der letzte Frame bleibt stehen statt zu flackern.
-      const busy = state.packets.length > 0 || state.particles.length > 0
+      // Laufende Arbeit haelt die Buehne dagegen lebendig: Bob und Puls
+      // sind die sichtbare Arbeit, ihr Einfrieren liest sich als Stillstand.
+      const looping = !reducedRef.current && !lowPower
+        && state.graph.nodes.some((n) => n.state === 'laeuft' || n.state === 'wartet' || n.state === 'blockiert')
+      const busy = !state.paintedOnce || looping || state.packets.length > 0 || state.particles.length > 0
         || state.visuals.size > 0 || state.pointer.active
         || Math.abs(camera.vx) + Math.abs(camera.vy) > 0.01
         || Math.abs(camera.targetZoom - camera.zoom) > 0.001
@@ -224,6 +228,7 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, selectedId, 
       drawEdges(ctx, state, tick, reducedRef.current)
       drawPackets(ctx, state)
       drawNodes(ctx, state, tick, selectedRef.current, reducedRef.current, lowPower)
+      state.paintedOnce = true
       ctx.restore()
       drawForeground(ctx, state, width, height, dt)
 
