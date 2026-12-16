@@ -125,3 +125,46 @@ Tokenzahlen je nach Schema/Version unterschiedlich ausgewiesen.
   Upstream-Push/Merge bleibt Freigabe-Sache.
 - Mock-Suiten belegen Mechanik, nie Real-World-Faehigkeit; als
   Beweis zaehlen nur Live-Laeufe mit frischem Klon-Verify.
+
+## 9. Haertungsrunde 2026-12-16 (Fortschreibung)
+
+- **Luecke 2 behoben**: `GET /api/github/issues?repo=owner/repo`
+  (Liste mit state/labels/q/limit) und
+  `GET /api/github/issues/:nummer?repo=owner/repo` haengen in
+  `factory/server/routes/github.mjs` an den vorhandenen
+  `listIssues`/`getIssue` aus `lib/github/api.mjs`. Fehlerformen:
+  400 `bad_request` ohne/bei kaputtem Repo-Namen, 409 `conflict`
+  bei ungueltiger Nummer oder Pull Request, GitHub-Fehler als
+  `github_rate_limited`/`github_unauthorized`. Lesen ist mit
+  Verbindung tokenisiert, ohne Verbindung anonym fuer oeffentliche
+  Repos (`allowAnonymous` der API-Schicht).
+- **Luecke 3 behoben**: `gitAuthArgs(token)` liegt zentral in
+  `factory/lib/github/git.mjs`; Clone, `syncRepo`-Fetch,
+  `ensureFactoryBranch`-Fetch und `pushRepoBranch` reichen den
+  Verbindungstoken jetzt ueber denselben Header-Weg durch.
+- **Vorbestehender Fehler `fremdRepo` behoben**: Unbekanntes Repo
+  (`nope/nope`) warf beim anonymen Clone `conflict` statt des von
+  der Suite erwarteten `bad_request` mit `feld: repo`. Jetzt wird
+  ein Git-404 (`Repository not found`) als Eingabefehler am
+  Repo-Feld klassifiziert; Netz-/Auth-Fehler bleiben `conflict`
+  (`service.mjs` in `ensureRepoByName`).
+- **OAuth im Produkt verdrahtet**: Das Backend (Start/Callback,
+  gh-Import, Disconnect, DB-Token) war vollstaendig vorhanden,
+  eine Oberflaeche fehlte. Die Technik-Ansicht zeigt jetzt eine
+  GitHub-Sektion aus `/api/github/status`: Login + Repo-Zahl und
+  Trennen bei Verbindung; Freigabe-Knopf bei konfiguriertem OAuth;
+  ehrlicher Hinweis mit Callback-URL und fehlenden
+  `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` sonst. Browser-Beleg:
+  `docs/evidence/haertung/github-oauth-sektion-2026-12-16.png`
+  (Worktree-Daemon, unkonfigurierter Zustand, beide Aktionen
+  korrekt deaktiviert).
+- **OAuth-Stand**: `configured=false`, solange keine
+  Client-Credentials in einer Env-Schicht liegen (dynamisch per
+  `resolveEnv` gelesen, kein Neustart noetig). Alternative ohne
+  OAuth-App: `gh auth login` auf dem Server, dann gh-Import.
+  Anonym bleibt das GitHub-Ratelimit ueber die geteilte Egress-IP
+  ein echter Blocker (Live-Probe: 429 `github_rate_limited`).
+- Gates dieser Runde: GitHub-Scope 131/131 gruen inkl. fuenf
+  neuer Pflichtfaelle im Manifest; Fast-Scope 234/234 vor dem
+  fremdRepo-Fix (der Fix selbst ist durch den GitHub-Scope
+  abgedeckt).
