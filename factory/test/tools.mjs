@@ -192,6 +192,26 @@ ok('tools.read_file_too_large_names_alternative',
       { role: 'code-researcher', agentId: 'agent-other', workspaceRoot: TREE, factoryWorktree: TREE })
   } catch { unlistedDenied = true }
   ok('capability.exec_shell_unlisted_denied', unlistedDenied === true)
+  // Angebot = Ausfuehrung: dieselbe Identitaet, die shell laufen laesst, darf
+  // schreiben. Der Gate darf die Rolle nicht mehr fest auf editor klemmen.
+  let capableWriteDenied = false
+  let capableWriteResult = null
+  try {
+    capableWriteResult = await execTool('write_file', { path: 'capable-write.txt', content: 'work\n' },
+      { role: 'code-researcher', agentId: 'agent-capable-1', workspaceRoot: TREE, factoryWorktree: TREE })
+  } catch { capableWriteDenied = true }
+  ok('capability.exec_write_file_listed_agent_runs',
+    capableWriteDenied === false && !capableWriteResult?.error,
+    capableWriteDenied ? 'geworfen' : JSON.stringify(capableWriteResult).slice(0, 120))
+  let unlistedWriteDenied = false
+  let unlistedWriteCreated = false
+  try {
+    await execTool('write_file', { path: 'unlisted-write.txt', content: 'x\n' },
+      { role: 'code-researcher', agentId: 'agent-other', workspaceRoot: TREE, factoryWorktree: TREE })
+  } catch { unlistedWriteDenied = true }
+  try { await stat(path.join(TREE, 'unlisted-write.txt')); unlistedWriteCreated = true } catch {}
+  ok('capability.exec_write_file_unlisted_denied', unlistedWriteDenied === true && !unlistedWriteCreated,
+    `denied=${unlistedWriteDenied} created=${unlistedWriteCreated}`)
   delete process.env.FACTORY_CAPABLE_AGENTS
 }
 

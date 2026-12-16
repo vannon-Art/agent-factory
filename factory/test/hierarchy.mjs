@@ -47,7 +47,7 @@ try {
   const testAgentPrompt = (await loadRole('test-agent')).text
   const normalizedPrompt = testAgentPrompt.replace(/\s+/g, ' ')
   ok('hierarchy.test_agent_prompt', normalizedPrompt.includes('Sandbox') && normalizedPrompt.includes('run_test') && !normalizedPrompt.includes('test-exec'), 'Test-Agent-Prompt nennt die Sandbox als Grenze statt einer Freigabe')
-  await rejects('hierarchy.test_agent_write_rejected', () => execTool('write_file', { path: 'factory/test/.hierarchy-test/blocked.txt', content: 'x' }, { role: 'test-agent' }), 'Schreibwerkzeug nur fuer editor')
+  await rejects('hierarchy.test_agent_write_rejected', () => execTool('write_file', { path: 'factory/test/.hierarchy-test/blocked.txt', content: 'x' }, { role: 'test-agent' }), 'write_file blockiert')
   const basherPrompt = (await loadRole('basher')).text.replace(/\s+/g, ' ')
   ok('hierarchy.basher_prompt', !basherPrompt.includes('run_command') && !basherPrompt.includes('## Ausgeführt'), 'Basher-Prompt behauptet keine Ausfuehrung')
   const prompts = await Promise.all(['orchestrator', 'department-manager', 'team-lead'].map((role) => readFile(path.join(ROOT, 'factory', 'roles', `${role}.txt`), 'utf8')))

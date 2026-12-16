@@ -6,6 +6,7 @@
 import path from 'node:path'; import { isProtectedPath, isWriteProtectedPath, normalizeRelative } from './paths.mjs'
 import { factoryWorktreeGuard } from './write-guard.mjs'
 import { MANAGER_ROLES, RELEASE_SCOPES, WRITE_ROLES } from './domain/hierarchy.mjs'
+import { hasWorkCapability } from './capabilities.mjs'
 import { RIGHT_PRIORITY, PATH_SCOPED_RIGHTS, decisiveRight, parseRightPaths, pathInAreas, rightClassOf } from './mission/tool-rights.mjs'
 import { parsePreflight } from './mission/preflight.mjs'
 import { SHELL_TOOLS, shellDenialReason } from './shell-policy.mjs'
@@ -203,6 +204,15 @@ async function rightsVerdict({ tool, args = {}, context = {} } = {}) {
   }
 }
 
+// Schreibberechtigung: Rolle oder tatsaechliche Agenten-Identitaet.
+// Eine zweite, nur rollenbasierte Probefrage waere eine zweite Wahrheit ueber
+// dieselbe Berechtigung und liess Werkzeuge verweigern, die angeboten werden.
+function canWrite(role, context = {}) {
+  if (WRITE_ROLES.has(role)) return true
+  if (role === 'host' && context.hostAdapter === true) return true
+  return hasWorkCapability(role, context.agentId)
+}
+
 const PRE_GUARDS = [
   {
     name: 'rolle-werkzeug',
@@ -210,9 +220,12 @@ const PRE_GUARDS = [
       const role = String(context.role || '').toLowerCase()
       if (!KNOWN_TOOLS.has(tool)) return deny(`unbekanntes Werkzeug: ${tool}`)
       if (!role) return deny('Rolle fehlt; ohne Rolle gibt es kein Werkzeug')
-      const mayWrite = WRITE_ROLES.has(role) || (role === 'host' && context.hostAdapter === true)
+      // Schreibberechtigung kommt aus der Rolle oder aus der tatsaechlichen
+      // Agenten-Identitaet (Work-Capability). Beides muss dasselbe Kriterium
+      // sein, sonst wird ein Werkzeug angeboten und im Gate verdeckt verweigert.
+      const mayWrite = canWrite(role, context)
       if (WRITE_TOOLS.has(tool) && !mayWrite) {
-        return deny(`Schreibwerkzeug nur fuer editor, nicht fuer ${role}`)
+        return deny(`Schreibwerkzeug ohne Berechtigung fuer ${role} (Rolle oder Agenten-Identitaet)`)
       }
       if (TEST_TOOLS.has(tool) && role !== 'test-agent') {
         return deny(`run_test nur fuer test-agent, nicht fuer ${role}`)
@@ -258,7 +271,13 @@ const PRE_GUARDS = [
       // Der Host-Adapter ist keine Daemon-Rolle und hat keinen Job-Kontext.
       const role = String(context.role || '').toLowerCase()
       if (role === 'host' && context.hostAdapter === true) return allow()
-      if (!WRITE_ROLES.has(role)) return allow() // Rolle selbst sperrt bereits
+      // Gleiches Kriterium wie im Werkzeug-Gate: Rolle oder Work-Capability.
+      if (!canWrite(role, context)) return allow() // Rolle/Identitaet sperrt bereits
+      // Eine Work-Capability ist selbst die Freigabe: Wer sie traegt, darf
+      // schreiben, ohne einen zusätzlichen release_job-Schritt. Der alte
+      // Fixpoint "nur editor" widersprach dem Angebot und verweigerte das
+      // Schreiben, das das Modell sehen konnte.
+      if (!WRITE_ROLES.has(role)) return allow()
       const approvals = Array.isArray(context.approvals) ? context.approvals : []
       if (approvals.includes('edit')) return allow()
       // Die Mission hat die Schreibentscheidung vor dem Lauf getroffen: mit Pfad,
@@ -273,6 +292,11 @@ const PRE_GUARDS = [
       // Ein Recht, das den Pfad nicht deckt, nennt den Grund — nicht die
       // allgemeine Erinnerung an `release_job`.
       if (verdict.state === 'deny' && verdict.right === 'write') return deny(verdict.reason)
+      // Kein Rechteblock (Altbestand oder Auftrag ohne Mission): die
+      // Work-Faehigkeit selbst ist die Freigabe. Sonst wuerde ein gelisteter
+      // Agent angeboten bekommen, was der Guard verdeckt verweigert — und
+      // der Editor ohne Mission koennte ueberhaupt nicht schreiben.
+      if (verdict.state === 'absent') return allow()
       return deny('Schreibfreigabe edit fehlt: erst release_job mit scope "edit" (nur editor), dann schreiben')
     },
   },
