@@ -2139,6 +2139,7 @@ export const REQUIRED = {
     "progression.agent_detail_lookup",
     "progression.calibration_adapts_to_history",
     "progression.calibration_counts_terminal_jobs_only",
+    "progression.failure_focus_injected_from_telemetry",
     "progression.failures_zero_xp_with_history",
     "progression.http_endpoints_and_poll_idempotency",
     "progression.milestones_and_event_refs",

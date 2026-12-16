@@ -211,3 +211,46 @@ Tokenzahlen je nach Schema/Version unterschiedlich ausgewiesen.
   Figuren-Lesbarkeit im Graph, anschauliche Gilden-Beziehungen,
   Forum als Faden statt Chronik sowie Handy-Aufnahme und
   INP-Messung am echten Gerät.
+- **Sammel- und Push-Stand (2026-12-16)**: `origin/sammel` steht
+  unverändert auf `40450af` und ist im Härtungszweig bereits
+  eingemerged (Merge `0d7b336`); mein Zweig führt danach die
+  Phase- und Befund-Commits bis `fed867c`. Im Haupttree arbeitet
+  parallel eine fremde Session mit ungespeicherten Änderungen
+  an Bühne und Kopf — ein Push oder Merge nach `main` ist darum
+  blockiert, bis diese Session ihre Arbeit gesichert hat; ein
+  Force-Push der neuen Init-History würde sie verwerfen. Die
+  vorbereitete saubere Geschichte liegt lokal als `init-clean`
+  (ein Wurzel-Commit, Baum identisch zum Zweig).
+- **Testlinie neu verifiziert**: Fast-Gate 815/815 inkl.
+  Gate 0 (Inventar/Längen); UI-Scope komplett grün inkl.
+  reparierter `poolUi`-Suite (prüft jetzt die heutige
+  Schlüssel-Übersicht statt eines abgeschafften Elements),
+  `responsive` und `uiEvidence` mit stabilem
+  Wahrnehmungs-Baseline-Vergleich. Daemons: 7717 läuft auf
+  dem alten Baum aus `/tmp` (Mission `mission-mxpfl83s-b3289d`
+  im Team-Meeting-Zustand, Team-Leads aktiv), der
+  Wegwerf-Daemon auf 7799 ist beendet; Live-Nachweise der
+  neuen Felder (`firstVerifiedAt` u. a.) gibt es erst nach
+  dem Merge auf den aktuellen Baum.
+- **Skill-System IST-Stand (Audit 2026-12-16)**: Die Lernschleife
+  existiert als Runtime-Kette, nicht als Dekoration: Match und
+  Injektion aktivieren Skills je Job und schreiben
+  `skill_activations`; Telemetrie bucht je terminalem Job
+  Qualität und Effizienz je Skill-Set (idempotent über die
+  Job-ID, Fehler und Blockaden inklusive); Lernimpulse geben
+  Skill-XP nach Domäne und Schwierigkeit aus echter Arbeit;
+  der Skill-Outjob erzeugt oder verbessert genau einen Skill
+  aus der Evidenz des Quell-Jobs und fusioniert nur aus
+  Kandidaten der Runtime-Regeln, Events `skill.learned` und
+  `skill.fused` treiben die UI. Neu ist der Fehler-Fokus:
+  Wiederholte Vertrags-/Qualitätsfehler in der aktuellen
+  Domäne werden als belegter Telemetrie-Hinweis mit Job-
+  Kennungen in die Injektion gelegt (das Lillith-Muster aus
+  der Vision). Offen bleibt die Vision der mehrschrittigen
+  ausführbaren Skills mit Schritt-Status, Evidenz je Schritt
+  und Fortsetzung einzelner Schritte: Heute sind Skills
+  Direktiven im Job-Prompt plus ein Lernschritt, kein
+  Schritt-Graph. Nächster Bauschritt ist ein Schritt-Runner
+  auf Job-Basis (Outjob-Kette mit persistierten Schritten)
+  statt einer parallelen Welt; Gacha und Coins bleiben
+  optionale Rekrutierung ohne Arbeits-Gate.

@@ -248,6 +248,31 @@ ok('progression.skill_activation_is_persisted_and_injected',
   JSON.parse(storedFollowup?.activated_skills || '[]').length === activationResult.activations.length,
   `activations=${activationRows.length}, injectedBytes=${activationResult.injectedText.length}`)
 
+// Fehler-Fokus: Wiederholte Vertragsfehler desselben Agenten in der
+// Job-Domaene werden als belegter Warnhinweis in die Skill-Injektion
+// gelegt (Lernen aus Fehlern, keine erfundene Regel).
+const focusDomain = classifyWorkDomain({ task: 'UI layout responsive CSS grid', context: 'Responsive dashboard panel layout with grid and media queries', role: 'editor' })
+for (const fid of ['job-ed-fail-a', 'job-ed-fail-b']) {
+  run(`INSERT INTO agent_work_telemetry
+    (job_id, agent_id, role, specialization, task_domain, skillset_key, skill_ids,
+     quality_score, quality_signals, efficiency_score, composite_score, xp_delta, tokens, duration_ms,
+     context_atoms, context_gamma, context_gamma_reason, created_at)
+    VALUES (?, 'ag-ed-1', 'editor', '', ?, 'none', '[]', 0.12, '{"state":"contractError"}', 0.4, 0.2, 0, 100, 1000, '[]', NULL, 'fixture', '2026-12-06T15:20:00.000Z')`, fid, focusDomain)
+}
+run(`INSERT INTO jobs (id, role, task, context, agent_id, state, status, exit, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  'job-ed-focus', 'editor', 'UI layout responsive CSS grid', 'Responsive dashboard panel layout with grid and media queries', 'ag-ed-1',
+  'running', 'running', null, '2026-12-06T15:21:00.000Z')
+const focusResult = matchAndInjectSkillsForJob({
+  id: 'job-ed-focus', role: 'editor',
+  task: 'UI layout responsive CSS grid',
+  context: 'Responsive dashboard panel layout with grid and media queries',
+  jobKind: 'work',
+}, 'ag-ed-1')
+ok('progression.failure_focus_injected_from_telemetry',
+  focusResult.injectedText.includes('Bekannte Fehlerquelle') && focusResult.injectedText.includes('2 fehlgeschlagene Jobs'),
+  `domain=${focusDomain}`)
+
 // --- Empirische Skill-Telemetrie: isolierter Agent, echte SQLite-Transaktionen ---
 const telemetryAgentId = 'ag-ed-telemetry'
 run('INSERT INTO agents (id, role, owner, state, jobs, tokens, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
