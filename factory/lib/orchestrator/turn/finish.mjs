@@ -21,6 +21,7 @@ import { JOB_EXIT } from '../../job-exit.mjs'
 import { dispatchOutbox } from '../heartbeat.mjs'
 import { adjustRole } from '../role-mode.mjs'
 import { escalateForJob, escalateResultFailure } from './escalate.mjs'
+import { stageForJob } from '../../tools/job-phase.mjs'
 import { checkTurnSkills } from './skill-check.mjs'
 import {
   queueFollowUpOutjob, recordOutcomeScore, recordTurnTelemetry, syncTurnSkills, writeSessionNotes,
@@ -237,7 +238,9 @@ function computeOutcome(turn) {
   // gesetzt, wenn der Job wirklich auf `partial` steht; ein `complete` ohne
   // Beleg bleibt ein Fehlschlag (Exit 88).
   const needsInput = Boolean(turn.inputFailure) && turn.contract?.status === 'partial'
-  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, childOpen: turn.childOpen, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure, needsInput, reviewRole: isReviewRole(job.role), verdict: turn.contract?.verdict })
+  // Auch der Plan-Review-Manager gibt mit verdict block ein fertiges Pruefergebnis ab.
+  const managerReview = stageForJob(job.id) === 'plan-review' && job.role === 'department-manager'
+  const mapped = outcomeFor({ cancelled, contractError: turn.contractError, childFailure: turn.childFailure, childOpen: turn.childOpen, contractStatus: turn.contract?.status, battleStarted: Boolean(turn.battleStarted), resultFailure: turn.resultFailure, needsInput, reviewRole: isReviewRole(job.role) || managerReview, verdict: turn.contract?.verdict })
   const usage = turn.result?.usage || null
   const tokens = (usage?.prompt_tokens || 0) + (usage?.completion_tokens || 0)
   return { finishedAt, cancelled, ...mapped, usage, tokens }
