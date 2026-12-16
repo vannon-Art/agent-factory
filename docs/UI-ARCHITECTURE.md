@@ -50,7 +50,7 @@ Shell.
 | Szene (reine Daten) | `factory/web/neu/stage-graph.mjs` | 2,5D-Graph: Knoten (Figuren, Aufträge, Gilden), Kanten (Abhängigkeit, Delegation), deterministische Positionen und Physik | DOM, React |
 | Zeichen-Schicht | `factory/web/neu/stage-draw.mjs`, `stage-backdrop.mjs` | Canvas-Operationen: Kanten, Knoten, Pakete, Partikel, Raumplatte | Zustand ändern, Daten laden |
 | Bühne (Canvas) | `factory/web/neu/StageCanvas.jsx` | Drei Ebenen (Raumplatte, Graph, Vordergrund), Parallax, Kamera-Feder; meldet Klicks nach oben — die Auswahl selbst besitzt die Scene | Runtime schreiben, eigene fachliche Auswahl |
-| Bühne (Komposition) | `factory/web/neu/Scene.jsx`, `FxLayer.jsx`, `StageBubbles.jsx` | Figuren aus echtem Status, Legende, Auswahl, Quest-Streifen, VN-Leiste; Effekt-PNGs und höchstens zwei Sprechblasen aus aktiven Scheduler-Records | Jobs laden, Status ändern |
+| Bühne (Komposition) | `factory/web/neu/Scene.jsx`, `FxLayer.jsx`, `StageBubbles.jsx` | Figuren aus echtem Status, Legende, Auswahl (inkl. synchronisierter externer Job-Auswahl aus `NeuApp`), Quest-Streifen, VN-Leiste; Effekt-PNGs und höchstens zwei Sprechblasen aus aktiven Scheduler-Records | Jobs laden, Status ändern |
 | Ereignisse | `factory/web/neu/events.mjs` | Ereignis-Katalog: `createFeed`, `deriveEvents`, `messageEvents`, `fusionEvent`, `agentStates`, `visualGroup`, `fusedId`; nur echte Änderungen nach Baseline, stabile IDs; `UNDELIVERED_EVENTS` nur re-exportiert | Dauer-Timer, erfundene Ereignisse |
 | Scheduler-Daten | `factory/ui/scheduler.js` | 28 Ereignisklassen, Choreografien (Schrittlisten), Prioritäten, `EVENT_BEHAVIOUR`, `STATE_POSE`, `CHAT_TO_STAGE_MS`, `IDLE_MOTION`, `UNDELIVERED_EVENTS` (endgültige `relation.confirmed`-Entscheidung), reine Helfer, `createUiScheduler` | Daten verändern, zweite Engine |
 | Scheduler-Zustand | `factory/ui/scheduler-engine.js` | Dedup, `lastAt`, Record-Lebenszyklus, Abbruch, `reconcile`, Reduced/Low Power, Timer, `visualFor`, Snapshot/Subscribe | Runtime-Zustände schreiben, DOM/React |
@@ -58,7 +58,7 @@ Shell.
 | Canvas-Brücke | `factory/web/neu/stage-runtime.mjs` | Snapshot nur bei neuer Version lesen, Partikel/Pakete einmal je Ereignis-ID, Posen je Figur für `stage-draw.mjs` | React-Render, DOM, eigene Timer |
 | Assets | `factory/web/neu/assets.js` | Zentraler `Image`-Cache für Zustandsbilder (nur vier Personas über `avatarPersonaFor`) und FX-PNGs; `imageReady`, `assetFailed` | Bilder erfinden, pro Frame laden |
 | Bewegung | `factory/web/neu/motion.js` | `prefers-reduced-motion` und Leistungsgrenze (fps-Messung) | Zustand ändern |
-| Zustand (lokal) | `factory/web/neu/use-session.mjs`, `settings.mjs`, `chat-model.mjs` | Sitzung (localStorage), Einstellungen, Chat-Nachrichtenmodell | fachliche Wahrheit erfinden |
+| Zustand (lokal) | `factory/web/neu/use-session.mjs`, `settings.mjs`, `chat-model.mjs`, `status-taxonomy.mjs`, `chat-intent.mjs` | Sitzung (localStorage), Einstellungen, Chat-Nachrichtenmodell; Status-Taxonomie und Chat-Absicht als reine Funktionen über den Adapter-Daten | fachliche Wahrheit erfinden |
 | Ansichten | `factory/web/neu/Chat.jsx`, `Queue.jsx`, `Missions.jsx`, `Figures.jsx`, `Fusion.jsx`, `Forum.jsx` | je eine Ansicht der Registry | Runtime-Interna lesen |
 | Komposition | `factory/web/neu/NeuApp.jsx`, `AppHeader.jsx` | Shell: Registry-Navigation, Verdrahtung der Ansichten, Kopfzeile, Technik-Schrank | Fachlogik enthalten |
 | Registry | `factory/web/neu/registry.mjs` | `VIEWS` (chat/quests/missions/figures/fusion/forum) als reine Daten: id, Label, Reihenfolge, `pane` | React, DOM |
@@ -99,8 +99,11 @@ Instanz derselben Rolle bekommt nicht dasselbe Gesicht (Pool in `cast.js`).
 **Bausteine:**
 
 - `factory/web/neu/AppHeader.jsx` — Kopfzeile der Shell (Marke, Lage,
-  Navigation, Aktionen); aus `NeuApp.jsx` ausgelagert, damit die Shell unter
+  Aktionen); aus `NeuApp.jsx` ausgelagert, damit die Shell unter
   der 400-Zeilen-Grenze bleibt und nur Daten von `NeuApp` rendert.
+  Die Navigation liegt allein in `NeuApp.jsx` über der Registry —
+  eine zweite Kopf-Navigation verdoppelte die Ansichten und wurde
+  entfernt.
 - `factory/web/neu/AgentCard.jsx` — die eine Karte je Figur, geöffnet aus
   Graph, Chat, Gilde, Sammlung oder Figurenansicht. Die Bildergalerie liegt
   in `factory/web/neu/AgentGallery.jsx` (Wischen, Vorladen, Platzhalter).
@@ -169,7 +172,7 @@ wachsen noch schrumpfen ohne `--write`).
 
 | Datei | Zeilen (Baseline) | Nächster sinnvoller Schnitt |
 |---|---:|---|
-| `factory/lib/mission/battle.mjs` | 1022 | Battle-Schritte je Verantwortung |
+| `factory/lib/mission/battle.mjs` | 1019 | Battle-Schritte je Verantwortung |
 | `factory/lib/identities.mjs` | 982 | Identitäts-Ableitung je Quelle |
 | `factory/lib/mission.mjs` | 711 | Missions-Lebenszyklus je Phase |
 | `factory/ui/cast.js` | 458 | Cast-Daten je Pool-Gruppe |

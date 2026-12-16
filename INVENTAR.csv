@@ -177,7 +177,7 @@
 "docs/images/uebersicht.png","docs","242484","0","png","—"
 "docs/images/warteschlange.png","docs","240076","0","png","—"
 "docs/testlauf-2026-12-14-voll.md","docs","342","3","md","Vollständiger Testlauf vom 2026-12-14"
-"docs/UI-ARCHITECTURE.md","docs","12878","207","md","UI-Architektur"
+"docs/UI-ARCHITECTURE.md","docs","13194","210","md","UI-Architektur"
 "docs/UI-DESIGN-BUEHNE.md","docs","32681","549","md","Design der Bühne (Chat wird Spiel)"
 "factory/.env.example","factory (Dateien)","4045","102","example","EXAMPLE"
 "factory/bench/engine.mjs","factory/bench","5874","140","mjs","Engine: Aufgaben und Arme paaren, rotieren, Mock oder Live ausfuehren,"
