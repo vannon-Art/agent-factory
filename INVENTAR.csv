@@ -6,7 +6,7 @@
 ".github/agents/Dogfooder.agent.md",".github","12239","306","md","tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo'] # specify the tools this agent can use. I"
 ".github/agents/ui-ux-kritiker.agent.md",".github","14196","236","md","—"
 ".github/skills/doggfood/SKILL.md",".github","9251","134","md","Doggfood — LLM-Slop-Erkennung und Web-Suche"
-".github/workflows/ci.yml",".github","7263","223","yml","—"
+".github/workflows/ci.yml",".github","7398","225","yml","—"
 ".github/workflows/ui-bundle.yml",".github","787","30","yml","—"
 ".gitignore","root","710","36","ohne","Datei"
 ".npmrc","root","19","1","ohne","Datei"

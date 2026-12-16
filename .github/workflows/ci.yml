@@ -96,6 +96,8 @@ jobs:
       - run: npm ci --prefer-offline --no-audit --no-fund
       - name: Baseline und Inventar (Gate 0)
         run: npm run test:docs
+      - name: Chromium (Volle Kette braucht Browser-Suiten)
+        run: npx --no-install playwright-core install --with-deps chromium
       - name: Asset-Store pruefen
         run: npm run assets:check
       - name: Nachrichten-Pflichtgate (100-Wort-Body, PR-/Merge-Tagebuch)
