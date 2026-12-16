@@ -214,6 +214,8 @@ function JobDetailPanel({ jobId }) {
   if (error) return <p className="n-note n-note-bad" role="status">Details nicht ladbar: {error}</p>
   if (!data) return <p className="n-empty">Lade Job-Details …</p>
   const skills = Array.isArray(data.activatedSkills) ? data.activatedSkills : []
+  const steps = Array.isArray(data.steps) ? data.steps : []
+  const attempts = data.attempts && typeof data.attempts === 'object' ? data.attempts : null
   const children = Array.isArray(data.children) ? data.children : []
   const started = data.startedAt ? Date.parse(data.startedAt) : NaN
   const finished = data.finishedAt ? Date.parse(data.finishedAt) : NaN
@@ -231,6 +233,17 @@ function JobDetailPanel({ jobId }) {
         <div><dt>Tokens</dt><dd>{tokens !== null ? tokens : 'unbekannt'}</dd></div>
         {data.parentId ? <div><dt>Eltern-Job</dt><dd>{String(data.parentId).slice(-10)}</dd></div> : null}
       </dl>
+      <p><b>Zeitleiste</b> <small>Werkzeugschritte der Runtime (Lesen, Ändern, Shell)</small></p>
+      {steps.length ? (
+        <ul className="n-card-evidence">
+          {steps.map((step, index) => (
+            <li key={index}>{step.kind} · {step.tool || 'Werkzeug'}{step.ziel ? ' → ' + step.ziel : ''} · {step.ok ? 'ok' : 'fehlerhaft'} · {shortTime(step.at) || 'Zeit unbekannt'}</li>
+          ))}
+        </ul>
+      ) : <p className="n-card-note">Keine Werkzeugschritte für diesen Job aufgezeichnet (reine Modellantwort oder älterer Bestand).</p>}
+      {attempts && (attempts.replaces || attempts.continuations) ? (
+        <p>Versuche: {attempts.replaces ? 'Fortsetzung von …' + String(attempts.replaces).slice(-6) : 'Erstversuch'}{attempts.continuations ? ' · ' + attempts.continuations + ' Fortsetzung(en)' : ''}</p>
+      ) : null}
       <p><b>Auftrag</b> <small>voller Text aus dem Detail</small></p>
       <p className="n-locked-text">{data.task || 'Auftragstext fehlt'}</p>
       {data.contractError ? <p className="n-note n-note-bad" role="status">Vertrag: {String(data.contractError).slice(0, 200)}</p> : null}

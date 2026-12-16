@@ -124,7 +124,7 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
       {levelFx ? <div className="n-fx-layer n-fx-bloom" style={{ animationDuration: Math.max(1, Number(levelFx.durationMs) || 900) + 'ms' }} aria-hidden="true" /> : null}
       <FxLayer animations={animations} reduced={reduced} lowPower={lowPower} />
       <div className="n-scene-head">
-        <span className="n-scene-title">Werkstatt <small>{working === 1 ? '1 Auftrag läuft' : working + ' Aufträge laufen'}</small></span>
+        <span className="n-scene-title"><small>{working === 1 ? '1 Auftrag läuft' : working + ' Aufträge laufen'}</small></span>
         <span className={'n-scene-live' + (working ? '' : ' is-idle')}>
           <i aria-hidden="true" />
           Bühne · {working ? 'läuft' : ticking ? 'Takt' : 'ruht'}

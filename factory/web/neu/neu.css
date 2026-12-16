@@ -27,7 +27,7 @@ body { min-height: 100dvh; }
    Szenentitel und Agentennamen; Text (Jakarta) für Überschriften und
    Fließtext; Mono (JetBrains) für Daten, Labels und Canvas. */
 .n-app h1, .n-app h2, .n-app h3 { font-family: var(--font-text); letter-spacing: .04em; margin: 0 0 .5rem; }
-.n-app h2 { font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; }
+.n-app h2 { font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; line-height: 1.35; }
 .n-app h2 small { display: block; margin: .15rem 0 0; font-family: var(--font-mono), monospace; font-size: .7rem; letter-spacing: .02em; text-transform: none; color: var(--ink-secondary); }
 .n-app h3 { font-size: 1rem; letter-spacing: .02em; }
 .n-app p { margin: .35rem 0; }
@@ -221,7 +221,7 @@ body { min-height: 100dvh; }
 .n-send { min-width: 3.4rem; min-height: 3rem; font-size: 1rem; }
 .n-hint { font-size: .74rem; color: var(--ink-faint); font-family: var(--font-mono), monospace; }
 .n-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.n-chips button { border-radius: 999px; padding: .3rem .8rem; }
+.n-chips button { border-radius: 999px; padding: .3rem .8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .n-chips button.is-on { border-color: var(--accent-cyan); }
 /* Feed-Filter + Zielauswahl (Büro 2.0): echte Listenbedienung, keine Deko. */
 .n-feed-filters { display: grid; gap: .4rem; padding-bottom: .2rem; }
@@ -365,6 +365,7 @@ body { min-height: 100dvh; }
 .n-settings { display: grid; gap: .6rem; overflow-y: auto; align-content: start; }
 .n-ghost.is-on { background: var(--ink-primary); color: #0d0805; border-color: var(--ink-primary); font-weight: 700; }
 .n-onboard {
+  position: relative;
   width: min(34rem, 100%); max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
   display: grid; gap: 1rem; padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
   border-radius: var(--radius-card) var(--radius-card) 0 0;
@@ -377,6 +378,7 @@ body { min-height: 100dvh; }
 .n-onboard-figure img { width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover; object-position: 50% 16%; border: 2px solid var(--accent-cyan); background: #231710; }
 .n-onboard-figure h2 { margin: 0; font-family: var(--font-display), serif; font-size: 1.35rem; }
 .n-onboard-figure p { margin: .2rem 0; font-size: .92rem; line-height: 1.5; max-width: 26rem; }
+.n-onboard-close { position: absolute; top: .4rem; right: .5rem; min-width: var(--tap); min-height: var(--tap); border: 1px solid var(--stage-line); border-radius: 999px; background: transparent; color: var(--ink-primary); font-size: 1.15rem; line-height: 1; cursor: pointer; }
 .n-onboard-bar { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
 @media (min-width: 720px) { .n-onboard { border-radius: var(--radius-card); max-height: 86dvh; } }
 

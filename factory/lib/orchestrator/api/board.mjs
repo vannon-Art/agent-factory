@@ -38,6 +38,29 @@ export function jobDetail(id) {
   return ws === null ? jobDetailInStore(id) : withJobStore(ws, () => jobDetailInStore(id))
 }
 
+// Schritt-Zeitleiste aus den persistierten Trace-Events (tool.call):
+// Lesen/Aendern/Shell je Werkzeugaufruf mit Ziel und Zustand. Die
+// Ringpuffer-Historie des Debug-Servers ist die falsche Quelle —
+// die Events-Tabelle ueberlebt Neustarts und gehoert zum Job.
+function jobStepsAndAttempts(id, replacesJobId) {
+  const steps = all(
+    `SELECT at, data FROM events WHERE type = 'tool.call' AND data LIKE ? ORDER BY seq ASC LIMIT 200`,
+    `%"jobId":"${id}"%`,
+  ).map((row) => {
+    let parsed = {}
+    try { parsed = JSON.parse(row.data || '{}') } catch { parsed = {} }
+    const tool = String(parsed.werkzeug || parsed.tool || '')
+    const kind = /^(read_file|search_files|list_files|search|read)/i.test(tool) ? 'Lesen'
+      : /^(write_file|replace_in_file|patch)/i.test(tool) ? 'Aendern'
+      : tool === 'shell' ? 'Shell' : tool || 'Werkzeug'
+    return { kind, tool, ziel: String(parsed.ziel || ''), ok: parsed.ok === true, at: row.at }
+  })
+  const continuations = Number(
+    get('SELECT COUNT(*) AS c FROM jobs WHERE replaces_job_id = ?', id)?.c || 0,
+  )
+  return { steps, attempts: { replaces: replacesJobId || null, continuations } }
+}
+
 function jobDetailInStore(id) {
   const row = get('SELECT * FROM jobs WHERE id = ?', id)
   if (!row) return null
@@ -54,6 +77,7 @@ function jobDetailInStore(id) {
      WHERE job_id = ? AND state != 'resolved' ORDER BY created_at DESC LIMIT 1`,
     id,
   )
+  const { steps, attempts } = jobStepsAndAttempts(id, row.replaces_job_id)
   return {
     ...base,
     missionId: row.mission_id || null,
@@ -67,6 +91,8 @@ function jobDetailInStore(id) {
     supersededBy: row.superseded_by ?? null,
     acceptance: row.acceptance || '',
     leaseUntil: row.lease_until ?? null,
+    steps,
+    attempts,
     children,
     mission: mission ? { id: mission.id, revision: mission.revision, stage: mission.stage, state: mission.state } : null,
     escalation: escalation

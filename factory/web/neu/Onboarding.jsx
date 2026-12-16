@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { CORE, nameFor, portraitSrc } from '/ui/cast.js'
+import { CORE, portraitSrc } from '/ui/cast.js'
 
 // Onboarding als Spiel-Einstieg: Figuren stellen sich vor, der erste Auftrag
 // ist eine geführte Quest in unter einer Minute. Überspringbar, wiederholbar,
@@ -46,8 +46,9 @@ export function Onboarding({ onPrefill, onClose }) {
   if (!figure) return null
   const last = step >= CORE.length - 1
   return (
-    <div className="n-card-veil" role="presentation" onPointerDown={(event) => { if (event.target === event.currentTarget) finish(false) }}>
-      <section className="n-onboard" role="dialog" aria-modal="true" aria-label="Einführung">
+    <div className="n-card-veil n-card-veil-quiet" role="presentation">
+      <section className="n-onboard" role="dialog" aria-label="Einführung">
+        <button type="button" className="n-onboard-close" aria-label="Einführung schließen" onClick={() => finish(false)}>×</button>
         <div className="n-onboard-figure">
           <img src={portraitSrc(figure.role)} alt="" width={96} height={96} />
           <h2>{figure.name}</h2>
@@ -72,7 +73,6 @@ export function Onboarding({ onPrefill, onClose }) {
           </div>
         </div>
         {last ? <p className="n-hint">Die Quest landet im Chat-Feld. Du kannst sie dort ändern, bevor du sendest.</p> : null}
-        <p className="n-hint">Name für diese Figur: {nameFor(figure.role)}</p>
       </section>
     </div>
   )

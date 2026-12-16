@@ -246,7 +246,8 @@ export function NeuApp() {
   }, [])
 
   const connection = health.error ? 'offline' : headStatus ? 'live' : 'stumm'
-  const blocked = Number(headStatus?.blockedJobs ?? s?.blockedJobs) || 0
+  const headBlocked = headJobs.filter((job) => jobGroup(job.state) === 'blockiert').length
+  const blocked = sessionId ? headBlocked : Number(headStatus?.blockedJobs ?? s?.blockedJobs) || 0
   // Kopf-Kennzahlen nur aus echten Feldern: XP/Level aus /api/progression,
   // Pipeline-Stufe nur wenn eine laufende Mission sie liefert, Reibung als
   // Wort aus blockierten Jobs/Eskalationen — kein Prozent, kein Shop.

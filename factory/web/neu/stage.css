@@ -303,7 +303,7 @@
 
 /* Charakter-Karte: eine Wahrheit je Figur, aus Graph und Legende gleich.
    Werte oben, Lore getrennt darunter, Bilder mit Situations-Label. */
-.n-legend-item { min-height: 44px; min-width: 44px; justify-content: center; cursor: pointer; font: inherit; color: inherit; }
+.n-legend-item { min-height: 44px; min-width: 44px; justify-content: center; cursor: pointer; font: inherit; color: inherit; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .n-legend-item:focus-visible, .n-card-veil button:focus-visible { outline: 3px solid var(--accent-cyan); outline-offset: 2px; }
 
 .n-card-veil {
@@ -313,6 +313,12 @@
   animation: veil-in 220ms cubic-bezier(.22, 1, .36, 1) both;
 }
 @keyframes veil-in { from { opacity: 0; } to { opacity: 1; } }
+/* Ruhiger Veil fuer das Onboarding: kein Abdunkeln, keine Sperre —
+   die Einfuehrung schwebt ueber dem Composer, die Werkstatt bleibt
+   bedienbar (Navigation und Eingabe funktionieren weiter). */
+.n-card-veil-quiet { background: transparent; pointer-events: none; align-items: flex-end; padding-bottom: calc(var(--tap) + 8.5rem + env(safe-area-inset-bottom)); }
+.n-card-veil-quiet .n-onboard { pointer-events: auto; max-height: 52dvh; }
+@media (max-width: 719px) { .n-card-veil-quiet { padding-bottom: calc(var(--tap) + 11rem + env(safe-area-inset-bottom)); } }
 .n-agentcard {
   position: relative; width: min(38rem, 100%); max-height: 88dvh; overflow-y: auto;
   overscroll-behavior: contain;
@@ -469,7 +475,7 @@
    Absolut unten verankert (Demo-Fluss), damit sie die Legende oben nicht
    verdeckt und der Graph darunter lesbar bleibt. */
 .n-vn {
-  position: absolute; left: .8rem; right: .8rem; bottom: .8rem; z-index: 6;
+  position: absolute; left: .8rem; right: .8rem; bottom: calc(var(--tap) + 1.5rem + env(safe-area-inset-bottom)); z-index: 6;
   display: flex; gap: .8rem; align-items: flex-start;
   padding: .8rem .9rem .7rem;
   background: linear-gradient(180deg, rgba(35,23,16,.94), rgba(22,14,9,.97));

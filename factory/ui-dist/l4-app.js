@@ -11937,6 +11937,7 @@ function vn({ runningCount: e, waitingCount: t, blocked: n, s: r, connection: i,
 					}),
 					/* @__PURE__ */ (0, R.jsxs)("span", {
 						className: "n-sit-primary" + (n ? " is-bad" : ""),
+						title: h ? "Blockiert in dieser Session" : "Blockiert global (alle Sessions, DB-Zaehhlung)",
 						children: [/* @__PURE__ */ (0, R.jsx)("b", { children: n }), " blockiert"]
 					}),
 					a ? /* @__PURE__ */ (0, R.jsxs)("span", { children: [
@@ -14345,9 +14346,9 @@ function ui({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 			}),
 			/* @__PURE__ */ (0, R.jsxs)("div", {
 				className: "n-scene-head",
-				children: [/* @__PURE__ */ (0, R.jsxs)("span", {
+				children: [/* @__PURE__ */ (0, R.jsx)("span", {
 					className: "n-scene-title",
-					children: ["Werkstatt ", /* @__PURE__ */ (0, R.jsx)("small", { children: O === 1 ? "1 Auftrag läuft" : O + " Aufträge laufen" })]
+					children: /* @__PURE__ */ (0, R.jsx)("small", { children: O === 1 ? "1 Auftrag läuft" : O + " Aufträge laufen" })
 				}), /* @__PURE__ */ (0, R.jsxs)("span", {
 					className: "n-scene-live" + (O ? "" : " is-idle"),
 					children: [
@@ -14818,7 +14819,7 @@ function pi({ jobId: e }) {
 		className: "n-empty",
 		children: "Lade Job-Details …"
 	});
-	let a = Array.isArray(t.activatedSkills) ? t.activatedSkills : [], o = Array.isArray(t.children) ? t.children : [], s = t.startedAt ? Date.parse(t.startedAt) : NaN, c = t.finishedAt ? Date.parse(t.finishedAt) : NaN, l = Number.isFinite(s) && Number.isFinite(c) && c >= s ? Math.round((c - s) / 1e3) : null, u = typeof t.usage?.totalTokens == "number" ? t.usage.totalTokens : typeof t.usage?.tokens == "number" ? t.usage.tokens : typeof t.tokens == "number" ? t.tokens : null;
+	let a = Array.isArray(t.activatedSkills) ? t.activatedSkills : [], o = Array.isArray(t.steps) ? t.steps : [], s = t.attempts && typeof t.attempts == "object" ? t.attempts : null, c = Array.isArray(t.children) ? t.children : [], l = t.startedAt ? Date.parse(t.startedAt) : NaN, u = t.finishedAt ? Date.parse(t.finishedAt) : NaN, d = Number.isFinite(l) && Number.isFinite(u) && u >= l ? Math.round((u - l) / 1e3) : null, f = typeof t.usage?.totalTokens == "number" ? t.usage.totalTokens : typeof t.usage?.tokens == "number" ? t.usage.tokens : typeof t.tokens == "number" ? t.tokens : null;
 	return /* @__PURE__ */ (0, R.jsxs)("div", {
 		className: "n-job-detail",
 		"aria-label": "Job-Details " + String(e).slice(-10),
@@ -14834,11 +14835,37 @@ function pi({ jobId: e }) {
 					rt(t.startedAt) || t.startedAt || "unbekannt",
 					" → ",
 					rt(t.finishedAt) || t.finishedAt || "läuft noch",
-					l === null ? "" : " · " + l + " s"
+					d === null ? "" : " · " + d + " s"
 				] })] }),
-				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Tokens" }), /* @__PURE__ */ (0, R.jsx)("dd", { children: u === null ? "unbekannt" : u })] }),
+				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Tokens" }), /* @__PURE__ */ (0, R.jsx)("dd", { children: f === null ? "unbekannt" : f })] }),
 				t.parentId ? /* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Eltern-Job" }), /* @__PURE__ */ (0, R.jsx)("dd", { children: String(t.parentId).slice(-10) })] }) : null
 			] }),
+			/* @__PURE__ */ (0, R.jsxs)("p", { children: [
+				/* @__PURE__ */ (0, R.jsx)("b", { children: "Zeitleiste" }),
+				" ",
+				/* @__PURE__ */ (0, R.jsx)("small", { children: "Werkzeugschritte der Runtime (Lesen, Ändern, Shell)" })
+			] }),
+			o.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
+				className: "n-card-evidence",
+				children: o.map((e, t) => /* @__PURE__ */ (0, R.jsxs)("li", { children: [
+					e.kind,
+					" · ",
+					e.tool || "Werkzeug",
+					e.ziel ? " → " + e.ziel : "",
+					" · ",
+					e.ok ? "ok" : "fehlerhaft",
+					" · ",
+					rt(e.at) || "Zeit unbekannt"
+				] }, t))
+			}) : /* @__PURE__ */ (0, R.jsx)("p", {
+				className: "n-card-note",
+				children: "Keine Werkzeugschritte für diesen Job aufgezeichnet (reine Modellantwort oder älterer Bestand)."
+			}),
+			s && (s.replaces || s.continuations) ? /* @__PURE__ */ (0, R.jsxs)("p", { children: [
+				"Versuche: ",
+				s.replaces ? "Fortsetzung von …" + String(s.replaces).slice(-6) : "Erstversuch",
+				s.continuations ? " · " + s.continuations + " Fortsetzung(en)" : ""
+			] }) : null,
 			/* @__PURE__ */ (0, R.jsxs)("p", { children: [
 				/* @__PURE__ */ (0, R.jsx)("b", { children: "Auftrag" }),
 				" ",
@@ -14863,9 +14890,9 @@ function pi({ jobId: e }) {
 				" ",
 				/* @__PURE__ */ (0, R.jsx)("small", { children: "Workflow-Schritte" })
 			] }),
-			o.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
+			c.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
 				className: "n-card-evidence",
-				children: o.map((e) => /* @__PURE__ */ (0, R.jsxs)("li", { children: [
+				children: c.map((e) => /* @__PURE__ */ (0, R.jsxs)("li", { children: [
 					M(e.role),
 					" · ",
 					nt(e.state),
@@ -17453,17 +17480,20 @@ function ca({ onPrefill: e, onClose: t }) {
 	if (!a) return null;
 	let s = n >= y.length - 1;
 	return /* @__PURE__ */ (0, R.jsx)("div", {
-		className: "n-card-veil",
+		className: "n-card-veil n-card-veil-quiet",
 		role: "presentation",
-		onPointerDown: (e) => {
-			e.target === e.currentTarget && o(!1);
-		},
 		children: /* @__PURE__ */ (0, R.jsxs)("section", {
 			className: "n-onboard",
 			role: "dialog",
-			"aria-modal": "true",
 			"aria-label": "Einführung",
 			children: [
+				/* @__PURE__ */ (0, R.jsx)("button", {
+					type: "button",
+					className: "n-onboard-close",
+					"aria-label": "Einführung schließen",
+					onClick: () => o(!1),
+					children: "×"
+				}),
 				/* @__PURE__ */ (0, R.jsxs)("div", {
 					className: "n-onboard-figure",
 					children: [
@@ -17521,11 +17551,7 @@ function ca({ onPrefill: e, onClose: t }) {
 				s ? /* @__PURE__ */ (0, R.jsx)("p", {
 					className: "n-hint",
 					children: "Die Quest landet im Chat-Feld. Du kannst sie dort ändern, bevor du sendest."
-				}) : null,
-				/* @__PURE__ */ (0, R.jsxs)("p", {
-					className: "n-hint",
-					children: ["Name für diese Figur: ", M(a.role)]
-				})
+				}) : null
 			]
 		})
 	});
@@ -17899,7 +17925,7 @@ function xa() {
 				text: "Abbruch nicht möglich: " + e.message
 			});
 		}
-	}, []), Je = se.error ? "offline" : _e ? "live" : "stumm", Ye = Number(_e?.blockedJobs ?? ge?.blockedJobs) || 0, Xe = ue.data?.swarm || null, Ze = ge?.missions?.current?.stage ?? ge?.missions?.current?.currentStage ?? null, Qe = Ye > 0 || (Number(_e?.openEscalations ?? ge?.openEscalations) || 0) > 0 ? "angespannt" : xe.length > 0 ? "wartend" : "ruhig";
+	}, []), Je = se.error ? "offline" : _e ? "live" : "stumm", Ye = ye.filter((e) => N(e.state) === "blockiert").length, Xe = f ? Ye : Number(_e?.blockedJobs ?? ge?.blockedJobs) || 0, Ze = ue.data?.swarm || null, Qe = ge?.missions?.current?.stage ?? ge?.missions?.current?.currentStage ?? null, $e = Xe > 0 || (Number(_e?.openEscalations ?? ge?.openEscalations) || 0) > 0 ? "angespannt" : xe.length > 0 ? "wartend" : "ruhig";
 	return /* @__PURE__ */ (0, R.jsxs)("div", {
 		className: "n-app" + (we ? " is-stage" : "") + (I ? " is-low-power" : ""),
 		children: [
@@ -17910,12 +17936,12 @@ function xa() {
 			/* @__PURE__ */ (0, R.jsx)(vn, {
 				runningCount: be.length,
 				waitingCount: xe.length,
-				blocked: Ye,
+				blocked: Xe,
 				s: ge,
 				connection: Je,
-				swarm: Xe,
-				missionStage: Ze,
-				frictionWord: Qe,
+				swarm: Ze,
+				missionStage: Qe,
+				frictionWord: $e,
 				coins: de,
 				view: n,
 				onView: r,

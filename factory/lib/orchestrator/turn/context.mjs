@@ -193,7 +193,16 @@ async function buildUserPrompt(turn) {
   // Die Editor-Rivalitaet ist Auftragswissen und steht deshalb im Nutzertext;
   // das Persona-Gedaechtnis liegt im Systemprompt. Keine zweite Skill-Wahrheit.
   const rivalryText = job.role === 'editor' ? guildRivalryDirective(job.guildIdentityId || agent.id) : ''
-  const combinedUserPrompt = [baseUserPrompt, skillInjection.injectedText, rivalryText]
+  // Schreibweg ehrlich vorgeben, statt den Editor in den Guard laufen zu
+  // lassen (Live-Befund: write_file ohne Arbeitsbaum blockiert → Exit 95,
+  // Shell-Umweg im gebundenen Baum → Exit 88). Der Hinweis folgt dem
+  // tatsaechlichen Bindungszustand dieses Auftrags.
+  const fabrikHint = job.role === 'editor'
+    ? (job.factoryWorktree
+      ? 'Schreibweg: Quelldateien AUSSCHLIESSLICH per write_file/replace_in_file in den Arbeitsbaum schreiben; die Shell dient nur zum Pruefen und Ausfuehren (Tests, wc, git status), nicht zum Schreiben von Quelldateien.'
+      : 'Dieser Auftrag hat keinen Fabrik-Arbeitsbaum: write_file wird blockiert. Schreibe Noetiges per Shell (z. B. printf mit Dateiabschluss) und pruefe das Ergebnis per Shell (wc/cat) — oder melde blocked mit Grund, wenn Schreiben noetig ist.')
+    : ''
+  const combinedUserPrompt = [baseUserPrompt, skillInjection.injectedText, rivalryText, fabrikHint]
     .filter(Boolean).join('\n\n')
   const prompt = fitPromptText(combinedUserPrompt, promptLimit)
   turn.prompt = prompt

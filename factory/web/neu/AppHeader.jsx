@@ -24,7 +24,7 @@ export function AppHeader({
       <div className="n-situation" aria-label="Lage">
         <span className="n-sit-primary"><b>{runningCount}</b> in Arbeit</span>
         <span className="n-sit-primary"><b>{waitingShown}</b> wartend</span>
-        <span className={'n-sit-primary' + (blocked ? ' is-bad' : '')}><b>{blocked}</b> blockiert</span>
+        <span className={'n-sit-primary' + (blocked ? ' is-bad' : '')} title={sessionId ? 'Blockiert in dieser Session' : 'Blockiert global (alle Sessions, DB-Zaehhlung)'}><b>{blocked}</b> blockiert</span>
         {swarm ? <span><b>{swarm.totalXp ?? 'unbekannt'}</b> XP · Level {avgLevel ?? 'unbekannt'}</span> : null}
         {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}
         <span>Stimmung <b>{frictionWord}</b></span>
