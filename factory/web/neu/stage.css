@@ -240,6 +240,11 @@
 .n-canvas { display: block; width: 100%; height: 100%; min-height: 13rem; touch-action: none; }
 .n-main:not(.is-scene) .n-canvas-wrap { position: relative; inset: auto; margin: .2rem .6rem .4rem; border-radius: 12px; }
 .n-main:not(.is-scene) .n-canvas { height: 15rem; }
+/* Das Canvas gehoert in die Buehnen-Spalte: links neben den Roster,
+   rechts vor dem Chat-Dock — vorher malten Figuren und Auftrags-
+   etiketten ueber die Roster-Karten. */
+@media (min-width: 900px) { .n-main.is-scene .n-canvas-wrap { left: 14.3rem; } }
+@media (min-width: 721px) { .n-main.is-scene .n-canvas-wrap { right: calc(min(25rem, 100vw - 1.4rem) + 1.4rem); } }
 .n-canvas-card {
   position: absolute; z-index: 6; left: .8rem; bottom: 4.8rem; width: min(24rem, calc(100% - 1.6rem));
   display: grid; gap: .1rem; padding: .5rem .6rem; border-radius: 10px;
@@ -267,8 +272,8 @@
    verdecken (Befund der Bestandsaufnahme: Klick wurde abgefangen). */
 .n-legend {
   position: absolute; z-index: 5; left: .8rem; right: .8rem; top: 2.7rem;
-  list-style: none; margin: 0; padding: 0 0 .2rem; display: flex; flex-wrap: nowrap;
-  gap: .3rem; max-width: 100%; max-height: 3rem;
+  list-style: none; margin: 0; padding: 0 0 .2rem; display: flex; flex-wrap: wrap;
+  gap: .3rem; max-width: 100%; max-height: 5rem;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
 }
 .n-legend li { display: contents; }
