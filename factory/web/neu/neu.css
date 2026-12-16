@@ -153,6 +153,10 @@ body { min-height: 100dvh; }
 /* `<b>Titel</b><small>Meta</small>` in den Thread-Listen (Gilde, Forum,
    Missionen) braucht Luft, sonst kleben Name und Meta aneinander. */
 .n-threads li > small { margin-left: .5rem; }
+.n-thread-comments { list-style: none; margin: .45rem 0 0; padding: 0 0 0 .7rem; border-left: 2px solid var(--line, rgba(255,255,255,.14)); display: grid; gap: .45rem; }
+.n-thread-comments li { margin: 0; }
+.n-thread-comments small { color: var(--muted, #9fb4c7); }
+.n-thread-comments p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .n-note { font-size: .84rem; color: var(--ink-secondary); }
 .n-note-ok { color: var(--state-done); }
 .n-note-bad { color: var(--state-failed); }

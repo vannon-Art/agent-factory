@@ -37,10 +37,20 @@ export function Forum({ board, forum, sessionId }) {
             {threads.slice(0, 8).map((thread) => (
               <li key={thread.id}>
                 <b>{thread.title || 'ohne Titel'}</b>
-                <small>{thread.status === 'open' ? 'offen' : 'geschlossen'} · {(thread.comments || []).length} Beiträge · {shortTime(thread.createdAt) || 'Zeit unbekannt'}</small>
-                {(thread.comments || []).length
-                  ? <p>{String(thread.comments[thread.comments.length - 1].body || '').slice(0, 200)}{String(thread.comments[thread.comments.length - 1].body || '').length > 200 ? '…' : ''}</p>
-                  : null}
+                <small>{thread.author ? thread.author + ' · ' : ''}{thread.status === 'open' ? 'offen' : 'geschlossen'} · {(thread.comments || []).length} Beiträge · {shortTime(thread.createdAt) || 'Zeit unbekannt'}</small>
+                {(thread.comments || []).length ? (
+                  <ul className="n-thread-comments">
+                    {(thread.comments || []).slice(-5).map((comment) => (
+                      <li key={comment.id || comment.createdAt}>
+                        <small>{comment.author || 'System'} · {shortTime(comment.createdAt) || 'Zeit unbekannt'}</small>
+                        <p>{String(comment.body || '').slice(0, 400)}{String(comment.body || '').length > 400 ? '…' : ''}</p>
+                      </li>
+                    ))}
+                    {(thread.comments || []).length > 5 ? (
+                      <li><small>… +{(thread.comments || []).length - 5} ältere Beiträge</small></li>
+                    ) : null}
+                  </ul>
+                ) : null}
               </li>
             ))}
           </ul>

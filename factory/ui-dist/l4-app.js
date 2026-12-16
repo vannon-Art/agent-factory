@@ -15636,13 +15636,25 @@ function ki({ board: e, forum: t, sessionId: n }) {
 					children: l.slice(0, 8).map((e) => /* @__PURE__ */ (0, R.jsxs)("li", { children: [
 						/* @__PURE__ */ (0, R.jsx)("b", { children: e.title || "ohne Titel" }),
 						/* @__PURE__ */ (0, R.jsxs)("small", { children: [
+							e.author ? e.author + " · " : "",
 							e.status === "open" ? "offen" : "geschlossen",
 							" · ",
 							(e.comments || []).length,
 							" Beiträge · ",
 							rt(e.createdAt) || "Zeit unbekannt"
 						] }),
-						(e.comments || []).length ? /* @__PURE__ */ (0, R.jsxs)("p", { children: [String(e.comments[e.comments.length - 1].body || "").slice(0, 200), String(e.comments[e.comments.length - 1].body || "").length > 200 ? "…" : ""] }) : null
+						(e.comments || []).length ? /* @__PURE__ */ (0, R.jsxs)("ul", {
+							className: "n-thread-comments",
+							children: [(e.comments || []).slice(-5).map((e) => /* @__PURE__ */ (0, R.jsxs)("li", { children: [/* @__PURE__ */ (0, R.jsxs)("small", { children: [
+								e.author || "System",
+								" · ",
+								rt(e.createdAt) || "Zeit unbekannt"
+							] }), /* @__PURE__ */ (0, R.jsxs)("p", { children: [String(e.body || "").slice(0, 400), String(e.body || "").length > 400 ? "…" : ""] })] }, e.id || e.createdAt)), (e.comments || []).length > 5 ? /* @__PURE__ */ (0, R.jsx)("li", { children: /* @__PURE__ */ (0, R.jsxs)("small", { children: [
+								"… +",
+								(e.comments || []).length - 5,
+								" ältere Beiträge"
+							] }) }) : null]
+						}) : null
 					] }, e.id))
 				}) : /* @__PURE__ */ (0, R.jsx)("p", {
 					className: "n-empty",
