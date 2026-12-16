@@ -4,8 +4,13 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { test, eq, ok, includes, notOk } from '../helpers/harness.mjs'
-import { runGate } from '../../devtools/gates/mutation-gate.mjs'
+import { runGate, buildReport, writeReport, parseReportArg } from '../../devtools/gates/mutation-gate.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const NOW = new Date('2026-12-16T12:00:00.000Z')
 
 export const required = [
   'devtools.mutation.killed_mutant',
@@ -15,6 +20,12 @@ export const required = [
   'devtools.mutation.wrong_scope_baseline_red',
   'devtools.mutation.import_error_not_killed',
   'devtools.mutation.baseline_red',
+  'devtools.mutation.report_killed',
+  'devtools.mutation.report_survivor',
+  'devtools.mutation.report_fatal',
+  'devtools.mutation.report_write',
+  'devtools.mutation.report_write_error',
+  'devtools.mutation.report_arg_error',
 ]
 
 const CLEAN = 'export function add(a, b) {\n  return a + b\n}\n'
@@ -142,4 +153,110 @@ test('devtools.mutation.baseline_red', () => {
   } finally {
     fx.cleanup()
   }
+})
+
+test('devtools.mutation.report_killed', () => {
+  const fx = withFixture('report-killed', mutant())
+  try {
+    const report = buildReport(runGate(fx.root), { now: NOW, argv: ['--report', 'out.json'] })
+    eq(report.schema, 'factory.mutation-report.v1')
+    eq(report.generatedAt, NOW.toISOString())
+    ok(!Number.isNaN(Date.parse(report.generatedAt)))
+    includes(report.command, 'mutation-gate.mjs')
+    includes(report.command, '--report out.json')
+    eq(report.argv, ['--report', 'out.json'])
+    eq(report.ok, true)
+    eq(report.exitCode, 0)
+    eq(report.fatal, null)
+    eq(report.totals, { total: 1, killed: 1, survived: 0, invalid: 0, error: 0 })
+    eq(report.manifests, ['fixture.json'])
+    eq(report.results[0].status, 'killed')
+  } finally {
+    fx.cleanup()
+  }
+})
+
+test('devtools.mutation.report_survivor', () => {
+  const fx = withFixture('report-survivor', mutant({ replace: 'return a + b + 0' }))
+  try {
+    const report = buildReport(runGate(fx.root), { now: NOW, argv: ['--report', 'out.json'] })
+    eq(report.ok, false)
+    eq(report.exitCode, 1)
+    eq(report.totals, { total: 1, killed: 0, survived: 1, invalid: 0, error: 0 })
+    eq(report.results[0].status, 'survived')
+  } finally {
+    fx.cleanup()
+  }
+})
+
+test('devtools.mutation.report_fatal', () => {
+  const fx = withFixture('report-fatal', mutant({ scope: 'gibts-nicht' }))
+  try {
+    const report = buildReport(runGate(fx.root), { now: NOW, argv: [] })
+    eq(report.ok, false)
+    eq(report.exitCode, 1)
+    eq(report.totals, { total: 0, killed: 0, survived: 0, invalid: 0, error: 0 })
+    eq(report.results, [])
+    eq(report.manifests, [])
+    includes(report.fatal, 'Baseline')
+  } finally {
+    fx.cleanup()
+  }
+})
+
+test('devtools.mutation.report_write', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-mutation-report-'))
+  try {
+    const file = path.join(base, 'tief', 'neu', 'report.json')
+    const report = buildReport({
+      ok: true,
+      results: [{ id: 'a', manifest: 'fixture.json', scope: 'fixture', status: 'killed', reason: 'x' }],
+    }, { now: NOW, argv: ['--report', file] })
+    eq(writeReport(file, report), file)
+    const raw = fs.readFileSync(file, 'utf8')
+    ok(raw.endsWith('\n'))
+    const parsed = JSON.parse(raw)
+    eq(parsed.schema, 'factory.mutation-report.v1')
+    eq(parsed.generatedAt, NOW.toISOString())
+    eq(parsed.totals, { total: 1, killed: 1, survived: 0, invalid: 0, error: 0 })
+    eq(parsed.results[0].id, 'a')
+    eq(parsed.ok, true)
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('devtools.mutation.report_write_error', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-mutation-report-err-'))
+  try {
+    const dirTarget = path.join(base, 'zielordner')
+    fs.mkdirSync(dirTarget)
+    let dirFailed = false
+    try { writeReport(dirTarget, { ok: true }) } catch { dirFailed = true }
+    ok(dirFailed, 'Verzeichnis als Report-Ziel muss werfen')
+    const blocker = path.join(base, 'datei')
+    fs.writeFileSync(blocker, 'keine Tuer')
+    let parentFailed = false
+    try { writeReport(path.join(blocker, 'report.json'), { ok: true }) } catch { parentFailed = true }
+    ok(parentFailed, 'Datei als Elternpfad muss werfen')
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('devtools.mutation.report_arg_error', () => {
+  const none = parseReportArg(['--only', 'x'])
+  eq(none.path, '')
+  eq(none.error, '')
+  const good = parseReportArg(['--report', '.freebuff/context/report.json'])
+  eq(good.path, '.freebuff/context/report.json')
+  eq(good.error, '')
+  for (const args of [['--report'], ['--report', '--only', 'x'], ['--report', '   ']]) {
+    const parsed = parseReportArg(args)
+    eq(parsed.path, '')
+    ok(parsed.error.length > 0, 'ungueltiger Report-Aufruf muss Fehler liefern')
+  }
+  const cli = spawnSync(process.execPath, ['devtools/gates/mutation-gate.mjs', '--report'], { cwd: ROOT, encoding: 'utf8' })
+  ok(cli.status !== 0, 'CLI mit --report ohne Pfad muss rot sein')
+  includes(String(cli.stderr), '--report')
 })

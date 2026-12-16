@@ -16,6 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SKIP_ANY = new Set(['.git', 'node_modules', '.freebuff', 'artifacts', 'docs', '.env', 'keys.env'])
 const SKIP_IN_FACTORY = new Set(['ui', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets'])
 const RUN_TIMEOUT_MS = 120000
+const REPORT_SCHEMA = 'factory.mutation-report.v1'
 
 function isSafeRelative(rel) {
   if (typeof rel !== 'string' || !rel || path.isAbsolute(rel)) return false
@@ -195,6 +196,59 @@ export function runGate(root, { only = '' } = {}) {
   }
 }
 
+// Persistenter Report: zaehlt nur echte Status aus den Ergebnissen, nie
+// Wunschwerte. Ein falscher Report-Pfad darf nie still gruen enden.
+export function buildReport(result, { now = new Date(), argv = process.argv.slice(2) } = {}) {
+  const results = Array.isArray(result?.results) ? result.results : []
+  const counts = { killed: 0, survived: 0, invalid: 0, error: 0 }
+  for (const entry of results) {
+    if (entry && Object.hasOwn(counts, entry.status)) counts[entry.status] += 1
+  }
+  const fatal = typeof result?.fatal === 'string' && result.fatal ? result.fatal : null
+  const ok = result?.ok === true && !fatal && results.length > 0 && counts.killed === results.length
+  const generatedAt = now instanceof Date ? now.toISOString() : new Date(now).toISOString()
+  const manifests = [...new Set(results.map((entry) => entry?.manifest).filter(Boolean))].sort()
+  const args = Array.isArray(argv) ? argv.map(String) : []
+  return {
+    schema: REPORT_SCHEMA,
+    generatedAt,
+    command: ['node', 'devtools/gates/mutation-gate.mjs', ...args].join(' '),
+    argv: args,
+    ok,
+    exitCode: ok ? 0 : 1,
+    fatal,
+    totals: {
+      total: results.length,
+      killed: counts.killed,
+      survived: counts.survived,
+      invalid: counts.invalid,
+      error: counts.error,
+    },
+    manifests,
+    results,
+  }
+}
+
+export function parseReportArg(argv) {
+  const args = Array.isArray(argv) ? argv.map(String) : []
+  const index = args.indexOf('--report')
+  if (index === -1) return { path: '', error: '' }
+  const value = args[index + 1]
+  if (typeof value !== 'string' || !value.trim() || value.trim().startsWith('--')) {
+    return { path: '', error: '--report verlangt einen Dateipfad.' }
+  }
+  return { path: value, error: '' }
+}
+
+export function writeReport(file, report) {
+  if (typeof file !== 'string' || !file.trim()) throw new Error('Report-Pfad fehlt.')
+  if (!report || typeof report !== 'object') throw new Error('Report-Inhalt fehlt.')
+  const target = path.resolve(file)
+  fs.mkdirSync(path.dirname(target), { recursive: true })
+  fs.writeFileSync(target, `${JSON.stringify(report, null, 2)}\n`, 'utf8')
+  return target
+}
+
 function selfTest() {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-mutation-selftest-'))
   const clean = 'export function add(a, b) {\n  return a + b\n}\n'
@@ -247,9 +301,10 @@ function selfTest() {
 
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
-  const onlyIndex = process.argv.indexOf('--only')
-  const only = onlyIndex > -1 ? String(process.argv[onlyIndex + 1] || '') : ''
-  if (process.argv.includes('--self-test')) {
+  const argv = process.argv.slice(2)
+  const onlyIndex = argv.indexOf('--only')
+  const only = onlyIndex > -1 ? String(argv[onlyIndex + 1] || '') : ''
+  if (argv.includes('--self-test')) {
     const cases = selfTest()
     for (const c of cases) console.log(`${c.ok ? 'PASS' : 'FAIL'}  mutation.selftest.${c.name}`)
     const failed = cases.filter((c) => !c.ok)
@@ -260,15 +315,32 @@ if (isMain) {
     console.log(`MUTATION GATE pass — Selbsttest ${cases.length} Faelle.`)
     process.exit(0)
   }
+  const reportArg = parseReportArg(argv)
+  if (reportArg.error) {
+    console.error(`MUTATION GATE fail — ${reportArg.error}`)
+    process.exit(1)
+  }
   const result = runGate(ROOT, { only })
+  const writeRequestedReport = () => {
+    if (!reportArg.path) return
+    try {
+      const target = writeReport(reportArg.path, buildReport(result, { now: new Date(), argv }))
+      console.log(`Report gespeichert: ${target}`)
+    } catch (error) {
+      console.error(`MUTATION GATE fail — Report nicht schreibbar: ${error.message}`)
+      process.exit(1)
+    }
+  }
   if (result.fatal) {
     console.error(`MUTATION GATE fail — ${result.fatal}`)
+    writeRequestedReport()
     process.exit(1)
   }
   for (const r of result.results) {
     if (r.status === 'killed') console.log(`PASS  mutant ${r.id} — getoetet (${r.reason})`)
     else console.error(`FAIL  mutant ${r.id} — ${r.status}: ${r.reason} [${r.manifest}]`)
   }
+  writeRequestedReport()
   if (!result.ok) {
     console.error(`MUTATION GATE fail — ${result.killed}/${result.total} getoetet, ${result.total - result.killed} ueberlebt oder ungueltig.`)
     process.exit(1)
