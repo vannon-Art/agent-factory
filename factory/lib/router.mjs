@@ -178,7 +178,7 @@ export function providerCapacity(providerId = activeProviderId(), limit = 0) {
 export async function pickKey(limit, providerId = activeProviderId()) {
   const keys = poolFor(providerId)
   if (!keys.length) {
-    throw Object.assign(new Error('keine Schluessel konfiguriert'), { code: 'no_key' })
+    throw Object.assign(new Error('keine Schlüssel konfiguriert'), { code: 'no_key' })
   }
   const m = memory(limit, providerId)
   const now = Date.now()
@@ -226,7 +226,7 @@ export async function pickKey(limit, providerId = activeProviderId()) {
     if (rejected.length === keys.length) {
       const last = rejected[rejected.length - 1]
       throw Object.assign(
-        new Error(`alle Schluessel abgelehnt (HTTP ${last.status}${last.reason ? `: ${last.reason}` : ''})`),
+        new Error(`alle Schlüssel abgelehnt (HTTP ${last.status}${last.reason ? `: ${last.reason}` : ''})`),
         { code: 'key_rejected', status: last.status, body: last.reason || '' },
       )
     }
@@ -244,7 +244,7 @@ export async function pickKey(limit, providerId = activeProviderId()) {
       const state = m.keys[keyId(providerId, index)]
       return `${keyId(providerId, index)}=rpm:${state.rpm.length},inflight:${state.inflight || 0},cap:${capFor(state)},cool:${Math.max(0, state.cooldownUntil - now)}`
     }).join(' ') + (tpmLimit > 0 ? ` tpm:${tpmUsed}/${tpmLimit}` : '') + ` freiIn:${waitMs}`
-    throw Object.assign(new Error(`alle Schluessel gesperrt (${detail})`), { code: 'keys_busy', waitMs })
+    throw Object.assign(new Error(`alle Schlüssel gesperrt (${detail})`), { code: 'keys_busy', waitMs })
   }
   candidates.sort((a, b) => a.rpm - b.rpm || a.latency - b.latency)
   const chosen = candidates[0].index

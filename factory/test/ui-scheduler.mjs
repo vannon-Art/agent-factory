@@ -15,6 +15,7 @@ import { buildGraph, stepPhysics, syncTargets } from '../web/neu/stage-graph.mjs
 import { stateAsset, fxAsset } from '../web/neu/assets.js'
 import { processScheduler, visualsFor } from '../web/neu/stage-runtime.mjs'
 import { jobStatusTaxonomy, jobGroupState } from '../web/neu/status-taxonomy.mjs'
+import { stateLabel } from '../web/neu/api.js'
 import { planIntent } from '../web/neu/chat-intent.mjs'
 import { nameFor } from '../ui/cast.js'
 
@@ -679,12 +680,25 @@ ok('assets.fx_assets_central_no_invention',
   ok('taxonomy.done_unverified_in_list', jobStatusTaxonomy({ state: 'complete' }, now).kind === 'done-unverified')
   ok('taxonomy.done_verified_with_evidence', jobStatusTaxonomy({ state: 'complete', evidenceCount: 3 }, now).kind === 'done-verified')
   ok('taxonomy.group_compat', jobGroupState('complete_with_errors') === 'fehler' && jobGroupState('claimed') === 'laeuft')
+  ok('taxonomy.state_label_complete_with_errors', stateLabel('complete_with_errors') === 'fehlerhaft abgeschlossen')
+  ok('taxonomy.state_label_complete_with_warnings', stateLabel('complete_with_warnings') === 'fertig mit Warnungen')
   const running = [{ id: 'job-abcdef', state: 'running' }]
   ok('intent.stop_exact_is_cancel', planIntent('stopp', running).kind === 'cancel')
   ok('intent.stop_in_text_is_no_cancel', planIntent('bitte nicht stoppen, sondern weitermachen mit dem Auftrag', running).kind === 'command')
   ok('intent.stop_named_job', planIntent('stopp job-abcdef', running).jobId === 'job-abcdef')
   ok('intent.stop_unknown_rest_is_no_cancel', planIntent('stopp einfach alles', running).kind === 'command')
   ok('intent.reply_to_waiting', planIntent('so ist es richtig', [{ id: 'job-w', state: 'waiting' }]).kind === 'reply')
+}
+
+{
+  const clock = makeClock()
+  const sched = createUiScheduler({ now: clock.now, setTimer: clock.setTimer, clearTimer: clock.clearTimer })
+  const ev = { id: 'cnt-1', kind: 'done', target: 'agent-a', at: clock.now() }
+  sched.ingest([ev])
+  sched.ingest([ev])
+  sched.ingest([{ id: 'cnt-2', kind: 'done', target: 'agent-a', at: clock.now() }])
+  const stats = sched.getStats()
+  ok('scheduler.counters_honest', stats.played === 2 && stats.dropped === 1 && stats.coalesced >= 1, JSON.stringify(stats))
 }
 
 if (failed) {

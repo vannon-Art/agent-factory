@@ -18,10 +18,10 @@ const MAX_RESULT = 600
 // Exit-Code -> Klasse. Die Tabelle ist eine Anzeige der bestehenden Zuordnung
 // (`job-exit.mjs`), keine zweite Buchhaltung: unbekannte Codes bleiben `unhandled`.
 const EXIT_CLASS = {
-  3: ['capacity', 'keine Kapazitaet: kein Schluessel oder alle gesperrt'],
+  3: ['capacity', 'keine Kapazität: kein Schlüssel oder alle gesperrt'],
   89: ['bad_request', 'Anfrage abgelehnt'],
   90: ['provider_unavailable', 'Provider nicht erreichbar'],
-  91: ['key_rejected', 'Schluessel wurde abgewiesen'],
+  91: ['key_rejected', 'Schlüssel wurde abgewiesen'],
   92: ['blocked_before_start', 'vor dem Start blockiert'],
   93: ['context_overflow', 'Kontextbudget konnte nicht eingehalten werden'],
   94: ['route_exhausted', 'keine Route im Pool'],

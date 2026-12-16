@@ -36,6 +36,10 @@ export function createSchedulerEngine({
   const listeners = new Set()
   let env = { reduced: Boolean(reduced), lowPower: Boolean(lowPower) }
   let version = 0
+  // Ehrliches Protokoll (Demo-Regel): gespielt = angenommene Records,
+  // zusammengefasst = verdrängte/fortgesetzte gleiche Sache,
+  // verworfen = je Event, das an Dedup/Stale/Prio scheiterte.
+  const stats = { played: 0, coalesced: 0, dropped: 0 }
   let snapshot = Object.freeze({ version: 0, active: Object.freeze([]) })
 
   const touch = () => {
@@ -63,6 +67,7 @@ export function createSchedulerEngine({
     if (active.get(record.eventId) !== record) return false
     active.delete(record.eventId)
     dropTimer(record.eventId)
+    if (reason === 'replaced' || reason === 'superseded') stats.coalesced += 1
     record.cancelledAt = at
     record.cancelReason = reason
     record.endedAt = at
@@ -146,18 +151,18 @@ export function createSchedulerEngine({
         : classFor(raw.kind)
       const eventId = raw.id !== undefined && raw.id !== null ? String(raw.id) : ''
       const target = raw.target !== undefined && raw.target !== null ? String(raw.target) : ''
-      if (!eventId || !target || !eventClass || !classList.has(eventClass)) continue
+      if (!eventId || !target || !eventClass || !classList.has(eventClass)) { stats.dropped += 1; continue }
       // Bewusst nicht gelieferte Klassen (relation.confirmed) werden nie
       // angenommen, auch nicht aus einem erfundenen Ereignis.
-      if (undeliveredSet.has(eventClass)) continue
+      if (undeliveredSet.has(eventClass)) { stats.dropped += 1; continue }
       // Ein bereits verarbeitetes Ereignis startet keine zweite Animation.
-      if (seen.has(eventId)) continue
+      if (seen.has(eventId)) { stats.dropped += 1; continue }
       remember(eventId)
       const eventAt = Number.isFinite(raw.at) ? raw.at : at
       // Veraltete Ereignisse ueberschreiben keinen neueren Zustand desselben Ziels.
-      if (lastAt.has(target) && eventAt < lastAt.get(target)) continue
+      if (lastAt.has(target) && eventAt < lastAt.get(target)) { stats.dropped += 1; continue }
       const plan = planFor(eventClass, env)
-      if (!plan) continue
+      if (!plan) { stats.dropped += 1; continue }
 
       const own = [...active.values()].filter((record) => record.target === target)
       // Neuer Runtime-Zustand bricht unpassende laufende Animationen ab.
@@ -166,6 +171,9 @@ export function createSchedulerEngine({
           if (record.bubble) continue
           if (record.whenState === plan.whenState && record.repeat === 'while-state') continue
           const reason = record.whenState && record.whenState !== plan.whenState ? 'superseded' : 'state_change'
+          // Gleicher Zustand am selben Ziel: das neue Ereignis fasst die
+          // laufende Sache fort, statt sie zu verwerfen.
+          if (record.whenState && record.whenState === plan.whenState) stats.coalesced += 1
           changed = cancelRecord(record, reason, eventAt) || changed
         }
       }
@@ -173,7 +181,7 @@ export function createSchedulerEngine({
       if (plan.repeat === 'while-state') {
         const already = [...active.values()].some((record) => record.target === target
           && record.repeat === 'while-state' && record.whenState === plan.whenState)
-        if (already) continue
+        if (already) { stats.coalesced += 1; continue }
       } else if (plan.bubble) {
         // Eine neue Nachricht ersetzt die alte Blase desselben Agenten; sie
         // wird nicht von einer Bewegung verdraengt, damit kein Text verloren geht.
@@ -183,7 +191,7 @@ export function createSchedulerEngine({
       } else {
         const blocking = own.filter((record) => record.repeat === 'once' && !record.bubble)
         const higher = blocking.find((record) => record.priority > plan.priority)
-        if (higher) continue
+        if (higher) { stats.dropped += 1; continue }
         for (const record of blocking) changed = cancelRecord(record, 'replaced', eventAt) || changed
       }
 
@@ -192,6 +200,7 @@ export function createSchedulerEngine({
       // Bewegungszustand; die Pose kommt aus dem echten Runtime-Zustand.
       if (plan.durationMs === 0 && plan.repeat === 'once') {
         changed = true
+        stats.played += 1
         accepted.push(Object.freeze({ eventId, class: eventClass, target, instant: true, startedAt: eventAt, durationMs: 0 }))
         continue
       }
@@ -234,6 +243,7 @@ export function createSchedulerEngine({
         timers.set(eventId, timer)
       }
       changed = true
+      stats.played += 1
       accepted.push(Object.freeze({ ...record }))
     }
 
@@ -363,6 +373,7 @@ export function createSchedulerEngine({
     get version() { return version },
     get environment() { return { ...env } },
     getSnapshot: () => snapshot,
+    getStats: () => Object.freeze({ ...stats }),
     subscribe,
     ingest,
     reconcile,

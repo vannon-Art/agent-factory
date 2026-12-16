@@ -1,4 +1,4 @@
-// Erschoepfte Route: Ein Job ohne jeden Schluessel darf nicht als Codefehler
+// Erschoepfte Route: Ein Job ohne jeden Schlüssel darf nicht als Codefehler
 // enden. Vorher warf der Abort-Trace `attemptOutcomes is not defined`, der
 // ReferenceError ersetzte die Fehlerbehandlung, und der Job meldete Exit 99
 // mit "attemptOutcomes is not defined" statt Exit 3 mit dem echten Grund.
@@ -41,7 +41,7 @@ await rm(TMP, { recursive: true, force: true })
 await mkdir(TMP, { recursive: true })
 
 const env = {
-  // Der Fall behauptet "kein Schluessel". Der musterbasierte Filter nimmt
+  // Der Fall behauptet "kein Schlüssel". Der musterbasierte Filter nimmt
   // auch einen neuen Provider mit `*_API_KEY` mit; blieb ein Rohname aus der
   // Shell stehen, wich der Router auf einen echten Provider aus und der Job
   // hing am Netzwerk statt mit Exit 3 zu enden.
@@ -54,7 +54,7 @@ const env = {
   FACTORY_WORKERS: '1',
 }
 // Deployment-Aliase (`Agnes`, `Nvidia`) gehoeren nicht in einen Testlauf:
-// sonst haengt der Fall "keine Schluessel" an der Umgebung des Ausfuehrers und
+// sonst haengt der Fall "keine Schlüssel" an der Umgebung des Ausfuehrers und
 // endet als echter 401 statt als Kapazitaetsgrenze.
 delete env.Agnes
 delete env.Nvidia
@@ -105,7 +105,7 @@ try {
   const queued = await json(`${base}/api/jobs`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ role: 'thinker', task: 'exhausted: kein Schluessel vorhanden, Route muss sauber scheitern.' }),
+    body: JSON.stringify({ role: 'thinker', task: 'exhausted: kein Schlüssel vorhanden, Route muss sauber scheitern.' }),
   })
   ok('exhausted.job_created', Boolean(queued.id), queued.id || JSON.stringify(queued).slice(0, 120))
 
@@ -120,7 +120,7 @@ try {
   ok('exhausted.exit_3', done?.exit === 3, `exit=${done?.exit} · ${done?.error || ''}`.slice(0, 160))
   ok(
     'exhausted.real_reason',
-    !/attemptOutcomes|not defined|ReferenceError/.test(String(done?.error || '')) && /Schluessel/.test(String(done?.error || '')),
+    !/attemptOutcomes|not defined|ReferenceError/.test(String(done?.error || '')) && /Schlüssel/.test(String(done?.error || '')),
     String(done?.error || '').slice(0, 120),
   )
 
@@ -173,10 +173,10 @@ const fineDiag = diagnoseProvider('x', { provider: textOnly, keys: 1, capacity, 
 ok('noRoute.routable_is_no_candidate',
   fineDiag.code === 'no_candidate' && !/stale|Gewicht 0|Bilder/.test(fineDiag.text), fineDiag.text)
 const keylessDiag = diagnoseProvider('x', { provider: fakeProvider([]), keys: 0, capacity, contextBytes: 1000 })
-ok('noRoute.keyless_named', keylessDiag.code === 'no_key' && /kein Schluessel/.test(keylessDiag.text), keylessDiag.text)
+ok('noRoute.keyless_named', keylessDiag.code === 'no_key' && /kein Schlüssel/.test(keylessDiag.text), keylessDiag.text)
 
 if (failed) {
   console.log(`${failed} Pruefung(en) rot`)
   process.exit(1)
 }
-console.log('Exhausted-Pruefungen gruen (kein Schluessel -> Exit 3, Abort-Trace mit Historie)')
+console.log('Exhausted-Pruefungen gruen (kein Schlüssel -> Exit 3, Abort-Trace mit Historie)')

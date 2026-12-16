@@ -102,14 +102,14 @@ export function diagnoseProvider(id, { provider, keys, capacity, pin, contextByt
     if (problem) return problem
   }
   if (!keys) return { code: 'no_key', text: `${id}: kein Schlüssel (${pooled.length} Pool-Modelle)` }
-  if (!pooled.length) return { code: 'pool_empty', text: `${id}: ${keys} Schluessel, kein Modell im Pool` }
+  if (!pooled.length) return { code: 'pool_empty', text: `${id}: ${keys} Schlüssel, kein Modell im Pool` }
   if (capacity && capacity.freeSlots === 0) {
     return {
       code: 'capacity',
       text: `${id}: kein freier Platz (${capacity.inUse} belegt, ${capacity.cooldown} im Cooldown${capacity.tpmSaturated ? ', TPM voll' : ''})`,
     }
   }
-  return { code: 'no_candidate', text: `${id}: ${keys} Schluessel, ${routableModels(provider).length} routbare Pool-Modelle, ${capacity?.freeSlots ?? 0} frei — kein Kandidat` }
+  return { code: 'no_candidate', text: `${id}: ${keys} Schlüssel, ${routableModels(provider).length} routbare Pool-Modelle, ${capacity?.freeSlots ?? 0} frei — kein Kandidat` }
 }
 
 function explainProvider(id, { pin, contextBytes, config, role }) {

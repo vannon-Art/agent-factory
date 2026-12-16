@@ -48,7 +48,7 @@ export async function prepareChat({
   // bekommt den gepinnten Einzelfall.
   let routes = resolveRoutes(routed, pinnedProvider, wantedModel, allowGlobalBase)
   if (!routes.length) {
-    const error = new Error('keine Schluessel konfiguriert')
+    const error = new Error('keine Schlüssel konfiguriert')
     error.code = 'no_key'
     throw error
   }

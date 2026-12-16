@@ -100,18 +100,23 @@ function decodePng(buffer) {
 function ahashOfPng(buffer) {
   const { width, height, bpp, data } = decodePng(buffer)
   const grid = 16
-  const lum = []
+  // Die mittlere Buehnenflaeche bleibt aussen vor: Canvas-Partikel sind
+  // zeitabhaengig und wuerden sonst jede Baseline flackern lassen, ohne
+  // ein Layout zu beweisen. Kopf, Listen und Panels tragen den Vergleich.
+  const cells = []
   for (let gy = 0; gy < grid; gy += 1) {
     for (let gx = 0; gx < grid; gx += 1) {
+      if (gx >= 4 && gx <= 11 && gy >= 5 && gy <= 12) { cells.push(null); continue }
       const x = Math.min(width - 1, Math.floor(((gx + 0.5) * width) / grid))
       const y = Math.min(height - 1, Math.floor(((gy + 0.5) * height) / grid))
       const i = (y * width + x) * bpp
-      lum.push(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2])
+      cells.push(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2])
     }
   }
-  const mean = lum.reduce((s, v) => s + v, 0) / lum.length
+  const vals = cells.filter((v) => v !== null)
+  const mean = vals.reduce((s, v) => s + v, 0) / vals.length
   let bits = 0n
-  for (const v of lum) bits = (bits << 1n) | (v >= mean ? 1n : 0n)
+  for (const v of cells) bits = (bits << 1n) | (v !== null && v >= mean ? 1n : 0n)
   return bits.toString(16).padStart(64, '0')
 }
 

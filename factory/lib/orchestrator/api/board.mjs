@@ -42,22 +42,32 @@ export function jobDetail(id) {
 }
 
 // Schritt-Zeitleiste aus den persistierten Trace-Events (tool.call):
-// Lesen/Aendern/Shell je Werkzeugaufruf mit Ziel und Zustand. Die
+// Lesen/Ändern/Shell je Werkzeugaufruf mit Ziel und Zustand. Die
 // Ringpuffer-Historie des Debug-Servers ist die falsche Quelle —
 // die Events-Tabelle ueberlebt Neustarts und gehoert zum Job.
 function jobStepsAndAttempts(id, replacesJobId) {
-  const steps = all(
+  const mapped = all(
     `SELECT at, data FROM events WHERE type = 'tool.call' AND data LIKE ? ORDER BY seq ASC LIMIT 200`,
     `%"jobId":"${id}"%`,
   ).map((row) => {
     let parsed = {}
     try { parsed = JSON.parse(row.data || '{}') } catch { parsed = {} }
     const tool = String(parsed.werkzeug || parsed.tool || '')
-    const kind = /^(read_file|search_files|list_files|search|read)/i.test(tool) ? 'Lesen'
-      : /^(write_file|replace_in_file|patch)/i.test(tool) ? 'Aendern'
-      : tool === 'shell' ? 'Shell' : tool || 'Werkzeug'
+    const lower = tool.toLowerCase()
+    const kind = /read|search|list|find|grep/.test(lower) ? 'Lesen'
+      : /write|replace|patch|edit|create|delete|remove|move|rename/.test(lower) ? 'Ändern'
+      : lower === 'shell' ? 'Shell' : tool || 'Werkzeug'
     return { kind, tool, ziel: String(parsed.ziel || ''), ok: parsed.ok === true, at: row.at }
   })
+  // Wiederholte gleiche Schritte (Erkundungs-Schleifen lesen dieselbe
+  // Datei dutzendfach) falten: die Akte zeigt den Weg, kein Rauschen.
+  const steps = []
+  for (const step of mapped) {
+    const prev = steps[steps.length - 1]
+    if (prev && prev.kind === step.kind && prev.tool === step.tool && prev.ziel === step.ziel && prev.ok === step.ok) {
+      prev.count += 1
+    } else steps.push({ ...step, count: 1 })
+  }
   const continuations = Number(
     get('SELECT COUNT(*) AS c FROM jobs WHERE replaces_job_id = ?', id)?.c || 0,
   )

@@ -316,7 +316,7 @@ function KeysSection() {
   )
 }
 
-export function Tech({ open, onClose, view, status, progression, board, forum, agents, health }) {
+export function Tech({ open, onClose, view, status, progression, board, forum, agents, health, schedulerStats }) {
   const closeRef = useRef(null)
   useEffect(() => {
     if (open) closeRef.current?.focus()
@@ -354,6 +354,10 @@ export function Tech({ open, onClose, view, status, progression, board, forum, a
           ))}
         </ul>
         <p className="n-note">Alles andere ist fail-closed: rot heißt rot, auch auf <code>main</code>.</p>
+      </section>
+      <section className="n-tech-policy" aria-label="Bühnen-Takt">
+        <p><b>Bühnen-Takt.</b> gespielt <b>{schedulerStats?.played ?? 'unbekannt'}</b> · zusammengefasst <b>{schedulerStats?.coalesced ?? 'unbekannt'}</b> · verworfen <b>{schedulerStats?.dropped ?? 'unbekannt'}</b></p>
+        <p>Jedes Runtime-Ereignis wird einmal gespielt; Dubletten, Verdrängtes und an Priorität Gescheitertes zählen hier offen, statt auf der Bühne still zu verschwinden.</p>
       </section>
       <KeysSection />
       <ProjectSection />

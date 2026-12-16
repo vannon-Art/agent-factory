@@ -115,7 +115,7 @@ body { min-height: 100dvh; }
   bottom: calc(4.4rem + env(safe-area-inset-bottom));
   width: min(25rem, calc(100vw - 1.4rem));
   display: grid; gap: .4rem; min-width: 0; align-content: end;
-  max-height: min(44dvh, 30rem);
+  max-height: min(68dvh, 44rem);
 }
 .n-panel-col .n-chat {
   background: linear-gradient(180deg, rgba(35, 23, 16, .92), rgba(22, 14, 9, .95));
@@ -126,6 +126,14 @@ body { min-height: 100dvh; }
 .n-panel-col .n-chat { display: flex; flex-direction: column; overflow: hidden; }
 .n-panel-col .n-msgs { flex: 1 1 auto; min-height: 0; max-height: none; }
 .n-panel-col .n-composer { flex: 0 0 auto; }
+/* Im Dock kompakt: Filter-Chips volle Breite, Agent/Zeitraum nebeneinander,
+   damit der Composer bei begrenzter Panelhoehe immer im Bild bleibt. */
+.n-panel-col .n-feed-filters { grid-template-columns: 1fr 1fr; }
+.n-panel-col .n-chips { grid-column: 1 / -1; }
+/* Der Hinweistext kostet im Dock nur Hoehe; die Auswahl ist beschriftet. */
+.n-panel-col .n-hint { display: none; }
+.n-panel-col .n-target-row { flex: 1 1 0; min-width: 0; }
+.n-panel-col .n-target-row select { min-width: 0; width: 100%; }
 .n-panel-col { overflow: hidden; grid-template-rows: minmax(0, 1fr); }
 .n-panel-col .n-chat { height: 100%; min-height: 0; }
 @media (max-width: 719px) {
@@ -263,6 +271,10 @@ body { min-height: 100dvh; }
 .n-job-detail dt { font-family: var(--font-mono), monospace; font-size: .7rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }
 .n-job-detail dd { margin: 0; font-size: .88rem; overflow-wrap: anywhere; }
 .n-job-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .85rem; background: rgba(35, 23, 16, .55); border: 1px solid var(--stage-line); border-radius: 10px; padding: .5rem .6rem; margin: 0; max-height: 12rem; overflow: auto; }
+/* Lange Auftrags-Texte und Zeitleisten sprengen sonst die Seite: innen
+   scrollen statt die ganze Ansicht mitzureissen. */
+.n-job-detail .n-locked-text { max-height: 12rem; overflow-y: auto; overscroll-behavior: contain; }
+.n-timeline { max-height: 13rem; overflow-y: auto; overscroll-behavior: contain; padding-right: .2rem; }
 @media (max-width: 719px) {
   /* Filter gestapelt lassen (kein horizontales Überlaufen), nur kompakter:
      die Nachrichtenliste bekommt den Platz zurück. */
@@ -272,7 +284,7 @@ body { min-height: 100dvh; }
      Panelboden immer sichtbar, statt erst nach internem Scrollen erreichbar
      zu sein. Eingaben mobil 16px (kein iOS-Zoom beim Fokussieren). */
   .n-panel-col .n-chat { display: flex; flex-direction: column; overflow: hidden; }
-  .n-panel-col .n-msgs { flex: 1 1 0; min-height: 5rem; max-height: none; }
+  .n-panel-col .n-msgs { flex: 1 1 0; min-height: 0; max-height: none; }
   .n-panel-col .n-composer { flex: 0 0 auto; }
   /* Hilfetext kostet auf dem Thumb-Panel nur Platz und wird abgeschnitten
      angezeigt; die Auswahl ist selbsterklärend beschriftet. */

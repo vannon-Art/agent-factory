@@ -143,11 +143,8 @@ export function NeuApp() {
   // Verwandlung: Arbeit läuft -> Bühne tritt ein. Der Lichtvorhang hängt als
   // CSS-Animation an .is-live (echter Zustand, kein Komponenten-Timer).
   const isStage = headRunning.length > 0
-  useEffect(() => {
-    if (!isStage) return undefined
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
-    return undefined
-  }, [isStage, reduced])
+  // Kein Auto-Scroll beim Jobstart: die Buehne tritt ein, ohne die Ansicht
+  // zu werfen (ein Takt, kein Layout-Sprung).
 
   const messages = useMemo(() => {
     const rows = buildMessages({
@@ -363,6 +360,7 @@ export function NeuApp() {
         forum={forum}
         agents={agents}
         health={health}
+        schedulerStats={scheduler.getStats()}
       />
       <Settings
         open={settingsOpen}

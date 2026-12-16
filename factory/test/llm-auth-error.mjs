@@ -1,4 +1,4 @@
-// Ein abgelehnter Schluessel ist ein abgelehnter Schluessel. Vorher endete ein
+// Ein abgelehnter Schlüssel ist ein abgelehnter Schlüssel. Vorher endete ein
 // 401 nach dem Cooldown als `keys_busy (cool:<ms>)` — der Providertext ("Invalid
 // token") lag nur im Trace, und ein toter Key sah aus wie ein volles RPM-Fenster.
 // Live am 07.12.2026 genau so aufgetreten (Agnes-Key, 401).
@@ -145,14 +145,14 @@ try {
     fallback.bodies.some((b) => b.host === 'stub-nv.localhost') && fallback.out?.model === 'stub-b',
     `hosts=${fallback.bodies.map((b) => b.host).join(',')} ${fallback.error?.code || 'ok'}`)
 
-  // (3) Alle Schluessel des Providers abgelehnt: dann ist die Ablehnung der
+  // (3) Alle Schlüssel des Providers abgelehnt: dann ist die Ablehnung der
   // Fehler, nicht der Cooldown.
   stub(() => failure(401, 'Invalid token'))
   const single = await runCall([agnes('stub-auth')], 'auth-401')
   ok('auth.401_is_key_rejected', single.error?.code === 'key_rejected' && single.error.status === 401,
     `${single.error?.code} status=${single.error?.status}`)
   ok('auth.401_keeps_provider_text',
-    /Invalid token/.test(String(single.error?.message || '')) && !/alle Schluessel gesperrt/.test(String(single.error?.message || '')),
+    /Invalid token/.test(String(single.error?.message || '')) && !/alle Schlüssel gesperrt/.test(String(single.error?.message || '')),
     String(single.error?.message || '').slice(0, 80))
 
   stub(() => failure(403, 'Forbidden'))

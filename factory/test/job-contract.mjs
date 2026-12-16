@@ -468,11 +468,15 @@ addJob('job-synthetic-manager', 'department-manager', { parent: 'job-stage-3', s
     at, JSON.stringify({ jobId: 'job-diff-1', werkzeug: 'write_file', ziel: 'a.txt', ok: true }))
   run(`INSERT INTO events (at, type, data) VALUES (?, 'tool.call', ?)`,
     at, JSON.stringify({ jobId: 'job-diff-1', werkzeug: 'shell', ziel: '', ok: true }))
+  run(`INSERT INTO events (at, type, data) VALUES (?, 'tool.call', ?)`,
+    at, JSON.stringify({ jobId: 'job-diff-1', werkzeug: 'list_dir', ziel: 'factory', ok: true }))
+  run(`INSERT INTO events (at, type, data) VALUES (?, 'tool.call', ?)`,
+    at, JSON.stringify({ jobId: 'job-diff-1', werkzeug: 'list_dir', ziel: 'factory', ok: true }))
   addJob('job-diff-1', 'editor', { state: 'complete', exit: 0 })
   run(`UPDATE jobs SET repo_id = 'repo-diff-test' WHERE id = 'job-diff-1'`)
   const detail = jobDetail('job-diff-1')
   check('detail.steps_from_events',
-    Array.isArray(detail?.steps) && detail.steps.length === 2 && detail.steps[0].kind === 'Aendern' && detail.steps[0].ziel === 'a.txt' && detail.steps[1].kind === 'Shell'
+    Array.isArray(detail?.steps) && detail.steps.length === 3 && detail.steps[0].kind === 'Ändern' && detail.steps[0].ziel === 'a.txt' && detail.steps[1].kind === 'Shell' && detail.steps[2].kind === 'Lesen' && detail.steps[2].tool === 'list_dir' && detail.steps[2].count === 2
       ? [] : [JSON.stringify(detail?.steps || null)])
   check('detail.diff_against_head',
     detail?.diff?.stat?.includes('a.txt') && String(detail?.diff?.text || '').includes('+neu') && (detail?.diff?.untracked || []).some((n) => n.startsWith('neu.txt'))

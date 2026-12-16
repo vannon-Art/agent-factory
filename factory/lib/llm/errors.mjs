@@ -11,7 +11,7 @@
 //   keys_busy            RPM-Fenster oder Cooldown voll
 //   provider_unavailable Netz, 5xx, Antwort ohne JSON
 export const keyRejected = (status, body = '', context = '') => Object.assign(
-  new Error(`Schluessel abgelehnt (HTTP ${status}${context ? `, ${context}` : ''})${body ? `: ${body}` : ''}`),
+  new Error(`Schlüssel abgelehnt (HTTP ${status}${context ? `, ${context}` : ''})${body ? `: ${body}` : ''}`),
   { code: 'key_rejected', status, body, context },
 )
 
@@ -28,6 +28,6 @@ export const providerDown = (reason, extra = {}) => Object.assign(
 // Ein Limit ist kein Fehler des Modells: eigener Code, damit der Aufrufer
 // Warten von "kaputt" unterscheiden kann.
 export const keysBusy = (detail, waitMs = 0) => Object.assign(
-  new Error(`alle Schluessel gesperrt (${detail})`),
+  new Error(`alle Schlüssel gesperrt (${detail})`),
   { code: 'keys_busy', waitMs },
 )

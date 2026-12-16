@@ -136,9 +136,10 @@ function LockedRow({ job, reason, selected = false, onSelect = null }) {
     ? (group === 'laeuft' ? 'läuft' : 'blockiert') + ' seit ' + Math.floor(elapsedSec / 60) + ':' + String(elapsedSec % 60).padStart(2, '0') + ' · gestartet ' + (shortTime(job.startedAt || job.createdAt) || 'unbekannt')
     : null
   const durMs = Date.parse(job.finishedAt || '') - Date.parse(job.startedAt || '')
-  const durText = Number.isFinite(durMs) && durMs >= 0 && job.finishedAt
-    ? 'Dauer ' + Math.floor(durMs / 60000) + ':' + String(Math.floor((durMs % 60000) / 1000)).padStart(2, '0') + ' Min'
-    : null
+  const durSec = Number.isFinite(durMs) && durMs >= 0 && job.finishedAt ? Math.round(durMs / 1000) : null
+  const durText = durSec === null ? null
+    : durSec < 60 ? `Dauer ${durSec} s`
+      : `Dauer ${Math.floor(durSec / 60)} Min${durSec % 60 ? ' ' + (durSec % 60) + ' s' : ''}`
   const metaText = [durText, job.replacesJobId ? 'Fortsetzung eines Jobs' : null].filter(Boolean).join(' · ') || null
   return (
     <li className={'n-quest-row is-locked' + (selected ? ' is-selected' : '')}>
@@ -241,9 +242,9 @@ function JobDetailPanel({ jobId }) {
       </dl>
       <p><b>Zeitleiste</b> <small>Werkzeugschritte der Runtime (Lesen, Ändern, Shell)</small></p>
       {steps.length ? (
-        <ul className="n-card-evidence">
+        <ul className="n-card-evidence n-timeline">
           {steps.map((step, index) => (
-            <li key={index}>{step.kind} · {step.tool || 'Werkzeug'}{step.ziel ? ' → ' + step.ziel : ''} · {step.ok ? 'ok' : 'fehlerhaft'} · {shortTime(step.at) || 'Zeit unbekannt'}</li>
+            <li key={index}>{step.kind} · {step.tool || 'Werkzeug'}{step.ziel ? ' → ' + step.ziel : ''} · {step.ok ? 'ok' : 'fehlerhaft'}{step.count > 1 ? ' ×' + step.count : ''} · {shortTime(step.at) || 'Zeit unbekannt'}</li>
           ))}
         </ul>
       ) : <p className="n-card-note">Keine Werkzeugschritte für diesen Job aufgezeichnet (reine Modellantwort oder älterer Bestand).</p>}

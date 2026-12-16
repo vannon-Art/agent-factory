@@ -220,6 +220,8 @@ const STATE_WORDS = Object.freeze({
   blocked: 'blockiert',
   failed: 'gescheitert',
   cancelled: 'abgebrochen',
+  complete_with_errors: 'fehlerhaft abgeschlossen',
+  complete_with_warnings: 'fertig mit Warnungen',
 })
 
 export function stateLabel(state) {
