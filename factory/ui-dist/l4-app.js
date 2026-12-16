@@ -9679,7 +9679,7 @@ function Ye(e) {
 }
 function I(e) {
 	let t = String(e || "");
-	return Ke.has(t) ? "laeuft" : qe.has(t) ? "wartet" : t === "blocked" ? "blockiert" : t === "complete" || t === "done" ? "fertig" : t === "failed" || t === "cancelled" ? "fehler" : "sonstig";
+	return Ke.has(t) ? "laeuft" : qe.has(t) ? "wartet" : t === "blocked" ? "blockiert" : t === "complete" || t === "done" ? "fertig" : t === "failed" || t === "cancelled" || t === "complete_with_errors" ? "fehler" : "sonstig";
 }
 function Xe(e) {
 	if (!e) return null;
@@ -14521,7 +14521,7 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 }
 // factory/web/neu/Queue.jsx
 function ri({ job: e, rank: t }) {
-	let [n, r] = (0, _.useState)(String(e.task || "")), [i, a] = (0, _.useState)(Number(e.priority || 0)), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)(null), u = async (e, t) => {
+	let [n, r] = (0, _.useState)(String(e.task || "")), [i, a] = (0, _.useState)(Number(e.priority || 0)), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)(null), [u, d] = (0, _.useState)(!1), f = async (e, t) => {
 		s(!0), l(null);
 		try {
 			await e(), l({
@@ -14535,9 +14535,9 @@ function ri({ job: e, rank: t }) {
 			});
 		}
 		s(!1);
-	}, d = (t) => {
+	}, p = (t) => {
 		let n = Math.max(-100, Math.min(100, i + t));
-		a(n), u(() => Fe(e.id, n), "Priorität " + n + " gespeichert — der Scheduler liest sie beim nächsten Claim.");
+		a(n), f(() => Fe(e.id, n), "Priorität " + n + " gespeichert — der Scheduler liest sie beim nächsten Claim.");
 	};
 	return /* @__PURE__ */ (0, R.jsxs)("li", {
 		className: "n-quest-row",
@@ -14583,23 +14583,35 @@ function ri({ job: e, rank: t }) {
 					type: "button",
 					className: "n-primary",
 					disabled: o || n.trim().length < 3 || n === e.task,
-					onClick: () => u(() => Ie(e.id, n.trim()), "Text gespeichert — der Agent liest ihn beim Start."),
+					onClick: () => f(() => Ie(e.id, n.trim()), "Text gespeichert — der Agent liest ihn beim Start."),
 					children: "Text speichern"
 				}), /* @__PURE__ */ (0, R.jsxs)("div", {
 					className: "n-chips",
-					children: [/* @__PURE__ */ (0, R.jsx)("button", {
-						type: "button",
-						className: "n-ghost",
-						disabled: o,
-						onClick: () => d(10),
-						children: "▲ wichtiger"
-					}), /* @__PURE__ */ (0, R.jsx)("button", {
-						type: "button",
-						className: "n-ghost",
-						disabled: o,
-						onClick: () => d(-10),
-						children: "▼ später"
-					})]
+					children: [
+						/* @__PURE__ */ (0, R.jsx)("button", {
+							type: "button",
+							className: "n-ghost",
+							disabled: o,
+							onClick: () => p(10),
+							children: "▲ wichtiger"
+						}),
+						/* @__PURE__ */ (0, R.jsx)("button", {
+							type: "button",
+							className: "n-ghost",
+							disabled: o,
+							onClick: () => p(-10),
+							children: "▼ später"
+						}),
+						/* @__PURE__ */ (0, R.jsx)("button", {
+							type: "button",
+							className: "n-ghost",
+							disabled: o,
+							onClick: () => {
+								u ? (d(!1), f(() => Re(e.id, "In der Übersicht abgebrochen"), "Abbruch gesendet — der Lauf stoppt an der Runtime.")) : d(!0);
+							},
+							children: u ? "Wirklich abbrechen?" : "Abbrechen"
+						})
+					]
 				})]
 			}),
 			c ? /* @__PURE__ */ (0, R.jsx)("p", {
@@ -14611,7 +14623,26 @@ function ri({ job: e, rank: t }) {
 	});
 }
 function ii({ job: e, reason: t }) {
-	let [n, r] = (0, _.useState)(!1), i = String(e.task || "Auftragstext fehlt"), a = e.startedAt ? Date.parse(e.startedAt) : NaN, o = Number.isFinite(a) ? Math.max(0, Math.floor((Date.now() - a) / 1e3)) : null, s = I(e.state) === "laeuft" && o !== null ? "läuft seit " + Math.floor(o / 60) + ":" + String(o % 60).padStart(2, "0") + " · gestartet " + (Xe(e.startedAt) || "unbekannt") : null;
+	let [n, r] = (0, _.useState)(!1), [i, a] = (0, _.useState)(!1), [o, s] = (0, _.useState)(null), [c, l] = (0, _.useState)(!1), u = String(e.task || "Auftragstext fehlt"), d = I(e.state), f = async (e, t) => {
+		a(!0), s(null);
+		try {
+			await e(), s({
+				tone: "ok",
+				text: t
+			});
+		} catch (e) {
+			s({
+				tone: "bad",
+				text: e.message
+			});
+		}
+		a(!1);
+	}, p = e.error ? "Grund: " + String(e.error).slice(0, 160) : null, m = e.state === "complete_with_errors" ? "Fehlerhaft abgeschlossen — die Fortsetzung der Fabrik übernimmt offene Arbeit." : {
+		laeuft: "Nächster Schritt: Antwort des Agenten abwarten.",
+		fertig: "Abgeschlossen — kein weiterer Schritt.",
+		blockiert: "Wartet auf Freigabe oder Eingriff.",
+		fehler: "Gescheitert — ein erneuter Versuch ist möglich."
+	}[d] || "Kein nächster Schritt bekannt.", h = e.startedAt ? Date.parse(e.startedAt) : NaN, g = Number.isFinite(h) ? Math.max(0, Math.floor((Date.now() - h) / 1e3)) : null, v = I(e.state) === "laeuft" && g !== null ? "läuft seit " + Math.floor(g / 60) + ":" + String(g % 60).padStart(2, "0") + " · gestartet " + (Xe(e.startedAt) || "unbekannt") : null;
 	return /* @__PURE__ */ (0, R.jsxs)("li", {
 		className: "n-quest-row is-locked",
 		children: [
@@ -14632,27 +14663,56 @@ function ii({ job: e, reason: t }) {
 			}),
 			/* @__PURE__ */ (0, R.jsx)("p", {
 				className: "n-locked-text",
-				children: i.length > 200 ? i.slice(0, 200).trimEnd() + "…" : i
+				children: u.length > 200 ? u.slice(0, 200).trimEnd() + "…" : u
 			}),
-			/* @__PURE__ */ (0, R.jsxs)("small", { children: [
-				"Gesperrt: ",
-				t,
-				". Laufende und fertige Aufträge werden nicht bearbeitet."
-			] }),
-			s ? /* @__PURE__ */ (0, R.jsx)("small", {
+			/* @__PURE__ */ (0, R.jsxs)("small", { children: [t, " — der Text bleibt unveränderlich; Steuern läuft über die Knöpfe."] }),
+			v ? /* @__PURE__ */ (0, R.jsx)("small", {
 				className: "n-run-elapsed",
-				children: s
+				children: v
 			}) : null,
-			/* @__PURE__ */ (0, R.jsx)("div", {
+			p ? /* @__PURE__ */ (0, R.jsx)("small", {
+				className: "n-run-reason",
+				children: p
+			}) : null,
+			/* @__PURE__ */ (0, R.jsx)("small", { children: m }),
+			/* @__PURE__ */ (0, R.jsxs)("div", {
 				className: "n-row",
-				children: /* @__PURE__ */ (0, R.jsx)("button", {
-					type: "button",
-					className: "n-ghost",
-					"aria-expanded": n,
-					onClick: () => r((e) => !e),
-					children: n ? "Details schließen" : "Job-Details"
-				})
+				children: [
+					/* @__PURE__ */ (0, R.jsx)("button", {
+						type: "button",
+						className: "n-ghost",
+						"aria-expanded": n,
+						onClick: () => r((e) => !e),
+						children: n ? "Details schließen" : "Job-Details"
+					}),
+					d === "laeuft" ? /* @__PURE__ */ (0, R.jsx)("button", {
+						type: "button",
+						className: "n-ghost",
+						disabled: i,
+						onClick: () => {
+							c ? (l(!1), f(() => Re(e.id, "In der Übersicht abgebrochen"), "Abbruch gesendet — der Lauf stoppt an der Runtime.")) : l(!0);
+						},
+						children: c ? "Wirklich abbrechen?" : "Abbrechen"
+					}) : null,
+					d === "fehler" && e.state !== "complete_with_errors" || d === "blockiert" ? /* @__PURE__ */ (0, R.jsx)("button", {
+						type: "button",
+						className: "n-ghost",
+						disabled: i,
+						onClick: () => f(() => Ne({
+							role: e.role,
+							task: e.task,
+							sessionId: e.sessionId || void 0,
+							...e.model ? { model: e.model } : {}
+						}), "Erneuter Versuch eingereiht — er erscheint oben unter Wartend."),
+						children: "Erneut versuchen"
+					}) : null
+				]
 			}),
+			o ? /* @__PURE__ */ (0, R.jsx)("p", {
+				className: "n-note n-note-" + o.tone,
+				role: "status",
+				children: o.text
+			}) : null,
 			n ? /* @__PURE__ */ (0, R.jsx)(ai, { jobId: e.id }) : null
 		]
 	});
@@ -14777,7 +14837,7 @@ function oi({ status: e }) {
 			}),
 			/* @__PURE__ */ (0, R.jsxs)("section", {
 				className: "n-card",
-				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["In Arbeit ", /* @__PURE__ */ (0, R.jsx)("small", { children: "gesperrt" })] }), n.laeuft.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
+				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["In Arbeit ", /* @__PURE__ */ (0, R.jsx)("small", { children: "beobachtbar · abbrechbar" })] }), n.laeuft.length ? /* @__PURE__ */ (0, R.jsx)("ul", {
 					className: "n-queue",
 					children: n.laeuft.map((e) => /* @__PURE__ */ (0, R.jsx)(ii, {
 						job: e,
@@ -14790,7 +14850,7 @@ function oi({ status: e }) {
 			}),
 			/* @__PURE__ */ (0, R.jsxs)("section", {
 				className: "n-card",
-				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Fertig, blockiert, gescheitert ", /* @__PURE__ */ (0, R.jsx)("small", { children: "gesperrt" })] }), n.fertig.length + n.blockiert.length + n.fehler.length ? /* @__PURE__ */ (0, R.jsxs)("ul", {
+				children: [/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Fertig, blockiert, gescheitert ", /* @__PURE__ */ (0, R.jsx)("small", { children: "blockierte und gescheiterte erneut versuchbar" })] }), n.fertig.length + n.blockiert.length + n.fehler.length ? /* @__PURE__ */ (0, R.jsxs)("ul", {
 					className: "n-queue",
 					children: [
 						n.fertig.map((e) => /* @__PURE__ */ (0, R.jsx)(ii, {

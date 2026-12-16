@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { jobDetail, jobGroup, setPriority, setTask, stateLabel, shortTime } from './api.js'
+import { cancelJob, enqueueJob, jobDetail, jobGroup, setPriority, setTask, stateLabel, shortTime } from './api.js'
 import { nameFor } from '/ui/cast.js'
 
-// Warteschlange als Quest-Liste. Nur wartende Zeilen sind bedienbar; laufende
-// und fertige tragen ein sichtbares Schloss und keinen Eingabeweg.
-// Die Prioritaet wirkt: der Scheduler claimt mit `ORDER BY priority DESC`.
+// Warteschlange als Quest-Liste. Wartende Zeilen sind im Text bedienbar;
+// laufende sind abbrechbar, gescheiterte/blockierte erneut versuchbar —
+// aber kein Text-Edit an fremder Arbeit. Die Prioritaet wirkt: der
+// Scheduler claimt mit `ORDER BY priority DESC`.
 function QuestRow({ job, rank }) {
   const [text, setText] = useState(String(job.task || ''))
   const [priority, setPriorityValue] = useState(Number(job.priority || 0))
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)
+  const [armCancel, setArmCancel] = useState(false)
 
   const run = async (action, success) => {
     setBusy(true)
@@ -52,6 +54,16 @@ function QuestRow({ job, rank }) {
         <div className="n-chips">
           <button type="button" className="n-ghost" disabled={busy} onClick={() => bump(10)}>▲ wichtiger</button>
           <button type="button" className="n-ghost" disabled={busy} onClick={() => bump(-10)}>▼ später</button>
+          <button
+            type="button"
+            className="n-ghost"
+            disabled={busy}
+            onClick={() => {
+              if (!armCancel) { setArmCancel(true); return }
+              setArmCancel(false)
+              run(() => cancelJob(job.id, 'In der Übersicht abgebrochen'), 'Abbruch gesendet — der Lauf stoppt an der Runtime.')
+            }}
+          >{armCancel ? 'Wirklich abbrechen?' : 'Abbrechen'}</button>
         </div>
       </div>
       {note ? <p className={'n-note n-note-' + note.tone} role="status">{note.text}</p> : null}
@@ -61,7 +73,28 @@ function QuestRow({ job, rank }) {
 
 function LockedRow({ job, reason }) {
   const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState(null)
+  const [armCancel, setArmCancel] = useState(false)
   const taskText = String(job.task || 'Auftragstext fehlt')
+  const group = jobGroup(job.state)
+  const run = async (action, success) => {
+    setBusy(true)
+    setNote(null)
+    try { await action(); setNote({ tone: 'ok', text: success }) } catch (error) { setNote({ tone: 'bad', text: error.message }) }
+    setBusy(false)
+  }
+  // Wartegrund und naechster Schritt nur aus echten Feldern: Fehlertext
+  // des Jobs, sonst der Zustand selbst. Kein erfundener Fortschritt.
+  const reasonLine = job.error ? 'Grund: ' + String(job.error).slice(0, 160) : null
+  const nextStep = job.state === 'complete_with_errors'
+    ? 'Fehlerhaft abgeschlossen — die Fortsetzung der Fabrik übernimmt offene Arbeit.'
+    : {
+      laeuft: 'Nächster Schritt: Antwort des Agenten abwarten.',
+      fertig: 'Abgeschlossen — kein weiterer Schritt.',
+      blockiert: 'Wartet auf Freigabe oder Eingriff.',
+      fehler: 'Gescheitert — ein erneuter Versuch ist möglich.',
+    }[group] || 'Kein nächster Schritt bekannt.'
   // Arbeit verfolgbar machen: ohne Laufzeit war "arbeitet" nicht von
   // "haengt seit 10 Minuten" zu unterscheiden. Der Status-Poll liefert
   // startedAt mit; die Anzeige rechnet daraus bei jedem Render neu.
@@ -78,13 +111,39 @@ function LockedRow({ job, reason }) {
         <span className="n-tone">{stateLabel(job.state)}</span>
       </div>
       <p className="n-locked-text">{taskText.length > 200 ? taskText.slice(0, 200).trimEnd() + '…' : taskText}</p>
-      <small>Gesperrt: {reason}. Laufende und fertige Aufträge werden nicht bearbeitet.</small>
+      <small>{reason} — der Text bleibt unveränderlich; Steuern läuft über die Knöpfe.</small>
       {elapsedText ? <small className="n-run-elapsed">{elapsedText}</small> : null}
+      {reasonLine ? <small className="n-run-reason">{reasonLine}</small> : null}
+      <small>{nextStep}</small>
       <div className="n-row">
         <button type="button" className="n-ghost" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
           {open ? 'Details schließen' : 'Job-Details'}
         </button>
+        {group === 'laeuft' ? (
+          <button
+            type="button"
+            className="n-ghost"
+            disabled={busy}
+            onClick={() => {
+              if (!armCancel) { setArmCancel(true); return }
+              setArmCancel(false)
+              run(() => cancelJob(job.id, 'In der Übersicht abgebrochen'), 'Abbruch gesendet — der Lauf stoppt an der Runtime.')
+            }}
+          >{armCancel ? 'Wirklich abbrechen?' : 'Abbrechen'}</button>
+        ) : null}
+        {(group === 'fehler' && job.state !== 'complete_with_errors') || group === 'blockiert' ? (
+          <button
+            type="button"
+            className="n-ghost"
+            disabled={busy}
+            onClick={() => run(
+              () => enqueueJob({ role: job.role, task: job.task, sessionId: job.sessionId || undefined, ...(job.model ? { model: job.model } : {}) }),
+              'Erneuter Versuch eingereiht — er erscheint oben unter Wartend.',
+            )}
+          >Erneut versuchen</button>
+        ) : null}
       </div>
+      {note ? <p className={'n-note n-note-' + note.tone} role="status">{note.text}</p> : null}
       {open ? <JobDetailPanel jobId={job.id} /> : null}
     </li>
   )
@@ -171,14 +230,14 @@ export function Queue({ status }) {
       </section>
 
       <section className="n-card">
-        <h2>In Arbeit <small>gesperrt</small></h2>
+        <h2>In Arbeit <small>beobachtbar · abbrechbar</small></h2>
         {groups.laeuft.length
           ? <ul className="n-queue">{groups.laeuft.map((job) => <LockedRow key={job.id} job={job} reason="läuft gerade" />)}</ul>
           : <p className="n-empty">Niemand arbeitet gerade.</p>}
       </section>
 
       <section className="n-card">
-        <h2>Fertig, blockiert, gescheitert <small>gesperrt</small></h2>
+        <h2>Fertig, blockiert, gescheitert <small>blockierte und gescheiterte erneut versuchbar</small></h2>
         {(groups.fertig.length + groups.blockiert.length + groups.fehler.length)
           ? (
             <ul className="n-queue">

@@ -226,7 +226,7 @@ export function jobGroup(state) {
   if (WAITING.has(value)) return 'wartet'
   if (value === 'blocked') return 'blockiert'
   if (value === 'complete' || value === 'done') return 'fertig'
-  if (value === 'failed' || value === 'cancelled') return 'fehler'
+  if (value === 'failed' || value === 'cancelled' || value === 'complete_with_errors') return 'fehler'
   return 'sonstig'
 }
 

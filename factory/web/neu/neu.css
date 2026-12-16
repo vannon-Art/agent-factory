@@ -125,6 +125,7 @@ body { min-height: 100dvh; }
 .n-row { display: flex; align-items: center; gap: .5rem; justify-content: space-between; flex-wrap: wrap; margin-top: .4rem; }
 .n-empty { color: var(--ink-secondary); font-size: .88rem; margin: .2rem 0; }
 .n-run-elapsed { display: block; margin-top: .15rem; font-family: var(--font-mono), monospace; }
+.n-run-reason { display: block; margin-top: .15rem; color: var(--state-failed); }
 /* `<b>Titel</b><small>Meta</small>` in den Thread-Listen (Gilde, Forum,
    Missionen) braucht Luft, sonst kleben Name und Meta aneinander. */
 .n-threads li > small { margin-left: .5rem; }
