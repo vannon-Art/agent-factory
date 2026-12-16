@@ -8,7 +8,7 @@
   <sub>Titelbild · generierte Szene · Shinon abgeglichen an der Store-Büste (keep)</sub>
 </p>
 
-> **Redaktioneller Hinweis.** Erzähler, Dialoge und der „Vorfall“ im Titel sind erfundene Rahmung. Die Figuren, ihre Rollen und Zitate stammen aus `factory/ui/cast.js` und `factory/web/neu/character-lore.mjs`. Jede technische Aussage ist Stand **15.12.2026** (Version `0.0.1-alpha`) und im Baum belegbar; Belege stehen als Links daneben.
+> **Redaktioneller Hinweis.** Erzähler, Dialoge und der „Vorfall“ im Titel sind erfundene Rahmung. Die Figuren, ihre Rollen und Zitate stammen aus `factory/ui/cast.js` und `factory/web/neu/character-lore.mjs`. Jede technische Aussage ist Stand **16.12.2026** (Version `0.0.1-alpha`) und im Baum belegbar; Belege stehen als Links daneben.
 >
 > Die Bilder sind Store-Originale aus [`vannon-Art/factory-assets`](https://github.com/vannon-Art/factory-assets) am Commit `497a76c8a045113669d58f8278d0b2d52ccfbae1` — zehn Dateien mit Status `keep` plus Jenovas Store-Prototyp (`prototype`) — und sechs generierte Szenenillustrationen, deren Figuren an den Store-Büsten abgeglichen wurden. Die Store-Bilder stehen unter CC BY 4.0, Nennung Vannon (vannon-Art); die generierten Szenen sind als generiert gekennzeichnet. Sie illustrieren die Welt; sie sind keine Screenshots und kein Nachweis eines Live-Laufs. Quellen und Hashes: [Bildquellen](docs/assets/readme/SOURCES.md).
 
@@ -437,15 +437,15 @@ Jenova prüft gegen, was behauptet wurde. Ihre Rolle ist nicht, eine dritte Mein
 
 ### ≡ Was wir nachweisen können
 
-- **Der Probelauf der Standardlinie** ist dokumentiert: [`docs/testlauf-2026-12-14-voll.md`](docs/testlauf-2026-12-14-voll.md) nennt Befehl, Exit-Code, Zähler, Dauer, Basis-Commit und Umgebung; der Rohlog-Pfad steht dort, der Rohlog selbst ist nicht versioniert.
+- **Aktuelle Testzahlen stehen nur in der CI.** Die datierte Momentaufnahme vom 14.12.2026 wurde ersetzt: [`docs/testlauf-2026-12-14-voll.md`](docs/testlauf-2026-12-14-voll.md) erklärt, warum handgepflegte Zähler entfernt wurden (sie driften), und verweist auf `npm run test:full` sowie die GitHub-CI (`.github/workflows/ci.yml`) als lebende Quelle für Zähler, Dauer und Exit.
 - **Live-E2E-Läufe sind belegt:** Am 14.12.2026 bestand `node factory/test/e2e.mjs` mit dem Stub-Daemon 80/80. Zwei Live-Läufe von `e2e-live.mjs` mit echten Provider-Aufrufen endeten mit HTTP 200 und `complete/0`: der Gate-3-Lauf um 06:18 mit 10/10 (`job-mxmvt2ca-b4c776`) und der Folgelauf um 06:32 (`job-mxmwaxxa-494c79`). Belege: [`docs/evidence/gate3/2026-12-14-gate3.md`](docs/evidence/gate3/2026-12-14-gate3.md) und [`docs/evidence/e2e-live/2026-12-14-live.json`](docs/evidence/e2e-live/2026-12-14-live.json).
 - **Die Prüfkette ist mechanisch prüfbar:** `factory/test/baseline-gate.mjs` kontrolliert unter anderem, dass kein `|| true` in der CI steht und jede Lockerung in `gate-policy.mjs` registriert ist.
-- **Die Oberfläche ist gegen den echten Daemon gelaufen:** Die Abnahme vom 14.12.2026 dokumentiert 9/9 Schritte ohne API-Blockade, 9/9 live gegen den Daemon und den behobenen Kopfzeilen-Fehler in [`docs/evidence/abnahme-2026-12-14/ENDABNAHME.md`](docs/evidence/abnahme-2026-12-14/ENDABNAHME.md).
+- **Die Oberfläche ist gegen den echten Daemon gelaufen (Abnahme 14.12.2026).** Die datierten JSON-Berichte und Screenshots liegen in [`docs/evidence/abnahme-2026-12-14/`](docs/evidence/abnahme-2026-12-14/ENDABNAHME.md); die Zusammenfassung dort nennt bewusst keine Zähler mehr. Aktuelle Messungen erzeugt die CI (`test:ui`, Artefakt `mockup-bericht`).
 - **Die Asset-Auswahl ist belegt:** Jede Illustration dieser README hat Pfad, Maße, Bytes und SHA-256 in [`docs/assets/readme/SOURCES.md`](docs/assets/readme/SOURCES.md); Store-Bilder zusätzlich den Store-Pfad, generierte Szenen ihre Charakter-Referenz.
 
 ### ≡ Was wir nicht behaupten
 
-- **Kein Live-Benchmark- und kein `model-health`-Nachweis in diesem Stand.** Live-Benchmark und `model-health` brauchen Schlüssel und Budget; ohne Nachweis bleiben sie experimentell. In der Endabnahme vom 14.12.2026 war `keyCount` bei allen Providern `0`; dort wäre ein Modelljob mit Exit `3` geendet und wurde nicht gestartet. Der Live-E2E-Lauf oben ist ein separater, belegter Lauf.
+- **Kein Live-Benchmark- und kein `model-health`-Nachweis in diesem Stand.** Live-Benchmark und `model-health` brauchen Schlüssel und Budget; ohne Nachweis bleiben sie experimentell. Die datierten Belege vom 14.12.2026 (`docs/evidence/abnahme-2026-12-14/`) führen keinen Live-Modelljob mit Schlüsseln; ein solcher Job ohne Schlüssel endet mit Exit `3` und ist hier nicht als Nachweis behauptet. Der Live-E2E-Lauf oben ist ein separater, belegter Lauf.
 - **Der Live-Benchmark ist eingecheckt, aber nicht als gelaufener grüner Lauf belegt.** Ein grüner Lauf ist erst ein grüner Lauf. Im CI dürfen Live-Benchmark und Live-E2E warnen (Etiketten `bench-live`, `e2e-live`), weil sie dort ohne Schlüssel und Netz nichts Belastbares messen können. Das sind registrierte Ausnahmen, keine bestandenen Tests.
 - **WebGL-Shader-Schicht, Sprite-Atlas mit Zustandsframes, Kampf-Szene, Sound-Dateien und Pinch-Zoom auf echten Geräten sind nicht gebaut.** Die Bühne nutzt Canvas 2D und DOM; eine Shader-Schicht ohne Ereignisbezug wäre Dekoration.
 - **Die 25 Rollen der Pipeline tragen Store-Prototyp-Porträts** (Status `store-prototype`, sichtbar so geführt). Sie sind kein `keep` und dürfen nicht als freigegeben gelten, bis der Store sie hochstuft.
@@ -486,7 +486,7 @@ Natürlich.
 
 …Wir fügen einen Link hinzu.
 
-Belege: [Testlauf 14.12.2026](docs/testlauf-2026-12-14-voll.md) · [Gate 3 E2E 14.12.2026](docs/evidence/gate3/2026-12-14-gate3.md) · [Endabnahme 14.12.2026](docs/evidence/abnahme-2026-12-14/ENDABNAHME.md) · [Gate-Politik](docs/GATE-POLICY.md) · [CI-Workflow](.github/workflows/ci.yml) · [UI-Architektur](docs/UI-ARCHITECTURE.md) · [Bildquellen](docs/assets/readme/SOURCES.md)
+Belege: [Gate 3 E2E 14.12.2026](docs/evidence/gate3/2026-12-14-gate3.md) · [Abnahme-Belege 14.12.2026](docs/evidence/abnahme-2026-12-14/bericht-live.json) · [Gate-Politik](docs/GATE-POLICY.md) · [CI-Workflow](.github/workflows/ci.yml) · [UI-Architektur](docs/UI-ARCHITECTURE.md) · [Bildquellen](docs/assets/readme/SOURCES.md)
 
 > <img src="docs/assets/readme/cast-vannon.png" width="88" align="right" alt="">
 >
@@ -561,8 +561,8 @@ Einverstanden.
 | [`docs/ASSET-INVENTORY.md`](docs/ASSET-INVENTORY.md) | Asset-Auswahl, Herkunft, offene Lücken (Stand 13.12.2026; Hinweis 15.12.2026) |
 | [`factory/ui/ASSET-CREDITS.md`](factory/ui/ASSET-CREDITS.md) | Credits der UI-Assets |
 | [`docs/assets/readme/SOURCES.md`](docs/assets/readme/SOURCES.md) | Quellen, Maße, Hashes und Generierungsvermerke der README-Bilder |
-| [`docs/testlauf-2026-12-14-voll.md`](docs/testlauf-2026-12-14-voll.md) | Dokumentierter Volllauf der Standardlinie |
-| [`docs/evidence/abnahme-2026-12-14/ENDABNAHME.md`](docs/evidence/abnahme-2026-12-14/ENDABNAHME.md) | Endabnahme, UI-Lauf, offene Sperre |
+| [`docs/testlauf-2026-12-14-voll.md`](docs/testlauf-2026-12-14-voll.md) | Historischer Hinweis: warum Handzahlen entfernt wurden; aktuelle Zahlen nur in der CI |
+| [`docs/evidence/abnahme-2026-12-14/ENDABNAHME.md`](docs/evidence/abnahme-2026-12-14/ENDABNAHME.md) | Historischer Hinweis zur Abnahme (JSON-Berichte und Screenshots im selben Ordner) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Datierte Änderungen; kein Ersatz für eine Release-Freigabe |
 | [`INVENTAR.md`](INVENTAR.md) / [`INVENTAR.csv`](INVENTAR.csv) | Struktur-Inventar, datierte Momentaufnahme |
 
