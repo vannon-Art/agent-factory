@@ -62,6 +62,14 @@ function QuestRow({ job, rank }) {
 function LockedRow({ job, reason }) {
   const [open, setOpen] = useState(false)
   const taskText = String(job.task || 'Auftragstext fehlt')
+  // Arbeit verfolgbar machen: ohne Laufzeit war "arbeitet" nicht von
+  // "haengt seit 10 Minuten" zu unterscheiden. Der Status-Poll liefert
+  // startedAt mit; die Anzeige rechnet daraus bei jedem Render neu.
+  const startedMs = job.startedAt ? Date.parse(job.startedAt) : NaN
+  const elapsedSec = Number.isFinite(startedMs) ? Math.max(0, Math.floor((Date.now() - startedMs) / 1000)) : null
+  const elapsedText = jobGroup(job.state) === 'laeuft' && elapsedSec !== null
+    ? 'läuft seit ' + Math.floor(elapsedSec / 60) + ':' + String(elapsedSec % 60).padStart(2, '0') + ' · gestartet ' + (shortTime(job.startedAt) || 'unbekannt')
+    : null
   return (
     <li className="n-quest-row is-locked">
       <div className="n-quest-head">
@@ -71,6 +79,7 @@ function LockedRow({ job, reason }) {
       </div>
       <p className="n-locked-text">{taskText.length > 200 ? taskText.slice(0, 200).trimEnd() + '…' : taskText}</p>
       <small>Gesperrt: {reason}. Laufende und fertige Aufträge werden nicht bearbeitet.</small>
+      {elapsedText ? <small className="n-run-elapsed">{elapsedText}</small> : null}
       <div className="n-row">
         <button type="button" className="n-ghost" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
           {open ? 'Details schließen' : 'Job-Details'}

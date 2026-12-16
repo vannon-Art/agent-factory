@@ -361,7 +361,9 @@ export function NeuApp() {
         onChange={changeSettings}
         onRestartOnboarding={() => { setSettingsOpen(false); setOnboardingDone(false); setOnboardOpen(true) }}
       />
-      {onboardOpen && ready ? (
+      {/* Die Tour verdeckt nie laufende Arbeit: erst wenn kein Job läuft,
+          sonst sieht man nur das Modal statt der Arbeit (Live-Befund). */}
+      {onboardOpen && ready && headRunning.length === 0 ? (
         <Onboarding
           onPrefill={(value) => { setPrefill(value); setView('chat') }}
           onClose={() => setOnboardOpen(false)}

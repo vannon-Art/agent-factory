@@ -5,7 +5,7 @@
 // Tick-Ring nach Poll, Fluss nur bei echtem Datenfluss, Schleifen nur mit
 // echtem Zustand (laeuft/wartet/blockiert). Figuren sind runde Porträts
 // (keine Ganzkörper im Graph); Ganzkörper bleiben Charakterblättern vorbehalten.
-import { byDepth, depthScale } from './stage-graph.mjs'
+import { byDepth, depthScale, elapsedOf } from './stage-graph.mjs'
 import { emotionCache } from './portraits.js'
 import { imageReady, stateAsset } from './assets.js'
 import { accentFor } from '../../ui/cast.js'
@@ -227,7 +227,7 @@ export function drawNodes(ctx, state, tick, selectedId, reduced, lowPower = fals
       ? node.label + ' · ' + node.count
       : node.kind === 'quest'
         ? (selectedId === node.id ? String(node.label || '').slice(0, 28) : node.state === 'laeuft' ? `${String(node.label || '').slice(0, 18)}${String(node.label || '').length > 18 ? '…' : ''}` : node.id === latestQuestId ? `${String(node.label || '').slice(0, 14)}${String(node.label || '').length > 14 ? '…' : ''}` : '')
-        : String(node.label || '').slice(0, 14)
+        : String(node.label || '').slice(0, 14) + (node.state === 'laeuft' && elapsedOf(node.startedAt) ? ' · ' + elapsedOf(node.startedAt) : '')
     if (caption) {
       const half = ctx.measureText(caption).width / 2
       const collides = state.graph.nodes.some((other) => {

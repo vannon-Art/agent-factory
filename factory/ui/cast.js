@@ -316,11 +316,11 @@ function unreleasedGlyph() {
 
 export function portraitById(poolId) {
   const id = POOL.includes(poolId) ? poolId : 'runner'
-  // Jenova hat noch kein freigegebenes Produktionsbild: agent-jenova.png ist
-  // nur store-prototype aus proto/ und gehoert nicht in die Produktion.
-  // Bis zur Freigabe (factory-assets 497a76c) zeigt die UI das neutrale
-  // Glyph; das Gesicht einer anderen Figur wird nie geliehen.
-  if (id === 'jenova') return unreleasedGlyph()
+  // Jenova: kein Store-Lock (nur Prototyp). Die UI zeigt trotzdem ihr
+  // vorhandenes Bild agent-jenova.png (stylefill) — ausdrueckliche
+  // Entscheidung des Eigentuemers vom 2026-12-15: sichtbare Figur statt
+  // Glyph, wie bis gestern. Status bleibt prototype (ASSET-CREDITS.md);
+  // bei einer Store-Freigabe bleibt dieser Pfad richtig.
   return '/ui/agent-' + id + '.png'
 }
 

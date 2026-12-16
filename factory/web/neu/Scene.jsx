@@ -1,8 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { nameFor } from '/ui/cast.js'
-import { jobGroup, stateLabel } from './api.js'
+import { jobGroup, stateLabel, shortTime } from './api.js'
 import { StageCanvas } from './StageCanvas.jsx'
+import { elapsedOf } from './stage-graph.mjs'
 import { VnLeiste } from './VnLeiste.jsx'
+import { emotionSrc } from './portraits.js'
 import { FxLayer } from './FxLayer.jsx'
 import { StageBubbles } from './StageBubbles.jsx'
 
@@ -34,7 +36,7 @@ function figuresOf(status) {
     if (seen.has(key)) return
     seen.add(key)
     const state = stateOfJob(job)
-    rows.push({ role, name: nameFor(role), state, task: String(job.task || '').slice(0, 48) })
+    rows.push({ role, name: nameFor(role), state, startedAt: job.startedAt || null, task: String(job.task || '').slice(0, 48) })
   }
   for (const job of jobs.filter((j) => jobGroup(j.state) === 'laeuft')) push(job)
   for (const job of jobs.filter((j) => jobGroup(j.state) === 'wartet' || jobGroup(j.state) === 'blockiert')) push(job)
@@ -78,6 +80,12 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
   const waiting = jobs.filter((job) => jobGroup(job.state) === 'wartet').slice(0, 3)
   const blocked = jobs.filter((job) => jobGroup(job.state) === 'blockiert' || jobGroup(job.state) === 'fehler').slice(0, 2)
   const working = running.length
+  // Fluss-Zeile der Buehne: juengste Ereignisse aus echten Job-Zeiten
+  // (kein erfundener Strom) — Start/Abschluss mit Uhrzeit und Zustand.
+  const flowJobs = [...jobs]
+    .filter((j) => j.finishedAt || jobGroup(j.state) === 'laeuft')
+    .sort((a, b) => String(b.finishedAt || b.startedAt || '').localeCompare(String(a.finishedAt || a.startedAt || '')))
+    .slice(0, 6)
   const ticking = status && (Number(status.queue) || 0) > 0
   // Übergangs-Effekte hängen nur an aktiven Scheduler-Records (echte
   // Ereignisse), nicht an einem Komponenten-Timer.
@@ -142,6 +150,32 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
       {/* Dieselbe Wahrheit als Text: der Graph ist Bedienung, die Liste ist
           Vorlesen und Kontrolle. Jeder Eintrag ist ein Knopf mit 44 px Ziel
           und oeffnet dieselbe Charakter-Karte wie der Knoten im Graph. */}
+      {/* Dienst-Roster links: Portraet, Name, Zustand und Laufzeit je
+          Figur — die Verfolgung laufender Arbeit ohne Canvas-Raten. */}
+      <div className="n-roster" aria-label="Figuren im Dienst">
+        {figures.map((figure) => (
+          <button
+            key={figure.name}
+            type="button"
+            className={'n-roster-card ' + (STATE_CLASS[figure.state.group] || 's-idle')}
+            onClick={() => onOpenAgent?.(figure.role)}
+            aria-label={figure.name + ' öffnen, Zustand ' + figure.state.word}
+          >
+            <img src={emotionSrc(figure.role, figure.state.group)} alt="" width={42} height={42} loading="lazy" decoding="async" />
+            <span className="n-roster-meta">
+              <b>{figure.name}</b>
+              <small>{figure.role} · {figure.state.word}{figure.state.group === 'laeuft' && elapsedOf(figure.startedAt) ? ' · ' + elapsedOf(figure.startedAt) : ''}</small>
+            </span>
+          </button>
+        ))}
+        {flowJobs.length ? (
+          <div className="n-flow" aria-label="Letzte Ereignisse">
+            {flowJobs.map((j) => (
+              <p key={j.id}>{shortTime(j.finishedAt || j.startedAt) || ''} {nameFor(j.role)} {stateLabel(j.state)} — {String(j.task || '').slice(0, 44)}</p>
+            ))}
+          </div>
+        ) : null}
+      </div>
       <ul className="n-legend" aria-label="Figuren auf der Bühne">
         {figures.length ? figures.map((figure) => (
           <li key={figure.name}>
@@ -153,7 +187,7 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
             >
               <span aria-hidden="true">{figure.state.symbol}</span>
               <b>{figure.name}</b>
-              <span>{figure.state.word}</span>
+              <span>{figure.state.word}{figure.state.group === 'laeuft' && elapsedOf(figure.startedAt) ? ' · ' + elapsedOf(figure.startedAt) : ''}</span>
             </button>
           </li>
         )) : <li className="n-empty">Keine Figur gemeldet. Die Bühne erfindet niemanden.</li>}

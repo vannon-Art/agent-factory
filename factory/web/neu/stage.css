@@ -247,6 +247,19 @@
 .n-canvas-card b { font-size: .9rem; }
 .n-canvas-card span { font-family: var(--font-mono), monospace; font-size: .72rem; color: var(--ink-secondary); }
 .n-canvas-card p { margin: .15rem 0 0; font-size: .8rem; color: var(--ink-secondary); }
+.n-roster { position: absolute; z-index: 5; left: .6rem; top: 2.9rem; bottom: 5.2rem; width: 13.5rem; display: flex; flex-direction: column; gap: .4rem; overflow-y: auto; scrollbar-width: thin; padding-right: .15rem; }
+.n-roster-card { display: grid; grid-template-columns: 2.6rem 1fr; gap: .55rem; align-items: center; text-align: left; padding: .35rem .5rem; border-radius: 12px; border: 1px solid var(--stage-line); background: rgba(22, 14, 9, .82); color: var(--ink-primary); min-height: 0; }
+.n-roster-card img { width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover; object-position: 50% 16%; }
+.n-roster-card b { display: block; font-size: .82rem; }
+.n-roster-card small { font-family: var(--font-mono), monospace; font-size: .68rem; color: var(--ink-secondary); }
+.n-roster-card.s-work { border-color: rgba(220, 255, 74, .55); }
+.n-roster-card.s-blocked { border-color: rgba(255, 190, 85, .6); }
+.n-roster-card.s-failed { border-color: rgba(255, 105, 97, .55); background: rgba(42, 21, 18, .88); }
+.n-roster-card.s-done { border-color: rgba(110, 247, 200, .45); }
+.n-flow { margin-top: .3rem; border-left: 2px solid rgba(220, 255, 74, .5); padding: .2rem 0 .2rem .6rem; font-family: var(--font-mono), monospace; font-size: .68rem; line-height: 1.55; color: var(--ink-secondary); }
+.n-flow p { margin: 0; }
+@media (max-width: 899px) { .n-roster { display: none; } }
+@media (min-width: 900px) { .n-legend { left: 14.3rem; } }
 /* Legende oben unter dem Kopf: das Chat-Dock unten darf keinen Knopf
    verdecken (Befund der Bestandsaufnahme: Klick wurde abgefangen). */
 .n-legend {

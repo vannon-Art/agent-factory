@@ -58,4 +58,24 @@ export function drawBackdrop(ctx, state, width, height, par) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   ctx.restore()
   ctx.drawImage(state.backdrop.canvas, 0, 0, width, height)
+  // Sturm bei Blockade: kuehle Abdunklung + Regenstreifen mit der
+  // Szenenzeit (deterministisch je Index, kein Zufallsflicker).
+  if (state.storm) {
+    const g = ctx.createLinearGradient(0, 0, 0, height)
+    g.addColorStop(0, 'rgba(16,22,38,.5)')
+    g.addColorStop(1, 'rgba(10,14,24,.35)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, width, height)
+    ctx.strokeStyle = 'rgba(180,200,230,.28)'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    const t = state.time || 0
+    for (let i = 0; i < 28; i += 1) {
+      const x = (i * 97) % Math.max(1, width)
+      const y = ((i * 61) % Math.max(1, height) + t * 140 + i * 13) % Math.max(1, height)
+      ctx.moveTo(x, y)
+      ctx.lineTo(x - 3, y + 12)
+    }
+    ctx.stroke()
+  }
 }

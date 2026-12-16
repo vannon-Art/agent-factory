@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { buildGraph, stepPhysics, syncTargets, byDepth, depthScale } from './stage-graph.mjs'
 import { nameFor } from '../../ui/cast.js'
+import { jobGroup } from './api.js'
 import { IDLE_MOTION } from '../../ui/scheduler.js'
 import { emotionCache } from './portraits.js'
 import { drawBackdrop } from './stage-backdrop.mjs'
@@ -71,6 +72,9 @@ export function StageCanvas({ status, scheduler, reduced, lowPower, onSelect, on
     syncTargets(graph.nodes, state.previous, { snap: Boolean(reduced) })
     stateRef.current.graph = graph
     stateRef.current.previous = graph.nodes
+    // Sturm-Buehne bei echter Blockade (Backdrop dunkelt + Regenlinie):
+    // Wetter folgt dem Zustand, nie einem Timer oder Zufall.
+    stateRef.current.storm = (status?.jobs || []).some((j) => jobGroup(j.state) === 'blockiert')
     // Bilder vorladen: ein Bild pro Rolle, kein Nachladen im Frame.
     // Nur runde Porträts — Ganzkörper werden im Graph nicht mehr gezeichnet.
     for (const node of graph.nodes) {

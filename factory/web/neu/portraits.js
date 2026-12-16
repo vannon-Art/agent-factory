@@ -3,8 +3,8 @@
 import { portraitSrc, poolIdFor } from '/ui/cast.js'
 
 // Nur diese Rollen haben freigegebene Zustandsposen im Store. Jenova hat
-// noch kein freigegebenes Bild; ihre Büste ist das neutrale Rollen-Glyph
-// aus cast.js (nie ein Proto-Gesicht, nie eine andere Figur).
+// keine Kern-4-Zustandsposen; ihre Bilder liefert cast.js bzw. die
+// Jenova-Cuts unten (Store-Prototyp per Eigentümer-Entscheidung).
 const FIGURE_ART = new Set(['shinon', 'vannon', 'lhytaria', 'lillith'])
 // Pose folgt dem echten Zustand: kein Bild zeigt etwas, das nicht gilt.
 const POSE = {
@@ -73,13 +73,28 @@ export const emotionCache = {
 
 export const hasFigureArt = (role) => FIGURE_ART.has(poolIdFor(role))
 
+// Ganzkoerper-Cuts je Pool-ID (agent-<id>-cut.png vorhanden). Kern-4
+// behalten ihre Zustandsposen (FIGURE_ART oben); alle anderen Rollen
+// bekommen hier ihr Cutout statt der Buste — vorher zeigten 26 Rollen
+// nur die Buste, obwohl die Cuts im Referenz-Bestand lagen.
+const CUT_ART = new Set(['atomizer', 'basher', 'code-researcher', 'code-searcher', 'compress', 'department-manager', 'distill', 'export-mapper', 'file-picker', 'function-mapper', 'gate', 'harden', 'harvest', 'jenova', 'kontext', 'lhytaria', 'lillith', 'post-commit', 'preflight', 'publish', 'reason', 'red-team', 'runner', 'shinon', 'static-analyst', 'synthesize', 'team-lead', 'test-agent', 'thinker', 'vannon'])
+// Jenova-Posen heissen im Bestand active/waiting/review/... statt
+// work/waiting/... der Kern-4; eigene Abbildung statt neuer Dateien.
+const JENOVA_POSE = { laeuft: 'active', wartet: 'waiting', blockiert: 'review', fehler: 'failed', fertig: 'done', idle: 'idle', sonstig: 'idle' }
+
+export const hasCutArt = (role) => { const id = poolIdFor(role); return id === 'jenova' || CUT_ART.has(id) }
+
 export function figureSrc(role, state = 'idle') {
   // Der Rollenname (orchestrator) ist nicht die Pool-ID (shinon): erst
   // aufloesen, sonst bekommt Shinon nie ihr Cutout.
   const id = poolIdFor(role)
-  if (!FIGURE_ART.has(id)) return portraitSrc(role)
-  const pose = POSE[state] || 'idle'
-  return '/ui/state-' + id + '-' + pose + '-cut.png'
+  if (id === 'jenova') return '/ui/state-jenova-' + (JENOVA_POSE[state] || 'idle') + '-cut.png'
+  if (FIGURE_ART.has(id)) {
+    const pose = POSE[state] || 'idle'
+    return '/ui/state-' + id + '-' + pose + '-cut.png'
+  }
+  if (CUT_ART.has(id)) return '/ui/agent-' + id + '-cut.png'
+  return portraitSrc(role)
 }
 
 export const figureCache = {

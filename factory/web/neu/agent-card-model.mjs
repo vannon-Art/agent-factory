@@ -8,7 +8,7 @@ import {
 } from '/ui/cast.js'
 import { jobGroup } from './api.js'
 import { arcFor } from './character-lore.mjs'
-import { figureSrc, hasFigureArt } from './portraits.js'
+import { figureSrc, hasFigureArt, hasCutArt } from './portraits.js'
 
 // Nur diese Rollen haben im Asset-Store ein zugeschnittenes Portraet. Alles
 // andere ist ein ehrlicher Platzhalter, keine fremde Figur.
@@ -191,7 +191,7 @@ export function buildAgentCard({ role, jobs = [], progression = null, agents = [
     // Charakterbogen: Erzähltext, sichtbar getrennt von Messwerten.
     story,
     // Ganzkörper nur, wenn der Store ein Cutout hat. Sonst Silhouette.
-    fullBody: hasFigureArt(role) ? figureSrc(role, group === 'idle' ? 'idle' : group) : null,
+    fullBody: hasFigureArt(role) || hasCutArt(role) ? figureSrc(role, group === 'idle' ? 'idle' : group) : null,
     // Schreiben geht nur ueber einen echten Auftrag: ohne Auftrag gibt es
     // keinen Kanal, und die Karte sagt das, statt eine Nachricht zu schlucken.
     open,

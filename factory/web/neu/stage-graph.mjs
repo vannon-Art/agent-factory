@@ -8,6 +8,16 @@ import { nameFor } from '../../ui/cast.js'
 
 const DEPTH_MIN = -0.55
 const DEPTH_MAX = 0.55
+// Laufzeit aus dem Startzeitpunkt (Minuten:Sekunden), sonst null. Eine
+// Wahrheit fuer Canvas-Label, Legende und Quest-Streifen: "arbeitet"
+// ohne Dauer ist von "haengt" nicht zu unterscheiden.
+export function elapsedOf(startedAt) {
+  const ms = startedAt ? Date.parse(startedAt) : NaN
+  if (!Number.isFinite(ms)) return null
+  const sec = Math.max(0, Math.floor((Date.now() - ms) / 1000))
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
+}
+
 const hash = (text) => {
   let value = 0
   for (const char of String(text)) value = (value * 31 + char.charCodeAt(0)) >>> 0
@@ -30,13 +40,13 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
 
   // 1. Figuren: eine je Person, verteilt auf einem Bogen. Keine doppelte Figur,
   //    auch wenn Rolle und Alias dieselbe Person meinen.
-  const pushFigure = (role, state, task) => {
+  const pushFigure = (role, state, task, startedAt) => {
     const name = nameFor(role)
     if (seenFigure.has(name)) return
     seenFigure.add(name)
-    figures.push({ role, name, state, task })
+    figures.push({ role, name, state, task, startedAt: startedAt || null })
   }
-  for (const job of jobs) pushFigure(job.role || 'unbekannt', jobGroup(job.state), String(job.task || ''))
+  for (const job of jobs) pushFigure(job.role || 'unbekannt', jobGroup(job.state), String(job.task || ''), job.startedAt)
   for (const agent of agents) pushFigure(agent.role, 'idle', '')
   // Wer arbeitet, steht vorn auf der Bühne; fertige Figuren weichen zurück.
   const PRIORITY = { laeuft: 0, blockiert: 1, wartet: 2, fehler: 3, fertig: 4, sonstig: 5, idle: 5 }
@@ -61,6 +71,7 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
       role: figure.role,
       state: figure.state,
       stateWord: STATE_WORD[figure.state] || 'ruht',
+      startedAt: figure.startedAt || null,
       task: figure.task,
       depth: row ? 0.35 : -0.35,
       x: width * ((col + 0.75) / (cols + 0.5)),
