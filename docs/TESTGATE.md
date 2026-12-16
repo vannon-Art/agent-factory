@@ -129,7 +129,7 @@ Die Datei startet `tests/run.mjs` gegen Fixtures in `tests/meta/fixtures/` und p
 
 ## 7. Branch-Lage (gemessen)
 
-`git ls-remote --heads origin` in dieser Runde: `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `c2eab42`. Der Batch-2-Commit `e7b25cd` lag beim Messen nur lokal vor (unpushed); `origin/sammel` wanderte während Batch 2 extern über neun Commits von `1439e4d` bis `4a5f784` (nur Legacy-Dateien/alte Doku, kein Cherry-Pick, Details in `.freebuff/context/batch2-sammel-neu.md`). `origin/main` blieb unverändert.
+`git ls-remote --heads origin` bei der Messung vor dem Push: `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `c2eab42`. Der Batch-2-Commit lag zuerst lokal als `e7b25cd` vor, wurde vor dem Push auf `9a237ae` amendiert (Doku-Korrekturen, Entfernen der alten Vorlage `factory/.env.example` und der drei alten Workspace-Marker) und fast-forward auf `origin/mobile-rebuild-clean` gepusht (`c2eab42..9a237ae`). Nach dem Push: `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `9a237ae`. Diese Doku-Korrektur folgt als eigener Commit. `origin/sammel` wanderte während Batch 2 extern über neun Commits von `1439e4d` bis `4a5f784` (nur Legacy-Dateien/alte Doku, kein Cherry-Pick, Details in `.freebuff/context/batch2-sammel-neu.md`). `origin/main` blieb unverändert.
 
 ## 8. Beobachtete Ergebnisse (16.12.2026, Batch 2)
 
@@ -147,6 +147,6 @@ Die Datei startet `tests/run.mjs` gegen Fixtures in `tests/meta/fixtures/` und p
 | `node devtools/gates/commit-gate.mjs` | 0 | `COMMIT GATE pass — keine Geheimnisse im Index.` |
 | `node devtools/gates/message-gate.mjs --message "Kurzer Kopf."` | 1 | BLOCK: Kopf zu kurz, Rumpf 0 Wörter |
 | `node devtools/gates/message-gate.mjs --file .freebuff/context/commitmsg-batch1.txt` | 0 | `MESSAGE GATE pass` |
-| `git ls-remote --heads origin` | 0 | `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `c2eab42` |
+| `git ls-remote --heads origin` | 0 | vor dem Push: `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `c2eab42`; nach dem Push: `mobile-rebuild-clean` = `9a237ae` |
 
 Nicht nachgewiesen: ein CI-Lauf nach dem Push, ein Browser-Klicklauf der UI, ein echter Provider-Aufruf mit der Keys-Datei, ein Branch-Schutz auf GitHub.
