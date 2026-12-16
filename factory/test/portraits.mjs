@@ -57,17 +57,15 @@ ok('cast_nine', CAST.length === 9 ? [] : [`cast=${CAST.length}`], 'neun Teamplae
 // Die Bilder liegen nicht im Paket: sie kommen nach der Sichtpruefung aus dem
 // Asset-Store. Geprueft wird der Pfad, nicht die Anwesenheit einer Datei.
 // Jenova hat keinen Character-Lock und kein freigegebenes Produktionsbild;
-// fuer sie ist das neutrale Glyph aus cast.js der belegte Pfad.
+// der Eigentuemer entschied am 15.12.2026 ausdruecklich fuer ihr vorhandenes
+// Store-Prototyp-Bild (`agent-jenova.png`, Status bleibt `prototype` in
+// ASSET-CREDITS.md) statt fuer das neutrale Glyph. Der Test folgt dieser
+// Entscheidung: Jenova traegt denselben flachen PNG-Pfad wie alle anderen.
 const flatFaults = POOL.filter((id) => {
   const src = portraitById(id)
-  if (id === 'jenova') {
-    const svg = src.startsWith('data:image/svg+xml;charset=utf-8,')
-      ? decodeURIComponent(src.slice(src.indexOf(',') + 1)) : ''
-    return !svg.includes('>?<') || !svg.includes('<rect') || !svg.includes('<circle')
-  }
   return !/^\/ui\/agent-[a-z0-9-]+\.png$/.test(src)
 })
-ok('src_is_flat', flatFaults, 'Jenova: neutrales Glyph; uebrige: flacher PNG-Pfad')
+ok('src_is_flat', flatFaults, 'alle: flacher PNG-Pfad (Jenova per Eigentuemer-Entscheid vom 15.12.2026)')
 ok('portraitsrc_role', portraitSrc('orchestrator') === portraitById(ROLE_PORTRAIT.orchestrator)
   ? [] : ['Rolle und Pool-ID laufen auseinander'])
 

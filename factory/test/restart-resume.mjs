@@ -283,6 +283,21 @@ try {
     insertJob(run, 'job-fail-97', { state: 'failed', exit: 97, approvals: '["edit"]' })
     const none97 = await queueOpenContinuation('job-fail-97')
     ok('continuation.ignores_body_error', none97 === null, String(none97?.id || 'null'))
+    // Gescheiterter Nachfolger (Provider down, Exit 3): Der Vorgaenger
+    // bleibt blocked/96 mit Tiefe 0, kein aktiver und kein erfolgreicher
+    // Nachfolger — ohne die Zaehlung der Fehlversuche spawnt der Sweep
+    // alle 30 s einen neuen Geschwister-Job, endlos. Nach drei
+    // Fehlversuchen muss Schluss sein.
+    insertJob(run, 'job-loop-1', { state: 'blocked', exit: 96, approvals: '["edit"]', task: 'Loop-Probe' })
+    let loopSpawned = 0
+    for (let round = 0; round < 6; round += 1) {
+      const createdLoop = await queueOpenContinuation('job-loop-1')
+      if (!createdLoop?.id || createdLoop.deduped) break
+      loopSpawned += 1
+      run(`UPDATE jobs SET state = 'failed', exit = 3, error = 'provider down' WHERE id = ?`, createdLoop.id)
+    }
+    const loopSiblings = Number(get(`SELECT COUNT(*) AS n FROM jobs WHERE replaces_job_id = 'job-loop-1'`)?.n || 0)
+    ok('continuation.failed_successor_capped', loopSpawned === 3 && loopSiblings === 3, `spawned=${loopSpawned} siblings=${loopSiblings}`)
   } finally {
     storeMod.config.autoRepair = prevAutoRepair
   }

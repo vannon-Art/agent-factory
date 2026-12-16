@@ -12,7 +12,7 @@
 // gebuchten `quality_score` je Fall am besten trifft (kleinste
 // Fehlerquadratsumme ueber einem festen Raster). Das ist eine Kalibrierung
 // gegen beobachtete Qualitaet, keine Kausalaussage.
-import { all } from '../db.mjs'
+import { all, mapStores, withGlobal } from '../db.mjs'
 import { rho, tau } from './context-gamma.mjs'
 // Keine eigene Kopie: `clamp01` hat eine Fassung in `weighting.mjs`.
 import { clamp01 } from '../weighting.mjs'
@@ -98,12 +98,24 @@ function parseAtoms(value) {
  * Provider gibt es keinen Provider-Override, deshalb ist er Pflicht.
  */
 export function collectGammaCases(provider = '') {
-  const rows = all(
-    `SELECT t.context_atoms, t.quality_score, j.provider
-       FROM agent_work_telemetry t
-       JOIN jobs j ON j.id = t.job_id
-      WHERE j.provider IS NOT NULL AND t.context_atoms NOT IN ('', '[]')`,
-  )
+  // Telemetrie ist global, jobs liegen je Workspace im eigenen Store: ein
+  // SQL-JOIN über die Schichtgrenze lieferte still 0 Zeilen. Provider je
+  // Store lesen und die Telemetrie im Speicher verbinden.
+  const providerByJob = new Map()
+  for (const hit of mapStores(() => all(
+    `SELECT id, provider FROM jobs WHERE provider IS NOT NULL`,
+  ))) {
+    for (const job of Array.isArray(hit.value) ? hit.value : []) providerByJob.set(job.id, job.provider)
+  }
+  const rows = withGlobal(() => all(
+    `SELECT job_id, context_atoms, quality_score
+       FROM agent_work_telemetry
+      WHERE context_atoms NOT IN ('', '[]')`,
+  )).flatMap((entry) => {
+    const jobProvider = providerByJob.get(entry.job_id)
+    if (!jobProvider) return []
+    return [{ context_atoms: entry.context_atoms, quality_score: entry.quality_score, provider: jobProvider }]
+  })
   const wanted = String(provider || '').toLowerCase()
   return rows
     .filter((row) => !wanted || String(row.provider || '').toLowerCase() === wanted)

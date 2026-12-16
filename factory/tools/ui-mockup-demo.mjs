@@ -133,9 +133,11 @@ async function main() {
     return `Tab aktiv nach ${ms} ms (Ziel < 100 ms)`
   })
 
-  // Missionen/Battle-Ansicht.
+  // Missionen/Battle-Ansicht. Exakt: der Kopf-Button heißt „Netzwerk“ mit
+  // aria-label „Netzwerk: Missionen und Battles …“ und enthält „Missionen“
+  // nur im Hint — ohne `exact` trifft der Name beide Buttons.
   await step('missionen', async () => {
-    await page.getByRole('button', { name: 'Missionen' }).click()
+    await page.getByRole('button', { name: 'Missionen', exact: true }).click()
     await page.waitForTimeout(600)
     await shot('04-missionen')
     const text = await page.locator('.n-view').first().innerText()

@@ -10,7 +10,13 @@ import { DATA_DIR } from './db.mjs'
 import { ROOT, WAREHOUSE } from './store.mjs'
 import { keyParts, MAX_PROVIDER_KEYS } from './keys.mjs'
 
-export const PROJECT_ENV = path.join(WAREHOUSE, '.env')
+// Die Projekt-.env ist die Schicht unter Overlay und Prozess. Tests zeigen
+// per `FACTORY_PROJECT_ENV_FILE` auf eine leere Datei, damit ein echter Key
+// aus der Werkbank-.env nicht als zweiter Kandidat in eine Suite faellt, die
+// genau eine Schicht misst. Ohne die Variable bleibt der Pfad unveraendert.
+export const PROJECT_ENV = process.env.FACTORY_PROJECT_ENV_FILE
+  ? path.resolve(ROOT, process.env.FACTORY_PROJECT_ENV_FILE)
+  : path.join(WAREHOUSE, '.env')
 
 export const ENV_FILE = process.env.FACTORY_ENV_FILE
   ? path.resolve(ROOT, process.env.FACTORY_ENV_FILE)

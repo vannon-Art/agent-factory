@@ -1767,6 +1767,7 @@ export const REQUIRED = {
     "continuation.contract95_spawned",
     "continuation.deduped",
     "continuation.depth_limit",
+    "continuation.failed_successor_capped",
     "continuation.ignores_body_error",
     "continuation.ignores_terminal_done",
     "continuation.spawned",
@@ -2309,7 +2310,9 @@ export const REQUIRED = {
   ],
   "workspaceIsolation": [
     "isolation.explicit_global_context_isolated",
+    "isolation.gamma_cases_across_layers",
     "isolation.global_has_no_project_rows",
+    "isolation.guild_metrics_across_layers",
     "isolation.learning_global",
     "isolation.learning_not_copied_to_workspace",
     "isolation.meta_stays_local",

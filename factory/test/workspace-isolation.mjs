@@ -88,6 +88,29 @@ try {
 
   ok('global_has_no_project_rows',
     storeConnection(GLOBAL_STORE).prepare('SELECT COUNT(*) AS n FROM sessions').get().n === 0)
+
+  // Schichtgrenze: Job im Workspace, Ledger/Telemetrie global. Die
+  // Gilden-Metrik und die Gamma-Sammlung verbinden im Speicher; ein
+  // SQL-JOIN ueber die Grenze lieferte still 0 Zeilen.
+  const atoms = JSON.stringify([{ atom_id: 'a1', position_x: 0.5, format_flags: { whitespace: 'none', casing: 'none' }, priority: 1, found: true }])
+  withWorkspace('IsoA', () => run(
+    `INSERT INTO jobs(id, role, task, state, created_at, provider, model, guild_identity_id, exit, usage, finished_at)
+     VALUES ('iso-job-1', 'editor', 'Isolation', 'complete', ?, 'prov', 'mod', 'id-iso', 0, '{"prompt_tokens":10,"completion_tokens":5}', ?)`,
+    stamp, stamp,
+  ))
+  withGlobal(() => {
+    run(`INSERT INTO progression_ledger(source_key, role, ref_id, category, xp_delta, outcome, reason, created_at) VALUES ('iso-led-1', 'editor', 'iso-job-1', 'job_success', 10, 'ok', 'isolation', ?)`, stamp)
+    run(`INSERT INTO agent_work_telemetry(job_id, agent_id, role, composite_score, quality_score, efficiency_score, tokens, context_atoms, created_at)
+         VALUES ('iso-job-1', 'agent-iso', 'editor', 0.9, 0.8, 0.7, 100, ?, ?)`, atoms, stamp)
+  })
+  const { metricsForIdentities } = await import('../lib/guild/metrics.mjs')
+  const isoMetric = metricsForIdentities([{ id: 'id-iso', provider: 'prov', model: 'mod', seat: 1 }]).get('id-iso')
+  ok('guild_metrics_across_layers',
+    isoMetric?.jobs === 1 && isoMetric?.xp === 10 && isoMetric?.competence?.samples === 1,
+    JSON.stringify({ jobs: isoMetric?.jobs, xp: isoMetric?.xp, samples: isoMetric?.competence?.samples }))
+  const { collectGammaCases } = await import('../lib/analytics/gamma-calibration.mjs')
+  const isoCases = collectGammaCases('prov')
+  ok('gamma_cases_across_layers', isoCases.length === 1 && isoCases[0].provider === 'prov', String(isoCases.length))
 } finally {
   closeDb()
   fs.rmSync(work, { recursive: true, force: true })

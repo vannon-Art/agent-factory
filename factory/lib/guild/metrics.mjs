@@ -2,7 +2,7 @@
 // `skill_telemetry`. Aus `ranking.mjs` gezogen: Sammeln und Ranken sind zwei
 // Zustaendigkeiten, und beide Dateien bleiben unter der Zeilengrenze.
 
-import { all, get } from '../db.mjs'
+import { all, get, mapStores, withGlobal, withWorkspace } from '../db.mjs'
 import { CVAR_MIN_SAMPLES, cvarLowerTail, qualityRisk, wilsonLower } from '../analytics/risk.mjs'
 import { COST_CV_LAMBDA_K, COST_MIN_SAMPLES, costScoreFrom, spreadAdjustedCost } from '../analytics/cost-risk.mjs'
 import { CUSUM_H, CUSUM_K, CUSUM_MU0, cusumQuality, qualityEscalationLevel } from '../analytics/cusum.mjs'
@@ -102,12 +102,17 @@ function metricsForIdentities(rows = []) {
     map.get(key).push(value)
   }
 
-  const jobs = all(
+  // Jobs liegen je Workspace im eigenen Store; der Snapshot läuft global.
+  // Ein JOIN über die Schichtgrenze (Ledger/Telemetrie global, jobs im
+  // Workspace) lieferte deshalb still 0 Zeilen. Stattdessen: jobs je Store
+  // lesen und die globalen Zeilen per Job-Kennung im Speicher verbinden.
+  const jobs = mapStores(() => all(
     `SELECT id, provider, model, guild_identity_id, role, state, status, exit, usage, finished_at, contract_error
      FROM jobs
      WHERE provider IS NOT NULL AND model IS NOT NULL
        AND COALESCE(job_kind, 'work') != 'skill_outjob'`,
-  )
+  )).flatMap((hit) => Array.isArray(hit.value) ? hit.value : [])
+  const jobById = new Map(jobs.map((job) => [job.id, job]))
   for (const job of jobs) {
     const metric = metricFor(job)
     if (!metric) continue
@@ -121,13 +126,16 @@ function metricsForIdentities(rows = []) {
     if (job.role) metric.roles[job.role] = (metric.roles[job.role] || 0) + 1
   }
 
-  const xpRows = all(
-    `SELECT j.provider, j.model, j.guild_identity_id, l.category, l.xp_delta
-     FROM progression_ledger l
-     JOIN jobs j ON j.id = l.ref_id
-     WHERE l.xp_delta > 0 AND l.role = j.role
-       AND l.category IN ('job_success', 'job_warn')`,
-  )
+  const xpLedger = withGlobal(() => all(
+    `SELECT ref_id, role, category, xp_delta
+     FROM progression_ledger
+     WHERE xp_delta > 0 AND category IN ('job_success', 'job_warn')`,
+  ))
+  const xpRows = xpLedger.flatMap((entry) => {
+    const job = jobById.get(entry.ref_id)
+    if (!job || entry.role !== job.role) return []
+    return [{ provider: job.provider, model: job.model, guild_identity_id: job.guild_identity_id, category: entry.category, xp_delta: entry.xp_delta }]
+  })
   for (const row of xpRows) {
     const metric = metricFor(row)
     if (!metric) continue
@@ -136,13 +144,16 @@ function metricsForIdentities(rows = []) {
     if (row.category === 'job_warn') metric.warnJobs += 1
   }
 
-  const telemetry = all(
-    `SELECT t.composite_score, t.quality_score, t.efficiency_score, t.task_domain, t.tokens,
-            t.context_atoms, t.context_gamma,
-            j.provider, j.model, j.guild_identity_id
-     FROM agent_work_telemetry t
-     JOIN jobs j ON j.id = t.job_id`,
-  )
+  const telemetryRows = withGlobal(() => all(
+    `SELECT job_id, composite_score, quality_score, efficiency_score, task_domain, tokens,
+            context_atoms, context_gamma
+     FROM agent_work_telemetry`,
+  ))
+  const telemetry = telemetryRows.flatMap((entry) => {
+    const job = jobById.get(entry.job_id)
+    if (!job) return []
+    return [{ ...entry, provider: job.provider, model: job.model, guild_identity_id: job.guild_identity_id }]
+  })
   for (const row of telemetry) {
     const metric = metricFor(row)
     if (!metric) continue

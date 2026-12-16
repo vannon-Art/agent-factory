@@ -95,6 +95,16 @@ async function boot({ openrouterKey }) {
     FACTORY_HOST: '127.0.0.1',
     FACTORY_DATA_DIR: DIR,
     FACTORY_DB: path.join(DIR, 'factory.db'),
+    // Hermetik gegen die Projekt-.env: `effectiveEnv` mischt sie unter die
+    // Prozessumgebung, und ein dort hinterlegter echter Key wuerde als
+    // zweiter Kandidat zaehlen (keys:2 statt 1). Die Suite misst genau die
+    // Overlay-Schicht, also zeigen Env-Pfad, Projekt-.env und Secrets auf
+    // leere Ziele im Testverzeichnis. Ein leerer Prozesswert wuerde die
+    // ganze Schicht sperren (`keyLayers` liefert []) und den Overlay-Fall
+    // unmoeglich machen — darum der eigene Projekt-Env-Hebel.
+    FACTORY_ENV_FILE: path.join(DIR, 'env'),
+    FACTORY_PROJECT_ENV_FILE: path.join(DIR, 'project.env'),
+    FACTORY_SECRETS_DIR: path.join(DIR, 'secrets'),
     FACTORY_PROVIDER: 'agnes',
     FACTORY_WORKERS: '1',
     FACTORY_RPM_LIMIT: '600',
