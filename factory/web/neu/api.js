@@ -163,6 +163,10 @@ export const useEscalations = () => useSource('/api/escalations?state=open')
 // Chat-Aufrufe gehoeren in den Adapter statt direkt in die Komponente:
 // eine Fehlerform, ein Dedup-Verhalten, eine Stelle fuer Pfade.
 export const getConfig = () => req('/api/config')
+export const getGithubStatus = () => req('/api/github/status')
+export const startGithubOauth = () => req('/api/github/oauth/start', { method: 'POST', body: JSON.stringify({}) })
+export const importGithubGh = () => req('/api/github/connect/gh', { method: 'POST', body: JSON.stringify({}) })
+export const logoutGithub = () => req('/api/github/logout', { method: 'POST', body: JSON.stringify({}) })
 export const previewIntake = (task) => req('/api/intake/preview', { method: 'POST', body: JSON.stringify({ task }) })
 
 export const jobDetail = (id) => req('/api/jobs/' + encodeURIComponent(id))

@@ -1165,6 +1165,8 @@ export const REQUIRED = {
   "github": [
     "api.callback_state_single_use",
     "api.connect_validates_name",
+    "api.issue_rejects_bad_number",
+    "api.issues_requires_repo_name",
     "api.logout",
     "api.oauth_start_url",
     "api.repos_requires_connection",
@@ -1179,6 +1181,9 @@ export const REQUIRED = {
     "oauth.require_config_blocks",
     "oauth.url_params",
     "oauth_flow.callback_stores_connection",
+    "oauth_flow.issue_detail",
+    "oauth_flow.issue_rejects_pull_request",
+    "oauth_flow.issues_listed_prs_filtered",
     "oauth_flow.logout_clears",
     "oauth_flow.repos_listed",
     "oauth_flow.server_up",
