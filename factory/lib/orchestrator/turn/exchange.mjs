@@ -176,7 +176,11 @@ async function checkTurnContract(turn, response) {
   // `write_file` von der Schreibfreigabe gesperrt worden war — die Datei
   // existierte nicht, die Stufe haette sie aber abgenommen. Der Contract muss
   // die Wirklichkeit dieses Jobs abbilden; der Retry bekommt den Grund.
-  const blockedWrites = ['complete', 'complete_with_warnings'].includes(turn.contract?.status) ? blockedWritesOf(job.id) : []
+  const stage = stageForJob(job.id)
+  // In plan und plan-review schreiben Orchestrator und Pruefer nicht in den
+  // Workspace. Ein gesperrter Versuch dort ist kein Phantom-Ergebnis.
+  const writableStage = !['plan', 'plan-review'].includes(stage)
+  const blockedWrites = writableStage && ['complete', 'complete_with_warnings'].includes(turn.contract?.status) ? blockedWritesOf(job.id) : []
   const phantomWrite = blockedWrites.length
     ? `${job.role} meldet ${turn.contract.status}, aber ${blockedWrites.length} Schreibaufruf(e) wurden blockiert (${blockedWrites[0].ziel || 'ohne Pfad'}: ${String(blockedWrites[0].fehler || '').slice(0, 160)}) — eine Datei, die nicht geschrieben wurde, ist kein Ergebnis`
     : null
