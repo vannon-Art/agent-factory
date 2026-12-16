@@ -204,14 +204,7 @@ async function rightsVerdict({ tool, args = {}, context = {} } = {}) {
   }
 }
 
-// Schreibberechtigung: Rolle oder tatsaechliche Agenten-Identitaet.
-// Eine zweite, nur rollenbasierte Probefrage waere eine zweite Wahrheit ueber
-// dieselbe Berechtigung und liess Werkzeuge verweigern, die angeboten werden.
-function canWrite(role, context = {}) {
-  if (WRITE_ROLES.has(role)) return true
-  if (role === 'host' && context.hostAdapter === true) return true
-  return hasWorkCapability(role, context.agentId)
-}
+const canWrite = (role, context = {}) => WRITE_ROLES.has(role) || (role === 'host' && context.hostAdapter === true) || hasWorkCapability(role, context.agentId)
 
 const PRE_GUARDS = [
   {
@@ -220,9 +213,6 @@ const PRE_GUARDS = [
       const role = String(context.role || '').toLowerCase()
       if (!KNOWN_TOOLS.has(tool)) return deny(`unbekanntes Werkzeug: ${tool}`)
       if (!role) return deny('Rolle fehlt; ohne Rolle gibt es kein Werkzeug')
-      // Schreibberechtigung kommt aus der Rolle oder aus der tatsaechlichen
-      // Agenten-Identitaet (Work-Capability). Beides muss dasselbe Kriterium
-      // sein, sonst wird ein Werkzeug angeboten und im Gate verdeckt verweigert.
       const mayWrite = canWrite(role, context)
       if (WRITE_TOOLS.has(tool) && !mayWrite) {
         return deny(`Schreibwerkzeug ohne Berechtigung fuer ${role} (Rolle oder Agenten-Identitaet)`)
@@ -271,31 +261,17 @@ const PRE_GUARDS = [
       // Der Host-Adapter ist keine Daemon-Rolle und hat keinen Job-Kontext.
       const role = String(context.role || '').toLowerCase()
       if (role === 'host' && context.hostAdapter === true) return allow()
-      // Gleiches Kriterium wie im Werkzeug-Gate: Rolle oder Work-Capability.
-      if (!canWrite(role, context)) return allow() // Rolle/Identitaet sperrt bereits
-      // Eine Work-Capability ist selbst die Freigabe: Wer sie traegt, darf
-      // schreiben, ohne einen zusätzlichen release_job-Schritt. Der alte
-      // Fixpoint "nur editor" widersprach dem Angebot und verweigerte das
-      // Schreiben, das das Modell sehen konnte.
+      if (!canWrite(role, context)) return allow()
       if (!WRITE_ROLES.has(role)) return allow()
-      const approvals = Array.isArray(context.approvals) ? context.approvals : []
-      if (approvals.includes('edit')) return allow()
-      // Die Mission hat die Schreibentscheidung vor dem Lauf getroffen: mit Pfad,
-      // ohne Modell. Dieses Recht fuer genau diesen Pfad ist die Freigabe. Ein
-      // Manager, der sie erst weiterreichen muss, ist ein Flaschenhals: im echten
-      // Lauf (mission-mxi9xbcy-13236b) rief der Teamlead stattdessen
-      // `factory_tool`, der Editor wurde gesperrt und meldete trotzdem
-      // "complete". Rolle, Pfadgrenze und Lesesperren bleiben unberuehrt — sie
-      // stehen vor diesem Guard.
+      const approvals = Array.isArray(context.approvals) ? context.approvals : []; if (approvals.includes('edit')) return allow()
+      // Missionsrecht mit Pfad ohne Modell ist die Freigabe; ohne es wäre der
+      // Editor gesperrt und der Teamlead liefe in einen Flaschenhals. Rolle,
+      // Pfadgrenze und Lesesperren bleiben unberuehrt davor.
       const verdict = await rightsVerdict(event)
       if (verdict.state === 'allow' && verdict.right === 'write') return allow()
       // Ein Recht, das den Pfad nicht deckt, nennt den Grund — nicht die
       // allgemeine Erinnerung an `release_job`.
       if (verdict.state === 'deny' && verdict.right === 'write') return deny(verdict.reason)
-      // Kein Rechteblock (Altbestand oder Auftrag ohne Mission): die
-      // Work-Faehigkeit selbst ist die Freigabe. Sonst wuerde ein gelisteter
-      // Agent angeboten bekommen, was der Guard verdeckt verweigert — und
-      // der Editor ohne Mission koennte ueberhaupt nicht schreiben.
       if (verdict.state === 'absent') return allow()
       return deny('Schreibfreigabe edit fehlt: erst release_job mit scope "edit" (nur editor), dann schreiben')
     },

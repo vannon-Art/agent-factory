@@ -209,6 +209,7 @@ ok('tools.read_file_too_large_names_alternative',
     await execTool('write_file', { path: 'unlisted-write.txt', content: 'x\n' },
       { role: 'code-researcher', agentId: 'agent-other', workspaceRoot: TREE, factoryWorktree: TREE })
   } catch { unlistedWriteDenied = true }
+  // Testaufbau: Die abgelehnte Datei darf nach dem Lauf nicht existieren.
   try { await stat(path.join(TREE, 'unlisted-write.txt')); unlistedWriteCreated = true } catch {}
   ok('capability.exec_write_file_unlisted_denied', unlistedWriteDenied === true && !unlistedWriteCreated,
     `denied=${unlistedWriteDenied} created=${unlistedWriteCreated}`)
