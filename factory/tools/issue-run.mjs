@@ -11,7 +11,7 @@
 import path from 'node:path'
 import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { freePort, startDaemon } from '../test/daemon-fixture.mjs'
+import { startDaemon } from '../test/daemon-fixture.mjs'
 import {
   cloneAtBase, extractPatch, inspectIssue, parseIssueUrl, prepareCase, readJsonFile,
   verifyPatchOnFreshClone, writeEvidencePair,
@@ -252,14 +252,12 @@ async function cmdRun() {
   }
   const dataDir = path.join(runDir, 'daemon-data')
   mkdirSync(dataDir, { recursive: true })
-  const debugPort = await freePort()
   const daemon = await startDaemon({
     root: ROOT,
     dataDir,
     name: 'daemon',
     env: {
       FACTORY_DEBUG: '1',
-      FACTORY_DEBUG_PORT: String(debugPort),
       FACTORY_PROVIDER: provider,
       [keyName]: apiKey,
       FACTORY_WORKERS: '1',
@@ -279,14 +277,16 @@ async function cmdRun() {
   let missionId = null
   let session = null
   let mission = null
-  let debug = { enabled: true, port: debugPort, snapshotOk: false, routes: 0 }
+  let debug = { enabled: true, port: daemon.port, snapshotOk: false, routes: 0 }
   let exitCode = 1
   let crash = null
   let testResult = null
   let extracted = null
   try {
     await daemon.ready()
-    const snap = await httpJson(`http://127.0.0.1:${debugPort}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
+    // Debug haengt am Daemon-Hauptport (server.mjs: via 'daemon-port');
+    // FACTORY_DEBUG_PORT liest nur der Test-Listener in server/debug.mjs.
+    const snap = await httpJson(`${daemon.base}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
     debug.snapshotOk = snap.status === 200
     debug.routes = Array.isArray(snap.body?.routes) ? snap.body.routes.length : 0
     const pool = []
@@ -312,7 +312,7 @@ async function cmdRun() {
     if (![200, 201, 202].includes(started.status) || !missionId) {
       throw new Error(`Mission: HTTP ${started.status} ${JSON.stringify(started.body).slice(0, 300)}`)
     }
-    console.log(`MISSION ${missionId} (${c.slug}, ${provider}, debug=${debugPort})`)
+    console.log(`MISSION ${missionId} (${c.slug}, ${provider}, debug=${daemon.port})`)
     const deadline = Date.now() + timeoutMin * 60 * 1000
     let signature = ''
     while (Date.now() < deadline) {
@@ -454,11 +454,10 @@ async function cmdProbe() {
   rmSync(probeDir, { recursive: true, force: true })
   const workspaceDir = path.join(probeDir, 'workspace')
   await cloneAtBase({ issue: c.issue, workspaceDir, baseCommit: base, sourceDir: manifest?.workspace ? path.resolve(ROOT, manifest.workspace) : '' })
-  const debugPort = await freePort()
   const daemon = await startDaemon({
     root: ROOT, dataDir: path.join(probeDir, 'daemon-data'), name: 'daemon',
     env: {
-      FACTORY_DEBUG: '1', FACTORY_DEBUG_PORT: String(debugPort), FACTORY_WORKERS: '0',
+      FACTORY_DEBUG: '1', FACTORY_WORKERS: '0',
       FACTORY_TOKEN: '', FACTORY_TOKEN_REQUIRED: '', FACTORY_BASE_URL: '', NVIDIA_BASE_URL: '', AGNES_BASE_URL: '',
       FACTORY_WORKSPACES: `${c.slug}=${workspaceDir}|rw`,
     },
@@ -466,7 +465,7 @@ async function cmdProbe() {
   let doc = null
   try {
     await daemon.ready()
-    const snap = await httpJson(`http://127.0.0.1:${debugPort}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
+    const snap = await httpJson(`${daemon.base}/api/debug/snapshot`, { headers: { 'x-factory-debug': '1' } })
     const created = await httpJson(`${daemon.base}/api/sessions`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: `probe ${c.slug}`, project: 'external', workspace: c.slug }),
@@ -481,7 +480,7 @@ async function cmdProbe() {
     const mission = found?.body?.mission || found?.body || null
     doc = {
       kind: 'issue-mission-probe', slug: c.slug, issueUrl: c.issue.url, baseCommit: base,
-      probeDir: rel(probeDir), debugPort, snapshotStatus: snap.status,
+      probeDir: rel(probeDir), debugPort: daemon.port, snapshotStatus: snap.status,
       snapshotProject: snap.body?.project || snap.body?.site || null, routes: Array.isArray(snap.body?.routes) ? snap.body.routes.length : 0,
       sessionStatus: created.status, sessionId: session?.id || null, workspace: session?.workspace || null,
       missionStartStatus: started.status, missionId, missionState: mission?.state || null,

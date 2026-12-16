@@ -8,12 +8,16 @@ Fallvorlagen in `factory/tools/issue-cases.json`.
 
 ## Debug-Option
 
-`FACTORY_DEBUG=1` oder `node factory/server.mjs --debug-ui` startet zusaetzlich
-einen Loopback-Listener fuer die Debug-Ansicht, den Snapshot und die
-Debug-Routen (`factory/server/debug.mjs`, `factory/server/routes/debug.mjs`,
-`factory/lib/debug/`). Ohne die Option lauscht der zweite Listener nicht;
-Schreibrouten verlangen den Header `x-factory-debug: 1`. Die regulaere
-Daemon-API bleibt dieselbe; `POST /api/missions` startet die Mission.
+`FACTORY_DEBUG=1` oder `node factory/server.mjs --debug-ui` schaltet die
+Debug-Ansicht, den Snapshot und die Debug-Routen frei
+(`factory/server/routes/debug.mjs`, `factory/lib/debug/`). Der Handler haengt
+im Haupt-Router auf dem Daemon-Port (Trace `debug.listen` mit
+`via: daemon-port` in `factory/server.mjs`) — es gibt keinen zweiten
+Listener; `FACTORY_DEBUG_PORT` liest nur der isolierte Test-Listener in
+`factory/server/debug.mjs`. Ohne die Option antwortet jeder
+`/api/debug/*`-Pfad mit 404; Schreibrouten verlangen den Header
+`x-factory-debug: 1`. Die regulaere Daemon-API bleibt dieselbe;
+`POST /api/missions` startet die Mission.
 
 ## Treiber
 
