@@ -404,7 +404,7 @@
 "factory/lib/llm/prompt.mjs","factory/lib","993","19","mjs","Prompt-Groesse und Abschlussfloskel des LLM-Aufrufs."
 "factory/lib/llm/request.mjs","factory/lib","2771","51","mjs","HTTP-Aufbau und Antwort-Auswertung des Modellaufrufs. Reine Verschiebung aus"
 "factory/lib/llm/result.mjs","factory/lib","1037","31","mjs","Ergebnisform des Modellaufrufs. Reine Verschiebung aus `llm.mjs`: dieselben"
-"factory/lib/llm/setup.mjs","factory/lib","4349","95","mjs","Vorbereitung eines LLM-Aufrufs: Stufenzahl, Capability, Werkzeuge und die"
+"factory/lib/llm/setup.mjs","factory/lib","4362","95","mjs","Vorbereitung eines LLM-Aufrufs: Stufenzahl, Capability, Werkzeuge und die"
 "factory/lib/llm/status.mjs","factory/lib","4606","78","mjs","Eine Tabelle, ein Besitzer: Hier steht, was ein HTTP-Status bedeutet —"
 "factory/lib/llm/tool-calls.mjs","factory/lib","8342","220","mjs","Ausfuehrung der Tool-Calls eines Modellschritts. Reine Verschiebung aus"
 "factory/lib/llm/tool-guard.mjs","factory/lib","1895","50","mjs","Werkzeuge sind keine Zutat. Ein Turn, der sie braucht, darf nicht auf ein"
