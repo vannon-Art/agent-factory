@@ -103,7 +103,12 @@ jobs:
       - name: Nachrichten-Pflichtgate (100-Wort-Body, PR-/Merge-Tagebuch)
         run: |
           BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then BASE="HEAD~1"; fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git rev-parse --verify -q "$BASE^{commit}" >/dev/null 2>&1; then
+            # Force-Push/Init/Tag: der alte Tip fehlt im Klon. Gegen den
+            # leeren Baum pruefen, sodass der Init-Commit als Ganzes
+            # im Gate landet statt die Range leer zu laufen.
+            BASE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+          fi
           node factory/tools/message-gate.mjs --range "$BASE..HEAD"
       - name: Volle Kette (gate-probe, model-health, cast, verify)
         run: npm run test:full
@@ -194,7 +199,12 @@ jobs:
       - name: Version prüfen
         run: |
           BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then BASE="HEAD~1"; fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git rev-parse --verify -q "$BASE^{commit}" >/dev/null 2>&1; then
+            # Force-Push/Init/Tag: kein lesbarer Basisstand im Klon.
+            # Gegen HEAD vergleichen (Version unveraendert), statt mit
+            # einer fehlenden Basis rot zu laufen.
+            BASE="HEAD"
+          fi
           node factory/tools/version-check.mjs --base "$BASE"
 
   # Experimentell: braucht echte Schlüssel und Netz. Darf warnen, aber nur
