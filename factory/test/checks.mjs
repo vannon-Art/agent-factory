@@ -1517,6 +1517,10 @@ export const REQUIRED = {
     "pump.healthy",
     "pump.parent_terminal",
     "pump.stale_revision",
+    "task.full_edit_saved",
+    "task.preview_write_left_text_intact",
+    "task.preview_write_rejected",
+    "task.status_marks_truncated",
   ],
   "jobInput": [
     "input.context_array",

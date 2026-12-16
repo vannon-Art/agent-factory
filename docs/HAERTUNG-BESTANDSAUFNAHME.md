@@ -168,3 +168,16 @@ Tokenzahlen je nach Schema/Version unterschiedlich ausgewiesen.
   neuer Pflichtfaelle im Manifest; Fast-Scope 234/234 vor dem
   fremdRepo-Fix (der Fix selbst ist durch den GitHub-Scope
   abgedeckt).
+- **Felix-Korrektur 2026-12-16 (verbindlich)**: Autonome Arbeit hat
+  keine Grenze ausser Felix' Stop oder dem Chat. Damit sind die
+  Analyse-Befunde P0-2 (Battle ohne Nutzer-Freigabe, Veto danach
+  verboten) und P0-3 (Reparatur ohne Einmal-Freigabe, Weg 2 vor
+  Weg 1) keine Defekte, sondern gewollte Autonomie; die alte
+  Vorgabe „Felix gibt frei, Veto schlaegt alles“ und „Weg 1 dann
+  Weg 2“ gilt nicht mehr als Massstab und wird von dieser Akte
+  nicht mehr als Soll gefuehrt. Einziger verbliebener P0 ist der
+  Queue-Datenverlust oben. Ehrlichkeits-Reste bleiben bestehen
+  und sind keine Freigabe-Fragen: Battle-Texte reden von fuenf
+  Rollen bei sieben besetzten, der Vote-Prompt behauptet eine
+  Nutzer-Entscheidung danach, die es autonom nicht gibt — Texte
+  an die Autonomie angleichen, statt Freigaben zu bauen.

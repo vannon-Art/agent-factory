@@ -14530,23 +14530,40 @@ function ai({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 }
 // factory/web/neu/Queue.jsx
 function oi({ job: e, rank: t }) {
-	let [n, r] = (0, _.useState)(String(e.task || "")), [i, a] = (0, _.useState)(Number(e.priority || 0)), [o, s] = (0, _.useState)(!1), [c, l] = (0, _.useState)(null), [u, d] = (0, _.useState)(!1), f = async (e, t) => {
-		s(!0), l(null);
+	let n = e.taskTruncated === !0, [r, i] = (0, _.useState)(n ? "" : String(e.task || "")), [a, o] = (0, _.useState)(n ? null : String(e.task || "")), [s, c] = (0, _.useState)(n), [l, u] = (0, _.useState)(Number(e.priority || 0)), [d, f] = (0, _.useState)(!1), [p, m] = (0, _.useState)(null), [h, g] = (0, _.useState)(!1);
+	(0, _.useEffect)(() => {
+		if (!n) return;
+		let t = !0;
+		return Ie(e.id).then((e) => {
+			if (!t) return;
+			let n = String(e?.job?.task ?? e?.task ?? "");
+			o(n), i(n), c(!1);
+		}).catch((e) => {
+			t && (c(!1), m({
+				tone: "bad",
+				text: "Vollen Auftrag nicht geladen (" + e.message + ") — Text-Edit bleibt gesperrt."
+			}));
+		}), () => {
+			t = !1;
+		};
+	}, [e.id, n]);
+	let v = async (e, t) => {
+		f(!0), m(null);
 		try {
-			await e(), l({
+			await e(), m({
 				tone: "ok",
 				text: t
 			});
 		} catch (e) {
-			l({
+			m({
 				tone: "bad",
 				text: e.message
 			});
 		}
-		s(!1);
-	}, p = (t) => {
-		let n = Math.max(-100, Math.min(100, i + t));
-		a(n), f(() => Be(e.id, n), "Priorität " + n + " gespeichert — der Scheduler liest sie beim nächsten Claim.");
+		f(!1);
+	}, y = (t) => {
+		let n = Math.max(-100, Math.min(100, l + t));
+		u(n), v(() => Be(e.id, n), "Priorität " + n + " gespeichert — der Scheduler liest sie beim nächsten Claim.");
 	};
 	return /* @__PURE__ */ (0, R.jsxs)("li", {
 		className: "n-quest-row",
@@ -14567,7 +14584,7 @@ function oi({ job: e, rank: t }) {
 						className: "n-prio",
 						children: [
 							"Priorität ",
-							i,
+							l,
 							" · seit ",
 							I(e.createdAt) || "unbekannt"
 						]
@@ -14581,18 +14598,25 @@ function oi({ job: e, rank: t }) {
 			}),
 			/* @__PURE__ */ (0, R.jsx)("textarea", {
 				id: "n-text-" + e.id,
-				value: n,
+				value: r,
 				rows: 2,
 				maxLength: 8e3,
-				onChange: (e) => r(e.target.value)
+				disabled: a === null,
+				onChange: (e) => i(e.target.value)
 			}),
+			n && s ? /* @__PURE__ */ (0, R.jsx)("small", { children: "Lade vollen Auftrag …" }) : null,
+			n && !s && a !== null ? /* @__PURE__ */ (0, R.jsxs)("small", { children: [
+				"Volle Länge ",
+				a.length,
+				" Zeichen — die Listen-Vorschau war gekürzt."
+			] }) : null,
 			/* @__PURE__ */ (0, R.jsxs)("div", {
 				className: "n-row",
 				children: [/* @__PURE__ */ (0, R.jsx)("button", {
 					type: "button",
 					className: "n-primary",
-					disabled: o || n.trim().length < 3 || n === e.task,
-					onClick: () => f(() => Ve(e.id, n.trim()), "Text gespeichert — der Agent liest ihn beim Start."),
+					disabled: d || s || a === null || r.trim().length < 3 || r.trim() === String(a || "").trim(),
+					onClick: () => v(() => Ve(e.id, r.trim()), "Text gespeichert — der Agent liest ihn beim Start."),
 					children: "Text speichern"
 				}), /* @__PURE__ */ (0, R.jsxs)("div", {
 					className: "n-chips",
@@ -14600,33 +14624,33 @@ function oi({ job: e, rank: t }) {
 						/* @__PURE__ */ (0, R.jsx)("button", {
 							type: "button",
 							className: "n-ghost",
-							disabled: o,
-							onClick: () => p(10),
+							disabled: d,
+							onClick: () => y(10),
 							children: "▲ wichtiger"
 						}),
 						/* @__PURE__ */ (0, R.jsx)("button", {
 							type: "button",
 							className: "n-ghost",
-							disabled: o,
-							onClick: () => p(-10),
+							disabled: d,
+							onClick: () => y(-10),
 							children: "▼ später"
 						}),
 						/* @__PURE__ */ (0, R.jsx)("button", {
 							type: "button",
 							className: "n-ghost",
-							disabled: o,
+							disabled: d,
 							onClick: () => {
-								u ? (d(!1), f(() => Ue(e.id, "In der Übersicht abgebrochen"), "Abbruch gesendet — der Lauf stoppt an der Runtime.")) : d(!0);
+								h ? (g(!1), v(() => Ue(e.id, "In der Übersicht abgebrochen"), "Abbruch gesendet — der Lauf stoppt an der Runtime.")) : g(!0);
 							},
-							children: u ? "Wirklich abbrechen?" : "Abbrechen"
+							children: h ? "Wirklich abbrechen?" : "Abbrechen"
 						})
 					]
 				})]
 			}),
-			c ? /* @__PURE__ */ (0, R.jsx)("p", {
-				className: "n-note n-note-" + c.tone,
+			p ? /* @__PURE__ */ (0, R.jsx)("p", {
+				className: "n-note n-note-" + p.tone,
 				role: "status",
-				children: c.text
+				children: p.text
 			}) : null
 		]
 	});
@@ -14707,12 +14731,25 @@ function si({ job: e, reason: t }) {
 						type: "button",
 						className: "n-ghost",
 						disabled: i,
-						onClick: () => f(() => Re({
-							role: e.role,
-							task: e.task,
-							sessionId: e.sessionId || void 0,
-							...e.model ? { model: e.model } : {}
-						}), "Erneuter Versuch eingereiht — er erscheint oben unter Wartend."),
+						onClick: () => f(async () => {
+							let t = await Ie(e.id), n = t?.job || t || {};
+							return Re({
+								role: n.role || e.role,
+								task: String(n.task || ""),
+								...n.context ? { context: n.context } : {},
+								...n.acceptance ? { acceptance: n.acceptance } : {},
+								...n.sessionId ? { sessionId: n.sessionId } : e.sessionId ? { sessionId: e.sessionId } : {},
+								...n.workspace ? { workspace: n.workspace } : {},
+								...n.missionId ? {
+									missionId: n.missionId,
+									revision: n.revision
+								} : {},
+								...n.repoId ? { repoId: n.repoId } : {},
+								...n.model ? { model: n.model } : e.model ? { model: e.model } : {},
+								...Number.isFinite(Number(n.priority)) ? { priority: Number(n.priority) } : {},
+								replacesJobId: e.id
+							});
+						}, "Erneuter Versuch eingereiht — er erscheint oben unter Wartend."),
 						children: "Erneut versuchen"
 					}) : null
 				]
