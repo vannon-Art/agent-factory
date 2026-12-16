@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { nameFor } from '/ui/cast.js'
+import { CORE, nameFor } from '/ui/cast.js'
 import { jobGroup, stateLabel, shortTime } from './api.js'
 import { StageCanvas } from './StageCanvas.jsx'
 import { buildGraph, elapsedOf } from './stage-graph.mjs'
@@ -23,6 +23,9 @@ function stateOfJob(job) {
 
 // Wer ist auf der Buehne? Laufende und wartende Auftraege zuerst, dann die
 // zuletzt fertigen, dann ruhende Figuren. Keine erfundene Besetzung.
+// Verbindlicher Hauptkast: die fuenf Legacy-Figuren aus cast.js (CORE).
+const CORE_RANK = new Map(CORE.map((entry, index) => [entry.name, index]))
+
 function figuresOf(status) {
   const jobs = Array.isArray(status?.jobs) ? status.jobs : []
   const seen = new Set()
@@ -47,6 +50,13 @@ function figuresOf(status) {
     seen.add(key)
     rows.push({ role: agent.role, name: key, state: { group: 'idle', symbol: '·', word: 'ruht' }, task: '' })
   }
+  for (const entry of CORE) {
+    if (seen.has(entry.name)) continue
+    seen.add(entry.name)
+    rows.push({ role: entry.role, name: entry.name, state: { group: 'idle', symbol: '·', word: 'ruht' }, task: '' })
+  }
+  // Verbindlicher Hauptkast: CORE-Figuren immer zuerst in Cast-Reihenfolge.
+  rows.sort((a, b) => (CORE_RANK.get(a.name) ?? 99) - (CORE_RANK.get(b.name) ?? 99))
   return rows
 }
 

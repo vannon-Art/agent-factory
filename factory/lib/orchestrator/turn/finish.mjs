@@ -24,9 +24,7 @@ import { escalateForJob, escalateResultFailure } from './escalate.mjs'
 import { stageForJob } from '../../tools/job-phase.mjs'
 import { checkTurnSkills } from './skill-check.mjs'
 import { advanceSkillSteps } from '../../skills/steps.mjs'
-import {
-  queueFollowUpOutjob, recordOutcomeScore, recordTurnTelemetry, syncTurnSkills, writeSessionNotes,
-} from './settle.mjs'
+import { queueFollowUpOutjob, recordOutcomeScore, recordTurnTelemetry, syncTurnSkills, writeSessionNotes } from './settle.mjs'
 
 export async function finishTurn(turn) {
   const { job } = turn
@@ -83,8 +81,6 @@ export async function finishTurn(turn) {
     skills: turn.skillCheck ? { ok: turn.skillCheck.ok, violations: turn.skillCheck.violations.length } : null,
   }
 }
-
-
 
 // Ein Manager ist erst fertig, wenn sein direkter Kind-Baum terminal ist.
 // Er gibt den Worker frei, geht auf idle und wird vom Heartbeat (oder direkt

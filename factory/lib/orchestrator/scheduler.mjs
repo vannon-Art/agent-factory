@@ -41,7 +41,7 @@ export function nextCandidate({ whitelist = null, limit = 50 } = {}) {
     (Number(b.priority || 0) - Number(a.priority || 0))
     || String(a.created_at).localeCompare(String(b.created_at))
     || (Number(a.row_id || 0) - Number(b.row_id || 0)))
-  return rows.slice(0, max)
+  return rows.slice(0, max * 4) // Fenster grosszuegig: beschnitten nach der Mischung faellt ein aelterer Job in einem tiefen Store dauerhaft aus der Welle, obwohl sein Store ihn laengst gemeldet hat
 }
 
 function dependencies(job) {

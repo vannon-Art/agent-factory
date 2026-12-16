@@ -4,7 +4,7 @@
 // deterministisch: derselbe Zustand ergibt dasselbe Bild, neue Knoten treten an
 // ihrer Zielposition auf, statt bei jedem Poll zu springen.
 import { jobGroup } from './api.js'
-import { nameFor } from '../../ui/cast.js'
+import { CORE, nameFor } from '../../ui/cast.js'
 
 const DEPTH_MIN = -0.55
 const DEPTH_MAX = 0.55
@@ -26,6 +26,8 @@ const hash = (text) => {
 
 // Ringe: innen die laufende Arbeit, außen die Ruhe. Die Tiefe folgt dem Ring.
 const RING = { laeuft: 0.34, wartet: 0.5, blockiert: 0.44, fehler: 0.58, fertig: 0.66, idle: 0.78 }
+// Verbindlicher Hauptkast: die fuenf Legacy-Figuren aus cast.js (CORE).
+const CORE_RANK = new Map(CORE.map((entry, index) => [entry.name, index]))
 
 export function buildGraph(status, size = { width: 720, height: 300 }) {
   const jobs = Array.isArray(status?.jobs) ? status.jobs : []
@@ -48,9 +50,17 @@ export function buildGraph(status, size = { width: 720, height: 300 }) {
   }
   for (const job of jobs) pushFigure(job.role || 'unbekannt', jobGroup(job.state), String(job.task || ''), job.startedAt)
   for (const agent of agents) pushFigure(agent.role, 'idle', '')
-  // Wer arbeitet, steht vorn auf der Bühne; fertige Figuren weichen zurück.
+  // Hauptkast ist immer vollstaendig, auch ohne laufende Agenten-Zeile.
+  for (const entry of CORE) pushFigure(entry.role, 'idle', '')
+  // Verbindlicher Hauptkast: CORE-Figuren stehen immer vorne in
+  // Cast-Reihenfolge (Shinon zuerst); uebrige Figuren folgen nach
+  // Arbeitszustand — generierte Agenten fuellen nur Restplaetze.
   const PRIORITY = { laeuft: 0, blockiert: 1, wartet: 2, fehler: 3, fertig: 4, sonstig: 5, idle: 5 }
-  figures.sort((a, b) => (PRIORITY[a.state] ?? 5) - (PRIORITY[b.state] ?? 5))
+  figures.sort((a, b) => {
+    const rankA = CORE_RANK.get(a.name), rankB = CORE_RANK.get(b.name)
+    if (rankA !== undefined || rankB !== undefined) return (rankA ?? 99) - (rankB ?? 99)
+    return (PRIORITY[a.state] ?? 5) - (PRIORITY[b.state] ?? 5)
+  })
   // Zwei Reihen: hinten die ruhigen, vorne die arbeitenden. Auf Handy-Breite
   // wuerden acht Gesichter in einer Reihe ihre Namen ueberdecken. Die Kappe
   // folgt der Legende (Scene.jsx zeigt bis zu acht) — vorher fehlten zwei

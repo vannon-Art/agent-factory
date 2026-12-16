@@ -328,17 +328,16 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
   return created
 }
 
-// Heartbeat-Sweep: je Store die aeltesten offenen (blocked/96) Jobs als
-// Fortsetzungs-Kandidaten. queueOpenContinuation entscheidet pro Job
-// (Dedup, Tiefe, Freigabe) — der Sweep selbst schreibt keine Jobs blind.
-// Er schneidet die Liste nicht vor der Entscheidung ab: Frueher verbrauchten
-// die drei aeltesten Pending-Jobs jeden Durchlauf, neuere offene Arbeit
-// kam nie an die Reihe (live an continuation.approval_pending gesehen).
-// Das Limit zaehlt jetzt echte Spawns, nicht gepruefte Kandidaten.
+// Heartbeat-Sweep: je Store die offenen (blocked/96, Vertragsfehler) Jobs als
+// Fortsetzungs-Kandidaten; die Entscheidung (Dedup, Tiefe, Freigabe) faellt
+// queueOpenContinuation pro Job, das Limit zaehlt echte Spawns.
 export async function sweepOpenContinuations({ limit = 3 } = {}) {
+  // Rueckstau-Schutz: Bei tiefer Queue keine neuen Fortsetzungen spawnen,
+  // sonst waechst der Rueckstau schneller als die Worker abarbeiten.
+  const depthNow = mapStores(() => get(`SELECT COUNT(*) AS n FROM jobs WHERE state IN ('queued', 'waiting')`)?.n || 0).reduce((sum, hit) => sum + Number(hit?.value || 0), 0)
+  if (depthNow > 30) { await trace('continuation.backpressure', { depth: depthNow, quelle: source }); return { queued: 0, deferred: depthNow } }
   let queued = 0; const hits = mapStores(() => all(
-    // Neueste zuerst, Erledigtes per SQL ausgeschlossen: Sonst liest jeder Takt dieselben
-    // aeltesten Kandidaten (ASC + LIMIT-Fenster) und frische Fehlschlaege verhungern.
+    // Neueste zuerst, Erledigtes per SQL ausgeschlossen: frische Fehlschlaege verhungern sonst hinter Altlast.
     `SELECT id FROM jobs
      WHERE ((state = 'blocked' AND exit = 96)
         OR (state = 'complete_with_errors' AND exit = 96)

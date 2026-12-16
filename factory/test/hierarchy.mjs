@@ -46,7 +46,7 @@ try {
   const { loadRole } = await import('../lib/roles.mjs')
   const testAgentPrompt = (await loadRole('test-agent')).text
   const normalizedPrompt = testAgentPrompt.replace(/\s+/g, ' ')
-  ok('hierarchy.test_agent_prompt', normalizedPrompt.includes('test-exec') && normalizedPrompt.includes('run_test') && !normalizedPrompt.includes('kein Ausfuehrungswerkzeug'), 'Test-Agent-Prompt nennt die freigabepflichtige Sandbox')
+  ok('hierarchy.test_agent_prompt', normalizedPrompt.includes('Sandbox') && normalizedPrompt.includes('run_test') && !normalizedPrompt.includes('test-exec'), 'Test-Agent-Prompt nennt die Sandbox als Grenze statt einer Freigabe')
   await rejects('hierarchy.test_agent_write_rejected', () => execTool('write_file', { path: 'factory/test/.hierarchy-test/blocked.txt', content: 'x' }, { role: 'test-agent' }), 'Schreibwerkzeug nur fuer editor')
   const basherPrompt = (await loadRole('basher')).text.replace(/\s+/g, ' ')
   ok('hierarchy.basher_prompt', !basherPrompt.includes('run_command') && !basherPrompt.includes('## Ausgeführt'), 'Basher-Prompt behauptet keine Ausfuehrung')

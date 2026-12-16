@@ -1,6 +1,6 @@
 {
   "note": "Sollwert der Rollen-Prompts, berechnet von factory/tools/prompt-baseline.mjs. Kein Handwert.",
-  "grund": "Editor-Prompt nennt einheitliche Factory-Shell, Pfadschutz und Schreibrecht",
+  "grund": "test-agent nennt die Sandbox als Grenze statt test-exec-Freigabe (Gate entfernt, Rolle ist die Faehigkeit)",
   "roleCount": 40,
   "roles": {
     "art-director": {
@@ -156,8 +156,8 @@
       "sha256": "8d1d3b26e8c40e78aafa300270869e56b2d4da56aa00fe88c75b9d4b44a7cce8"
     },
     "test-agent": {
-      "bytes": 2306,
-      "sha256": "e33ddc274a2011f11f3e972984047cd8575213a18dc336356ceb66d4492c4807"
+      "bytes": 2508,
+      "sha256": "79374867eaf0e40c5941012ee6c0572dd1aa3e6f366b344e2453ec896052c57c"
     },
     "thinker": {
       "bytes": 2198,

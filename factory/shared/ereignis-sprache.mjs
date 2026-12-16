@@ -940,6 +940,14 @@ const RULES = [
     }),
   },
   {
+    test: (t) => t === 'continuation.backpressure',
+    say: (d) => ({
+      was: 'Die Werkstatt ist voll, neue Fortsetzungen warten erst einmal.',
+      warum: `Die Warteschlange ist tief (Tiefe ${d.depth ?? '?'}); mehr offene Arbeit wuerde frische Auftraege verhungern lassen.`,
+      dann: 'Sobald Plaetze frei werden, setzt der Sweep die Fortsetzungen fort.',
+    }),
+  },
+  {
     test: (t) => t === 'continuation.approval_pending',
     say: (d) => ({
       was: `Eine Fortsetzung für ${actor(d.role)} wartet auf deine Freigabe.`,

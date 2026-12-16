@@ -230,6 +230,7 @@ export function drawNodes(ctx, state, tick, selectedId, reduced, lowPower = fals
         : String(node.label || '').slice(0, 14) + (node.state === 'laeuft' && elapsedOf(node.startedAt) ? ' · ' + elapsedOf(node.startedAt) : '')
     if (caption) {
       const half = ctx.measureText(caption).width / 2
+      const cx = Math.max(half + 10, Math.min(node.x, (state.size?.width || ctx.canvas.width) - half - 10))
       const collides = state.graph.nodes.some((other) => {
         if (other === node || other.kind !== 'figure') return false
         return Math.abs(other.x - node.x) < half + 18 && Math.abs(other.y - node.y) < radius + 22
@@ -243,7 +244,7 @@ export function drawNodes(ctx, state, tick, selectedId, reduced, lowPower = fals
         if (node.kind === 'figure' || (node.kind === 'quest' && (node.state === 'laeuft' || node.id === latestQuestId))) {
           const plateW = half * 2 + 16
           ctx.beginPath()
-          ctx.roundRect(node.x - plateW / 2, labelY - 11, plateW, 18, 9)
+          ctx.roundRect(cx - plateW / 2, labelY - 11, plateW, 18, 9)
           ctx.fillStyle = 'rgba(22,14,9,0.92)'
           ctx.fill()
           ctx.strokeStyle = node.role ? accentFor(node.role) : color
@@ -254,7 +255,7 @@ export function drawNodes(ctx, state, tick, selectedId, reduced, lowPower = fals
           // auf dunkel in der Platte (Screenshot-Befund).
           ctx.fillStyle = 'rgba(246,240,231,0.95)'
         }
-        ctx.fillText(caption, node.x, labelY + 1)
+        ctx.fillText(caption, cx, labelY + 1)
       }
     }
     ctx.restore()
