@@ -525,6 +525,16 @@ try {
   })
   ok('api.connect_validates_name', connect.status === 400, `status=${connect.status}`)
 
+  const issuesNoRepo = await call('/api/github/issues')
+  ok('api.issues_requires_repo_name',
+    issuesNoRepo.status === 400 && issuesNoRepo.body.code === 'bad_request',
+    `status=${issuesNoRepo.status}, code=${issuesNoRepo.body.code}`)
+
+  const issueBadNumber = await call('/api/github/issues/abc?repo=owner/repo')
+  ok('api.issue_rejects_bad_number',
+    issueBadNumber.status === 409 && issueBadNumber.body.code === 'conflict',
+    `status=${issueBadNumber.status}, code=${issueBadNumber.body.code}`)
+
   const logout = await call('/api/github/logout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: base },
@@ -547,6 +557,9 @@ await writeFile(preload, [
   "  if (url === 'https://github.com/login/oauth/access_token') return json({ access_token: 'gho_route', scope: 'repo,read:user', token_type: 'bearer' })",
   "  if (url === 'https://api.github.com/user') return json({ login: 'route-user' })",
   "  if (url.startsWith('https://api.github.com/user/repos')) return json([{ full_name: 'route/repo', private: false, default_branch: 'main', html_url: 'https://github.com/route/repo', description: null, updated_at: '2026-12-07T00:00:00Z' }])",
+  "  if (url.startsWith('https://api.github.com/repos/route/repo/issues?')) return json([{ number: 7, title: 'Testfehler beheben', state: 'open', body: 'bitte fixen', labels: [{ name: 'bug' }], html_url: 'https://github.com/route/repo/issues/7', comments: 2, created_at: '2026-12-07T00:00:00Z', updated_at: '2026-12-07T00:00:00Z' }, { number: 9, title: 'PR kein Issue', state: 'open', body: '', labels: [], html_url: 'https://github.com/route/repo/pull/9', comments: 0, pull_request: { url: 'https://api.github.com/x/pulls/9' } }])",
+  "  if (url === 'https://api.github.com/repos/route/repo/issues/7') return json({ number: 7, title: 'Testfehler beheben', state: 'open', body: 'bitte fixen', labels: [{ name: 'bug' }], html_url: 'https://github.com/route/repo/issues/7', comments: 2, created_at: '2026-12-07T00:00:00Z', updated_at: '2026-12-07T00:00:00Z' })",
+  "  if (url === 'https://api.github.com/repos/route/repo/issues/8') return json({ number: 8, title: 'Eigentlich ein PR', state: 'open', body: '', labels: [], html_url: 'https://github.com/route/repo/pull/8', comments: 0, pull_request: { url: 'https://api.github.com/x/pulls/8' } })",
   "  if (url.startsWith('https://api.github.com/repos/route/repo')) return json({ full_name: 'route/repo', default_branch: 'main', private: false, clone_url: 'https://github.com/route/repo.git', html_url: 'https://github.com/route/repo' })",
   "  return real(input, init)",
   "}",
@@ -610,6 +623,23 @@ try {
   ok('oauth_flow.repos_listed',
     repos.status === 200 && (repos.body.repos || []).some((repo) => repo.fullName === 'route/repo'),
     `status=${repos.status}, n=${(repos.body.repos || []).length}`)
+
+  const issues = await mockCall('/api/github/issues?repo=route/repo')
+  ok('oauth_flow.issues_listed_prs_filtered',
+    issues.status === 200 && issues.body.repo === 'route/repo' &&
+    (issues.body.issues || []).length === 1 && issues.body.issues[0].number === 7,
+    `status=${issues.status}, n=${(issues.body.issues || []).length}`)
+
+  const oneIssue = await mockCall('/api/github/issues/7?repo=route/repo')
+  ok('oauth_flow.issue_detail',
+    oneIssue.status === 200 && oneIssue.body.issue?.number === 7 &&
+    String(oneIssue.body.issue?.title || '').includes('Testfehler'),
+    `status=${oneIssue.status}`)
+
+  const pullAsIssue = await mockCall('/api/github/issues/8?repo=route/repo')
+  ok('oauth_flow.issue_rejects_pull_request',
+    pullAsIssue.status === 409 && pullAsIssue.body.code === 'conflict',
+    `status=${pullAsIssue.status}, code=${pullAsIssue.body.code}`)
 
   const logout = await mockCall('/api/github/logout', {
     method: 'POST',

@@ -10,23 +10,16 @@ import {
 } from './store.mjs'
 import { createPullRequest as githubCreatePullRequest, listPulls, repoInfo } from './api.mjs'
 import { conflict } from '../domain/errors.mjs'
-import { git } from './git.mjs'
+import { git, gitAuthArgs } from './git.mjs'
 import { ensureFactoryBranch } from './push.mjs'
 
 // Fabrik-Zweig und Push-Ziel liegen in `push.mjs`; hier bleiben sie sichtbar,
 // weil jeder bestehende Import aus `service.mjs` weiterlaeuft.
 export { ensureFactoryBranch, pushTargetFor, pushRepoBranch } from './push.mjs'
 
-// Authorization per Header, nicht in der URL: ein Token in der Clone-URL
-// landet in `.git/config` und in jeder Fehlermeldung. `http.extraheader` gilt
-// nur fuer diesen einen Aufruf und wird nicht gespeichert. GitHub akzeptiert
-// diese Basic-Form fuer App- und OAuth-Tokens; gegen ein privates Repo ist
-// der Pfad im README als "von Hand zu bestaetigen" markiert.
-function authArgs(token) {
-  if (!token) return []
-  const basic = Buffer.from(`x-access-token:${token}`, 'utf8').toString('base64')
-  return ['-c', `http.extraheader=AUTHORIZATION: basic ${basic}`]
-}
+// Die Auth-Argumente kommen aus git.mjs: Clone, Fetch und Push desselben
+// Konnektors muessen dieselbe Header-Form nutzen, sonst haengt ein privates
+// Repo nach dem erfolgreichen Clone an Umgebungs-Credentials fest.
 
 async function isGitRepo(dir) {
   if (!existsSync(dir)) return false
@@ -76,7 +69,7 @@ export async function connectRepo(fullName, { fetchImpl, root, token, allowFileU
   // im Klon mit einer rohen git-Meldung.
   const staging = `${localPath}.clone-${process.pid}`
   await rm(staging, { recursive: true, force: true })
-  await git([...authArgs(auth), 'clone', '--quiet', url, staging], base, { timeoutMs: 180000 })
+  await git([...gitAuthArgs(auth), 'clone', '--quiet', url, staging], base, { timeoutMs: 180000 })
   try {
     await rename(staging, localPath)
   } catch (error) {
@@ -97,7 +90,7 @@ export async function connectRepo(fullName, { fetchImpl, root, token, allowFileU
 // Entfernen sind — sie liegen aber immer unter dem Datenverzeichnis.
 export async function syncRepo(id) {
   const repo = repoById(id)
-  await git(['fetch', '--prune', 'origin'], repo.local_path, { timeoutMs: 120000 })
+  await git([...gitAuthArgs(connectionToken()), 'fetch', '--prune', 'origin'], repo.local_path, { timeoutMs: 120000 })
   return { repoId: repo.id, fullName: repo.full_name, syncedAt: new Date().toISOString() }
 }
 

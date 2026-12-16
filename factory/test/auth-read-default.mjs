@@ -104,6 +104,8 @@ const GET_ROUTES = [
   '/api/github/repos/unbekannt/integration/latest',
   '/api/github/integration/unbekannt',
   '/api/github/worktrees/unbekannt',
+  '/api/github/issues?repo=route/repo',
+  '/api/github/issues/7?repo=route/repo',
 ]
 
 // Oeffentlich per Regel, nicht per Zufall: Healthcheck und OAuth-Callback.

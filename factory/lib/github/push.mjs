@@ -4,14 +4,14 @@
 // `Factory-Branch`, solange der Benutzer nichts anderes vorgibt. Ein Push auf
 // den Basisbranch ist damit eine ausdrueckliche Entscheidung, kein Versehen.
 import { conflict } from '../domain/errors.mjs'
-import { FACTORY_BRANCH, checkBranch, pushTarget, repoById } from './store.mjs'
-import { git } from './git.mjs'
+import { FACTORY_BRANCH, checkBranch, connectionToken, pushTarget, repoById } from './store.mjs'
+import { git, gitAuthArgs } from './git.mjs'
 
 // Existiert der Zweig schon, wird er ausgecheckt und per `--ff-only` auf den
 // Remote-Stand gebracht — ohne lokale Arbeit zu werfen. Ein divergierender
 // lokaler Stand bleibt stehen und wird als `localAhead` benannt.
 export async function ensureFactoryBranch(localPath, { defaultBranch = 'main' } = {}) {
-  await git(['fetch', '--prune', 'origin'], localPath, { allowFailure: true, timeoutMs: 120000 })
+  await git([...gitAuthArgs(connectionToken()), 'fetch', '--prune', 'origin'], localPath, { allowFailure: true, timeoutMs: 120000 })
   const remote = await git(['rev-parse', '--verify', `refs/remotes/origin/${FACTORY_BRANCH}`], localPath, { allowFailure: true, timeoutMs: 10000 })
   const local = await git(['rev-parse', '--verify', `refs/heads/${FACTORY_BRANCH}`], localPath, { allowFailure: true, timeoutMs: 10000 })
   let created = false
@@ -81,6 +81,6 @@ export async function pushRepoBranch(id, { branch = '', explicit = false, confir
   const repo = repoById(id)
   if (confirm !== true) throw conflict('Push muss ausdruecklich bestaetigt werden')
   const target = pushTargetFor(repo.id, { branch, explicit })
-  const pushed = await git(['push', '--porcelain', 'origin', `${target.branch}:${target.branch}`], repo.local_path, { timeoutMs: 120000 })
+  const pushed = await git([...gitAuthArgs(connectionToken()), 'push', '--porcelain', 'origin', `${target.branch}:${target.branch}`], repo.local_path, { timeoutMs: 120000 })
   return { repoId: repo.id, branch: target.branch, explicit: target.explicit, output: pushed.stdout }
 }

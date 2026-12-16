@@ -6,6 +6,16 @@ import { conflict } from '../domain/errors.mjs'
 
 const execFileAsync = promisify(execFile)
 
+// Authorization per Header, nicht in der URL: ein Token in der Clone-URL
+// landet in `.git/config` und in jeder Fehlermeldung. `http.extraheader` gilt
+// nur fuer diesen einen Aufruf und wird nicht gespeichert. GitHub akzeptiert
+// diese Basic-Form fuer App- und OAuth-Tokens.
+export function gitAuthArgs(token) {
+  if (!token) return []
+  const basic = Buffer.from(`x-access-token:${token}`, 'utf8').toString('base64')
+  return ['-c', `http.extraheader=AUTHORIZATION: basic ${basic}`]
+}
+
 export async function git(args, cwd, { allowFailure = false, timeoutMs = 120000, env = {} } = {}) {
   try {
     const { stdout, stderr } = await execFileAsync('git', args, {

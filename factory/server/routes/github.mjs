@@ -6,9 +6,9 @@ import { badRequest } from '../../lib/domain/errors.mjs'
 import { oauthConfig, requireConfig, newState, authorizeUrl, exchangeCode } from '../../lib/github/oauth.mjs'
 import {
   putState, takeState, saveConnection, dropConnection, connection, connectionToken, removeRepo, repoById,
-  pushTarget, setPushTarget,
+  pushTarget, setPushTarget, checkFullName,
 } from '../../lib/github/store.mjs'
-import { whoami, listRepos as githubListRepos } from '../../lib/github/api.mjs'
+import { whoami, listRepos as githubListRepos, listIssues, getIssue } from '../../lib/github/api.mjs'
 import { ghStatus, ghToken } from '../../lib/github/gh.mjs'
 import {
   branchOverview, connectRepo, connectedRepos, createPullRequest, listWorktrees,
@@ -271,6 +271,32 @@ export async function githubRoutes({ req, res, url, route }) {
     json(res, 200, await pushRepoBranch(target.repoId, {
       branch: target.branch, explicit: target.explicit, confirm: body.confirm === true,
     }))
+    return true
+  }
+
+  // Issue-Discovery fuer fremde Repos: Lesen darf anonym sein (oeffentliche
+  // Repos ohne Verbindung), mit Verbindung laeuft derselbe Abruf mit Token.
+  // Es gibt hier bewusst nur Lesen — Schreibwege bleiben Connect/Push.
+  const githubIssueOne = route.match(/^\/api\/github\/issues\/([^/]+)$/)
+  if (githubIssueOne && req.method === 'GET') {
+    const fullName = checkFullName(url.searchParams.get('repo') || '')
+    json(res, 200, {
+      repo: fullName,
+      issue: await getIssue(fullName, decodeURIComponent(githubIssueOne[1]), { token: connectionToken() || '' }),
+    })
+    return true
+  }
+
+  if (route === '/api/github/issues' && req.method === 'GET') {
+    const fullName = checkFullName(url.searchParams.get('repo') || '')
+    const issues = await listIssues(fullName, {
+      token: connectionToken() || '',
+      state: url.searchParams.get('state') || 'open',
+      labels: url.searchParams.get('labels') || '',
+      query: url.searchParams.get('q') || '',
+      limit: url.searchParams.get('limit') || 20,
+    })
+    json(res, 200, { repo: fullName, issues })
     return true
   }
 
