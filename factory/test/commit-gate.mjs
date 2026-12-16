@@ -144,6 +144,10 @@ const sentence = 'Der Sammelzweig traegt jeden Commit.'
 // Aenderung. Der gute Fall traegt deshalb einen vollen Erklaerungsrumpf.
 const longBody = Array.from({ length: 12 }, (_, i) =>
   `Satz ${i + 1} erklaert eine Aenderung mit Grund und Beleg aus dem Lauf.`).join('\n')
+  + '\nBildlich gesprochen traegt der Sammelzweig die Commits wie ein Flussbett das Wasser.'
+const plainBody = Array.from({ length: 13 }, (_, i) =>
+  `Satz ${i + 1} erklaert eine Aenderung mit Grund und Beleg aus dem Lauf.`).join('\n')
+const mergeBody = longBody + '\nGesammelt wurde der Inhalt des Zweigs.\nDer Gedanke dahinter war die Pruefbarkeit.\nDas aendert die Ablage zu einer Chronik.'
 const good = message(`${sentence}\n\n${longBody}\n`)
 check('commit.message_gate_accepts_sentence', good.status === 0 && /pass/.test(output(good)), `Exit ${good.status}: ${output(good)}`)
 const shortBody = message(`${sentence}\n\nGrund: ein Zweig, eine Basis.\n`)
@@ -170,8 +174,19 @@ const noPeriod = message('Sammelzweig traegt jeden Commit\n')
 check('commit.message_gate_requires_sentence', noPeriod.status === 1 && /Satz/.test(output(noPeriod)), `Exit ${noPeriod.status}: ${output(noPeriod)}`)
 const oneLine = message(`${sentence}\nGrund: ein Zweig.\n`)
 check('commit.message_gate_body_blank_line', oneLine.status === 1 && /Leerzeile/.test(output(oneLine)), `Exit ${oneLine.status}`)
-const merge = message(`Merge pull request #4 from vannon-Art/merge/rc-0.0.1\n\n${longBody}\n`)
+const merge = message(`Merge pull request #4 from vannon-Art/merge/rc-0.0.1\n\n${mergeBody}\n`)
 check('commit.message_gate_merge_header', merge.status === 0, `Exit ${merge.status}: ${output(merge)}`)
+const featSlug = message(`feat/queue-fix behebt den Datenverlust.\n\n${longBody}\n`)
+check('commit.message_gate_forbids_feat_prefix', featSlug.status === 1 && /Stichwort/.test(output(featSlug)), `Exit ${featSlug.status}: ${output(featSlug)}`)
+const mergeSlug = message(`merge/sammlung geht weiter.\n\n${mergeBody}\n`)
+check('commit.message_gate_forbids_merge_slug', mergeSlug.status === 1 && /Stichwort/.test(output(mergeSlug)), `Exit ${mergeSlug.status}: ${output(mergeSlug)}`)
+const noBild = message(`${sentence}\n\n${plainBody}\n`)
+check('commit.message_gate_requires_bildsprache', noBild.status === 1 && /Bildsprache/.test(output(noBild)), `Exit ${noBild.status}: ${output(noBild)}`)
+const fragBody = plainBody + '\nBildlich gesprochen traegt der Zweig die Schritte wie ein Flussbett das Wasser.\n\ndie aenderung ist fertig ohne satzschluss'
+const fragments = message(`${sentence}\n\n${fragBody}\n`)
+check('commit.message_gate_requires_complete_sentences', fragments.status === 1 && /Grossbuchstaben|vollstaendiger Satz/.test(output(fragments)), `Exit ${fragments.status}: ${output(fragments)}`)
+const mergeNoExplain = message(`Merge: Zweig x in sammel eingegliedert.\n\n${longBody}\n`)
+check('commit.message_gate_merge_requires_explanation', mergeNoExplain.status === 1 && /Merge-Erklaerung/.test(output(mergeNoExplain)), `Exit ${mergeNoExplain.status}: ${output(mergeNoExplain)}`)
 // Merge ohne Tagebuch: der Body ist zu kurz, das Pflichtgate blockt.
 const mergeShort = message('Merge: Zweig x in sammel eingegliedert.\n')
 check('commit.message_gate_merge_requires_diary', mergeShort.status === 1 && /mindestens 100/.test(output(mergeShort)), `Exit ${mergeShort.status}: ${output(mergeShort)}`)
@@ -180,22 +195,23 @@ check('commit.message_gate_merge_requires_diary', mergeShort.status === 1 && /mi
 // nennen und je Schritt eine Begruendung tragen — sonst ist der Merge
 // kein Tagebuch, sondern eine Aufzaehlung ohne Geschichte.
 const { diaryProblem } = await import('../tools/message-gate.mjs')
-const diaryBodyText = 'Der Schritt aendert die Datei, weil das Gate sonst still durchlaeuft.'
+const diaryBodyText = 'Der Schritt aendert die Datei, weil das Gate sonst wie ein offenes Tor still durchlaeuft.'
+const sammlungSaetze = 'Gesammelt wurde der Schritt. Der Gedanke dahinter war die Pruefbarkeit. Das aendert die Ablage.'
 const diaryOk = diaryProblem(
-  `Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: Schritt 1 (abc1234): Der Schritt aendert die Datei.\n\n${diaryBodyText}\n\nGeaenderte Dateien: factory/tools/message-gate.mjs.`,
+  `Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: Gesammelt wurde der Schritt abc1234. Der Gedanke dahinter war die Pruefbarkeit. Das aendert die Ablage.\n\nSchritt 1 (abc1234): Der Schritt aendert die Datei.\n\n${diaryBodyText}\n\nGeaenderte Dateien: factory/tools/message-gate.mjs.`,
   [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: diaryBodyText, files: ['factory/tools/message-gate.mjs'] }],
 )
 check('commit.message_gate_diary_contains_bodies', diaryOk.length === 0, diaryOk.join('; ') || 'woertlich enthalten')
 const diaryMissing = diaryProblem('Merge: Zweig x in sammel eingegliedert.\n\nNur eine Zusammenfassung ohne die Bodies.', [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: diaryBodyText, files: ['factory/tools/message-gate.mjs'] }])
 check('commit.message_gate_diary_missing_blocks', diaryMissing.length > 0 && diaryMissing.some((p) => /Tagebuch/.test(p)), diaryMissing.join('; ') || 'kein Befund')
 const diaryNoFile = diaryProblem(
-  `Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: Schritt 1 (abc1234): Der Schritt aendert die Datei.\n\n${diaryBodyText}`,
+  `Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: ${sammlungSaetze}\n\nSchritt 1 (abc1234): Der Schritt aendert die Datei.\n\n${diaryBodyText}`,
   [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: diaryBodyText, files: ['factory/tools/message-gate.mjs'] }],
 )
 check('commit.message_gate_diary_names_files', diaryNoFile.length === 1 && /Datei/.test(diaryNoFile[0]), diaryNoFile.join('; ') || 'kein Befund')
 const diaryNoReason = diaryProblem(
-  'Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: Schritt 1 (abc1234): Der Schritt aendert die Datei.\n\nDie Datei wurde geaendert und der Test laeuft.\n\nGeaenderte Dateien: factory/tools/message-gate.mjs.',
-  [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: 'Die Datei wurde geaendert und der Test laeuft.', files: ['factory/tools/message-gate.mjs'] }],
+  `Merge: Zweig x in sammel eingegliedert.\n\nDev-Tagebuch: ${sammlungSaetze}\n\nSchritt 1 (abc1234): Der Schritt aendert die Datei.\n\nDie Datei wurde wie ein frischer Anstrich geaendert und der Test laeuft.\n\nGeaenderte Dateien: factory/tools/message-gate.mjs.`,
+  [{ hash: 'abc1234', headline: 'Der Schritt aendert die Datei.', body: 'Die Datei wurde wie ein frischer Anstrich geaendert und der Test laeuft.', files: ['factory/tools/message-gate.mjs'] }],
 )
 check('commit.message_gate_diary_requires_reason', diaryNoReason.length === 1 && /Begruendung/.test(diaryNoReason[0]), diaryNoReason.join('; ') || 'kein Befund')
 const commitMsg = readFileSync(path.join(ROOT, '.githooks', 'commit-msg'), 'utf8')

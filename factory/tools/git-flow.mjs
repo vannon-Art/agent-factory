@@ -130,7 +130,7 @@ function diaryBody(topic) {
       : 'Geaenderte Dateien: keine (reine Nachricht).'
     return entry.body ? `${head}\n\n${entry.body}\n\n${fileLine}` : `${head}\n\n${fileLine}`
   })
-  const intro = wrapDiaryLine(`Dev-Tagebuch: die Entwicklung in ${entries.length} Schritt(en), chronologisch erzaehlt. Jeder Schritt nennt seine Aenderungen, seine Dateien und seine Begruendung; die Bodies stehen woertlich darin, damit nichts beim Zusammenfuehren verloren geht.`)
+  const intro = wrapDiaryLine(`Dev-Tagebuch: Gesammelt wurde die Entwicklung in ${entries.length} Schritt(en), chronologisch erzaehlt. Der Gedanke dahinter war, jeden Schritt mit Begruendung, Dateien und woertlichem Body zu behalten, weil ein stiller Merge die Erklaerungen verlieren wuerde. Das aendert den Sammelzweig zu einer pruefbaren Chronik statt einer blossen Ablage. Bildlich gesprochen traegt der Sammelzweig die Schritte wie ein Flussbett das Wasser, und jeder Schritt bleibt ein sichtbarer Stein darin.`)
   return [intro, '', ...parts].join('\n\n')
 }
 
