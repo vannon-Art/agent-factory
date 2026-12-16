@@ -1,4 +1,6 @@
-// Read-only Werkzeuge fuer Modelljobs. Kein Schreiben, kein Secret-Pfad.
+// Werkzeuge für Modelljobs: Lesen für alle Rollen, Schreiben und Shell nur
+// mit Work-Fähigkeit (Rolle editor oder Agent in FACTORY_CAPABLE_AGENTS).
+// Kein Secret-Pfad; die Pfadgrenzen stehen in paths.mjs und write-guard.mjs.
 import path from 'node:path'; import { readFile, readdir, stat, lstat, writeFile, mkdir, realpath } from 'node:fs/promises'
 import { ROOT } from './store.mjs'; import { get } from './db.mjs'
 import { dispatchJobs } from './dispatch.mjs'
