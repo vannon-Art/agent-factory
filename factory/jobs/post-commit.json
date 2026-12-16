@@ -1,5 +1,0 @@
-{
-  "role": "post-commit",
-  "task": "Analysiere Trace und Rollen nach einem Commit. Manuell oder als Release-Hintergrundnotiz; kein Hook-Trigger. Nur lesen.",
-  "context": "Anlass: <Commit/Trace-Fenster>"
-}

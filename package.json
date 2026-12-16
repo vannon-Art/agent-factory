@@ -5,9 +5,8 @@
   "type": "module",
   "description": "Lokales Agenten-Harness mit einer Skill-Engine, Patch-plus-Bericht-Lieferung und Live-RPG-Oberflaeche.",
   "scripts": {
-    "start": "node factory/server.mjs --ensure",
-    "daemon": "node factory/server.mjs",
-    "mcp": "node factory/mcp.mjs",
+    "start": "node factory/api/main.mjs",
+    "daemon": "node factory/api/main.mjs",
     "bootstrap": "npm run build:ui",
     "build:ui": "vite build",
     "dev:ui": "vite",

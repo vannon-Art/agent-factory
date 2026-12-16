@@ -1,5 +1,0 @@
-{
-  "role": "harvest",
-  "task": "Sammle Kontext, Vertraege und offene Fragen aus dem genannten Scope, mit Pfad:Zeile. Nur lesen.",
-  "context": "Auftrag: <Scope>"
-}

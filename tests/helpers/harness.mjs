@@ -3,7 +3,7 @@
 // ueber `export const required = [...]`. Faellt ein Pflichtfall weg, wird die
 // Datei rot statt still gruen.
 
-const registry = { cases: [], duplicates: [] }
+const registry = { cases: [], duplicates: [], closed: false }
 
 export class AssertionError extends Error {
   constructor(message) {
@@ -13,6 +13,7 @@ export class AssertionError extends Error {
 }
 
 export function test(id, fn) {
+  if (registry.closed) throw new Error('Testregistrierung ist nach dem Start gesperrt')
   if (typeof id !== 'string' || !id.trim()) throw new Error('test(id, fn): id fehlt oder ist leer')
   if (typeof fn !== 'function') throw new Error(`test(${id}): fn fehlt`)
   if (registry.cases.some((entry) => entry.id === id)) registry.duplicates.push(id)
@@ -129,6 +130,7 @@ export function __collect() {
 
 // Nur fuer den Kindprozess: alle Faelle nacheinander ausfuehren.
 export async function __runAll() {
+  registry.closed = true
   const results = []
   for (const entry of registry.cases) {
     try {

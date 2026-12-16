@@ -25,7 +25,9 @@
       "NVIDIA_API_KEYS",
       "NVIDIA_NIM_API_KEY",
       "FACTORY_API_KEY",
-      "AGENT_KEYS"
+      "AGENT_KEYS",
+      "NVIDIA_API_KEY_2",
+      "CCR_NVIDIA_API_KEY"
     ],
     "auth": "bearer",
     "supportsTools": true,
@@ -150,7 +152,8 @@
     "contextWindow": 262144,
     "rpmLimit": 20,
     "keyEnv": [
-      "OPENROUTER_API_KEY"
+      "OPENROUTER_API_KEY",
+      "OPENROUTER_API_KEY_2"
     ],
     "auth": "bearer",
     "supportsTools": true,

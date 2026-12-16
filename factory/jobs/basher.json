@@ -1,5 +1,0 @@
-{
-  "role": "basher",
-  "task": "Bewerte das mitgelieferte externe Laufprotokoll. Ohne Kommando, Exit-Code und Ausgabe bleibt der Lauf not_run/blocked. Du hast kein Ausfuehrungswerkzeug.",
-  "context": "Externes Protokoll: <Kommando/Exit/Ausgabe>"
-}

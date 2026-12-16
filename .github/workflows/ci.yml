@@ -1,10 +1,12 @@
 name: gate
 
-# Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap und Mutations-Gate.
-# Kein stiller Skip und kein `|| true`: jeder Schritt bricht den Lauf bei Rot ab.
+# Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap, Mutations-Gate
+# und UI-Build. Kein stiller Skip und keine Fortsetzung trotz Fehler: jeder
+# Schritt bricht den Lauf bei Rot ab. Der Arbeitsbranch mobile-rebuild-clean
+# laeuft mit.
 on:
   push:
-    branches: [main, sammel]
+    branches: [main, sammel, mobile-rebuild-clean]
   pull_request:
   workflow_dispatch:
 
@@ -17,7 +19,7 @@ concurrency:
 
 jobs:
   gate:
-    name: Gate (Tests, LOC-Cap, Mutation)
+    name: Gate (Tests, LOC-Cap, Mutation, UI-Build)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,3 +38,5 @@ jobs:
         run: npm run gate:loc
       - name: Mutations-Gate
         run: npm run gate:mutation
+      - name: UI bauen
+        run: npm run build:ui

@@ -57,6 +57,55 @@
       "scope": "core/keys.test.mjs"
     },
     {
+      "id": "core.keys.dump_disabled",
+      "file": "factory/core/keys.mjs",
+      "find": "  return parseKeys(text, { file, loose: true })",
+      "replace": "  return parseKeys(text, { file, loose: false })",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.dump_overwrites_explicit",
+      "file": "factory/core/keys.mjs",
+      "find": "      if (!(name in entries)) entries[name] = values",
+      "replace": "      entries[name] = values",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.dump_cap_ignored",
+      "file": "factory/core/keys.mjs",
+      "find": "    if (target[name].includes(token) || target[name].length >= DUMP_MAX_PER_NAME) continue",
+      "replace": "    if (target[name].includes(token)) continue",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.dump_short_token",
+      "file": "factory/core/keys.mjs",
+      "find": "    if (token.length < DUMP_MIN_LENGTH) continue",
+      "replace": "    if (false && token.length < DUMP_MIN_LENGTH) continue",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.factory_env_lookup_disabled",
+      "file": "factory/core/keys.mjs",
+      "find": "  if (fs.existsSync(factoryEnv)) return factoryEnv",
+      "replace": "  if (false && fs.existsSync(factoryEnv)) return factoryEnv",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.factory_env_after_root",
+      "file": "factory/core/keys.mjs",
+      "find": "  const factoryEnv = path.join(root, FACTORY_ENV_FILE)\n  if (fs.existsSync(factoryEnv)) return factoryEnv\n  const rootEnv = path.join(root, ROOT_ENV_FILE)\n  if (fs.existsSync(rootEnv)) return rootEnv",
+      "replace": "  const rootEnv = path.join(root, ROOT_ENV_FILE)\n  if (fs.existsSync(rootEnv)) return rootEnv\n  const factoryEnv = path.join(root, FACTORY_ENV_FILE)\n  if (fs.existsSync(factoryEnv)) return factoryEnv",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.comment_not_skipped",
+      "file": "factory/core/keys.mjs",
+      "find": "    if (!body || body.startsWith('#')) continue",
+      "replace": "    if (!body) continue",
+      "scope": "core/keys.test.mjs"
+    },
+    {
       "id": "core.config.autonomy_default",
       "file": "factory/core/config.mjs",
       "find": "  autonomy: 2,",

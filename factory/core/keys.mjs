@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const DEFAULT_KEYS_FILE = 'factory/keys.env'
-// Ist die Standarddatei nicht da, zaehlt die eine Keys-Datei im Projektroot.
+// Weitere uebliche Fundorte: die Notizdatei im factory-Ordner und die eine
+// Keys-Datei im Projektroot. Reihenfolge: Override, keys.env, factory/.env, .env.
+export const FACTORY_ENV_FILE = 'factory/.env'
 export const ROOT_ENV_FILE = '.env'
 export const KEYS_FILE_ENV = 'FACTORY_KEYS_FILE'
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -34,6 +36,8 @@ export function keysFilePath({ env = process.env, root = ROOT } = {}) {
   if (configured) return path.isAbsolute(configured) ? path.normalize(configured) : path.resolve(root, configured)
   const primary = path.join(root, DEFAULT_KEYS_FILE)
   if (fs.existsSync(primary)) return primary
+  const factoryEnv = path.join(root, FACTORY_ENV_FILE)
+  if (fs.existsSync(factoryEnv)) return factoryEnv
   const rootEnv = path.join(root, ROOT_ENV_FILE)
   if (fs.existsSync(rootEnv)) return rootEnv
   return primary
@@ -59,8 +63,46 @@ function decodeValue(raw, file, line) {
   return splitList(text)
 }
 
-export function parseKeys(text, { file = 'keys.env' } = {}) {
+// Notiz-Dateien tragen Schluessel oft als Freitext ohne "NAME=wert". Bekannte
+// Praefixe werden erkannt und zu einem Pool je Anbieter gebuendelt; explizite
+// Zeilen behalten Vorrang, Freitext ohne bekannten Praefix bleibt folgenlos.
+export const DUMP_PREFIXES = Object.freeze([
+  ['sk-or-', 'OPENROUTER_API_KEY'],
+  ['sk-pro-', 'OPENROUTER_API_KEY'],
+  ['nvapi-', 'NVIDIA_API_KEY'],
+  ['sk-lnv', 'AGNES_API_KEY'],
+  ['sk-ccr-', 'CCR_KEY_LOCAL_GATEWAY'],
+  ['ccr-profile-', 'CCR_KEY_PROFILE_CLAUDE_CODE_2'],
+  ['sk-6b', 'NINEROUTER_GATEWAY_KEY'],
+  ['zlai-', 'ZEROLIMIT_API_KEY'],
+  ['sk_', 'ELEVENLABS_API_KEY'],
+])
+const DUMP_MAX_PER_NAME = 10
+const DUMP_MIN_LENGTH = 12
+const DUMP_TOKEN_RE = /(?:sk-or-|sk-pro-|nvapi-|sk-lnv|sk-ccr-|ccr-profile-|sk-6b|zlai-|sk_)[A-Za-z0-9._-]*/g
+
+function dumpNameFor(token) {
+  for (const [prefix, name] of DUMP_PREFIXES) {
+    if (token.startsWith(prefix)) return name
+  }
+  return null
+}
+
+function collectDumpTokens(line, target) {
+  for (const match of String(line).matchAll(DUMP_TOKEN_RE)) {
+    const token = match[0].replace(/[.,;]+$/, '')
+    if (token.length < DUMP_MIN_LENGTH) continue
+    const name = dumpNameFor(token)
+    if (!name) continue
+    if (!(name in target)) target[name] = []
+    if (target[name].includes(token) || target[name].length >= DUMP_MAX_PER_NAME) continue
+    target[name].push(token)
+  }
+}
+
+export function parseKeys(text, { file = 'keys.env', loose = false } = {}) {
   const entries = Object.create(null)
+  const dumped = Object.create(null)
   const lines = String(text ?? '').split(/\r?\n/)
   for (let index = 0; index < lines.length; index += 1) {
     const line = index + 1
@@ -69,6 +111,10 @@ export function parseKeys(text, { file = 'keys.env' } = {}) {
     body = body.replace(/^export\s+/, '')
     const eq = body.indexOf('=')
     if (eq < 0) {
+      if (loose) {
+        collectDumpTokens(body, dumped)
+        continue
+      }
       throw new KeysError(`Keys-Datei ${file}, Zeile ${line}: erwartet NAME=wert`, { file, line })
     }
     const name = body.slice(0, eq).trim()
@@ -79,6 +125,11 @@ export function parseKeys(text, { file = 'keys.env' } = {}) {
     if (values.length === 0) continue
     if (!(name in entries)) entries[name] = []
     entries[name].push(...values)
+  }
+  if (loose) {
+    for (const [name, values] of Object.entries(dumped)) {
+      if (!(name in entries)) entries[name] = values
+    }
   }
   return entries
 }
@@ -91,7 +142,7 @@ export function readKeysFile(file) {
     if (error && error.code === 'ENOENT') return Object.create(null)
     throw new KeysError(`Keys-Datei ${file} nicht lesbar (${error?.code || 'Fehler'})`, { file })
   }
-  return parseKeys(text, { file })
+  return parseKeys(text, { file, loose: true })
 }
 
 function resolvePath({ file, env, root }) {

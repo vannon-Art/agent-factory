@@ -1,7 +1,11 @@
 import { test, eq, ok, throws } from '../helpers/harness.mjs'
-import { normalizeReport, validateReport, DELIVERY_STATUSES, TEST_STATUSES } from '../../factory/delivery/report.mjs'
+import { normalizeReport, validateReport, buildReport, DELIVERY_STATUSES, TEST_STATUSES } from '../../factory/delivery/report.mjs'
 
 export const required = [
+  'delivery.report.build_from_contract',
+  'delivery.report.build_default_reason',
+  'delivery.report.build_missing_contract_rejected',
+  'delivery.report.build_invalid_files_rejected',
   'delivery.report.valid_accepted',
   'delivery.report.missing_file_rejected',
   'delivery.report.unknown_file_rejected',
@@ -129,6 +133,45 @@ test('delivery.report.normalize_trims_and_defaults', () => {
   eq(normalized.tests, [{ name: 't', status: 'passed', evidence: 'ok' }])
   eq(normalized.risks, [])
   eq(normalized.nextActions, [])
+})
+
+test('delivery.report.build_from_contract', () => {
+  const contract = {
+    summary: 'Die neue Datei erklaert den Ablauf.',
+    changeReasons: { 'src/a.mjs': '  Neuer Ablauf.  ' },
+    tests: [{ name: 'unit', status: 'passed', evidence: 'exit 0' }],
+  }
+  const report = buildReport(contract, ['src/a.mjs', 'src/b.mjs'])
+  eq(report.summary, 'Die neue Datei erklaert den Ablauf.')
+  eq(report.changes, [
+    { file: 'src/a.mjs', reason: 'Neuer Ablauf.' },
+    { file: 'src/b.mjs', reason: 'Durch den Auftrag geaendert.' },
+  ])
+  eq(report.tests, [{ name: 'unit', status: 'passed', evidence: 'exit 0' }])
+  eq(report.risks, [])
+  eq(report.nextActions, [])
+  eq(validateReport(report, { files: ['src/a.mjs', 'src/b.mjs'], status: 'complete' }).ok, true)
+})
+
+test('delivery.report.build_default_reason', () => {
+  const report = buildReport({ summary: 'Ein Satz mit drei Woertern.' }, ['x.mjs'])
+  eq(report.changes[0].file, 'x.mjs')
+  ok(report.changes[0].reason.length > 0)
+  eq(report.tests, [])
+  // Ohne tests-Array darf kein Test erfunden werden.
+  eq(validateReport(report, { files: ['x.mjs'], status: 'complete' }).ok, false)
+  const withoutReasons = buildReport({ summary: 'Ein Satz mit drei Woertern.', changeReasons: { 'x.mjs': '   ' } }, ['x.mjs'])
+  eq(withoutReasons.changes[0].reason, 'Durch den Auftrag geaendert.')
+})
+
+test('delivery.report.build_missing_contract_rejected', () => {
+  throws(() => buildReport(null, ['a.mjs']), /Vertrag|Objekt/i)
+  throws(() => buildReport([], ['a.mjs']), /Vertrag|Objekt/i)
+})
+
+test('delivery.report.build_invalid_files_rejected', () => {
+  throws(() => buildReport({ summary: 'Ein Satz mit drei Woertern.' }, null), /Dateien|Liste/i)
+  throws(() => buildReport({ summary: 'Ein Satz mit drei Woertern.' }, ['ok.mjs', '']), /Dateien|Liste/i)
 })
 
 test('delivery.report.empty_risk_entries_rejected', () => {

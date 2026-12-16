@@ -1,0 +1,46 @@
+{
+  "mutants": [
+    {
+      "id": "devtools.commit_gate.keys_detection",
+      "file": "devtools/gates/commit-gate.mjs",
+      "find": "    const isKeys = base === 'keys.env'",
+      "replace": "    const isKeys = false",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.commit_gate.env_example_exception",
+      "file": "devtools/gates/commit-gate.mjs",
+      "find": "    const isEnvExample = base === '.env.example'",
+      "replace": "    const isEnvExample = false",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.commit_gate.hits_collect",
+      "file": "devtools/gates/commit-gate.mjs",
+      "find": "    if (isEnv || isKeys || isSecrets) hits.push(file)",
+      "replace": "    if (false && (isEnv || isKeys || isSecrets)) hits.push(file)",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.mutation_gate.import_error_counts_killed",
+      "file": "devtools/gates/mutation-gate.mjs",
+      "find": "  if (failed < 1) {",
+      "replace": "  if (false && failed < 1) {",
+      "scope": "devtools/mutation-gate.test.mjs"
+    },
+    {
+      "id": "devtools.mutation_gate.survivor_counts_killed",
+      "file": "devtools/gates/mutation-gate.mjs",
+      "find": "  if (run.status === 0) return { ok: false, status: 'survived', reason: 'Suite blieb gruen (Exit 0)' }",
+      "replace": "  if (run.status === 0) return { ok: true, status: 'killed', reason: 'Suite blieb gruen (Exit 0)' }",
+      "scope": "devtools/mutation-gate.test.mjs"
+    },
+    {
+      "id": "devtools.mutation_gate.baseline_skipped",
+      "file": "devtools/gates/mutation-gate.mjs",
+      "find": "    if (baselineFailures.length > 0) {",
+      "replace": "    if (false && baselineFailures.length > 0) {",
+      "scope": "devtools/mutation-gate.test.mjs"
+    }
+  ]
+}

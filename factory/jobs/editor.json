@@ -1,5 +1,0 @@
-{
-  "role": "editor",
-  "task": "Aendere ausschliesslich die genannten Dateien im schreibbaren Workspace. Kein Commit, kein Push. Tests laufen nur ueber test-agent.",
-  "context": "Auftrag: <Datei/Scope/Abnahme> · Workspace: E"
-}

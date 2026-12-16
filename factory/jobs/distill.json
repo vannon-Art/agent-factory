@@ -1,5 +1,0 @@
-{
-  "role": "distill",
-  "task": "Destilliere den Lauf aus den uebergebenen Job-Ergebnissen. Eigenstaendiger Auftrag; die Runtime haengt dich nicht automatisch an.",
-  "context": "Material: <Job-Ergebnisse/Status/Exit>"
-}

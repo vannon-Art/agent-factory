@@ -1,5 +1,0 @@
-{
-  "role": "static-analyst",
-  "task": "Finde belegbare Defekte und toten Pfad im Scope, mit Pfad:Zeile. Nur lesen.",
-  "context": "Scope: <Dateien/Module>"
-}

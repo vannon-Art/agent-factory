@@ -1,0 +1,102 @@
+{
+  "mutants": [
+    {
+      "id": "api.auth.health_exempt",
+      "file": "factory/api/auth.mjs",
+      "find": "if (path === '/api/health') return { ok: true }",
+      "replace": "if (path === '/api/health' && false) return { ok: true }",
+      "scope": "api"
+    },
+    {
+      "id": "api.auth.wall_bypass",
+      "file": "factory/api/auth.mjs",
+      "find": "if (!required) return { ok: true }",
+      "replace": "if (required) return { ok: true }",
+      "scope": "api"
+    },
+    {
+      "id": "api.auth.token_compare",
+      "file": "factory/api/auth.mjs",
+      "find": "if (presented !== null && sameSecret(presented, expected)) return { ok: true }",
+      "replace": "if (presented !== null || sameSecret(presented, expected)) return { ok: true }",
+      "scope": "api"
+    },
+    {
+      "id": "api.auth.exposed_guard",
+      "file": "factory/api/auth.mjs",
+      "find": "if (exposed && !expected) {",
+      "replace": "if (false && exposed && !expected) {",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.goal_required",
+      "file": "factory/api/routes.mjs",
+      "find": "if (!goal) throw new HttpError(400, 'goal fehlt', 'bad_request')",
+      "replace": "if (false && !goal) throw new HttpError(400, 'goal fehlt', 'bad_request')",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.unknown_stage_mapped",
+      "file": "factory/api/routes.mjs",
+      "find": "  if (code === 'unknown_role' || code === 'bad_request' || code === 'unknown_stage') {",
+      "replace": "  if (code === 'unknown_role' || code === 'bad_request' || code === 'nie') {",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.apply_missing",
+      "file": "factory/api/routes.mjs",
+      "find": "if (error?.code === 'deliverable_missing') {",
+      "replace": "if (error?.code === 'nie') {",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.agent_level",
+      "file": "factory/api/routes.mjs",
+      "find": "level: roleLevelForXp(entry.xp),",
+      "replace": "level: 1,",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.events_after",
+      "file": "factory/api/routes.mjs",
+      "find": "      const after = parseAfter(url.searchParams.get('after'))\n      sendJson(res, 200, { events: eventLog.list({ after }), lastSeq: eventLog.lastSeq() })",
+      "replace": "      const after = 0\n      sendJson(res, 200, { events: eventLog.list({ after }), lastSeq: eventLog.lastSeq() })",
+      "scope": "api"
+    },
+    {
+      "id": "api.http.method_allow",
+      "file": "factory/api/http.mjs",
+      "find": "throw new HttpError(405, 'Methode nicht erlaubt', 'method_not_allowed', { allow: allowed.join(', ') })",
+      "replace": "throw new HttpError(405, 'Methode nicht erlaubt', 'method_not_allowed')",
+      "scope": "api"
+    },
+    {
+      "id": "api.sse.frame_data",
+      "file": "factory/api/sse.mjs",
+      "find": "data: ${JSON.stringify(event)}\\n\\n",
+      "replace": "data: ${JSON.stringify(event.payload)}\\n\\n",
+      "scope": "api"
+    },
+    {
+      "id": "api.http.limit",
+      "file": "factory/api/http.mjs",
+      "find": "      if (size > limit) {",
+      "replace": "      if (size > limit * 1000) {",
+      "scope": "api"
+    },
+    {
+      "id": "api.sse.after_beyond_last_seq_allowed",
+      "file": "factory/api/sse.mjs",
+      "find": "  if (after > last) {",
+      "replace": "  if (false && after > last) {",
+      "scope": "api"
+    },
+    {
+      "id": "api.server.wall",
+      "file": "factory/api/server.mjs",
+      "find": "    if (!decision.ok) {",
+      "replace": "    if (false && !decision.ok) {",
+      "scope": "api"
+    }
+  ]
+}

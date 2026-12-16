@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pre-Push: Eskalations-Gate, Nachrichten-Gate ueber den Push-Bereich,
+# Pre-Push: Geheimnis-Gate, Nachrichten-Gate ueber den Push-Bereich,
 # Sammelzweig-Regel und Syntaxpruefung der geaenderten .mjs/.js-Dateien.
 # Die echten Suiten laufen in der CI (Tests, LOC-Cap, Mutations-Gate).
 set -e

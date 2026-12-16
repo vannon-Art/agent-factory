@@ -1,0 +1,18 @@
+{
+  "mutants": [
+    {
+      "id": "runner.scope_guard_disabled",
+      "file": "tests/run.mjs",
+      "find": "    if (missingScopes.length > 0) {",
+      "replace": "    if (false && missingScopes.length > 0) {",
+      "scope": "meta"
+    },
+    {
+      "id": "runner.cross_file_duplicate_ignored",
+      "file": "tests/run.mjs",
+      "find": "  const ok = files.length > 0 && files.every((file) => file.ok && file.errors.length === 0) && duplicates.length === 0",
+      "replace": "  const ok = files.length > 0 && files.every((file) => file.ok && file.errors.length === 0)",
+      "scope": "meta"
+    }
+  ]
+}

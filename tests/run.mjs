@@ -105,6 +105,21 @@ function runFile(entry, options) {
   })
 }
 
+// Jede Datei prueft Duplikate nur in sich; erst der Runner sieht alle IDs.
+function crossFileDuplicates(files) {
+  const seen = new Set()
+  const duplicates = new Set()
+  for (const file of files) {
+    for (const entry of file.cases) {
+      const id = entry && typeof entry.id === 'string' ? entry.id : null
+      if (!id) continue
+      if (seen.has(id)) duplicates.add(id)
+      seen.add(id)
+    }
+  }
+  return [...duplicates].sort()
+}
+
 function summarize(files) {
   const totals = { files: files.length, cases: 0, passed: 0, failed: 0 }
   for (const file of files) {
@@ -114,8 +129,9 @@ function summarize(files) {
       else totals.failed += 1
     }
   }
-  const ok = files.length > 0 && files.every((file) => file.ok && file.errors.length === 0)
-  return { ok, files, totals }
+  const duplicates = crossFileDuplicates(files)
+  const ok = files.length > 0 && files.every((file) => file.ok && file.errors.length === 0) && duplicates.length === 0
+  return { ok, files, totals, duplicates }
 }
 
 function printHuman(summary) {
@@ -127,6 +143,9 @@ function printHuman(summary) {
       if (entry.ok) console.log(`PASS  ${entry.id}`)
       else console.log(`FAIL  ${entry.id} — ${entry.error}`)
     }
+  }
+  if (summary.duplicates?.length) {
+    console.log(`FAIL  doppelte Fall-ID ueber Dateien: ${summary.duplicates.join(', ')}`)
   }
   const { files, cases, passed, failed } = summary.totals
   console.log(`tests: ${files} Dateien, ${cases} Faelle, ${passed} bestanden, ${failed} gescheitert`)
@@ -151,9 +170,21 @@ async function main() {
     process.exitCode = 1
     return
   }
-  let entries = walk(options.testsDir)
+  const allEntries = walk(options.testsDir)
+  let entries = allEntries
   if (options.scopes.length > 0) {
-    entries = entries.filter((entry) => options.scopes.some((scope) => inScope(entry.rel, scope)))
+    // Jeder angefragte Scope muss echte Dateien treffen; ein Tippfehler
+    // zwischen gueltigen Scopes darf nicht still unter den Tisch fallen.
+    const missingScopes = options.scopes.filter((scope) => !allEntries.some((entry) => inScope(entry.rel, scope)))
+    if (missingScopes.length > 0) {
+      const failure = summarize([])
+      failure.errors = [`keine Testdateien gefunden fuer Scope: ${missingScopes.join(', ')}`]
+      if (options.json) console.log(JSON.stringify(failure, null, 2))
+      else console.log(`FAIL  ${failure.errors[0]}\nGATE fail: keine Testdateien`)
+      process.exitCode = 1
+      return
+    }
+    entries = allEntries.filter((entry) => options.scopes.some((scope) => inScope(entry.rel, scope)))
   }
   entries.sort((a, b) => a.rel.localeCompare(b.rel))
   if (entries.length === 0) {

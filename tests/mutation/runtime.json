@@ -1,0 +1,193 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.providers.requested_provider_ignored",
+      "file": "factory/runtime/providers.mjs",
+      "find": "  if (wantedId) {",
+      "replace": "  if (false && wantedId) {",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.providers.model_override_ignored",
+      "file": "factory/runtime/providers.mjs",
+      "find": "      return { provider, model: wantedModel || provider.defaultModel, apiKey: found.apiKey, keyName: found.keyName }",
+      "replace": "      return { provider, model: provider.defaultModel, apiKey: found.apiKey, keyName: found.keyName }",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.providers.keyless_local_skipped",
+      "file": "factory/runtime/providers.mjs",
+      "find": "    if (names.length === 0) {",
+      "replace": "    if (names.length === 0 && false) {",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.providers.whitespace_key_used",
+      "file": "factory/runtime/providers.mjs",
+      "find": "      const found = values.map((entry) => String(entry ?? '').trim()).find(Boolean)",
+      "replace": "      const found = String(values[0] ?? '')",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.providers.string_key_not_trimmed",
+      "file": "factory/runtime/providers.mjs",
+      "find": "    if (typeof values === 'string' && values.trim()) return { apiKey: values.trim(), keyName: name }",
+      "replace": "    if (typeof values === 'string' && values.trim()) return { apiKey: values, keyName: name }",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.providers.fallback_slot_missing",
+      "file": "factory/providers/index.json",
+      "find": "      \"NVIDIA_API_KEY_2\",",
+      "replace": "      \"NVIDIA_API_KEY_ENTFALLEN\",",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.llm.auth_header_broken",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "      if (apiKey) headers.authorization = `Bearer ${apiKey}`",
+      "replace": "      if (apiKey) headers.authorization = String(apiKey)",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.llm.forbidden_not_auth",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "  if (status === 401 || status === 403) {",
+      "replace": "  if (status === 401) {",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.workspace.ignore_off",
+      "file": "factory/runtime/workspace.mjs",
+      "find": "      if (isIgnored(rel)) continue",
+      "replace": "      if (false && isIgnored(rel)) continue",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.tools.write_disabled",
+      "file": "factory/runtime/tools.mjs",
+      "find": "  if (name === 'write_file') {",
+      "replace": "  if (name === 'write_file' && false) {",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.tools.os_code_leaks",
+      "file": "factory/runtime/tools.mjs",
+      "find": "        const code = rawCode.startsWith('path_') ? rawCode : 'tool_failed'",
+      "replace": "        const code = rawCode || 'tool_failed'",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.store.claim_newest_first",
+      "file": "factory/runtime/store.mjs",
+      "find": "ORDER BY created_at ASC, rowid ASC LIMIT 1",
+      "replace": "ORDER BY created_at DESC, rowid DESC LIMIT 1",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.store.finish_exit_dropped",
+      "file": "factory/runtime/store.mjs",
+      "find": "    sql.finishJob.run(state, exit ?? null, resultText, deliverableText, clock(at), String(id))",
+      "replace": "    sql.finishJob.run(state, null, resultText, deliverableText, clock(at), String(id))",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.missions.skip_stage",
+      "file": "factory/runtime/missions.mjs",
+      "find": "    const nextIndex = mission.stageIndex + 1",
+      "replace": "    const nextIndex = mission.stageIndex + 2",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.missions.halt_label_wrong",
+      "file": "factory/runtime/missions.mjs",
+      "find": "  if (HALT.has(state)) return { ...mission, state: 'blocked' }",
+      "replace": "  if (HALT.has(state)) return { ...mission, state: 'failed' }",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.turn.findings_never_downgrade",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  const effectiveStatus = contract.status === 'complete' && skillFindings.length > 0",
+      "replace": "  const effectiveStatus = contract.status === 'complete' && skillFindings.length > 999",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.turn.delivery_needs_two_files",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  if (files.length > 0) {",
+      "replace": "  if (files.length > 1) {",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.turn.unknown_role_exit_wrong",
+      "file": "factory/runtime/turn.mjs",
+      "find": "    return fail(ctx, EXIT.unknownRole, 'unknown_role', error?.message || 'Rolle unbekannt')",
+      "replace": "    return fail(ctx, EXIT.runtimeError, 'unknown_role', error?.message || 'Rolle unbekannt')",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.service.continuation_one_too_many",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS) {",
+      "replace": "    if (CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= MAX_GENERATIONS) {",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.service.partial_not_continued",
+      "file": "factory/runtime/service.mjs",
+      "find": "const CONTINUABLE_EXITS = new Set([95, 96])",
+      "replace": "const CONTINUABLE_EXITS = new Set([95])",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.service.apply_missing_silent",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (!job) throw new RuntimeError('deliverable_missing', `Deliverable fehlt: ${id}`)",
+      "replace": "    if (!job) return { applied: [], removed: [] }",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.service.mission_next_stage_enqueued_when_done",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (next.state !== 'active') return null",
+      "replace": "    if (false && next.state !== 'active') return null",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.service.mission_wrong_stage_role",
+      "file": "factory/runtime/service.mjs",
+      "find": "      id: nextJobId(), role: stageRole(stage), goal: mission.goal,",
+      "replace": "      id: nextJobId(), role: stageRole('implement'), goal: mission.goal,",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.service.mission_advance_ignored",
+      "file": "factory/runtime/service.mjs",
+      "find": "    advanceForMission(job, outcome)",
+      "replace": "    if (false) advanceForMission(job, outcome)",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.turn.placeholders_not_stripped",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  system = system.replace(/\\{\\{(?!\"Skillinhalt\"\\}\\})[^{}]*\\}\\}/g, '')",
+      "replace": "  system = system",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.turn.contract_rules_drop_role_fields",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  'Rollenspezifisch: orchestrator, department-manager, team-lead, thinker und atomizer brauchen scope und acceptance; crosscheck, evil-twin und red-team brauchen verdict (pass, pass_with_notes, block) und findings [{problem, ...}].',",
+      "replace": "  'Rollenspezifische Felder stehen in der Rolle.',",
+      "scope": "runtime"
+    },
+    {
+      "id": "runtime.turn.contract_rules_drop_write_tool",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  'Werkzeuge: list_files, read_file, write_file. Schreibe Dateien ueber write_file, bevor du den Vertrag lieferst; Rollen ohne Schreibrecht rufen write_file nicht auf.',",
+      "replace": "  'Werkzeuge: list_files, read_file.',",
+      "scope": "runtime"
+    }
+  ]
+}

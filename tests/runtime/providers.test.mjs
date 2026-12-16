@@ -1,0 +1,180 @@
+// Pflichtfaelle fuer die Anbieter-/Key-Aufloesung: Reihenfolge, erzwungener
+// Anbieter, Modell-Override, lokale Anbieter ohne Key, klare Fehlercodes.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { test, eq, ok, throws } from '../helpers/harness.mjs'
+import { loadProviders, resolveProvider } from '../../factory/runtime/providers.mjs'
+
+export const required = [
+  'runtime.providers.load_real',
+  'runtime.providers.load_invalid',
+  'runtime.providers.first_keyed_wins',
+  'runtime.providers.requested_provider',
+  'runtime.providers.requested_model',
+  'runtime.providers.env_overrides',
+  'runtime.providers.unknown_provider',
+  'runtime.providers.missing_key_requested',
+  'runtime.providers.no_key_available',
+  'runtime.providers.keyless_local',
+  'runtime.providers.multi_key_first',
+  'runtime.providers.whitespace_key_ignored',
+  'runtime.providers.keyenv_order_fallback',
+  'runtime.providers.real_index_fallback_slot',
+]
+
+const provider = (over = {}) => ({
+  id: 'a', baseUrl: 'https://a.test/v1', defaultModel: 'model-a', keyEnv: ['A_KEY'], maxTokens: 100, ...over,
+})
+
+const values = (map) => (name) => map[name] ?? []
+
+test('runtime.providers.load_real', () => {
+  const list = loadProviders()
+  ok(Array.isArray(list) && list.length >= 10, 'echte Providerliste hat mindestens 10 Eintraege')
+  ok(list.some((entry) => entry.id === 'nvidia'), 'nvidia ist enthalten')
+  ok(list.some((entry) => entry.id === 'ollama' && entry.keyEnv.length === 0), 'lokaler Anbieter ohne keyEnv enthalten')
+})
+
+test('runtime.providers.load_invalid', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'providers-'))
+  const broken = path.join(dir, 'broken.json')
+  const notArray = path.join(dir, 'object.json')
+  fs.writeFileSync(broken, '{ kaputt')
+  fs.writeFileSync(notArray, '{"id":"x"}')
+  const first = throws(() => loadProviders({ file: broken }), /nicht lesbar/)
+  eq(first.code, 'provider_config_invalid')
+  const second = throws(() => loadProviders({ file: notArray }), /Array erwartet/)
+  eq(second.code, 'provider_config_invalid')
+  throws(() => loadProviders({ file: path.join(dir, 'fehlt.json') }), /nicht lesbar/)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('runtime.providers.first_keyed_wins', () => {
+  const list = [provider({ id: 'a' }), provider({ id: 'b', defaultModel: 'model-b', keyEnv: ['B_KEY'] })]
+  const route = resolveProvider({ providers: list, env: {}, getValues: values({ B_KEY: ['k-b'] }) })
+  eq(route.provider.id, 'b')
+  eq(route.model, 'model-b')
+  eq(route.apiKey, 'k-b')
+  eq(route.keyName, 'B_KEY')
+})
+
+test('runtime.providers.requested_provider', () => {
+  const list = [provider({ id: 'a' }), provider({ id: 'b', defaultModel: 'model-b', keyEnv: ['B_KEY'] })]
+  const route = resolveProvider({
+    providers: list, env: {}, requestedProvider: 'B', getValues: values({ A_KEY: ['k-a'], B_KEY: ['k-b'] }),
+  })
+  eq(route.provider.id, 'b')
+  eq(route.apiKey, 'k-b')
+})
+
+test('runtime.providers.requested_model', () => {
+  const list = [provider()]
+  const route = resolveProvider({ providers: list, env: {}, requestedModel: 'sondermodell', getValues: values({ A_KEY: ['k-a'] }) })
+  eq(route.model, 'sondermodell')
+})
+
+test('runtime.providers.env_overrides', () => {
+  const list = [provider({ id: 'a' }), provider({ id: 'b', defaultModel: 'model-b', keyEnv: ['B_KEY'] })]
+  const env = { FACTORY_PROVIDER: 'b', FACTORY_MODEL: 'env-modell', B_KEY: 'env-key' }
+  // Ohne getValues zaehlt die echte Key-Quelle: Prozess-Env schlaegt die Datei.
+  const route = resolveProvider({ providers: list, env })
+  eq(route.provider.id, 'b')
+  eq(route.model, 'env-modell')
+  eq(route.apiKey, 'env-key')
+})
+
+test('runtime.providers.unknown_provider', () => {
+  const list = [provider()]
+  const error = throws(
+    () => resolveProvider({ providers: list, env: {}, requestedProvider: 'gibts-nicht', getValues: values({ A_KEY: ['k'] }) }),
+    /unbekannt/,
+  )
+  eq(error.code, 'no_pool_model')
+})
+
+test('runtime.providers.missing_key_requested', () => {
+  const list = [provider(), provider({ id: 'b', keyEnv: ['B_KEY'] })]
+  const error = throws(
+    () => resolveProvider({ providers: list, env: {}, requestedProvider: 'b', getValues: values({ A_KEY: ['k-a'] }) }),
+    /Kein Key/,
+  )
+  eq(error.code, 'no_key')
+})
+
+test('runtime.providers.no_key_available', () => {
+  const list = [provider({ id: 'a' }), provider({ id: 'b', keyEnv: ['B_KEY'] })]
+  const error = throws(() => resolveProvider({ providers: list, env: {}, getValues: values({}) }), /Kein Anbieter/)
+  eq(error.code, 'no_key')
+})
+
+test('runtime.providers.keyless_local', () => {
+  const list = [provider({ id: 'a' }), provider({ id: 'local', baseUrl: 'http://127.0.0.1:11434/v1', defaultModel: 'lokal', keyEnv: [] })]
+  const local = resolveProvider({ providers: list, env: {}, getValues: values({}) })
+  eq(local.provider.id, 'local')
+  eq(local.apiKey, null)
+  eq(local.keyName, null)
+  const keyed = resolveProvider({ providers: list, env: {}, getValues: values({ A_KEY: ['k-a'] }) })
+  eq(keyed.provider.id, 'a')
+})
+
+test('runtime.providers.multi_key_first', () => {
+  const route = resolveProvider({ providers: [provider()], env: {}, getValues: values({ A_KEY: ['erster', 'zweiter'] }) })
+  eq(route.apiKey, 'erster')
+})
+
+test('runtime.providers.whitespace_key_ignored', () => {
+  const fallback = resolveProvider({
+    providers: [provider({ keyEnv: ['A_KEY', 'A_KEY_2'] })],
+    env: {},
+    getValues: values({ A_KEY: ['   '], A_KEY_2: ['  k-zwei  '] }),
+  })
+  eq(fallback.apiKey, 'k-zwei')
+  eq(fallback.keyName, 'A_KEY_2')
+  const trimmed = resolveProvider({ providers: [provider()], env: {}, getValues: values({ A_KEY: ['  k-eins  '] }) })
+  eq(trimmed.apiKey, 'k-eins')
+  const stringKey = resolveProvider({
+    providers: [provider()], env: {}, getValues: (name) => (name === 'A_KEY' ? '  k-string  ' : []),
+  })
+  eq(stringKey.apiKey, 'k-string')
+  const blank = throws(
+    () => resolveProvider({ providers: [provider()], env: {}, getValues: (name) => (name === 'A_KEY' ? '   ' : []) }),
+    /Kein Anbieter/,
+  )
+  eq(blank.code, 'no_key')
+})
+
+test('runtime.providers.keyenv_order_fallback', () => {
+  const route = resolveProvider({
+    providers: [provider({ keyEnv: ['A_KEY', 'A_KEY_2'] })],
+    env: {},
+    getValues: values({ A_KEY: [], A_KEY_2: ['k-fallback'] }),
+  })
+  eq(route.keyName, 'A_KEY_2')
+  eq(route.apiKey, 'k-fallback')
+})
+
+test('runtime.providers.real_index_fallback_slot', () => {
+  const list = loadProviders()
+  const nvidia = list.find((entry) => entry.id === 'nvidia')
+  ok(nvidia.keyEnv.includes('NVIDIA_API_KEY_2'))
+  ok(nvidia.keyEnv.includes('CCR_NVIDIA_API_KEY'))
+  const openrouter = list.find((entry) => entry.id === 'openrouter')
+  ok(openrouter.keyEnv.includes('OPENROUTER_API_KEY_2'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'providers-env-'))
+  fs.mkdirSync(path.join(dir, 'factory'))
+  fs.writeFileSync(path.join(dir, 'factory', '.env'), [
+    '# synthetische Fixture, keine echten Keys',
+    'NVIDIA_API_KEY_2=nvapi-synthetisch-123456',
+    'OPENROUTER_API_KEY_2=sk-or-synthetisch-123456',
+  ].join('\n'))
+  const nv = resolveProvider({ providers: list, env: {}, root: dir, requestedProvider: 'nvidia' })
+  eq(nv.provider.id, 'nvidia')
+  eq(nv.keyName, 'NVIDIA_API_KEY_2')
+  eq(nv.apiKey, 'nvapi-synthetisch-123456')
+  const or = resolveProvider({ providers: list, env: {}, root: dir, requestedProvider: 'openrouter' })
+  eq(or.provider.id, 'openrouter')
+  eq(or.keyName, 'OPENROUTER_API_KEY_2')
+  eq(or.apiKey, 'sk-or-synthetisch-123456')
+  fs.rmSync(dir, { recursive: true, force: true })
+})

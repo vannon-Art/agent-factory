@@ -26,6 +26,11 @@ export const required = [
   'core.keys.invalid_name_rejected',
   'core.keys.deleted_file_empty',
   'core.keys.root_env_fallback',
+  'core.keys.dump_freetext_prefixes',
+  'core.keys.dump_explicit_wins',
+  'core.keys.dump_bounds_and_meta',
+  'core.keys.factory_env_lookup',
+  'core.keys.factory_env_assignment_format',
 ]
 
 function tempDir() {
@@ -156,6 +161,122 @@ test('core.keys.root_env_fallback', () => {
   fs.writeFileSync(path.join(dir, 'factory', 'keys.env'), 'OPENAI_API_KEY=haupt\n')
   eq(keysFilePath({ env: {}, root: dir }), path.join(dir, 'factory', 'keys.env'))
   eq(getKeyValues('OPENAI_API_KEY', { env: {}, root: dir }), ['haupt'])
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.keys.dump_freetext_prefixes', () => {
+  const dir = tempDir()
+  const rootEnv = path.join(dir, '.env')
+  fs.writeFileSync(rootEnv, [
+    '# Notizblock',
+    'OpenRouter frei: sk-or-v1-aaaabbbbcccc, sk-or-v1-ddddeeeeffff',
+    'sk-pro-1234567890abcdef',
+    'NVIDIA Pool nvapi-abcdefghijklmnop nvapi-abcdefghijklmnop',
+    'Agnes sk-lnv-1234567890abcdef',
+    'kurz nvapi-123',
+    'Notiz ohne Key',
+  ].join('\n'))
+  const env = { FACTORY_KEYS_FILE: rootEnv }
+  eq(getKeyValues('OPENROUTER_API_KEY', { env, root: dir }), [
+    'sk-or-v1-aaaabbbbcccc', 'sk-or-v1-ddddeeeeffff', 'sk-pro-1234567890abcdef',
+  ])
+  eq(getKeyValues('NVIDIA_API_KEY', { env, root: dir }), ['nvapi-abcdefghijklmnop'])
+  eq(getKeyValues('AGNES_API_KEY', { env, root: dir }), ['sk-lnv-1234567890abcdef'])
+  eq(getKeyValues('GEMINI_API_KEY', { env, root: dir }), [])
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.keys.dump_explicit_wins', () => {
+  const dir = tempDir()
+  const file = path.join(dir, 'keys.env')
+  fs.writeFileSync(file, [
+    'OPENROUTER_API_KEY=sk-explizit-123456',
+    'Notiz: nvapi-abcdefghijklmnop und zlai-abcdefghijklmnop',
+    'NVIDIA_API_KEY="nv-aus-zeile"',
+  ].join('\n'))
+  const env = { FACTORY_KEYS_FILE: file }
+  eq(getKeyValues('OPENROUTER_API_KEY', { env, root: dir }), ['sk-explizit-123456'])
+  eq(getKeyValues('NVIDIA_API_KEY', { env, root: dir }), ['nv-aus-zeile'])
+  eq(getKeyValues('ZEROLIMIT_API_KEY', { env, root: dir }), ['zlai-abcdefghijklmnop'])
+  fs.writeFileSync(file, 'OPENROUTER_API_KEY="offen\nnvapi-abcdefghijklmnop\n')
+  throws(() => getKeyValues('OPENROUTER_API_KEY', { env, root: dir }), /Anfuehrungszeichen/)
+  fs.writeFileSync(file, '=wert\nnvapi-abcdefghijklmnop\n')
+  throws(() => getKeyValues('OPENROUTER_API_KEY', { env, root: dir }), /Name/)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.keys.dump_bounds_and_meta', () => {
+  const dir = tempDir()
+  const file = path.join(dir, '.env')
+  const tokens = Array.from({ length: 12 }, (_, index) => `nvapi-token-${String(index).padStart(4, '0')}`)
+  fs.writeFileSync(file, `NVIDIA Dump: ${tokens.join(' ')}\nFreitext ohne Schluessel\n`)
+  const env = { FACTORY_KEYS_FILE: file }
+  const values = getKeyValues('NVIDIA_API_KEY', { env, root: dir })
+  eq(values.length, 10)
+  eq(values[0], 'nvapi-token-0000')
+  eq(values[9], 'nvapi-token-0009')
+  const meta = keyMeta({ env, root: dir })
+  const entry = meta.names.find((item) => item.name === 'NVIDIA_API_KEY')
+  eq(entry.count, 10)
+  eq(entry.sources, { env: 0, file: 10 })
+  notOk(JSON.stringify(meta).includes('nvapi-token-0000'))
+  fs.writeFileSync(file, 'Nur Notizen ohne Schluessel\n')
+  eq(getKeyValues('NVIDIA_API_KEY', { env, root: dir }), [])
+  eq(keyMeta({ env, root: dir }).names, [])
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.keys.factory_env_lookup', () => {
+  const dir = tempDir()
+  fs.mkdirSync(path.join(dir, 'factory'))
+  const factoryEnv = path.join(dir, 'factory', '.env')
+  fs.writeFileSync(factoryEnv, '# Notiz\nNVIDIA_API_KEY=nv-test-123456\n')
+  eq(keysFilePath({ env: {}, root: dir }), factoryEnv)
+  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), ['nv-test-123456'])
+  const meta = keyMeta({ env: {}, root: dir })
+  eq(meta.file, factoryEnv)
+  eq(meta.exists, true)
+  eq(meta.names.map((entry) => [entry.name, entry.count]), [['NVIDIA_API_KEY', 1]])
+  fs.writeFileSync(path.join(dir, '.env'), 'NVIDIA_API_KEY=wurzel\n')
+  eq(keysFilePath({ env: {}, root: dir }), factoryEnv)
+  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), ['nv-test-123456'])
+  fs.writeFileSync(path.join(dir, 'factory', 'keys.env'), 'NVIDIA_API_KEY=haupt\n')
+  eq(keysFilePath({ env: {}, root: dir }), path.join(dir, 'factory', 'keys.env'))
+  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), ['haupt'])
+  const custom = path.join(dir, 'eigene.env')
+  fs.writeFileSync(custom, 'NVIDIA_API_KEY=eigen\n')
+  const env = { FACTORY_KEYS_FILE: custom }
+  eq(keysFilePath({ env, root: dir }), custom)
+  eq(getKeyValues('NVIDIA_API_KEY', { env, root: dir }), ['eigen'])
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.keys.factory_env_assignment_format', () => {
+  const dir = tempDir()
+  const file = path.join(dir, '.env')
+  fs.writeFileSync(file, [
+    '# Notizblock: freie Hinweise ohne Gleichheitszeichen',
+    '# Abschnitt: Anbieter',
+    '',
+    'OPENROUTER_API_KEY=sk-or-test-1234567890',
+    'OPENROUTER_API_KEY_2=sk-or-test-0987654321',
+    'NVIDIA_API_KEY= nvapi-test-1234567890 ',
+    'AGNES_API_KEY=sk-lnv-test-1234567890',
+    'AGNES_API_KEY_2=sk-lnv-test-0987654321',
+    '',
+  ].join('\n'))
+  const entries = readKeysFile(file)
+  eq(Object.keys(entries).sort(), [
+    'AGNES_API_KEY', 'AGNES_API_KEY_2', 'NVIDIA_API_KEY', 'OPENROUTER_API_KEY', 'OPENROUTER_API_KEY_2',
+  ])
+  eq(getKeyValues('OPENROUTER_API_KEY_2', { env: {}, root: dir, file }), ['sk-or-test-0987654321'])
+  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir, file }), ['nvapi-test-1234567890'])
+  eq(entries.NVIDIA_API_KEY.length, 1)
+  fs.writeFileSync(file, '# nvapi-test-1234567890\n# OPENROUTER_API_KEY=sk-or-test-1234567890\n')
+  eq(readKeysFile(file).OPENROUTER_API_KEY, undefined)
+  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir, file }), [])
+  fs.writeFileSync(file, 'NVIDIA_API_KEY="offen\n')
+  throws(() => readKeysFile(file), /Anfuehrungszeichen/)
   fs.rmSync(dir, { recursive: true, force: true })
 })
 

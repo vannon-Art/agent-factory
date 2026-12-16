@@ -1,0 +1,39 @@
+{
+  "mutants": [
+    {
+      "id": "events.seq_step",
+      "file": "factory/events/log.mjs",
+      "find": "const event = Object.freeze({ ...created, seq: last + 1 })",
+      "replace": "const event = Object.freeze({ ...created, seq: last })",
+      "scope": "events"
+    },
+    {
+      "id": "events.after_filter",
+      "file": "factory/events/log.mjs",
+      "find": "const result = events.filter((event) => event.seq > cursor)",
+      "replace": "const result = events.filter((event) => event.seq >= cursor)",
+      "scope": "events"
+    },
+    {
+      "id": "events.last_advance",
+      "file": "factory/events/log.mjs",
+      "find": "      last = event.seq",
+      "replace": "      last = event.seq + 1",
+      "scope": "events"
+    },
+    {
+      "id": "events.monotonic_file_check",
+      "file": "factory/events/log.mjs",
+      "find": "if (event.seq <= previousSeq) {",
+      "replace": "if (event.seq < 0) {",
+      "scope": "events"
+    },
+    {
+      "id": "events.limit_ignored",
+      "file": "factory/events/log.mjs",
+      "find": "return max === null ? result.slice() : result.slice(0, max)",
+      "replace": "return result.slice()",
+      "scope": "events"
+    }
+  ]
+}

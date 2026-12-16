@@ -74,6 +74,39 @@ function testProblems(report) {
   return errors
 }
 
+// Baut den Bericht aus dem Turn-Vertrag: jede geaenderte Datei bekommt eine
+// Begruendung (aus changeReasons oder ehrlich als Standard), Tests werden
+// uebernommen, nie erfunden.
+export function buildReport(contract, files) {
+  if (!contract || typeof contract !== 'object' || Array.isArray(contract)) {
+    throw new Error('Bericht ungueltig: Vertrag fehlt oder ist kein Objekt')
+  }
+  if (!Array.isArray(files) || files.some((file) => typeof file !== 'string' || !file)) {
+    throw new Error('Dateien ungueltig: Liste nicht-leerer Pfade erwartet')
+  }
+  const reasons = contract.changeReasons && typeof contract.changeReasons === 'object' && !Array.isArray(contract.changeReasons)
+    ? contract.changeReasons
+    : {}
+  const changes = files.map((file) => ({
+    file,
+    reason: trimmed(reasons[file]) || 'Durch den Auftrag geaendert.',
+  }))
+  const tests = Array.isArray(contract.tests)
+    ? contract.tests.map((entry) => ({
+      name: trimmed(entry?.name),
+      status: trimmed(entry?.status),
+      evidence: trimmed(entry?.evidence),
+    }))
+    : []
+  return {
+    summary: typeof contract.summary === 'string' ? contract.summary : '',
+    changes,
+    tests,
+    risks: [],
+    nextActions: [],
+  }
+}
+
 export function validateReport(input, { files = [], status } = {}) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return { ok: false, errors: ['Bericht ungueltig: Objekt erwartet'] }

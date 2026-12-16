@@ -1,5 +1,0 @@
-{
-  "role": "red-team",
-  "task": "Suche Angriffs- und Missbrauchswege im Scope, mit Pfad:Zeile, verdict und findings. Nur lesen.",
-  "context": "Scope: <Code/Vertrag/Betrieb>"
-}

@@ -76,6 +76,34 @@
       "find": "if ((applied.files[file] ?? null) !== (expected[file] ?? null)) {",
       "replace": "if (false) {",
       "scope": "delivery"
+    },
+    {
+      "id": "delivery.report.build_default_reason",
+      "file": "factory/delivery/report.mjs",
+      "find": "    reason: trimmed(reasons[file]) || 'Durch den Auftrag geaendert.',",
+      "replace": "    reason: trimmed(reasons[file]) || '',",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.report.build_contract_guard",
+      "file": "factory/delivery/report.mjs",
+      "find": "  if (!contract || typeof contract !== 'object' || Array.isArray(contract)) {",
+      "replace": "  if (false) {",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.fsapply.symlink_guard",
+      "file": "factory/delivery/fs-apply.mjs",
+      "find": "  if (!inside(realRoot, realParent(abs))) {",
+      "replace": "  if (false) {",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.fsapply.delete_guard",
+      "file": "factory/delivery/fs-apply.mjs",
+      "find": "      if (next === null) {",
+      "replace": "      if (false) {",
+      "scope": "delivery"
     }
   ]
 }

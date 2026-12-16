@@ -97,6 +97,55 @@
       "find": "    reload: () => {\n      registry = loadLibrary(settings)\n      return registry.list().length\n    },",
       "replace": "    reload: () => {\n      return registry.list().length\n    },",
       "scope": "skills"
+    },
+    {
+      "id": "skills.progression.xp_complete",
+      "file": "factory/skills/progression.mjs",
+      "find": "  complete: 10,",
+      "replace": "  complete: 11,",
+      "scope": "skills/progression.test.mjs"
+    },
+    {
+      "id": "skills.progression.level_threshold",
+      "file": "factory/skills/progression.mjs",
+      "find": "export const SKILL_LEVEL_THRESHOLDS = Object.freeze([0, 30, 80, 150, 250, 400])",
+      "replace": "export const SKILL_LEVEL_THRESHOLDS = Object.freeze([0, 31, 80, 150, 250, 400])",
+      "scope": "skills/progression.test.mjs"
+    },
+    {
+      "id": "skills.progression.dedupe",
+      "file": "factory/skills/progression.mjs",
+      "find": "    if (seen.has(id)) continue",
+      "replace": "    if (false && seen.has(id)) continue",
+      "scope": "skills/progression.test.mjs"
+    },
+    {
+      "id": "skills.progression.role_level_step",
+      "file": "factory/skills/progression.mjs",
+      "find": "  return 1 + Math.floor(value / ROLE_LEVEL_STEP)",
+      "replace": "  return 1 + Math.floor(value / 200)",
+      "scope": "skills/progression.test.mjs"
+    },
+    {
+      "id": "skills.progression.status_guard",
+      "file": "factory/skills/progression.mjs",
+      "find": "  if (!Object.prototype.hasOwnProperty.call(SKILL_XP_BY_STATUS, statusKey)) {",
+      "replace": "  if (false) {",
+      "scope": "skills/progression.test.mjs"
+    },
+    {
+      "id": "skills.progression.level_before",
+      "file": "factory/skills/progression.mjs",
+      "find": "    const levelBefore = levelForXp(before)",
+      "replace": "    const levelBefore = levelForXp(after)",
+      "scope": "skills/progression.test.mjs"
+    },
+    {
+      "id": "skills.progression.level_recompute",
+      "file": "factory/skills/progression.mjs",
+      "find": "  return { role, skillId, xp: entry.xp, level: levelForXp(entry.xp) }",
+      "replace": "  return { role, skillId, xp: entry.xp, level: 1 }",
+      "scope": "skills/progression.test.mjs"
     }
   ]
 }

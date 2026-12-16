@@ -1,86 +1,97 @@
-# Factory-UI: Ereignis-Projektion mit Spielbühne
+# Factory-UI: Ereignis-Projektion der Live-RPG-Buehne
 
-Bauen und prüfen der Agent-Factory-Oberfläche (`factory/web/neu/`)
-nach dem festen Pattern vom 2026-12-16. Dieses Dokument ist die
-arbeitsfähige Kurzform; die vollständige Begründung steht in
-`docs/UI-ARCHITECTURE.md` und `docs/BUREAU-CONTRACT.md`.
+Bauen und pruefen der Agent-Factory-Oberflaeche unter `factory/app/`.
+Die UI ist eine Projektion aus Snapshot und Ereignisstrom der Runtime;
+sie erfindet keine Quest-, XP- oder Beute-Werte.
 
-## Eine Wahrheit
+## Schichten (real im Baum)
 
-Alles Sichtbare ist eine Projektion des Runtime-Ereignisprotokolls.
-Kein UI-Zustand ohne Ereignis, kein Ereignis ohne sichtbare
-Entsprechung oder bewusste Unterdrückung mit Grund. Es gibt
-keinen zweiten Zustand im Frontend: Auswahl, Fortschritt und
-Status kommen aus `/api/status`, `/api/agents`, `/api/board`,
-`/api/progression`, `/api/missions/:id` und dem SSE-Strom —
-nie aus erfundenen Zählern, Timern oder Raten.
+1. Quellen: `GET /api/snapshot` (Basis: Jobs, Deliverables, Fortschritt,
+   `lastSeq`) und `GET /api/events/stream?after=<lastSeq>` (SSE mit Replay,
+   Live-Teil und Ping alle 15 s). Weitere echte Endpunkte: `POST /api/jobs`,
+   `GET /api/jobs/:id`, `GET /api/deliverables`,
+   `POST /api/deliverables/:id/apply`, `GET /api/skills`, `GET /api/agents`.
+2. Datenschicht (ohne DOM testbar): `factory/app/client/store.mjs` ist der
+   reine Reducer (`applySnapshot`, `applyEvent`, `setConnected`,
+   `needsSnapshotRefresh`), `client/sse.mjs` der SSE-Parser und
+   `client/api.mjs` der HTTP-Client, der das Token als
+   `Authorization: Bearer` sendet (der Server akzeptiert zusaetzlich
+   `x-factory-token`; Query-Token nie).
+3. Darstellung: `factory/app/App.jsx` (Tabs Quests, Figuren, Beute;
+   SSE-Lebenszyklus), `views.jsx` (`QuestsView`, `FiguresView`, `LootView`),
+   `cast.mjs` (fuenf Figuren auf echte Rollen), `style.css`, `main.jsx`,
+   `index.html`.
+4. Eingabe: `POST /api/jobs` fuer neue Quests, `POST /api/deliverables/:id/apply`
+   fuer die Anwendung einer Lieferung. Kein optimistischer Erfolg: die
+   Anzeige folgt der Antwort und dem Ereignisstrom.
 
-## Schichten (fest)
+## Build und Dev-Betrieb
 
-1. Runtime-Ereignisse (Backend): Mission, Job, Delegation,
-   Provider, Tool, Patch, Review, Blocker, Recovery, XP.
-2. Projektions-Kern: `factory/shared/` (reine Regeln) und
-   `factory/web/neu/api.js` (Adapter). Gruppierung und Taxonomie
-   stehen in `status-taxonomy.mjs` — eine Wahrheit für alle
-   Ansichten, pur und testbar.
-3. Bedeutung: Zustandsmaschine Wartend → Läuft → (Blockiert ⇄
-   Läuft) → Fertig-geprüft | Fertig-unverifiziert | Fehler |
-   Abgebrochen; Veraltet-getrennt nur mit echter Aktivitätszeit.
-4. Darstellung: HUD (DOM, Rand, stabil) für kritische Wahrheit;
-   Bühne (Canvas2D) für Welt und Graph; Karten/Sheets (DOM)
-   für Dossier und Trace; Chat (DOM) als Eingang und Stop-Kanal.
-5. Eingabe: genau ein Weg je Aktion. Jede Aktion erzeugt ein
-   Runtime-Kommando mit Rückmeldung aus dem Ereignisstrom —
-   kein optimistischer Fake-Erfolg, keine toten Knöpfe.
+- `vite.config.js` hat als Root `factory/app`, baut nach `factory/ui-dist/`
+  (gitignored) und proxyt im Dev-Betrieb `/api` auf `FACTORY_DEV_API`
+  (Default `http://127.0.0.1:7717`, `changeOrigin: false`).
+- `npm run build:ui` baut das Bundle; der Daemon liefert es auf `/` aus.
+- `npm run dev:ui` startet den Vite-Dev-Server gegen den laufenden Daemon.
+- Der Live-Strom nutzt bewusst `fetch` statt `EventSource`, damit der
+  Token-Header mitgeht. Die UI liest das Token aus `?token=` oder
+  `localStorage`; die API akzeptiert nie einen Query-Token.
 
-## Ehrlichkeits-Regeln (prüfbar)
+## Reducer-Regeln (eine Wahrheit)
 
-- XP nur aus geprüfter Arbeit (Evidenz im Contract); Formel und
-  Nenner sind sichtbar, jede Zahl lässt sich bis zum Trace
-  zurückverfolgen.
-- Fertig in einer Liste ist Fertig-unverifiziert, bis die
-  Evidenz aus dem Detail geladen ist.
-- Listen-Kappungen werden benannt (Gesamtzahl + Flag), Zähler
-  kommen aus genau einer Quelle.
-- „Stopp“ wirkt nur als ganzer Befehl (oder mit Job-Kennung),
-  nie als Wort in einem Satz.
-- Gacha ist deterministisch aus der Zug-ID mit offenen
-  Gewichten; Fusion zeigt Preis (Quell-Skills) und Delta vor
-  dem Auslösen; Battle ist autonom — der Nutzer greift nur per
-  Stop oder Chat ein, ein Modellfehler wird Enthaltung.
-- Unbekannt ist nicht null. Fehlt eine Backend-Angabe, zeigt
-  die UI „unbekannt“ oder „nicht verfügbar“ und benennt die
-  Lücke, statt zu raten.
+- Jedes Ereignis zaehlt nur mit der naechsten Sequenznummer (`lastSeq + 1`).
+  Duplikate (`seq <= lastSeq`) aendern nichts, Luecken setzen
+  `needsResync` und loesen einen frischen Snapshot aus; unbekannte Ereignisse
+  werden gezaehlt (`skipped`), nicht geraten.
+- Job-Zustaende kommen aus `payload.state` des Ereignisses, mit Fallback:
+  `job.assigned` → `queued`, `job.started` → `running`,
+  `job.completed` → `complete`, `job.waiting` → `partial`,
+  `job.blocked` → `blocked`, `job.failed` → `failed`. `completed` oder
+  `waiting` sind keine echten Zustandswerte der Runtime.
+- `delivery.created` und `delivery.applied` pflegen die Beute-Huellen; weil
+  die Ereignisse nur IDs und Status tragen, stoesst `needsSnapshotRefresh`
+  (u.a. fuer `delivery.created`, `job.completed`, `job.waiting`,
+  `job.blocked`, `job.failed`) einen Snapshot-Abgleich an. So erscheinen
+  Bericht, Tests, Risiken, Patch und Dateien ohne Seitenreload.
+- `skill.learned`, `skill.upgraded` und `progression.level_up` aktualisieren
+  die Figuren aus echten XP-/Level-Werten. Rollen-Level in der UI:
+  `1 + floor(Gesamt-XP / 100)`; Skill-Level aus den gespeicherten Werten.
+- Es gibt kein Polling und keine Timer-Abfrage. Der einzige regulaere
+  Netzverkehr sind Snapshot, SSE und die vom Nutzer ausgeloesten Aktionen.
 
-## Leistungs-Budgets
+## Ehrlichkeits-Regeln (pruefbar)
 
-Tap-Ack 50–100 ms; Zustandswechsel 150 ms; Sheet 300–400/200 ms;
-Frame-Budget 16,66 ms, eigene Arbeit ≤ 10 ms; HUD-Commits
-gebündelt (100–250 ms); Partikel gepoolt und gedeckelt;
-rAF pausiert bei versteckter Seite; Reduced-Motion respektiert;
-Touch-Ziele 44–48 px; Kontrast AA; nie Farbe allein
-(Symbol + Wort + Farbe); kritische Info nie nur im Canvas.
+- Keine erfundenen Agenten, Jobs, XP, Drops oder Prozente. Was der Snapshot
+  nicht liefert, ist leer oder heisst „unbekannt“.
+- Beute zeigt nur Felder der echten Lieferung (`factory/delivery`):
+  `summary`, `files`, `patch`, `report.tests` (Name, Status, Evidence),
+  `risks`, `nextActions`, `status`. Der Status `complete` verlangt serverseitig
+  Patch und bestandenen Test.
+- Erfahrung nur aus geprueften Ergebnissen (`factory/skills/progression.mjs`):
+  `complete` 10 XP, `complete_with_warnings` 6, `partial` 2, sonst 0.
+- Der Anwenden-Knopf ruft den echten Endpunkt und zeigt die echte Antwort
+  oder den Fehler. Die strikte Anwendung prueft den Kontext; auf demselben
+  Agenten-Workspace, den der Turn bereits geaendert hat, endet sie oft mit
+  409. Ein getrenntes Nutzerziel fuer die Anwendung ist offener Batch-3-Punkt.
+- `applied` lebt derzeit nur im UI-Zustand aus `delivery.applied` und wird
+  nicht serverseitig persistiert; nach einem Reload kann der Knopf wieder
+  aktiv sein. Das ist eine bekannte Grenze, kein erfundener Zustand.
 
-## Beweis (Pflicht vor Abnahme)
+## Beweis (ehrlich)
 
 ```bash
-node factory/test/ui-evidence.mjs   # Screenshots + Manifest
-npm test                            # Fast-Gate (Scope)
-node factory/test/ui-scheduler.mjs  # Taxonomie, Intent, Graph
+node tests/run.mjs --scope ui   # Reducer, API-Client, SSE-Parser in Node
+npm run build:ui                # Bundle-Syntax und Build, kein visueller Beweis
 ```
 
-`ui-evidence` schreibt `artifacts/ui-evidence/<lauf>/` mit
-PNGs bei 360/390/768/1280 für Chat, Quests und Missionen plus
-`manifest.json` (Commit, Zeitpunkt, SHA-256 je Bild). Ein
-Screenshot ohne Manifest-Bindung ist keine Evidenz. Visuell
-prüfen heißt: Bild öffnen, Zustände gegen die echte Runtime
-halten, Abweichungen benennen — nicht aus dem Code heraus
-behaupten, es stimme.
+Die Node-Tests decken Reducer, Client und Parser ohne DOM ab. Ein
+Browser-Klicklauf (Tabs, Anwenden-Knopf, SSE im DOM) ist in diesem Batch
+nicht automatisiert; `build:ui` allein ist kein Beleg fuer gerenderte
+Ansichten. Wer die Oberflaeche abnimmt, oeffnet sie im Browser, prueft die
+Zustaende gegen die echte Runtime und benennt Abweichungen.
 
 ## Verbote
 
-Zweite Wahrheit oder paralleles UI-System; Freigabe-Tore;
-Fake-Daten, Fake-Prozente, Fake-XP; Zufalls-Gacha und
-Near-Miss; Juice ohne Ereignis; Text im Canvas für kritische
-Info; wanderndes HUD; gestapelte Sheets; Statistiken ohne
-Nenner; blinde Snapshot-Updates ohne Manifest.
+Zweite Wahrheit oder paralleles UI-System; Polling als Ersatz fuer SSE;
+Fake-Daten, Fake-Prozente, Fake-XP, Fake-Drops; erfundene Gacha- oder
+Fusions-Mechaniken ohne Runtime-Quelle; Freigabe-Tore, die Arbeit
+blockieren; tote Knoepfe ohne Fehleranzeige.

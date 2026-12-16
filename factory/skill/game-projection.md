@@ -1,69 +1,78 @@
 # Spiel-Projektion: Runtime-Ereignisse als ehrliche Spielverben
 
 Wenn eine Anzeige wie ein Spiel wirkt, muss sie sich aus echten
-Runtime-Ereignissen speisen — nie aus erfundenen Werten. Dieses
-Skill sagt, wie Quest, Encounter, Fortschritt und Sammeln aus
-dem Ereignisstrom der Factory projiziert werden, ohne Fake.
+Runtime-Ereignissen speisen — nie aus erfundenen Werten. Dieses Skill sagt,
+wie Quest, Figur, Fortschritt und Beute aus Snapshot und Ereignisstrom der
+Factory projiziert werden, ohne Fake.
 
 ## Grundregel
 
-Jede Spielmechanik dient einer echten Arbeitsaufgabe des
-Nutzers (steuern, prüfen, freigeben von Arbeit verstehen).
-Punkte, Balken oder Ziehungen ohne Arbeitsbezug sind verboten.
-Diagnose vor dem Bauen: Welche Mechanik soll welches Verhalten
-stützen — und woran merkt man im echten Lauf, ob sie trägt?
-Mechaniken, die ins Leere laufen (Neuheitszerfall, Frust durch
-unverdiente Belohnung, Verlustaversion als Druckmittel), werden
-nicht gebaut, sondern gestrichen.
+Jede Spielmechanik dient einer echten Arbeitsaufgabe des Nutzers (Arbeit
+starten, verstehen, pruefen, Ergebnis anwenden). Punkte, Balken oder
+Ziehungen ohne Arbeitsbezug sind verboten. Diagnose vor dem Bauen: Welche
+Mechanik soll welches Verhalten stuetzen — und woran merkt man im echten
+Lauf, ob sie traegt? Mechaniken ohne Runtime-Quelle werden nicht gebaut.
 
-## Verb-Tabelle (fest)
+## Verb-Tabelle (Stand der neuen Runtime)
 
-| Verb | Quelle | Anzeige-Regel |
+| Verb | Echte Quelle | Anzeige-Regel |
 |---|---|---|
-| Quest | Mission mit Phasen | Wartegrund, nächster Schritt, echte Steuerung an echten Endpunkten |
-| Encounter | Review, Battle, Blocker | Zugreihenfolge = echte Agentenreihenfolge; Absicht nur, wenn die Runtime einen Plan zeigt, sonst „jetzt“ |
-| Boss-HP | verbleibende Teilaufgaben | immer als fertig/gesamt mit Nenner, nie als Prozent ohne Nenner |
-| Schaden | Prüf-, Test- und Token-Deltas | nur gemessene Deltas mit Herkunft; keine erfundenen Zahlen |
-| XP / Level | Ledger aus geprüfter Arbeit | Formel und Nenner sichtbar; ohne Evidenz kein XP |
-| Fusion | Runtime-Kandidaten | Preis (Quell-Skills) und Delta vorher/nachher vor dem Auslösen |
-| Gacha | deterministische Ziehung aus der Zug-ID | Gewichte offen je Karte; gleiche ID, gleiche Karte; kein Zufalls-Refill |
-| Sammlung | Roster, Album, Graph | Enthüllung nur bei echtem Freischalten, überspringbar |
+| Quest | Job aus `POST /api/jobs` / `runtime.submitJob`, Ereignisse `job.assigned`, `job.started`, `job.completed`, `job.waiting`, `job.blocked`, `job.failed` | Zustand aus `payload.state` (Fallback-Tabelle im UI-Store); `role`, `goal`, `exit` nur aus Job/Snapshot |
+| Mission | `runtime.submitMission({goal})`; Stufen `plan`, `plan-review`, `implement`, `adversarial-review`, `harden`, `final-gate`, `push` | Stufe und Rolle nur aus Missionsdaten; noch kein HTTP-Endpunkt und keine Missionsliste im Snapshot — nicht in der UI vortaeuschen |
+| Figur | Rolle aus `factory/roles/*.txt`; Fortschritt aus `/api/snapshot.progression` und `skill.learned`, `skill.upgraded`, `progression.level_up` | XP und Level woertlich aus dem Store; kein erfundenes Level |
+| Beute | Deliverable aus `/api/snapshot.deliverables`, `delivery.created`, `delivery.applied`; Anwenden ueber `POST /api/deliverables/:id/apply` | `summary`, `files`, `patch`, `report.tests` (Name, Status, Evidence), `risks`, `nextActions` nur aus Bericht/Deliverable; Fehler beim Anwenden echt anzeigen |
+| Skill | Skill-Engine `factory/skills/` (`/api/skills`), XP-Ledger | Skill-Level aus gespeichertem `level`, XP aus `xp`; keine Schaetzung aus Textlaenge |
+
+Nicht vorhanden und deshalb in der UI nicht zu behaupten: Gacha, Fusion,
+Coins, Boss-HP, Encounter-Zuege, Battle-Runden. Solche Mechaniken brauchen
+zuerst eine echte Runtime-Quelle und Tests; bis dahin gibt es sie nicht.
+
+## XP- und Level-Regeln (eine Quelle)
+
+`factory/skills/progression.mjs` ist die einzige Wahrheit:
+
+- XP je Ergebnisstatus: `complete` 10, `complete_with_warnings` 6,
+  `partial` 2, `blocked`/`invalid_input`/`invalid_output`/`failed` 0.
+- Skill-Level-Schwellen: `[0, 30, 80, 150, 250, 400]`.
+- Rollen-Level: `1 + floor(Gesamt-XP / 100)` ueber alle Skill-XP der Rolle
+  (`ROLE_LEVEL_STEP = 100`); die UI berechnet dasselbe aus dem Fortschritt.
+- Nur echte Statuswerte der Runtime zaehlen. Ein Job ohne Ergebnisvertrag
+  vergibt kein XP.
 
 ## Feedback-Regeln
 
-- Jede Eingabe bekommt sofort eine Rückmeldung (Ziel ≤100 ms,
-  Lesen als „sofort“): gedrückter Zustand, Ladehinweis oder
-  Fehlertext — nie Stille.
-- Moduswechsel in mehr als einem Kanal zeigen (Symbol + Wort +
-  Farbe); nie Farbe allein, kritische Info nie nur im Canvas.
+- Jede Eingabe bekommt sofort eine sichtbare Rueckmeldung (gedrueckter
+  Zustand, Ladehinweis oder Fehlertext) — nie Stille, nie optimistischer
+  Fake-Erfolg.
+- Zustandswechsel in mehr als einem Kanal zeigen (Symbol, Wort, Farbe);
+  nie Farbe allein.
 - Eine Bedeutung je Kontrolle und je Farbe im ganzen Produkt.
-- Juice (Hitstop, Flash, Partikel, Skalierung) nur an echten
-  Ereignissen, gedeckelt und bei reduzierter Bewegung aus.
-  Juice, der die Ausgabe verzögert, ist ein Fehler.
-- Schlüsselergebnisse (Fortschritt, Fehler, Blockade) bleiben
-  ohne Suchen sichtbar; Dekoration darf sie nicht verdecken.
+- Effekte nur an echten Ereignissen, gedeckelt und bei reduzierter Bewegung
+  aus; Effekte, die eine Aktion verzoegern, sind ein Fehler.
+- Schluesselergebnisse (Fortschritt, Fehler, Blockade) bleiben ohne Suchen
+  sichtbar; Dekoration darf sie nicht verdecken.
+- „Unbekannt“ ist nicht null: Fehlt eine Angabe, zeigt die UI „unbekannt“
+  oder laesst das Feld weg, statt zu raten.
 
 ## Verbotene Muster (Dark Patterns)
 
-Zufalls-Seltenheit, Near-Miss-Inszenierung, Währungsnebel
-(Preise ohne Bezugswert), FOMO-Timer, Belohnung ohne Leistung,
-Fortschrittsbalken ohne Nenner, Freigabe-Tore, die Arbeit
-blockieren. Coins und Gacha erweitern optional die Rekrutierung
-— sie dürfen professionelles Arbeiten nie verhindern oder
-verzögern.
+Zufalls-Seltenheit, Near-Miss-Inszenierung, Waehrungsnebel (Preise ohne
+Bezugswert), FOMO-Timer, Belohnung ohne Leistung, Fortschrittsbalken ohne
+Nenner, Freigabe-Tore, die Arbeit blockieren. Spielmechanik darf
+professionelles Arbeiten nie verhindern oder verzoegern.
 
 ## Arbeitsweise (Anker-Schleife)
 
-1. Eine konkrete Referenzansicht wählen (die eigene Baseline
-   aus `factory/test/ui-baselines/` ist der Anker, nicht ein
-   fremdes Spiel).
-2. Die Ansicht in voller Treue bauen.
-3. Screenshot danebenlegen, Lücken benennen, schließen —
-   höchstens drei Runden; danach Abweichungen ehrlich offen
-   lassen statt sie wegzuerklären.
-4. Jede Zahl muss antippen können: Herkunft oder Trace öffnen.
-   Was das nicht kann, wird als unbekannt beschriftet.
+1. Anker ist die echte Runtime-Ausgabe: Snapshot und Ereignisse eines
+   Testlaufs mit Fake-LLM (keine echten Keys, kein Netz).
+2. Die Ansicht dagegen bauen: `factory/app/client/store.mjs` als reiner
+   Reducer (Node-Tests in `tests/ui/`), darueber `App.jsx` und `views.jsx`.
+3. Luecken benennen statt wegerklaeren: Node-Tests und `npm run build:ui`
+   belegen Reducer und Bundle, nicht das gerenderte Bild. Ein visueller
+   Browser-Check steht in Batch 2 noch aus und wird als offen gemeldet.
+4. Jede angezeigte Zahl muss auf ihre Herkunft zurueckfuehrbar sein (Job,
+   Deliverable, Progression oder Event). Was das nicht kann, ist ein Bug.
 
-Abnahme: Screenshot mit Manifest (Commit, Zeit, Hashes) aus
-`node factory/test/ui-evidence.mjs` plus lesbare Hauptaktion
-je Bildschirm. Grün allein ist kein Beweis.
+Abnahme: `node tests/run.mjs --scope ui` gruen, `npm run build:ui` gruen und
+eine ehrliche Liste der nicht geprueften Stellen (Browser-DOM, Anwenden auf
+einem frischen Zielbaum).

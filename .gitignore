@@ -15,7 +15,6 @@ artifacts/
 factory/keys.env
 factory/.env
 factory/.env.*
-!factory/.env.example
 factory/secrets/
 factory/data/
 factory/state/

@@ -1,0 +1,88 @@
+{
+  "mutants": [
+    {
+      "id": "ui.store.seq_gap_guard",
+      "file": "factory/app/client/store.mjs",
+      "find": "  if (event.seq > state.lastSeq + 1) return { ...state, needsResync: true }",
+      "replace": "  if (false) return { ...state, needsResync: true }",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.duplicate_guard",
+      "file": "factory/app/client/store.mjs",
+      "find": "  if (event.seq <= state.lastSeq) return state",
+      "replace": "  if (false) return state",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.unknown_event_counted",
+      "file": "factory/app/client/store.mjs",
+      "find": "  if (type === 'progression.level_up') return updateFigureLevel(next, payload)\n  return { ...next, skipped: (next.skipped || 0) + 1 }\n}",
+      "replace": "  if (type === 'progression.level_up') return updateFigureLevel(next, payload)\n  return next\n}",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.api.token_header",
+      "file": "factory/app/client/api.mjs",
+      "find": "    if (authToken) headers.authorization = `Bearer ${authToken}`",
+      "replace": "    if (false) headers.authorization = `Bearer ${authToken}`",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.api.error_code_from_body",
+      "file": "factory/app/client/api.mjs",
+      "find": "      error.code = data && typeof data.code === 'string' ? data.code : `http_${response.status}`",
+      "replace": "      error.code = `http_${response.status}`",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.api.fetch_required",
+      "file": "factory/app/client/api.mjs",
+      "find": "  if (typeof doFetch !== 'function') throw new Error('fetch fehlt: kein fetchImpl und kein globales fetch')",
+      "replace": "  if (false) throw new Error('fetch fehlt: kein fetchImpl und kein globales fetch')",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.sse.id_to_seq",
+      "file": "factory/app/client/sse.mjs",
+      "find": "        seq = /^\\d+$/.test(trimmed) ? Number(trimmed) : null",
+      "replace": "        seq = null",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.sse.empty_data_ignored",
+      "file": "factory/app/client/sse.mjs",
+      "find": "    if (!data) return",
+      "replace": "    if (false) return",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.payload_state_ignored",
+      "file": "factory/app/client/store.mjs",
+      "find": "    const label = typeof payload.state === 'string' && payload.state.trim() ? payload.state.trim() : JOB_STATE_BY_EVENT[type]",
+      "replace": "    const label = JOB_STATE_BY_EVENT[type]",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.completed_fallback_wrong",
+      "file": "factory/app/client/store.mjs",
+      "find": "  'job.completed': 'complete',",
+      "replace": "  'job.completed': 'completed',",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.refresh_hint_drops_delivery",
+      "file": "factory/app/client/store.mjs",
+      "find": "const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
+      "replace": "const SNAPSHOT_REFRESH_EVENTS = new Set(['job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.report_tests_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "    tests: (Array.isArray(source.tests) ? source.tests : []).map((entry) => ({",
+      "replace": "    tests: [].map((entry) => ({",
+      "scope": "ui"
+    }
+  ]
+}

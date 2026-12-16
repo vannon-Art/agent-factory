@@ -34,6 +34,11 @@ export const required = [
   'meta.runner.scope_without_match_exit1',
   'meta.runner.json_output',
   'meta.runner.human_lists_pass_and_fail',
+  'meta.runner.multi_scope_missing_exit1',
+  'meta.runner.cross_file_duplicate_exit1',
+  'meta.runner.dynamic_registration_fails',
+  'meta.runner.invalid_required_entries_exit1',
+  'meta.runner.json_failure_path',
 ]
 
 test('meta.runner.pass_exit0', () => {
@@ -137,4 +142,48 @@ test('meta.runner.human_lists_pass_and_fail', () => {
   includes(result.out, 'FAIL  meta.fx.mixed_fail — absichtlich kaputt')
   includes(result.out, '2 Dateien')
   includes(result.out, 'GATE fail')
+})
+
+test('meta.runner.multi_scope_missing_exit1', () => {
+  const result = run(['--tests-dir', fixture('scope'), '--scope', 'a', '--scope', 'gibt-es-nicht'])
+  eq(result.code, 1, output(result))
+  includes(result.out, 'keine Testdateien gefunden fuer Scope: gibt-es-nicht')
+  includes(result.out, 'GATE fail')
+  notOk(result.out.includes('PASS  meta.fx.scope_a'), 'ein fehlender Scope darf keinen gruenen Lauf erlauben')
+})
+
+test('meta.runner.cross_file_duplicate_exit1', () => {
+  const result = run(['--tests-dir', fixture('cross-duplicate')])
+  eq(result.code, 1, output(result))
+  includes(result.out, 'doppelte Fall-ID ueber Dateien: meta.fx.cross_doppelt')
+  includes(result.out, 'GATE fail')
+})
+
+test('meta.runner.dynamic_registration_fails', () => {
+  const result = run(['--tests-dir', fixture('dynamic')])
+  eq(result.code, 1, output(result))
+  includes(result.out, 'FAIL  meta.fx.dynamic_outer')
+  includes(result.out, 'gesperrt')
+  includes(result.out, 'GATE fail')
+})
+
+test('meta.runner.invalid_required_entries_exit1', () => {
+  const result = run(['--tests-dir', fixture('invalid-required')])
+  eq(result.code, 1, output(result))
+  includes(result.out, 'required enthaelt ungueltige IDs')
+  includes(result.out, 'GATE fail')
+})
+
+test('meta.runner.json_failure_path', () => {
+  const result = run(['--tests-dir', fixture('fail'), '--json'])
+  eq(result.code, 1, output(result))
+  const parsed = JSON.parse(result.out)
+  eq(parsed.ok, false)
+  eq(parsed.totals.failed, 1)
+  eq(parsed.files[0].ok, false)
+  const scoped = run(['--tests-dir', fixture('scope'), '--scope', 'a', '--scope', 'gibt-es-nicht', '--json'])
+  eq(scoped.code, 1, output(scoped))
+  const bad = JSON.parse(scoped.out)
+  eq(bad.ok, false)
+  ok(Array.isArray(bad.errors) && bad.errors.some((line) => line.includes('gibt-es-nicht')), 'JSON-Fehlerpfad muss errors nennen')
 })

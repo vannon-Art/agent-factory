@@ -1,6 +1,7 @@
 #!/bin/sh
-# Commit-Gate: offene Eskalationen blockieren den naechsten Commit, bis sie
-# normalisiert und ausdruecklich geloest sind. Die echten Suiten laufen in der
-# CI (Tests, LOC-Cap, Mutations-Gate) und lokal ueber `npm test`.
+# Commit-Gate: keine Geheimnisse (.env, keys.env, factory/secrets/) im
+# Git-Index; --normalize bleibt fuer Hook-Kompatibilitaet akzeptiert. Die
+# echten Suiten laufen in der CI (Tests, LOC-Cap, Mutations-Gate) und lokal
+# ueber `npm test`.
 set -e
 exec node devtools/gates/commit-gate.mjs --normalize

@@ -1,0 +1,18 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.llm.redact_disabled",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "  return raw.split(key).join('[redigiert]')",
+      "replace": "  return raw",
+      "scope": "runtime/llm-client.test.mjs"
+    },
+    {
+      "id": "runtime.llm.redact_after_slice",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "  const safe = redactKey(text, apiKey)",
+      "replace": "  const safe = redactKey(String(text ?? '').slice(0, 200), apiKey)",
+      "scope": "runtime/llm-client.test.mjs"
+    }
+  ]
+}

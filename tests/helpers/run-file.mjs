@@ -54,6 +54,10 @@ async function main() {
   }
 
   result.cases = await harness.__runAll()
+  const after = harness.__collect()
+  if (after.cases.length !== cases.length) {
+    result.errors.push('Testfaelle wurden waehrend des Laufs registriert')
+  }
   result.ok = result.errors.length === 0 && result.cases.every((entry) => entry.ok)
   emit(result)
 }

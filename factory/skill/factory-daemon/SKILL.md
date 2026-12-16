@@ -1,94 +1,117 @@
 ---
 name: factory-daemon
-description: Startet und benutzt den lokalen Factory-Daemon (MCP + HTTP + Web-Oberfläche) für Agentenjobs, Board-Kommunikation und Live-Trace. Immer verwenden, wenn Rollen sequenziell arbeiten, Handoffs weitergegeben, Tool-Calls/Reads getrackt oder offene Punkte im Agent-Board geklärt werden sollen.
+description: Startet und benutzt den lokalen Factory-Daemon (HTTP, SSE und gebaute Web-Oberflaeche) fuer Jobs, Missionen, Deliverables und Live-Ereignisse. Immer verwenden, wenn Rollen Jobs einreihen, Lieferungen pruefen, Ereignisse verfolgen oder die UI gegen die echte Runtime laufen soll.
 ---
 
 # Factory-Daemon
 
-Der Daemon läuft lokal auf `127.0.0.1:7717` (Host) oder im Container mit demselben Port.
-Er ist die einzige Instanz, die Jobs, Board und Trace führt. Also **zuerst starten,
-dann arbeiten**.
+Der Daemon ist ein einzelner Node-Prozess (`factory/api/main.mjs`). Er fuehrt
+Jobs und Missionen ueber die Runtime (`factory/runtime/`), speichert in
+`factory/data/runtime.db` und schreibt Ereignisse mit monotoner Sequenz nach
+`factory/data/runtime-events.jsonl`. Die alte `factory/data/factory.db` hat
+ein anderes Schema und wird nicht gelesen. Es gibt keinen separaten
+Tool-Server und keine Session-/Board-Endpunkte mehr.
 
-## Pflicht vor jeder Nutzung
+## Start
 
 ```bash
-node factory/server.mjs --ensure
+npm run build:ui     # baut factory/app nach factory/ui-dist (gitignored)
+npm start            # node factory/api/main.mjs, Adresse aus factory/config.json
 ```
 
-`--ensure` startet den Daemon detached, falls er nicht läuft, und wartet auf `/api/health`.
-Kein `npm install`, keine Abhängigkeiten, kein Git.
+`factory/config.json` liefert `host` (`127.0.0.1`) und `port` (7717), dazu
+`maxSteps`, `autonomy: 2` und Budgets. Geloggt wird nur die Adresse, nie ein
+Schluessel. Laufzeitdaten in `factory/data/`, Agenten-Workspace unter
+`FACTORY_WORKSPACE` (Default `factory/workspaces/default`).
 
-## Zugriff
+## Zugriff und Auth-Wand
 
-**MCP** (bevorzugt): Server `factory` starten mit
+- Ohne gesetztes `FACTORY_AUTH_TOKEN` ist die API auf Loopback
+  (`127.x`, `localhost`, `::1`) frei.
+- Ist `FACTORY_AUTH_TOKEN` gesetzt oder bindet `host` nicht auf Loopback,
+  gilt die Wand fuer jede `/api`-Route ausser `GET /api/health`.
+- Ein exponierter Host ohne Token startet gar nicht erst.
+- Token nur als Header senden: `Authorization: Bearer <token>` oder
+  `x-factory-token`; ein Query-Token wird abgelehnt. Die UI liest `?token=`
+  nur in die Adresszeile des Browsers und schickt es danach als Header.
+- Statische Dateien der UI (`/`, `/assets/...`) sind ohne Token ladbar, damit
+  die Oberflaeche starten kann; sie enthalten keine Geheimnisse.
 
-```json
-{ "mcpServers": { "factory": { "command": "node", "args": ["/pfad/zu/factory/mcp.mjs"] } } }
-```
+## Routen (Stand der Runtime)
 
-Verfügbar: `factory_status`, `factory_enqueue`, `factory_mission`, `factory_missions`, `factory_session`, `factory_job`, `factory_board_read`,
-`factory_board_ack`, `factory_board_post`, `factory_board_comment`, `factory_agents`,
-`factory_agent_spawn`, `factory_agent_retire`, `factory_role_swap`, `factory_trace`,
-`factory_route`, `factory_runs`, `factory_patches`.
+| Methode und Pfad | Zweck |
+|---|---|
+| `GET /api/health` | Lebenszeichen, immer frei |
+| `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt |
+| `GET /api/jobs`, `POST /api/jobs` | Jobs lesen / einreihen (`{role, goal, missionId?, stage?}`) |
+| `GET /api/jobs/:id`, `GET /api/jobs/:id/deliverable` | Job-Detail / Deliverable des Jobs |
+| `GET /api/deliverables` | alle Deliverables (mit `jobId`) |
+| `POST /api/deliverables/:id/apply` | Deliverable strikt auf den Workspace anwenden |
+| `GET /api/skills`, `GET /api/agents` | Skill-Bibliothek / Rollen-Fortschritt |
+| `GET /api/events?after=N` | Ereignisse als Liste |
+| `GET /api/events/stream?after=N` | SSE: Replay, Live-Teil, Ping alle 15 s; `after` groesser als `lastSeq` ergibt 400 |
 
-**HTTP** (Fallback): `GET /api/status`, `POST /api/jobs`, `POST /api/jobs/:id/release`,
-`POST /api/board`, `GET /api/events` (SSE), `GET /api/trace`, `GET /api/routing`,
-`GET /api/model-scores`, `GET /api/runs`, `GET /api/patches`, `POST /api/patches/plan`,
-`POST /api/patches/apply`, `GET/POST /api/missions`, `GET /api/missions/:id`, `GET/POST /api/sessions`,
-`GET /api/sessions/:id`, `POST /api/sessions/:id/close`, `POST /api/sessions/:id/swarm`.
-`swarm` akzeptiert `{hierarchical:true}`: dann startet ein Orchestrator-Job, der per
-`dispatch_job` (einzeln) oder `dispatch_jobs` (1–12 Jobs atomar) an
-`department-manager` → `team-lead` → Entwickler/QA delegiert.
-`POST /api/missions` startet die autonome Stufenfolge; der Heartbeat schiebt sie weiter und
-blockiert Push ohne Repo/Freigabe. Default B: im UI nur `orchestrator` wählbar.
-Ein Job auf eine geschlossene Session wird mit HTTP 400 abgewiesen, ein Schwarm mit 409.
+Fehler kommen als `{ error, code }`: 400 fuer ungueltige Eingaben (auch
+unbekannte Rolle oder Stufe), 401 ohne Token, 404 fuer Unbekanntes, 405 mit
+`allow`, 409 bei fehlgeschlagener Anwendung, 413 bei Body ueber 1 MB.
+`POST /api/jobs` reiht ein und startet den Tick als Mikrotask; die Runtime
+arbeitet die Queue sequenziell ab. Es gibt noch keinen HTTP-Endpunkt fuer
+Missionen; `createRuntime().submitMission({goal})` legt sie an und fuehrt sie
+ueber die sieben Stufen (`plan` → `plan-review` → `implement` →
+`adversarial-review` → `harden` → `final-gate` → `push`).
 
-**Patches** (Betreiberpfad, kein Modellrecht): `factory_patches` mit
-`{action: "list"|"plan"|"apply", id?, plan?}`. `plan` liefert einen Fingerabdruck,
-`apply` per MCP verlangt genau diesen **und** `FACTORY_PATCH_MCP_APPLY=1`; ohne
-`FACTORY_PATCH_ROOT` verweigert der Daemon den Lauf ohnehin. Die CLI kann
-zusaetzlich `verify`, `journals` und `rollback`.
+## Keys und Anbieter
 
-**Keys**: `GET /api/config` zeigt Quellen, `POST /api/config/key` schreibt ins Overlay,
-`POST /api/config/test` macht einen echten Call (Modelle + 1 Completion-Token). Der Chat-Call
-entscheidet ueber `valid`/`invalid`; `/models` allein beweist nichts. Werte nie loggen.
+- Eine Lookup-Logik (`factory/core/keys.mjs`): `FACTORY_KEYS_FILE` →
+  `factory/keys.env` → `factory/.env` → Root-`.env` → Default
+  `factory/keys.env`. Prozess-Umgebungsvariablen schlagen die Datei, jede
+  Abfrage liest frisch.
+- Format: explizite `NAME=wert`-Zeilen sind streng und haben Vorrang.
+  Freitext-Notizen werden tolerant auf bekannte Schluessel-Praefixe
+  durchsucht (`DUMP_PREFIXES`, mind. 12 Zeichen, max. 10 pro Pool).
+- Vorlage: `factory/keys.example`. Keys- und `.env`-Dateien nie lesen,
+  ausgeben, loggen oder committen; nach aussen gehen nur Metadaten (Name,
+  Quelle, Anzahl) ueber die Keys-Logik, nicht ueber die API.
+- Anbieterwahl: `factory/providers/index.json`, Overrides `FACTORY_PROVIDER`
+  und `FACTORY_MODEL`. Der erste Anbieter mit Key gewinnt; Anbieter ohne
+  `keyEnv` sind lokal. Aktuell wird nur der erste Key eines Pools genutzt
+  (keine Rotation, Batch-3-Punkt).
 
 ## Arbeitsregeln
 
-1. **Worker-Pool.** `config.workers` (1–8) bestimmt die Parallelitaet; Default 3. Jobs
-   werden atomar geclaimt. `config.workerRoles` kann die Queue auf Rollen begrenzen;
-   nicht freigegebene Jobs enden sichtbar als `blocked/98`, statt ewig zu warten.
-   Beim Spawn waehlt der Smart Router ein Modell und verteilt Agenten auf getrennte
-   Key-Pools; nach jedem Turn lernt `model_scores` Qualitaet und Verfuegbarkeit je
-   Aufgabenklasse, Provider und Modell. `GET /api/model-scores` zeigt den Stand.
-   `orchestrator` ist eine waehlbare Rolle und laeuft als **eine** persistente Instanz.
-   `dispatch_job` und `dispatch_jobs` sehen nur `orchestrator`, `department-manager`
-   und `team-lead`; Kind-Jobs tragen `parentId`, bleiben in derselben Session und
-   dürfen keine Ebene überspringen. Der Orchestrator implementiert nicht selbst.
-   Sessions (`/api/sessions`) buendeln Projekt, Batch und gewichteten Kontext. Der
-   fertige Prompt wird hart auf `contextMaxBytes` gekappt (`context.prompt`); in den
-   Prompt kommt nur ein Digest innerhalb des Byte-Budgets, nicht das Roharchiv.
-2. **Kontext aus dem Modell.** Jeder Job bekommt `role`, `task` und optional `context`;
-   der Deckel folgt dem Kontextfenster (Agnes 512K, NVIDIA bis 1M), nicht 120 KB.
-3. **Handoff** = neuer Job mit dem Ergebnis des Vorgängers als `context`.
-4. **Board statt Flüstern.** Jeder Contract braucht `board` mit `state`, `summary`,
-   `openTasks`, `knownIssues`, `checked` und `handoff`; `checked` akzeptiert
-   `orchestrator` (auch als `orchestrator.mjs`-Alias). Der nächste Prompt bekommt den
-   Status aller Agenten. Existieren fremde Statuszeilen, muss `checked` eine davon nennen;
-   erfundene Rollen werden abgelehnt. Denker/Atomizer liefern zusätzlich `scope` und `acceptance`.
-   Blocker als `factory_board_post`; `mentions` erzeugt Belege.
-   Lesen ist nicht Abrufen: `factory_board_read` holt, `factory_board_ack` bestätigt.
-   Eine Freigabe fuer einen laufenden Job geht per `POST /api/jobs/:id/release`; sie
-   erscheint im naechsten Tool-Zyklus, ein reiner Completion-Call bleibt ununterbrechbar.
-5. **Trace ist Beleg.** Jeder Tool-Call und jede Rollen-Anpassung landet in `/api/trace`.
-   `editor` darf als einzige Rolle schreiben; im Container verhindert das read-only Mount
-   den Schreibvorgang, der Fehler wird gemeldet.
-6. **Keine Secrets.** Der Daemon liest Schlüssel nur serverseitig. Nie in Prompts, Board
-   oder Trace schreiben.
+1. **Werkzeuge.** Der Turn kennt `list_files`, `read_file`, `write_file`
+   (`factory/runtime/tools.mjs`); geschrieben wird nur im Agenten-Workspace.
+   `factory/core/paths.mjs` sperrt `.git`, `.githooks`, `.env*`, `keys.env`
+   und `factory/secrets` gegen Schreiben; Pfadfehler gehen als Fehlertext an
+   das Modell.
+2. **Ergebnisvertrag.** Am Ende jedes Turns steht genau ein JSON-Objekt mit
+   `role`, `status`, `summary`, `evidence` und `board {state, summary,
+   openTasks, knownIssues, checked, handoff}`. Status: `complete`,
+   `complete_with_warnings`, `partial` (mit `missingInput`), `blocked` (mit
+   `blockedReason`), `invalid_input`/`invalid_output` (mit `reason`). Rollen
+   `orchestrator` braucht `scope` und `acceptance`, `crosscheck`/`evil-twin`
+   brauchen `verdict` und `findings`, `editor` `tests` und `changeReasons`.
+3. **Autonomie ohne Freigabeschleuse.** Kein Job wartet auf eine
+   menschliche Freigabe. Offene oder vertragsgescheiterte Laeufe werden
+   hoechstens bis Generation 3 fortgesetzt (`exit 95/96`).
+4. **Eine Skill-Engine.** Rollen und `factory/skill/**/*.md` speisen dieselbe
+   Engine (`factory/skills/`); der Matcher waehlt hoechstens drei Skills,
+   XP/Level haengen an derselben Skill-ID.
+5. **Ereignisse sind Beleg.** `job.assigned`, `job.started`, `job.completed`,
+   `job.waiting`, `job.blocked`, `job.failed`, `delivery.created`,
+   `delivery.applied`, `skill.activated`, `skill.learned`, `skill.upgraded`,
+   `progression.level_up` mit monotoner `seq`. Details stehen im Job oder
+   Deliverable, nicht im Ereignis.
+6. **Keine Secrets.** Schluessel nur serverseitig im Authorization-Header
+   des Anbieter-Calls; Fehlermeldungen redigieren den Key. Werte nie in
+   Prompts, Events, Deliverables oder Logs schreiben.
 
 ## Ergebnis lesen
 
-`exit 0` (Contract gültig), `95` (Contract ungültig), `96` (blocked/partial), `97` (Rolle
-unbekannt), `99` (Laufzeitfehler), `3` (kein nutzbarer Key in der Router-Kette; ein
-Provider ohne Key ist kein Kandidat). Details: `GET /api/jobs/<id>` → `contract`,
-`resultPreview`, `exit`, `error`.
+Exit-Codes (`factory/core/status.mjs`): `0` ok, `3` kein nutzbarer Key,
+`88` kein Ergebnis, `89` ungueltige Anfrage, `90` Anbieter nicht verfuegbar,
+`91` Key abgelehnt, `92` vor Start blockiert, `93` Kontextueberlauf,
+`94` Route erschoepft, `95` Vertrag ungueltig, `96` offen (`partial`/
+`blocked`), `97` Rolle unbekannt, `98` abgebrochen, `99` Laufzeitfehler.
+Details: `GET /api/jobs/<id>` liefert Job mit `state`, `exit`, `result`,
+`deliverable`.

@@ -1,10 +1,11 @@
-// Setzt `core.hooksPath` auf `.githooks`, damit das Pre-Push-Gate im Klon aktiv
-// ist. Laeuft als `prepare`: `npm ci` und `npm install` schalten das Gate damit
-// selbst ein. Vorher hing es an `postinstall` und an Handarbeit — ein Gate, das
-// niemand einschaltet, ist keins.
+// Setzt `core.hooksPath` auf `.githooks`, damit die Gates im Klon aktiv sind.
+// Aktivierung erfolgt manuell ueber `npm run hooks:install`; `package.json`
+// hat derzeit kein `prepare`-Skript, das dies automatisch bei `npm ci` oder
+// `npm install` einschaltet. Ein Gate, das niemand einschaltet, ist keins.
 //
-// Robust heisst: dieser Schritt bricht `npm ci` nie ab. Vier Faelle enden mit
-// Exit 0 und einer Zeile Grund — kein Git-Binary, kein Arbeitsbaum (Tarball ohne `.git`), ein fremder Wert in `core.hooksPath` (wird benannt, nicht
+// Robust heisst: dieser Schritt bricht nie ab. Vier Faelle enden mit Exit 0
+// und einer Zeile Grund — kein Git-Binary, kein Arbeitsbaum (Tarball ohne
+// `.git`), ein fremder Wert in `core.hooksPath` (wird benannt, nicht
 // ueberschrieben) und ein Schreibfehler. Angefasst wird nur die lokale Config
 // des Klons, nie `--global`.
 import { spawnSync } from 'node:child_process'

@@ -1,0 +1,250 @@
+import { useState } from 'react'
+import { CAST, figureForRole } from './cast.mjs'
+
+const STATE_LABEL = {
+  queued: 'wartet',
+  running: 'laeuft',
+  waiting: 'wartet auf Eingang',
+  blocked: 'blockiert',
+  completed: 'fertig',
+  failed: 'gescheitert',
+  complete: 'fertig',
+  complete_with_warnings: 'fertig mit Hinweis',
+  partial: 'teilweise',
+}
+
+export function figureName(role) {
+  const figure = figureForRole(role)
+  return figure ? figure.name : role || 'unbekannt'
+}
+
+function StateBadge({ state }) {
+  const value = String(state || 'unbekannt')
+  return <span className={`badge state-${value}`}>{STATE_LABEL[value] || value}</span>
+}
+
+export function QuestsView({ jobs, onCreate, busy }) {
+  const [role, setRole] = useState(CAST[2].role)
+  const [goal, setGoal] = useState('')
+  const canSubmit = !busy && goal.trim().length > 0
+
+  function submit(event) {
+    event.preventDefault()
+    if (!canSubmit) return
+    onCreate({ role, goal: goal.trim() })
+    setGoal('')
+  }
+
+  return (
+    <section className="quests">
+      <form className="quest-form card" onSubmit={submit}>
+        <h2>Neue Quest</h2>
+        <div className="form-row">
+          <label>
+            <span>Figur / Rolle</span>
+            <select value={role} onChange={(event) => setRole(event.target.value)}>
+              {CAST.map((figure) => (
+                <option key={figure.role} value={figure.role}>
+                  {figure.name} · {figure.role}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="grow">
+            <span>Auftrag</span>
+            <textarea
+              value={goal}
+              rows={2}
+              placeholder="Was soll die Figur im Workspace tun?"
+              onChange={(event) => setGoal(event.target.value)}
+            />
+          </label>
+          <button type="submit" className="primary" disabled={!canSubmit}>
+            {busy ? 'Sendet …' : 'Quest ausrufen'}
+          </button>
+        </div>
+      </form>
+
+      <div className="list-head">
+        <h2>Quests</h2>
+        <span className="count">{jobs.length}</span>
+      </div>
+      {jobs.length === 0 ? (
+        <p className="empty">Noch keine Quest. Stelle eine Aufgabe und die Werkstatt legt los.</p>
+      ) : (
+        <ul className="card-list">
+          {jobs.map((job) => {
+            const figure = figureForRole(job.role)
+            const accent = figure ? figure.accent : '#8b93a7'
+            return (
+              <li key={job.id} className="card quest-card" style={{ '--accent': accent }}>
+                <div className="quest-head">
+                  <span className="figure-chip" style={{ '--accent': accent }}>
+                    <span className="orb" aria-hidden="true" />
+                    {figureName(job.role)}
+                    <small>{job.role}</small>
+                  </span>
+                  <StateBadge state={job.state} />
+                </div>
+                <p className="quest-goal">{job.goal || 'Auftrag wird geladen …'}</p>
+                <div className="meta">
+                  <code>{job.id}</code>
+                  {Number.isInteger(job.exit) ? <span>Exit {job.exit}</span> : null}
+                  {job.stage ? <span>Stufe {job.stage}</span> : null}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+export function FiguresView({ figures }) {
+  const known = new Set(CAST.map((figure) => figure.role))
+  const extras = Object.keys(figures || {}).filter((role) => !known.has(role))
+
+  return (
+    <section className="figures">
+      <div className="figure-grid">
+        {CAST.map((figure) => {
+          const progress = figures?.[figure.role]
+          const skills = progress ? Object.entries(progress.skills || {}) : []
+          return (
+            <article key={figure.id} className="card figure-card" style={{ '--accent': figure.accent }}>
+              <div className="figure-top">
+                <span className="orb big" aria-hidden="true" />
+                <div>
+                  <h3>{figure.name}</h3>
+                  <p className="role">{figure.role} · {figure.perspective}</p>
+                </div>
+              </div>
+              <div className="stats">
+                <span className="stat"><strong>Level {progress?.level ?? 1}</strong></span>
+                <span className="stat">{progress?.xp ?? 0} XP</span>
+              </div>
+              {skills.length === 0 ? (
+                <p className="empty small">Noch keine Skill-Spuren. Arbeit an einer Quest bringt XP.</p>
+              ) : (
+                <ul className="skills">
+                  {skills.map(([skillId, skill]) => (
+                    <li key={skillId}>
+                      <span>{skillId}</span>
+                      <span className="skill-meta">Lv {skill.level} · {skill.xp} XP</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          )
+        })}
+      </div>
+      {extras.length > 0 ? (
+        <div className="card extras">
+          <h3>Weitere Rollen mit Fortschritt</h3>
+          <ul className="skills">
+            {extras.map((role) => {
+              const progress = figures[role]
+              const skills = Object.entries(progress?.skills || {})
+              return (
+                <li key={role}>
+                  <span>{role} · Level {progress.level ?? 1}</span>
+                  <span className="skill-meta">{progress.xp ?? 0} XP · {skills.length} Skill(s)</span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+export function LootView({ loot, onApply, applying, feedback }) {
+  const items = [...(loot || [])].reverse()
+  return (
+    <section className="loot">
+      <div className="list-head">
+        <h2>Beute</h2>
+        <span className="count">{items.length}</span>
+      </div>
+      {items.length === 0 ? (
+        <p className="empty">Noch keine Lieferung. Sobald ein Lauf Dateien aendert, erscheint hier Patch und Bericht.</p>
+      ) : (
+        <ul className="card-list">
+          {items.map((item) => {
+            const report = item.report || {}
+            const tests = Array.isArray(report.tests) ? report.tests : []
+            const risks = Array.isArray(report.risks) ? report.risks : []
+            const nextActions = Array.isArray(report.nextActions) ? report.nextActions : []
+            return (
+              <li key={item.id} className="card loot-card">
+                <div className="loot-head">
+                  <div>
+                    <code>{item.id}</code>
+                    {item.jobId ? <span className="muted"> · Quest {item.jobId}</span> : null}
+                  </div>
+                  <StateBadge state={item.status} />
+                </div>
+                {item.summary ? <p className="loot-summary">{item.summary}</p> : null}
+                {Array.isArray(item.files) && item.files.length > 0 ? (
+                  <div className="files">
+                    {item.files.map((file) => <code key={file}>{file}</code>)}
+                  </div>
+                ) : null}
+                {tests.length > 0 ? (
+                  <div className="loot-report">
+                    <h4>Belege</h4>
+                    <ul className="report-tests">
+                      {tests.map((entry, index) => (
+                        <li key={`${entry.name || 'test'}-${index}`}>
+                          <span className={`badge test-${entry.status || 'unknown'}`}>{entry.status || 'unbekannt'}</span>
+                          <span>{entry.name || 'Test'}</span>
+                          {entry.evidence ? <span className="muted"> · {entry.evidence}</span> : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {risks.length > 0 ? (
+                  <div className="loot-report">
+                    <h4>Risiken</h4>
+                    <ul>
+                      {risks.map((risk, index) => <li key={index}>{risk}</li>)}
+                    </ul>
+                  </div>
+                ) : null}
+                {nextActions.length > 0 ? (
+                  <div className="loot-report">
+                    <h4>Naechste Schritte</h4>
+                    <ul>
+                      {nextActions.map((action, index) => <li key={index}>{action}</li>)}
+                    </ul>
+                  </div>
+                ) : null}
+                {item.patch ? (
+                  <details>
+                    <summary>Patch ansehen</summary>
+                    <pre>{item.patch}</pre>
+                  </details>
+                ) : null}
+                <div className="loot-actions">
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={item.applied || applying === item.id}
+                    onClick={() => onApply(item.id)}
+                  >
+                    {item.applied ? 'Angewendet' : applying === item.id ? 'Wendet an …' : 'Anwenden'}
+                  </button>
+                  {feedback?.[item.id] ? <span className="feedback">{feedback[item.id]}</span> : null}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
