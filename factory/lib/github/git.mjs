@@ -16,7 +16,7 @@ export function gitAuthArgs(token) {
   return ['-c', `http.extraheader=AUTHORIZATION: basic ${basic}`]
 }
 
-export async function git(args, cwd, { allowFailure = false, timeoutMs = 120000, env = {} } = {}) {
+export async function git(args, cwd, { allowFailure = false, timeoutMs = 120000, env = {}, trim = true } = {}) {
   try {
     const { stdout, stderr } = await execFileAsync('git', args, {
       cwd,
@@ -26,7 +26,11 @@ export async function git(args, cwd, { allowFailure = false, timeoutMs = 120000,
       maxBuffer: 32 * 1024 * 1024,
       encoding: 'utf8',
     })
-    return { ok: true, stdout: String(stdout || '').trim(), stderr: String(stderr || '').trim() }
+    // `trim: false` gehoert dem Aufrufer (Patch-Diff): Ein getrimmter Diff
+    // verliert seine letzte Zeile/End-Newline, und git apply meldet den
+    // ansonsten gueltigen Patch als korrupt. Default bleibt trimmen,
+    // weil alle anderen Aufrufer die kurze Stdout-Form erwarten.
+    return { ok: true, stdout: trim ? String(stdout || '').trim() : String(stdout || ''), stderr: String(stderr || '').trim() }
   } catch (error) {
     const output = {
       ok: false,
