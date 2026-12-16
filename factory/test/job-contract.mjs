@@ -444,6 +444,44 @@ addJob('job-synthetic-manager', 'department-manager', { parent: 'job-stage-3', s
       ? [] : [`truncated=${entry?.taskTruncated} length=${entry?.taskLength}`])
 }
 
+// Job-Detail: Schritt-Zeitleiste aus Events + Diff gegen HEAD im gebundenen Arbeitsbaum.
+{
+  const { jobDetail } = await import('../lib/orchestrator/api/board.mjs')
+  const { execFileSync } = await import('node:child_process')
+  const { mkdtempSync, writeFileSync } = await import('node:fs')
+  const repoDir = mkdtempSync(path.join(dir, 'diffrepo-'))
+  const git = (...args) => execFileSync('git', ['-C', repoDir, ...args], { encoding: 'utf8' })
+  git('init', '-q')
+  git('config', 'user.email', 'test@local')
+  git('config', 'user.name', 'Test')
+  writeFileSync(path.join(repoDir, 'a.txt'), 'alt\n')
+  git('add', '.')
+  git('-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'start')
+  writeFileSync(path.join(repoDir, 'a.txt'), 'neu\n')
+  writeFileSync(path.join(repoDir, 'neu.txt'), 'frisch\n')
+  run(
+    `INSERT INTO github_repos (id, full_name, default_branch, local_path, connected_at)
+     VALUES ('repo-diff-test', 'test/diffrepo', 'main', ?, ?)`,
+    repoDir, at,
+  )
+  run(`INSERT INTO events (at, type, data) VALUES (?, 'tool.call', ?)`,
+    at, JSON.stringify({ jobId: 'job-diff-1', werkzeug: 'write_file', ziel: 'a.txt', ok: true }))
+  run(`INSERT INTO events (at, type, data) VALUES (?, 'tool.call', ?)`,
+    at, JSON.stringify({ jobId: 'job-diff-1', werkzeug: 'shell', ziel: '', ok: true }))
+  addJob('job-diff-1', 'editor', { state: 'complete', exit: 0 })
+  run(`UPDATE jobs SET repo_id = 'repo-diff-test' WHERE id = 'job-diff-1'`)
+  const detail = jobDetail('job-diff-1')
+  check('detail.steps_from_events',
+    Array.isArray(detail?.steps) && detail.steps.length === 2 && detail.steps[0].kind === 'Aendern' && detail.steps[0].ziel === 'a.txt' && detail.steps[1].kind === 'Shell'
+      ? [] : [JSON.stringify(detail?.steps || null)])
+  check('detail.diff_against_head',
+    detail?.diff?.stat?.includes('a.txt') && String(detail?.diff?.text || '').includes('+neu') && (detail?.diff?.untracked || []).some((n) => n.startsWith('neu.txt'))
+      ? [] : [JSON.stringify(detail?.diff || null)])
+  check('detail.attempts_present',
+    detail?.attempts && detail.attempts.continuations === 0 && detail.attempts.replaces === null
+      ? [] : [JSON.stringify(detail?.attempts || null)])
+}
+
 let failed = 0
 for (const result of results) {
   if (result.ok) console.log(`PASS  ${result.name}${result.detail ? ` — ${result.detail}` : ''}`)

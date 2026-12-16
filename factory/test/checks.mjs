@@ -1498,6 +1498,9 @@ export const REQUIRED = {
     "shape.rename_small",
   ],
   "jobContract": [
+    "detail.attempts_present",
+    "detail.diff_against_head",
+    "detail.steps_from_events",
     "dispatch.batch_context_is_identity",
     "dispatch.blocked_repair_auto_with_optin",
     "dispatch.blocked_repair_via_dispatch",

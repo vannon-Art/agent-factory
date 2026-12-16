@@ -135,6 +135,11 @@ function LockedRow({ job, reason, selected = false, onSelect = null }) {
   const elapsedText = (group === 'laeuft' || group === 'blockiert') && elapsedSec !== null
     ? (group === 'laeuft' ? 'läuft' : 'blockiert') + ' seit ' + Math.floor(elapsedSec / 60) + ':' + String(elapsedSec % 60).padStart(2, '0') + ' · gestartet ' + (shortTime(job.startedAt || job.createdAt) || 'unbekannt')
     : null
+  const durMs = Date.parse(job.finishedAt || '') - Date.parse(job.startedAt || '')
+  const durText = Number.isFinite(durMs) && durMs >= 0 && job.finishedAt
+    ? 'Dauer ' + Math.floor(durMs / 60000) + ':' + String(Math.floor((durMs % 60000) / 1000)).padStart(2, '0') + ' Min'
+    : null
+  const metaText = [durText, job.replacesJobId ? 'Fortsetzung eines Jobs' : null].filter(Boolean).join(' · ') || null
   return (
     <li className={'n-quest-row is-locked' + (selected ? ' is-selected' : '')}>
       <div className="n-quest-head" onClick={() => onSelect?.(selected ? null : job.id)} title="Auftrag in der Bühne hervorheben">
@@ -145,6 +150,7 @@ function LockedRow({ job, reason, selected = false, onSelect = null }) {
       <p className="n-locked-text">{taskText.length > 200 ? taskText.slice(0, 200).trimEnd() + '…' : taskText}</p>
       <small>{reason} — der Text bleibt unveränderlich; Steuern läuft über die Knöpfe.</small>
       {elapsedText ? <small className="n-run-elapsed">{elapsedText}</small> : null}
+      {metaText ? <small className="n-run-elapsed">{metaText}</small> : null}
       {reasonLine ? <small className="n-run-reason">{reasonLine}</small> : null}
       <small>{nextStep}</small>
       <div className="n-row">
@@ -268,6 +274,16 @@ function JobDetailPanel({ jobId }) {
         <>
           <p><b>Ergebnis-Auszug</b> <small>aus der Runtime</small></p>
           <pre>{data.resultPreview.slice(0, 900)}</pre>
+        </>
+      ) : null}
+      {data.diff ? (
+        <>
+          <p><b>Diff</b> <small>gegen HEAD im gebundenen Arbeitsbaum</small></p>
+          {data.diff.stat ? <pre>{data.diff.stat}</pre> : null}
+          {Array.isArray(data.diff.untracked) && data.diff.untracked.length ? (
+            <p className="n-card-note">Neue Dateien (nicht im Diff): {data.diff.untracked.join(', ')}</p>
+          ) : null}
+          {data.diff.text ? <pre>{data.diff.text.slice(0, 6000)}</pre> : <p className="n-card-note">Keine getrackten Änderungen gegen HEAD.</p>}
         </>
       ) : null}
     </div>

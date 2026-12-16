@@ -1,5 +1,8 @@
 // Board- und Lese-API: Thread-Post, Boardzustand, Lauf- und Aktenansicht,
 // Skill-Outjob. Alles hier liest; der einzige Schreibpfad ist das Einreihen.
+import { execFileSync } from 'node:child_process'
+import { existsSync, statSync } from 'node:fs'
+import path from 'node:path'
 import { all, get } from '../../db.mjs'
 import { trace } from '../../trace.mjs'
 import { jobFromRow } from '../../records.mjs'
@@ -61,6 +64,31 @@ function jobStepsAndAttempts(id, replacesJobId) {
   return { steps, attempts: { replaces: replacesJobId || null, continuations } }
 }
 
+// Diff-Sicht fuer repo-gebundene Jobs: was der Arbeitsbaum gegen HEAD
+// veraendert hat (Stat + gecappter Text) plus neue, noch ungetrackte
+// Dateien als Namen. Nur lesend, nur wenn der Baum existiert — sonst
+// ehrlich null statt einer erfundenen Leere.
+function jobDiffFor(row) {
+  if (!row?.repo_id) return null
+  const repo = get('SELECT local_path FROM github_repos WHERE id = ?', row.repo_id)
+  const local = repo?.local_path ? path.resolve(repo.local_path) : ''
+  if (!local || !existsSync(path.join(local, '.git'))) return null
+  const git = (args) => execFileSync('git', ['-C', local, ...args], { encoding: 'utf8', timeout: 5000 }).trim()
+  try {
+    const stat = git(['diff', '--stat', 'HEAD']) || null
+    const text = stat ? git(['diff', 'HEAD']).slice(0, 6000) || null : null
+    const untracked = git(['ls-files', '--others', '--exclude-standard'])
+      .split('\n').filter(Boolean).slice(0, 20)
+      .map((name) => {
+        try { return `${name} (${statSync(path.join(local, name)).size} Byte)` } catch { return name }
+      })
+    if (!stat && !untracked.length) return { stat: null, text: null, untracked: [] }
+    return { stat, text, untracked }
+  } catch {
+    return null
+  }
+}
+
 function jobDetailInStore(id) {
   const row = get('SELECT * FROM jobs WHERE id = ?', id)
   if (!row) return null
@@ -93,6 +121,7 @@ function jobDetailInStore(id) {
     leaseUntil: row.lease_until ?? null,
     steps,
     attempts,
+    diff: jobDiffFor(row),
     children,
     mission: mission ? { id: mission.id, revision: mission.revision, stage: mission.stage, state: mission.state } : null,
     escalation: escalation
