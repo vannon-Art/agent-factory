@@ -49,18 +49,45 @@ function splitList(value) {
   return String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean)
 }
 
+// Logische Zeilen: BOM weg, CRLF tolerieren, Fortsetzung mit Backslash am
+// Zeilenende anhaengen (Kommentarzeilen werden nicht fortgesetzt). Die
+// Zeilennummer bleibt die Startzeile fuer klare Fehlermeldungen.
+function logicalLines(text) {
+  const raw = String(text ?? '').replace(/^\uFEFF/, '').split(/\r?\n/)
+  const out = []
+  for (let index = 0; index < raw.length; index += 1) {
+    const line = index + 1
+    let body = raw[index]
+    let guard = 0
+    while (!body.trim().startsWith('#') && /\\$/.test(body) && index + 1 < raw.length && guard < 100) {
+      body = body.slice(0, -1) + raw[index + 1].trim()
+      index += 1
+      guard += 1
+    }
+    out.push({ line, body })
+  }
+  return out
+}
+
 function decodeValue(raw, file, line) {
   const text = raw.trim()
   if (!text) return []
   const first = text[0]
   if (first === '"' || first === "'") {
-    if (text.length < 2 || text[text.length - 1] !== first) {
+    const end = text.lastIndexOf(first)
+    const rest = end > 0 ? text.slice(end + 1).trim() : ''
+    const comment = end > 0 && (rest === '' || (rest.startsWith('#') && /\s/.test(text[end + 1] ?? '')))
+    if (end < 1 || !comment) {
       throw new KeysError(`Keys-Datei ${file}, Zeile ${line}: Anfuehrungszeichen nicht geschlossen`, { file, line })
     }
-    const inner = text.slice(1, -1)
+    const inner = text.slice(1, end)
     return inner ? [inner] : []
   }
-  return splitList(text)
+  // Inline-Kommentar nur nach Leerzeichen; a#b bleibt ein Wert.
+  if (text.startsWith('#')) return []
+  const marker = text.search(/\s#/)
+  const value = marker >= 0 ? text.slice(0, marker).trim() : text
+  return splitList(value)
 }
 
 // Notiz-Dateien tragen Schluessel oft als Freitext ohne "NAME=wert". Bekannte
@@ -103,10 +130,10 @@ function collectDumpTokens(line, target) {
 export function parseKeys(text, { file = 'keys.env', loose = false } = {}) {
   const entries = Object.create(null)
   const dumped = Object.create(null)
-  const lines = String(text ?? '').split(/\r?\n/)
+  const lines = logicalLines(text)
   for (let index = 0; index < lines.length; index += 1) {
-    const line = index + 1
-    let body = lines[index].trim()
+    const line = lines[index].line
+    let body = lines[index].body.trim()
     if (!body || body.startsWith('#')) continue
     body = body.replace(/^export\s+/, '')
     const eq = body.indexOf('=')

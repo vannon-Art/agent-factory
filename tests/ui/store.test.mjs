@@ -24,6 +24,9 @@ export const required = [
   'ui.store.event_state_from_payload',
   'ui.store.needs_refresh_after_delivery',
   'ui.store.snapshot_keeps_report_evidence',
+  'ui.store.snapshot_applies_persisted_state',
+  'ui.store.delivery_applied_event_fields',
+  'ui.store.delivery_applied_refreshes_and_persists',
 ]
 
 function idle(seq = 0) {
@@ -35,6 +38,7 @@ test('ui.store.initial_state', () => {
   eq(state.lastSeq, 0)
   eq(state.needsResync, false)
   eq(state.connected, false)
+  eq(state.applyReady, true)
   eq(state.jobs, {})
   eq(state.order, [])
   eq(state.loot, {})
@@ -68,6 +72,9 @@ test('ui.store.snapshot_builds_state', () => {
   eq(state.loot.d1.summary, 'Fertig geliefert.')
   eq(state.loot.d1.files, ['a.txt'])
   eq(state.loot.d1.applied, false)
+  eq(state.loot.d1.appliedAt, null)
+  eq(state.loot.d1.appliedTo, null)
+  eq(state.applyReady, true)
   eq(state.figures.editor.xp, 60)
   eq(state.figures.editor.level, 1)
   eq(state.figures.editor.skills['diff-guard'], { xp: 40, level: 2 })
@@ -254,6 +261,72 @@ test('ui.store.snapshot_keeps_report_evidence', () => {
   })
   eq(bare.loot.d2.report, { summary: '', tests: [], risks: [], nextActions: [] })
   eq(bare.loot.d2.summary, '')
+})
+
+test('ui.store.snapshot_applies_persisted_state', () => {
+  const snapshot = {
+    lastSeq: 4,
+    apply: { ready: false },
+    jobs: [],
+    deliverables: [
+      { id: 'd1', jobId: 'j1', status: 'complete', files: ['a.txt'], applied: true, appliedAt: '2026-12-16T10:00:00.000Z', appliedTo: 'factory/targets/default' },
+      { id: 'd2', jobId: 'j2', status: 'partial', applied: false, appliedAt: '   ', appliedTo: '' },
+    ],
+    progression: [],
+  }
+  const state = applySnapshot(idle(0), snapshot)
+  eq(state.applyReady, false)
+  eq(state.loot.d1.applied, true)
+  eq(state.loot.d1.appliedAt, '2026-12-16T10:00:00.000Z')
+  eq(state.loot.d1.appliedTo, 'factory/targets/default')
+  eq(state.loot.d2.applied, false)
+  eq(state.loot.d2.appliedAt, null)
+  eq(state.loot.d2.appliedTo, null)
+  eq(applySnapshot(state, { ...snapshot, apply: { ready: true } }).applyReady, true)
+  eq(applySnapshot(state, { ...snapshot, apply: undefined }).applyReady, true)
+})
+
+test('ui.store.delivery_applied_event_fields', () => {
+  let state = idle(10)
+  state = applyEvent(state, { seq: 11, type: 'delivery.created', jobId: 'j1', payload: { deliveryId: 'dlv-1', status: 'complete' } })
+  state = applyEvent(state, {
+    seq: 12, type: 'delivery.applied', jobId: 'j1',
+    payload: { deliveryId: 'dlv-1', appliedAt: '2026-12-16T11:00:00.000Z', target: 'factory/targets/e2e' },
+  })
+  eq(state.loot['dlv-1'].applied, true)
+  eq(state.loot['dlv-1'].appliedAt, '2026-12-16T11:00:00.000Z')
+  eq(state.loot['dlv-1'].appliedTo, 'factory/targets/e2e')
+  state = applyEvent(state, { seq: 13, type: 'delivery.created', jobId: 'j2', payload: { deliveryId: 'dlv-2', status: 'complete' } })
+  state = applyEvent(state, {
+    seq: 14, type: 'delivery.applied', jobId: 'j2',
+    payload: { deliveryId: 'dlv-2', appliedTo: 'override-pfad', appliedAt: 12 },
+  })
+  eq(state.loot['dlv-2'].appliedTo, 'override-pfad')
+  eq(Object.prototype.hasOwnProperty.call(state.loot['dlv-2'], 'appliedAt'), false)
+})
+
+test('ui.store.delivery_applied_refreshes_and_persists', () => {
+  eq(needsSnapshotRefresh({ type: 'delivery.applied' }), true)
+  const event = {
+    seq: 6, type: 'delivery.applied', jobId: 'j1',
+    payload: { deliveryId: 'dlv-1', appliedAt: '2026-12-16T11:00:00.000Z', target: 'factory/targets/e2e' },
+  }
+  let state = applyEvent(idle(5), event)
+  eq(state.needsResync, false)
+  eq(state.loot['dlv-1'].applied, true)
+  state = applySnapshot(state, {
+    lastSeq: 6,
+    apply: { ready: true },
+    jobs: [],
+    deliverables: [{
+      id: 'dlv-1', jobId: 'j1', status: 'complete', applied: true,
+      appliedAt: '2026-12-16T11:00:00.000Z', appliedTo: 'factory/targets/e2e',
+    }],
+    progression: [],
+  })
+  eq(state.loot['dlv-1'].applied, true)
+  eq(state.loot['dlv-1'].appliedAt, '2026-12-16T11:00:00.000Z')
+  eq(state.loot['dlv-1'].appliedTo, 'factory/targets/e2e')
 })
 
 test('ui.store.connected_flag', () => {

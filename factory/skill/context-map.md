@@ -22,29 +22,14 @@ Sammle genau den Projektkontext, den ein nachfolgender Agent für eine konkrete 
 - Offensichtliche Tippfehler in Datei-/Modulnamen anhand des Repository-Baums korrigieren, wenn eindeutig.
 
 ## Verbindliches Ausgabeformat
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
+`summary`, `evidence` und `board` wie in `output-contract.md`. Kein
+Markdown-Format als Pflichtausgabe.
 
-## Status
-`complete` | `partial` | `blocked`
-
-## Aufgabenbezug
-Welcher Teil des Systems ist für den Auftrag relevant?
-
-## Dateikarte
-| Datei | Zweck | Relevanz | Geprüft |
-|---|---|---|---|
-| `pfad/datei` | ... | direkt/indirekt | vollständig/teilweise |
-
-## Bindende Verträge und Fakten
-- Aussage — `pfad/datei:zeile`
-
-## Abhängigkeiten und Datenfluss
-- Quelle → Beziehung → Ziel — Beleg
-
-## Tests und vorhandene Verifikation
-- Test/Befehl — was er tatsächlich abdeckt — Fundstelle
-
-## Risiken und Kopplungen
-- ...
-
-## Nicht geprüft / offene Lücken
-- ...
+- `summary`: Aufgabenbezug und wichtigste Erkenntnis in belegten Sätzen.
+- Optionale Zusatzfelder: `files` (Liste `{path, purpose, relevance,
+  checked}`), `facts` (Array), `dependencies` (Array), `tests` (Array),
+  `risks` (Array) und `gaps` (Array).
+- `status`: `complete`, `complete_with_warnings`, `partial` (mit
+  `missingInput`), `blocked` (mit `blockedReason`), `invalid_input`,
+  `invalid_output`.

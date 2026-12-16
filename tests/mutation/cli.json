@@ -1,0 +1,46 @@
+{
+  "mutants": [
+    {
+      "id": "cli.summary.ok_ignores_apply_errors",
+      "file": "factory/cli/mission.mjs",
+      "find": "    ok: mission.state === 'done' && applyErrors.length === 0,",
+      "replace": "    ok: mission.state === 'done',",
+      "scope": "cli"
+    },
+    {
+      "id": "cli.apply.loop_skips_deliverables",
+      "file": "factory/cli/mission.mjs",
+      "find": "        .filter((job) => job.missionId === missionId && job.deliverable && job.deliverable.applied !== true)",
+      "replace": "        .filter(() => false)",
+      "scope": "cli"
+    },
+    {
+      "id": "cli.args.unknown_option_accepted",
+      "file": "factory/cli/mission.mjs",
+      "find": "    if (!valued.has(arg)) throw new Error(`unbekannte Option: ${arg}`)",
+      "replace": "    if (false) throw new Error(`unbekannte Option: ${arg}`)",
+      "scope": "cli"
+    },
+    {
+      "id": "cli.args.goal_not_required",
+      "file": "factory/cli/mission.mjs",
+      "find": "  if (!options.goal) throw new Error('--goal fehlt')",
+      "replace": "  if (false) throw new Error('--goal fehlt')",
+      "scope": "cli"
+    },
+    {
+      "id": "cli.summary.apikey_field_leaks",
+      "file": "factory/cli/mission.mjs",
+      "find": "  return Object.keys(out).length > 0 ? out : null\n}",
+      "replace": "  out.apiKey = provider.apiKey ?? null\n  return Object.keys(out).length > 0 ? out : null\n}",
+      "scope": "cli"
+    },
+    {
+      "id": "cli.apply.target_dropped",
+      "file": "factory/cli/mission.mjs",
+      "find": "            target: result?.target ?? null, appliedAt: result?.appliedAt ?? null,",
+      "replace": "            target: null, appliedAt: result?.appliedAt ?? null,",
+      "scope": "cli"
+    }
+  ]
+}

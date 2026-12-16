@@ -24,6 +24,13 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
     ? path.resolve(root, env.FACTORY_WORKSPACE)
     : path.join(root, 'factory', 'workspaces', 'default')
   fs.mkdirSync(workspaceRoot, { recursive: true })
+  // Getrenntes Anwendungsziel: nie der Agenten-Workspace. Ein explizit
+  // gesetztes Ziel wird nicht angelegt; der Operator liefert dort den Basisstand.
+  const configuredApply = String(env.FACTORY_APPLY_DIR ?? '').trim()
+  const applyDir = configuredApply
+    ? path.resolve(root, configuredApply)
+    : path.join(root, 'factory', 'targets', 'default')
+  if (!configuredApply) fs.mkdirSync(applyDir, { recursive: true })
   // Eigene Dateinamen: eine alte factory.db aus Legacy-Zeiten hat ein anderes
   // Schema und darf den neuen Start nicht vergiften.
   const store = createStore({ file: path.join(dataDir, 'runtime.db') })
@@ -41,12 +48,13 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
     workspace,
     env,
     root,
+    applyDir,
     rolesDir: path.join(root, 'factory', 'roles'),
   })
   const auth = createAuthWall({ token: env.FACTORY_AUTH_TOKEN, host: config.host })
   const api = createApiServer({ runtime, auth, staticDir: path.join(root, 'factory', 'ui-dist') })
   await api.start({ port: config.port, host: config.host })
-  return { api, runtime, store, eventLog, config, workspaceRoot }
+  return { api, runtime, store, eventLog, config, workspaceRoot, applyDir }
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)

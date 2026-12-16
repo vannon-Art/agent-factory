@@ -10,8 +10,8 @@
     {
       "id": "runtime.providers.model_override_ignored",
       "file": "factory/runtime/providers.mjs",
-      "find": "      return { provider, model: wantedModel || provider.defaultModel, apiKey: found.apiKey, keyName: found.keyName }",
-      "replace": "      return { provider, model: provider.defaultModel, apiKey: found.apiKey, keyName: found.keyName }",
+      "find": "      return { provider, model: wantedModel || provider.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }",
+      "replace": "      return { provider, model: provider.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }",
       "scope": "runtime"
     },
     {
@@ -24,15 +24,15 @@
     {
       "id": "runtime.providers.whitespace_key_used",
       "file": "factory/runtime/providers.mjs",
-      "find": "      const found = values.map((entry) => String(entry ?? '').trim()).find(Boolean)",
-      "replace": "      const found = String(values[0] ?? '')",
+      "find": "      const apiKey = String(entry ?? '').trim()",
+      "replace": "      const apiKey = String(entry ?? '')",
       "scope": "runtime"
     },
     {
       "id": "runtime.providers.string_key_not_trimmed",
       "file": "factory/runtime/providers.mjs",
-      "find": "    if (typeof values === 'string' && values.trim()) return { apiKey: values.trim(), keyName: name }",
-      "replace": "    if (typeof values === 'string' && values.trim()) return { apiKey: values, keyName: name }",
+      "find": "      if (!apiKey || seen.has(apiKey)) continue",
+      "replace": "      if (!apiKey) continue",
       "scope": "runtime"
     },
     {
@@ -188,6 +188,188 @@
       "find": "  'Werkzeuge: list_files, read_file, write_file. Schreibe Dateien ueber write_file, bevor du den Vertrag lieferst; Rollen ohne Schreibrecht rufen write_file nicht auf.',",
       "replace": "  'Werkzeuge: list_files, read_file.',",
       "scope": "runtime"
+    },
+    {
+      "id": "runtime.providers.multi_slot_cut",
+      "scope": "runtime",
+      "file": "factory/runtime/providers.mjs",
+      "find": "  for (const name of names) {",
+      "replace": "  for (const name of names.slice(0, 1)) {"
+    },
+    {
+      "id": "runtime.providers.candidate_order_reversed",
+      "scope": "runtime",
+      "file": "factory/runtime/providers.mjs",
+      "find": "  return out\n}",
+      "replace": "  return out.reverse()\n}"
+    },
+    {
+      "id": "runtime.turn.rotation_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "        if (!isRetryableProviderError(error) || index === candidates.length - 1) throw error",
+      "replace": "        if (true) throw error"
+    },
+    {
+      "id": "runtime.turn.retry_429_5xx_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  return Number.isInteger(error?.status) && (error.status === 429 || error.status >= 500)",
+      "replace": "  return false"
+    },
+    {
+      "id": "runtime.turn.apikey_leaks_into_result",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  return { providerId: route.provider.id, model: route.model, keyName: keyLabel(candidate) }",
+      "replace": "  return { providerId: route.provider.id, model: route.model, keyName: keyLabel(candidate), apiKey: candidate?.apiKey ?? null }"
+    },
+    {
+      "id": "runtime.turn.attempts_dropped_on_failure",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "    result.attempts = ctx.attempts || []",
+      "replace": "    result.attempts = []"
+    },
+    {
+      "id": "runtime.turn.candidates_reversed",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  const candidates = candidatesOf(route)",
+      "replace": "  const candidates = candidatesOf(route).slice().reverse()"
+    },
+    {
+      "id": "runtime.turn.provider_resolved_event_missing",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  eventLog.append({\n    type: 'provider.resolved', jobId: job.id,\n    payload: { ...ctx.provider, keyNames: candidates.map(keyLabel) },\n  })",
+      "replace": "  // provider.resolved entfernt"
+    },
+    {
+      "id": "runtime.turn.attempt_code_lost",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "          code: error?.code || 'runtime_error',",
+      "replace": "          code: 'runtime_error',"
+    },
+    {
+      "id": "runtime.store.applied_guard_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/store.mjs",
+      "find": "    if (job.deliverable.applied) {",
+      "replace": "    if (false) {"
+    },
+    {
+      "id": "runtime.store.applied_flag_dropped",
+      "scope": "runtime",
+      "file": "factory/runtime/store.mjs",
+      "find": "    const updated = { ...job.deliverable, applied: true, appliedAt: appliedAt.trim(), appliedTo: target.trim() }",
+      "replace": "    const updated = { ...job.deliverable, appliedAt: appliedAt.trim(), appliedTo: target.trim() }"
+    },
+    {
+      "id": "runtime.store.applied_to_dropped",
+      "scope": "runtime",
+      "file": "factory/runtime/store.mjs",
+      "find": "    const updated = { ...job.deliverable, applied: true, appliedAt: appliedAt.trim(), appliedTo: target.trim() }",
+      "replace": "    const updated = { ...job.deliverable, applied: true, appliedAt: appliedAt.trim(), appliedTo: null }"
+    },
+    {
+      "id": "runtime.store.applied_not_persisted",
+      "scope": "runtime",
+      "file": "factory/runtime/store.mjs",
+      "find": "    sql.updateDeliverable.run(JSON.stringify(updated), clock(at), job.id)",
+      "replace": "    if (false) sql.updateDeliverable.run(JSON.stringify(updated), clock(at), job.id)"
+    },
+    {
+      "id": "runtime.store.applied_input_check_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/store.mjs",
+      "find": "    if (!isText(target) || !isText(appliedAt)) {",
+      "replace": "    if (false) {"
+    },
+    {
+      "id": "runtime.service.double_apply_allowed",
+      "scope": "runtime",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (job.deliverable.applied) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)",
+      "replace": "    if (false) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)"
+    },
+    {
+      "id": "runtime.service.apply_target_missing_ignored",
+      "scope": "runtime",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (!applyTargetStatus(targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')",
+      "replace": "    if (false) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')"
+    },
+    {
+      "id": "runtime.service.apply_wrong_target",
+      "scope": "runtime",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const result = applyDeliverableToDirectory(job.deliverable, targetDir)",
+      "replace": "    const result = applyDeliverableToDirectory(job.deliverable, ws.root)"
+    },
+    {
+      "id": "runtime.service.applied_not_persisted",
+      "scope": "runtime",
+      "file": "factory/runtime/service.mjs",
+      "find": "    st.markDeliverableApplied(job.id, { target: targetName, appliedAt, now: clock() })",
+      "replace": "    if (false) st.markDeliverableApplied(job.id, { target: targetName, appliedAt, now: clock() })"
+    },
+    {
+      "id": "runtime.service.apply_event_payload_incomplete",
+      "scope": "runtime",
+      "file": "factory/runtime/service.mjs",
+      "find": "      payload: { deliveryId: id, appliedAt, target: targetName },",
+      "replace": "      payload: { deliveryId: id },"
+    },
+    {
+      "id": "runtime.service.apply_status_always_ready",
+      "scope": "runtime",
+      "file": "factory/runtime/service.mjs",
+      "find": "    applyStatus: () => ({ ready: applyTargetStatus(targetDir).ready }),",
+      "replace": "    applyStatus: () => ({ ready: true }),"
+    },
+    {
+      "id": "runtime.service.apply_target_guard_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/service.mjs",
+      "find": "  const targetDir = assertSeparateTarget(resolveApplyDir({ root: rootDir, env, applyDir }), ws.root)",
+      "replace": "  const targetDir = resolveApplyDir({ root: rootDir, env, applyDir })"
+    },
+    {
+      "id": "runtime.apply.env_ignored",
+      "scope": "runtime",
+      "file": "factory/runtime/apply-target.mjs",
+      "find": "  const configured = explicit || String(env?.[APPLY_DIR_ENV] ?? '').trim()",
+      "replace": "  const configured = explicit"
+    },
+    {
+      "id": "runtime.apply.lexical_guard_only",
+      "scope": "runtime",
+      "file": "factory/runtime/apply-target.mjs",
+      "find": "  if (lexicalConflict || realConflict) {",
+      "replace": "  if (lexicalConflict) {"
+    },
+    {
+      "id": "runtime.apply.label_always_absolute",
+      "scope": "runtime",
+      "file": "factory/runtime/apply-target.mjs",
+      "find": "  if (!rel.startsWith('..') && !path.isAbsolute(rel)) return rel.split(path.sep).join('/')",
+      "replace": "  if (false) return rel.split(path.sep).join('/')"
+    },
+    {
+      "id": "runtime.tools.write_role_guard_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/tools.mjs",
+      "find": "    if (!canWrite) throw new RuntimeError('tool_forbidden', 'Rolle ohne Schreibrecht darf write_file nicht nutzen')",
+      "replace": "    if (false) throw new RuntimeError('tool_forbidden', 'Rolle ohne Schreibrecht darf write_file nicht nutzen')"
+    },
+    {
+      "id": "runtime.tools.write_definitions_not_filtered",
+      "scope": "runtime",
+      "file": "factory/runtime/tools.mjs",
+      "find": "  return canWrite ? defs : defs.filter((entry) => entry.function.name !== 'write_file')",
+      "replace": "  return defs"
     }
   ]
 }

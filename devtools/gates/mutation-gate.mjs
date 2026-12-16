@@ -13,8 +13,8 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const SKIP_ANY = new Set(['.git', 'node_modules', '.freebuff', 'artifacts', 'docs', '.env'])
-const SKIP_IN_FACTORY = new Set(['ui', 'ui-dist', 'data', 'state', 'secrets', 'workspaces'])
+const SKIP_ANY = new Set(['.git', 'node_modules', '.freebuff', 'artifacts', 'docs', '.env', 'keys.env'])
+const SKIP_IN_FACTORY = new Set(['ui', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets'])
 const RUN_TIMEOUT_MS = 120000
 
 function isSafeRelative(rel) {

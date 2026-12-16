@@ -73,8 +73,50 @@
     {
       "id": "ui.store.refresh_hint_drops_delivery",
       "file": "factory/app/client/store.mjs",
-      "find": "const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
+      "find": "const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
       "replace": "const SNAPSHOT_REFRESH_EVENTS = new Set(['job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.snapshot_applied_flag_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "      applied: Boolean(item.applied),",
+      "replace": "      applied: false,",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.snapshot_applied_at_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "      appliedAt: cleanText(item.appliedAt) || null,",
+      "replace": "      appliedAt: null,",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.snapshot_applied_to_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "      appliedTo: cleanText(item.appliedTo) || null,",
+      "replace": "      appliedTo: null,",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.snapshot_apply_ready_ignored",
+      "file": "factory/app/client/store.mjs",
+      "find": "  const applyReady = snapshot.apply && typeof snapshot.apply.ready === 'boolean' ? snapshot.apply.ready : true",
+      "replace": "  const applyReady = true",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.event_applied_at_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "    if (appliedAt) updated.appliedAt = appliedAt",
+      "replace": "    if (false) updated.appliedAt = appliedAt",
+      "scope": "ui"
+    },
+    {
+      "id": "ui.store.event_applied_target_ignored",
+      "file": "factory/app/client/store.mjs",
+      "find": "    const appliedTo = cleanText(payload.appliedTo) || cleanText(payload.target)",
+      "replace": "    const appliedTo = cleanText(payload.appliedTo)",
       "scope": "ui"
     },
     {

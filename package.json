@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node factory/api/main.mjs",
     "daemon": "node factory/api/main.mjs",
+    "mission": "node factory/cli/mission.mjs",
     "bootstrap": "npm run build:ui",
     "build:ui": "vite build",
     "dev:ui": "vite",

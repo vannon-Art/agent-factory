@@ -66,16 +66,21 @@ ueber die sieben Stufen (`plan` → `plan-review` → `implement` →
   `factory/keys.env` → `factory/.env` → Root-`.env` → Default
   `factory/keys.env`. Prozess-Umgebungsvariablen schlagen die Datei, jede
   Abfrage liest frisch.
-- Format: explizite `NAME=wert`-Zeilen sind streng und haben Vorrang.
-  Freitext-Notizen werden tolerant auf bekannte Schluessel-Praefixe
-  durchsucht (`DUMP_PREFIXES`, mind. 12 Zeichen, max. 10 pro Pool).
+- Format: Kommentare (#), Leerzeilen, schlichte `NAME=wert`-Zeilen, `export
+  NAME=wert`, Quotes, Komma-Listen, BOM/CRLF, Zeilenfortsetzung mit `\` und
+  Inline-Kommentare (nur mit Leerzeichen vor #) werden gelesen; explizite
+  Zeilen sind streng und haben Vorrang. Freitext-Notizen werden tolerant auf
+  bekannte Schluessel-Praefixe durchsucht (`DUMP_PREFIXES`, mind. 12 Zeichen,
+  max. 10 pro Pool).
 - Vorlage: `factory/keys.example`. Keys- und `.env`-Dateien nie lesen,
   ausgeben, loggen oder committen; nach aussen gehen nur Metadaten (Name,
   Quelle, Anzahl) ueber die Keys-Logik, nicht ueber die API.
 - Anbieterwahl: `factory/providers/index.json`, Overrides `FACTORY_PROVIDER`
   und `FACTORY_MODEL`. Der erste Anbieter mit Key gewinnt; Anbieter ohne
-  `keyEnv` sind lokal. Aktuell wird nur der erste Key eines Pools genutzt
-  (keine Rotation, Batch-3-Punkt).
+  `keyEnv` sind lokal. Alle nicht-leeren Keys aller `keyEnv`-Slots werden in
+  Reihenfolge als Kandidaten genutzt; bei HTTP 401/403/429/5xx rotiert der Turn
+  zum naechsten Kandidaten, sichtbar ueber `provider.resolved` und
+  `result.provider`/`result.attempts` (nur Slot-Namen, nie Key-Werte).
 
 ## Arbeitsregeln
 
@@ -97,8 +102,8 @@ ueber die sieben Stufen (`plan` → `plan-review` → `implement` →
 4. **Eine Skill-Engine.** Rollen und `factory/skill/**/*.md` speisen dieselbe
    Engine (`factory/skills/`); der Matcher waehlt hoechstens drei Skills,
    XP/Level haengen an derselben Skill-ID.
-5. **Ereignisse sind Beleg.** `job.assigned`, `job.started`, `job.completed`,
-   `job.waiting`, `job.blocked`, `job.failed`, `delivery.created`,
+5. **Ereignisse sind Beleg.** `job.assigned`, `job.started`, `provider.resolved`,
+   `job.completed`, `job.waiting`, `job.blocked`, `job.failed`, `delivery.created`,
    `delivery.applied`, `skill.activated`, `skill.learned`, `skill.upgraded`,
    `progression.level_up` mit monotoner `seq`. Details stehen im Job oder
    Deliverable, nicht im Ereignis.
@@ -106,7 +111,7 @@ ueber die sieben Stufen (`plan` → `plan-review` → `implement` →
    des Anbieter-Calls; Fehlermeldungen redigieren den Key. Werte nie in
    Prompts, Events, Deliverables oder Logs schreiben.
 
-## Ergebnis lesen
+## Ausgabe lesen
 
 Exit-Codes (`factory/core/status.mjs`): `0` ok, `3` kein nutzbarer Key,
 `88` kein Ergebnis, `89` ungueltige Anfrage, `90` Anbieter nicht verfuegbar,

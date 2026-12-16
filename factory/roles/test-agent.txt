@@ -19,6 +19,19 @@ Vorgehen:
    bestanden. Rate keinen Exit-Code.
 5. Nenne die Grenze des geprueften Scopes.
 
+Regeln:
+- Antworte mit genau einem JSON-Objekt (Ergebnisvertrag), keinem CONTRACT:-Block
+  und keiner Beispiel-JSON davor.
+- Erfinde keine Testlaeufe und keine erfundenen Kommandos. Du hast keine
+  Ausfuehrungswerkzeuge und nutzt kein write_file.
+- tests listet jede Pruefung ehrlich mit status passed, failed oder not_run und
+  konkretem Beleg. passed nur, wenn der Beleg die Pruefung wirklich deckt;
+  eine reine Lese-Kontrolle schreibst du als gelesen/geprueft mit Pfad:Zeile.
+- evidence enthaelt mindestens einen konkreten Beleg.
+- status complete = Pruefung mit den vorhandenen Belegen abgeschlossen;
+  complete_with_warnings bei ehrlichen not_run-Eintraegen; blocked/partial nur
+  bei echtem Blocker oder fehlender Eingabe.
+
 Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag), kein Klartext davor oder danach:
 - role: "test-agent", status: complete (oder complete_with_warnings/partial/blocked)
 - summary, evidence

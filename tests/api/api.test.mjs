@@ -20,6 +20,7 @@ export const required = [
   'api.routes.job_unknown_stage',
   'api.routes.payload_too_large',
   'api.routes.deliverable_endpoints',
+  'api.routes.apply_error_codes',
   'api.routes.skills_agents',
   'api.routes.events_after_and_invalid',
   'api.routes.not_found_and_method',
@@ -52,6 +53,7 @@ function makeRuntime() {
     skillEngine: skills,
     submitted: [],
     tickCalls: 0,
+    applyStatus: () => ({ ready: true }),
     tick() {
       runtime.tickCalls += 1
       return Promise.resolve([])
@@ -78,9 +80,15 @@ function makeRuntime() {
       return job
     },
     async applyDeliverable(id) {
-      if (id === 'dlv-fehler') {
-        const error = new Error('Kontext passt nicht')
-        error.code = 'apply_failed'
+      const failures = {
+        'dlv-fehler': ['apply_failed', 'Kontext passt nicht'], 'dlv-ohne-code': [undefined, 'Kontext ohne Code'],
+        'dlv-schon': ['already_applied', 'Bereits'], 'dlv-ohne-ziel': ['apply_target_missing', 'Ziel fehlt'],
+        'dlv-schlechtes-ziel': ['apply_target_invalid', 'Ziel ungueltig'],
+      }
+      if (failures[id]) {
+        const [code, message] = failures[id]
+        const error = new Error(message)
+        if (code) error.code = code
         throw error
       }
       const job = [...jobs.values()].find((entry) => entry.deliverable?.id === id)
@@ -89,8 +97,9 @@ function makeRuntime() {
         error.code = 'deliverable_missing'
         throw error
       }
-      log.append({ type: 'delivery.applied', jobId: job.id, payload: { deliveryId: id } })
-      return { applied: ['a.txt'], removed: [] }
+      const appliedAt = '2026-12-16T06:30:00.000Z'
+      log.append({ type: 'delivery.applied', jobId: job.id, payload: { deliveryId: id, appliedAt, target: 'targets/default' } })
+      return { applied: ['a.txt'], removed: [], target: 'targets/default', appliedAt }
     },
   }
   const seed = {
@@ -154,6 +163,7 @@ test('api.routes.health_snapshot', async () => {
     eq(snap.json.deliverables[0].jobId, 'job-dlv')
     eq(snap.json.deliverables[0].id, 'dlv-1')
     eq(snap.json.progression.length, 3)
+    eq(snap.json.apply, { ready: true })
   })
 })
 
@@ -266,6 +276,24 @@ test('api.routes.deliverable_endpoints', async () => {
     eq(wrongMethod.status, 405)
     eq(wrongMethod.json.code, 'method_not_allowed')
     includes(wrongMethod.headers.get('allow'), 'POST')
+  })
+})
+
+test('api.routes.apply_error_codes', async () => {
+  await withApi({}, async ({ url }) => {
+    const cases = [
+      ['dlv-schon', 409, 'already_applied'],
+      ['dlv-ohne-ziel', 409, 'apply_target_missing'],
+      ['dlv-schlechtes-ziel', 409, 'apply_target_invalid'],
+      ['dlv-ohne-code', 409, 'apply_failed'],
+      ['dlv-fehler', 409, 'apply_failed'],
+      ['dlv-weg', 404, 'deliverable_missing'],
+    ]
+    for (const [id, status, code] of cases) {
+      const res = await call(url, `/api/deliverables/${id}/apply`, { method: 'POST' })
+      eq(res.status, status, id)
+      eq(res.json.code, code, id)
+    }
   })
 })
 

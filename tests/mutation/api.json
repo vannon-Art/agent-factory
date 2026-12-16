@@ -97,6 +97,41 @@
       "find": "    if (!decision.ok) {",
       "replace": "    if (false && !decision.ok) {",
       "scope": "api"
+    },
+    {
+      "id": "api.routes.apply_ready_always_true",
+      "file": "factory/api/routes.mjs",
+      "find": "        apply: { ready: Boolean(runtime.applyStatus?.()?.ready) },",
+      "replace": "        apply: { ready: true },",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.apply_applied_list_dropped",
+      "file": "factory/api/routes.mjs",
+      "find": "          applied: result?.applied ?? null,",
+      "replace": "          applied: null,",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.apply_target_dropped",
+      "file": "factory/api/routes.mjs",
+      "find": "          target: result?.target ?? null,",
+      "replace": "          target: null,",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.apply_applied_at_dropped",
+      "file": "factory/api/routes.mjs",
+      "find": "          appliedAt: result?.appliedAt ?? null,",
+      "replace": "          appliedAt: null,",
+      "scope": "api"
+    },
+    {
+      "id": "api.routes.apply_error_code_dropped",
+      "file": "factory/api/routes.mjs",
+      "find": "        throw new HttpError(409, String(error?.message || 'Anwenden fehlgeschlagen'), String(error?.code || 'apply_failed'))",
+      "replace": "        throw new HttpError(409, String(error?.message || 'Anwenden fehlgeschlagen'), 'apply_failed')",
+      "scope": "api"
     }
   ]
 }

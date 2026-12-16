@@ -146,6 +146,27 @@
       "find": "  return { role, skillId, xp: entry.xp, level: levelForXp(entry.xp) }",
       "replace": "  return { role, skillId, xp: entry.xp, level: 1 }",
       "scope": "skills/progression.test.mjs"
+    },
+    {
+      "id": "skills.contract.output_contract_legacy_format",
+      "file": "factory/skill/output-contract.md",
+      "find": "Antworte am Ende mit genau einem JSON-Objekt (Ergebnisvertrag), optional in",
+      "replace": "Antworte mit einem vorgeschalteten Etikett CONTRACT: und danach einem JSON-Objekt, optional in",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.contract.unified_diff_markdown_format",
+      "file": "factory/skill/unified-diff.md",
+      "find": "kein\nMarkdown-Ergebnisformat.",
+      "replace": "## Ergebnis als Pflichtformat.",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.contract.adversarial_review_drops_role",
+      "file": "factory/skill/adversarial-review.md",
+      "find": "  \"role\": \"ROLLENNAME\",\n  \"status\": \"complete\",",
+      "replace": "  \"status\": \"complete\",",
+      "scope": "skills"
     }
   ]
 }

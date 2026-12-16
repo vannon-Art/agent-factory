@@ -1,0 +1,143 @@
+// Pflichtfaelle gegen Legacy-Widersprueche in der Skill-Bibliothek: Die
+// Markdown-Skills werden in den Systemprompt injiziert und muessen denselben
+// JSON-Ergebnisvertrag verlangen wie die Runtime. Kein altes CONTRACT:-Format,
+// kein Markdown-Ergebnisformat, kein unvollstaendiges Review-Schema.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { test, ok, notOk, includes } from '../helpers/harness.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const LIBRARY = path.join(ROOT, 'factory/skill')
+
+export const required = [
+  'skills.consistency.output_contract_json_only',
+  'skills.consistency.unified_diff_json_write_file',
+  'skills.consistency.adversarial_review_full_contract',
+  'skills.consistency.evidence_and_acceptance_json',
+  'skills.consistency.task_dossier_json_statuses',
+  'skills.consistency.legacy_markers_gone',
+  'skills.consistency.specialized_skills_envelope',
+]
+
+const read = (name) => fs.readFileSync(path.join(LIBRARY, name), 'utf8')
+const flat = (text) => text.replace(/\s+/g, ' ')
+
+function markdownFiles(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) markdownFiles(full, out)
+    else if (entry.isFile() && entry.name.endsWith('.md')) out.push(full)
+  }
+  return out
+}
+
+const CONTRACT_FIELDS = ['`role`', '`status`', '`summary`', '`evidence`', '`board`']
+
+test('skills.consistency.output_contract_json_only', () => {
+  const text = read('output-contract.md')
+  const normalized = flat(text)
+  includes(normalized, 'genau einem JSON-Objekt (Ergebnisvertrag)')
+  for (const field of CONTRACT_FIELDS) includes(text, field)
+  includes(text, 'complete_with_warnings')
+  includes(text, 'changeReasons')
+  includes(text, 'tests')
+  includes(text, '`board` ist Pflicht')
+  notOk(text.includes('CONTRACT:'))
+  notOk(text.includes('contractRetries'))
+  notOk(text.includes('factory/contracts/output.json'))
+})
+
+test('skills.consistency.unified_diff_json_write_file', () => {
+  const text = read('unified-diff.md')
+  includes(flat(text), 'genau einem JSON-Objekt (Ergebnisvertrag)')
+  includes(text, 'write_file')
+  includes(text, 'changeReasons')
+  includes(text, 'tests')
+  includes(text, 'Unified Diff')
+  notOk(text.includes('## Ergebnis'))
+  notOk(text.includes('## Unified Diff'))
+  notOk(text.includes('Keine vollständigen Dateien statt Diffs'))
+})
+
+test('skills.consistency.adversarial_review_full_contract', () => {
+  const text = read('adversarial-review.md')
+  includes(flat(text), 'genau einem JSON-Objekt (Ergebnisvertrag)')
+  includes(text, '"role": "ROLLENNAME"')
+  includes(text, '"status": "complete"')
+  includes(text, '"evidence"')
+  includes(text, '"board"')
+  includes(text, '"verdict"')
+  includes(text, '"findings"')
+  includes(text, '`findings: []`')
+  includes(text, 'kein Fehler')
+  notOk(text.includes('{\n  "status": "complete",\n  "verdict"'))
+})
+
+test('skills.consistency.evidence_and_acceptance_json', () => {
+  const names = [
+    'execution-evidence.md', 'acceptance-contract.md', 'evidence-report.md',
+    'context-compression.md', 'context-map.md', 'cross-source-synthesis.md',
+  ]
+  for (const name of names) {
+    const text = read(name)
+    const normalized = flat(text)
+    includes(normalized, 'genau einem JSON-Objekt (Ergebnisvertrag)', name)
+    for (const field of CONTRACT_FIELDS) includes(text, field, `${name}: ${field}`)
+    notOk(/## (Status|Geprüft|Antwort|Belegt|Abnahmestatus|Kriterien|Verdichteter Kontext|Dateikarte)\b/.test(text), `${name} nutzt kein altes Markdown-Format`)
+  }
+  const evidence = read('execution-evidence.md')
+  includes(evidence, '`tests`')
+  includes(evidence, 'not_run')
+  includes(evidence, 'blockedReason')
+  notOk(evidence.includes('| Quelle | Kommando |'))
+  const acceptance = read('acceptance-contract.md')
+  includes(acceptance, '`scope` und `acceptance`')
+  includes(acceptance, '`tests`')
+  includes(acceptance, '`not_run`')
+})
+
+test('skills.consistency.task_dossier_json_statuses', () => {
+  const text = read('task-dossier.md')
+  includes(flat(text), 'genau einem JSON-Objekt (Ergebnisvertrag)')
+  for (const field of CONTRACT_FIELDS) includes(text, field)
+  includes(text, '`complete_with_warnings`')
+  includes(text, '`partial`')
+  includes(text, '`blocked`')
+  includes(text, '`blockedReason`')
+  notOk(text.includes('# Arbeitspaket:'))
+  notOk(text.includes('`ready`'))
+})
+
+test('skills.consistency.legacy_markers_gone', () => {
+  const markers = ['CONTRACT:', 'contractRetries', 'factory/contracts/output.json', '## Unified Diff', '## Ergebnis']
+  const files = markdownFiles(LIBRARY)
+  ok(files.length >= 22, `Skill-Bibliothek hat ${files.length} Markdown-Dateien`)
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8')
+    for (const marker of markers) {
+      notOk(text.includes(marker), `${path.basename(file)} enthaelt Legacy-Marker ${JSON.stringify(marker)}`)
+    }
+  }
+})
+
+test('skills.consistency.specialized_skills_envelope', () => {
+  const expected = {
+    'paths-only.md': '"paths"',
+    'search-hits.md': '"hits"',
+    'export-inventory.md': '"modules"',
+    'function-graph.md': '"nodes"',
+  }
+  for (const [name, field] of Object.entries(expected)) {
+    const text = read(name)
+    includes(text, '"role": "ROLLENNAME"', name)
+    includes(text, '"status": "complete"', name)
+    includes(text, '"board": {', name)
+    includes(text, '"evidence": [', name)
+    includes(text, field, name)
+  }
+  const daemon = read('factory-daemon/SKILL.md')
+  includes(daemon, 'provider.resolved')
+  includes(daemon, 'keyEnv')
+  includes(daemon, 'Kandidaten')
+})

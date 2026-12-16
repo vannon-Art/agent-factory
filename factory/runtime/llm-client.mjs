@@ -35,11 +35,11 @@ function redactKey(text, apiKey) {
 
 function statusError(status, text, apiKey) {
   if (status === 401 || status === 403) {
-    return new RuntimeError('key_rejected', `Anbieter lehnte den Key ab (HTTP ${status})`, { exit: 91 })
+    return new RuntimeError('key_rejected', `Anbieter lehnte den Key ab (HTTP ${status})`, { exit: 91, status })
   }
   const safe = redactKey(text, apiKey)
   const tail = safe ? `: ${safe.slice(0, 200)}` : ''
-  return new RuntimeError('provider_unavailable', `Anbieter nicht verfuegbar (HTTP ${status})${tail}`, { exit: 90 })
+  return new RuntimeError('provider_unavailable', `Anbieter nicht verfuegbar (HTTP ${status})${tail}`, { exit: 90, status })
 }
 
 function unavailable(message) {

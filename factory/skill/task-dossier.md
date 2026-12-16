@@ -25,42 +25,15 @@ Erzeuge aus Auftrag, Kontext und Recherche ein direkt ausführbares Arbeitspaket
 - Gib eine klare erste Handlung aus. Keine lange Vorrede und keine erneute Planungsrunde verlangen, wenn die Umsetzung bereits hinreichend bestimmt ist.
 
 ## Verbindliches Ausgabeformat
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
+`summary`, `evidence` und `board` wie in `output-contract.md`. Kein
+Markdown-Arbeitspaket als Pflichtausgabe.
 
-# Arbeitspaket: <knapper Titel>
-
-## Status
-`ready` | `ready_with_notes` | `blocked`
-
-## Auftrag
-- Ziel:
-- Warum:
-- Gewünschtes Ergebnis:
-
-## Verifizierter Ausgangszustand
-- ... (jeweils mit Beleg)
-
-## Betroffener Umfang
-- Dateien/Module/Schnittstellen:
-- Abhängigkeiten:
-
-## Umsetzung
-1. ...
-2. ...
-
-## Harte Randbedingungen
-- ...
-
-## Nicht-Ziele
-- ...
-
-## Abnahme
-- [ ] Beobachtbares Kriterium — Verifikation — erwarteter Nachweis
-
-## Risiken und offene Entscheidungen
-- ...
-
-## Quellen und Evidence
-- ...
-
-## Erste Handlung für den Main Agent
-Die konkrete erste Änderung oder Handlung, die direkt begonnen werden kann.
+- `status` nutzt die Vertragswerte der Runtime: `complete`,
+  `complete_with_warnings`, `partial` (mit `missingInput`), `blocked` (mit
+  `blockedReason`), `invalid_input`, `invalid_output`.
+- Fachliche Zusatzfelder z. B.: `scope`, `acceptance`, `steps`, `risks`,
+  `nextActions`, `firstAction` – kurz, belegt und direkt ausführbar.
+- `evidence` nennt Quellen als konkrete Belege; keine erfundenen Details.
+- `summary` fasst Ziel und erste Handlung in mindestens drei Wörtern mit
+  Satzzeichen am Ende zusammen.

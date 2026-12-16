@@ -28,6 +28,7 @@ export const required = [
   'runtime.turn.max_steps_contract_invalid',
   'runtime.turn.tool_error_goes_to_model',
   'runtime.turn.max_three_skills',
+  'runtime.turn.write_only_editor',
   'runtime.turn.xp_level_up_events',
 ]
 
@@ -78,6 +79,9 @@ test('runtime.turn.complete_deliverable', async () => {
   eq(job.exit, 0)
   eq(job.result.contract.role, 'editor')
   eq(job.result.skillFindings, [])
+  eq(job.result.provider, { providerId: 'testprov', model: 'test-model', keyName: 'TEST_KEY' })
+  eq(job.result.attempts, [])
+  includes(typesOf(h), 'provider.resolved')
   eq(job.deliverable.status, 'complete')
   eq(job.deliverable.files, ['app.txt'])
   includes(job.deliverable.patch, '--- a/app.txt')
@@ -280,6 +284,28 @@ test('runtime.turn.max_three_skills', async () => {
   eq(activated, seen[0].picked.map((skill) => skill.id))
   const prompt = h.llm.calls[0].messages.map((msg) => msg.content).join('\n')
   for (const skill of seen[0].picked) ok(prompt.includes(`### Skill ${skill.id}`), `Hinweis fuer ${skill.id} fehlt im Prompt`)
+  h.cleanup()
+})
+
+test('runtime.turn.write_only_editor', async () => {
+  const reply = contract({ role: 'crosscheck', verdict: 'pass', findings: [], tests: [], changeReasons: {} })
+  const h = setup({
+    role: 'crosscheck',
+    replies: [toolCall('write_file', { path: 'app.txt', content: 'neu\n' }, 'c1'), { content: JSON.stringify(reply) }],
+  })
+  const outcome = await h.run()
+  eq(outcome.state, 'complete')
+  eq(outcome.exit, 0)
+  eq(outcome.deliverableId, null)
+  eq(h.llm.calls[0].tools.map((entry) => entry.function.name), ['list_files', 'read_file'])
+  const toolMessage = h.llm.calls[1].messages.find((msg) => msg.role === 'tool')
+  ok(toolMessage && toolMessage.content.includes('tool_forbidden'), 'Schreibversuch wird als tool_forbidden abgewiesen')
+  eq(fs.readFileSync(path.join(h.dir, 'app.txt'), 'utf8'), 'alt\n')
+  const job = h.store.getJob('j1')
+  eq(job.deliverable, null)
+  notOk(typesOf(h).includes('delivery.created'))
+  eq(job.result.provider, { providerId: 'testprov', model: 'test-model', keyName: 'TEST_KEY' })
+  eq(job.result.attempts, [])
   h.cleanup()
 })
 

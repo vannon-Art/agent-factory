@@ -31,6 +31,13 @@ export const required = [
   'core.keys.dump_bounds_and_meta',
   'core.keys.factory_env_lookup',
   'core.keys.factory_env_assignment_format',
+  'core.keys.parse_bom_and_crlf',
+  'core.keys.parse_continuation',
+  'core.keys.parse_inline_comment_unquoted',
+  'core.keys.parse_quoted_comment',
+  'core.keys.parse_export_and_spaces',
+  'core.keys.parse_unknown_names_kept',
+  'core.keys.factory_format_pattern',
 ]
 
 function tempDir() {
@@ -278,6 +285,105 @@ test('core.keys.factory_env_assignment_format', () => {
   fs.writeFileSync(file, 'NVIDIA_API_KEY="offen\n')
   throws(() => readKeysFile(file), /Anfuehrungszeichen/)
   fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.keys.parse_bom_and_crlf', () => {
+  const strict = parseKeys('\uFEFFERSTER=wert-eins\r\nZWEITER=wert-zwei\r\n', { file: 'bom.env' })
+  eq(strict.ERSTER, ['wert-eins'])
+  eq(strict.ZWEITER, ['wert-zwei'])
+  const loose = parseKeys('\uFEFF# Kopf\nNVIDIA_API_KEY=wert-dump-1234567890\n', { file: 'bom.env', loose: true })
+  eq(loose.NVIDIA_API_KEY, ['wert-dump-1234567890'])
+})
+
+test('core.keys.parse_continuation', () => {
+  const parsed = parseKeys([
+    'LISTE=wert-eins,\\',
+    '   wert-zwei,\\',
+    '   wert-drei',
+    'TEIL=anfang\\',
+    '  ende',
+    '# Kommentar endet mit Backslash \\',
+    'DANACH=wert-vier',
+  ].join('\n'))
+  eq(parsed.LISTE, ['wert-eins', 'wert-zwei', 'wert-drei'])
+  eq(parsed.TEIL, ['anfangende'])
+  eq(parsed.DANACH, ['wert-vier'])
+  const error = throws(() => parseKeys('A=wert\\\nB=wert\nkaputt', { file: 'x.env' }), /Zeile 3/)
+  includes(error.message, 'erwartet NAME=wert')
+})
+
+test('core.keys.parse_inline_comment_unquoted', () => {
+  const parsed = parseKeys([
+    'EINS=wert-eins # freier Hinweis',
+    'ZWEI=a#b',
+    'DREI=wert-zwei, wert-drei # Liste',
+    'VIER= # nur Kommentar',
+    'FUENF=wert-vier#ohne-leerzeichen',
+  ].join('\n'))
+  eq(parsed.EINS, ['wert-eins'])
+  eq(parsed.ZWEI, ['a#b'])
+  eq(parsed.DREI, ['wert-zwei', 'wert-drei'])
+  eq(parsed.VIER, undefined)
+  eq(parsed.FUENF, ['wert-vier#ohne-leerzeichen'])
+})
+
+test('core.keys.parse_quoted_comment', () => {
+  const parsed = parseKeys([
+    'EINS="wert-eins" # Hinweis',
+    "ZWEI='wert-zwei'   ",
+  ].join('\n'))
+  eq(parsed.EINS, ['wert-eins'])
+  eq(parsed.ZWEI, ['wert-zwei'])
+  throws(() => parseKeys('A=1\nB="x" muell'), /Zeile 2/)
+  throws(() => parseKeys('DREI="wert,drei"#direkt'), /Anfuehrungszeichen/)
+  throws(() => parseKeys('A="offen # Kommentar'), /Anfuehrungszeichen/)
+})
+
+test('core.keys.parse_export_and_spaces', () => {
+  const parsed = parseKeys('export  EINS = wert-eins\n  ZWEI=wert-zwei  \n')
+  eq(parsed.EINS, ['wert-eins'])
+  eq(parsed.ZWEI, ['wert-zwei'])
+})
+
+test('core.keys.parse_unknown_names_kept', () => {
+  const text = 'GITHUB_PAT=wert-fremd-01\nUNBEKANNTES_FELD=wert-fremd-02\nNVIDIA_API_KEY=wert-bekannt-03\n'
+  const strict = parseKeys(text, { file: 'fremd.env' })
+  eq(strict.GITHUB_PAT, ['wert-fremd-01'])
+  eq(strict.UNBEKANNTES_FELD, ['wert-fremd-02'])
+  const dir = tempDir()
+  fs.writeFileSync(path.join(dir, 'keys.env'), text)
+  const meta = keyMeta({ env: {}, root: dir, file: path.join(dir, 'keys.env') })
+  const names = meta.names.map((entry) => entry.name)
+  ok(names.includes('GITHUB_PAT') && names.includes('UNBEKANNTES_FELD'))
+  ok(meta.names.every((entry) => entry.count === 1))
+  notOk(JSON.stringify(meta).includes('wert-fremd-01')); fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.keys.factory_format_pattern', () => {
+  const names = ['AGNES_API_KEY', 'AGNES_API_KEY_2', 'CCR_GROK_CLI_API_KEY', 'CCR_KEY_LOCAL_GATEWAY', 'CCR_KEY_PROFILE_CLAUDE_CODE_2',
+    'CCR_KEY_PROFILE_CLAUDE_DESIGN', 'CCR_KEY_PROFILE_CODEX', 'CCR_KEY_PROFILE_GROK_CLI', 'CCR_NVIDIA_API_KEY', 'CLOUDFLARE_API_KEY',
+    'DSH_CREDENTIAL_SECRET', 'ELEVENLABS_API_KEY', 'EXA_API_KEY', 'GITHUB_PAT', 'LIGHTRAG_TOKEN_SECRET', 'NINEROUTER_CLI_SECRET',
+    'NINEROUTER_GATEWAY_KEY', 'NINEROUTER_JWT_SECRET', 'NVIDIA_API_KEY', 'NVIDIA_API_KEY_2', 'OPENCODE_SERVICE_PASSWORD',
+    'OPENROUTER_API_KEY', 'OPENROUTER_API_KEY_2', 'REMOTE9_EXT_RELAY_TOKEN', 'REMOTE9_MCP_TOKEN', 'REMOTE9_MCP_TOKEN_2', 'ZEROLIMIT_API_KEY']
+  const lines = ['# synthetisches Muster: Kommentare, Leerzeilen, schlichte NAME=wert-Zeilen']
+  names.forEach((name, index) => {
+    if (index % 5 === 0) lines.push('', `# Abschnitt ${Math.floor(index / 5) + 1}`, '')
+    lines.push(`${name}=fixture-wert-${String(index + 1).padStart(2, '0')}`)
+  })
+  const text = lines.join('\n') + '\n'
+  const strict = parseKeys(text, { file: 'muster/.env' })
+  eq(Object.keys(strict).sort(), names.slice().sort())
+  ok(names.every((name, index) => strict[name][0] === `fixture-wert-${String(index + 1).padStart(2, '0')}`))
+  const dir = tempDir()
+  fs.mkdirSync(path.join(dir, 'factory'))
+  fs.writeFileSync(path.join(dir, 'factory', '.env'), text)
+  const loose = readKeysFile(path.join(dir, 'factory', '.env'))
+  eq(Object.keys(loose).sort(), names.slice().sort())
+  const meta = keyMeta({ env: {}, root: dir })
+  eq(meta.names.length, 27)
+  ok(meta.names.every((entry) => entry.count === 1))
+  eq(getKeyValues('CCR_KEY_LOCAL_GATEWAY', { env: {}, root: dir }), ['fixture-wert-04'])
+  notOk(JSON.stringify(meta).includes('fixture-wert-')), fs.rmSync(dir, { recursive: true, force: true })
 })
 
 test('core.keys.deleted_file_empty', () => {

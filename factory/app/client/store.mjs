@@ -13,7 +13,7 @@ const JOB_STATE_BY_EVENT = Object.freeze({
 
 // Ereignisse, deren Details nur der Snapshot traegt (Bericht, Belege, Patch,
 // Ergebnis). Der Client laedt danach einmal frisch statt eine Huelle zu zeigen.
-const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])
+const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])
 
 export function needsSnapshotRefresh(event) {
   const type = typeof event?.type === 'string' ? event.type : ''
@@ -42,6 +42,7 @@ export function createUiState() {
     lastSeq: 0,
     connected: false,
     needsResync: false,
+    applyReady: true,
     jobs: {},
     order: [],
     loot: {},
@@ -106,12 +107,16 @@ export function applySnapshot(state, snapshot) {
       patch: typeof item.patch === 'string' ? item.patch : '',
       report,
       applied: Boolean(item.applied),
+      appliedAt: cleanText(item.appliedAt) || null,
+      appliedTo: cleanText(item.appliedTo) || null,
     }
   }
+  const applyReady = snapshot.apply && typeof snapshot.apply.ready === 'boolean' ? snapshot.apply.ready : true
   return {
     lastSeq: snapshot.lastSeq,
     connected: Boolean(state?.connected),
     needsResync: false,
+    applyReady,
     jobs,
     order,
     loot,
@@ -196,7 +201,12 @@ export function applyEvent(state, event) {
       status: 'unbekannt',
       applied: false,
     }
-    return { ...next, loot: { ...next.loot, [id]: { ...existing, applied: true } } }
+    const updated = { ...existing, applied: true }
+    const appliedAt = cleanText(payload.appliedAt)
+    if (appliedAt) updated.appliedAt = appliedAt
+    const appliedTo = cleanText(payload.appliedTo) || cleanText(payload.target)
+    if (appliedTo) updated.appliedTo = appliedTo
+    return { ...next, loot: { ...next.loot, [id]: updated } }
   }
   if (type === 'skill.learned' || type === 'skill.upgraded') return updateFigureSkill(next, payload)
   if (type === 'progression.level_up') return updateFigureLevel(next, payload)

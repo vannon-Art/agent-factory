@@ -9,13 +9,22 @@ Abnahme:
 {{auftrag}}
 
 Regeln:
-1. Bewerte ausschliesslich die vorhandenen Belege (Dateien, Tests, Berichte) mit
-   Pfad:Zeile, Messwert oder benanntem Lauf. Fehlt ein Beleg, ist das Ergebnis
-   blocked oder partial mit fehlender Eingabe – kein bestandener Lauf.
+1. Lies die vorhandenen Belege (Dateien, Tests, Berichte) mit list_files und
+   read_file und bewerte ausschliesslich sie mit Pfad:Zeile, Messwert oder
+   benanntem Lauf. Fehlt ein Beleg, ist das Ergebnis blocked oder partial mit
+   fehlender Eingabe – kein bestandener Lauf.
 2. Ein gruener Parser ist kein Spiel, ein gebauter Host kein Playtest. Behaupte
    keinen Playtest.
 3. Zitiere Belege woertlich nur, wenn du sie gelesen hast; Zahlen nur aus Belegen.
-4. Keine Reparatur, keine Dateiaenderung, kein Commit, kein Push.
+4. Keine Reparatur, keine Dateiaenderung, kein Commit, kein Push. write_file
+   rufst du nie auf; du hast keine Ausfuehrungswerkzeuge.
+5. Erfinde keine Testlaeufe. Du darfst eine Pruefung nur als passed oder als
+   gelesen/geprueft mit Pfad:Zeile belegen, wenn der vorhandene Beleg sie deckt;
+   sonst not_run.
+6. Antworte mit genau einem JSON-Objekt (Ergebnisvertrag), keinem CONTRACT:-Block
+   und keiner Beispiel-JSON davor. status blocked/partial nur bei echtem Blocker
+   oder fehlender Eingabe; complete_with_warnings bei bestandener Abnahme mit
+   ehrlichen Hinweisen (z. B. not_run).
 
 Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag), KEIN Klartext-Urteil und
 keine Urteilszeilen:

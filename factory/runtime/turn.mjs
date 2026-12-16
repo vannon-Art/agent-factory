@@ -17,13 +17,13 @@ import { createToolRunner } from './tools.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const ROLE_RE = /^[a-z0-9][a-z0-9-]*$/
 const CONTINUE_STATUS = new Set(['complete', 'complete_with_warnings'])
-
 export const CONTRACT_RULES = [
   'Du arbeitest als Agent der Factory. Antworte am Ende mit genau einem JSON-Objekt (Ergebnisvertrag) und sonst nichts.',
   'Pflichtfelder: role, status, summary, evidence (Liste konkreter Belege; eine leere Liste wird als Warnung gemeldet), board {state, summary, openTasks, knownIssues, checked, handoff} mit state aus working, idle, blocked, done.',
   'Rollenspezifisch: orchestrator, department-manager, team-lead, thinker und atomizer brauchen scope und acceptance; crosscheck, evil-twin und red-team brauchen verdict (pass, pass_with_notes, block) und findings [{problem, ...}].',
   'Status: complete, complete_with_warnings, partial (braucht missingInput), blocked (braucht blockedReason), invalid_input oder invalid_output (braucht reason).',
   'Bei Dateiaenderungen: tests: [{name, status: "passed", evidence}] und changeReasons: { "<pfad>": "<begruendung>" } mitgeben.',
+  'Der Bericht muss pruefbar sein: summary mit mindestens drei Woertern und Satzzeichen am Ende, bei Dateiaenderungen mindestens ein Test mit status passed und Beleg, changeReasons genau fuer die geaenderten Pfade. Status complete ohne bestandenen Test wird zu partial.',
   'Werkzeuge: list_files, read_file, write_file. Schreibe Dateien ueber write_file, bevor du den Vertrag lieferst; Rollen ohne Schreibrecht rufen write_file nicht auf.',
 ].join('\n')
 
@@ -86,19 +86,38 @@ function extractContract(text) {
   return null
 }
 
-async function runToolLoop({ llm, route, tools, messages, maxSteps, timeoutMs }) {
+function candidatesOf(route) {
+  if (Array.isArray(route.keys) && route.keys.length > 0) return route.keys
+  if (route.apiKey) return [{ apiKey: route.apiKey, keyName: route.keyName }]
+  return [{ apiKey: null, keyName: null }]
+}
+
+const keyLabel = (candidate) => candidate?.keyName || 'keyless'
+
+function providerMeta(route, candidate) {
+  return { providerId: route.provider.id, model: route.model, keyName: keyLabel(candidate) }
+}
+
+function isRetryableProviderError(error) {
+  if (error?.code === 'key_rejected') return true
+  if (error?.code !== 'provider_unavailable') return false
+  return Number.isInteger(error?.status) && (error.status === 429 || error.status >= 500)
+}
+
+async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs }) {
+  const working = messages.slice()
   for (let step = 0; step < maxSteps; step += 1) {
     const reply = await llm.chat({
       baseUrl: route.provider.baseUrl,
-      apiKey: route.apiKey,
+      apiKey: candidate?.apiKey ?? null,
       model: route.model,
-      messages,
+      messages: working,
       tools: tools.definitions,
       maxTokens: route.provider.maxTokens,
       timeoutMs,
     })
     if (!reply.toolCalls || reply.toolCalls.length === 0) return reply.content
-    messages.push({
+    working.push({
       role: 'assistant',
       content: reply.content || null,
       tool_calls: reply.toolCalls.map((call) => ({
@@ -112,7 +131,7 @@ async function runToolLoop({ llm, route, tools, messages, maxSteps, timeoutMs })
       } catch (error) {
         content = JSON.stringify({ error: error?.message || String(error), code: error?.code || 'tool_failed' })
       }
-      messages.push({ role: 'tool', tool_call_id: call.id, content })
+      working.push({ role: 'tool', tool_call_id: call.id, content })
     }
   }
   throw new RuntimeError('contract_invalid', `Kein Ergebnisvertrag nach ${maxSteps} Schritten`, { exit: EXIT.contractInvalid })
@@ -138,7 +157,12 @@ function finish(ctx, { state, exit, result = null, deliverable = null }) {
 }
 
 function fail(ctx, exit, code, message) {
-  return finish(ctx, { state: 'failed', exit, result: { error: message, code } })
+  const result = { error: message, code }
+  if (ctx.provider) {
+    result.provider = ctx.provider
+    result.attempts = ctx.attempts || []
+  }
+  return finish(ctx, { state: 'failed', exit, result })
 }
 
 function outcomeState(status) {
@@ -169,7 +193,7 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
     } catch (error) {
       return finish(ctx, {
         state: 'failed', exit: EXIT.runtimeError,
-        result: { contract, skillFindings, error: error?.message || String(error), code: 'delivery_failed' },
+        result: { contract, skillFindings, error: error?.message || String(error), code: 'delivery_failed', provider: ctx.provider, attempts: ctx.attempts || [] },
       })
     }
     eventLog.append({ type: 'delivery.created', jobId: job.id, payload: { deliveryId: deliverable.id, status: deliverable.status } })
@@ -193,7 +217,7 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   const state = outcomeState(effectiveStatus)
   return finish(ctx, {
     state, exit: exitCodeForStatus(effectiveStatus),
-    result: { contract, skillFindings }, deliverable,
+    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [] }, deliverable,
   })
 }
 
@@ -225,14 +249,37 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     return fail(ctx, exitFor(error), error?.code || 'no_key', error?.message || 'Anbieter nicht verfuegbar')
   }
   const baseline = workspace.readTree()
-  const tools = createToolRunner({ workspace })
+  const tools = createToolRunner({ workspace, role: job.role })
   const messages = buildMessages({ rolePrompt, goal: job.goal, selected })
+  const candidates = candidatesOf(route)
+  const attempts = []
+  ctx.attempts = attempts
+  ctx.provider = providerMeta(route, candidates[0])
+  eventLog.append({
+    type: 'provider.resolved', jobId: job.id,
+    payload: { ...ctx.provider, keyNames: candidates.map(keyLabel) },
+  })
   let contract
   try {
-    const content = await runToolLoop({
-      llm, route, tools, messages,
-      maxSteps: settings.maxSteps ?? 6, timeoutMs: settings.timeoutMs ?? 120000,
-    })
+    let content = ''
+    for (let index = 0; index < candidates.length; index += 1) {
+      const candidate = candidates[index]
+      ctx.provider = providerMeta(route, candidate)
+      try {
+        content = await runToolLoop({
+          llm, route, candidate, tools, messages,
+          maxSteps: settings.maxSteps ?? 6, timeoutMs: settings.timeoutMs ?? 120000,
+        })
+        break
+      } catch (error) {
+        attempts.push({
+          keyName: keyLabel(candidate),
+          code: error?.code || 'runtime_error',
+          status: Number.isInteger(error?.status) ? error.status : null,
+        })
+        if (!isRetryableProviderError(error) || index === candidates.length - 1) throw error
+      }
+    }
     contract = extractContract(content)
     if (!contract) throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
   } catch (error) {
@@ -244,7 +291,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   if (!check.ok) {
     return finish(ctx, {
       state: 'failed', exit: EXIT.contractInvalid,
-      result: { contract, errors: check.errors, skillFindings: [] },
+      result: { contract, errors: check.errors, skillFindings: [], provider: ctx.provider, attempts: ctx.attempts || [] },
     })
   }
   return finishWithContract(ctx, { contract, selected, baseline, workspace })

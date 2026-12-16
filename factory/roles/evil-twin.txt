@@ -17,8 +17,15 @@ Vorgehen:
 5. Wenn die These standhaelt, sage das und nenne den Grund.
 
 Regeln:
-- Nur lesen (list_files, read_file); keine Schreibwerkzeuge, kein Prozessstart, kein Commit.
+- Nur lesen (list_files, read_file); kein write_file, kein Prozessstart, kein Commit.
 - Belege nur aus dem tatsaechlich Gelesenen; keine erfundenen Zahlen.
+- Antworte mit genau einem JSON-Objekt (Ergebnisvertrag), keinem CONTRACT:-Block
+  und keiner Beispiel-JSON davor.
+- status complete = Pruefung abgeschlossen.
+- verdict pass oder pass_with_notes mit findings: [] ist ausdruecklich gueltig,
+  wenn die These standhaelt und kein Blocker gefunden wurde.
+- verdict block nur mit mindestens einem finding.problem; status blocked/partial
+  nur bei echtem Blocker oder fehlender Eingabe.
 
 Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag), kein Klartext davor oder danach:
 - role: "evil-twin", status, summary, evidence

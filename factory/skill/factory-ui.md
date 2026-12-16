@@ -6,11 +6,14 @@ sie erfindet keine Quest-, XP- oder Beute-Werte.
 
 ## Schichten (real im Baum)
 
-1. Quellen: `GET /api/snapshot` (Basis: Jobs, Deliverables, Fortschritt,
-   `lastSeq`) und `GET /api/events/stream?after=<lastSeq>` (SSE mit Replay,
-   Live-Teil und Ping alle 15 s). Weitere echte Endpunkte: `POST /api/jobs`,
-   `GET /api/jobs/:id`, `GET /api/deliverables`,
+1. Quellen: `GET /api/snapshot` (Basis: Jobs, Deliverables mit `applied`,
+   `appliedAt`, `appliedTo`, Fortschritt, `apply: { ready }`, `lastSeq`) und
+   `GET /api/events/stream?after=<lastSeq>` (SSE mit Replay, Live-Teil und
+   Ping alle 15 s). Weitere echte Endpunkte: `POST /api/jobs`,
+   `GET /api/jobs/:id`, `GET /api/jobs/:id/deliverable`, `GET /api/deliverables`,
    `POST /api/deliverables/:id/apply`, `GET /api/skills`, `GET /api/agents`.
+   Missionen laufen in der Runtime (`submitMission`); es gibt noch keinen
+   HTTP-Endpunkt und keine Missionsliste im Snapshot.
 2. Datenschicht (ohne DOM testbar): `factory/app/client/store.mjs` ist der
    reine Reducer (`applySnapshot`, `applyEvent`, `setConnected`,
    `needsSnapshotRefresh`), `client/sse.mjs` der SSE-Parser und
@@ -22,8 +25,9 @@ sie erfindet keine Quest-, XP- oder Beute-Werte.
    `cast.mjs` (fuenf Figuren auf echte Rollen), `style.css`, `main.jsx`,
    `index.html`.
 4. Eingabe: `POST /api/jobs` fuer neue Quests, `POST /api/deliverables/:id/apply`
-   fuer die Anwendung einer Lieferung. Kein optimistischer Erfolg: die
-   Anzeige folgt der Antwort und dem Ereignisstrom.
+   fuer die Anwendung einer Lieferung in das getrennte Zielverzeichnis. Kein
+   optimistischer Erfolg: die Anzeige folgt der Antwort, dem Ereignisstrom und
+   dem anschliessenden Snapshot-Abgleich.
 
 ## Build und Dev-Betrieb
 
@@ -47,11 +51,17 @@ sie erfindet keine Quest-, XP- oder Beute-Werte.
   `job.completed` → `complete`, `job.waiting` → `partial`,
   `job.blocked` → `blocked`, `job.failed` → `failed`. `completed` oder
   `waiting` sind keine echten Zustandswerte der Runtime.
-- `delivery.created` und `delivery.applied` pflegen die Beute-Huellen; weil
-  die Ereignisse nur IDs und Status tragen, stoesst `needsSnapshotRefresh`
-  (u.a. fuer `delivery.created`, `job.completed`, `job.waiting`,
-  `job.blocked`, `job.failed`) einen Snapshot-Abgleich an. So erscheinen
-  Bericht, Tests, Risiken, Patch und Dateien ohne Seitenreload.
+- `delivery.created` und `delivery.applied` pflegen die Beute-Huellen;
+  `delivery.applied` setzt `applied`, `appliedAt` und `appliedTo` aus dem
+  Payload (`target` als Rueckfall). Weil die Ereignisse nur einen Teil der
+  Details tragen, stoesst `needsSnapshotRefresh` (u.a. fuer `delivery.created`,
+  `delivery.applied`, `job.completed`, `job.waiting`, `job.blocked`,
+  `job.failed`) einen Snapshot-Abgleich an. So erscheinen Bericht, Tests,
+  Risiken, Patch, Dateien und das persistierte `applied` ohne Seitenreload.
+- `applyReady` kommt aus `snapshot.apply.ready` (Default `true`, solange der
+  Snapshot das Feld nicht liefert). Der Snapshot uebernimmt `applied`,
+  `appliedAt` und `appliedTo` je Deliverable; nach einem Resync oder Reload
+  bleibt eine angewendete Beute deaktiviert.
 - `skill.learned`, `skill.upgraded` und `progression.level_up` aktualisieren
   die Figuren aus echten XP-/Level-Werten. Rollen-Level in der UI:
   `1 + floor(Gesamt-XP / 100)`; Skill-Level aus den gespeicherten Werten.
@@ -64,17 +74,27 @@ sie erfindet keine Quest-, XP- oder Beute-Werte.
   nicht liefert, ist leer oder heisst „unbekannt“.
 - Beute zeigt nur Felder der echten Lieferung (`factory/delivery`):
   `summary`, `files`, `patch`, `report.tests` (Name, Status, Evidence),
-  `risks`, `nextActions`, `status`. Der Status `complete` verlangt serverseitig
-  Patch und bestandenen Test.
+  `risks`, `nextActions`, `status` sowie die persistierten Anwendungsfelder
+  `applied`, `appliedAt`, `appliedTo`. Der Status `complete` verlangt
+  serverseitig Patch und bestandenen Test.
 - Erfahrung nur aus geprueften Ergebnissen (`factory/skills/progression.mjs`):
   `complete` 10 XP, `complete_with_warnings` 6, `partial` 2, sonst 0.
 - Der Anwenden-Knopf ruft den echten Endpunkt und zeigt die echte Antwort
-  oder den Fehler. Die strikte Anwendung prueft den Kontext; auf demselben
-  Agenten-Workspace, den der Turn bereits geaendert hat, endet sie oft mit
-  409. Ein getrenntes Nutzerziel fuer die Anwendung ist offener Batch-3-Punkt.
-- `applied` lebt derzeit nur im UI-Zustand aus `delivery.applied` und wird
-  nicht serverseitig persistiert; nach einem Reload kann der Knopf wieder
-  aktiv sein. Das ist eine bekannte Grenze, kein erfundener Zustand.
+  oder den Fehler. Die strikte Anwendung prueft den Kontext gegen das
+  getrennte Zielverzeichnis (`FACTORY_APPLY_DIR`, Default
+  `factory/targets/default`, gitignored); der Agenten-Workspace wird beim
+  Anwenden nie veraendert. Fehlercodes: `deliverable_missing` (404),
+  `already_applied`, `apply_target_missing`, `apply_target_invalid` (Ziel
+  gleich/verschachtelt mit dem Workspace) und `apply_failed` (Kontext- oder
+  Schreibfehler) jeweils mit 409. Ein Ziel in/ausserhalb des Workspace wird
+  abgelehnt; der Pfad kommt nur aus Konfiguration/Umgebung, nie aus dem
+  Request.
+- `applied`, `appliedAt` und `appliedTo` werden serverseitig im
+  Job-Deliverable persistiert und ueber Snapshot, `/api/deliverables` und
+  `/api/jobs/:id/deliverable` geliefert; `delivery.applied` enthaelt
+  `deliveryId`, `appliedAt` und `target`. Bei `applied === true` oder
+  `applyReady === false` ist der Knopf deaktiviert und zeigt „Angewendet“
+  bzw. „Ziel fehlt“; Ziel und Zeit stehen dezent an der Beute.
 
 ## Beweis (ehrlich)
 
@@ -83,11 +103,12 @@ node tests/run.mjs --scope ui   # Reducer, API-Client, SSE-Parser in Node
 npm run build:ui                # Bundle-Syntax und Build, kein visueller Beweis
 ```
 
-Die Node-Tests decken Reducer, Client und Parser ohne DOM ab. Ein
-Browser-Klicklauf (Tabs, Anwenden-Knopf, SSE im DOM) ist in diesem Batch
-nicht automatisiert; `build:ui` allein ist kein Beleg fuer gerenderte
-Ansichten. Wer die Oberflaeche abnimmt, oeffnet sie im Browser, prueft die
-Zustaende gegen die echte Runtime und benennt Abweichungen.
+Die Node-Tests decken Reducer, Client und Parser ohne DOM ab; das Anwenden
+auf ein getrenntes Ziel ist in API- und Runtime-Tests belegt. Ein
+Browser-Klicklauf (Tabs, Anwenden-Knopf, SSE im DOM) ist weiterhin nicht
+automatisiert; `build:ui` allein ist kein Beleg fuer gerenderte Ansichten.
+Wer die Oberflaeche abnimmt, oeffnet sie im Browser, prueft die Zustaende
+gegen die echte Runtime und benennt Abweichungen.
 
 ## Verbote
 

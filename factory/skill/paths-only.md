@@ -20,10 +20,21 @@ Liefere ausschließlich tatsächlich vorhandene Dateipfade, die für den konkret
 - Bei sehr großen Treffermengen maximal 50 relevanteste Pfade ausgeben und `truncated: true` setzen.
 
 ## Verbindliches Ausgabeformat
-Nur gültiges JSON, ohne Markdown-Codeblock und ohne Begleittext:
+Nur gültiges JSON (Ergebnisvertrag), ohne Markdown-Codeblock und ohne Begleittext:
 
 {
+  "role": "ROLLENNAME",
   "status": "complete",
+  "summary": "Gefundene relevante Pfade.",
+  "evidence": ["relevante Pfade aus Suche/Verzeichnisliste"],
+  "board": {
+    "state": "done",
+    "summary": "Pfadliste erstellt.",
+    "openTasks": [],
+    "knownIssues": [],
+    "checked": [],
+    "handoff": ""
+  },
   "paths": [
     "relative/path/file.ext"
   ],
@@ -31,4 +42,4 @@ Nur gültiges JSON, ohne Markdown-Codeblock und ohne Begleittext:
   "warnings": []
 }
 
-`status`: `complete` oder `partial`. `partial` nur bei tatsächlich abgeschnittenem oder nicht vollständig prüfbarem Umfang.
+`status`: `complete` oder `complete_with_warnings`; `partial` nur mit `missingInput` und tatsächlich abgeschnittenem oder nicht vollständig prüfbarem Umfang.

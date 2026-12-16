@@ -21,30 +21,14 @@ Verdichte große Recherche-, Repository- und Review-Ergebnisse zu einem für den
 - Wenn alle entscheidungsrelevanten Aussagen rückverfolgbar und alle harten Randbedingungen enthalten sind, abschließen. Nicht weiter umformulieren, bis keine weitere Kürzung mehr möglich ist.
 
 ## Verbindliches Ausgabeformat
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
+`summary`, `evidence` und `board` wie in `output-contract.md`. Kein
+Markdown-Format als Pflichtausgabe.
 
-## Verdichteter Kontext
-Die für die Aufgabe unverzichtbaren Fakten und Zusammenhänge.
-
-## Harte Randbedingungen
-- ...
-
-## Entscheidungen und Begründungen
-- Entscheidung/Fakt — Beleg
-
-## Kritische Abhängigkeiten
-- ...
-
-## Risiken und Widersprüche
-- ...
-
-## Offene Fragen
-- ...
-
-## Evidence-Index
-- `evidence-id` — Aussage/Thema — Verweis auf Fundstelle oder Archivdatei
-
-## Bewusst ausgelassene Details
-- Nur redundante oder für diese konkrete Aufgabe irrelevante Inhalte; kurz begründen.
-
-## Status
-`complete` | `partial` | `blocked`
+- `summary`: der verdichtete Kern in wenigen belegten Sätzen.
+- Optionale Zusatzfelder: `constraints` (Array), `decisions` (Array),
+  `dependencies` (Array), `risks` (Array), `openQuestions` (Array),
+  `evidenceIndex` (Array) und `omitted` (Array).
+- `status`: `complete`, `complete_with_warnings`, `partial` (mit
+  `missingInput`), `blocked` (mit `blockedReason`), `invalid_input`,
+  `invalid_output`.

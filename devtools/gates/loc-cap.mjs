@@ -14,7 +14,7 @@ export const TOOLING_MAX = 400
 export const LEGACY_FILE = 'devtools/legacy-loc.json'
 export const NEW_PRODUCT_DIRS = ['factory/core', 'factory/skills', 'factory/delivery']
 const EXT = new Set(['.mjs', '.js', '.jsx', '.css'])
-const SKIP_DIRS = new Set(['node_modules', '.git', 'ui-dist', 'data', 'state', 'secrets', '.freebuff'])
+const SKIP_DIRS = new Set(['node_modules', '.git', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets', '.freebuff'])
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 

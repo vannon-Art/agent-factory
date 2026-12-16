@@ -20,7 +20,7 @@ Lauf, ob sie traegt? Mechaniken ohne Runtime-Quelle werden nicht gebaut.
 | Quest | Job aus `POST /api/jobs` / `runtime.submitJob`, Ereignisse `job.assigned`, `job.started`, `job.completed`, `job.waiting`, `job.blocked`, `job.failed` | Zustand aus `payload.state` (Fallback-Tabelle im UI-Store); `role`, `goal`, `exit` nur aus Job/Snapshot |
 | Mission | `runtime.submitMission({goal})`; Stufen `plan`, `plan-review`, `implement`, `adversarial-review`, `harden`, `final-gate`, `push` | Stufe und Rolle nur aus Missionsdaten; noch kein HTTP-Endpunkt und keine Missionsliste im Snapshot — nicht in der UI vortaeuschen |
 | Figur | Rolle aus `factory/roles/*.txt`; Fortschritt aus `/api/snapshot.progression` und `skill.learned`, `skill.upgraded`, `progression.level_up` | XP und Level woertlich aus dem Store; kein erfundenes Level |
-| Beute | Deliverable aus `/api/snapshot.deliverables`, `delivery.created`, `delivery.applied`; Anwenden ueber `POST /api/deliverables/:id/apply` | `summary`, `files`, `patch`, `report.tests` (Name, Status, Evidence), `risks`, `nextActions` nur aus Bericht/Deliverable; Fehler beim Anwenden echt anzeigen |
+| Beute | Deliverable aus `/api/snapshot.deliverables` (inkl. persistiertem `applied`, `appliedAt`, `appliedTo`), `delivery.created`, `delivery.applied`; Anwenden ueber `POST /api/deliverables/:id/apply` in das getrennte Ziel (`FACTORY_APPLY_DIR`) | `summary`, `files`, `patch`, `report.tests` (Name, Status, Evidence), `risks`, `nextActions` nur aus Bericht/Deliverable; `applied`/`appliedAt`/`appliedTo` nur aus Antwort/Snapshot; Fehler beim Anwenden echt anzeigen (409-Codes `already_applied`, `apply_target_missing`, `apply_target_invalid`, `apply_failed`; 404 `deliverable_missing`) |
 | Skill | Skill-Engine `factory/skills/` (`/api/skills`), XP-Ledger | Skill-Level aus gespeichertem `level`, XP aus `xp`; keine Schaetzung aus Textlaenge |
 
 Nicht vorhanden und deshalb in der UI nicht zu behaupten: Gacha, Fusion,
@@ -69,10 +69,12 @@ professionelles Arbeiten nie verhindern oder verzoegern.
    Reducer (Node-Tests in `tests/ui/`), darueber `App.jsx` und `views.jsx`.
 3. Luecken benennen statt wegerklaeren: Node-Tests und `npm run build:ui`
    belegen Reducer und Bundle, nicht das gerenderte Bild. Ein visueller
-   Browser-Check steht in Batch 2 noch aus und wird als offen gemeldet.
+   Browser-Check (Tabs, Anwenden-Knopf, SSE im DOM) steht weiterhin aus und
+   wird als offen gemeldet; das Anwenden selbst ist gegen ein getrenntes
+   Zielverzeichnis in API-/Runtime-Tests belegt und im UI-Store persistiert.
 4. Jede angezeigte Zahl muss auf ihre Herkunft zurueckfuehrbar sein (Job,
    Deliverable, Progression oder Event). Was das nicht kann, ist ein Bug.
 
 Abnahme: `node tests/run.mjs --scope ui` gruen, `npm run build:ui` gruen und
-eine ehrliche Liste der nicht geprueften Stellen (Browser-DOM, Anwenden auf
-einem frischen Zielbaum).
+eine ehrliche Liste der nicht geprueften Stellen (Browser-DOM; Anwenden auf
+einem echten Zielbaum nur soweit als Runtime-/API-Test belegt).

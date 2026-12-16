@@ -21,10 +21,21 @@ Erfasse die tatsächlich nach außen angebotene API eines angegebenen Moduls/Pak
 - Tippfehler in Modulnamen anhand des tatsächlichen Repository-Baums korrigieren, wenn die Zuordnung eindeutig ist. Bei mehreren plausiblen Modulen nicht raten, sondern als `ambiguous` ausweisen.
 
 ## Verbindliches Ausgabeformat
-Nur gültiges JSON:
+Nur gültiges JSON (Ergebnisvertrag):
 
 {
+  "role": "ROLLENNAME",
   "status": "complete",
+  "summary": "Exports erfasst.",
+  "evidence": ["pfad/datei:1 — Exportliste"],
+  "board": {
+    "state": "done",
+    "summary": "Exportinventar erstellt.",
+    "openTasks": [],
+    "knownIssues": [],
+    "checked": [],
+    "handoff": ""
+  },
   "modules": [
     {
       "path": "relative/path/module.ext",
@@ -46,4 +57,4 @@ Nur gültiges JSON:
   "warnings": []
 }
 
-`status`: `complete`, `partial` oder `blocked`. Zulässige `kind`-Werte: `function`, `class`, `constant`, `variable`, `type`, `interface`, `enum`, `namespace`, `unknown`. Zulässige `export_type`-Werte: `named`, `default`, `re-export`, `type-only`, `unknown`.
+`status`: `complete`, `complete_with_warnings`, `partial` (mit `missingInput`), `blocked` (mit `blockedReason`), `invalid_input`, `invalid_output`. Zulässige `kind`-Werte: `function`, `class`, `constant`, `variable`, `type`, `interface`, `enum`, `namespace`, `unknown`. Zulässige `export_type`-Werte: `named`, `default`, `re-export`, `type-only`, `unknown`.

@@ -5,10 +5,19 @@ import { HttpError, sendJson, readJsonBody, requireMethod, requestUrl } from './
 import { openSse, parseAfter } from './sse.mjs'
 import { roleLevelForXp } from '../skills/progression.mjs'
 
+function withApplied(deliverable) {
+  return {
+    ...deliverable,
+    applied: Boolean(deliverable.applied),
+    appliedAt: deliverable.appliedAt ?? null,
+    appliedTo: deliverable.appliedTo ?? null,
+  }
+}
+
 function deliverablesOf(jobs) {
   return jobs
     .filter((job) => job && job.deliverable)
-    .map((job) => ({ ...job.deliverable, jobId: job.id }))
+    .map((job) => ({ ...withApplied(job.deliverable), jobId: job.id }))
 }
 
 function agentsOf(rows) {
@@ -85,7 +94,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       const job = store.getJob(decodeSegment(id))
       if (!job) throw new HttpError(404, 'Job nicht gefunden', 'not_found')
       if (!job.deliverable) throw new HttpError(404, 'Keine Lieferung fuer diesen Job', 'not_found')
-      sendJson(res, 200, job.deliverable)
+      sendJson(res, 200, withApplied(job.deliverable))
       return
     }
     if (sub !== undefined) throw new HttpError(404, 'nicht gefunden', 'not_found')
@@ -132,6 +141,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
         jobs,
         deliverables: deliverablesOf(jobs),
         progression: store.listSkillProgress(),
+        apply: { ready: Boolean(runtime.applyStatus?.()?.ready) },
       })
       return
     }
@@ -149,7 +159,12 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       const deliveryId = decodeSegment(id)
       try {
         const result = await runtime.applyDeliverable(deliveryId)
-        sendJson(res, 200, { applied: result?.applied ?? null, removed: result?.removed ?? [] })
+        sendJson(res, 200, {
+          applied: result?.applied ?? null,
+          removed: result?.removed ?? [],
+          target: result?.target ?? null,
+          appliedAt: result?.appliedAt ?? null,
+        })
       } catch (error) {
         if (error?.code === 'deliverable_missing') {
           throw new HttpError(404, 'Lieferung nicht gefunden', 'deliverable_missing')

@@ -103,6 +103,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     nextQueued: db.prepare("SELECT id FROM jobs WHERE state = 'queued' ORDER BY created_at ASC, rowid ASC LIMIT 1"),
     claimJob: db.prepare("UPDATE jobs SET state = 'running', updated_at = ? WHERE id = ? AND state = 'queued'"),
     finishJob: db.prepare('UPDATE jobs SET state = ?, exit = ?, result = ?, deliverable = ?, updated_at = ? WHERE id = ?'),
+    updateDeliverable: db.prepare('UPDATE jobs SET deliverable = ?, updated_at = ? WHERE id = ?'),
     listJobs: db.prepare('SELECT * FROM jobs ORDER BY created_at ASC, rowid ASC'),
     getMission: db.prepare('SELECT * FROM missions WHERE id = ?'),
     insertMission: db.prepare("INSERT INTO missions (id, goal, stage_index, state, created_at, updated_at) VALUES (?, ?, 0, 'active', ?, ?)"),
@@ -147,6 +148,22 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     return getJob(id)
   }
 
+  // Persistiert das Anwenden im Deliverable-JSON; kein Schemawechsel noetig.
+  function markDeliverableApplied(jobId, { target, appliedAt, now: at } = {}) {
+    const job = getJob(jobId)
+    if (!job) throw new RuntimeError('job_missing', `Job fehlt: ${jobId}`)
+    if (!job.deliverable) throw new RuntimeError('deliverable_missing', `Job ohne Deliverable: ${jobId}`)
+    if (job.deliverable.applied) {
+      throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${job.deliverable.id ?? jobId}`)
+    }
+    if (!isText(target) || !isText(appliedAt)) {
+      throw new RuntimeError('bad_request', 'target und appliedAt muessen nicht-leere Texte sein')
+    }
+    const updated = { ...job.deliverable, applied: true, appliedAt: appliedAt.trim(), appliedTo: target.trim() }
+    sql.updateDeliverable.run(JSON.stringify(updated), clock(at), job.id)
+    return updated
+  }
+
   function listJobs() {
     return sql.listJobs.all().map(toJob)
   }
@@ -188,7 +205,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
   }
 
   return {
-    createJob, claimNextJob, finishJob, getJob, listJobs,
+    createJob, claimNextJob, finishJob, getJob, listJobs, markDeliverableApplied,
     createMission, getMission, updateMission,
     setSkillProgress, listSkillProgress,
     close: () => db.close(),

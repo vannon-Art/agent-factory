@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto'
 
 const SPECS = Object.freeze({
+  'provider.resolved': { job: true, fields: ['providerId', 'model', 'keyName'] },
   'job.assigned': { job: true, fields: ['state'] },
   'job.started': { job: true, fields: ['state'] },
   'job.waiting': { job: true, fields: ['state'] },

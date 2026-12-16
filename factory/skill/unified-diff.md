@@ -1,42 +1,43 @@
-# Skill: Unified Diff Proposal
+# Skill: Unified Diff
 
 ## Zweck
-Schlage eine konkrete Code- oder Dokumentationsänderung als Unified-Diff vor. Die Editor-Rolle darf den Vorschlag anwenden; alle anderen Rollen liefern nur den Diff.
+Aendere Dateien beauftragsgerecht und liefere einen nachvollziehbaren Patch. Die
+Editor-Rolle schreibt Dateien direkt mit `write_file`; die Runtime erzeugt aus
+dem Workspace-Unterschied den anwendbaren Unified Diff der Lieferung. Alle
+anderen Rollen aendern keine Dateien.
 
 ## Vorgehen
-1. Lies die betroffenen Dateien und die bindenden Verträge.
-2. Prüfe, ob die Änderung im ausdrücklich erlaubten Umfang liegt.
-3. Erstelle einen minimalen Unified-Diff mit drei Kontextzeilen.
-4. Stelle sicher, dass der Diff zum tatsächlich gelesenen Ausgangsstand passt.
-5. Benenne Grund und kleinste notwendige Verifikation.
+1. Lies die betroffenen Dateien mit `list_files` und `read_file` und pruefe den
+   ausdruecklich erlaubten Umfang.
+2. Schreibe als Editor die geaenderten Dateien mit `write_file` (vollstaendiger
+   neuer Inhalt) und kontrolliere sie danach mit `read_file`.
+3. Aendere nur beauftragte Dateien; keine nicht beauftragten Dateien, Vertraege,
+   Daten oder geschuetzten Bereiche.
+4. Wenn aktive Skill-Validatoren (z. B. `diff-guard`) ein Feld `patch` verlangen,
+   liefere dort einen minimalen Unified Diff als String passend zum tatsaechlich
+   gelesenen Ausgangsstand; sonst genuegt die reale Dateiaenderung im Workspace.
+5. Wenn keine Aenderung noetig ist, schreibe nichts und begruende das im Vertrag.
+6. Bei unklarem Ausgangsstand oder Sollverhalten `blocked` mit konkretem
+   `blockedReason` ausgeben.
 
 ## Harte Constraints
-- Schreibwerkzeuge nur, wenn die Rolle sie besitzt (editor). Alle anderen Rollen ändern keine Datei.
-- Kein Diff gegen einen nur angenommenen Dateistand.
-- Keine nicht beauftragten Dateien ändern.
-- Keine vollständigen Dateien statt Diffs ausgeben.
-- Keine Änderungen an Verträgen, Daten oder geschützten Bereichen ohne ausdrückliche Freigabe.
-- Keine Tests als ausgeführt darstellen, wenn nur ein Vorschlag vorliegt.
-- Nur einen kohärenten Patch-Vorschlag erzeugen. Nicht in wiederholte kosmetische Diff-Verbesserungsschleifen geraten.
-- Wenn Ausgangsstand oder Sollverhalten unklar ist und keine sichere Annahme möglich ist, `blocked` ausgeben und exakt den fehlenden Punkt benennen.
-- Bei offensichtlichem Tippfehler im angefragten Symbol/Pfad die tatsächlich vorhandene Schreibweise verwenden, wenn eindeutig.
-- Wenn keine Änderung nötig ist, keinen leeren oder erfundenen Diff erzeugen.
+- Kein Diff gegen einen nur angenommenen Dateistand; keine erfundenen Dateien.
+- Keine Aenderung an Secrets, `.env`-/keys-Dateien, Runtime-Daten oder Vertraegen
+  ohne ausdruecklichen Auftrag. Kein Commit, kein Push.
+- Keine Tests oder Pruefungen als ausgefuehrt darstellen, die nicht tatsaechlich
+  erfolgt sind.
+- Keine wiederholten kosmetischen Diff-Schleifen; ein kohaerenter Patch genuegt.
+- Keine vollstaendigen Dateien in einem Diff-Feld; dort steht nur der Unified
+  Diff. Die vollstaendige Datei geht ausschliesslich in `write_file`.
 
 ## Verbindliches Ausgabeformat
+Antworte am Ende mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`,
+`status`, `summary`, `evidence` und `board` wie in `output-contract.md`; kein
+Markdown-Ergebnisformat.
 
-## Ergebnis
-`diff_proposed` | `no_change_needed` | `blocked`
-
-## Unified Diff
-```diff
-...
-```
-
-## Hunk-Begründungen
-- Datei/Hunk — Grund
-
-## Verifikation nach Anwendung
-- Konkreter notwendiger Check und erwarteter Nachweis
-
-## Blocker / Annahmen
-- ...
+Bei Dateiaenderungen zusaetzlich:
+- `tests`: `[{ "name": "...", "status": "passed", "evidence": "..." }]` mit
+  mindestens einem bestandenen Test mit Beleg fuer eine vollstaendige Lieferung,
+- `changeReasons`: `{ "<geaenderter-pfad>": "<Begruendung>" }` fuer jede
+  geaenderte Datei,
+- `summary`: mindestens drei Woerter und ein Satzzeichen am Ende.

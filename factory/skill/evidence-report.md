@@ -21,25 +21,14 @@ Beantworte eine konkrete Frage mit nachvollziehbaren Belegen. Trenne verifiziert
 - Keine Fixes oder Änderungen vornehmen.
 
 ## Verbindliches Ausgabeformat
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
+`summary`, `evidence` und `board` wie in `output-contract.md`. Kein
+Markdown-Format als Pflichtausgabe.
 
-## Status
-`complete` | `partial` | `blocked`
-
-## Antwort
-Direkte Antwort auf die Frage.
-
-## Belegt
-- **Aussage:** ...
-  - **Quelle:** `pfad/datei:zeile` oder URL/Abschnitt
-  - **Belegart:** Quelltext | offizielle Dokumentation | Test | Laufzeitbeobachtung
-
-## Schlussfolgerungen
-- **Schlussfolgerung:** ...
-  - **Grundlage:** ...
-  - **Sicherheit:** hoch | mittel | niedrig
-
-## Widersprüche
-- ... oder `Keine festgestellt`.
-
-## Nicht geprüft / Lücken
-- ... oder `Keine bekannten Lücken im angefragten Umfang`.
+- `summary`: direkte Antwort auf die Frage.
+- `evidence`: belegte Aussagen mit Quelle und Belegart.
+- Optionale Zusatzfelder: `claims` (Array), `conclusions` (Array),
+  `contradictions` (Array) und `gaps` (Array).
+- `status`: `complete`, `complete_with_warnings`, `partial` (mit
+  `missingInput`), `blocked` (mit `blockedReason`), `invalid_input`,
+  `invalid_output`.

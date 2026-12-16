@@ -28,17 +28,23 @@ function keyNamesOf(provider) {
   return provider.keyEnv.filter((name) => typeof name === 'string' && name.trim())
 }
 
-function firstKey(names, lookup) {
+// Alle nutzbaren Keys eines Anbieters in stabiler Reihenfolge: erst die
+// keyEnv-Slots, je Slot alle Werte. Dedupe verhindert, dass derselbe Key
+// mehrfach probiert wird; leere Slots zaehlen nicht.
+function keyCandidates(names, lookup) {
+  const out = []
+  const seen = new Set()
   for (const name of names) {
     const values = lookup(name)
-    if (Array.isArray(values)) {
-      // Leere oder nur aus Leerzeichen bestehende Slots zaehlen nicht als Key.
-      const found = values.map((entry) => String(entry ?? '').trim()).find(Boolean)
-      if (found) return { apiKey: found, keyName: name }
+    const list = Array.isArray(values) ? values : typeof values === 'string' ? [values] : []
+    for (const entry of list) {
+      const apiKey = String(entry ?? '').trim()
+      if (!apiKey || seen.has(apiKey)) continue
+      seen.add(apiKey)
+      out.push({ apiKey, keyName: name })
     }
-    if (typeof values === 'string' && values.trim()) return { apiKey: values.trim(), keyName: name }
   }
-  return null
+  return out
 }
 
 export function resolveProvider({
@@ -62,12 +68,13 @@ export function resolveProvider({
   }
   for (const provider of candidates) {
     const names = keyNamesOf(provider)
-    const found = firstKey(names, lookup)
-    if (found) {
-      return { provider, model: wantedModel || provider.defaultModel, apiKey: found.apiKey, keyName: found.keyName }
+    const keys = keyCandidates(names, lookup)
+    if (keys.length > 0) {
+      const [first] = keys
+      return { provider, model: wantedModel || provider.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }
     }
     if (names.length === 0) {
-      return { provider, model: wantedModel || provider.defaultModel, apiKey: null, keyName: null }
+      return { provider, model: wantedModel || provider.defaultModel, apiKey: null, keyName: null, keys: [] }
     }
   }
   if (wantedId) throw new RuntimeError('no_key', `Kein Key fuer Anbieter ${wantedId}`)

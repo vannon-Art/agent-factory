@@ -14,6 +14,7 @@ import { createWorkspace } from './workspace.mjs'
 import { MISSION_STAGES, advanceMission, initialMission, stageRole } from './missions.mjs'
 import { loadRolePrompt, listRoles, runTurn } from './turn.mjs'
 import { RuntimeError } from './errors.mjs'
+import { applyTargetStatus, assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const MAX_GENERATIONS = 3
@@ -34,12 +35,16 @@ export function createRuntime({
   getValues,
   provider,
   model,
+  applyDir,
 } = {}) {
   const roles = rolesDir || DEFAULT_ROLES_DIR
   const clock = typeof now === 'function' ? now : () => now
+  const rootDir = root ?? process.cwd()
   const st = store ?? createStore({ now: clock })
   const events = eventLog ?? createEventLog({ now: clock })
-  const ws = workspace ?? createWorkspace({ root: root ?? process.cwd() })
+  const ws = workspace ?? createWorkspace({ root: rootDir })
+  const targetDir = assertSeparateTarget(resolveApplyDir({ root: rootDir, env, applyDir }), ws.root)
+  const targetName = targetLabel(rootDir, targetDir)
   const skills = skillEngine ?? createSkillEngine({ rolesDir: roles })
   const client = llm ?? createLlmClient()
   const providerList = providers ?? loadProviders()
@@ -153,9 +158,18 @@ export function createRuntime({
   function applyDeliverable(id) {
     const job = st.listJobs().find((entry) => entry.deliverable && entry.deliverable.id === id)
     if (!job) throw new RuntimeError('deliverable_missing', `Deliverable fehlt: ${id}`)
-    const result = applyDeliverableToDirectory(job.deliverable, ws.root)
-    events.append({ type: 'delivery.applied', jobId: job.id, payload: { deliveryId: id } })
-    return result
+    if (job.deliverable.applied) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)
+    if (!applyTargetStatus(targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')
+    // Erst schreiben, dann persistieren: ein Kontextfehler laesst Ziel und
+    // Store unberuehrt; eine erfolgreiche Anwendung bleibt ueber Neustarts da.
+    const result = applyDeliverableToDirectory(job.deliverable, targetDir)
+    const appliedAt = new Date(clock()).toISOString()
+    st.markDeliverableApplied(job.id, { target: targetName, appliedAt, now: clock() })
+    events.append({
+      type: 'delivery.applied', jobId: job.id,
+      payload: { deliveryId: id, appliedAt, target: targetName },
+    })
+    return { applied: result.applied, removed: result.removed, target: targetName, appliedAt }
   }
 
   return {
@@ -170,5 +184,6 @@ export function createRuntime({
     runNext,
     tick,
     applyDeliverable,
+    applyStatus: () => ({ ready: applyTargetStatus(targetDir).ready }),
   }
 }

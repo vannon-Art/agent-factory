@@ -21,10 +21,21 @@ Liefere konkrete Suchtreffer mit echter Fundstelle und kurzem Originalkontext. D
 - Nach einer erfolglosen gezielten Suche plus einer sinnvollen Variante abschließen. Keine wiederholten Query-Schleifen.
 
 ## Verbindliches Ausgabeformat
-Nur gültiges JSON:
+Nur gültiges JSON (Ergebnisvertrag):
 
 {
+  "role": "ROLLENNAME",
   "status": "complete",
+  "summary": "Suchergebnis in einem Satz.",
+  "evidence": ["pfad/datei:12 — Treffer"],
+  "board": {
+    "state": "done",
+    "summary": "Suche abgeschlossen.",
+    "openTasks": [],
+    "knownIssues": [],
+    "checked": [],
+    "handoff": ""
+  },
   "query": "verwendetes Suchmuster",
   "hits": [
     {
@@ -39,4 +50,4 @@ Nur gültiges JSON:
   "warnings": []
 }
 
-`status`: `complete`, `partial` oder `blocked`. Null Treffer bei vollständig ausgeführter Suche sind `complete` mit `hits: []`.
+`status`: `complete`, `complete_with_warnings`, `partial` (mit `missingInput`), `blocked` (mit `blockedReason`), `invalid_input`, `invalid_output`. Null Treffer bei vollständig ausgeführter Suche sind `complete` mit `hits: []`.

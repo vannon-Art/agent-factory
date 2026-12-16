@@ -21,6 +21,10 @@ export const required = [
   'runtime.providers.whitespace_key_ignored',
   'runtime.providers.keyenv_order_fallback',
   'runtime.providers.real_index_fallback_slot',
+  'runtime.providers.candidates_order_trim_dedupe',
+  'runtime.providers.candidates_multi_slot_order',
+  'runtime.providers.candidates_keyless_empty',
+  'runtime.providers.candidates_real_fixture_pattern',
 ]
 
 const provider = (over = {}) => ({
@@ -176,5 +180,75 @@ test('runtime.providers.real_index_fallback_slot', () => {
   eq(or.provider.id, 'openrouter')
   eq(or.keyName, 'OPENROUTER_API_KEY_2')
   eq(or.apiKey, 'sk-or-synthetisch-123456')
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('runtime.providers.candidates_order_trim_dedupe', () => {
+  const route = resolveProvider({
+    providers: [provider({ keyEnv: ['A_KEY', 'A_KEY_2', 'A_KEY_3'] })],
+    env: {},
+    getValues: values({ A_KEY: ['  k1  ', 'k2', '   '], A_KEY_2: ['k2', ' k3 '], A_KEY_3: 'k4' }),
+  })
+  eq(route.apiKey, 'k1')
+  eq(route.keyName, 'A_KEY')
+  eq(route.keys, [
+    { apiKey: 'k1', keyName: 'A_KEY' },
+    { apiKey: 'k2', keyName: 'A_KEY' },
+    { apiKey: 'k3', keyName: 'A_KEY_2' },
+    { apiKey: 'k4', keyName: 'A_KEY_3' },
+  ])
+})
+
+test('runtime.providers.candidates_multi_slot_order', () => {
+  const route = resolveProvider({
+    providers: [provider({ id: 'a', keyEnv: ['A_KEY', 'A_KEY_2'] }), provider({ id: 'b', keyEnv: ['B_KEY'] })],
+    env: { FACTORY_PROVIDER: 'a' },
+    getValues: values({ A_KEY: ['eins', 'zwei'], A_KEY_2: ['drei'], B_KEY: ['fremd'] }),
+  })
+  eq(route.provider.id, 'a')
+  eq(route.keys.map((entry) => entry.apiKey), ['eins', 'zwei', 'drei'])
+  eq(route.keys.map((entry) => entry.keyName), ['A_KEY', 'A_KEY', 'A_KEY_2'])
+})
+
+test('runtime.providers.candidates_keyless_empty', () => {
+  const route = resolveProvider({
+    providers: [provider({ id: 'local', baseUrl: 'http://127.0.0.1:11434/v1', defaultModel: 'lokal', keyEnv: [] })],
+    env: {},
+    getValues: values({}),
+  })
+  eq(route.provider.id, 'local')
+  eq(route.keys, [])
+})
+
+test('runtime.providers.candidates_real_fixture_pattern', () => {
+  // Synthetische Datei im Zeilenmuster der echten factory/.env: Kommentare,
+  // Leerzeilen, einfache NAME=wert-Zeilen, unbekannte Namen, _2-Slots.
+  const names = [
+    'AGNES_API_KEY', 'AGNES_API_KEY_2', 'CCR_GROK_CLI_API_KEY', 'CCR_KEY_LOCAL_GATEWAY',
+    'CCR_KEY_PROFILE_CLAUDE_CODE_2', 'CCR_KEY_PROFILE_CLAUDE_DESIGN', 'CCR_KEY_PROFILE_CODEX',
+    'CCR_KEY_PROFILE_GROK_CLI', 'CCR_NVIDIA_API_KEY', 'CLOUDFLARE_API_KEY', 'DSH_CREDENTIAL_SECRET',
+    'ELEVENLABS_API_KEY', 'EXA_API_KEY', 'GITHUB_PAT', 'LIGHTRAG_TOKEN_SECRET',
+    'NINEROUTER_CLI_SECRET', 'NINEROUTER_GATEWAY_KEY', 'NINEROUTER_JWT_SECRET', 'NVIDIA_API_KEY',
+    'NVIDIA_API_KEY_2', 'OPENCODE_SERVICE_PASSWORD', 'OPENROUTER_API_KEY', 'OPENROUTER_API_KEY_2',
+    'REMOTE9_EXT_RELAY_TOKEN', 'REMOTE9_MCP_TOKEN', 'REMOTE9_MCP_TOKEN_2', 'ZEROLIMIT_API_KEY',
+  ]
+  const valueOf = (name) => `fixture-wert-${String(names.indexOf(name) + 1).padStart(2, '0')}`
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'providers-pattern-'))
+  fs.mkdirSync(path.join(dir, 'factory'))
+  const lines = ['# synthetische Fixture im Format der echten Datei', '']
+  names.forEach((name, index) => {
+    if (index === 9) lines.push('', '# zweiter Block mit Kommentar', '')
+    lines.push(`${name}=${valueOf(name)}`)
+  })
+  fs.writeFileSync(path.join(dir, 'factory', '.env'), `${lines.join('\n')}\n`)
+  const route = resolveProvider({ providers: loadProviders(), env: {}, root: dir, requestedProvider: 'nvidia' })
+  eq(route.provider.id, 'nvidia')
+  eq(route.apiKey, valueOf('NVIDIA_API_KEY'))
+  eq(route.keyName, 'NVIDIA_API_KEY')
+  eq(route.keys, [
+    { apiKey: valueOf('NVIDIA_API_KEY'), keyName: 'NVIDIA_API_KEY' },
+    { apiKey: valueOf('NVIDIA_API_KEY_2'), keyName: 'NVIDIA_API_KEY_2' },
+    { apiKey: valueOf('CCR_NVIDIA_API_KEY'), keyName: 'CCR_NVIDIA_API_KEY' },
+  ])
   fs.rmSync(dir, { recursive: true, force: true })
 })

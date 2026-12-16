@@ -24,14 +24,28 @@ Versuche, einen Plan, eine Analyse, einen Auftrag oder ein technisches Ergebnis 
 - Ein Review ist standardmäßig ein vollständiger Durchgang. Keine weitere Review-Runde anfordern, nur weil kleinere Hinweise existieren.
 - Re-Review nur für konkret geänderte Stellen und nur, wenn ein bestätigter `critical`/`high`-Fund oder ein für die Abnahme notwendiger `medium`-Fund behoben wurde. Keine vollständige Wiederholung des ursprünglichen Reviews.
 - Keine neuen Agenten für bloße Meinungsbestätigung starten.
+- `findings: []` ist ausdrücklich gültig; `verdict: "pass"` ohne Findings ist kein Fehler. `block` nur mit konkretem Finding samt `problem`.
 
 ## Verbindliches Ausgabeformat
-Nur gültiges JSON:
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag), das die gemeinsamen
+Pflichtfelder `role`, `status`, `summary`, `evidence` und `board` enthält,
+ergänzt um die Review-Felder:
 
+```json
 {
+  "role": "ROLLENNAME",
   "status": "complete",
+  "summary": "Kurzer Satz zum Prüfergebnis.",
+  "evidence": ["gepruefter/pfad:12 — was geprueft wurde"],
+  "board": {
+    "state": "done",
+    "summary": "Was auf dem Board jetzt anders ist.",
+    "openTasks": [],
+    "knownIssues": [],
+    "checked": ["vorherige-rolle"],
+    "handoff": "Was die naechste Rolle wissen muss."
+  },
   "verdict": "pass_with_notes",
-  "review_scope": "konkreter Plan, Task, Analyse oder Ergebnis und geprüfter Umfang",
   "findings": [
     {
       "id": "F-001",
@@ -46,8 +60,17 @@ Nur gültiges JSON:
       "targeted_recheck": "Gezielter Nachweis, falls Korrektur erfolgt"
     }
   ],
+  "review_scope": "konkreter Plan, Task, Analyse oder Ergebnis und geprüfter Umfang",
   "unreviewed": [],
   "limitations": []
 }
+```
 
-`status`: `complete`, `partial` oder `blocked`. `verdict`: `pass`, `pass_with_notes`, `block`. Schweregrad: `critical`, `high`, `medium`, `low`. Sicherheit: `high`, `medium`, `low`. `blocking: true` nur, wenn die Umsetzung/Abnahme ohne Klärung oder Korrektur ein konkretes erhebliches Risiko trägt.
+`status` nutzt dieselben Werte wie der Ergebnisvertrag (`complete`,
+`complete_with_warnings`, `partial` mit `missingInput`, `blocked` mit
+`blockedReason`, `invalid_input`, `invalid_output`). `verdict`: `pass`,
+`pass_with_notes`, `block`. Schweregrad: `critical`, `high`, `medium`, `low`.
+Sicherheit: `high`, `medium`, `low`. `blocking: true` nur, wenn die
+Umsetzung/Abnahme ohne Klärung oder Korrektur ein konkretes erhebliches Risiko
+trägt. Wenn kein Blocker gefunden wurde, genügt `verdict: "pass"` mit
+`findings: []`.

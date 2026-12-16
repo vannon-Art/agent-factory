@@ -1,22 +1,21 @@
 # Skill: Output Contract
 
 ## Zweck
-Jede Rollenausgabe endet mit genau einem maschinenlesbaren Abschlussblock. Der
-Block ist die technische Abnahme durch die Runtime, nicht eine Meinung des
+Jede Rollenausgabe endet mit genau einem maschinenlesbaren Ergebnisvertrag. Der
+Vertrag ist die technische Abnahme durch die Runtime, nicht eine Meinung des
 Agenten.
 
 ## Pflichtformat
-Nach dem fachlichen Ergebnis, auf einer eigenen Zeile:
+Antworte am Ende mit genau einem JSON-Objekt (Ergebnisvertrag), optional in
+einem einzelnen ```json-Block. Kein vorgeschalteter Textblock mit Etikett, kein
+JSON in Fliesstext und keine Markdown-Ueberschriften als Pflichtformat.
 
-CONTRACT:
 ```json
 {
   "role": "ROLLENNAME",
   "status": "complete",
   "summary": "Ein Satz, was belegt geliefert wurde.",
-  "evidence": [
-    { "path": "relativer/pfad", "line": 1, "note": "was der Beleg zeigt" }
-  ],
+  "evidence": ["relativer/pfad:12 — was der Beleg zeigt"],
   "board": {
     "state": "done",
     "summary": "Was auf dem Board jetzt anders ist.",
@@ -28,21 +27,30 @@ CONTRACT:
 }
 ```
 
-Regeln:
+## Regeln
 - `role` exakt der Rollenname aus dem Auftrag.
 - `status` ist einer von: `complete`, `complete_with_warnings`, `partial`,
-  `blocked`, `invalid_input`, `invalid_output`.
+  `blocked`, `invalid_input`, `invalid_output`. `partial` braucht `missingInput`,
+  `blocked` braucht `blockedReason`, `invalid_input`/`invalid_output` brauchen
+  `reason`.
 - `summary` ist nicht leer und behauptet nichts, was nicht belegt ist.
-- `evidence` ist eine Liste; jeder Eintrag nennt `path` und, sobald eine Zeile existiert, `line` und `note`. Fuer Missionsstufen muss mindestens ein Eintrag als `datei:zeile` im Arbeitsbaum aufloesbar sein; bei reinen Denkrollen ohne Evidenzpflicht darf die Liste leer bleiben, dann bleibt `summary` entsprechend vorsichtig.
-- `evidence`-Eintraege sind immer Objekte der Form `{ "path": "relativer/pfad", "line": 1, "note": "..." }`, niemals Strings. Ein Eintrag wie `"src/index.ts:78"` oder ein Satz als Eintrag wird von der Runtime als `evidence_entry` abgelehnt — auch wenn der Pfad stimmt.
-- Nur ein solcher Block, als letzter JSON-Block. Kein JSON in Fliesstext.
-- `board` ist Pflicht, nicht Dekoration: `state`, `summary`, die drei Arrays
-  `openTasks`, `knownIssues`, `checked` und `handoff`. Die Runtime prueft das
-  gegen `factory/contracts/output.json`; ein fehlendes Board ist Exit 95.
-- `checked` nennt mindestens eine andere Rolle, sobald Board-Status existieren.
-- `blocked` ist ein gueltiger Vertrag, aber kein Erfolg: die Runtime wertet ihn
-  als Fehler und startet keine Folgejobs.
-- Bei einem Formatfehler korrigiert die Runtime nur das Format, bis zu
-  `contractRetries` Mal (Default 2, also drei Versuche); die Analyse wird nicht
-  wiederholt.
-
+- `evidence` ist ein Array; nie leer, wenn ein Guard-Skill oder die Rolle Belege
+  verlangt. Jeder Eintrag ist ein String wie
+  `"pfad/datei:zeile — was der Beleg zeigt"` oder ein nicht-leeres Objekt
+  `{ "path": "relativer/pfad", "line": 1, "note": "was der Beleg zeigt" }`.
+  Leere Eintraege sind ungueltig.
+- `board` ist Pflicht: `state` aus `working`, `idle`, `blocked`, `done`;
+  `summary` nicht leer; `openTasks`, `knownIssues`, `checked` sind Arrays;
+  `handoff` ist ein String. Ein fehlendes oder falsches Board macht den Vertrag
+  ungueltig (Exit 95).
+- Rollenspezifische Pflichtfelder: `orchestrator`, `department-manager`,
+  `team-lead`, `thinker`, `atomizer` brauchen `scope` und `acceptance` als
+  nicht-leere Strings; `crosscheck`, `evil-twin`, `red-team` brauchen `verdict`
+  (`pass`, `pass_with_notes`, `block`) und `findings` als Array, wobei jedes
+  Finding ein nicht-leeres `problem` hat.
+- Bei Dateiaenderungen: `tests` als Liste `{name, status, evidence}` mit Status
+  `passed`, `failed` oder `not_run`, und `changeReasons` als Objekt
+  `{ "<pfad>": "<begruendung>" }` fuer jede geaenderte Datei.
+- Ein ungueltiger Vertrag ist Exit 95; die Runtime setzt offene oder
+  vertragsgescheiterte Laeufe hoechstens bis Generation 3 fort.
+- `blocked` ist ein gueltiger Vertrag, aber kein Erfolg und haelt die Mission an.

@@ -11,7 +11,7 @@ Dokumentiere exakt, was tatsächlich passiert ist, und unterscheide eigene Ausf�
 5. Verweise bei gekürzter Ausgabe auf das vollständige Protokoll.
 
 ## Harte Constraints
-- Ohne Werkzeug bleibt der Lauf `not_run`/`blocked`.
+- Ohne Werkzeug bleibt der Lauf `not_run`; nichts anderes wird behauptet.
 - Kein nicht beauftragter Schreib-, Lösch-, Commit-, Push-, Reset- oder Installationsbefehl.
 - Fehlgeschlagene Befehle nicht stillschweigend durch andere ersetzen.
 - Keine Testresultate, Exit-Codes oder Ausgaben erfinden.
@@ -20,26 +20,18 @@ Dokumentiere exakt, was tatsächlich passiert ist, und unterscheide eigene Ausf�
 - Keine Reparatur während der Beweiserhebung.
 - Keine vollständige Test-Suite starten, wenn ein gezielter Test den Auftrag ausreichend prüft – außer der Auftrag verlangt ausdrücklich die volle Suite oder das Risiko macht sie erforderlich.
 - Bei transientem Infrastrukturfehler (Netzwerk, Rate Limit, temporärer Serverfehler) höchstens einen Retry ausführen. Bei reproduzierbarem Test-/Buildfehler nicht denselben Befehl unverändert wiederholen.
-- Fehlende Tools, Dependencies oder Berechtigungen nach einem klaren Fehlversuch als `blocked`/`not_run` dokumentieren; keine stundenlange Selbstinstallation oder Umgebungsreparatur beginnen.
+- Fehlende Tools, Dependencies oder Berechtigungen nach einem klaren Fehlversuch als `not_run`/`blocked` dokumentieren; keine stundenlange Selbstinstallation oder Umgebungsreparatur beginnen.
 
 ## Verbindliches Ausgabeformat
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
+`summary`, `evidence` und `board` wie in `output-contract.md`. Kein
+Markdown-Format und keine Tabelle als Pflichtausgabe.
 
-## Status
-`complete` | `partial` | `blocked`
-
-## Geprüft
-| Quelle | Kommando | Exit-Code | Status |
-|---|---|---:|---|
-| extern oder eigener Lauf | `command` | 0 | completed |
-
-## Beleg
-- Entscheidende Originalausgabe:
-
-## Urteil
-`passed` | `failed` | `not_run` | `inconclusive`
-
-## Einschränkungen
-- ...
-
-## Vollständiges Protokoll
-Pfad oder `nicht vorhanden`.
+- `tests`: `[{ "name": "...", "status": "passed|failed|not_run", "evidence": "..." }]`
+  dokumentiert jede tatsächlich ausgeführte oder ehrlich als `not_run`
+  markierte Prüfung. Die Runtime prüft die Statuswerte und verlangt Belege.
+- `evidence`: konkrete Belege (Datei:Zeile, gelesene Datei, Protokollquelle).
+- `summary`: kurzes Gesamturteil – was ist belegt, was nicht.
+- Optionale Zusatzfelder: `limitations` (Array), `unreviewed` (Array),
+  `protocol` (String).
+- `blocked` nur mit `blockedReason`; `partial` nur mit `missingInput`.

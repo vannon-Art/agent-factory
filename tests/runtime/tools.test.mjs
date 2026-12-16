@@ -20,6 +20,8 @@ export const required = [
   'runtime.tools.bad_args',
   'runtime.tools.missing_content',
   'runtime.tools.runner_requires_workspace',
+  'runtime.tools.write_role_guard',
+  'runtime.tools.editor_and_unknown_roles',
 ]
 
 function tempDir() {
@@ -149,4 +151,31 @@ test('runtime.tools.missing_content', () => {
 
 test('runtime.tools.runner_requires_workspace', () => {
   eq(throws(() => createToolRunner({}), /Workspace/).code, 'runtime_error')
+})
+
+test('runtime.tools.write_role_guard', () => {
+  const dir = tempDir()
+  const ws = createWorkspace({ root: dir })
+  ws.write('app.txt', 'alt\n')
+  const readOnly = createToolRunner({ workspace: ws, role: 'crosscheck' })
+  eq(readOnly.definitions.map((entry) => entry.function.name), ['list_files', 'read_file'])
+  eq(toolDefinitions({ canWrite: false }).map((entry) => entry.function.name), ['list_files', 'read_file'])
+  const error = throws(() => readOnly.execute('write_file', { path: 'app.txt', content: 'neu\n' }), /Schreibrecht/)
+  eq(error.code, 'tool_forbidden')
+  eq(ws.read('app.txt'), 'alt\n')
+  eq(JSON.parse(readOnly.execute('read_file', { path: 'app.txt' })).content, 'alt\n')
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('runtime.tools.editor_and_unknown_roles', () => {
+  const dir = tempDir()
+  const ws = createWorkspace({ root: dir })
+  const editor = createToolRunner({ workspace: ws, role: 'editor' })
+  eq(editor.definitions.map((entry) => entry.function.name), ['list_files', 'read_file', 'write_file'])
+  eq(JSON.parse(editor.execute('write_file', { path: 'a.txt', content: 'x' })), { path: 'a.txt', written: true })
+  const unknown = createToolRunner({ workspace: ws, role: 'test-agent' })
+  notOk(unknown.definitions.some((entry) => entry.function.name === 'write_file'))
+  eq(throws(() => unknown.execute('write_file', { path: 'b.txt', content: 'y' }), /Schreibrecht/).code, 'tool_forbidden')
+  notOk(fs.existsSync(path.join(dir, 'b.txt')))
+  fs.rmSync(dir, { recursive: true, force: true })
 })

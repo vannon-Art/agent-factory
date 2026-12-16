@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { test, eq, ok, includes, throws } from '../helpers/harness.mjs'
+import { test, eq, ok, notOk, includes, throws } from '../helpers/harness.mjs'
 import { createStore } from '../../factory/runtime/store.mjs'
 import { createWorkspace } from '../../factory/runtime/workspace.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
@@ -23,18 +23,33 @@ export const required = [
   'runtime.service.mission_stage_passed',
   'runtime.service.mission_runs_all_stages',
   'runtime.service.mission_blocks_after_cap',
+  'runtime.service.apply_target_missing',
+  'runtime.service.apply_target_invalid',
+  'runtime.service.apply_conflict_not_persisted',
+  'runtime.service.apply_persists_across_reopen',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const rolesDir = path.join(ROOT, 'factory/roles')
 const libraryDir = path.join(ROOT, 'factory/skill')
 
-function makeService({ replies = [], files = { 'app.txt': 'alt\n' } } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-service-'))
+function writeFiles(dir, files) {
   for (const [rel, content] of Object.entries(files)) {
     const abs = path.join(dir, rel)
     fs.mkdirSync(path.dirname(abs), { recursive: true })
     fs.writeFileSync(abs, content)
+  }
+}
+
+function makeService({ replies = [], files = { 'app.txt': 'alt\n' }, targetExists = true, targetFiles } = {}) {
+  const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-service-'))
+  const dir = path.join(baseDir, 'workspace')
+  const targetDir = path.join(baseDir, 'target')
+  fs.mkdirSync(dir, { recursive: true })
+  writeFiles(dir, files)
+  if (targetExists) {
+    fs.mkdirSync(targetDir, { recursive: true })
+    writeFiles(targetDir, targetFiles ?? files)
   }
   const store = createStore({ file: ':memory:' })
   const eventLog = createEventLog()
@@ -46,6 +61,7 @@ function makeService({ replies = [], files = { 'app.txt': 'alt\n' } } = {}) {
     store,
     eventLog,
     workspace,
+    applyDir: targetDir,
     config: { maxSteps: 5, budgets: { requestTimeoutMs: 1000 } },
     skillEngine,
     llm,
@@ -54,11 +70,12 @@ function makeService({ replies = [], files = { 'app.txt': 'alt\n' } } = {}) {
     getValues: testKeys(),
     provider: 'testprov',
     rolesDir,
+    root: baseDir,
     now: () => (clock += 1),
   })
   return {
-    dir, store, eventLog, workspace, llm, runtime,
-    cleanup: () => { store.close(); fs.rmSync(dir, { recursive: true, force: true }) },
+    dir, targetDir, baseDir, store, eventLog, workspace, llm, runtime,
+    cleanup: () => { store.close(); fs.rmSync(baseDir, { recursive: true, force: true }) },
   }
 }
 
@@ -176,18 +193,29 @@ test('runtime.service.tick_completes_delivers_applies', async () => {
   eq(seqs, seqs.map((_, index) => index + 1))
   eq(h.eventLog.lastSeq(), seqs.length)
   eq(await h.runtime.tick(), [])
-  // Der Agent hat die Datei bereits geschrieben: eine zweite Anwendung auf
-  // denselben Stand muss der Kontextschutz ablehnen, nicht still ueberschreiben.
-  throws(() => h.runtime.applyDeliverable(stored.deliverable.id), /Kontext|passt|Patch/)
-  fs.writeFileSync(path.join(h.dir, 'app.txt'), 'alt\n')
-  const applied = h.runtime.applyDeliverable(stored.deliverable.id)
-  eq(applied, { applied: ['app.txt'], removed: [] })
+  // Der Agent schreibt in den Workspace; das Ziel bleibt bis zum Anwenden alt.
   eq(fs.readFileSync(path.join(h.dir, 'app.txt'), 'utf8'), 'neu\n')
+  eq(fs.readFileSync(path.join(h.targetDir, 'app.txt'), 'utf8'), 'alt\n')
+  eq(h.runtime.applyStatus(), { ready: true })
+  const applied = h.runtime.applyDeliverable(stored.deliverable.id)
+  ok(applied.applied.includes('app.txt'))
+  eq(applied.removed, [])
+  eq(applied.target, 'target')
+  ok(typeof applied.appliedAt === 'string' && applied.appliedAt.length > 0)
+  eq(fs.readFileSync(path.join(h.targetDir, 'app.txt'), 'utf8'), 'neu\n')
+  eq(fs.readFileSync(path.join(h.dir, 'app.txt'), 'utf8'), 'neu\n')
+  const updated = h.store.getJob(job.id)
+  eq(updated.deliverable.applied, true)
+  eq(updated.deliverable.appliedAt, applied.appliedAt)
+  eq(updated.deliverable.appliedTo, 'target')
   const last = h.eventLog.list().at(-1)
   eq(last.type, 'delivery.applied')
   eq(last.jobId, job.id)
-  eq(last.payload, { deliveryId: stored.deliverable.id })
-  throws(() => h.runtime.applyDeliverable(stored.deliverable.id), /Kontext|passt|Patch/)
+  eq(last.payload, { deliveryId: stored.deliverable.id, appliedAt: applied.appliedAt, target: 'target' })
+  const before = h.eventLog.lastSeq()
+  const again = throws(() => h.runtime.applyDeliverable(stored.deliverable.id), /bereits angewendet/)
+  eq(again.code, 'already_applied')
+  eq(h.eventLog.lastSeq(), before)
   h.cleanup()
 })
 
@@ -196,6 +224,124 @@ test('runtime.service.apply_missing', async () => {
   const error = throws(() => h.runtime.applyDeliverable('dlv-gibts-nicht'), /fehlt/)
   eq(error.code, 'deliverable_missing')
   h.cleanup()
+})
+
+test('runtime.service.apply_target_missing', async () => {
+  const h = makeService({
+    targetExists: false,
+    replies: [
+      toolCall('write_file', { path: 'app.txt', content: 'neu\n' }),
+      { content: JSON.stringify(contract()) },
+    ],
+  })
+  const job = h.runtime.submitJob({ role: 'editor', goal: 'Schreibe app.txt neu.' })
+  await h.runtime.tick()
+  const stored = h.store.getJob(job.id)
+  ok(stored.deliverable, 'Deliverable entstand im Workspace')
+  eq(h.runtime.applyStatus(), { ready: false })
+  const error = throws(() => h.runtime.applyDeliverable(stored.deliverable.id), /Anwendungsziel fehlt/)
+  eq(error.code, 'apply_target_missing')
+  notOk(h.store.getJob(job.id).deliverable.applied)
+  notOk(h.eventLog.list().some((event) => event.type === 'delivery.applied'))
+  h.cleanup()
+})
+
+test('runtime.service.apply_target_invalid', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-apply-guard-'))
+  const ws = path.join(base, 'workspace')
+  fs.mkdirSync(ws, { recursive: true })
+  const make = (workspaceRoot, options) => createRuntime({
+    store: createStore({ file: ':memory:' }),
+    eventLog: createEventLog(),
+    workspace: createWorkspace({ root: workspaceRoot }),
+    config: { maxSteps: 5, budgets: { requestTimeoutMs: 1000 } },
+    llm: scriptedLlm([]),
+    providers: [TEST_PROVIDER],
+    env: {},
+    getValues: testKeys(),
+    provider: 'testprov',
+    rolesDir,
+    root: base,
+    ...options,
+  })
+  eq(throws(() => make(ws, { applyDir: ws }), /getrennt/).code, 'apply_target_invalid')
+  eq(throws(() => make(ws, { applyDir: path.join(ws, 'unter') }), /getrennt/).code, 'apply_target_invalid')
+  eq(throws(() => make(ws, { env: { FACTORY_APPLY_DIR: 'workspace' } }), /getrennt/).code, 'apply_target_invalid')
+  const parentWs = path.join(base, 'ziel', 'workspace')
+  fs.mkdirSync(parentWs, { recursive: true })
+  eq(throws(() => make(parentWs, { applyDir: path.join(base, 'ziel') }), /getrennt/).code, 'apply_target_invalid')
+  fs.rmSync(base, { recursive: true, force: true })
+})
+
+test('runtime.service.apply_conflict_not_persisted', async () => {
+  const h = makeService({
+    targetFiles: { 'app.txt': 'anders\n' },
+    replies: [
+      toolCall('write_file', { path: 'app.txt', content: 'neu\n' }),
+      { content: JSON.stringify(contract()) },
+    ],
+  })
+  const job = h.runtime.submitJob({ role: 'editor', goal: 'Schreibe app.txt neu.' })
+  await h.runtime.tick()
+  const stored = h.store.getJob(job.id)
+  const error = throws(() => h.runtime.applyDeliverable(stored.deliverable.id), /Kontext|passt|Patch|Hunk|Zeile/i)
+  notOk(error?.code === 'already_applied')
+  notOk(h.store.getJob(job.id).deliverable.applied)
+  notOk(h.eventLog.list().some((event) => event.type === 'delivery.applied'))
+  eq(fs.readFileSync(path.join(h.targetDir, 'app.txt'), 'utf8'), 'anders\n')
+  fs.writeFileSync(path.join(h.targetDir, 'app.txt'), 'alt\n')
+  const applied = h.runtime.applyDeliverable(stored.deliverable.id)
+  eq(applied.target, 'target')
+  eq(fs.readFileSync(path.join(h.targetDir, 'app.txt'), 'utf8'), 'neu\n')
+  eq(h.store.getJob(job.id).deliverable.applied, true)
+  h.cleanup()
+})
+
+test('runtime.service.apply_persists_across_reopen', async () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-apply-persist-'))
+  const ws = path.join(base, 'workspace')
+  const targetDir = path.join(base, 'target')
+  for (const dir of [ws, targetDir]) {
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'app.txt'), 'alt\n')
+  }
+  const storeFile = path.join(base, 'runtime.db')
+  const buildRuntime = (store, replies) => createRuntime({
+    store,
+    eventLog: createEventLog(),
+    workspace: createWorkspace({ root: ws }),
+    applyDir: targetDir,
+    config: { maxSteps: 5, budgets: { requestTimeoutMs: 1000 } },
+    skillEngine: createSkillEngine({ libraryDir, rolesDir }),
+    llm: scriptedLlm(replies),
+    providers: [TEST_PROVIDER],
+    env: {},
+    getValues: testKeys(),
+    provider: 'testprov',
+    rolesDir,
+    root: base,
+    now: () => 50000,
+  })
+  const store = createStore({ file: storeFile })
+  const runtime = buildRuntime(store, [
+    toolCall('write_file', { path: 'app.txt', content: 'neu\n' }),
+    { content: JSON.stringify(contract()) },
+  ])
+  const job = runtime.submitJob({ role: 'editor', goal: 'Schreibe app.txt neu.' })
+  await runtime.tick()
+  const stored = store.getJob(job.id)
+  const applied = runtime.applyDeliverable(stored.deliverable.id)
+  store.close()
+  const reopened = createStore({ file: storeFile })
+  const persisted = reopened.getJob(job.id)
+  eq(persisted.deliverable.applied, true)
+  eq(persisted.deliverable.appliedAt, applied.appliedAt)
+  eq(persisted.deliverable.appliedTo, 'target')
+  const runtime2 = buildRuntime(reopened, [])
+  const error = throws(() => runtime2.applyDeliverable(stored.deliverable.id), /bereits angewendet/)
+  eq(error.code, 'already_applied')
+  reopened.close()
+  fs.rmSync(base, { recursive: true, force: true })
 })
 
 test('runtime.service.continuation_cap', async () => {

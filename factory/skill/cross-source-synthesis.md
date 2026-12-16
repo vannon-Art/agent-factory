@@ -22,28 +22,14 @@ Führe Ergebnisse mehrerer Agenten, Modelle oder Quellen zu einem konsistenten G
 - Tippfehler, Formatabweichungen oder belanglose Formulierungsunterschiede sind keine Sachwidersprüche.
 
 ## Verbindliches Ausgabeformat
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
+`summary`, `evidence` und `board` wie in `output-contract.md`. Kein
+Markdown-Format als Pflichtausgabe.
 
-## Status
-`complete` | `partial` | `blocked`
-
-## Gemeinsames Ergebnis
-Die Aussagen, die durch die Quellen gemeinsam getragen werden.
-
-## Zusammengeführte Erkenntnisse
-- Erkenntnis — Ursprungsquellen/Belege
-
-## Widersprüche
-| Thema | Quelle A | Quelle B | Bewertung | Noch nötige Klärung |
-|---|---|---|---|---|
-
-## Scope- und Zeitunterschiede
-- ...
-
-## Unsicherheiten
-- ...
-
-## Nicht aufgelöste Fragen
-- ...
-
-## Quellenregister
-- Quellen-ID — Agent/Quelle — geprüfter Umfang — Fundstelle
+- `summary`: das gemeinsame Ergebnis in wenigen belegten Sätzen.
+- Optionale Zusatzfelder: `findings` (Array), `conflicts` (Array),
+  `scopeDifferences` (Array), `uncertainties` (Array), `openQuestions` (Array)
+  und `sources` (Array).
+- `status`: `complete`, `complete_with_warnings`, `partial` (mit
+  `missingInput`), `blocked` (mit `blockedReason`), `invalid_input`,
+  `invalid_output`.

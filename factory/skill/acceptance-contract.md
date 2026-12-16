@@ -22,25 +22,17 @@
 - Bei klarer Absicht Tippfehler normalisieren. Nur eine inhaltlich mehrdeutige Anforderung als offene Entscheidung markieren.
 
 ## Verbindliches Ausgabeformat
+Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
+`summary`, `evidence` und `board` wie in `output-contract.md`. Kein
+Markdown-Format mit eigenen Überschriften als Pflichtausgabe.
 
-## Abnahmestatus
-`drafted` – Ausführung noch nicht erfolgt.
-
-## Abnahmeumfang
-Was wird abgenommen und was ausdrücklich nicht?
-
-## Kriterien
-| ID | Priorität | Kriterium | Verifikation | Erwarteter Nachweis | Pass-Regel |
-|---|---|---|---|---|---|
-| AC-01 | required | ... | ... | ... | ... |
-
-Priorität: `required` oder `recommended`.
-
-## Voraussetzungen
-- ...
-
-## Nicht abgedeckt
-- ...
-
-## Abnahmeurteil
-`not_run` – bis tatsächliche Ergebnisse vorliegen.
+- `scope` und `acceptance` sind Pflichtstrings, wenn die Rolle `orchestrator`,
+  `department-manager`, `team-lead`, `thinker` oder `atomizer` ist;
+  `acceptance` beschreibt die beobachtbaren Abnahmekriterien kompakt.
+- `tests`: `[{ "name": "...", "status": "passed|failed|not_run", "evidence": "..." }]`
+  für tatsächlich geprüften oder ehrlich als `not_run` markierten Umfang;
+  Entwürfe ohne Lauf sind `not_run`.
+- `evidence`: konkrete Belege; keine erfundenen Tests oder PASS-Behauptungen.
+- Optionale Zusatzfelder (z. B. `criteria` als Liste oder `risks`) sind erlaubt,
+  ersetzen aber nicht die Pflichtfelder des Ergebnisvertrags.
+- `blocked` nur mit `blockedReason`; `partial` nur mit `missingInput`.

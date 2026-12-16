@@ -18,6 +18,9 @@ export const required = [
   'runtime.store.skill_progress_other_role',
   'runtime.store.skill_progress_invalid',
   'runtime.store.file_persistence',
+  'runtime.store.deliverable_apply_roundtrip',
+  'runtime.store.deliverable_apply_errors',
+  'runtime.store.deliverable_apply_persists_file',
 ]
 
 function makeStore(at = 1000) {
@@ -151,6 +154,71 @@ test('runtime.store.skill_progress_invalid', () => {
   eq(throws(() => s.setSkillProgress('editor', 'x', { xp: -1, level: 1 }), /xp/).code, 'bad_request')
   eq(throws(() => s.setSkillProgress('editor', 'x', { xp: 1, level: 0 }), /level/).code, 'bad_request')
   s.close()
+})
+
+const DELIVERABLE = Object.freeze({
+  id: 'dlv-1',
+  patch: '--- a/a.txt\n+++ b/a.txt\n',
+  files: ['a.txt'],
+  report: { summary: 'Kurzer Bericht.', tests: [], risks: [], nextActions: [] },
+  status: 'complete',
+})
+
+function storeWithDeliverable() {
+  const s = createStore({ file: ':memory:' })
+  s.createJob({ id: 'j1', role: 'editor', goal: 'eins', now: 1000 })
+  s.claimNextJob({ now: 1100 })
+  s.finishJob('j1', { state: 'complete', exit: 0, result: { ok: true }, deliverable: DELIVERABLE, now: 1200 })
+  return s
+}
+
+test('runtime.store.deliverable_apply_roundtrip', () => {
+  const s = storeWithDeliverable()
+  const updated = s.markDeliverableApplied('j1', { target: 'factory/targets/e2e', appliedAt: '2026-12-16T10:00:00.000Z', now: 1500 })
+  eq(updated, { ...DELIVERABLE, applied: true, appliedAt: '2026-12-16T10:00:00.000Z', appliedTo: 'factory/targets/e2e' })
+  const job = s.getJob('j1')
+  eq(job.deliverable, updated)
+  eq(job.updatedAt, 1500)
+  eq(job.state, 'complete')
+  eq(job.exit, 0)
+  eq(job.result, { ok: true })
+  eq(s.listJobs()[0].deliverable.applied, true)
+  eq(throws(() => s.markDeliverableApplied('j1', { target: 'anderes', appliedAt: '2026-12-16T11:00:00.000Z' }), /bereits/).code, 'already_applied')
+  eq(s.getJob('j1').deliverable, updated)
+  s.close()
+})
+
+test('runtime.store.deliverable_apply_errors', () => {
+  const s = createStore({ file: ':memory:' })
+  eq(throws(() => s.markDeliverableApplied('fehlt', { target: 'x', appliedAt: '2026-12-16T10:00:00.000Z' }), /fehlt/).code, 'job_missing')
+  s.createJob({ id: 'leer', role: 'editor', goal: 'ohne lieferung' })
+  eq(throws(() => s.markDeliverableApplied('leer', { target: 'x', appliedAt: '2026-12-16T10:00:00.000Z' }), /Deliverable/).code, 'deliverable_missing')
+  s.createJob({ id: 'j2', role: 'editor', goal: 'mit lieferung' })
+  s.finishJob('j2', { state: 'complete', exit: 0, deliverable: DELIVERABLE })
+  eq(throws(() => s.markDeliverableApplied('j2', { target: '   ', appliedAt: '2026-12-16T10:00:00.000Z' }), /target/).code, 'bad_request')
+  eq(throws(() => s.markDeliverableApplied('j2', { target: 'ziel', appliedAt: '' }), /appliedAt/).code, 'bad_request')
+  eq(throws(() => s.markDeliverableApplied('j2', { target: 42, appliedAt: '2026-12-16T10:00:00.000Z' }), /target/).code, 'bad_request')
+  eq(s.getJob('j2').deliverable, DELIVERABLE)
+  s.close()
+})
+
+test('runtime.store.deliverable_apply_persists_file', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-store-apply-'))
+  const file = path.join(dir, 'runtime.db')
+  const first = createStore({ file, now: () => 700 })
+  first.createJob({ id: 'j1', role: 'editor', goal: 'bleibt' })
+  first.finishJob('j1', { state: 'complete', exit: 0, deliverable: DELIVERABLE })
+  const stamped = first.markDeliverableApplied('j1', { target: 'factory/targets/default', appliedAt: '2026-12-16T10:00:00.000Z' })
+  first.close()
+  const second = createStore({ file })
+  const job = second.getJob('j1')
+  eq(job.deliverable, stamped)
+  eq(job.deliverable.applied, true)
+  eq(job.deliverable.appliedTo, 'factory/targets/default')
+  eq(second.listJobs()[0].deliverable.applied, true)
+  eq(throws(() => second.markDeliverableApplied('j1', { target: 'x', appliedAt: '2026-12-16T11:00:00.000Z' }), /bereits/).code, 'already_applied')
+  second.close()
+  fs.rmSync(dir, { recursive: true, force: true })
 })
 
 test('runtime.store.file_persistence', () => {

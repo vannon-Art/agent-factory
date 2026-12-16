@@ -23,6 +23,8 @@ export const required = [
   'api.integration.no_key_fails_honestly',
   'api.integration.invalid_contract_fails_95_with_chain',
   'api.integration.events_and_snapshot_match',
+  'api.integration.apply_missing_target',
+  'api.integration.apply_conflict_not_persisted',
 ]
 
 const FAKE_PROVIDER = {
@@ -65,12 +67,15 @@ function contractStep(overrides = {}) {
   return { content: JSON.stringify({ ...CONTRACT, ...overrides }), toolCalls: [] }
 }
 
-async function setup({ llm, provider = FAKE_PROVIDER, getValues = () => [] } = {}) {
+async function setup({ llm, provider = FAKE_PROVIDER, getValues = () => [], applyMode = 'ready' } = {}) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-integration-'))
   const workspaceRoot = path.join(base, 'workspace')
+  const targetRoot = path.join(base, 'targets', 'e2e')
+  const missingTarget = path.join(base, 'targets', 'fehlt')
   const staticDir = path.join(base, 'static')
   fs.mkdirSync(workspaceRoot, { recursive: true })
   fs.mkdirSync(staticDir, { recursive: true })
+  if (applyMode !== 'missing') fs.mkdirSync(targetRoot, { recursive: true })
   fs.writeFileSync(path.join(staticDir, 'index.html'), '<!doctype html><title>Factory</title>')
   let tick = 1_700_000_000_000
   const now = () => { tick += 1; return tick }
@@ -81,10 +86,11 @@ async function setup({ llm, provider = FAKE_PROVIDER, getValues = () => [] } = {
     rolesDir: path.join(ROOT, 'factory', 'roles'),
   })
   const workspace = createWorkspace({ root: workspaceRoot })
+  const applyDir = applyMode === 'missing' ? missingTarget : targetRoot
   const runtime = createRuntime({
     store, eventLog, workspace, config: { maxSteps: 4, budgets: { requestTimeoutMs: 5000 } },
     skillEngine, llm, providers: [provider], provider: provider.id, env: {}, getValues,
-    root: ROOT, rolesDir: path.join(ROOT, 'factory', 'roles'), now,
+    root: base, applyDir, rolesDir: path.join(ROOT, 'factory', 'roles'), now,
   })
   const api = createApiServer({
     runtime, auth: createAuthWall({ host: '127.0.0.1', token: '' }), staticDir, autoTick: false, now,
@@ -95,7 +101,7 @@ async function setup({ llm, provider = FAKE_PROVIDER, getValues = () => [] } = {
     store.close?.()
     fs.rmSync(base, { recursive: true, force: true })
   }
-  return { url: started.url, runtime, api, store, eventLog, workspaceRoot, cleanup }
+  return { url: started.url, runtime, api, store, eventLog, workspaceRoot, targetRoot, applyDir, cleanup }
 }
 
 async function call(url, route, { method = 'GET', body, headers = {} } = {}) {
@@ -173,22 +179,82 @@ test('api.integration.job_to_deliverable_to_apply', async () => {
     const editor = agents.json.agents.find((entry) => entry.role === 'editor')
     ok(editor && editor.xp > 0, 'Skill-XP muss beim selben Skill ankommen')
     ok(editor.skills.some((entry) => entry.skillId === 'output-guard'))
-    // Der Turn hat die Datei im Agenten-Workspace erzeugt. Fuer die Probe der
-    // strikten Anwendung stellen wir die Basis wieder her; auf dem bereits
-    // geaenderten Baum muss der Patch ehrlich scheitern statt zu raten.
-    const conflict = await call(ctx.url, `/api/deliverables/${deliverable.id}/apply`, { method: 'POST' })
-    eq(conflict.status, 409)
-    eq(conflict.json.code, 'apply_failed')
-    fs.rmSync(path.join(ctx.workspaceRoot, 'notes.txt'))
+    // Der Patch landet im getrennten Ziel-Workspace, nicht im Agentenbaum.
     const apply = await call(ctx.url, `/api/deliverables/${deliverable.id}/apply`, { method: 'POST' })
     eq(apply.status, 200)
     includes(apply.json.applied, 'notes.txt')
+    eq(apply.json.removed, [])
+    eq(apply.json.target, 'targets/e2e')
+    ok(typeof apply.json.appliedAt === 'string' && apply.json.appliedAt.length > 0)
+    eq(fs.readFileSync(path.join(ctx.targetRoot, 'notes.txt'), 'utf8'), 'Neuer Hinweis.\n')
     eq(fs.readFileSync(path.join(ctx.workspaceRoot, 'notes.txt'), 'utf8'), 'Neuer Hinweis.\n')
+    const again = await call(ctx.url, `/api/deliverables/${deliverable.id}/apply`, { method: 'POST' })
+    eq(again.status, 409)
+    eq(again.json.code, 'already_applied')
+    const snapshot = await call(ctx.url, '/api/snapshot')
+    eq(snapshot.json.apply, { ready: true })
+    const loot = snapshot.json.deliverables.find((entry) => entry.id === deliverable.id)
+    ok(loot, 'Deliverable muss im Snapshot stehen')
+    eq(loot.applied, true)
+    eq(loot.appliedAt, apply.json.appliedAt)
+    eq(loot.appliedTo, 'targets/e2e')
+    const appliedJob = await call(ctx.url, `/api/jobs/${jobId}/deliverable`)
+    eq(appliedJob.json.applied, true)
+    eq(appliedJob.json.appliedTo, 'targets/e2e')
     const events = await call(ctx.url, '/api/events?after=0')
     const types = events.json.events.map((event) => event.type)
     for (const wanted of ['job.assigned', 'job.started', 'skill.activated', 'delivery.created', 'job.completed', 'delivery.applied']) {
       includes(types, wanted)
     }
+    const appliedEvent = events.json.events.find((event) => event.type === 'delivery.applied')
+    eq(appliedEvent.payload.target, 'targets/e2e')
+    eq(appliedEvent.payload.appliedAt, apply.json.appliedAt)
+  } finally {
+    await ctx.cleanup()
+  }
+})
+
+test('api.integration.apply_missing_target', async () => {
+  const llm = scriptedLlm([writeStep(), contractStep()])
+  const ctx = await setup({ llm, applyMode: 'missing' })
+  try {
+    const created = await call(ctx.url, '/api/jobs', { method: 'POST', body: { role: 'editor', goal: 'Ergaenze notes.txt' } })
+    await ctx.runtime.tick()
+    const job = await call(ctx.url, `/api/jobs/${created.json.job.id}`)
+    const id = job.json.job.deliverable.id
+    const before = await call(ctx.url, '/api/snapshot')
+    eq(before.json.apply, { ready: false })
+    const res = await call(ctx.url, `/api/deliverables/${id}/apply`, { method: 'POST' })
+    eq(res.status, 409)
+    eq(res.json.code, 'apply_target_missing')
+    const after = await call(ctx.url, '/api/snapshot')
+    notOk(after.json.deliverables[0].applied, 'nichts darf als angewendet gespeichert sein')
+    notOk(fs.existsSync(path.join(ctx.applyDir, 'notes.txt')))
+  } finally {
+    await ctx.cleanup()
+  }
+})
+
+test('api.integration.apply_conflict_not_persisted', async () => {
+  const llm = scriptedLlm([writeStep(), contractStep()])
+  const ctx = await setup({ llm })
+  try {
+    const created = await call(ctx.url, '/api/jobs', { method: 'POST', body: { role: 'editor', goal: 'Ergaenze notes.txt' } })
+    await ctx.runtime.tick()
+    const job = await call(ctx.url, `/api/jobs/${created.json.job.id}`)
+    const id = job.json.job.deliverable.id
+    fs.writeFileSync(path.join(ctx.targetRoot, 'notes.txt'), 'abweichender Inhalt\n')
+    const conflict = await call(ctx.url, `/api/deliverables/${id}/apply`, { method: 'POST' })
+    eq(conflict.status, 409)
+    eq(conflict.json.code, 'apply_failed')
+    const mid = await call(ctx.url, `/api/jobs/${created.json.job.id}/deliverable`)
+    notOk(mid.json.applied, 'gescheitertes Anwenden darf nicht persistiert werden')
+    fs.rmSync(path.join(ctx.targetRoot, 'notes.txt'))
+    const retry = await call(ctx.url, `/api/deliverables/${id}/apply`, { method: 'POST' })
+    eq(retry.status, 200)
+    eq(fs.readFileSync(path.join(ctx.targetRoot, 'notes.txt'), 'utf8'), 'Neuer Hinweis.\n')
+    const snap = await call(ctx.url, '/api/snapshot')
+    eq(snap.json.deliverables[0].applied, true)
   } finally {
     await ctx.cleanup()
   }

@@ -13,6 +13,27 @@
       "find": "  const safe = redactKey(text, apiKey)",
       "replace": "  const safe = redactKey(String(text ?? '').slice(0, 200), apiKey)",
       "scope": "runtime/llm-client.test.mjs"
+    },
+    {
+      "id": "runtime.llm.http401_status_missing",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "    return new RuntimeError('key_rejected', `Anbieter lehnte den Key ab (HTTP ${status})`, { exit: 91, status })",
+      "replace": "    return new RuntimeError('key_rejected', `Anbieter lehnte den Key ab (HTTP ${status})`, { exit: 91 })",
+      "scope": "runtime/llm-client.test.mjs"
+    },
+    {
+      "id": "runtime.llm.http_status_missing",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "  return new RuntimeError('provider_unavailable', `Anbieter nicht verfuegbar (HTTP ${status})${tail}`, { exit: 90, status })",
+      "replace": "  return new RuntimeError('provider_unavailable', `Anbieter nicht verfuegbar (HTTP ${status})${tail}`, { exit: 90 })",
+      "scope": "runtime/llm-client.test.mjs"
+    },
+    {
+      "id": "runtime.llm.http429_as_key_rejected",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "  if (status === 401 || status === 403) {",
+      "replace": "  if (status === 401 || status === 403 || status === 429) {",
+      "scope": "runtime/llm-client.test.mjs"
     }
   ]
 }

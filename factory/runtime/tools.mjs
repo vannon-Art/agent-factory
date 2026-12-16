@@ -3,8 +3,13 @@
 // Werkzeug oder kaputtes Argument-JSON ist dagegen ein benannter Laufzeitfehler.
 import { RuntimeError } from './errors.mjs'
 
-export function toolDefinitions() {
-  return [
+// Schreibrecht ist eine Eigenschaft der Rolle, nicht des Prompts: Nur der
+// Editor bekommt write_file angeboten und ausgefuehrt. Alle anderen Rollen
+// lesen und berichten, aendern aber keine Dateien.
+export const WRITE_ROLES = Object.freeze(['editor'])
+
+export function toolDefinitions({ canWrite = true } = {}) {
+  const defs = [
     {
       type: 'function',
       function: {
@@ -43,6 +48,7 @@ export function toolDefinitions() {
       },
     },
   ]
+  return canWrite ? defs : defs.filter((entry) => entry.function.name !== 'write_file')
 }
 
 function parseArgs(rawArgs) {
@@ -64,11 +70,12 @@ function parseArgs(rawArgs) {
   throw new RuntimeError('tool_failed', 'Werkzeug-Argumente muessen ein Objekt sein')
 }
 
-function runTool(workspace, name, rawArgs) {
+function runTool(workspace, name, rawArgs, { canWrite = true } = {}) {
   const args = parseArgs(rawArgs)
   if (name === 'list_files') return { files: workspace.list() }
   if (name === 'read_file') return { path: args.path, content: workspace.read(args.path) }
   if (name === 'write_file') {
+    if (!canWrite) throw new RuntimeError('tool_forbidden', 'Rolle ohne Schreibrecht darf write_file nicht nutzen')
     if (typeof args.content !== 'string') throw new RuntimeError('tool_failed', 'write_file braucht content als Text')
     const written = workspace.write(args.path, args.content)
     return { path: written, written: true }
@@ -76,14 +83,15 @@ function runTool(workspace, name, rawArgs) {
   throw new RuntimeError('tool_unknown', `Werkzeug unbekannt: ${name}`)
 }
 
-export function createToolRunner({ workspace } = {}) {
+export function createToolRunner({ workspace, role = 'editor' } = {}) {
   if (!workspace) throw new RuntimeError('runtime_error', 'Werkzeug-Runner braucht einen Workspace')
-  const definitions = toolDefinitions()
+  const canWrite = WRITE_ROLES.includes(String(role))
+  const definitions = toolDefinitions({ canWrite })
   return {
     definitions,
     execute(name, rawArgs) {
       try {
-        return JSON.stringify(runTool(workspace, name, rawArgs))
+        return JSON.stringify(runTool(workspace, name, rawArgs, { canWrite }))
       } catch (error) {
         if (error instanceof RuntimeError) throw error
         // Pfadschutz und Dateifehler sind Modell-Feedback, kein Prozessabbruch.

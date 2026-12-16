@@ -19,6 +19,9 @@ export const required = [
   'runtime.llm.timeout',
   'runtime.llm.missing_base',
   'runtime.llm.error_body_redacts_key',
+  'runtime.llm.http_429_redacts_key',
+  'runtime.llm.http_status_meta',
+  'runtime.llm.non_http_no_status',
 ]
 
 const messages = [{ role: 'user', content: 'Hallo' }]
@@ -140,6 +143,73 @@ test('runtime.llm.error_body_redacts_key', async () => {
   notOk(plain.message.includes('[redigiert]'))
   const long = await makeError('y'.repeat(400))
   ok(long.message.length < 280, 'Tail bleibt gekuerzt')
+})
+
+test('runtime.llm.http_429_redacts_key', async () => {
+  const secret = 'fixture-geheim-429-abcdef'
+  const { fn } = fakeFetch(() => new Response(`Rate limited for ${secret}`, { status: 429 }))
+  const client = createLlmClient({ fetchImpl: fn })
+  const error = await rejects(
+    client.chat({ baseUrl: 'https://api.test/v1', apiKey: secret, model: 'm', messages }),
+    /429/,
+  )
+  eq(error.code, 'provider_unavailable')
+  eq(error.exit, 90)
+  eq(error.status, 429)
+  includes(error.message, '[redigiert]')
+  notOk(error.message.includes(secret), '429-Body darf den Key nicht spiegeln')
+  notOk(error.message.includes('geheim-429'), 'Auch kein Key-Teil im 429-Text')
+  notOk(JSON.stringify(error).includes(secret), 'Fehlerobjekt enthaelt keinen Key')
+})
+
+test('runtime.llm.http_status_meta', async () => {
+  for (const status of [401, 403, 429, 500, 503]) {
+    const secret = `fixture-status-${status}-secret`
+    const body = status === 401 || status === 403 ? 'Anbietertext' : `Hinweis mit ${secret} im Body`
+    const { fn } = fakeFetch(() => new Response(body, { status }))
+    const client = createLlmClient({ fetchImpl: fn })
+    const error = await rejects(
+      client.chat({ baseUrl: 'https://api.test/v1', apiKey: secret, model: 'm', messages }),
+      new RegExp(String(status)),
+    )
+    eq(error.status, status)
+    ok(Number.isInteger(error.status), 'HTTP-Status ist eine ganze Zahl')
+    eq(error.exit, status === 401 || status === 403 ? 91 : 90)
+    eq(error.code, status === 401 || status === 403 ? 'key_rejected' : 'provider_unavailable')
+    notOk(Object.prototype.hasOwnProperty.call(error, 'apiKey'), 'Fehlerobjekt traegt keinen Key')
+    notOk(JSON.stringify(error).includes(secret), 'Serialisierter Fehler enthaelt keinen Key')
+    notOk(String(error.message).includes(secret), 'Fehlermeldung enthaelt keinen Key')
+  }
+})
+
+test('runtime.llm.non_http_no_status', async () => {
+  const make = (fetchImpl, extra = {}) => rejects(
+    createLlmClient({ fetchImpl }).chat({ baseUrl: 'https://api.test/v1', apiKey: 'fixture-key', model: 'm', messages, ...extra }),
+    /./,
+  )
+  const cases = [
+    make(async () => { throw new TypeError('verbindung tot') }),
+    make((url, options) => new Promise((resolve, reject) => {
+      options.signal.addEventListener('abort', () => {
+        const abort = new Error('abgebrochen')
+        abort.name = 'AbortError'
+        reject(abort)
+      })
+    }), { timeoutMs: 10 }),
+    make(async () => new Response('<html>kein json</html>', { status: 200 })),
+    make(async () => jsonResponse({ id: 'x', choices: [] })),
+    make(async () => jsonResponse({ choices: [{ message: { content: '   ' } }] })),
+  ]
+  for (const error of await Promise.all(cases)) {
+    eq(error.code, 'provider_unavailable')
+    eq(error.exit, 90)
+    ok(!Object.prototype.hasOwnProperty.call(error, 'status'), 'Nicht-HTTP-Fehler tragen keinen HTTP-Status')
+  }
+  const noBase = await rejects(
+    createLlmClient({ fetchImpl: async () => jsonResponse({}) }).chat({ baseUrl: '', apiKey: 'fixture-key', model: 'm', messages }),
+    /baseUrl/,
+  )
+  ok(!Object.prototype.hasOwnProperty.call(noBase, 'status'), 'Fehlende baseUrl traegt keinen HTTP-Status')
 })
 
 test('runtime.llm.network_error', async () => {

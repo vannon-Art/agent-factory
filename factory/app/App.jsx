@@ -145,7 +145,9 @@ export default function App() {
     try {
       const out = await api.applyDeliverable(id)
       const applied = Array.isArray(out.applied) && out.applied.length ? out.applied.join(', ') : 'keine Datei'
-      setFeedback((prev) => ({ ...prev, [id]: `Angewendet: ${applied}` }))
+      const target = typeof out?.target === 'string' && out.target ? ` -> ${out.target}` : ''
+      setFeedback((prev) => ({ ...prev, [id]: `Angewendet: ${applied}${target}` }))
+      await refreshSnapshot()
     } catch (error) {
       setFeedback((prev) => ({ ...prev, [id]: `Nicht angewendet: ${error.message}` }))
     } finally {
@@ -191,7 +193,7 @@ export default function App() {
         ) : null}
         {tab === 'figures' ? <FiguresView figures={state.figures} /> : null}
         {tab === 'beute' ? (
-          <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback} />
+          <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback} applyReady={state.applyReady} />
         ) : null}
       </main>
     </div>

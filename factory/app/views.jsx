@@ -161,7 +161,7 @@ export function FiguresView({ figures }) {
   )
 }
 
-export function LootView({ loot, onApply, applying, feedback }) {
+export function LootView({ loot, onApply, applying, feedback, applyReady = true }) {
   const items = [...(loot || [])].reverse()
   return (
     <section className="loot">
@@ -233,11 +233,17 @@ export function LootView({ loot, onApply, applying, feedback }) {
                   <button
                     type="button"
                     className="primary"
-                    disabled={item.applied || applying === item.id}
+                    disabled={item.applied || applyReady === false || applying === item.id}
+                    title={!item.applied && applyReady === false ? 'Anwendungsziel fehlt oder ist nicht bereit.' : undefined}
                     onClick={() => onApply(item.id)}
                   >
-                    {item.applied ? 'Angewendet' : applying === item.id ? 'Wendet an …' : 'Anwenden'}
+                    {item.applied ? 'Angewendet' : applyReady === false ? 'Ziel fehlt' : applying === item.id ? 'Wendet an …' : 'Anwenden'}
                   </button>
+                  {item.applied && (item.appliedTo || item.appliedAt) ? (
+                    <span className="muted applied-meta">
+                      {[item.appliedTo ? `Ziel: ${item.appliedTo}` : '', item.appliedAt || ''].filter(Boolean).join(' · ')}
+                    </span>
+                  ) : null}
                   {feedback?.[item.id] ? <span className="feedback">{feedback[item.id]}</span> : null}
                 </div>
               </li>

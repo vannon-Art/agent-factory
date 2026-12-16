@@ -22,5 +22,6 @@ factory/state/
 # Build-Ausgabe der UI: entsteht bei npm run build:ui.
 factory/ui-dist/
 
-# Laufzeitdaten der alten Runtime (Legacy, wird in spaeteren Batches ersetzt).
+# Laufzeitdaten der Runtime: Agenten-Workspaces und getrennte Anwendungsziele.
 factory/workspaces/
+factory/targets/

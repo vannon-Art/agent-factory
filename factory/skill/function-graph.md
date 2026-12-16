@@ -21,10 +21,21 @@ Erstelle einen belegten Graphen von Funktionen und ihren Beziehungen. Standardm�
 - Tippfehler bei Symbolnamen anhand tatsächlicher Definitionen korrigieren, wenn eindeutig; sonst als nicht aufgelöst markieren, nicht blockieren.
 
 ## Verbindliches Ausgabeformat
-Nur gültiges JSON:
+Nur gültiges JSON (Ergebnisvertrag):
 
 {
+  "role": "ROLLENNAME",
   "status": "complete",
+  "summary": "Aufrufgraph erfasst.",
+  "evidence": ["pfad/datei:10 — Funktionsdefinition"],
+  "board": {
+    "state": "done",
+    "summary": "Funktionsgraph erstellt.",
+    "openTasks": [],
+    "knownIssues": [],
+    "checked": [],
+    "handoff": ""
+  },
   "scope": "relative/path oder Symbolbereich",
   "evidence_mode": "static",
   "max_depth": 3,

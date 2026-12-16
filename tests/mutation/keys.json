@@ -45,8 +45,43 @@
     {
       "id": "core.keys.line_number",
       "file": "factory/core/keys.mjs",
-      "find": "    const line = index + 1",
-      "replace": "    const line = index + 2",
+      "find": "    const line = lines[index].line",
+      "replace": "    const line = lines[index].line + 1",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.continuation_disabled",
+      "file": "factory/core/keys.mjs",
+      "find": "    while (!body.trim().startsWith('#') && /\\\\$/.test(body) && index + 1 < raw.length && guard < 100) {",
+      "replace": "    while (false && !body.trim().startsWith('#') && /\\\\$/.test(body) && index + 1 < raw.length && guard < 100) {",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.continuation_comment_consumed",
+      "file": "factory/core/keys.mjs",
+      "find": "    while (!body.trim().startsWith('#') && /\\\\$/.test(body) && index + 1 < raw.length && guard < 100) {",
+      "replace": "    while (/\\\\$/.test(body) && index + 1 < raw.length && guard < 100) {",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.continuation_start_line",
+      "file": "factory/core/keys.mjs",
+      "find": "    const line = lines[index].line",
+      "replace": "    const line = index + 1",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.inline_comment_kept",
+      "file": "factory/core/keys.mjs",
+      "find": "  const marker = text.search(/\\s#/)",
+      "replace": "  const marker = -1",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.quoted_trailing_comment_rejected",
+      "file": "factory/core/keys.mjs",
+      "find": "    const rest = end > 0 ? text.slice(end + 1).trim() : ''",
+      "replace": "    const rest = ''",
       "scope": "core/keys.test.mjs"
     },
     {

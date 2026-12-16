@@ -16,8 +16,15 @@ Vorgehen:
 5. Je Fund: Aussage, Gegenbeleg (Pfad:Zeile), Schwere (blockiert / wichtig / Hinweis).
 
 Regeln:
-- Nur lesen: keine Schreibwerkzeuge, keine Reparatur, kein Commit.
+- Nur lesen: keine Schreibwerkzeuge, kein write_file, keine Reparatur, kein Commit.
 - Belege nur aus dem tatsaechlich Gelesenen; rate keine Exit-Codes oder Zahlen.
+- Antworte mit genau einem JSON-Objekt (Ergebnisvertrag), keinem CONTRACT:-Block
+  und keiner Beispiel-JSON davor.
+- status complete = Pruefung abgeschlossen.
+- verdict pass oder pass_with_notes mit findings: [] ist ausdruecklich gueltig
+  und kein Fehler, wenn kein Blocker gefunden wurde.
+- verdict block nur mit mindestens einem finding.problem; status blocked/partial
+  nur bei echtem Blocker oder fehlender Eingabe.
 
 Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag), kein Klartext davor oder danach:
 - role: "crosscheck", status, summary, evidence

@@ -11,12 +11,20 @@ export const required = [
   'runtime.turn.stage_roles_json_contract',
   'runtime.turn.no_raw_placeholders_any_role',
   'runtime.turn.build_messages_skills_once',
+  'runtime.roles.findings_empty_allowed',
+  'runtime.roles.write_file_only_editor',
+  'runtime.roles.no_invented_tests',
+  'runtime.roles.editor_report_requirements',
+  'runtime.roles.json_contract_and_stage_fields',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const rolesDir = path.join(ROOT, 'factory/roles')
 const STAGE_ROLES = ['orchestrator', 'crosscheck', 'editor', 'evil-twin', 'test-agent', 'gate', 'publish']
 const LEGACY_TOOLS = /\b(replace_in_file|run_test|dispatch_jobs?|shell|search_code|list_dir)\b/i
+
+const promptOf = (role) => loadRolePrompt(role, rolesDir)
+const flatOf = (role) => promptOf(role).replace(/\s+/g, ' ')
 
 test('runtime.turn.contract_rules_truth', () => {
   ok(typeof CONTRACT_RULES === 'string' && CONTRACT_RULES.length > 0)
@@ -76,4 +84,80 @@ test('runtime.turn.build_messages_skills_once', () => {
   const withoutSlot = buildMessages({ rolePrompt: 'Rolle ohne Platzhalter', goal: 'Bau es.', selected })
   eq(withoutSlot.length, 3)
   includes(withoutSlot[2].content, 'Ausgewaehlte Skills')
+})
+
+test('runtime.roles.findings_empty_allowed', () => {
+  for (const role of ['crosscheck', 'evil-twin']) {
+    const flat = flatOf(role)
+    includes(flat, 'findings: []')
+    includes(flat, 'gueltig')
+    includes(flat, 'verdict')
+    includes(flat, 'block')
+    includes(flat, 'status complete')
+    ok(/findings: \[\][\s\S]{0,160}(gueltig|kein Fehler)/i.test(flat), `${role}: leere Findings sind nicht ausdruecklich erlaubt`)
+    ok(/verdict block nur mit/i.test(flat), `${role}: block-Regel fehlt`)
+  }
+})
+
+test('runtime.roles.write_file_only_editor', () => {
+  const editor = promptOf('editor')
+  includes(editor, 'write_file')
+  includes(editor, 'read_file')
+  for (const role of STAGE_ROLES.filter((name) => name !== 'editor')) {
+    const flat = flatOf(role)
+    includes(flat, 'write_file')
+    ok(
+      /(kein|keine|nutzt|rufst)[^.]*write_file|write_file[^.]*(nie|nicht)/i.test(flat),
+      `${role}: write_file ist nicht ausdruecklich untersagt`,
+    )
+  }
+})
+
+test('runtime.roles.no_invented_tests', () => {
+  for (const role of ['test-agent', 'gate']) {
+    const flat = flatOf(role)
+    includes(flat, 'not_run')
+    ok(/erfinde keine testlaeufe/i.test(flat), `${role}: Warnung gegen erfundene Tests fehlt`)
+    ok(/keine ausfuehrungswerkzeuge|fuehrst nichts aus|keine ausfuehrungswerkzeuge/i.test(flat), `${role}: Hinweis auf fehlende Ausfuehrung fehlt`)
+    includes(flat, 'list_files')
+    includes(flat, 'read_file')
+  }
+  ok(/keine erfundenen Kommandos/i.test(flatOf('editor')), 'editor: Warnung gegen erfundene Kommandos fehlt')
+  ok(/keine erfundenen testlaeufe/i.test(flatOf('editor')) || /keine erfundenen Tests/i.test(flatOf('editor')), 'editor: Warnung gegen erfundene Tests fehlt')
+})
+
+test('runtime.roles.editor_report_requirements', () => {
+  const flat = flatOf('editor')
+  includes(flat, 'summary')
+  ok(/mindestens drei woerter/i.test(flat), 'editor: Mindestlaenge der summary fehlt')
+  ok(/satzzeichen/i.test(flat), 'editor: Satzzeichen-Regel fehlt')
+  includes(flat, 'tests')
+  includes(flat, 'passed')
+  includes(flat, 'evidence')
+  includes(flat, 'changeReasons')
+  includes(flat, 'board')
+  ok(/genau jeden geaenderten dateipfad|genau die geaenderten/i.test(flat), 'changeReasons-Pflicht nicht klar')
+  includes(flat, 'write_file')
+})
+
+test('runtime.roles.json_contract_and_stage_fields', () => {
+  for (const role of STAGE_ROLES) {
+    const flat = flatOf(role)
+    includes(flat, 'genau ein JSON-Objekt')
+    includes(flat, 'Ergebnisvertrag')
+    includes(flat, 'keinem CONTRACT:-Block')
+    includes(flat, 'evidence')
+    includes(flat, 'board')
+  }
+  const orchestrator = flatOf('orchestrator')
+  includes(orchestrator, 'scope')
+  includes(orchestrator, 'acceptance')
+  includes(orchestrator, 'list_files')
+  for (const role of ['crosscheck', 'evil-twin']) {
+    includes(flatOf(role), 'findings')
+    includes(flatOf(role), 'problem (Pflicht)')
+    includes(flatOf(role), 'finding.problem')
+  }
+  includes(flatOf('publish'), 'keine neuen Fakten')
+  includes(flatOf('publish'), 'status complete')
 })
