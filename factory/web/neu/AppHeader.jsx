@@ -11,6 +11,10 @@ export function AppHeader({
   sessionId, recording, recordCount, onRecordToggle, onDownloadScript,
 }) {
   const avgLevel = typeof swarm?.avgLevel === 'number' ? swarm.avgLevel.toFixed(1) : swarm?.avgLevel
+  // Wartend aus genau einer Quelle: global die DB-Zählung (queue),
+  // in der Session die gefilterte Listenlänge — nie die Summe aus
+  // beiden, das zählte dieselben Jobs doppelt.
+  const waitingShown = !sessionId && Number.isFinite(Number(s?.queue)) ? Number(s.queue) : waitingCount
   return (
     <header className="n-head">
       <div className="n-brand">
@@ -19,7 +23,7 @@ export function AppHeader({
       </div>
       <div className="n-situation" aria-label="Lage">
         <span><b>{runningCount}</b> in Arbeit</span>
-        <span><b>{waitingCount + (Number(s?.queue) || 0)}</b> wartend</span>
+        <span><b>{waitingShown}</b> wartend</span>
         <span className={blocked ? 'is-bad' : ''}><b>{blocked}</b> blockiert</span>
         {swarm ? <span><b>{swarm.totalXp ?? 'unbekannt'}</b> XP · Level {avgLevel ?? 'unbekannt'}</span> : null}
         {missionStage !== null && missionStage !== undefined ? <span>Stufe <b>{missionStage}</b> von 7</span> : null}

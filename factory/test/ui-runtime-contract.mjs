@@ -70,6 +70,19 @@ for (const field of ['phase', 'brakeRpm', 'safeRpm', 'confidence']) {
   ok(`contract.routing_${field}`, new RegExp(`\\b${field}\\b`).test(snapshot), field)
 }
 
+// Phase-1-Ehrlichkeit im Vertrag: keine Vorschau, die den Versand
+// nicht steuert; Schnellantworten senden nicht selbst; der Kopf
+// zählt Wartende aus einer Quelle; die Queue benennt die Kappung.
+const chatSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/Chat.jsx'), 'utf8')
+ok('contract.chat_no_fake_preview', !chatSrc.includes('Auto-Vorschau:') && !chatSrc.includes('previewIntake'), 'keine Anzeige ohne Steuerung')
+ok('contract.chat_quick_prefills_only', /const quick = \(value\) => \{\s*setText\(value\)\s*\}/.test(chatSrc), 'Schnellantworten füllen nur das Feld')
+const headerSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/AppHeader.jsx'), 'utf8')
+ok('contract.header_single_waiting_source', !headerSrc.includes('waitingCount +'), 'keine Doppelzählung')
+const queueSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/Queue.jsx'), 'utf8')
+ok('contract.queue_names_cap', queueSrc.includes('jobsCapped') && queueSrc.includes('jobsTotal'), 'Kappung wird benannt')
+const intentSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/chat-intent.mjs'), 'utf8')
+ok('contract.stop_only_as_command', intentSrc.includes('STOP_WORD') && intentSrc.includes('tokens.length === 1 || named'), 'Stop nur als Befehl')
+
 if (failed) {
   console.log(`${failed} Vertragspruefung(en) rot`)
   process.exit(1)

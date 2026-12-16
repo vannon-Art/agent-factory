@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { EXPERIMENTAL, GATE_SENTENCE } from '/ui/gate-policy.js'
-import { getProviders, req } from './api.js'
+import { getProviders, req, getGithubStatus, startGithubOauth, importGithubGh, logoutGithub } from './api.js'
 
 // Der Technik-Schrank: Rohdaten der aktiven Ansicht, erst nach einem Klick.
 // Kein zweiter Datenweg — er zeigt genau die Antworten, die die Ansicht liest.
@@ -151,6 +151,79 @@ function HabitsSection() {
   )
 }
 
+// GitHub-Verbindung: Das Backend haelt OAuth-Start/Callback, gh-Import und
+// Disconnect in lib/github (Routen /api/github/*). Diese Flaeche zeigt nur
+// den ehrlichen Verbindungsstand: nicht konfiguriert heisst fehlende
+// Client-Credentials in der Server-Umgebung, nie ein stiller Ersatz.
+function GithubSection() {
+  const [status, setStatus] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [note, setNote] = useState('')
+
+  const load = async () => {
+    try { setStatus(await getGithubStatus()); setError(null) }
+    catch (failure) { setError(failure.message) }
+  }
+  useEffect(() => { void load() }, [])
+
+  const act = async (run) => {
+    setBusy(true); setError(null); setNote('')
+    try { return await run() }
+    catch (failure) { setError(failure.message); return null }
+    finally { setBusy(false) }
+  }
+  const connectOauth = async () => {
+    const started = await act(startGithubOauth)
+    if (started?.url) {
+      window.open(started.url, '_blank', 'noopener')
+      setNote('Im neuen Fenster GitHub freigeben, danach hier den Status neu laden.')
+    }
+  }
+  const importGh = async () => {
+    if (await act(importGithubGh)) { setNote('gh-Sitzung wurde uebernommen.'); await load() }
+  }
+  const disconnect = async () => {
+    if (await act(logoutGithub)) { setNote('GitHub-Verbindung getrennt.'); await load() }
+  }
+
+  const repos = Array.isArray(status?.repos) ? status.repos : []
+  return (
+    <section className="n-tech-policy" aria-label="GitHub-Verbindung">
+      <p>
+        <b>GitHub.</b>{' '}
+        {!status && !error ? 'Verbindungsstand wird gelesen …'
+          : status?.connected ? `Verbunden als ${status.login || 'unbekannt'} · ${repos.length} verbundene${repos.length === 1 ? 's Repo' : ' Repos'}.`
+          : status?.configured ? 'Nicht verbunden.'
+          : 'OAuth nicht konfiguriert.'}
+      </p>
+      {status && !status.connected && !status.configured ? (
+        <p className="n-note">
+          GITHUB_CLIENT_ID und GITHUB_CLIENT_SECRET fehlen in der Server-Umgebung (factory/.env).
+          OAuth-App unter github.com/settings/developers mit Callback
+          {' '}<code>{status.redirectUri}</code> anlegen und beide Werte eintragen.
+        </p>
+      ) : null}
+      {status && !status.connected && status.gh && !status.gh.available ? (
+        <p className="n-note">gh ist auf dem Server nicht angemeldet — Import braucht ein <code>gh auth login</code> im Terminal.</p>
+      ) : null}
+      <div className="n-row">
+        <button type="button" className="n-ghost" disabled={busy} onClick={() => void load()}>Status neu laden</button>
+        {status?.connected ? (
+          <button type="button" className="n-ghost" disabled={busy} onClick={() => void disconnect()}>Verbindung trennen</button>
+        ) : (
+          <>
+            <button type="button" className="n-primary" disabled={busy || !status?.configured} onClick={() => void connectOauth()}>Mit GitHub verbinden</button>
+            <button type="button" className="n-ghost" disabled={busy || !status?.gh?.available} onClick={() => void importGh()}>gh-Sitzung uebernehmen</button>
+          </>
+        )}
+      </div>
+      {note ? <p className="n-note">{note}</p> : null}
+      {error ? <p className="n-note n-note-bad" role="status">{error}</p> : null}
+    </section>
+  )
+}
+
 // Atomisierung (Kern 1): Research und mechanische Vorpruefung laufen
 // deterministisch ohne Modell; die Pakete zeigen Scope, Rechte und
 // Vorpruefungs-Status je Datei. Unbekannt bleibt unbekannt.
@@ -285,6 +358,7 @@ export function Tech({ open, onClose, view, status, progression, board, forum, a
       <KeysSection />
       <ProjectSection />
       <HabitsSection />
+      <GithubSection />
       <AtomizerSection />
       <ul className="n-tech-sources" aria-label="Quellen-Zusammenfassung">
         {payload.quellen.map((entry) => (

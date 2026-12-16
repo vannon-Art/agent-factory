@@ -14,6 +14,8 @@ import {
 import { buildGraph, stepPhysics, syncTargets } from '../web/neu/stage-graph.mjs'
 import { stateAsset, fxAsset } from '../web/neu/assets.js'
 import { processScheduler, visualsFor } from '../web/neu/stage-runtime.mjs'
+import { jobStatusTaxonomy, jobGroupState } from '../web/neu/status-taxonomy.mjs'
+import { planIntent } from '../web/neu/chat-intent.mjs'
 import { nameFor } from '../ui/cast.js'
 
 let failed = 0
@@ -664,6 +666,25 @@ ok('assets.fx_assets_central_no_invention',
   processScheduler(reducedScheduler, reducedState, { width: 720, height: 320, reduced: true, lowPower: true })
   ok('stageRuntime.reduced_or_low_power_spawns_no_visuals',
     reducedState.packets.length === 0 && reducedState.particles.length === 0 && visualsFor(reducedScheduler, reducedState.graph, clock2.now()).size === 0)
+}
+
+{
+  const now = Date.parse('2026-12-16T12:00:00Z')
+  const secsAgo = (s) => new Date(now - s * 1000).toISOString()
+  ok('taxonomy.waiting', jobStatusTaxonomy({ state: 'queued', createdAt: secsAgo(30) }, now).kind === 'waiting')
+  ok('taxonomy.running_not_stale_without_activity', jobStatusTaxonomy({ state: 'running', startedAt: secsAgo(600) }, now).kind === 'running')
+  ok('taxonomy.stale_with_activity', jobStatusTaxonomy({ state: 'running', startedAt: secsAgo(600), lastActivityAt: secsAgo(300) }, now).kind === 'stale')
+  ok('taxonomy.blocked_with_reason', jobStatusTaxonomy({ state: 'blocked', error: 'Kein Schluessel', createdAt: secsAgo(60) }, now).detail.includes('Kein Schluessel'))
+  ok('taxonomy.error', jobStatusTaxonomy({ state: 'failed', error: 'Exit 95' }, now).kind === 'error')
+  ok('taxonomy.done_unverified_in_list', jobStatusTaxonomy({ state: 'complete' }, now).kind === 'done-unverified')
+  ok('taxonomy.done_verified_with_evidence', jobStatusTaxonomy({ state: 'complete', evidenceCount: 3 }, now).kind === 'done-verified')
+  ok('taxonomy.group_compat', jobGroupState('complete_with_errors') === 'fehler' && jobGroupState('claimed') === 'laeuft')
+  const running = [{ id: 'job-abcdef', state: 'running' }]
+  ok('intent.stop_exact_is_cancel', planIntent('stopp', running).kind === 'cancel')
+  ok('intent.stop_in_text_is_no_cancel', planIntent('bitte nicht stoppen, sondern weitermachen mit dem Auftrag', running).kind === 'command')
+  ok('intent.stop_named_job', planIntent('stopp job-abcdef', running).jobId === 'job-abcdef')
+  ok('intent.stop_unknown_rest_is_no_cancel', planIntent('stopp einfach alles', running).kind === 'command')
+  ok('intent.reply_to_waiting', planIntent('so ist es richtig', [{ id: 'job-w', state: 'waiting' }]).kind === 'reply')
 }
 
 if (failed) {

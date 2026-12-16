@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { cancelJob, enqueueJob, jobDetail, jobGroup, setPriority, setTask, stateLabel, shortTime } from './api.js'
+import { jobStatusTaxonomy } from './status-taxonomy.mjs'
 import { nameFor } from '/ui/cast.js'
 
 // Warteschlange als Quest-Liste. Wartende Zeilen sind im Text bedienbar;
@@ -7,11 +8,38 @@ import { nameFor } from '/ui/cast.js'
 // aber kein Text-Edit an fremder Arbeit. Die Prioritaet wirkt: der
 // Scheduler claimt mit `ORDER BY priority DESC`.
 function QuestRow({ job, rank }) {
-  const [text, setText] = useState(String(job.task || ''))
+  // Die Status-Liste liefert nur eine 90-Zeichen-Vorschau (taskTruncated).
+  // Editieren startet deshalb nie aus der Vorschau: Bei gekuerztem Text
+  // wird zuerst der Volltext per Job-Detail geladen, bis dahin bleibt
+  // das Feld gesperrt (fail-closed statt Datenverlust durch Rueckschreiben).
+  const truncated = job.taskTruncated === true
+  const tax = jobStatusTaxonomy(job)
+  const [text, setText] = useState(truncated ? '' : String(job.task || ''))
+  const [fullText, setFullText] = useState(truncated ? null : String(job.task || ''))
+  const [loadingText, setLoadingText] = useState(truncated)
   const [priority, setPriorityValue] = useState(Number(job.priority || 0))
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState(null)
   const [armCancel, setArmCancel] = useState(false)
+
+  useEffect(() => {
+    if (!truncated) return undefined
+    let alive = true
+    jobDetail(job.id)
+      .then((detail) => {
+        if (!alive) return
+        const full = String(detail?.job?.task ?? detail?.task ?? '')
+        setFullText(full)
+        setText(full)
+        setLoadingText(false)
+      })
+      .catch((failure) => {
+        if (!alive) return
+        setLoadingText(false)
+        setNote({ tone: 'bad', text: 'Vollen Auftrag nicht geladen (' + failure.message + ') — Text-Edit bleibt gesperrt.' })
+      })
+    return () => { alive = false }
+  }, [job.id, truncated])
 
   const run = async (action, success) => {
     setBusy(true)
@@ -31,7 +59,7 @@ function QuestRow({ job, rank }) {
       <div className="n-quest-head">
         <span className="n-rank-badge">#{rank}</span>
         <b>{nameFor(job.role)}</b>
-        <span className="n-tone n-tone-wait">⏳ wartet</span>
+        <span className={'n-tone' + (tax.tone ? ' n-tone-' + tax.tone : '')}>{tax.symbol} {tax.label}</span>
         <span className="n-prio">Priorität {priority} · seit {shortTime(job.createdAt) || 'unbekannt'}</span>
       </div>
       <label className="n-sr" htmlFor={'n-text-' + job.id}>Auftragstext</label>
@@ -40,13 +68,16 @@ function QuestRow({ job, rank }) {
         value={text}
         rows={2}
         maxLength={8000}
+        disabled={fullText === null}
         onChange={(event) => setText(event.target.value)}
       />
+      {truncated && loadingText ? <small>Lade vollen Auftrag …</small> : null}
+      {truncated && !loadingText && fullText !== null ? <small>Volle Länge {fullText.length} Zeichen — die Listen-Vorschau war gekürzt.</small> : null}
       <div className="n-row">
         <button
           type="button"
           className="n-primary"
-          disabled={busy || text.trim().length < 3 || text === job.task}
+          disabled={busy || loadingText || fullText === null || text.trim().length < 3 || text.trim() === String(fullText || '').trim()}
           onClick={() => run(() => setTask(job.id, text.trim()), 'Text gespeichert — der Agent liest ihn beim Start.')}
         >
           Text speichern
@@ -77,6 +108,7 @@ function LockedRow({ job, reason }) {
   const [note, setNote] = useState(null)
   const [armCancel, setArmCancel] = useState(false)
   const taskText = String(job.task || 'Auftragstext fehlt')
+  const tax = jobStatusTaxonomy(job)
   const group = jobGroup(job.state)
   const run = async (action, success) => {
     setBusy(true)
@@ -98,17 +130,17 @@ function LockedRow({ job, reason }) {
   // Arbeit verfolgbar machen: ohne Laufzeit war "arbeitet" nicht von
   // "haengt seit 10 Minuten" zu unterscheiden. Der Status-Poll liefert
   // startedAt mit; die Anzeige rechnet daraus bei jedem Render neu.
-  const startedMs = job.startedAt ? Date.parse(job.startedAt) : NaN
-  const elapsedSec = Number.isFinite(startedMs) ? Math.max(0, Math.floor((Date.now() - startedMs) / 1000)) : null
-  const elapsedText = jobGroup(job.state) === 'laeuft' && elapsedSec !== null
-    ? 'läuft seit ' + Math.floor(elapsedSec / 60) + ':' + String(elapsedSec % 60).padStart(2, '0') + ' · gestartet ' + (shortTime(job.startedAt) || 'unbekannt')
+  const sinceMs = Date.parse(job.startedAt || job.createdAt || '')
+  const elapsedSec = Number.isFinite(sinceMs) ? Math.max(0, Math.floor((Date.now() - sinceMs) / 1000)) : null
+  const elapsedText = (group === 'laeuft' || group === 'blockiert') && elapsedSec !== null
+    ? (group === 'laeuft' ? 'läuft' : 'blockiert') + ' seit ' + Math.floor(elapsedSec / 60) + ':' + String(elapsedSec % 60).padStart(2, '0') + ' · gestartet ' + (shortTime(job.startedAt || job.createdAt) || 'unbekannt')
     : null
   return (
     <li className="n-quest-row is-locked">
       <div className="n-quest-head">
         <span className="n-tone" aria-hidden="true">🔒</span>
         <b>{nameFor(job.role)}</b>
-        <span className="n-tone">{stateLabel(job.state)}</span>
+        <span className={'n-tone' + (tax.tone ? ' n-tone-' + tax.tone : '')}>{tax.symbol} {tax.label}</span>
       </div>
       <p className="n-locked-text">{taskText.length > 200 ? taskText.slice(0, 200).trimEnd() + '…' : taskText}</p>
       <small>{reason} — der Text bleibt unveränderlich; Steuern läuft über die Knöpfe.</small>
@@ -136,10 +168,26 @@ function LockedRow({ job, reason }) {
             type="button"
             className="n-ghost"
             disabled={busy}
-            onClick={() => run(
-              () => enqueueJob({ role: job.role, task: job.task, sessionId: job.sessionId || undefined, ...(job.model ? { model: job.model } : {}) }),
-              'Erneuter Versuch eingereiht — er erscheint oben unter Wartend.',
-            )}
+            onClick={() => run(async () => {
+              // Retry nur mit dem vollen Auftrag aus dem Detailobjekt: Die
+              // Listen-Vorschau (90 Zeichen) wuerde Kontext, Abnahme und
+              // Bindungen verlieren und den Auftrag auf ein Fragment kuerzen.
+              const detail = await jobDetail(job.id)
+              const full = detail?.job || detail || {}
+              return enqueueJob({
+                role: full.role || job.role,
+                task: String(full.task || ''),
+                ...(full.context ? { context: full.context } : {}),
+                ...(full.acceptance ? { acceptance: full.acceptance } : {}),
+                ...(full.sessionId ? { sessionId: full.sessionId } : (job.sessionId ? { sessionId: job.sessionId } : {})),
+                ...(full.workspace ? { workspace: full.workspace } : {}),
+                ...(full.missionId ? { missionId: full.missionId, revision: full.revision } : {}),
+                ...(full.repoId ? { repoId: full.repoId } : {}),
+                ...(full.model ? { model: full.model } : (job.model ? { model: job.model } : {})),
+                ...(Number.isFinite(Number(full.priority)) ? { priority: Number(full.priority) } : {}),
+                replacesJobId: job.id,
+              })
+            }, 'Erneuter Versuch eingereiht — er erscheint oben unter Wartend.')}
           >Erneut versuchen</button>
         ) : null}
       </div>
@@ -224,6 +272,9 @@ export function Queue({ status }) {
     <div className="n-view">
       <section className="n-card">
         <h2>Quests <small>{groups.wartet.length} wartend, bedienbar</small></h2>
+        {status?.jobsCapped ? (
+          <p className="n-note">Liste gekappt: neueste {status.jobs?.length ?? 0} von {status.jobsTotal ?? 'unbekannt'} Jobs — ältere Arbeit kann laufen, ist hier aber nicht sichtbar.</p>
+        ) : null}
         {groups.wartet.length
           ? <ul className="n-queue">{groups.wartet.map((job, index) => <QuestRow key={job.id} job={job} rank={index + 1} />)}</ul>
           : <p className="n-empty">Nichts wartet. Neue Aufträge entstehen im Chat.</p>}

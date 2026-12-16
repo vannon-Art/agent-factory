@@ -164,6 +164,10 @@ export const useEscalations = () => useSource('/api/escalations?state=open')
 // eine Fehlerform, ein Dedup-Verhalten, eine Stelle fuer Pfade.
 export const getConfig = () => req('/api/config')
 export const getProviders = () => req('/api/providers')
+export const getGithubStatus = () => req('/api/github/status')
+export const startGithubOauth = () => req('/api/github/oauth/start', { method: 'POST', body: JSON.stringify({}) })
+export const importGithubGh = () => req('/api/github/connect/gh', { method: 'POST', body: JSON.stringify({}) })
+export const logoutGithub = () => req('/api/github/logout', { method: 'POST', body: JSON.stringify({}) })
 export const previewIntake = (task) => req('/api/intake/preview', { method: 'POST', body: JSON.stringify({ task }) })
 
 export const jobDetail = (id) => req('/api/jobs/' + encodeURIComponent(id))
@@ -198,8 +202,10 @@ export const decideBattle = (battleId, action, reason) =>
 
 // Die Job-Zustaende der Runtime, in der Reihenfolge, in der sie auf dem
 // Bildschirm eine Rolle spielen. Alles andere bleibt "sonstig".
-export const ACTIVE = new Set(['running', 'claimed'])
-export const WAITING = new Set(['queued', 'waiting'])
+// Zustands-Gruppierung und Status-Taxonomie leben in status-taxonomy.mjs
+// (eine Wahrheit, pur und testbar); hier nur weiterreichen, damit
+// Bestands-Importeure wie Scene/Figures/Queue nicht brechen.
+export { ACTIVE_STATES as ACTIVE, WAITING_STATES as WAITING, jobGroupState as jobGroup } from './status-taxonomy.mjs'
 export const TERMINAL = new Set(['complete', 'done', 'failed', 'blocked', 'cancelled'])
 
 // Die Runtime spricht Englisch, der Bildschirm nicht. Rohe Zustaende wie
@@ -219,16 +225,6 @@ const STATE_WORDS = Object.freeze({
 export function stateLabel(state) {
   const key = String(state || '')
   return STATE_WORDS[key] || (key ? 'unbekannt (' + key + ')' : 'unbekannt')
-}
-
-export function jobGroup(state) {
-  const value = String(state || '')
-  if (ACTIVE.has(value)) return 'laeuft'
-  if (WAITING.has(value)) return 'wartet'
-  if (value === 'blocked') return 'blockiert'
-  if (value === 'complete' || value === 'done') return 'fertig'
-  if (value === 'failed' || value === 'cancelled' || value === 'complete_with_errors') return 'fehler'
-  return 'sonstig'
 }
 
 export function shortTime(value) {

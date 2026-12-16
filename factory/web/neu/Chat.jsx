@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { portraitSrc, nameFor } from '/ui/cast.js'
-import { getConfig, previewIntake, shortTime } from './api.js'
+import { getConfig, shortTime } from './api.js'
 
 // Chat: eine Liste, ein Feld, ein Knopf. Genau ein Eingabeweg fuer Auftraege,
 // Korrekturen, Freigaben und Abbruch. Kein zweites Formular daneben.
@@ -50,7 +50,6 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
   const [counts, setCounts] = useState({ collectors: 4, thinkers: 1, editors: 2, reviewers: 3 })
   const [modelGroups, setModelGroups] = useState([])
   const [activeModel, setActiveModel] = useState(null)
-  const [preview, setPreview] = useState(null)
   const listRef = useRef(null)
   const stick = useRef(true)
 
@@ -116,25 +115,11 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
     return () => { alive = false }
   }, [])
 
-  // Auto-Vorschau: die Intake-Klassifikation der Runtime nennt Rolle und
-  // Grund, bevor der Auftrag lautet. Nur Anzeige — die Auswahl selbst
-  // trifft weiter das Routing beim Absenden (Auto) oder der Nutzer (manuell).
-  useEffect(() => {
-    const task = text.trim()
-    if (target || mode === 'team' || task.length < 8) { setPreview(null); return undefined }
-    let alive = true
-    const timer = setTimeout(() => {
-      previewIntake(task)
-        .then((data) => {
-          if (!alive) return
-          // Lane ohne Rolle (reines Gespraech) wird ebenfalls gezeigt, sonst
-          // bliebe ein alter Chip mit veralteter Rolle stehen.
-          setPreview(data?.lane ? { role: data.role || '', lane: data.lane, reason: data.reason || null } : null)
-        })
-        .catch(() => { if (alive) setPreview(null) })
-    }, 600)
-    return () => { alive = false; clearTimeout(timer) }
-  }, [text, target, mode])
+  // Keine Auto-Vorschau mehr: Die Intake-Klassifikation wurde nur
+  // angezeigt, gesendet wurde per lokalem Rollen-Hinweis — eine
+  // Anzeige, die den Versand nicht steuert, ist eine Fassade
+  // (Phase 1). Die Rollenwahl trifft der Nutzer (Ziel) oder der
+  // ehrlich benannte lokale Hinweis in chat-model.mjs.
 
   const onScroll = () => {
     const node = listRef.current
@@ -162,9 +147,11 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
     onSend(value, target || undefined, modelPin || undefined)
   }
 
+  // Schnell-Antworten füllen nur das Feld — gesendet wird erst durch
+  // den Nutzer. Ein Halbsatz im Versand wäre sonst eine Antwort, die
+  // niemand so geschrieben hat.
   const quick = (value) => {
-    setText('')
-    onSend(value)
+    setText(value)
   }
 
   return (
@@ -227,9 +214,6 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
             </select>
           </label>
         </div>
-        {!target && preview ? (
-        <p className="n-note" role="status">Auto-Vorschau: <b>{preview.role ? nameFor(preview.role) : 'kein Auftrag erkannt'}</b>{preview.lane ? ' · ' + preview.lane : ''}{preview.reason ? ' · ' + preview.reason : ''}</p>
-        ) : null}
         {mode === 'team' ? (
           <div className="n-swarm-fields">
             <label>Modus

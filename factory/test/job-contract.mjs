@@ -14,7 +14,8 @@ process.env.FACTORY_WORKERS = '0'
 
 const { run, get, closeDb } = await import('../lib/db.mjs')
 const { enqueue } = await import('../lib/job-queue.mjs')
-const { jobRunnableProblem } = await import('../lib/orchestrator.mjs')
+const { jobRunnableProblem, setJobTask } = await import('../lib/orchestrator.mjs')
+const { statusFor } = await import('../lib/orchestrator/status.mjs')
 const { treeState } = await import('../lib/mission/gate.mjs')
 
 const results = []
@@ -413,6 +414,34 @@ addJob('job-synthetic-manager', 'department-manager', { parent: 'job-stage-3', s
 {
   const tree = treeState('job-stage-3', 'plan')
   check('gate.synthetic_fixture_unaffected', tree.gateFailed === 0 ? [] : [`gateFailed=${tree.gateFailed}`])
+}
+
+// --- P0-1: Die 90-Zeichen-Vorschau darf einen Auftrag nie ersetzen --------
+// Die Status-Liste kuerzt `task` auf 90 Zeichen + Ellipse. Wer diese
+// Vorschau zurueckschreibt, loescht den Rest des Auftrags. Erwartung:
+// Das Backend weist exakt die Vorschau ab und laesst den Text intakt,
+// ein voller Edit danach geht durch, und der Status meldet die
+// Kuerzung ehrlich als Flag statt sie als Volltext zu verkaufen.
+{
+  const longTask = 'Pruefe die Datei ausfuehrlich und schildere jeden Fund mit Zeile und Begruendung. '.repeat(3)
+  const job = await enqueue({ role: 'editor', task: longTask })
+  const preview = longTask.slice(0, 90) + '…'
+  let previewError = null
+  try { setJobTask(job.id, preview) } catch (error) { previewError = error }
+  check('task.preview_write_rejected',
+    previewError?.code === 'bad_request' && previewError?.feld === 'task' ? [] : [`code=${previewError?.code} feld=${previewError?.feld}`])
+  const afterPreview = get('SELECT task FROM jobs WHERE id = ?', job.id)?.task
+  check('task.preview_write_left_text_intact', afterPreview === longTask ? [] : [`len=${String(afterPreview || '').length}`])
+  const edited = longTask + ' Zusaetzlich: Randfall ausdruecklich nennen.'
+  let editError = null
+  try { setJobTask(job.id, edited) } catch (error) { editError = error }
+  const afterEdit = get('SELECT task FROM jobs WHERE id = ?', job.id)?.task
+  check('task.full_edit_saved', !editError && afterEdit === edited ? [] : [`err=${editError?.message || ''}`])
+  const state = statusFor({ heartbeatAt: null, startedAt: null, runId: 'test', roleModes: {}, dynamicRoles: {} }, '')
+  const entry = (state.jobs || []).find((candidate) => candidate.id === job.id)
+  check('task.status_marks_truncated',
+    entry?.taskTruncated === true && entry?.taskLength === edited.length && String(entry?.task || '').endsWith('…')
+      ? [] : [`truncated=${entry?.taskTruncated} length=${entry?.taskLength}`])
 }
 
 let failed = 0

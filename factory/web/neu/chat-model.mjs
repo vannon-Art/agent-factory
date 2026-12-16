@@ -4,6 +4,11 @@
 import { jobGroup, stateLabel } from './api.js'
 import { nameFor } from '/ui/cast.js'
 
+// Die Absichts-Erkennung (Stop nur als Befehl, Antwort, Auftrag) lebt
+// pur in chat-intent.mjs und wird hier nur weitergereicht, damit
+// NeuApp seinen Import nicht ändern muss.
+export { planIntent } from './chat-intent.mjs'
+
 const cut = (value, max = 160) => {
   const text = String(value ?? '').replace(/\s+/g, ' ').trim()
   return text.length > max ? text.slice(0, max - 1) + '…' : text
@@ -13,22 +18,6 @@ const cut = (value, max = 160) => {
 export function needsQuestion(text) {
   const value = String(text || '').trim()
   return value.length < 12
-}
-
-// Was meint der Nutzer? Freigabe, Korrektur, Abbruch oder neuer Auftrag.
-// Der wartende Job ist das Ziel einer Antwort; sonst entsteht ein Auftrag.
-export function planIntent(text, jobs = []) {
-  const value = String(text || '').trim()
-  const waiting = jobs.find((job) => String(job.state) === 'waiting')
-  const lower = value.toLowerCase()
-  if (/(^|\s)(abbrechen|abbrich|stopp|stop|cancel)(\s|$)/.test(lower)) {
-    const running = jobs.find((job) => jobGroup(job.state) === 'laeuft') || waiting
-    return { kind: 'cancel', jobId: running?.id || null, text: value }
-  }
-  if (waiting && !/^(neu|neuer auftrag|auftrag:)/.test(lower)) {
-    return { kind: 'reply', jobId: waiting.id, text: value }
-  }
-  return { kind: 'command', jobId: null, text: value }
 }
 
 // Rolle aus dem Text? Ohne Modell geraten wir nicht: die Rolle kommt aus der

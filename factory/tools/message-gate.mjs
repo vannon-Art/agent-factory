@@ -10,10 +10,21 @@
 // Regel (Pflichtgate fuer jede Git-Operation):
 //   Kopf   — genau eine Zeile, hoechstens 72 Zeichen, beginnt gross, endet mit
 //            einem Satzzeichen, mindestens drei Woerter. Ein Merge beginnt mit
-//            "Merge" und nennt Quelle und Ziel.
+//            "Merge" und nennt Quelle und Ziel. Branch-Stichwoerter und
+//            Conventional-Prefixe (feat/, fix:, merge/ ...) sind verboten:
+//            Der Kopf ist ein Satz, kein Etikett.
 //   Rumpf  — eine Leerzeile nach dem Kopf, hoechstens 100 Zeichen je Zeile
 //            (Links ausgenommen), keine Trailer, und mindestens 100 Woerter:
 //            er erklaert jede Aenderung des Commits (was, warum, Beleg).
+//            Absaetze sind vollstaendige Saetze (Grossbuchstabe am Anfang,
+//            Satzzeichen am Ende), und der Rumpf traegt Bildsprache —
+//            mindestens einen bildhaften Vergleich, markiert mit
+//            "bildlich", "wie ein ..." oder "als ob".
+//   Merge  — ein Merge-Kopf verlangt im Rumpf die Erklaerung in drei Saetzen:
+//            was gesammelt wurde, welcher Gedanke dahinterstand, und was
+//            das aendert. "Sammlung und Merge" ohne diese Erklaerung ist
+//            verboten, weil sie den Leser mit einem Etikett statt einer
+//            Geschichte allein laesst.
 //   PR     — Titel nach der Kopfregel; der Rumpf fasst alle Commits des PR
 //            in einem Body zusammen (mindestens 100 Woerter), keine Trailer.
 //   Merge  — der Body ist das Dev-Tagebuch: er enthaelt die PR- und
@@ -45,6 +56,14 @@ export function headerProblem(header) {
   if (!text) return 'Die Kopfzeile fehlt.'
   const trailer = trailerProblem(text)
   if (trailer) return trailer
+  // Branch-Stichwort oder Conventional-Prefix statt Satz: verboten. Die
+  // einzige Merge-Form mit Doppelpunkt, die durchgeht, ist die kanonische
+  // Tagebuch-Zeile von flow:close — sie muss ihre Erklaerung im Rumpf
+  // tragen (siehe sammlungProblem), statt sich hinter "Merge:" zu verstecken.
+  const canonicalDiary = /^Merge:\s+Zweig\s+.+\s+in\s+sammel\s+eingegliedert\.?$/i.test(text)
+  if (!canonicalDiary && /^(feat|fix|chore|refactor|docs?|test|ci|merge|release|hotfix|wip)(\/|:)/i.test(text)) {
+    return `"${text}" ist ein Branch- oder Prefix-Stichwort, kein Satz: der Kopf muss die Aenderung in einem vollstaendigen Satz nennen.`
+  }
   if (/^Merge\b/.test(text)) {
     const words = text.split(/\s+/).filter(Boolean)
     if (words.length < 4) return 'Die Merge-Kopfzeile nennt Quelle und Ziel nicht.'
@@ -92,6 +111,52 @@ export function bodyWordProblem(body) {
   return `Der Rumpf hat ${words} Woerter (mindestens ${MIN_BODY_WORDS}): er muss jede Aenderung des Commits erklaeren — was, warum und welcher Beleg sie traegt.`
 }
 
+// Vollstaendige Saetze im Rumpf: Jeder Prosa-Absatz beginnt mit einem
+// Grossbuchstaben und endet mit Satzzeichen. Listen, Code und die
+// Tagebuch-Dateiliste sind vom Satz-Formzwang ausgenommen, weil sie
+// keine Saetze sind — sie duerfen Fragmente sein, Prosa nicht.
+export function satzProblem(body) {
+  const problems = []
+  for (const paragraph of String(body || '').split(/\n\s*\n/)) {
+    const text = paragraph.trim()
+    if (!text) continue
+    if (/^(#|[-*+>]|`{3,})/.test(text)) continue
+    if (/^Geaenderte Dateien:/.test(text)) continue
+    if (/^Schritt\s+\d+\s*\(/.test(text)) continue
+    if (!/^[A-ZÄÖÜ0-9"“«]/.test(text)) {
+      problems.push(`Satzanfang ohne Grossbuchstaben: "${text.slice(0, 40)}..."`)
+    }
+    if (!/[.!?]$/.test(text)) {
+      problems.push(`Absatz ohne Satzschluss (vollstaendiger Satz noetig): "...${text.slice(-40)}"`)
+    }
+  }
+  return problems
+}
+
+// Bildsprache: Der Rumpf braucht mindestens einen bildhaften Vergleich.
+// Geprueft wird auf die Markwoerter, die einen Vergleich im Satz sichtbar
+// machen ("bildlich", "wie ein ...", "als ob", "gleichsam") — ein Tagebuch
+// ohne ein einziges Bild ist eine Aufzaehlung, keine Geschichte.
+export function bildspracheProblem(body) {
+  const text = String(body || '')
+  if (/\b(bildlich|gleichsam|als ob)\b/i.test(text)) return ''
+  if (/\bwie\s+(ein|eine|einer|einem|einen|der|das|dieser|diese)\b/i.test(text)) return ''
+  return 'Die Bildsprache fehlt: der Rumpf braucht mindestens einen bildhaften Vergleich (z. B. "Bildlich gesprochen ..." oder "wie ein ...").'
+}
+
+// Merge-Erklaerung: Ein Merge-Kopf verlangt im Rumpf drei Saetze — was
+// gesammelt wurde, welcher Gedanke dahinterstand und was das aendert.
+// Ohne sie ist "Sammlung und Merge" nur ein Etikett auf dem Stapel.
+export function sammlungProblem(header, body) {
+  if (!/^merge\b/i.test(String(header || '').trim())) return []
+  const text = String(body || '')
+  const problems = []
+  if (!/gesammelt wurde/i.test(text)) problems.push('Die Merge-Erklaerung fehlt: was gesammelt wurde, muss im Rumpf stehen ("Gesammelt wurde ...").')
+  if (!/gedanke/i.test(text)) problems.push('Die Merge-Erklaerung fehlt: welcher Gedanke dahinterstand, muss im Rumpf stehen ("Der Gedanke dahinter war ...").')
+  if (!/aendert|ändert/i.test(text)) problems.push('Die Merge-Erklaerung fehlt: was das aendert, muss im Rumpf stehen ("Das aendert ...").')
+  return problems
+}
+
 // Ganze Commit- oder PR-Nachricht: Kopf, Leerzeile, Rumpf.
 export function messageProblem(message) {
   const rawLines = String(message || '').replace(/\r\n/g, '\n').split('\n')
@@ -124,6 +189,12 @@ export function messageProblem(message) {
   problems.push(...bodyProblem(body))
   const words = bodyWordProblem(body)
   if (words) problems.push(words)
+  if (!words) {
+    problems.push(...satzProblem(body))
+    const bild = bildspracheProblem(body)
+    if (bild) problems.push(bild)
+    problems.push(...sammlungProblem(lines[0].trim(), body))
+  }
   return problems
 }
 
@@ -206,6 +277,10 @@ export function diaryProblem(mergeMessage, sourceBodies) {
   if (!/Dev-Tagebuch:/.test(text)) {
     problems.push('Das Merge-Tagebuch fehlt: der Body muss als Dev-Tagebuch beginnen.')
   }
+  // Merge als Sammlung: Auch das Tagebuch muss sagen, was gesammelt
+  // wurde, welcher Gedanke dahinterstand und was das aendert — der
+  // Builder schreibt diese Saetze in seine Einleitung (git-flow.mjs).
+  problems.push(...sammlungProblem(String(text.split('\n')[0] || ''), text))
   for (const entry of sourceBodies || []) {
     const label = entry?.hash ? `${String(entry.hash).slice(0, 8)}` : 'Commit'
     const headline = String(entry?.headline || '').trim()
@@ -222,6 +297,10 @@ export function diaryProblem(mergeMessage, sourceBodies) {
     if (!/\b(weil|denn|damit|darum|deshalb|sonst|ohne|um zu)\b/i.test(body)) {
       problems.push(`Der Body von ${label} nennt keine Begruendung (weil/denn/damit/darum/deshalb).`)
     }
+    // Bildsprache je Schritt: Ein Tagebuch-Schritt ohne Bild ist eine
+    // Aufzaehlung; die Pflicht gilt je Body, nicht nur im Ganzen.
+    const bild = bildspracheProblem(body)
+    if (bild) problems.push(`Der Body von ${label}: ${bild}`)
     // Dateien je Schritt: jede geaenderte Datei muss im Tagebuch stehen.
     for (const file of entry?.files || []) {
       if (!text.includes(file)) {
