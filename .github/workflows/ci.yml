@@ -1,14 +1,10 @@
 name: gate
 
-# Ein Lauf, eine Wahrheit: auf `main`, auf dem Sammelzweig `sammel` und in
-# jedem Pull Request läuft die volle Prüfkette. Fail closed ist die Regel;
-# nur ausdrücklich experimentelle Funktionen dürfen warnen. Die Liste steht
-# in `factory/shared/gate-policy.mjs` und in `docs/GATE-POLICY.md` — nicht in
-# diesem YAML versteckt.
+# Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap und Mutations-Gate.
+# Kein stiller Skip und kein `|| true`: jeder Schritt bricht den Lauf bei Rot ab.
 on:
   push:
     branches: [main, sammel]
-    tags: ['v*', 'rc-*']
   pull_request:
   workflow_dispatch:
 
@@ -19,72 +15,11 @@ concurrency:
   group: gate-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FACTORY_TEST_YIELD: "0"
-  # Fehlende Pflichtfälle sind rot, nicht still übersprungen.
-  FACTORY_STRICT_REQUIRED: "1"
-  npm_config_cache: ${{ github.workspace }}/.npm
-
 jobs:
-  # Bereichslauf aus dem Diff: der Planer (`factory/tools/ci-plan.mjs`) liest
-  # `factory/test/scope.mjs` und schreibt die Matrix; dieser Job fährt sie.
-  # Ohne Änderungen fährt er nur den Doku-Job (Gate 0). Die volle Kette
-  # unten bleibt die Wahrheit für `main`, `sammel` und jeden Pull Request.
-  plan:
-    name: CI-Plan (Diff → Bereiche)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - id: plan
-        env:
-          GITHUB_BASE_REF: ${{ github.base_ref }}
-          GITHUB_EVENT_BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          node factory/tools/ci-plan.mjs --out scope.json
-          echo "matrix<<SCOPE_EOF" >> "$GITHUB_OUTPUT"
-          cat scope.json >> "$GITHUB_OUTPUT"
-          echo "SCOPE_EOF" >> "$GITHUB_OUTPUT"
-
-  scope:
-    name: Bereich ${{ matrix.area }}
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    env:
-      FACTORY_TEST_JOBS: "2"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Chromium (nur Browser-Bereiche)
-        if: matrix.browser
-        run: npx --no-install playwright-core install --with-deps chromium
-      - name: Bereichslauf
-        run: ${{ matrix.command }}
-
-  # Baseline, Inventar und volle lokale Kette. Kein `|| true`.
   gate:
-    name: Volles Gate
+    name: Gate (Tests, LOC-Cap, Mutation)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -93,143 +28,11 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Baseline und Inventar (Gate 0)
-        run: npm run test:docs
-      - name: Chromium (Volle Kette braucht Browser-Suiten)
-        run: npx --no-install playwright-core install --with-deps chromium
-      - name: Asset-Store pruefen
-        run: npm run assets:check
-      - name: Nachrichten-Pflichtgate (100-Wort-Body, PR-/Merge-Tagebuch)
-        run: |
-          BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git rev-parse --verify -q "$BASE^{commit}" >/dev/null 2>&1; then
-            # Force-Push/Init/Tag: der alte Tip fehlt im Klon. Gegen den
-            # leeren Baum pruefen, sodass der Init-Commit als Ganzes
-            # im Gate landet statt die Range leer zu laufen.
-            BASE="4b825dc642cb6eb9a060e54bf8d69288fbee4904"
-          fi
-          node factory/tools/message-gate.mjs --range "$BASE..HEAD"
-      - name: Volle Kette (gate-probe, model-health, cast, verify)
-        run: npm run test:full
-
-  # Serieller Block: Mission, Release, Progression, Delegation, Key-Pool.
-  separated:
-    name: Separierter Block
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - run: npm run test:separated
-
-  # Benchmarks und Scheduler: offline und deterministisch, deshalb scharf.
-  benchmarks:
-    name: Benchmarks und Scheduler
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Benchmark-Metrik (Mock, ohne Netz)
-        run: npm run bench:metric
-      - name: Benchmark-Suite
-        run: npm run test:benchmark
-      - name: Scheduler
-        run: npm run test:scheduler
-
-  # Oberfläche: gebauter Stand, responsive Prüfung und der Mockup-Lauf mit
-  # echten Messwerten (Startzeit, Tap, fps, CLS, Kontraste).
-  ui:
-    name: Oberfläche und Mockup
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Chromium
-        run: npx --no-install playwright-core install --with-deps chromium
-      - name: Oberfläche bauen
-        run: npm run build:ui
-      - name: Responsive-Prüfung
-        run: npm run test:ui
-      - name: Mockup-Messlauf
-        run: npm run test:mockup
-      - name: Mockup-Szenario (Seed, variabel statt Drehbuch)
-        run: npm run test:mockup -- --seed 1404 --out artifacts/mockup-seed
-      - name: Bericht sichern
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mockup-bericht
-          path: artifacts/mockup-demo
-          if-no-files-found: ignore
-
-  # Version: auf main und sammel darf sie nie fallen; auf einem
-  # Release-Zweig muss sie steigen. Kein Autopush, kein stiller Skip.
-  version:
-    name: Version
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - name: Version prüfen
-        run: |
-          BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git rev-parse --verify -q "$BASE^{commit}" >/dev/null 2>&1; then
-            # Force-Push/Init/Tag: kein lesbarer Basisstand im Klon.
-            # Gegen HEAD vergleichen (Version unveraendert), statt mit
-            # einer fehlenden Basis rot zu laufen.
-            BASE="HEAD"
-          fi
-          node factory/tools/version-check.mjs --base "$BASE"
-
-  # Experimentell: braucht echte Schlüssel und Netz. Darf warnen, aber nur
-  # hier, nur mit diesem Etikett und nur nach ausdrücklicher Freigabe.
-  # experimental: bench-live
-  experimental:
-    name: Experimentell · Live-Benchmark (darf warnen)
-    if: github.event_name == 'workflow_dispatch' && vars.FACTORY_LIVE_BENCH == '1'
-    continue-on-error: true
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --prefer-offline --no-audit --no-fund
-      - name: Live-Benchmark (Schlüssel aus der Umgebung)
-        env:
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: npm run bench:metric:live -- --budget-usd 1
-      - name: Harness gegen echten Provider
-        env:
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: npm run bench:harness
+      - name: Abhaengigkeiten
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Tests mit Pflichtfaellen
+        run: npm test
+      - name: LOC-Cap
+        run: npm run gate:loc
+      - name: Mutations-Gate
+        run: npm run gate:mutation

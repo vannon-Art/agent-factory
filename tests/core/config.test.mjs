@@ -1,0 +1,136 @@
+// Pflichtfaelle fuer Konfiguration: Defaults, Datei, Autonomie, Fehlerbilder.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { test, eq, ok, throws, includes } from '../helpers/harness.mjs'
+import {
+  AUTONOMY_LEVELS,
+  CONFIG_DEFAULTS,
+  autonomyPolicy,
+  configFilePath,
+  loadConfig,
+  validateConfig,
+} from '../../factory/core/config.mjs'
+
+export const required = [
+  'core.config.defaults_without_file',
+  'core.config.reads_file',
+  'core.config.autonomy_default_two',
+  'core.config.autonomy_policy',
+  'core.config.broken_json_named',
+  'core.config.invalid_port_rejected',
+  'core.config.invalid_workers_rejected',
+  'core.config.invalid_autonomy_rejected',
+  'core.config.budget_validated',
+  'core.config.path_override',
+]
+
+function tempDir() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'factory-config-'))
+}
+
+function writeConfig(dir, value) {
+  const file = path.join(dir, 'config.json')
+  fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value))
+  return file
+}
+
+test('core.config.defaults_without_file', () => {
+  const dir = tempDir()
+  const config = loadConfig({ file: path.join(dir, 'fehlt.json') })
+  eq(config.port, 7717)
+  eq(config.host, '127.0.0.1')
+  eq(config.workers, 3)
+  eq(config.autonomy, 2)
+  eq(config.maxSteps, 6)
+  eq(config.heartbeatMs, 30000)
+  eq(config.budgets, { turnTokens: 0, requestTimeoutMs: 120000 })
+  eq(CONFIG_DEFAULTS.autonomy, 2)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.config.reads_file', () => {
+  const dir = tempDir()
+  const file = writeConfig(dir, {
+    port: 8123,
+    host: '127.0.0.1',
+    workers: 5,
+    maxSteps: 9,
+    heartbeatMs: 5000,
+    autonomy: 3,
+    budgets: { turnTokens: 9000, requestTimeoutMs: 60000 },
+    unbekannt: 'wird ignoriert',
+  })
+  const config = loadConfig({ file })
+  eq(config.port, 8123)
+  eq(config.workers, 5)
+  eq(config.maxSteps, 9)
+  eq(config.heartbeatMs, 5000)
+  eq(config.autonomy, 3)
+  eq(config.budgets, { turnTokens: 9000, requestTimeoutMs: 60000 })
+  eq(config.unbekannt, undefined)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.config.autonomy_default_two', () => {
+  const dir = tempDir()
+  const file = writeConfig(dir, {})
+  const config = loadConfig({ file })
+  eq(config.autonomy, 2)
+  eq(autonomyPolicy(config.autonomy).automatic, true)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.config.autonomy_policy', () => {
+  eq(AUTONOMY_LEVELS[1].automatic, false)
+  eq(AUTONOMY_LEVELS[2].automatic, true)
+  eq(AUTONOMY_LEVELS[3].fusion, true)
+  eq(autonomyPolicy('2').level, 2)
+  throws(() => autonomyPolicy(9), /autonomy/i)
+  throws(() => autonomyPolicy('x'), /autonomy/i)
+})
+
+test('core.config.broken_json_named', () => {
+  const dir = tempDir()
+  const file = writeConfig(dir, '{ kaputt')
+  const error = throws(() => loadConfig({ file }), /JSON/)
+  includes(error.message, file)
+  const wrongType = writeConfig(dir, '[1,2,3]')
+  throws(() => loadConfig({ file: wrongType }), /Objekt/)
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('core.config.invalid_port_rejected', () => {
+  throws(() => validateConfig({ port: 'abc' }), /port/)
+  throws(() => validateConfig({ port: 70000 }), /port/)
+  throws(() => validateConfig({ port: 1.5 }), /port/)
+  eq(validateConfig({ port: 7717 }).port, 7717)
+})
+
+test('core.config.invalid_workers_rejected', () => {
+  throws(() => validateConfig({ workers: 0 }), /workers/)
+  throws(() => validateConfig({ workers: 99 }), /workers/)
+  throws(() => validateConfig({ workers: '3' }), /workers/)
+  eq(validateConfig({ workers: 1 }).workers, 1)
+})
+
+test('core.config.invalid_autonomy_rejected', () => {
+  throws(() => validateConfig({ autonomy: 9 }), /autonomy/)
+  throws(() => validateConfig({ autonomy: 'manuell' }), /autonomy/)
+  eq(validateConfig({ autonomy: 1 }).autonomy, 1)
+})
+
+test('core.config.budget_validated', () => {
+  throws(() => validateConfig({ budgets: { turnTokens: -1 } }), /turnTokens/)
+  throws(() => validateConfig({ budgets: { requestTimeoutMs: 10 } }), /requestTimeoutMs/)
+  throws(() => validateConfig({ budgets: 'viel' }), /budgets/)
+  eq(validateConfig({ requestTimeoutMs: 45000 }).budgets.requestTimeoutMs, 45000)
+  eq(validateConfig({ budgets: { turnTokens: 0 } }).budgets.turnTokens, 0)
+})
+
+test('core.config.path_override', () => {
+  eq(configFilePath({ env: {}, root: '/tmp/p' }), path.join('/tmp/p', 'factory', 'config.json'))
+  eq(configFilePath({ env: { FACTORY_CONFIG_FILE: 'x/c.json' }, root: '/tmp/p' }), path.join('/tmp/p', 'x/c.json'))
+  const abs = path.join(os.tmpdir(), 'c.json')
+  eq(configFilePath({ env: { FACTORY_CONFIG_FILE: abs }, root: '/tmp/p' }), abs)
+})

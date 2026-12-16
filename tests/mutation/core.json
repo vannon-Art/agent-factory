@@ -1,0 +1,116 @@
+{
+  "mutants": [
+    {
+      "id": "core.status.warnings_as_open",
+      "file": "factory/core/status.mjs",
+      "find": "complete_with_warnings: EXIT.ok,",
+      "replace": "complete_with_warnings: EXIT.open,",
+      "scope": "core"
+    },
+    {
+      "id": "core.status.blocked_looks_open",
+      "file": "factory/core/status.mjs",
+      "find": "return String(row.state ?? '') !== 'blocked'",
+      "replace": "return String(row.state ?? '') !== 'niemals'",
+      "scope": "core"
+    },
+    {
+      "id": "core.status.unknown_reason_as_ok",
+      "file": "factory/core/status.mjs",
+      "find": "? REASON_EXIT[key] : EXIT.runtimeError",
+      "replace": "? REASON_EXIT[key] : EXIT.ok",
+      "scope": "core"
+    },
+    {
+      "id": "core.contract.partial_without_input",
+      "file": "factory/core/contract.mjs",
+      "find": "if (contract.status === 'partial' && !isText(contract.missingInput)) {",
+      "replace": "if (contract.status === 'partial' && false) {",
+      "scope": "core"
+    },
+    {
+      "id": "core.contract.verdict_unchecked",
+      "file": "factory/core/contract.mjs",
+      "find": "if (!verdicts.has(contract.verdict))",
+      "replace": "if (false)",
+      "scope": "core"
+    },
+    {
+      "id": "core.contract.cycle_unchecked",
+      "file": "factory/core/contract.mjs",
+      "find": "if (hasCycle(plan.steps))",
+      "replace": "if (false && hasCycle(plan.steps))",
+      "scope": "core"
+    },
+    {
+      "id": "core.contract.status_unchecked",
+      "file": "factory/core/contract.mjs",
+      "find": "if (!allowedStatus.has(contract.status)) {",
+      "replace": "if (false) {",
+      "scope": "core"
+    },
+    {
+      "id": "core.events.type_unchecked",
+      "file": "factory/core/events.mjs",
+      "find": "const spec = typeof event.type === 'string' ? SPECS[event.type] : null",
+      "replace": "const spec = Object.values(SPECS)[0]",
+      "scope": "core"
+    },
+    {
+      "id": "core.events.job_id_optional",
+      "file": "factory/core/events.mjs",
+      "find": "if (spec?.job && !isText(event.jobId)) push(errors, 'job_id_missing'",
+      "replace": "if (false && spec?.job && !isText(event.jobId)) push(errors, 'job_id_missing'",
+      "scope": "core"
+    },
+    {
+      "id": "core.events.level_accepts_zero",
+      "file": "factory/core/events.mjs",
+      "find": "Number.isInteger(value) && value >= 1",
+      "replace": "Number.isFinite(value) && value >= 0",
+      "scope": "core"
+    },
+    {
+      "id": "core.events.delivery_without_id",
+      "file": "factory/core/events.mjs",
+      "find": "'delivery.applied': { job: false, fields: ['deliveryId'] },",
+      "replace": "'delivery.applied': { job: false, fields: [] },",
+      "scope": "core"
+    },
+    {
+      "id": "core.paths.escape_wrong_code",
+      "file": "factory/core/paths.mjs",
+      "find": "throw new PathError('path_escape', `Pfad verlaesst den Workspace: ${rawPath}`)",
+      "replace": "throw new PathError('path_invalid', `Pfad verlaesst den Workspace: ${rawPath}`)",
+      "scope": "core"
+    },
+    {
+      "id": "core.paths.keys_writable",
+      "file": "factory/core/paths.mjs",
+      "find": "if (base === 'keys.env') return true",
+      "replace": "if (base === 'keys.env') return false",
+      "scope": "core"
+    },
+    {
+      "id": "core.paths.secrets_writable",
+      "file": "factory/core/paths.mjs",
+      "find": "if (parts[0] === 'factory' && parts[1] === 'secrets') return true",
+      "replace": "if (parts[0] === 'factory' && parts[1] === 'secrets') return false",
+      "scope": "core"
+    },
+    {
+      "id": "core.paths.absolute_allowed",
+      "file": "factory/core/paths.mjs",
+      "find": "if (value.startsWith('/') || /^[A-Za-z]:\\//.test(value)) {",
+      "replace": "if (false) {",
+      "scope": "core"
+    },
+    {
+      "id": "core.paths.nullbyte_allowed",
+      "file": "factory/core/paths.mjs",
+      "find": "if (rawPath.includes('\\0'))",
+      "replace": "if (false && rawPath.includes('\\0'))",
+      "scope": "core"
+    }
+  ]
+}

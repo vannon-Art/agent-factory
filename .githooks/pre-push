@@ -1,74 +1,74 @@
 #!/bin/sh
-# Pre-Push: erst das Eskalations-Gate (mechanisch, ohne LLM), dann das
-# Nachrichten-Pflichtgate ueber den zu pushenden Bereich, dann nur eine
-# Syntaxprüfung der geänderten .mjs/.js-Dateien. Die echten Suiten laufen
-# in der CI (`.github/workflows/ci.yml`).
-#
-# Wer lokal doch einen Scope-Lauf will: `npm test`.
-# Wer das volle Gate will: `npm run test:full`.
+# Pre-Push: Eskalations-Gate, Nachrichten-Gate ueber den Push-Bereich,
+# Sammelzweig-Regel und Syntaxpruefung der geaenderten .mjs/.js-Dateien.
+# Die echten Suiten laufen in der CI (Tests, LOC-Cap, Mutations-Gate).
 set -e
-node factory/tools/commit-gate.mjs
+node devtools/gates/commit-gate.mjs
 
-# Nachrichten-Pflichtgate: jeder Commit im Push-Bereich braucht einen
-# 100-Woerter-Body; Merge-Commits brauchen das Tagebuch (PR- und
-# Commit-Bodies woertlich). Basis ist der Upstream des Zweigs, sonst
-# origin/main — dieselbe Basis wie unten fuer die Syntaxpruefung.
-msg_base=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null || echo '')
-if [ -n "$msg_base" ]; then
-  msg_base=$(git merge-base HEAD "$msg_base" 2>/dev/null || echo '')
-fi
-if [ -z "$msg_base" ]; then
-  msg_base=$(git merge-base HEAD origin/main 2>/dev/null || echo '')
-fi
-if [ -n "$msg_base" ]; then
-  node factory/tools/message-gate.mjs --range "$msg_base..HEAD" || exit 1
+refs=$(cat)
+if [ -z "$refs" ]; then
+  exit 0
 fi
 
-# Kein Zuwachs auf main von einem fremden Zweig: jeder Commit kommt ueber den
-# Sammelzweig (`FACTORY_SAMMEL_BRANCH`, Standard `sammel`). Git reicht die
-# gepushten Refs auf stdin herein.
 sammel="${FACTORY_SAMMEL_BRANCH:-sammel}"
+zero="0000000000000000000000000000000000000000"
+head_sha=$(git rev-parse HEAD 2>/dev/null || echo '')
+
 while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "$local_ref" ] && continue
+
+  # Nach main geht es nur ueber den Sammelzweig.
   case "$remote_ref" in
     refs/heads/main)
-      if [ "$local_sha" = "0000000000000000000000000000000000000000" ]; then
-        continue
-      fi
-      head_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')
-      if [ "$head_branch" != "$sammel" ]; then
-        echo "PRE-PUSH: nach main geht es nur ueber den Sammelzweig $sammel (jetzt: ${head_branch:-unbekannt})." >&2
-        exit 1
+      if [ "$local_sha" != "$zero" ]; then
+        head_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')
+        if [ "$head_branch" != "$sammel" ]; then
+          echo "PRE-PUSH: nach main geht es nur ueber den Sammelzweig $sammel (jetzt: ${head_branch:-unbekannt})." >&2
+          exit 1
+        fi
       fi
       ;;
   esac
-done
 
-# Basis ist der echte Upstream des Branches. Der Name des Remotes ist nicht
-# festgelegt (origin, gitlab, ...), und ein geratener Name fällt still auf
-# HEAD~1 zurück — dann prüft der Hook nur den letzten Commit.
-base=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null || echo '')
-if [ -n "$base" ]; then
-  base=$(git merge-base HEAD "$base" 2>/dev/null || echo '')
-fi
-if [ -z "$base" ]; then
-  base=$(git merge-base HEAD origin/main 2>/dev/null \
-    || git merge-base HEAD gitlab/main 2>/dev/null \
-    || git rev-parse HEAD~1 2>/dev/null \
-    || echo '')
-fi
-if [ -z "$base" ]; then
-  exit 0
-fi
-
-files=$(git diff --name-only "$base" -- '*.mjs' '*.js' 2>/dev/null | tr '\n' ' ')
-if [ -z "$files" ]; then
-  exit 0
-fi
-
-for f in $files; do
-  if [ -f "$f" ]; then
-    node --check "$f" || exit 1
+  # Basis des Push-Bereichs: der alte Remote-Stand, sonst der Merge-Base mit
+  # dem Sammel- oder Main-Zweig. Fehlt der Remote-Commit lokal, erst holen.
+  base=""
+  if [ -n "$remote_sha" ] && [ "$remote_sha" != "$zero" ]; then
+    if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      git fetch -q --no-tags origin "$remote_ref" 2>/dev/null || true
+    fi
+    if git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      base="$remote_sha"
+    fi
   fi
-done
+  if [ -z "$base" ]; then
+    for ref in "origin/$sammel" origin/main; do
+      if git rev-parse --verify -q "$ref^{commit}" >/dev/null 2>&1; then
+        candidate=$(git merge-base "$local_sha" "$ref" 2>/dev/null || echo '')
+        if [ -n "$candidate" ]; then
+          base="$candidate"
+          break
+        fi
+      fi
+    done
+  fi
+  if [ -z "$base" ]; then
+    continue
+  fi
+
+  node devtools/gates/message-gate.mjs --range "$base..$local_sha" || exit 1
+
+  # Syntaxpruefung der geaenderten Laufzeitdateien (nur fuer den gepushten HEAD).
+  if [ "$local_sha" = "$head_sha" ]; then
+    files=$(git diff --name-only "$base" "$local_sha" -- '*.mjs' '*.js' 2>/dev/null || true)
+    for f in $files; do
+      if [ -f "$f" ]; then
+        node --check "$f" || exit 1
+      fi
+    done
+  fi
+done <<EOF
+$refs
+EOF
 
 exit 0

@@ -1,10 +1,6 @@
 #!/bin/sh
 # Commit-Gate: offene Eskalationen blockieren den naechsten Commit, bis sie
-# normalisiert und ausdruecklich geloest sind. Die schnellen Bereichstests
-# bleiben am Pre-Push; sie sind keine Eskalation und sollen den Commit nicht
-# mit fremden UI-Aenderungen im Worktree blockieren.
-#
-# Die Nachricht prueft `commit-msg` im selben Commit: Git gibt den Text erst
-# dort her. Diese beiden Hooks sind ein Gate, nicht zwei.
+# normalisiert und ausdruecklich geloest sind. Die echten Suiten laufen in der
+# CI (Tests, LOC-Cap, Mutations-Gate) und lokal ueber `npm test`.
 set -e
-exec node factory/tools/commit-gate.mjs --normalize
+exec node devtools/gates/commit-gate.mjs --normalize

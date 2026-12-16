@@ -1,0 +1,102 @@
+{
+  "mutants": [
+    {
+      "id": "core.keys.root_env_fallback",
+      "file": "factory/core/keys.mjs",
+      "find": "  if (fs.existsSync(rootEnv)) return rootEnv",
+      "replace": "  if (false && fs.existsSync(rootEnv)) return rootEnv",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.primary_preferred",
+      "file": "factory/core/keys.mjs",
+      "find": "  if (fs.existsSync(primary)) return primary",
+      "replace": "  if (false && fs.existsSync(primary)) return primary",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.env_precedence",
+      "file": "factory/core/keys.mjs",
+      "find": "  if (fromEnv.length > 0) return fromEnv",
+      "replace": "  if (fromEnv.length > 0 && false) return fromEnv",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.duplicate_keeps_all",
+      "file": "factory/core/keys.mjs",
+      "find": "    entries[name].push(...values)",
+      "replace": "    entries[name] = values",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.comma_list",
+      "file": "factory/core/keys.mjs",
+      "find": "  return String(value ?? '').split(',').map((part) => part.trim()).filter(Boolean)",
+      "replace": "  return String(value ?? '').trim() ? [String(value ?? '').trim()] : []",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.quote_strip",
+      "file": "factory/core/keys.mjs",
+      "find": "    return inner ? [inner] : []",
+      "replace": "    return inner ? [text] : []",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.line_number",
+      "file": "factory/core/keys.mjs",
+      "find": "    const line = index + 1",
+      "replace": "    const line = index + 2",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.meta_count_env",
+      "file": "factory/core/keys.mjs",
+      "find": "    return { name, count: envCount > 0 ? envCount : fileCount, sources: { env: envCount, file: fileCount } }",
+      "replace": "    return { name, count: fileCount, sources: { env: envCount, file: fileCount } }",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.config.autonomy_default",
+      "file": "factory/core/config.mjs",
+      "find": "  autonomy: 2,",
+      "replace": "  autonomy: 1,",
+      "scope": "core/config.test.mjs"
+    },
+    {
+      "id": "core.config.port_range",
+      "file": "factory/core/config.mjs",
+      "find": "    port: pickInt(raw, 'port', { min: 1, max: 65535, fallback: CONFIG_DEFAULTS.port }, context),",
+      "replace": "    port: pickInt(raw, 'port', { min: 1, max: 99999, fallback: CONFIG_DEFAULTS.port }, context),",
+      "scope": "core/config.test.mjs"
+    },
+    {
+      "id": "core.config.autonomy_check",
+      "file": "factory/core/config.mjs",
+      "find": "  if (typeof autonomy !== 'number' || !Number.isInteger(autonomy) || !AUTONOMY_LEVELS[autonomy]) {",
+      "replace": "  if (false) {",
+      "scope": "core/config.test.mjs"
+    },
+    {
+      "id": "core.config.budget_object_check",
+      "file": "factory/core/config.mjs",
+      "find": "  if (typeof budgets !== 'object' || budgets === null || Array.isArray(budgets)) {",
+      "replace": "  if (false) {",
+      "scope": "core/config.test.mjs"
+    },
+    {
+      "id": "core.config.timeout_min",
+      "file": "factory/core/config.mjs",
+      "find": "      min: 1000,\n      max: 3600000,\n      fallback: CONFIG_DEFAULTS.budgets.requestTimeoutMs,",
+      "replace": "      min: 1,\n      max: 3600000,\n      fallback: CONFIG_DEFAULTS.budgets.requestTimeoutMs,",
+      "scope": "core/config.test.mjs"
+    },
+    {
+      "id": "core.config.broken_json_throws",
+      "file": "factory/core/config.mjs",
+      "find": "    throw new ConfigError(`Konfiguration ${resolved}: kein gueltiges JSON (${error?.message || 'Syntaxfehler'})`, { file: resolved })",
+      "replace": "    return validateConfig({}, { file: resolved })",
+      "scope": "core/config.test.mjs"
+    }
+  ]
+}

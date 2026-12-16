@@ -1,0 +1,24 @@
+# Agent Factory – Keys-Datei (Vorlage, keine echten Keys eintragen)
+#
+# Kopiere diese Datei nach factory/keys.env und fuelle sie aus. Alternativ
+# liest das Fundament ein .env im Projektroot, solange factory/keys.env fehlt.
+# Beide sind per .gitignore ausgeschlossen und werden bei jeder
+# Abfrage frisch gelesen (Rotation ohne Neustart). Ein anderer Pfad geht
+# ueber FACTORY_KEYS_FILE. Prozess-Umgebungsvariablen schlagen die Datei.
+# Doppelte Namen oder Komma-Listen ergeben mehrere Keys fuer einen Namen.
+#
+# Modellanbieter (Namen passend zu factory/providers/index.json):
+OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+NVIDIA_API_KEY=
+NVIDIA_API_KEYS=
+AGNES_API_KEY=
+OPENROUTER_API_KEY=
+GROQ_API_KEY=
+MISTRAL_API_KEY=
+GEMINI_API_KEY=
+CEREBRAS_API_KEY=
+TOGETHER_API_KEY=
+ZAI_API_KEY=
+INPHERIO_API_KEY=
+GITHUB_TOKEN=

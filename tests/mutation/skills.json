@@ -1,0 +1,102 @@
+{
+  "mutants": [
+    {
+      "id": "skills.model.slug_lowercase",
+      "file": "factory/skills/model.mjs",
+      "find": "let id = segments[segments.length - 1].replace(/\\.md$/i, '').toLowerCase()",
+      "replace": "let id = segments[segments.length - 1].replace(/\\.md$/i, '')",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.model.trigger_dedupe",
+      "file": "factory/skills/model.mjs",
+      "find": "if (!text || seen.has(text)) continue",
+      "replace": "if (!text) continue",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.model.source_check",
+      "file": "factory/skills/model.mjs",
+      "find": "if (!SKILL_SOURCES.includes(source)) {",
+      "replace": "if (false && !SKILL_SOURCES.includes(source)) {",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.loader.duplicate_markdown",
+      "file": "factory/skills/loader.mjs",
+      "find": "    if (byId.has(skill.id)) {\n      throw new SkillError(`Skill doppelt definiert: ${skill.id} (${origin.get(skill.id)} und ${rel})`, 'skill_duplicate')\n    }",
+      "replace": "    if (false && byId.has(skill.id)) {\n      throw new SkillError(`Skill doppelt definiert: ${skill.id} (${origin.get(skill.id)} und ${rel})`, 'skill_duplicate')\n    }",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.loader.role_ref_check",
+      "file": "factory/skills/loader.mjs",
+      "find": "      if (!byId.has(id)) {",
+      "replace": "      if (false && !byId.has(id)) {",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.loader.frontmatter_unclosed",
+      "file": "factory/skills/loader.mjs",
+      "find": "  if (end < 0) throw new SkillError('frontmatter ist nicht geschlossen', 'frontmatter_unclosed')",
+      "replace": "  if (end < 0) return { meta: {}, body: source }",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.select.hard_cap",
+      "file": "factory/skills/select.mjs",
+      "find": "const limit = Math.min(max, MAX_SELECTED_SKILLS)",
+      "replace": "const limit = max",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.select.role_weight",
+      "file": "factory/skills/select.mjs",
+      "find": "const ROLE_WEIGHT = 3",
+      "replace": "const ROLE_WEIGHT = 4",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.select.keyword_case",
+      "file": "factory/skills/select.mjs",
+      "find": "const text = String(ctx.text ?? '').toLowerCase()",
+      "replace": "const text = String(ctx.text ?? '')",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.run.non_empty_array",
+      "file": "factory/skills/run.mjs",
+      "find": "if (Array.isArray(value) && value.length > 0) return []",
+      "replace": "if (Array.isArray(value)) return []",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.run.one_of",
+      "file": "factory/skills/run.mjs",
+      "find": "if (values.includes(value)) return []",
+      "replace": "if (!values.includes(value)) return []",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.run.custom_missing",
+      "file": "factory/skills/run.mjs",
+      "find": "  if (typeof fn !== 'function') {\n    return [finding(skillId, 'custom', 'custom_missing', id || '(leer)')]\n  }",
+      "replace": "  if (false && typeof fn !== 'function') {\n    return [finding(skillId, 'custom', 'custom_missing', id || '(leer)')]\n  }",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.run.unknown_type",
+      "file": "factory/skills/run.mjs",
+      "find": "    default:\n      return [finding(skillId, validator.type, 'validator_unknown', validator.type)]",
+      "replace": "    default:\n      return []",
+      "scope": "skills"
+    },
+    {
+      "id": "skills.engine.reload",
+      "file": "factory/skills/index.mjs",
+      "find": "    reload: () => {\n      registry = loadLibrary(settings)\n      return registry.list().length\n    },",
+      "replace": "    reload: () => {\n      return registry.list().length\n    },",
+      "scope": "skills"
+    }
+  ]
+}

@@ -12,7 +12,7 @@
     "reviewers": 3
   },
   "heartbeatMs": 30000,
-  "autonomy": 1,
+  "autonomy": 2,
   "contractRetries": 2,
   "maxDelegationRounds": 10,
   "missionStageStallMs": 1200000,

@@ -1,0 +1,81 @@
+{
+  "mutants": [
+    {
+      "id": "delivery.udiff.binary_guard",
+      "file": "factory/delivery/udiff.mjs",
+      "find": "if (content.includes('\\0')) throw new Error(",
+      "replace": "if (false) throw new Error(",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.udiff.path_guard",
+      "file": "factory/delivery/udiff.mjs",
+      "find": "if (segments.some((segment) => segment === '' || segment === '.' || segment === '..')) {",
+      "replace": "if (false) {",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.apply.context_guard",
+      "file": "factory/delivery/apply.mjs",
+      "find": "if (!baseLine || !sameLine(baseLine, line))",
+      "replace": "if (!baseLine)",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.apply.hunk_count_guard",
+      "file": "factory/delivery/apply.mjs",
+      "find": "if (oldSeen !== hunk.oldCount || newSeen !== hunk.newCount) {",
+      "replace": "if (false) {",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.apply.new_file_guard",
+      "file": "factory/delivery/apply.mjs",
+      "find": "if (base !== null) throw new Error(",
+      "replace": "if (false) throw new Error(",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.report.coverage_guard",
+      "file": "factory/delivery/report.mjs",
+      "find": "if (!seen.has(file)) errors.push(",
+      "replace": "if (false) errors.push(",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.report.test_status_guard",
+      "file": "factory/delivery/report.mjs",
+      "find": "if (!TEST_STATUSES.includes(entry.status)) {",
+      "replace": "if (false) {",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.report.summary_words_guard",
+      "file": "factory/delivery/report.mjs",
+      "find": "if (words.length < 3) return",
+      "replace": "if (false) return",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.deliverable.empty_patch_guard",
+      "file": "factory/delivery/deliverable.mjs",
+      "find": "if (status === 'complete' && files.length === 0) {",
+      "replace": "if (false) {",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.deliverable.report_guard",
+      "file": "factory/delivery/deliverable.mjs",
+      "find": "if (!check.ok) throw new Error(",
+      "replace": "if (false) throw new Error(",
+      "scope": "delivery"
+    },
+    {
+      "id": "delivery.deliverable.reproduce_guard",
+      "file": "factory/delivery/deliverable.mjs",
+      "find": "if ((applied.files[file] ?? null) !== (expected[file] ?? null)) {",
+      "replace": "if (false) {",
+      "scope": "delivery"
+    }
+  ]
+}

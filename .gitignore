@@ -1,36 +1,27 @@
 node_modules/
 .npm/
+.freebuff/
 .factory-release/
 .factory-release-tmp/
-.freebuff/
-
-factory/.env
-factory/.env.*
-!factory/.env.example
-factory/data/
-factory/state/
-factory/secrets/
-
-factory/test/.tmp*
-factory/test/.ui-klick/
-factory/test/.responsive-ui/
-factory/test/.browser-target/
-factory/test/.debug390/
-factory/test/.browser-libs/
-factory/test/.last-run*
-factory/test/.restart-*
-factory/test/.resume*
-factory/test/.runtime-probe/
-
 artifacts/
 *.log
 *.tmp
 .DS_Store
 
-# Test-Temp-Baeume: SQLite-Handles, auf Windows nach dem Lauf kurz gesperrt.
-factory/test/.routing-*/
-factory/test/.route-provenance/
-factory/test/.prose-*/
+# Geheimnisse: nie in den Index (eine Keys-Datei: factory/keys.env oder .env im Root).
+.env
+.env.*
+!.env.example
+factory/keys.env
+factory/.env
+factory/.env.*
+!factory/.env.example
+factory/secrets/
+factory/data/
+factory/state/
 
-# Laufzeitdaten der Suiten: entstehen beim Test, gehoeren nicht in den Index.
-factory/test/.*/
+# Build-Ausgabe der UI: entsteht bei npm run build:ui.
+factory/ui-dist/
+
+# Laufzeitdaten der alten Runtime (Legacy, wird in spaeteren Batches ersetzt).
+factory/workspaces/

@@ -1,10 +1,7 @@
 #!/bin/sh
 # Nachrichten-Gate (Pflichtgate fuer jede Git-Operation): der Kopf ist ein
-# vollstaendiger Satz, der Rumpf hat eine Leerzeile nach dem Kopf und
-# mindestens 100 Woerter (jede Aenderung erklaert), und Trailer wie
-# "Generated with" oder "Co-Authored-By" sind verboten. Git ruft diesen
-# Hook fuer Commits UND fuer Merge-Commits; damit gilt die Regel auch fuer
-# zusammenfuehrende Nachrichten. Der Merge-Body ist das Dev-Tagebuch und
-# enthaelt die PR- und Commit-Bodies woertlich (siehe git-flow close).
+# vollstaendiger Satz, der Rumpf hat mindestens 100 Woerter, Absaetze sind
+# vollstaendige Saetze mit Bildsprache, und Trailer wie "Generated with" oder
+# "Co-Authored-By" sind verboten. Merge-Bodies tragen das Dev-Tagebuch.
 set -e
-exec node factory/tools/message-gate.mjs --file "$1"
+exec node devtools/gates/message-gate.mjs --file "$1"

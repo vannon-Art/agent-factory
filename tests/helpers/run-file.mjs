@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Fuehrt genau eine Testdatei in einem eigenen Prozess aus und meldet das
+// Ergebnis als JSON-Zeile mit Sentinel. So kann kein Test Zustand in einen
+// anderen leaken, und ein haengender Fall wird vom Runner per Timeout beendet.
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const SENTINEL = '__FACTORY_TEST_RESULT__'
+const file = process.argv[2]
+
+function emit(result) {
+  process.stdout.write(`\n${SENTINEL}${JSON.stringify(result)}\n`)
+  process.exitCode = result.ok ? 0 : 1
+}
+
+async function main() {
+  if (!file) {
+    emit({ file: null, ok: false, errors: ['Aufruf: node tests/helpers/run-file.mjs <testdatei>'], cases: [] })
+    return
+  }
+  const absFile = path.resolve(file)
+  const here = path.dirname(fileURLToPath(import.meta.url))
+  const result = { file: absFile, ok: false, errors: [], cases: [] }
+  let harness
+  let mod
+  try {
+    harness = await import(pathToFileURL(path.join(here, 'harness.mjs')).href)
+  } catch (error) {
+    result.errors.push(`Harness nicht ladbar: ${error?.message ?? error}`)
+    emit(result)
+    return
+  }
+  try {
+    mod = await import(pathToFileURL(absFile).href)
+  } catch (error) {
+    result.errors.push(`Importfehler: ${error?.message ?? error}`)
+    emit(result)
+    return
+  }
+
+  const { cases, duplicates } = harness.__collect()
+  const ids = new Set(cases.map((entry) => entry.id))
+  if (cases.length === 0) result.errors.push('keine Testfaelle registriert')
+  if (duplicates.length > 0) result.errors.push(`doppelte Fall-ID: ${[...new Set(duplicates)].join(', ')}`)
+
+  const required = mod?.required
+  if (!Array.isArray(required) || required.length === 0) {
+    result.errors.push('required fehlt oder ist leer (jede Testdatei muss ihre Pflichtfaelle nennen)')
+  } else {
+    const invalid = required.filter((id) => typeof id !== 'string' || !id.trim())
+    if (invalid.length > 0) result.errors.push('required enthaelt ungueltige IDs')
+    const unknown = required.filter((id) => typeof id === 'string' && id.trim() && !ids.has(id))
+    if (unknown.length > 0) result.errors.push(`required-ID nicht registriert: ${unknown.join(', ')}`)
+  }
+
+  result.cases = await harness.__runAll()
+  result.ok = result.errors.length === 0 && result.cases.every((entry) => entry.ok)
+  emit(result)
+}
+
+main().catch((error) => {
+  emit({ file, ok: false, errors: [`Runner-Absturz: ${error?.message ?? error}`], cases: [] })
+})
