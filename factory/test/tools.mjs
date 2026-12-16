@@ -180,6 +180,18 @@ ok('tools.read_file_too_large_names_alternative',
     && shellCommandDenial({ command: 'git branch neu', root: TREE }) !== ''
     && shellCommandDenial({ command: 'echo $(git push)', root: TREE }) !== ''
     && shellCommandDenial({ command: 'git log --output=/tmp/x', root: TREE }) !== '')
+  let listedDenied = false
+  try {
+    await execTool('shell', { command: 'git status --short' },
+      { role: 'code-researcher', agentId: 'agent-capable-1', workspaceRoot: TREE, factoryWorktree: TREE })
+  } catch { listedDenied = true }
+  ok('capability.exec_shell_listed_agent_runs', listedDenied === false)
+  let unlistedDenied = false
+  try {
+    await execTool('shell', { command: 'git status --short' },
+      { role: 'code-researcher', agentId: 'agent-other', workspaceRoot: TREE, factoryWorktree: TREE })
+  } catch { unlistedDenied = true }
+  ok('capability.exec_shell_unlisted_denied', unlistedDenied === true)
   delete process.env.FACTORY_CAPABLE_AGENTS
 }
 

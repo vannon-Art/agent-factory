@@ -1,14 +1,14 @@
 // Workspace-Shell fuer den Editor: Tests, Syntaxpruefung und Build laufen im
 // Arbeitsbaum, nicht in der Vorstellung des Modells. Die Shell ist keine
 // Hintertuer: sie laeuft nur fuer die Schreibrolle, nie in einem read-only
-// Workspace, blockiert Veroeffentlichungen, Git-Befehle und gesperrte Pfade
+// Workspace, blockiert Veroeffentlichungen, schreibende Git-Befehle und gesperrte Pfade
 // (PROTECTED_PATHS/WRITE_PROTECTED_PATHS) und bekommt eine sanitisierte
 // Umgebung ohne Secrets. Normale Dateiaenderungen im Workspace sind erlaubt.
 import path from 'node:path'
 import { realpath, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { ROOT } from './store.mjs'
-import { WRITE_ROLES } from './domain/hierarchy.mjs'
+import { hasWorkCapability } from './capabilities.mjs'
 import { gitPublishVerb } from './hooks.mjs'
 import { createIsolatedHome, safeEnv } from './factory-tool.mjs'
 import { resolveShell, runShellCommand } from './shell-runtime.mjs'
@@ -41,7 +41,7 @@ async function resolveCwd(root, requested) {
 
 export async function runShellTool(args = {}, context = {}) {
   const role = String(context.role || '').toLowerCase()
-  if (!WRITE_ROLES.has(role)) throw new Error(`shell nur fuer editor, nicht fuer ${role || 'unbekannt'}`)
+  if (!hasWorkCapability(role, context.agentId || null)) throw new Error(`shell braucht Work-Fähigkeit (Rolle editor oder Agent in FACTORY_CAPABLE_AGENTS), nicht für ${role || 'unbekannt'}`)
   if (context.workspaceReadOnly) throw new Error('Workspace ist read-only; Shell ist gesperrt')
   const command = String(args.command || '').trim()
   if (!command) throw new Error('command fehlt')

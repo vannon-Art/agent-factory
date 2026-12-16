@@ -422,7 +422,7 @@ export async function execTool(name, args = {}, context = {}) {
   // kann von einem frueheren Versuch stammen und darf die Phase nicht allein
   // bestimmen. Keine Mission -> bisheriges Verhalten (Contract-Status).
   const actualPhase = jobRow ? phaseForJob(jobRow) : null
-  const capability = resolveCapabilities({ role: context.role || '', phase: actualPhase || undefined, contract: jobContract })
+  const capability = resolveCapabilities({ role: context.role || '', phase: actualPhase || undefined, contract: jobContract, agentId: context.agentId || null })
   if (!capability.tools.includes(name)) {
     if (WRITE_TOOLS.has(name)) noteWriteDenial(context, name, args?.path, 'capability_denied', `Phase ${capability.phase}: ${name} nicht freigegeben`)
     // Genau ein Event pro Ablehnung. Die fruehere Doppelung aus `trace` plus
