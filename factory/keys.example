@@ -9,22 +9,36 @@
 #   5. sonst factory/keys.env (fehlt -> keine Keys)
 # Die genannten Key-Dateien (nicht diese Vorlage) sind per .gitignore
 # ausgeschlossen und werden bei jeder Abfrage frisch gelesen (Rotation ohne
-# Neustart).
-# Prozess-Umgebungsvariablen schlagen die Datei.
+# Neustart). Prozess-Umgebungsvariablen schlagen die Datei.
 #
-# Format:
-# - Explizite Zeilen `NAME=wert` sind der Regelfall. Doppelte Namen oder
-#   unquoted Komma-Listen (`NVIDIA_API_KEYS=key1,key2`) ergeben mehrere Keys.
-#   Quoted Werte bleiben ein einzelner Wert (Kommas im Key erlaubt).
-#   Zeilen mit `=` werden auch beim toleranten Lesen streng geparst: ein
-#   ungueltiger Name oder offene Anfuehrungszeichen werfen einen Fehler, ohne
-#   den Zeileninhalt zu wiederholen. Der strenge Parser `parseKeys(text)`
-#   (Default) verlangt in jeder Zeile `NAME=wert`; dort ist eine Zeile ohne
-#   `=` ein Fehler.
-# - Beim toleranten Lesen ueber `readKeysFile` (Keys-/Notizdateien) gelten
-#   Zeilen ohne `=` als Freitext: bekannte Schluessel-Praefixe werden zu einem
-#   Pool je Anbieter gebuendelt (`sk-or-`/`sk-pro-` -> OPENROUTER_API_KEY,
-#   `nvapi-` -> NVIDIA_API_KEY, `sk-lnv` -> AGNES_API_KEY, `sk-ccr-` ->
+# Typisches echtes Format (so ist die vorhandene factory/.env aufgebaut):
+# Kommentarzeilen (#), Leerzeilen und schlichte NAME=wert-Zeilen mit einem
+# unquoted Wert. Diese Form wird streng und tolerant vollstaendig gelesen.
+#
+# Formatregeln des Parsers:
+# - BOM am Dateianfang und CRLF-Zeilenenden werden toleriert.
+# - `export NAME=wert` und Leerzeichen um Name/`=` sind erlaubt.
+# - Doppelte Namen oder unquoted Komma-Listen (`NVIDIA_API_KEYS=key1,key2`)
+#   ergeben mehrere Werte in Reihenfolge. Quoted Werte (einfach oder doppelt)
+#   bleiben ein einzelner Wert; danach sind nur Leerzeichen und optional ein
+#   `#`-Kommentar erlaubt, sonst wirft der Parser einen Fehler.
+# - Zeilenfortsetzung: ein `\` am Zeilenende verbindet mit der naechsten
+#   Zeile (Kommentarzeilen werden nicht fortgesetzt); Fehler nennen die
+#   Startzeile. Inline-Kommentare bei unquoted Werten gelten nur bei
+#   Leerzeichen vor `#` (`KEY=wert # hinweis`); `a#b` bleibt Wert,
+#   `KEY= # hinweis` ergibt einen leeren Wert.
+# - Unbekannte Feldnamen bleiben erhalten und werden von `keyMeta()` als
+#   Metadaten (Name/Quelle/Anzahl) gelistet; kein Anbieter nutzt sie still.
+# - `KEY: wert` ist kein Zuweisungsformat: der strenge Parser wirft, das
+#   tolerante Lesen behandelt die Zeile als Freitext fuer bekannte Praefixe.
+# - Zeilen mit `=` werden auch beim toleranten Lesen streng geparst:
+#   ungueltige Namen oder offene Anfuehrungszeichen werfen einen Fehler, ohne
+#   den Zeileninhalt zu wiederholen. `parseKeys(text)` (Default) verlangt in
+#   jeder Zeile `NAME=wert`; eine Zeile ohne `=` ist dort ein Fehler.
+# - Beim toleranten Lesen ueber `readKeysFile` gelten Zeilen ohne `=` als
+#   Freitext: bekannte Schluessel-Praefixe werden zu einem Pool je Anbieter
+#   gebuendelt (`sk-or-`/`sk-pro-` -> OPENROUTER_API_KEY, `nvapi-` ->
+#   NVIDIA_API_KEY, `sk-lnv` -> AGNES_API_KEY, `sk-ccr-` ->
 #   CCR_KEY_LOCAL_GATEWAY, `ccr-profile-` -> CCR_KEY_PROFILE_CLAUDE_CODE_2,
 #   `sk-6b` -> NINEROUTER_GATEWAY_KEY, `zlai-` -> ZEROLIMIT_API_KEY, `sk_` ->
 #   ELEVENLABS_API_KEY). Tokens brauchen mindestens 12 Zeichen, pro Pool
@@ -33,10 +47,22 @@
 #   Freitext ignoriert und nicht als Tippfehler gemeldet.
 # - Explizite `NAME=wert`-Zeilen haben Vorrang vor Tokens aus dem Freitext.
 #
-# Hinweis: Fuer Anbieter mit zweitem Slot (z.B. `NVIDIA_API_KEY_2`,
-# `OPENROUTER_API_KEY_2`, `AGNES_API_KEY_2`, `CCR_NVIDIA_API_KEY`) greift der
-# erste gefundene Name aus `keyEnv` in factory/providers/index.json; die
-# Runtime nutzt derzeit nur den ersten Key eines Pools.
+# Key-Slots und Rotation:
+# - `factory/providers/index.json` fuehrt je Anbieter `keyEnv` in Reihenfolge,
+#   u. a. `NVIDIA_API_KEY`, `NVIDIA_API_KEY_2`, `CCR_NVIDIA_API_KEY`,
+#   `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_2`, `AGNES_API_KEY`,
+#   `AGNES_API_KEY_2`.
+# - `resolveProvider` sammelt alle nicht-leeren, getrimmten, deduplizierten
+#   Werte aller Slots als geordnete Kandidaten (`keys`); der erste Kandidat
+#   bleibt `apiKey`/`keyName`.
+# - Der Turn rotiert auf den naechsten Kandidaten nur bei `key_rejected`
+#   (HTTP 401/403) oder `provider_unavailable` mit HTTP-Status 429 oder
+#   >= 500. Netzfehler, Timeouts, andere 4xx und Vertragsfehler rotieren
+#   nicht. Sichtbar sind nur `provider.resolved` (`providerId`, `model`,
+#   `keyName`, `keyNames`) sowie `result.provider`/`result.attempts`
+#   (`keyName`, `code`, `status`) — niemals Key-Werte. 401/403 wiederholen
+#   keinen Upstream-Body; 429/5xx-Bodies werden vor dem Kuerzen auf 200
+#   Zeichen um den gesendeten Key redigiert.
 #
 # Modellanbieter (Namen passend zu factory/providers/index.json):
 OPENAI_API_KEY=

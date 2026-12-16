@@ -1,6 +1,6 @@
 # Testgate — Runner, Pflichtfälle, Mutationen, LOC-Cap, Nachrichten, CI
 
-Stand: 16.12.2026, Branch `mobile-rebuild-clean`, Basis `c2eab42`, nach Batch 2. Alle Befehle wurden in dieser Runde lokal ausgeführt; die beobachteten Ergebnisse stehen in Abschnitt 8.
+Stand: 16.12.2026, Branch `mobile-rebuild-clean`, Basis `6dbb429` (Batch 2) plus Batch 3. Alle Befehle wurden in dieser Runde lokal ausgeführt; die beobachteten Ergebnisse stehen in Abschnitt 8.
 
 ## 1. Test-Runner: `npm test` = `node tests/run.mjs`
 
@@ -56,36 +56,45 @@ Die Datei startet `tests/run.mjs` gegen Fixtures in `tests/meta/fixtures/` und p
 
 | Scope | Dateien | Fälle | Dateien |
 |---|---|---|---|
-| `api` | 4 | 34 | `api`, `auth`, `integration`, `sse` |
-| `core` | 6 | 73 | `config`, `contract`, `events`, `keys`, `paths`, `status` |
+| `api` | 5 | 43 | `api`, `apply-target`, `auth`, `integration`, `sse` |
+| `cli` | 1 | 7 | `mission` |
+| `core` | 6 | 80 | `config`, `contract`, `events`, `keys`, `paths`, `status` |
 | `delivery` | 5 | 56 | `apply`, `deliverable`, `fs-apply`, `report`, `udiff` |
 | `devtools` | 2 | 22 | `gates`, `mutation-gate` |
 | `events` | 1 | 9 | `log` |
 | `meta` | 1 | 19 | `runner` |
-| `runtime` | 8 | 91 | `llm-client`, `missions`, `providers`, `roles`, `service`, `store`, `tools`, `turn` |
-| `skills` | 7 | 72 | `engine`, `loader`, `model`, `one-engine`, `progression`, `run`, `select` |
-| `ui` | 3 | 31 | `api`, `sse`, `store` |
-| **Summe** | **37** | **407** | alle grün |
+| `runtime` | 10 | 122 | `apply-target`, `key-failover`, `llm-client`, `missions`, `providers`, `roles`, `service`, `store`, `tools`, `turn` |
+| `skills` | 8 | 79 | `contract-consistency`, `engine`, `loader`, `model`, `one-engine`, `progression`, `run`, `select` |
+| `ui` | 3 | 34 | `api`, `sse`, `store` |
+| **Summe** | **42** | **471** | alle grün |
 
-`tests/ui/*` prüfen die reinen Client-Module (`factory/app/client/*.mjs`) in Node, ohne DOM und ohne Browser; die JSX-Komponenten werden nicht gerendert. `tests/api/integration.test.mjs` fährt die echte Runtime mit Store, Event-Log, Skill-Engine, API auf Port 0 und geskriptetem Fake-LLM: Job → Turn → Deliverable → Events → SSE → Apply, außerdem `no_key` (Exit 3) und kaputten Vertrag (Exit 95 mit genau drei Generationen). Kein Test liest `.env`, `factory/.env` oder `factory/keys.env`; Keys werden injiziert oder in Temp-Dateien erzeugt. `tests/core/keys.test.mjs` hat **17 Fälle**, darunter die Notiz-Dump-Fälle `core.keys.dump_freetext_prefixes`, `core.keys.dump_explicit_wins`, `core.keys.dump_bounds_and_meta` sowie die Fundort-Fälle `core.keys.factory_env_lookup` und `core.keys.factory_env_assignment_format` (synthetische Temp-Dateien, keine echte `.env`). `tests/runtime/roles.test.mjs` (4 Fälle) prüft `CONTRACT_RULES`, den JSON-Vertrag der sieben Stufen-Rollen, rohe Platzhalter in allen 35 Rollen und die Skill-Einbindung. `tests/devtools/mutation-gate.test.mjs` (7 Fälle) prüft das Mutations-Gate gegen Temp-Fixtures.
+`tests/ui/*` prüfen die reinen Client-Module (`factory/app/client/*.mjs`) in Node, ohne DOM und ohne Browser; die JSX-Komponenten werden nicht gerendert. `tests/api/integration.test.mjs` und `tests/api/apply-target.test.mjs` fahren die echte Runtime mit Store, Event-Log, Skill-Engine, API auf Port 0 und geskriptetem Fake-LLM: Job → Turn → Deliverable → Events → SSE → getrenntes Ziel. `tests/api/apply-target.test.mjs` (6 Fälle `api.applyflow.*`) belegt getrenntes Ziel (`FACTORY_APPLY_DIR`, Default `factory/targets/default`) und unberührten Workspace, Persistenz über Store-Reopen, API-Snapshot mit `apply.ready` + Apply + 409 `already_applied`, fehlendes Ziel (`apply_target_missing`), Ziel im/gleich/umgebend um den Workspace (`apply_target_invalid`) und Konflikt ohne `applied`-Markierung. Kein Test liest `.env`, `factory/.env` oder `factory/keys.env`; Keys werden injiziert oder in synthetischen Temp-Dateien erzeugt. Die echte `factory/.env` wurde nur außerhalb der Tests strukturell geprüft (7266 Bytes, 134 Zeilen, 76 Kommentare, 30 Leerzeilen, 27 schlichte `NAME=wert`-Zeilen, 27 eindeutige Namen, keine Sonderformen) — sie war bereits vollständig lesbar; die frühere Abweichung war der Lookup-Pfad.
+
+Neue Pflichtfallgruppen in Batch 3 (Auszug):
+- `tests/core/keys.test.mjs` hat **24 Fälle**, u. a. `core.keys.parse_bom_and_crlf`, `parse_continuation`, `parse_inline_comment_unquoted`, `parse_quoted_comment`, `parse_export_and_spaces`, `parse_unknown_names_kept`, `core.keys.factory_format_pattern` (27-Namen-Muster mit synthetischen Werten). Red-first: 3 Fälle waren vor der Parser-Härtung rot (Fortsetzung, Inline-Kommentar, Quote-Kommentar); Format-Muster/Export/Unbekannte waren Regressionen, kein künstlicher Rot-Fall.
+- `tests/runtime/key-failover.test.mjs` (6 Fälle `runtime.keyfail.*`): Format-Muster-Kandidaten, 401-Wechsel auf zweiten Slot, 429/401-Wechsel auf dritten Slot, erschöpfte Keys secret-frei, nicht-retrybarer Abbruch, keyless-Metadaten. Vor der Rotation waren 5/6 rot.
+- `tests/runtime/providers.test.mjs` (18 Fälle, 4 neue `candidates_*`), `tests/runtime/llm-client.test.mjs` (18 Fälle, 3 neue `http_429_redacts_key`/`http_status_meta`/`non_http_no_status`), `tests/runtime/tools.test.mjs` (`write_role_guard`, `editor_and_unknown_roles`), `tests/runtime/turn.test.mjs` (`write_only_editor`), `tests/runtime/roles.test.mjs` (9 Fälle, 5 neue Rollen-Vertragsprüfungen), `tests/runtime/apply-target.test.mjs` (3 Fälle), `tests/runtime/service.test.mjs` (14 Fälle), `tests/runtime/store.test.mjs` (14 Fälle, 3 neue `deliverable_apply_*`).
+- `tests/ui/store.test.mjs` (34 Fälle im Scope `ui`, 3 neue für persistiertes `applied`, Event-Felder und Refresh), `tests/cli/mission.test.mjs` (7 Fälle `cli.mission.*`), `tests/skills/contract-consistency.test.mjs` (7 Fälle `skills.consistency.*` gegen Legacy-Ausgabeformate in Skill-Markdowns).
+- `tests/devtools/mutation-gate.test.mjs` (7 Fälle) und `tests/devtools/gates.test.mjs` prüfen weiterhin die Gates; die Skip-Listen von `mutation-gate.mjs` (`.env`, `keys.env`, `factory/targets`, `factory/workspaces`, `factory/data`, ...) und `loc-cap.mjs` (`workspaces`, `targets`, ...) schließen Laufzeit- und Zielverzeichnisse aus, damit sie weder Tests noch LOC-Zählung vergiften.
 
 ## 3. Mutations-Gate: `npm run gate:mutation` = `node devtools/gates/mutation-gate.mjs`
 
-- **Manifeste** in `tests/mutation/*.json` (**11 Dateien, 141 Mutanten**, gemessen):
+- **Manifeste** in `tests/mutation/*.json` (**12 Dateien, 195 Mutanten**, gemessen):
 
-| Manifest | Mutanten | Scope-Werte im Manifest |
+| Manifest | Mutanten | Schwerpunkt in Batch 3 |
 |---|---|---|
-| `api.json` | 14 | `api` |
-| `core.json` | 16 | `core` |
-| `delivery.json` | 15 | `delivery` |
-| `devtools.json` | 6 | `devtools` (3), `devtools/mutation-gate.test.mjs` (3) |
-| `events.json` | 5 | `events` |
-| `keys.json` | 21 | `core/keys.test.mjs` (15), `core/config.test.mjs` (6) |
-| `llm.json` | 2 | `runtime/llm-client.test.mjs` (2) |
-| `runner.json` | 2 | `meta` (2) |
-| `runtime.json` | 27 | `runtime` |
-| `skills.json` | 21 | `skills` (14), `skills/progression.test.mjs` (7) |
-| `ui.json` | 12 | `ui` |
+| `api.json` | 19 | Apply-Antwort, `apply.ready`, Fehlercode-Erhalt, 404-Mapping |
+| `cli.json` | 6 | `ok`-Logik, Apply-Schleife, Args-Validierung, `apiKey`-Leak, Ziel-Feld |
+| `core.json` | 16 | unverändert (Fundament) |
+| `delivery.json` | 15 | unverändert (Lieferung) |
+| `devtools.json` | 6 | unverändert (Gates) |
+| `events.json` | 5 | unverändert (Event-Log) |
+| `keys.json` | 26 | Lookup, Format-Härtung (Fortsetzung, Inline-Kommentar, Quote-Kommentar), Notiz-Pools, Meta |
+| `llm.json` | 5 | Key-Redaktion, HTTP-Status-Metadaten, 429-Klassifikation |
+| `runner.json` | 2 | unverändert (Runner-Meta) |
+| `runtime.json` | 53 | Provider-Kandidaten, Turn-Rotation/Metadaten, Store-`applied`, Service-Apply-Ziel, Apply-Ziel-Guard, Werkzeug-Schreibrecht |
+| `skills.json` | 24 | Vertragskonsistenz der Skill-Markdowns |
+| `ui.json` | 18 | `applied`/`appliedAt`/`appliedTo`/`applyReady`, Snapshot-Refresh, Event-Felder |
 
 - **Format:**
   ```json
@@ -94,16 +103,17 @@ Die Datei startet `tests/run.mjs` gegen Fixtures in `tests/meta/fixtures/` und p
       "find": "exakte einmalige Zeichenkette", "replace": "Ersatz", "scope": "runtime" }
   ] }
   ```
-- **Ablauf:** Der Gate kopiert den Projektbaum ohne `.git`, `node_modules`, `.freebuff`, `artifacts`, `docs`, `.env` und ohne `factory/{ui,ui-dist,data,state,secrets,workspaces}` in ein Temp-Verzeichnis, verlinkt `node_modules` und prüft **vor dem Mutieren die Baseline jedes eindeutigen Scopes**: `node tests/run.mjs --scope <scope> --json` muss Exit 0 liefern mit `ok: true`, `totals.files > 0` und `totals.cases > 0`. Ist eine Baseline rot, bricht das Gate mit `fatal` ab — ein falscher oder leerer Scope kann nie Mutanten „töten“.
+- **Ablauf:** Der Gate kopiert den Projektbaum ohne `.git`, `node_modules`, `.freebuff`, `artifacts`, `docs`, `.env`, `keys.env` und ohne `factory/{ui,ui-dist,data,state,secrets,workspaces,targets}` in ein Temp-Verzeichnis, verlinkt `node_modules` und prüft **vor dem Mutieren die Baseline jedes eindeutigen Scopes**: `node tests/run.mjs --scope <scope> --json` muss Exit 0 liefern mit `ok: true`, `totals.files > 0` und `totals.cases > 0`. Ist eine Baseline rot, bricht das Gate mit `fatal` ab — ein falscher oder leerer Scope kann nie Mutanten „töten“.
 - **Kill-Kriterium:** Je Mutant muss `find` in der Zieldatei genau einmal vorkommen; dann läuft `node tests/run.mjs --scope <scope> --json` (Datei-Timeout 120 s). Als **getötet** zählt nur: Exit ≠ 0 UND lesbares Runner-JSON UND mindestens ein wirklich gescheiterter Testfall (`totals.failed > 0` bzw. `cases[].ok === false`).
 - **Rot** bei: überlebendem Mutanten (Suite bleibt grün), ungültigem Mutanten (`find` fehlt oder mehrdeutig), Pfadausbruch, fehlendem Manifest oder Manifest ohne Mutanten, Baseline rot, Timeout, fehlendem/unlesbarem JSON und reinem Import-/Syntaxfehler ohne gelaufene Testfälle (`error`/`invalid`/`fatal`, nie `killed`).
 - **Flags:** `--only <substr>` filtert Mutanten-IDs (Teilstring, nicht Manifestname); `--self-test` prüft mit Fixture **7 Fälle** (gemessen): `killed_green`, `survivor_red`, `invalid_red`, `path_escape_red`, `wrong_scope_baseline_red`, `import_error_not_killed`, `baseline_red`.
 - **Toter Schalter entfernt:** `FACTORY_MUTATION_RUN` wird nicht mehr gesetzt und nirgends ausgewertet.
-- **Regel bei überlebendem Mutanten:** Test schärfen (isolierten Fall ergänzen), nicht Mutant entfernen. In Batch 1 waren 55 Mutanten grün; Batch 2 endet bei 141 (+86), darunter Missions-Mutanten (`runtime.service.mission_*`), Notiz-Key- und Fundort-Mutanten (`core.keys.*`), Provider-Slot-Mutanten, Key-Redaktions-Mutanten in `llm.json`, zwei Runner-Mutanten in `runner.json`, API-Fix-Mutanten (`unknown_stage`, SSE-after), UI-Fix-Mutanten (Zustand aus Payload, Snapshot-Refresh, Berichtsevidenz) und drei Mutanten für die gehärtete Mutations-Gate-Logik selbst.
+- **Entwicklung in Batch 3:** 141 → 195 Mutanten (+54: `keys.json` +5, `llm.json` +3, `runtime.json` +26, `skills.json` +3, `api.json` +5, `ui.json` +6, `cli.json` +6). Gesamtlauf: **195/195 getötet** (12 Manifeste). Jeder neue Pflichtfall war vor seiner Implementierung rot; Format- und Apply-Fälle wurden als rote Temp-Tests zuerst beobachtet, danach grün. Kein Mutant wurde entfernt, um ein Gate grün zu bekommen; nicht tötbare Kandidaten wie ein BOM-Mutant (durch `trim()` nicht beobachtbar) wurden ehrlich weggelassen und begründet.
 
 ## 4. LOC-Cap-Gate: `npm run gate:loc` = `node devtools/gates/loc-cap.mjs`
 
-- **Grenzen:** Produktdateien unter `factory/` (`.mjs`, `.js`, `.jsx`, `.css`, ohne `ui-dist`, `data`, `state`, `secrets`, `workspaces`) höchstens **300** Zeilen; `devtools/` und `tests/` (gleiche Endungen) höchstens **400** Zeilen. Gemessen: **45 Produktdateien, 64 Werkzeug-/Testdateien**.
+- **Grenzen:** Produktdateien unter `factory/` (`.mjs`, `.js`, `.jsx`, `.css`, ohne `ui-dist`, `data`, `state`, `secrets`, `workspaces`, `targets`) höchstens **300** Zeilen; `devtools/` und `tests/` (gleiche Endungen) höchstens **400** Zeilen. Gemessen: **47 Produktdateien, 70 Werkzeug-/Testdateien, 0 Legacy-Einträge**.
+- **Neue Produktdateien in Batch 3:** `factory/runtime/apply-target.mjs` (69 Zeilen), `factory/cli/mission.mjs` (247 Zeilen). `factory/runtime/turn.mjs` liegt mit genau 300 Zeilen an der Grenze; `tests/core/keys.test.mjs` und `tests/api/api.test.mjs` mit 400 Zeilen an der Testgrenze.
 - **Legacy-Liste:** `devtools/legacy-loc.json` ist `{}`. Es gibt keine eingefrorenen Ausnahmen mehr; jede Produktdatei über 300 Zeilen ist rot. `--write` verweigert jeden Zuwachs oder neue Monster (Exit 1).
 - **Konvention statt Gate:** Funktionen höchstens 60 Zeilen sind eine Stilregel; das Gate prüft nur Dateilängen.
 - **Flags:** `--write`, `--self-test`.
@@ -112,13 +122,9 @@ Die Datei startet `tests/run.mjs` gegen Fixtures in `tests/meta/fixtures/` und p
 ## 5. Nachrichten-, Commit- und Geheimnis-Gate
 
 - **`devtools/gates/message-gate.mjs`**: Kopf ist ein vollständiger Satz (Großbuchstabe, mindestens drei Wörter, Satzzeichen, höchstens 72 Zeichen; keine Prefixe wie `feat:`/`fix:`; Merge-Köpfe als Ausnahme). Danach genau eine Leerzeile. Rumpf: mindestens 100 Wörter, Zeilen unter 100 Zeichen (Links ausgenommen), jeder Prosa-Absatz beginnt groß und endet mit Satzzeichen, mindestens ein bildhafter Vergleich („bildlich“, „wie ein …“, „als ob“, „gleichsam“), keine Trailer (`Generated with`, `Co-Authored-By`, `Codebuff`). Merge-Köpfe verlangen zusätzlich die drei Erklärungs-Sätze und ein Dev-Tagebuch. Modi: `--file`, `--message`, `--stdin`, `--pr <n>`, `--range <base..head>`, `--diary <merge> <zweig>`. Ein `--self-test`-Flag gibt es nicht.
-- **`devtools/gates/commit-gate.mjs`** (`.githooks/pre-commit`, `--normalize`): exportiert `secretHits`, `secretStaged`, `selfTest`; blockt im Index `.env`, `.env.*` (außer `.env.example`), `keys.env` und `factory/secrets/**`. Über den Basisnamen `.env` ist auch `factory/.env` blockiert (Test `devtools.secret.factory_env_blocked` in `tests/devtools/gates.test.mjs`). CLI prüft `git diff --cached --name-only --diff-filter=ACMR`; `--self-test` mit 8 Fällen. Kein Legacy-Import mehr. `.gitignore` ignoriert `.env`, `.env.*` (außer `.env.example`), `factory/.env`, `factory/.env.*` und `factory/keys.env`.
-- **Vorlage:** `factory/keys.example` (Leerwerte und Kommentare, keine echten Keys); die alte `factory/.env.example` ist gelöscht.
-- **Hooks** (`.githooks/`, ausführbar):
-  - `pre-commit` → `commit-gate.mjs --normalize`,
-  - `commit-msg` → `message-gate.mjs --file "$1"`,
-  - `pre-push` → `commit-gate.mjs`, dann für jede gepushte Ref: Verweigerung von Push nach `main` aus einem anderen Zweig als `sammel`, Nachrichten-Gate über `base..local_sha` (Basis: Remote-Sha oder Merge-Base mit `origin/sammel`/`origin/main`), `node --check` für geänderte `.mjs`/`.js` des gepushten HEAD.
-  - Aktivierung: `npm run hooks:install` setzt lokal `core.hooksPath=.githooks`, überschreibt keine fremde Einstellung und bricht nie ab. `package.json` hat derzeit kein `prepare`-Skript; die Hooks werden also nicht automatisch bei `npm ci` aktiviert. Der Kommentar in `devtools/install-hooks.mjs` sagt das jetzt ohne `prepare`-Behauptung.
+- **`devtools/gates/commit-gate.mjs`** (`.githooks/pre-commit`, `--normalize`): exportiert `secretHits`, `secretStaged`, `selfTest`; blockt im Index `.env`, `.env.*` (außer `.env.example`), `keys.env` und `factory/secrets/**`. Über den Basisnamen `.env` ist auch `factory/.env` blockiert (Test `devtools.secret.factory_env_blocked` in `tests/devtools/gates.test.mjs`). CLI prüft `git diff --cached --name-only --diff-filter=ACMR`; `--self-test` mit 8 Fällen. Kein Legacy-Import mehr. `.gitignore` ignoriert `.env`, `.env.*` (außer `.env.example`), `factory/.env`, `factory/.env.*`, `factory/keys.env`, `factory/targets/`, `factory/workspaces/` und `factory/data/`.
+- **Vorlage:** `factory/keys.example` (Leerwerte und Kommentare, keine echten Keys; Stand Batch 3: Formatregeln, Lookup-Reihenfolge, Kandidaten/Rotation, ehrliche Hinweise); die alte `factory/.env.example` ist gelöscht.
+- **Hooks** (`.githooks/`, ausführbar): `pre-commit` → `commit-gate.mjs --normalize`, `commit-msg` → `message-gate.mjs --file "$1"`, `pre-push` → `commit-gate.mjs`, dann für jede gepushte Ref: Verweigerung von Push nach `main` aus einem anderen Zweig als `sammel`, Nachrichten-Gate über `base..local_sha`, `node --check` für geänderte `.mjs`/`.js` des gepushten HEAD. Aktivierung: `npm run hooks:install` setzt lokal `core.hooksPath=.githooks`, überschreibt keine fremde Einstellung und bricht nie ab. `package.json` hat weiterhin kein `prepare`-Skript; die Hooks werden nicht automatisch bei `npm ci` aktiviert.
 - **Git-Flow:** `devtools/flow/git-flow.mjs` (`npm run flow:*`) ist der `sammel`-Fluss aus Batch 1 und nicht der Ablauf für `mobile-rebuild-clean`.
 
 ## 6. CI und Branches
@@ -129,24 +135,24 @@ Die Datei startet `tests/run.mjs` gegen Fixtures in `tests/meta/fixtures/` und p
 
 ## 7. Branch-Lage (gemessen)
 
-`git ls-remote --heads origin` bei der Messung vor dem Push: `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `c2eab42`. Der Batch-2-Commit lag zuerst lokal als `e7b25cd` vor, wurde vor dem Push auf `9a237ae` amendiert (Doku-Korrekturen, Entfernen der alten Vorlage `factory/.env.example` und der drei alten Workspace-Marker) und fast-forward auf `origin/mobile-rebuild-clean` gepusht (`c2eab42..9a237ae`). Nach dem Push: `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `9a237ae`. Diese Doku-Korrektur folgt als eigener Commit. `origin/sammel` wanderte während Batch 2 extern über neun Commits von `1439e4d` bis `4a5f784` (nur Legacy-Dateien/alte Doku, kein Cherry-Pick, Details in `.freebuff/context/batch2-sammel-neu.md`). `origin/main` blieb unverändert.
+`git ls-remote --heads origin` zu Beginn von Batch 3: `main` = `332b5d9`, `sammel` = `d1f1517`, `mobile-rebuild-clean` = `6dbb429` (Batch-2-Stand). `origin/sammel` wanderte extern von `4a5f784` auf `d1f1517` (`b4b60d4` „Schleifen brechen jetzt von selbst …“ plus Merge `d1f1517`); beide Commits betreffen ausschließlich Legacy-Pfade (`factory/lib/**`, `factory/test/**`, `factory/ui-dist/l4-app.js`, `docs/audits/*`, `INVENTAR.csv`), die es auf `mobile-rebuild-clean` nicht gibt. Sie wurden nur gelesen, nicht per Cherry-Pick übernommen; die Schleifen-Idee liegt als offener Punkt im Kontext. `origin/main` blieb `332b5d9`. Die Batch-3-Commits entstehen sequenziell auf `mobile-rebuild-clean` und werden nach grünem Gate und Auditor-Doku nur dorthin gepusht; `main` und `sammel` werden nicht bewegt.
 
-## 8. Beobachtete Ergebnisse (16.12.2026, Batch 2)
+## 8. Beobachtete Ergebnisse (16.12.2026, Batch 3)
 
 | Befehl | Exit | Ergebnis |
 |---|---|---|
-| `npm test` | 0 | 37 Dateien, 407 Fälle, 407 bestanden, 0 gescheitert, `GATE gruen` |
-| `node tests/run.mjs --json` | 0 | `totals {files:37, cases:407, passed:407, failed:0}` |
+| `npm test` | 0 | 42 Dateien, 471 Fälle, 471 bestanden, 0 gescheitert, `GATE gruen` |
+| `node tests/run.mjs --json` | 0 | `totals {files:42, cases:471, passed:471, failed:0}`, `duplicates: []` |
 | `node tests/run.mjs --scope meta` | 0 | 1 Datei, 19 Fälle, 19 bestanden, `GATE gruen` |
-| `npm run gate:loc` | 0 | 45 Produktdateien, 64 Werkzeug-/Testdateien, 0 Legacy-Einträge, `LOC GATE pass — Grenze 300/400` |
-| `node devtools/gates/loc-cap.mjs --self-test` | 0 | 8/8 Fälle, `LOC GATE pass — Selbsttest 8 Faelle.` |
-| `npm run gate:mutation` | 0 | 141/141 Mutanten getötet, `MUTATION GATE pass` (11 Manifeste) |
-| `node devtools/gates/mutation-gate.mjs --self-test` | 0 | 7/7 Fälle, `MUTATION GATE pass — Selbsttest 7 Faelle.` |
-| `npm run build:ui` | 0 | 21 Module; `factory/ui-dist/index.html` 0,45 kB, CSS 5,59 kB, JS 235,82 kB; 90 ms |
-| `node devtools/gates/commit-gate.mjs --self-test` | 0 | 8/8 Fälle, `COMMIT GATE pass — Selbsttest 8 Faelle.` |
-| `node devtools/gates/commit-gate.mjs` | 0 | `COMMIT GATE pass — keine Geheimnisse im Index.` |
-| `node devtools/gates/message-gate.mjs --message "Kurzer Kopf."` | 1 | BLOCK: Kopf zu kurz, Rumpf 0 Wörter |
-| `node devtools/gates/message-gate.mjs --file .freebuff/context/commitmsg-batch1.txt` | 0 | `MESSAGE GATE pass` |
-| `git ls-remote --heads origin` | 0 | vor dem Push: `main` = `332b5d9`, `sammel` = `4a5f784`, `mobile-rebuild-clean` = `c2eab42`; nach dem Push: `mobile-rebuild-clean` = `9a237ae` |
+| `npm run gate:loc` | 0 | 47 Produktdateien, 70 Werkzeug-/Testdateien, 0 Legacy-Einträge, `LOC GATE pass — Grenze 300/400` |
+| `node devtools/gates/loc-cap.mjs --self-test` | 0 | 8/8 Fälle (unverändert) |
+| `npm run gate:mutation` | 0 | 195/195 Mutanten getötet, `MUTATION GATE pass` (12 Manifeste) |
+| `node devtools/gates/mutation-gate.mjs --self-test` | 0 | 7/7 Fälle (unverändert) |
+| `npm run build:ui` | 0 | 21 Module; `index.html` 0,45 kB, CSS 5,59 kB, JS 236,49 kB; gebaut in 95 ms |
+| `node devtools/gates/commit-gate.mjs --self-test` | 0 | 8/8 Fälle (unverändert) |
+| Echter E2E-Lauf (`npm run mission -- --goal ... --workspace factory/workspaces/e2e-run --target factory/targets/e2e-run --data-dir factory/data/e2e-run --provider nvidia --apply --json`) | 0 | Mission `done`, 7 Stufen, Provider `nvidia`, Modell `nvidia/nemotron-3.5-super-vl-120b-a12b`, Key-Slot `NVIDIA_API_KEY`, ein Deliverable, angewendet ins Ziel; Details unten |
+| `git -C factory/targets/e2e-run status --short` / `diff` | 0 | `M greeting.txt`; `+Die Factory war hier` (eine eingefügte Zeile, kein Punkt/Newline am Ende — Modellabweichung vom exakten Wortlaut, Patch gültig) |
 
-Nicht nachgewiesen: ein CI-Lauf nach dem Push, ein Browser-Klicklauf der UI, ein echter Provider-Aufruf mit der Keys-Datei, ein Branch-Schutz auf GitHub.
+**Echter Provider-Lauf (secret-frei belegt).** Vorbereitet mit `node devtools/e2e/prepare-run.mjs --name e2e-run` (Ziel-Repo mit Basis-Commit `de690d5`, `greeting.txt` = `Hallo Welt`, gleiche Basis im Agenten-Workspace, leeres Datenverzeichnis; alle drei Pfade unter `factory/{targets,workspaces,data}` und gitignored). Der Lauf über `factory/cli/mission.mjs` (Mission `mission-mxpw7kwu-4f232d`) endete mit Exit 0 und `ok: true`: sieben `provider.resolved`-Events meldeten `nvidia` / `nvidia/nemotron-3.5-super-vl-120b-a12b` / `keyName: NVIDIA_API_KEY` / `keyNames: [NVIDIA_API_KEY, NVIDIA_API_KEY_2, CCR_NVIDIA_API_KEY]`; `attempts` blieben überall leer (der erste Slot griff, keine Rotation nötig). Die sieben Jobs: `plan`/`orchestrator` complete, `plan-review`/`crosscheck` complete, `implement`/`editor` complete (genau hier entstand das Deliverable `dlv-02d10ec72f7e`: Datei `greeting.txt`, Status `complete`, Report-Summary „Die Datei greeting.txt wurde mit genau zwei Zeilen neu geschrieben und durch read_file kontrolliert.“, Test „read_file-Kontrolle greeting.txt“ mit Status `passed`), `adversarial-review`/`evil-twin` complete, `harden`/`test-agent` complete, `final-gate`/`gate` `complete_with_warnings` Exit 0, `push`/`publish` complete; 70 Events, keine Apply-Fehler. Das Deliverable wurde nach `factory/targets/e2e-run` angewendet (`applied: true`, `appliedAt: 2026-12-16T08:57:23.354Z`, `appliedTo: factory/targets/e2e-run`), im Ziel-Repo liegt die Änderung real auf der Platte. Die Whitelist-Summary (`3860` Bytes) enthält nur Metadaten (`mission`, `providerEvents`, `jobs`, `deliverables`, `applied`, `applyErrors`, `events`, `ok`) — kein `apiKey`-Feld, keine Header, keine Bodies, keine rohen Verträge; ein Muster-Scan in Summary, stderr, Events und DB-Struktur fand keine Key-Muster. Ein erster Lauf vor dem Write-Guard zeigte den Fehler, dass `crosscheck` und `test-agent` Dateien schrieben (zwei Deliverables); `WRITE_ROLES = ['editor']` in `factory/runtime/tools.mjs` behebt das technisch, der dokumentierte Lauf ist der saubere Rerun danach. Der Lauf erfand keine Tests: der Editor belegte die read_file-Kontrolle, `final-gate` blieb ehrlich bei `complete_with_warnings` (die Mission läuft bei `complete_with_warnings` weiter). Rot → Grün in Batch 3: 3 neue Parser-Fälle zuerst rot (Fortsetzung, Inline-Kommentar, Quote-Kommentar), 5/6 `keyfail`-Fälle zuerst rot, 4 neue Provider-Kandidatenfälle zuerst rot, `markDeliverableApplied`-Fälle zuerst rot (`is not a function`), `applyflow`-Fälle zuerst rot, 1 Rot-Fall bei UI/API-Zuständen; Worklogs unter `.freebuff/context/batch3-*.md` (gitignored).
+
+Nicht nachgewiesen: ein CI-Lauf nach dem Push, ein Browser-/DOM-Klicklauf der UI, ein HTTP-Missions-Endpunkt oder Missionsknopf in der UI, ein Key-Rotationslauf mit echtem 401/429 (die Mechanik ist nur mit synthetischen Keys und Fake-LLM belegt), ein Schema-Wächter für fremde/alte SQLite-Dateien, ein Lauf mit dem Legacy-Ziel `factory/data/factory.db` (bleibt unberührt).
