@@ -15,6 +15,28 @@ export function statusToExit(status) {
   return 96
 }
 
+// Ein Modell bricht seinen JSON-Block am Ende ab, meist fehlt nur die letzte
+// schliessende Klammer. Wir schliessen offene Klammern in String-sicherer
+// Zaehlung, statt den ganzen Bericht als ungültig zu verwerfen.
+function closeMissingJson(raw) {
+  const text = String(raw || '').trim()
+  const stack = []
+  let inString = false
+  let escaped = false
+  for (const char of text) {
+    if (inString) {
+      if (escaped) escaped = false
+      else if (char === '\\') escaped = true
+      else if (char === '"') inString = false
+      continue
+    }
+    if (char === '"') inString = true
+    else if (char === '{' || char === '[') stack.push(char === '{' ? '}' : ']')
+    else if (char === '}' || char === ']') stack.pop()
+  }
+  return stack.length ? text + stack.reverse().join('') : text
+}
+
 // Parse-Fehler sind Befunde, keine stumme Null: welcher Kandidat, welche
 // Position, welcher Fehler. `extractContract` bleibt die kurze Fassade fuer
 // Aufrufer, die nur den Vertrag brauchen.
@@ -41,7 +63,7 @@ export function extractContractResult(text) {
     const candidate = candidates[index]
     const label = index === 0 && fenced ? 'Fence' : 'Freitext nach CONTRACT:'
     try {
-      return { contract: JSON.parse(candidate.trim()), problem: null }
+      return { contract: JSON.parse(closeMissingJson(candidate)), problem: null }
     } catch (error) {
       lastProblem = `${label} ist kein JSON (Position ${jsonPosition(error)}): ${jsonReason(error)}`
     }
