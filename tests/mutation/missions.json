@@ -1,0 +1,130 @@
+{
+  "mutants": [
+    {
+      "id": "missions.input.blank_goal_defaulted",
+      "file": "factory/api/missions.mjs",
+      "find": "  if (!goal) throw new HttpError(400, 'goal fehlt', 'bad_request')",
+      "replace": "  if (!goal) return { goal: 'fallback' }",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.input.non_string_goal_accepted",
+      "file": "factory/api/missions.mjs",
+      "find": "  if (typeof raw !== 'string') {",
+      "replace": "  if (false && typeof raw !== 'string') {",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.input.goal_max_length_unbounded",
+      "file": "factory/api/missions.mjs",
+      "find": "  if (goal.length > MISSION_GOAL_MAX) {",
+      "replace": "  if (false && goal.length > MISSION_GOAL_MAX) {",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.input.unknown_field_ignored",
+      "file": "factory/api/missions.mjs",
+      "find": "    if (key !== 'goal') throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')",
+      "replace": "    if (false && key !== 'goal') throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.input.goal_trim_dropped",
+      "file": "factory/api/missions.mjs",
+      "find": "  const goal = raw.trim()",
+      "replace": "  const goal = raw",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.view.job_ids_unfiltered",
+      "file": "factory/api/missions.mjs",
+      "find": "    .filter((job) => job && job.missionId === mission.id)",
+      "replace": "    .filter((job) => job)",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.view.stage_dropped",
+      "file": "factory/api/missions.mjs",
+      "find": "    stage: MISSION_STAGES[mission.stageIndex] ?? null,",
+      "replace": "    stage: null,",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.error.mission_exists_unmapped",
+      "file": "factory/api/missions.mjs",
+      "find": "  if (error?.code === 'mission_exists') {",
+      "replace": "  if (false && error?.code === 'mission_exists') {",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.post_status_200",
+      "file": "factory/api/routes.mjs",
+      "find": "    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })",
+      "replace": "    sendJson(res, 200, { mission: missionView(submitted.mission, store.listJobs()) })",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.tick_skipped",
+      "file": "factory/api/routes.mjs",
+      "find": "    scheduleTick()\n    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })",
+      "replace": "    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.list_always_empty",
+      "file": "factory/api/routes.mjs",
+      "find": "      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })",
+      "replace": "      sendJson(res, 200, { missions: [] })",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.missing_mission_wrong",
+      "file": "factory/api/routes.mjs",
+      "find": "      if (!mission) throw new HttpError(404, 'Mission nicht gefunden', 'mission_missing')",
+      "replace": "      if (!mission) throw new HttpError(200, 'Mission nicht gefunden', 'not_found')",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.snapshot_missions_empty",
+      "file": "factory/api/routes.mjs",
+      "find": "        missions: missionsView(store.listMissions(), jobs),",
+      "replace": "        missions: [],",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.method_allow_wrong",
+      "file": "factory/api/routes.mjs",
+      "find": "    const method = requireMethod(req, ['GET', 'POST'])\n    if (method === 'GET') {\n      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })",
+      "replace": "    const method = requireMethod(req, ['GET', 'POST', 'DELETE'])\n    if (method === 'GET') {\n      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.subpath_allowed",
+      "file": "factory/api/routes.mjs",
+      "find": "      if (parts.length > 3) throw new HttpError(404, 'nicht gefunden', 'not_found')",
+      "replace": "      if (false && parts.length > 3) throw new HttpError(404, 'nicht gefunden', 'not_found')",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.route.bad_encoding_not_400",
+      "file": "factory/api/routes.mjs",
+      "find": "      const mission = store.getMission(decodeSegment(id))",
+      "replace": "      const mission = store.getMission(id)",
+      "scope": "api/missions.test.mjs"
+    },
+    {
+      "id": "missions.store.list_empty",
+      "file": "factory/runtime/store.mjs",
+      "find": "    return sql.listMissions.all().map(toMission)",
+      "replace": "    return []",
+      "scope": "runtime/store.test.mjs"
+    },
+    {
+      "id": "missions.store.list_order_desc",
+      "file": "factory/runtime/store.mjs",
+      "find": "    listMissions: db.prepare('SELECT * FROM missions ORDER BY created_at ASC, rowid ASC'),",
+      "replace": "    listMissions: db.prepare('SELECT * FROM missions ORDER BY created_at DESC, rowid DESC'),",
+      "scope": "runtime/store.test.mjs"
+    }
+  ]
+}

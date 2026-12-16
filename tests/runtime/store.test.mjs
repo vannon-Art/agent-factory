@@ -14,6 +14,7 @@ export const required = [
   'runtime.store.finish_errors',
   'runtime.store.mission_lifecycle',
   'runtime.store.mission_errors',
+  'runtime.store.missions_listed',
   'runtime.store.skill_progress_upsert',
   'runtime.store.skill_progress_other_role',
   'runtime.store.skill_progress_invalid',
@@ -125,6 +126,27 @@ test('runtime.store.mission_errors', () => {
   eq(throws(() => s.updateMission('fehlt', { state: 'done' }), /fehlt/).code, 'mission_missing')
   eq(throws(() => s.updateMission('m1', { stageIndex: -1 }), /stageIndex/).code, 'bad_request')
   eq(throws(() => s.updateMission('m1', { state: '' }), /Zustand/).code, 'bad_request')
+  s.close()
+})
+
+test('runtime.store.missions_listed', () => {
+  const s = createStore({ file: ':memory:' })
+  eq(s.listMissions(), [])
+  const m1 = s.createMission({ id: 'm1', goal: 'Ziel eins', now: 500 })
+  const m2 = s.createMission({ id: 'm2', goal: 'Ziel zwei', now: 600 })
+  s.createMission({ id: 'm3', goal: 'Ziel drei', now: 600 })
+  const listed = s.listMissions()
+  eq(listed.map((mission) => mission.id), ['m1', 'm2', 'm3'])
+  eq(listed[0], m1)
+  eq(listed[0], s.getMission('m1'))
+  eq(listed[1], m2)
+  s.updateMission('m1', { stageIndex: 2, state: 'blocked', now: 700 })
+  const updated = s.listMissions()
+  eq(updated.map((mission) => mission.id), ['m1', 'm2', 'm3'])
+  eq(updated[0].stageIndex, 2)
+  eq(updated[0].state, 'blocked')
+  eq(updated[0].updatedAt, 700)
+  eq(updated[1].state, 'active')
   s.close()
 })
 

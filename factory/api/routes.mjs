@@ -4,6 +4,7 @@
 import { HttpError, sendJson, readJsonBody, requireMethod, requestUrl } from './http.mjs'
 import { openSse, parseAfter } from './sse.mjs'
 import { roleLevelForXp } from '../skills/progression.mjs'
+import { missionErrorToHttp, missionView, missionsView, parseMissionInput } from './missions.mjs'
 
 function withApplied(deliverable) {
   return {
@@ -121,6 +122,30 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     sendJson(res, 200, { job })
   }
 
+  async function handleMissions(req, res, id) {
+    if (id !== undefined) {
+      requireMethod(req, ['GET'])
+      const mission = store.getMission(decodeSegment(id))
+      if (!mission) throw new HttpError(404, 'Mission nicht gefunden', 'mission_missing')
+      sendJson(res, 200, { mission: missionView(mission, store.listJobs()) })
+      return
+    }
+    const method = requireMethod(req, ['GET', 'POST'])
+    if (method === 'GET') {
+      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })
+      return
+    }
+    const input = parseMissionInput(await readJsonBody(req))
+    let submitted
+    try {
+      submitted = runtime.submitMission(input)
+    } catch (error) {
+      throw missionErrorToHttp(error) || runtimeErrorToHttp(error)
+    }
+    scheduleTick()
+    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })
+  }
+
   async function route(req, res, url) {
     const parts = url.pathname.split('/').filter(Boolean)
     if (parts[0] !== 'api') {
@@ -139,6 +164,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       sendJson(res, 200, {
         lastSeq: eventLog.lastSeq(),
         jobs,
+        missions: missionsView(store.listMissions(), jobs),
         deliverables: deliverablesOf(jobs),
         progression: store.listSkillProgress(),
         apply: { ready: Boolean(runtime.applyStatus?.()?.ready) },
@@ -147,6 +173,11 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     }
     if (resource === 'jobs' && parts.length >= 2 && parts.length <= 4) {
       await handleJob(req, res, url, id, parts.length === 4 ? sub : undefined)
+      return
+    }
+    if (resource === 'missions' && parts.length >= 2) {
+      if (parts.length > 3) throw new HttpError(404, 'nicht gefunden', 'not_found')
+      await handleMissions(req, res, id)
       return
     }
     if (resource === 'deliverables' && parts.length === 2) {

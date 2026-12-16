@@ -21,7 +21,7 @@ export const required = [
 
 function fakeRuntime(eventLog) {
   return {
-    store: { listJobs: () => [], getJob: () => null, listSkillProgress: () => [] },
+    store: { listJobs: () => [], getJob: () => null, listSkillProgress: () => [], listMissions: () => [] },
     eventLog,
     skillEngine: { list: () => [] },
     submitJob() { throw new Error('nicht gebraucht') },

@@ -106,6 +106,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     updateDeliverable: db.prepare('UPDATE jobs SET deliverable = ?, updated_at = ? WHERE id = ?'),
     listJobs: db.prepare('SELECT * FROM jobs ORDER BY created_at ASC, rowid ASC'),
     getMission: db.prepare('SELECT * FROM missions WHERE id = ?'),
+    listMissions: db.prepare('SELECT * FROM missions ORDER BY created_at ASC, rowid ASC'),
     insertMission: db.prepare("INSERT INTO missions (id, goal, stage_index, state, created_at, updated_at) VALUES (?, ?, 0, 'active', ?, ?)"),
     updateMission: db.prepare('UPDATE missions SET stage_index = ?, state = ?, updated_at = ? WHERE id = ?'),
     upsertProgress: db.prepare(`INSERT INTO skill_progress (role, skill_id, xp, level, updated_at)
@@ -172,6 +173,10 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     return toMission(sql.getMission.get(String(id)))
   }
 
+  function listMissions() {
+    return sql.listMissions.all().map(toMission)
+  }
+
   function createMission({ id, goal, now: at } = {}) {
     if (!isText(id) || !isText(goal)) throw new RuntimeError('bad_request', 'Mission braucht id und goal')
     if (getMission(id)) throw new RuntimeError('mission_exists', `Mission existiert bereits: ${id}`)
@@ -206,7 +211,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
 
   return {
     createJob, claimNextJob, finishJob, getJob, listJobs, markDeliverableApplied,
-    createMission, getMission, updateMission,
+    createMission, getMission, listMissions, updateMission,
     setSkillProgress, listSkillProgress,
     close: () => db.close(),
   }

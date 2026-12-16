@@ -47,7 +47,7 @@ function makeRuntime() {
     store: {
       listJobs: () => [...jobs.values()],
       getJob: (id) => jobs.get(id) || null,
-      listSkillProgress: () => progression.slice(),
+      listSkillProgress: () => progression.slice(), listMissions: () => [],
     },
     eventLog: log,
     skillEngine: skills,
