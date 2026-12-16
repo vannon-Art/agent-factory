@@ -170,12 +170,13 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
               <span>{card.level === null ? 'Level unbekannt' : 'Level ' + card.level}</span>
               <span>{card.xp === null || card.next === null ? 'Erfahrung unbekannt' : card.xp + ' / ' + card.next + ' XP'}</span>
             </div>
+            <p className="n-card-note">XP aus geprüften Aufträgen mit Evidenz im Contract{card.next !== null && card.next !== undefined ? ' · nächster Level bei ' + card.next + ' XP' : ''}.</p>
             {card.level === null ? <p className="n-card-note">Die Runtime meldet für diese Rolle noch keinen Fortschritt.</p> : null}
           </div>
           <div className="n-card-job">
             <b>Auftrag</b>
             {card.job
-              ? <p>{card.job.task || 'Auftragstext fehlt'} <small>· {card.job.id}</small></p>
+              ? <p>{card.job.task || 'Auftragstext fehlt'} <small title={card.job.id || undefined}>· {String(card.job.id || '').slice(-6)}</small></p>
               : <p className="n-card-note">Kein Auftrag gemeldet. Die Figur ruht, nicht „bereit“.</p>}
           </div>
         </section>
@@ -311,7 +312,7 @@ export function AgentCard({ role, jobs, progression, agents, onClose, onMessage,
               </ul>
               <div className="n-chips">
                 <button type="button" className="n-ghost" onClick={() => send('Kurzer Stand bitte: was ist erledigt, was fehlt?')}>Stand abfragen</button>
-                <button type="button" className="n-ghost" onClick={() => send('Freigabe erteilt. Bitte so umsetzen und Beleg nennen.')}>Freigeben</button>
+                <button type="button" className="n-ghost" onClick={() => send('Bitte so umsetzen und Beleg nennen.')}>Weiter machen</button>
                 <button type="button" className="n-ghost" onClick={() => send('Veto: bitte stoppen und begründen, warum.')}>Veto</button>
               </div>
               <form className="n-composer" onSubmit={(event) => { event.preventDefault(); send(text) }}>

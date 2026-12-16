@@ -132,7 +132,7 @@ export function classifyLane({ task, context = '', mode = '', role = '' } = {}) 
     return { lane: 'mission', reason: 'Umfang braucht Stufen', role: 'orchestrator', task: text }
   }
   const strong = text.match(STRONG_MISSION)
-  if (strong) return { lane: 'mission', reason: `Schluesselwort: ${strong[0].toLowerCase()}`, role: 'orchestrator', task: text }
+  if (strong) return { lane: 'mission', reason: `Schlüsselwort: ${strong[0].toLowerCase()}`, role: 'orchestrator', task: text }
 
   // Der Vorfilter hat ein Kommando erkannt. Diese Entscheidung steht vor der
   // Chat-Frage: "git status" ist ein Auftrag, kein Satz zum Plaudern.
@@ -157,7 +157,7 @@ export function classifyLane({ task, context = '', mode = '', role = '' } = {}) 
   if (text.endsWith('?') || QUESTION_WORDS.test(text)) return { lane: 'chat', reason: 'Frage', role: '', task: text }
 
   const weak = text.match(WEAK_MISSION)
-  if (weak) return { lane: 'mission', reason: `Schluesselwort: ${weak[0].toLowerCase()}`, role: 'orchestrator', task: text }
+  if (weak) return { lane: 'mission', reason: `Schlüsselwort: ${weak[0].toLowerCase()}`, role: 'orchestrator', task: text }
 
   const action = text.match(ACTION_WORDS)
   if (action) return { lane: 'quick', reason: `Auftrag (${action[0]})`, role: suggestRole(text), task: text }

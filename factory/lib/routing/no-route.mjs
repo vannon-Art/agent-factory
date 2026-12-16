@@ -73,15 +73,15 @@ export function diagnoseProvider(id, { provider, keys, capacity, pin, contextByt
   if (pin) {
     const selected = providerModel(provider, pin, undefined, false)
     const record = (provider.models || []).find((model) => model.id === (selected?.id || pin))
-    if (!record) return { code: 'pin_unknown', text: `${id}: Modell ${pin} unbekannt (${keys} Schluessel)` }
-    if (record.pool !== true) return { code: 'pin_not_pooled', text: `${id}: ${pin} nicht im Pool (${keys} Schluessel)` }
+    if (!record) return { code: 'pin_unknown', text: `${id}: Modell ${pin} unbekannt (${keys} Schlüssel)` }
+    if (record.pool !== true) return { code: 'pin_not_pooled', text: `${id}: ${pin} nicht im Pool (${keys} Schlüssel)` }
     if (record.stale === true) return { code: 'pin_stale', text: `${id}: ${pin} ist stale` }
     if (Number(record.weight ?? 1) <= 0) return { code: 'pin_paused', text: `${id}: ${pin} hat Gewicht 0 (pausiert)` }
     const fits = inputBytesOf(selected)
     if (contextBytes + RESERVE_BYTES > fits) {
       return { code: 'pin_context', text: `${id}: ${pin} Kontext ${bytes(fits)} < ${bytes(contextBytes + RESERVE_BYTES)} Bedarf` }
     }
-    if (keys === 0) return { code: 'no_key', text: `${id}: ${pin} im Pool, aber kein Schluessel` }
+    if (keys === 0) return { code: 'no_key', text: `${id}: ${pin} im Pool, aber kein Schlüssel` }
     if (capacity && capacity.freeSlots === 0) {
       return {
         code: 'capacity',
@@ -91,17 +91,17 @@ export function diagnoseProvider(id, { provider, keys, capacity, pin, contextByt
     return { code: 'no_candidate', text: `${id}: ${pin} routbar, aber nicht gewaehlt` }
   }
   if (keys === 0 && !(provider.models || []).some((model) => model.pool === true)) {
-    return { code: 'no_key', text: `${id}: kein Schluessel, kein Pool-Modell` }
+    return { code: 'no_key', text: `${id}: kein Schlüssel, kein Pool-Modell` }
   }
   // Der Modell-Pool entscheidet vor dem Schluessel: ein Provider ohne
   // routbares Modell ist nicht "keine Kapazitaet".
   const pooled = (provider.models || []).filter((model) => model.pool === true)
-  if (keys === 0 && !pooled.length) return { code: 'no_key', text: `${id}: kein Schluessel, kein Pool-Modell` }
+  if (keys === 0 && !pooled.length) return { code: 'no_key', text: `${id}: kein Schlüssel, kein Pool-Modell` }
   if (pooled.length) {
     const problem = pooledProblem(id, provider, { contextBytes, visionOnly })
     if (problem) return problem
   }
-  if (!keys) return { code: 'no_key', text: `${id}: kein Schluessel (${pooled.length} Pool-Modelle)` }
+  if (!keys) return { code: 'no_key', text: `${id}: kein Schlüssel (${pooled.length} Pool-Modelle)` }
   if (!pooled.length) return { code: 'pool_empty', text: `${id}: ${keys} Schluessel, kein Modell im Pool` }
   if (capacity && capacity.freeSlots === 0) {
     return {

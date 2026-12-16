@@ -85,6 +85,8 @@ ok('contract.stop_only_as_command', intentSrc.includes('STOP_WORD') && intentSrc
 const appSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/NeuApp.jsx'), 'utf8')
 const sceneSrc = fs.readFileSync(path.join(ROOT, 'factory/web/neu/Scene.jsx'), 'utf8')
 ok('contract.selection_sync', appSrc.includes('selectedJobId') && sceneSrc.includes('onSelectJob') && queueSrc.includes('is-selected'), 'ein Auswahlmodell für Bühne und Queue')
+const statusSrc = fs.readFileSync(path.join(ROOT, 'factory/lib/orchestrator/status.mjs'), 'utf8')
+ok('contract.progression_unlock', appSrc.includes('firstVerifiedAt') && statusSrc.includes('firstVerifiedAt'), 'Freischaltung an Evidenz gebunden')
 
 if (failed) {
   console.log(`${failed} Vertragspruefung(en) rot`)

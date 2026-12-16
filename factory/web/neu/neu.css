@@ -80,6 +80,9 @@ body { min-height: 100dvh; }
 }
 .n-situation b { color: var(--ink-primary); font-size: .86rem; }
 .n-situation .is-bad { color: var(--state-blocked); border-color: color-mix(in srgb, var(--state-blocked) 55%, var(--stage-line)); }
+/* Lage-Hierarchie: Arbeit und Stau sind die Hauptzahlen, der Rest ist Meta. */
+.n-situation .n-sit-primary { font-size: .84rem; }
+.n-situation .n-sit-primary b { font-size: 1.04rem; }
 .n-head-actions { grid-column: 2; grid-row: 1; display: flex; gap: .4rem; justify-self: end; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 .n-tech-toggle {
   font-family: var(--font-mono), monospace; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase;
@@ -117,6 +120,23 @@ body { min-height: 100dvh; }
 .n-panel-col .n-chat {
   background: linear-gradient(180deg, rgba(35, 23, 16, .92), rgba(22, 14, 9, .95));
   backdrop-filter: blur(14px) saturate(1.15); border-color: rgba(255, 174, 130, .22);
+}
+/* Das Panel ist höhenbegrenzt: Nachrichten scrollen innen, der
+   Composer bleibt immer sichtbar statt aus dem Panel zu laufen. */
+.n-panel-col .n-chat { display: flex; flex-direction: column; overflow: hidden; }
+.n-panel-col .n-msgs { flex: 1 1 auto; min-height: 0; max-height: none; }
+.n-panel-col .n-composer { flex: 0 0 auto; }
+.n-panel-col { overflow: hidden; grid-template-rows: minmax(0, 1fr); }
+.n-panel-col .n-chat { height: 100%; min-height: 0; }
+@media (max-width: 719px) {
+  .n-panel-col { max-height: min(74dvh, 44rem); }
+  /* Mobile Chrome schlank halten, damit der Composer ins Panel passt:
+     Selects in eine Zeile, Hinweistext erst ab 720px Breite. */
+  .n-panel-col .n-hint { display: none; }
+  .n-panel-col .n-target-row label { flex: 1 1 0; min-width: 0; }
+  .n-panel-col .n-target-row select { flex: 1 1 0; min-width: 0; }
+  .n-panel-col .n-feed-filters { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: end; }
+  .n-panel-col .n-feed-filters label { flex: 1 1 8rem; min-width: 0; }
 }
 .n-scene-note { position: fixed; right: 1rem; bottom: 8.4rem; z-index: 27; font-family: var(--font-mono), monospace; font-size: .7rem; color: var(--ink-faint); max-width: 24rem; text-align: right; pointer-events: none; }
 .n-view { display: grid; gap: .6rem; min-width: 0; }

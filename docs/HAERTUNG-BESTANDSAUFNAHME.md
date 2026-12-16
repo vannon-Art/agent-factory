@@ -181,3 +181,33 @@ Tokenzahlen je nach Schema/Version unterschiedlich ausgewiesen.
   Rollen bei sieben besetzten, der Vote-Prompt behauptet eine
   Nutzer-Entscheidung danach, die es autonom nicht gibt — Texte
   an die Autonomie angleichen, statt Freigaben zu bauen.
+- **UI-Phasen 1–5 (2026-12-16, Pattern Ereignis-Projektion)**:
+  Wahrheitsschicht mit Status-Taxonomie, ehrlichen Zählern und
+  benannter Listen-Kappung, Chat-Stop nur als Befehl und
+  gestrichener Auto-Vorschau; Auswahl-Sync zwischen Bühne und
+  Queue über einen Zustand in NeuApp; XP nur aus geprüfter
+  Arbeit mit Evidenz im Contract; deterministisches Gacha aus
+  der Zug-ID mit offenen Gewichten; Battle autonom mit
+  Enthaltungs-Fehlern statt Rundenabbruch; Freischaltung der
+  Fortschritts-Ansichten (Figuren, Fusion) erst nach erster
+  geprüfter Fertigstellung (`firstVerifiedAt` im Status);
+  Evidence-Suite `uiEvidence` mit an Commit und Zeit
+  gebundenem Manifest und Wahrnehmungs-Baseline (Hamming
+  ≤12/256) plus Repo-Skill `factory/skill/factory-ui.md`.
+  Fast-Gate 814/814; `poolUi`/`responsive` unter Last
+  zeitkritisch (Budgets auf gemessene Werte angehoben).
+- **Felix-Befundliste zur erlebten Oberfläche**: Doppelte
+  Navigation entfernt (nur noch die Registry-Leiste unten,
+  keine Kopf-Duplikate von Fusion/Forum); Zähler-Hierarchie
+  (Arbeit/Stau primär, Rest Meta); Run-ID gekürzt mit vollem
+  Wert im Titel; „Freigabe“ aus allen sichtbaren Texten
+  entfernt (Rückfrage, Weiter machen); Umlaute in sichtbaren
+  Fehler-, Intake- und Skilltexten korrigiert; voller
+  Auftragstext im Job-Detail statt nur 200-Zeichen-Ausschnitt;
+  XP-Erklärung mit Nenner und nächstem Level in der
+  Charakter-Karte; Composer bleibt im fixen Chat-Panel
+  sichtbar (Flex-Gerüst) und die App hält Puffer über der
+  fixen Navigation. Offen bleiben: Beschriftung und
+  Figuren-Lesbarkeit im Graph, anschauliche Gilden-Beziehungen,
+  Forum als Faden statt Chronik sowie Handy-Aufnahme und
+  INP-Messung am echten Gerät.

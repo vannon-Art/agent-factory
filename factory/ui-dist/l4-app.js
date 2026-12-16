@@ -11423,7 +11423,7 @@ function mn({ messages: e, onSend: t, onSwarm: n, onCancel: r, busy: i, notice: 
 		className: "n-card n-chat" + (w === "team" ? " is-team" : ""),
 		"aria-label": "Chat mit der Factory",
 		children: [
-			/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Chat ", /* @__PURE__ */ (0, R.jsx)("small", { children: s?.runningJobs?.length === 1 ? "1 Auftrag läuft" : s?.runningJobs?.length ? s.runningJobs.length + " Aufträge laufen" : "Auftrag, Korrektur, Freigabe" })] }),
+			/* @__PURE__ */ (0, R.jsxs)("h2", { children: ["Chat ", /* @__PURE__ */ (0, R.jsx)("small", { children: s?.runningJobs?.length === 1 ? "1 Auftrag läuft" : s?.runningJobs?.length ? s.runningJobs.length + " Aufträge laufen" : "Auftrag, Korrektur, Rückfrage" })] }),
 			/* @__PURE__ */ (0, R.jsxs)("div", {
 				className: "n-feed-filters",
 				children: [
@@ -11649,7 +11649,7 @@ function mn({ messages: e, onSend: t, onSwarm: n, onCancel: r, busy: i, notice: 
 					}),
 					/* @__PURE__ */ (0, R.jsx)("p", {
 						className: "n-hint",
-						children: "Auto wählt die Rolle über das Routing; eine Auswahl schickt den Auftrag direkt an diese Figur. Im Team-Modus startet ein Swarm mit mehreren Rollen parallel oder hierarchisch. Ein Feld für alles: Auftrag, Antwort, Korrektur, Freigabe."
+						children: "Auto wählt die Rolle über das Routing; eine Auswahl schickt den Auftrag direkt an diese Figur. Im Team-Modus startet ein Swarm mit mehreren Rollen parallel oder hierarchisch. Ein Feld für alles: Auftrag, Antwort, Korrektur, Rückfrage."
 					}),
 					a ? /* @__PURE__ */ (0, R.jsx)("p", {
 						className: "n-note n-note-" + (a.tone || "ok"),
@@ -11927,10 +11927,16 @@ function vn({ runningCount: e, waitingCount: t, blocked: n, s: r, connection: i,
 				className: "n-situation",
 				"aria-label": "Lage",
 				children: [
-					/* @__PURE__ */ (0, R.jsxs)("span", { children: [/* @__PURE__ */ (0, R.jsx)("b", { children: e }), " in Arbeit"] }),
-					/* @__PURE__ */ (0, R.jsxs)("span", { children: [/* @__PURE__ */ (0, R.jsx)("b", { children: x }), " wartend"] }),
 					/* @__PURE__ */ (0, R.jsxs)("span", {
-						className: n ? "is-bad" : "",
+						className: "n-sit-primary",
+						children: [/* @__PURE__ */ (0, R.jsx)("b", { children: e }), " in Arbeit"]
+					}),
+					/* @__PURE__ */ (0, R.jsxs)("span", {
+						className: "n-sit-primary",
+						children: [/* @__PURE__ */ (0, R.jsx)("b", { children: x }), " wartend"]
+					}),
+					/* @__PURE__ */ (0, R.jsxs)("span", {
+						className: "n-sit-primary" + (n ? " is-bad" : ""),
 						children: [/* @__PURE__ */ (0, R.jsx)("b", { children: n }), " blockiert"]
 					}),
 					a ? /* @__PURE__ */ (0, R.jsxs)("span", { children: [
@@ -11946,59 +11952,10 @@ function vn({ runningCount: e, waitingCount: t, blocked: n, s: r, connection: i,
 					/* @__PURE__ */ (0, R.jsxs)("span", { children: ["Stimmung ", /* @__PURE__ */ (0, R.jsx)("b", { children: s })] }),
 					r?.run ? /* @__PURE__ */ (0, R.jsxs)("span", {
 						title: "Laufende Runtime-Sitzung: " + r.run,
-						children: ["Run ", /* @__PURE__ */ (0, R.jsx)("b", { children: String(r.run) })]
+						children: ["Run ", /* @__PURE__ */ (0, R.jsxs)("b", { children: ["…", String(r.run).slice(-6)] })]
 					}) : null,
 					/* @__PURE__ */ (0, R.jsx)(_n, { balance: c.data?.balance ?? null })
 				]
-			}),
-			/* @__PURE__ */ (0, R.jsx)("nav", {
-				className: "n-head-nav",
-				"aria-label": "Hauptnavigation",
-				children: [
-					[
-						"Übersicht",
-						"chat",
-						() => u("chat"),
-						"Bühne und Feed"
-					],
-					[
-						"Agenten",
-						"figures",
-						() => u("figures"),
-						"Agentenpool"
-					],
-					[
-						"Jobs",
-						"quests",
-						() => u("quests"),
-						"Warteschlange und Aufträge"
-					],
-					[
-						"Netzwerk",
-						"missions",
-						() => u("missions"),
-						"Missionen und Battles der Agenten"
-					],
-					[
-						"Fusion",
-						"fusion",
-						() => u("fusion"),
-						"Figuren fusionieren"
-					],
-					[
-						"Forum",
-						"forum",
-						() => u("forum"),
-						"Forum und Chronik"
-					]
-				].map(([e, t, n, r]) => /* @__PURE__ */ (0, R.jsx)("button", {
-					type: "button",
-					className: l === t ? "is-on" : "",
-					"aria-current": l === t ? "page" : void 0,
-					"aria-label": e + ": " + r,
-					onClick: n,
-					children: e
-				}, t))
 			}),
 			/* @__PURE__ */ (0, R.jsxs)("div", {
 				className: "n-head-actions",
@@ -14745,7 +14702,7 @@ function fi({ job: e, reason: t, selected: n = !1, onSelect: r = null }) {
 	}, g = e.error ? "Grund: " + String(e.error).slice(0, 160) : null, v = e.state === "complete_with_errors" ? "Fehlerhaft abgeschlossen — die Fortsetzung der Fabrik übernimmt offene Arbeit." : {
 		laeuft: "Nächster Schritt: Antwort des Agenten abwarten.",
 		fertig: "Abgeschlossen — kein weiterer Schritt.",
-		blockiert: "Wartet auf Freigabe oder Eingriff.",
+		blockiert: "Wartet auf Antwort oder Eingriff.",
 		fehler: "Gescheitert — ein erneuter Versuch ist möglich."
 	}[m] || "Kein nächster Schritt bekannt.", y = Date.parse(e.startedAt || e.createdAt || ""), b = Number.isFinite(y) ? Math.max(0, Math.floor((Date.now() - y) / 1e3)) : null, x = (m === "laeuft" || m === "blockiert") && b !== null ? (m === "laeuft" ? "läuft" : "blockiert") + " seit " + Math.floor(b / 60) + ":" + String(b % 60).padStart(2, "0") + " · gestartet " + (rt(e.startedAt || e.createdAt) || "unbekannt") : null;
 	return /* @__PURE__ */ (0, R.jsxs)("li", {
@@ -14868,7 +14825,10 @@ function pi({ jobId: e }) {
 		children: [
 			/* @__PURE__ */ (0, R.jsxs)("dl", { children: [
 				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Status" }), /* @__PURE__ */ (0, R.jsxs)("dd", { children: [nt(t.state), t.exit !== null && t.exit !== void 0 ? " · Exit " + t.exit : ""] })] }),
-				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Agent" }), /* @__PURE__ */ (0, R.jsxs)("dd", { children: [M(t.role), t.agentId ? " · " + t.agentId : ""] })] }),
+				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Agent" }), /* @__PURE__ */ (0, R.jsxs)("dd", { children: [M(t.role), t.agentId ? /* @__PURE__ */ (0, R.jsxs)("span", {
+					title: String(t.agentId),
+					children: [" · ", String(t.agentId).slice(-6)]
+				}) : ""] })] }),
 				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Provider / Modell" }), /* @__PURE__ */ (0, R.jsx)("dd", { children: [t.provider, t.model].filter(Boolean).join(" · ") || "unbekannt" })] }),
 				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Zeitraum" }), /* @__PURE__ */ (0, R.jsxs)("dd", { children: [
 					rt(t.startedAt) || t.startedAt || "unbekannt",
@@ -14879,6 +14839,15 @@ function pi({ jobId: e }) {
 				/* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Tokens" }), /* @__PURE__ */ (0, R.jsx)("dd", { children: u === null ? "unbekannt" : u })] }),
 				t.parentId ? /* @__PURE__ */ (0, R.jsxs)("div", { children: [/* @__PURE__ */ (0, R.jsx)("dt", { children: "Eltern-Job" }), /* @__PURE__ */ (0, R.jsx)("dd", { children: String(t.parentId).slice(-10) })] }) : null
 			] }),
+			/* @__PURE__ */ (0, R.jsxs)("p", { children: [
+				/* @__PURE__ */ (0, R.jsx)("b", { children: "Auftrag" }),
+				" ",
+				/* @__PURE__ */ (0, R.jsx)("small", { children: "voller Text aus dem Detail" })
+			] }),
+			/* @__PURE__ */ (0, R.jsx)("p", {
+				className: "n-locked-text",
+				children: t.task || "Auftragstext fehlt"
+			}),
 			t.contractError ? /* @__PURE__ */ (0, R.jsxs)("p", {
 				className: "n-note n-note-bad",
 				role: "status",
@@ -16028,7 +15997,7 @@ function Ii() {
 		let e = await l(Le);
 		e?.url && (window.open(e.url, "_blank", "noopener"), s("Im neuen Fenster GitHub freigeben, danach hier den Status neu laden."));
 	}, d = async () => {
-		await l(Re) && (s("gh-Sitzung wurde uebernommen."), await c());
+		await l(Re) && (s("gh-Sitzung wurde übernommen."), await c());
 	}, f = async () => {
 		await l(ze) && (s("GitHub-Verbindung getrennt."), await c());
 	}, p = Array.isArray(e?.repos) ? e.repos : [];
@@ -16083,7 +16052,7 @@ function Ii() {
 					className: "n-ghost",
 					disabled: n || !e?.gh?.available,
 					onClick: () => void d(),
-					children: "gh-Sitzung uebernehmen"
+					children: "gh-Sitzung übernehmen"
 				})] })]
 			}),
 			o ? /* @__PURE__ */ (0, R.jsx)("p", {
@@ -17102,6 +17071,14 @@ function V({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage:
 									className: "n-xp-line",
 									children: [/* @__PURE__ */ (0, R.jsx)("span", { children: l.level === null ? "Level unbekannt" : "Level " + l.level }), /* @__PURE__ */ (0, R.jsx)("span", { children: l.xp === null || l.next === null ? "Erfahrung unbekannt" : l.xp + " / " + l.next + " XP" })]
 								}),
+								/* @__PURE__ */ (0, R.jsxs)("p", {
+									className: "n-card-note",
+									children: [
+										"XP aus geprüften Aufträgen mit Evidenz im Contract",
+										l.next !== null && l.next !== void 0 ? " · nächster Level bei " + l.next + " XP" : "",
+										"."
+									]
+								}),
 								l.level === null ? /* @__PURE__ */ (0, R.jsx)("p", {
 									className: "n-card-note",
 									children: "Die Runtime meldet für diese Rolle noch keinen Fortschritt."
@@ -17112,7 +17089,10 @@ function V({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage:
 							children: [/* @__PURE__ */ (0, R.jsx)("b", { children: "Auftrag" }), l.job ? /* @__PURE__ */ (0, R.jsxs)("p", { children: [
 								l.job.task || "Auftragstext fehlt",
 								" ",
-								/* @__PURE__ */ (0, R.jsxs)("small", { children: ["· ", l.job.id] })
+								/* @__PURE__ */ (0, R.jsxs)("small", {
+									title: l.job.id || void 0,
+									children: ["· ", String(l.job.id || "").slice(-6)]
+								})
 							] }) : /* @__PURE__ */ (0, R.jsx)("p", {
 								className: "n-card-note",
 								children: "Kein Auftrag gemeldet. Die Figur ruht, nicht „bereit“."
@@ -17334,8 +17314,8 @@ function V({ role: e, jobs: t, progression: n, agents: r, onClose: i, onMessage:
 									/* @__PURE__ */ (0, R.jsx)("button", {
 										type: "button",
 										className: "n-ghost",
-										onClick: () => ne("Freigabe erteilt. Bitte so umsetzen und Beleg nennen."),
-										children: "Freigeben"
+										onClick: () => ne("Bitte so umsetzen und Beleg nennen."),
+										children: "Weiter machen"
 									}),
 									/* @__PURE__ */ (0, R.jsx)("button", {
 										type: "button",
@@ -17737,7 +17717,7 @@ function xa() {
 			...t,
 			...e
 		}));
-	}, []), se = Te(), ce = Ee(f), le = De(), ue = Oe(), de = ke(), fe = Ae(f), pe = je(), me = Me(), he = Ne(), ge = ce.data, P = (0, _.useMemo)(() => Array.isArray(ge?.jobs) ? ge.jobs : [], [ge]), F = P.find((e) => String(e.state) === "waiting") || null, _e = le.data || ge, ve = Array.isArray(_e?.jobs) ? _e.jobs : P, ye = ve.filter((e) => N(e.state) === "laeuft"), be = ve.filter((e) => N(e.state) === "wartet"), xe = mt(ye.length > 0), I = ue.data?.swarm ? Number(ue.data.swarm.avgLevel) : null;
+	}, []), se = Te(), ce = Ee(f), le = De(), ue = Oe(), de = ke(), fe = Ae(f), pe = je(), me = Me(), he = Ne(), ge = ce.data, P = (0, _.useMemo)(() => Array.isArray(ge?.jobs) ? ge.jobs : [], [ge]), F = P.find((e) => String(e.state) === "waiting") || null, _e = le.data || ge, ve = Number(_e?.jobsTotal || 0) > 0 && !_e?.firstVerifiedAt, ye = Array.isArray(_e?.jobs) ? _e.jobs : P, be = ye.filter((e) => N(e.state) === "laeuft"), xe = ye.filter((e) => N(e.state) === "wartet"), I = mt(be.length > 0), Se = ue.data?.swarm ? Number(ue.data.swarm.avgLevel) : null;
 	(0, _.useEffect)(() => {
 		if (se.data || se.error) {
 			let e = !1, n = typeof document < "u" && document.fonts ? document.fonts.ready.catch(() => void 0) : Promise.resolve();
@@ -17750,9 +17730,9 @@ function xa() {
 	}, [se.data, se.error]), (0, _.useEffect)(() => {
 		ba(va.messages, p.slice(-200));
 	}, [p]);
-	let Se = P.filter((e) => N(e.state) === "fertig" || N(e.state) === "blockiert" || N(e.state) === "fehler").map((e) => e.id + ":" + e.state).slice(-4).join(",");
+	let Ce = P.filter((e) => N(e.state) === "fertig" || N(e.state) === "blockiert" || N(e.state) === "fehler").map((e) => e.id + ":" + e.state).slice(-4).join(",");
 	(0, _.useEffect)(() => {
-		let e = (Se ? Se.split(",").map((e) => e.split(":")[0]) : []).filter((e) => !C[e]);
+		let e = (Ce ? Ce.split(",").map((e) => e.split(":")[0]) : []).filter((e) => !C[e]);
 		if (!e.length) return;
 		let t = !0;
 		return Promise.all(e.map((e) => Be(e).then((t) => [e, t]).catch(() => [e, null]))).then((e) => {
@@ -17763,15 +17743,15 @@ function xa() {
 		}), () => {
 			t = !1;
 		};
-	}, [Se]);
-	let Ce = ye.length > 0;
+	}, [Ce]);
+	let we = be.length > 0;
 	(0, _.useEffect)(() => {
-		Ce && typeof window < "u" && window.scrollTo({
+		we && typeof window < "u" && window.scrollTo({
 			top: 0,
 			behavior: j ? "auto" : "smooth"
 		});
-	}, [Ce, j]);
-	let we = (0, _.useMemo)(() => [...ft({
+	}, [we, j]);
+	let Pe = (0, _.useMemo)(() => [...ft({
 		jobs: P,
 		details: C,
 		impulses: ue.data?.recentImpulses || [],
@@ -17784,23 +17764,23 @@ function xa() {
 		he.data,
 		p,
 		h
-	]), { scheduler: Pe, animations: Fe, pushFusion: Ie } = ln({
+	]), { scheduler: Fe, animations: Ie, pushFusion: Le } = ln({
 		status: _e,
-		jobs: _e ? ve : null,
+		jobs: _e ? ye : null,
 		progression: ue.data || null,
-		messages: ge && (ue.data || ue.error) ? we : null,
-		level: I,
+		messages: ge && (ue.data || ue.error) ? Pe : null,
+		level: Se,
 		reduced: j,
-		lowPower: xe,
+		lowPower: I,
 		settings: c
-	}), Le = (0, _.useCallback)((e, t = null) => {
+	}), Re = (0, _.useCallback)((e, t = null) => {
 		m((n) => [...n, {
 			id: "u-" + Date.now() + (t ? "-" + t : ""),
 			at: (/* @__PURE__ */ new Date()).toISOString(),
 			text: e,
 			...t ? { to: t } : {}
 		}]);
-	}, []), Re = (0, _.useCallback)((e, t = "info") => {
+	}, []), ze = (0, _.useCallback)((e, t = "info") => {
 		g((n) => [...n, {
 			key: "local-" + Date.now(),
 			at: (/* @__PURE__ */ new Date()).toISOString(),
@@ -17809,12 +17789,12 @@ function xa() {
 			tone: t,
 			text: e
 		}]);
-	}, []), ze = (0, _.useCallback)(async (e, t, n) => {
+	}, []), Ve = (0, _.useCallback)(async (e, t, n) => {
 		if (bt(), xt("send", {
 			enabled: c.sound,
 			reduced: j
-		}), Le(e, t || null), x(null), ut(e)) {
-			Re("Das ist mir zu knapp für einen Auftrag. Sag mir bitte, was das Ergebnis sein soll und woran ich es erkenne — dann plane ich es.", "wait");
+		}), Re(e, t || null), x(null), ut(e)) {
+			ze("Das ist mir zu knapp für einen Auftrag. Sag mir bitte, was das Ergebnis sein soll und woran ich es erkenne — dann plane ich es.", "wait");
 			return;
 		}
 		let r = ct(e, P);
@@ -17846,21 +17826,21 @@ function xa() {
 			x({
 				tone: "bad",
 				text: "Nicht angenommen: " + e.message
-			}), Re("Das ging nicht: " + e.message, "bad");
+			}), ze("Das ging nicht: " + e.message, "bad");
 		}
 		ee(!1);
 	}, [
 		P,
 		f,
-		Le,
 		Re,
+		ze,
 		c.sound,
 		j
-	]), Ve = (0, _.useCallback)(async (e) => {
+	]), We = (0, _.useCallback)(async (e) => {
 		if (bt(), xt("send", {
 			enabled: c.sound,
 			reduced: j
-		}), Le(e.goal), !f) x({
+		}), Re(e.goal), !f) x({
 			tone: "bad",
 			text: "Sitzung wird noch vorbereitet — gleich erneut senden."
 		});
@@ -17885,8 +17865,8 @@ function xa() {
 		f,
 		c.sound,
 		j,
-		Le
-	]), We = (0, _.useCallback)(async (e) => {
+		Re
+	]), Ge = (0, _.useCallback)(async (e) => {
 		try {
 			await qe(e, "Im Chat abgebrochen"), x({
 				tone: "ok",
@@ -17898,23 +17878,23 @@ function xa() {
 				text: "Abbruch nicht möglich: " + e.message
 			});
 		}
-	}, []), Ge = se.error ? "offline" : _e ? "live" : "stumm", Je = Number(_e?.blockedJobs ?? ge?.blockedJobs) || 0, Ye = ue.data?.swarm || null, Xe = ge?.missions?.current?.stage ?? ge?.missions?.current?.currentStage ?? null, Ze = Je > 0 || (Number(_e?.openEscalations ?? ge?.openEscalations) || 0) > 0 ? "angespannt" : be.length > 0 ? "wartend" : "ruhig";
+	}, []), Je = se.error ? "offline" : _e ? "live" : "stumm", Ye = Number(_e?.blockedJobs ?? ge?.blockedJobs) || 0, Xe = ue.data?.swarm || null, Ze = ge?.missions?.current?.stage ?? ge?.missions?.current?.currentStage ?? null, Qe = Ye > 0 || (Number(_e?.openEscalations ?? ge?.openEscalations) || 0) > 0 ? "angespannt" : xe.length > 0 ? "wartend" : "ruhig";
 	return /* @__PURE__ */ (0, R.jsxs)("div", {
-		className: "n-app" + (Ce ? " is-stage" : "") + (xe ? " is-low-power" : ""),
+		className: "n-app" + (we ? " is-stage" : "") + (I ? " is-low-power" : ""),
 		children: [
 			e ? null : /* @__PURE__ */ (0, R.jsx)(_a, {
 				health: se,
 				onRetry: () => window.location.reload()
 			}),
 			/* @__PURE__ */ (0, R.jsx)(vn, {
-				runningCount: ye.length,
-				waitingCount: be.length,
-				blocked: Je,
+				runningCount: be.length,
+				waitingCount: xe.length,
+				blocked: Ye,
 				s: ge,
-				connection: Ge,
-				swarm: Ye,
-				missionStage: Xe,
-				frictionWord: Ze,
+				connection: Je,
+				swarm: Xe,
+				missionStage: Ze,
+				frictionWord: Qe,
 				coins: de,
 				view: n,
 				onView: r,
@@ -17937,16 +17917,16 @@ function xa() {
 					children: [
 						n === "chat" ? /* @__PURE__ */ (0, R.jsx)(ui, {
 							status: _e,
-							animations: Fe,
-							scheduler: Pe,
-							enter: Ce && !j,
+							animations: Ie,
+							scheduler: Fe,
+							enter: we && !j,
 							reduced: j,
-							lowPower: xe,
+							lowPower: I,
 							progression: ue.data,
 							board: fe.data,
 							globalStatus: le.data,
 							waitingJob: F,
-							onChoice: (e) => ze(e),
+							onChoice: (e) => Ve(e),
 							onOpenAgent: D,
 							onNavigate: (e) => r(e),
 							selectedJobId: v,
@@ -17961,17 +17941,29 @@ function xa() {
 							onSelectJob: y
 						}) : null,
 						n === "missions" ? /* @__PURE__ */ (0, R.jsx)(vi, {}) : null,
-						n === "figures" ? /* @__PURE__ */ (0, R.jsx)(Ci, {
+						n === "figures" ? ve ? /* @__PURE__ */ (0, R.jsx)("section", {
+							className: "n-view",
+							children: /* @__PURE__ */ (0, R.jsx)("p", {
+								className: "n-empty",
+								children: "Figuren schalten nach der ersten geprüften Fertigstellung frei — ein abgeschlossener Auftrag mit Evidenz im Contract zählt."
+							})
+						}) : /* @__PURE__ */ (0, R.jsx)(Ci, {
 							status: ge,
 							progression: ue.data,
 							agents: me.data,
 							onOpenAgent: D
 						}) : null,
-						n === "fusion" ? /* @__PURE__ */ (0, R.jsx)(Oi, {
+						n === "fusion" ? ve ? /* @__PURE__ */ (0, R.jsx)("section", {
+							className: "n-view",
+							children: /* @__PURE__ */ (0, R.jsx)("p", {
+								className: "n-empty",
+								children: "Fusion schaltet nach der ersten geprüften Fertigstellung frei — ein abgeschlossener Auftrag mit Evidenz im Contract zählt."
+							})
+						}) : /* @__PURE__ */ (0, R.jsx)(Oi, {
 							progression: ue.data,
 							loading: ue.loading,
 							error: ue.error,
-							onFused: Ie
+							onFused: Le
 						}) : null,
 						n === "forum" ? /* @__PURE__ */ (0, R.jsx)(ki, {
 							board: fe,
@@ -17986,10 +17978,10 @@ function xa() {
 						role: "status",
 						children: ["Verbindung gestört: ", se.error]
 					}) : null, /* @__PURE__ */ (0, R.jsx)(mn, {
-						messages: we,
-						onSend: ze,
-						onSwarm: Ve,
-						onCancel: We,
+						messages: Pe,
+						onSend: Ve,
+						onSwarm: We,
+						onCancel: Ge,
 						busy: S,
 						notice: b,
 						waitingJob: F,
@@ -18007,11 +17999,14 @@ function xa() {
 					type: "button",
 					className: "n-tab" + (n === e.id ? " is-on" : ""),
 					"aria-current": n === e.id ? "page" : void 0,
+					disabled: ve && (e.id === "figures" || e.id === "fusion"),
+					title: ve && (e.id === "figures" || e.id === "fusion") ? "Schaltet nach erster geprüfter Fertigstellung frei" : void 0,
 					onClick: () => r(e.id),
 					children: [
 						e.label,
-						e.id === "quests" && be.length ? /* @__PURE__ */ (0, R.jsx)("em", { children: be.length }) : null,
-						e.id === "chat" && ye.length ? /* @__PURE__ */ (0, R.jsx)("em", { children: ye.length }) : null
+						ve && (e.id === "figures" || e.id === "fusion") ? " 🔒" : "",
+						e.id === "quests" && xe.length ? /* @__PURE__ */ (0, R.jsx)("em", { children: xe.length }) : null,
+						e.id === "chat" && be.length ? /* @__PURE__ */ (0, R.jsx)("em", { children: be.length }) : null
 					]
 				}, e.id))
 			}),
@@ -18035,7 +18030,7 @@ function xa() {
 					s(!1), sa(!1), d(!0);
 				}
 			}),
-			u && e && ye.length === 0 ? /* @__PURE__ */ (0, R.jsx)(ca, {
+			u && e && be.length === 0 ? /* @__PURE__ */ (0, R.jsx)(ca, {
 				onPrefill: (e) => {
 					re(e), r("chat");
 				},
@@ -18048,7 +18043,7 @@ function xa() {
 				agents: ge?.agents || [],
 				onClose: O,
 				onMessage: (e, t) => Ke(e, t),
-				onSent: (e, t) => Le(t, e),
+				onSent: (e, t) => Re(t, e),
 				onOpenAgent: D,
 				onPrefill: (e) => {
 					O(), re(e), r("chat");

@@ -124,7 +124,7 @@ function LockedRow({ job, reason, selected = false, onSelect = null }) {
     : {
       laeuft: 'Nächster Schritt: Antwort des Agenten abwarten.',
       fertig: 'Abgeschlossen — kein weiterer Schritt.',
-      blockiert: 'Wartet auf Freigabe oder Eingriff.',
+      blockiert: 'Wartet auf Antwort oder Eingriff.',
       fehler: 'Gescheitert — ein erneuter Versuch ist möglich.',
     }[group] || 'Kein nächster Schritt bekannt.'
   // Arbeit verfolgbar machen: ohne Laufzeit war "arbeitet" nicht von
@@ -225,12 +225,14 @@ function JobDetailPanel({ jobId }) {
     <div className="n-job-detail" aria-label={'Job-Details ' + String(jobId).slice(-10)}>
       <dl>
         <div><dt>Status</dt><dd>{stateLabel(data.state)}{data.exit !== null && data.exit !== undefined ? ' · Exit ' + data.exit : ''}</dd></div>
-        <div><dt>Agent</dt><dd>{nameFor(data.role)}{data.agentId ? ' · ' + data.agentId : ''}</dd></div>
+        <div><dt>Agent</dt><dd>{nameFor(data.role)}{data.agentId ? <span title={String(data.agentId)}> · {String(data.agentId).slice(-6)}</span> : ''}</dd></div>
         <div><dt>Provider / Modell</dt><dd>{[data.provider, data.model].filter(Boolean).join(' · ') || 'unbekannt'}</dd></div>
         <div><dt>Zeitraum</dt><dd>{shortTime(data.startedAt) || data.startedAt || 'unbekannt'} → {shortTime(data.finishedAt) || data.finishedAt || 'läuft noch'}{seconds !== null ? ' · ' + seconds + ' s' : ''}</dd></div>
         <div><dt>Tokens</dt><dd>{tokens !== null ? tokens : 'unbekannt'}</dd></div>
         {data.parentId ? <div><dt>Eltern-Job</dt><dd>{String(data.parentId).slice(-10)}</dd></div> : null}
       </dl>
+      <p><b>Auftrag</b> <small>voller Text aus dem Detail</small></p>
+      <p className="n-locked-text">{data.task || 'Auftragstext fehlt'}</p>
       {data.contractError ? <p className="n-note n-note-bad" role="status">Vertrag: {String(data.contractError).slice(0, 200)}</p> : null}
       {data.error ? <p className="n-note n-note-bad" role="status">Fehler: {String(data.error).slice(0, 200)}</p> : null}
       <p><b>Kind-Jobs</b> <small>Workflow-Schritte</small></p>

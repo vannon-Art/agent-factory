@@ -156,7 +156,7 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
 
   return (
     <section className={'n-card n-chat' + (mode === 'team' ? ' is-team' : '')} aria-label="Chat mit der Factory">
-      <h2>Chat <small>{status?.runningJobs?.length === 1 ? '1 Auftrag läuft' : status?.runningJobs?.length ? status.runningJobs.length + ' Aufträge laufen' : 'Auftrag, Korrektur, Freigabe'}</small></h2>
+      <h2>Chat <small>{status?.runningJobs?.length === 1 ? '1 Auftrag läuft' : status?.runningJobs?.length ? status.runningJobs.length + ' Aufträge laufen' : 'Auftrag, Korrektur, Rückfrage'}</small></h2>
       <div className="n-feed-filters">
         <div className="n-chips" role="group" aria-label="Feed nach Ereignistyp filtern">
           {[['alle', 'Alle'], ['run', 'läuft'], ['ok', 'fertig'], ['bad', 'Fehler'], ['xp', 'Fähigkeit'], ['info', 'Notiz']].map(([id, label]) => (
@@ -250,7 +250,7 @@ export function Chat({ messages, onSend, onSwarm, onCancel, busy, notice, waitin
             {busy ? '…' : 'Senden'}
           </button>
         </div>
-        <p className="n-hint">Auto wählt die Rolle über das Routing; eine Auswahl schickt den Auftrag direkt an diese Figur. Im Team-Modus startet ein Swarm mit mehreren Rollen parallel oder hierarchisch. Ein Feld für alles: Auftrag, Antwort, Korrektur, Freigabe.</p>
+        <p className="n-hint">Auto wählt die Rolle über das Routing; eine Auswahl schickt den Auftrag direkt an diese Figur. Im Team-Modus startet ein Swarm mit mehreren Rollen parallel oder hierarchisch. Ein Feld für alles: Auftrag, Antwort, Korrektur, Rückfrage.</p>
         {notice ? <p className={'n-note n-note-' + (notice.tone || 'ok')} role="status">{notice.text}</p> : null}
       </form>
     </section>

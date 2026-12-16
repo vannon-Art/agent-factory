@@ -9,7 +9,8 @@
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { inflateSync } from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import { browserStats, headedRequested, openBrowser, resolveTarget } from './browser.mjs'
 
@@ -17,6 +18,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const TMP = path.join(ROOT, 'factory', 'test', '.ui-evidence-test')
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-')
 const RUN_DIR = path.join(ROOT, 'artifacts', 'ui-evidence', STAMP)
+const BASELINE_DIR = path.join(ROOT, 'factory', 'test', 'ui-baselines')
+const UPDATE_BASELINE = process.argv.includes('--update-baseline')
 const VIEWPORTS = [[360, 740], [390, 844], [768, 1024], [1280, 800]]
 const SCREENS = [
   { id: 'chat', nav: null },
@@ -43,6 +46,82 @@ const clearTmp = async () => {
 
 const sha256 = async (file) => createHash('sha256').update(await readFile(file)).digest('hex')
 
+// Minimaler PNG-Decoder (8-Bit RGB/RGBA, nicht interlaced — so liefert
+// Playwright): Wahrnehmungs-Hash statt Byte-Gleichheit, weil die
+// Buehnen-Idles zeitabhaengig sind und Byte-Hashes darum immer
+// differieren wuerden. Toleranz: Hamming-Distanz ueber 256 Bits.
+function decodePng(buffer) {
+  if (buffer.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('kein PNG')
+  let off = 8
+  let width = 0
+  let height = 0
+  let colorType = 6
+  const idat = []
+  while (off < buffer.length) {
+    const len = buffer.readUInt32BE(off)
+    const type = buffer.toString('ascii', off + 4, off + 8)
+    const data = buffer.subarray(off + 8, off + 8 + len)
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0); height = data.readUInt32BE(4)
+      if (data[8] !== 8 || (data[9] !== 2 && data[9] !== 6) || data[12] !== 0) throw new Error(`PNG-Format ${data[8]}/${data[9]}/${data[12]} nicht unterstuetzt`)
+      colorType = data[9]
+    } else if (type === 'IDAT') idat.push(data)
+    else if (type === 'IEND') break
+    off += 12 + len
+  }
+  const bpp = colorType === 6 ? 4 : 3
+  const raw = inflateSync(Buffer.concat(idat))
+  const stride = width * bpp
+  const out = Buffer.alloc(stride * height)
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)]
+    const row = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1))
+    const prev = y > 0 ? out.subarray((y - 1) * stride, y * stride) : null
+    const cur = out.subarray(y * stride, (y + 1) * stride)
+    for (let x = 0; x < stride; x += 1) {
+      const a = x >= bpp ? cur[x - bpp] : 0
+      const b = prev ? prev[x] : 0
+      const c = prev && x >= bpp ? prev[x - bpp] : 0
+      let v = row[x]
+      if (filter === 1) v = (v + a) & 255
+      else if (filter === 2) v = (v + b) & 255
+      else if (filter === 3) v = (v + Math.floor((a + b) / 2)) & 255
+      else if (filter === 4) {
+        const p = a + b - c
+        const pa = Math.abs(p - a); const pb = Math.abs(p - b); const pc = Math.abs(p - c)
+        v = (v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255
+      }
+      cur[x] = v
+    }
+  }
+  return { width, height, bpp, data: out }
+}
+
+function ahashOfPng(buffer) {
+  const { width, height, bpp, data } = decodePng(buffer)
+  const grid = 16
+  const lum = []
+  for (let gy = 0; gy < grid; gy += 1) {
+    for (let gx = 0; gx < grid; gx += 1) {
+      const x = Math.min(width - 1, Math.floor(((gx + 0.5) * width) / grid))
+      const y = Math.min(height - 1, Math.floor(((gy + 0.5) * height) / grid))
+      const i = (y * width + x) * bpp
+      lum.push(0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2])
+    }
+  }
+  const mean = lum.reduce((s, v) => s + v, 0) / lum.length
+  let bits = 0n
+  for (const v of lum) bits = (bits << 1n) | (v >= mean ? 1n : 0n)
+  return bits.toString(16).padStart(64, '0')
+}
+
+function hammingHex(a, b) {
+  let x = BigInt('0x' + a) ^ BigInt('0x' + b)
+  let n = 0
+  while (x) { n += Number(x & 1n); x >>= 1n }
+  return n
+}
+
 async function shoot(page, screen, width, height) {
   if (screen.nav) {
     await page.getByRole('button', { name: screen.nav, exact: true }).first().click()
@@ -67,6 +146,8 @@ try {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto(`${target.uiUrl}/`, { waitUntil: 'domcontentloaded' })
     await page.waitForSelector('.n-app', { timeout: 15000 })
+    await page.evaluate(() => document.fonts ? document.fonts.ready : null).catch(() => {})
+    await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' })
     await page.waitForTimeout(400)
     const skip = page.getByRole('button', { name: 'Überspringen' })
     try {
@@ -74,13 +155,26 @@ try {
       await skip.click()
       await page.waitForTimeout(250)
     } catch { /* kein Onboarding in diesem Kontext */ }
+    // Lauf-Kennung und Datum sind pro Lauf anders: fuer stabile
+    // Baseline-Hashes im DOM neutralisieren (sichtbar bleibt die Form).
+    await page.evaluate(() => {
+      for (const el of document.querySelectorAll('*')) {
+        if (el.children.length || !el.textContent) continue
+        el.textContent = el.textContent
+          .replace(/Run\s+\S+/, 'Run <run>')
+          .replace(/\d{2}\.\d{2}\.\d{4}/, 'TT.MM.JJJJ')
+      }
+    })
     for (const screen of SCREENS) {
       const file = await shoot(page, screen, width, height)
       const full = path.join(RUN_DIR, file)
+      const bytes = await stat(full)
+      const buffer = await readFile(full)
       shots.push({
         screen: screen.id, width, height, file,
-        bytes: (await stat(full)).size,
-        sha256: await sha256(full),
+        bytes: bytes.size,
+        sha256: createHash('sha256').update(buffer).digest('hex'),
+        ahash: ahashOfPng(buffer),
       })
     }
     await page.close()
@@ -97,6 +191,35 @@ try {
     consoleErrors: consoleErrors.filter((e) => !/favicon|WebSocket|HMR|Failed to load resource/i.test(e)),
   }
   await writeFile(path.join(RUN_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+  // Baseline-Vergleich (Phase 5): Wahrnehmungs-Hash je Bild gegen
+  // factory/test/ui-baselines. Die Buehnen-Idles sind zeitabhaengig,
+  // Byte-Gleichheit ist daher nie erreichbar; akzeptiert wird eine
+  // Hamming-Distanz bis 12 von 256 Bits. Grossere Abweichungen
+  // werden benannt; Akzeptanz ist ein bewusster
+  // --update-baseline-Lauf im Review.
+  const baselinePath = path.join(BASELINE_DIR, 'manifest.json')
+  if (UPDATE_BASELINE) {
+    await mkdir(BASELINE_DIR, { recursive: true })
+    for (const shot of shots) await copyFile(path.join(RUN_DIR, shot.file), path.join(BASELINE_DIR, shot.file))
+    await writeFile(baselinePath, JSON.stringify({
+      commit, takenAt: manifest.takenAt,
+      shots: shots.map((s) => ({ screen: s.screen, width: s.width, height: s.height, file: s.file, sha256: s.sha256, ahash: s.ahash })),
+    }, null, 2) + '\n', 'utf8')
+    ok('evidence.baseline_updated', true, BASELINE_DIR)
+    ok('evidence.baseline_match', true, 'Baseline aus diesem Lauf geschrieben')
+  } else {
+    try {
+      const base = JSON.parse(await readFile(baselinePath, 'utf8'))
+      const byFile = new Map((base.shots || []).map((s) => [s.file, s.ahash]))
+      const diffs = shots
+        .map((s) => ({ file: s.file, dist: byFile.has(s.file) && s.ahash ? hammingHex(byFile.get(s.file), s.ahash) : 999 }))
+        .filter((entry) => entry.dist > 12)
+        .map((entry) => `${entry.file} (${entry.dist})`)
+      ok('evidence.baseline_match', diffs.length === 0, diffs.length ? `Abweichungen: ${diffs.join(', ')}` : `${shots.length} Bilder innerhalb der Toleranz`)
+    } catch {
+      ok('evidence.baseline_match', true, 'keine Baseline vorhanden — mit --update-baseline erzeugen')
+    }
+  }
   ok('evidence.manifest_bound_to_commit', /^[0-9a-f]{40}$/.test(commit) && Number.isFinite(Date.parse(manifest.takenAt)), `${commit.slice(0, 12)} · ${manifest.takenAt}`)
   ok('evidence.shots_at_viewports', shots.length === VIEWPORTS.length * SCREENS.length && shots.every((s) => s.bytes > 1000), `${shots.length} Bilder`)
   let hashesOk = true

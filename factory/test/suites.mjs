@@ -131,7 +131,7 @@ export const NATIVE_SUITES = [
   // Eskalations-Schliesspfad: eigene Temp-DB, ein Daemon, kein Netz.
   { key: 'escalationClose', script: 'escalation-close.mjs', estMs: 1500 },
   // Pool-Zeile im Modelle-Drawer: echter Chromium, eigene Temp-DB, eigener Daemon.
-  { key: 'poolUi', script: 'pool-ui.mjs', estMs: 6000, requires: 'chromium' },
+  { key: 'poolUi', script: 'pool-ui.mjs', estMs: 20000, requires: 'chromium' },
   // Intake: Lane-Klassifikation ohne Netz, Verzweigung mit Fakes, Direktantwort
   // gegen den lokalen Provider-Stub (kein Job, keine Tools, keine Mission).
   //     07.12.2026 nachgemessen: ~9,8 s (Daemon-Start plus Provider-Stub).
@@ -279,7 +279,7 @@ export const NATIVE_SUITES = [
   //     Keine gemessene estMs: der Startwert 0 ist neutral, keine Behauptung.
   // 180 s statt 60 s: die Suite startet einen echten Daemon und Chromium; der
   // Daemonstart war unter Last der Engpass, nicht die Browserpruefung.
-  { key: 'responsive', script: 'responsive-ui.mjs', estMs: 12000, requires: 'chromium' },
+  { key: 'responsive', script: 'responsive-ui.mjs', estMs: 30000, requires: 'chromium' },
   { key: 'uiEvidence', script: 'ui-evidence.mjs', estMs: 120000, requires: 'chromium' },
   // 3. Der vollstaendige lokale E2E-Lauf gegen den echten lokalen Daemon.
   { key: 'e2e', script: 'e2e.mjs', estMs: 23032, lock: 'tmp-root', summary: /(\d+)\/(\d+) Prüfungen grün/ },

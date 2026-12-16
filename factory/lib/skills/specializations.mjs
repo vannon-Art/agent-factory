@@ -10,7 +10,7 @@ export const SPECIALIZATION_CATALOGS = Object.freeze({
     id: 'design-editor', label: 'Design-Editor (Canvas & React)', defaultDomain: 'frontend',
     coreSkills: [
       { key: 'react-best-practice', name: 'React-Kompositions-Meister', shortLabel: 'React', icon: '⚛', domain: 'frontend', origin: 'Design-Editor · React Best Practice', keywords: ['react', 'jsx', 'component', 'hooks', 'memo', 'state', 'drawer'], directive: 'Halte Komponenten rein, isoliere Hooks und pruefe Prop-Stabilitaet vor dem Abschluss.' },
-      { key: 'canvas-svg-precision', name: 'Canvas & SVG Praezision', shortLabel: 'Canvas', icon: '◫', domain: 'frontend', origin: 'Design-Editor · Canvas & Buehne', keywords: ['canvas', 'svg', 'webgl', 'stage', 'buehne', 'graph', 'dpr', 'animation'], directive: 'Beachte DevicePixelRatio, saubere Draw-Zyklen und kollisionsfreie Bounding-Boxes.' },
+      { key: 'canvas-svg-precision', name: 'Canvas & SVG Präzision', shortLabel: 'Canvas', icon: '◫', domain: 'frontend', origin: 'Design-Editor · Canvas & Bühne', keywords: ['canvas', 'svg', 'webgl', 'stage', 'buehne', 'graph', 'dpr', 'animation'], directive: 'Beachte DevicePixelRatio, saubere Draw-Zyklen und kollisionsfreie Bounding-Boxes.' },
       { key: 'design-hierarchy', name: 'Design-System & Hierarchie', shortLabel: 'Design', icon: '✦', domain: 'frontend', origin: 'Design-Editor · UI-Design', keywords: ['design', 'css', 'layout', 'typography', 'grid', 'theme', 'responsive', 'spacing'], directive: 'Wende Design-Tokens, klare Typografie, Kontrast und ueberlappungsfreie Abstaende konsequent an.' },
     ],
   },
@@ -25,7 +25,7 @@ export const SPECIALIZATION_CATALOGS = Object.freeze({
   'orchestrator-command': {
     id: 'orchestrator-command', label: 'Orchestrator (Delegation & Spawn)', defaultDomain: 'planning',
     coreSkills: [
-      { key: 'delegation-precision', name: 'Praezisions-Delegation', shortLabel: 'Deleg', icon: '⇄', domain: 'planning', origin: 'Orchestrator · Delegation', keywords: ['deleg', 'dispatch', 'department', 'scope', 'handoff', 'contract'], directive: 'Delegiere mit klaren Scope-Grenzen, Abnahmekriterien und ohne ueberlappende Doppelauftraege.' },
+      { key: 'delegation-precision', name: 'Präzisions-Delegation', shortLabel: 'Deleg', icon: '⇄', domain: 'planning', origin: 'Orchestrator · Delegation', keywords: ['deleg', 'dispatch', 'department', 'scope', 'handoff', 'contract'], directive: 'Delegiere mit klaren Scope-Grenzen, Abnahmekriterien und ohne überlappende Doppelauftraege.' },
       { key: 'spawn-logic-control', name: 'Adaptive Spawn-Logik', shortLabel: 'Spawn', icon: '❖', domain: 'architecture', origin: 'Orchestrator · Spawn-Logik', keywords: ['spawn', 'parallel', 'queue', 'worker', 'fan-out', 'wait', 'capacity'], directive: 'Steuere Fan-Out anhand echter Worker-/RPM-Kapazitaet und vermeide verwaiste Parent-Waits.' },
       { key: 'bottleneck-replan', name: 'Schwarm-Engpass-Steuerung', shortLabel: 'Replan', icon: '◎', domain: 'planning', origin: 'Orchestrator · Fluss', keywords: ['replan', 'block', 'stagn', 'mission', 'priority', 'bottleneck'], directive: 'Erkenne blockierte Kind-Baeume frueh, priorisiere kritische Pfade und justiere Zuschnitte.' },
     ],

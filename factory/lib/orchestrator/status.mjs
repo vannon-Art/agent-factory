@@ -3,6 +3,7 @@
 // der Orchestrator reicht nur seinen `state` hinein.
 import { config } from '../store.mjs'
 import { all, get, mapStores, withGlobal, withWorkspace } from '../db.mjs'
+import { safeParse } from '../progression/rules.mjs'
 import { workspaceOfSession } from '../session/store-resolve.mjs'
 import { modelConfig } from '../router.mjs'
 import { modelScores } from '../model-router.mjs'
@@ -58,10 +59,11 @@ export function statusFor(state, sessionId = '') {
     blockedJobs: sumStores(`SELECT COUNT(*) AS n FROM jobs_active WHERE state = 'blocked'`),
     openEscalations: get(`SELECT COUNT(*) AS n FROM escalations WHERE state != 'resolved'`).n,
     jobs: jobList.jobs.map((job) => jobEntry(job, jobList, model)),
-    // Kappung ehrlich machen: Die Liste ist auf die neuesten 50 begrenzt;
-    // Gesamtzahl und Flag sagen der UI, dass sie weniger zeigt als da ist.
+    // Kappung ehrlich machen (Gesamtzahl+Flag); erste Evidenz-Arbeit
+    // schaltet Fortschritts-Ansichten in der UI frei.
     jobsTotal: jobList.total ?? jobList.jobs.length,
     jobsCapped: (jobList.total ?? jobList.jobs.length) > jobList.jobs.length,
+    firstVerifiedAt: jobList.firstVerifiedAt || null,
     board,
     roles: state.roleModes,
     dynamic: Object.keys(state.dynamicRoles),
@@ -96,6 +98,14 @@ function jobListFor(sessionId) {
     // Die ehrliche Gesamtzahl neben der gekappten Liste: Die UI muss
     // sagen koennen, dass sie nur die neuesten 50 sieht (Phase 1).
     const total = Number(get('SELECT COUNT(*) AS n FROM jobs_active')?.n || 0)
+    // Erste geprueft abgeschlossene Arbeit (Evidenz im Contract): Die
+    // Oberflaeche schaltet Fortschritts-Ansichten erst danach frei.
+    const firstVerifiedAt = all(
+      "SELECT finished_at, contract FROM jobs WHERE state IN ('complete', 'done') AND finished_at IS NOT NULL ORDER BY finished_at ASC LIMIT 200",
+    ).find((row) => {
+      const parsed = safeParse(row.contract, null)
+      return Array.isArray(parsed?.evidence) && parsed.evidence.filter(Boolean).length > 0
+    })?.finished_at || null
     const jobs = jobRows.map(jobFromRow)
     const rawJob = new Map(jobRows.map((row) => [row.id, row]))
     // Veraltet ist abgeleitet: Job-Revision < Mission-Revision. Keine Spalte,
@@ -108,7 +118,7 @@ function jobListFor(sessionId) {
       all('SELECT parent_id, COUNT(*) AS n FROM jobs_active WHERE parent_id IS NOT NULL GROUP BY parent_id')
         .map((row) => [row.parent_id, row.n]),
     )
-    return { jobs, rawJob, missionRevisions, childCounts, total }
+    return { jobs, rawJob, missionRevisions, childCounts, total, firstVerifiedAt }
   }
   if (sessionId) {
     // Die Session-Sicht liest ihren eigenen Store; Jobs anderer Workspaces
@@ -119,13 +129,16 @@ function jobListFor(sessionId) {
       const mine = out.jobs.filter((job) => job.sessionId === sessionId)
       const rawMine = new Map([...out.rawJob].filter(([, row]) => row.session_id === sessionId))
       const total = Number(get('SELECT COUNT(*) AS n FROM jobs_active WHERE session_id = ?', sessionId)?.n || 0)
-      return { jobs: mine, rawJob: rawMine, missionRevisions: out.missionRevisions, childCounts: out.childCounts, total }
+      return { jobs: mine, rawJob: rawMine, missionRevisions: out.missionRevisions, childCounts: out.childCounts, total, firstVerifiedAt: out.firstVerifiedAt }
     })
   }
-  const merged = { jobs: [], rawJob: new Map(), missionRevisions: new Map(), childCounts: new Map(), total: 0 }
+  const merged = { jobs: [], rawJob: new Map(), missionRevisions: new Map(), childCounts: new Map(), total: 0, firstVerifiedAt: null }
   for (const { value } of mapStores(load)) {
     merged.jobs.push(...value.jobs)
     merged.total += Number(value.total || 0)
+    if (value.firstVerifiedAt && (!merged.firstVerifiedAt || value.firstVerifiedAt < merged.firstVerifiedAt)) {
+      merged.firstVerifiedAt = value.firstVerifiedAt
+    }
     for (const [k, v] of value.rawJob) merged.rawJob.set(k, v)
     for (const [k, v] of value.missionRevisions) merged.missionRevisions.set(k, v)
     for (const [k, v] of value.childCounts) merged.childCounts.set(k, (merged.childCounts.get(k) || 0) + v)

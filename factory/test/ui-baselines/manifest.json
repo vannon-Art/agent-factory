@@ -1,0 +1,102 @@
+{
+  "commit": "6708ab72ef03a94f326a0077536fa206906500c4",
+  "takenAt": "2026-12-16T01:50:53.912Z",
+  "shots": [
+    {
+      "screen": "chat",
+      "width": 360,
+      "height": 740,
+      "file": "chat-360x740.png",
+      "sha256": "9d8ea9d26e0c21a309b8aea92614284dc5fb2bc61ce1f40320da170047a891d7",
+      "ahash": "04040000092000004fc068304000400000001f7800001fe00ffc00000000b768"
+    },
+    {
+      "screen": "quests",
+      "width": 360,
+      "height": 740,
+      "file": "quests-360x740.png",
+      "sha256": "262df1b00e5dbd24fd2a558e90dfd8d06ed285407c0843bc3d79eece22c6a77f",
+      "ahash": "04040000192000007ffe000020007ffe00000000233000000000000000005f68"
+    },
+    {
+      "screen": "missions",
+      "width": 360,
+      "height": 740,
+      "file": "missions-360x740.png",
+      "sha256": "e9a7df5e052706c915ad80a190db41f3e71a616a855ff36db5e2d55a801286c2",
+      "ahash": "04040000192000007ffe333259d0000000000000000000000000000000005668"
+    },
+    {
+      "screen": "chat",
+      "width": 390,
+      "height": 844,
+      "file": "chat-390x844.png",
+      "sha256": "9e39c7a8f58537636c1b8058f5a111dc02da7c4cd6b143fce49d7bc804b1a529",
+      "ahash": "4a0a0770000040007000000000800000000000001680000000000000001eb352"
+    },
+    {
+      "screen": "quests",
+      "width": 390,
+      "height": 844,
+      "file": "quests-390x844.png",
+      "sha256": "ebfd462f6bb1ce1ed16e88d656d3db63ebb6cf34290370feb9903c0be78a2dca",
+      "ahash": "4a0a077000000000380000000000000019900800000000000000000000005b52"
+    },
+    {
+      "screen": "missions",
+      "width": 390,
+      "height": 844,
+      "file": "missions-390x844.png",
+      "sha256": "e8f4519bb39aac5f94e1e0af8a62f65fdcfade2440f311ebbc888f30b04ee997",
+      "ahash": "4a0a07700000000030005b6e0000000000000000000000000000000000005652"
+    },
+    {
+      "screen": "chat",
+      "width": 768,
+      "height": 1024,
+      "file": "chat-768x1024.png",
+      "sha256": "e2f85ed87b94cd7d4f9d3c2e2bd50e352a8740e7f593e65a0cff089dba91db4c",
+      "ahash": "92800000ffff7ffc3ffc3ff807e0000000000084000000000000000000001000"
+    },
+    {
+      "screen": "quests",
+      "width": 768,
+      "height": 1024,
+      "file": "quests-768x1024.png",
+      "sha256": "d5d7734a51db076dba955046ab94a8f06d71287ece074b26a55489e5b97748be",
+      "ahash": "9280000000000000ffff7000ffff000000000000000000000000000000002c00"
+    },
+    {
+      "screen": "missions",
+      "width": 768,
+      "height": 1024,
+      "file": "missions-768x1024.png",
+      "sha256": "de920269758518fa26799beabd46d011755e735cd3e8b43faaf9ff701afb4ba9",
+      "ahash": "fffffe3e0000ffff000000000000000000000000000000000000000000002300"
+    },
+    {
+      "screen": "chat",
+      "width": 1280,
+      "height": 800,
+      "file": "chat-1280x800.png",
+      "sha256": "6c78488dbfe47dca2625d97e64f314ddc4f4290972f062fa95695ff59fdafd05",
+      "ahash": "00301258000088c0bc01000100018001801c001000100000c000c000ffc0b801"
+    },
+    {
+      "screen": "quests",
+      "width": 1280,
+      "height": 800,
+      "file": "quests-1280x800.png",
+      "sha256": "021c4ed3d3a693bf843ce9ad44c3d3df6c264367148ace9ba16e748adf1e41d1",
+      "ahash": "0030125800004000000000000000ffff80000000000000000000000000000200"
+    },
+    {
+      "screen": "missions",
+      "width": 1280,
+      "height": 800,
+      "file": "missions-1280x800.png",
+      "sha256": "02207abb6f3c441d3ad32e372aadae2fbfd71f57e52c7b3cb8d1fc94d9f1559b",
+      "ahash": "00301fd8000cffff1ff800000000000000000000000000000000000000000500"
+    }
+  ]
+}

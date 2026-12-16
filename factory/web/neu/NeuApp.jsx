@@ -96,6 +96,10 @@ export function NeuApp() {
   // laeuft" erscheinen, waehrend die Erzaehlung sie schon meldet. Der
   // Session-Status bleibt Chat-Kontext (Antwort-Warten, Sendepfad).
   const headStatus = globalStatus.data || s
+  // Fortschritts-Ansichten (Figuren, Fusion) bleiben bis zur ersten
+  // geprueft abgeschlossenen Arbeit gesperrt; operative Wahrheit
+  // (Chat, Quests, Missionen, Forum) ist immer offen.
+  const progressionLocked = Number(headStatus?.jobsTotal || 0) > 0 && !headStatus?.firstVerifiedAt
   const headJobs = Array.isArray(headStatus?.jobs) ? headStatus.jobs : jobs
   const headRunning = headJobs.filter((job) => jobGroup(job.state) === 'laeuft')
   const headWaiting = headJobs.filter((job) => jobGroup(job.state) === 'wartet')
@@ -305,8 +309,8 @@ export function NeuApp() {
             : null}
           {view === 'quests' ? <Queue status={headStatus} selectedJobId={selectedJobId} onSelectJob={setSelectedJobId} /> : null}
           {view === 'missions' ? <Missions /> : null}
-          {view === 'figures' ? <Figures status={s} progression={progression.data} agents={agents.data} onOpenAgent={openAgent} /> : null}
-          {view === 'fusion' ? <Fusion progression={progression.data} loading={progression.loading} error={progression.error} onFused={pushFusion} /> : null}
+          {view === 'figures' ? (progressionLocked ? <section className="n-view"><p className="n-empty">Figuren schalten nach der ersten geprüften Fertigstellung frei — ein abgeschlossener Auftrag mit Evidenz im Contract zählt.</p></section> : <Figures status={s} progression={progression.data} agents={agents.data} onOpenAgent={openAgent} />) : null}
+          {view === 'fusion' ? (progressionLocked ? <section className="n-view"><p className="n-empty">Fusion schaltet nach der ersten geprüften Fertigstellung frei — ein abgeschlossener Auftrag mit Evidenz im Contract zählt.</p></section> : <Fusion progression={progression.data} loading={progression.loading} error={progression.error} onFused={pushFusion} />) : null}
           {view === 'forum' ? <Forum board={board} forum={forum} sessionId={sessionId} /> : null}
         </div>
 
@@ -337,9 +341,11 @@ export function NeuApp() {
             type="button"
             className={'n-tab' + (view === entry.id ? ' is-on' : '')}
             aria-current={view === entry.id ? 'page' : undefined}
+            disabled={progressionLocked && (entry.id === 'figures' || entry.id === 'fusion')}
+            title={progressionLocked && (entry.id === 'figures' || entry.id === 'fusion') ? 'Schaltet nach erster geprüfter Fertigstellung frei' : undefined}
             onClick={() => setView(entry.id)}
           >
-            {entry.label}
+            {entry.label}{progressionLocked && (entry.id === 'figures' || entry.id === 'fusion') ? ' 🔒' : ''}
             {entry.id === 'quests' && headWaiting.length ? <em>{headWaiting.length}</em> : null}
             {entry.id === 'chat' && headRunning.length ? <em>{headRunning.length}</em> : null}
           </button>

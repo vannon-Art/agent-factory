@@ -181,7 +181,7 @@ function GithubSection() {
     }
   }
   const importGh = async () => {
-    if (await act(importGithubGh)) { setNote('gh-Sitzung wurde uebernommen.'); await load() }
+    if (await act(importGithubGh)) { setNote('gh-Sitzung wurde übernommen.'); await load() }
   }
   const disconnect = async () => {
     if (await act(logoutGithub)) { setNote('GitHub-Verbindung getrennt.'); await load() }
@@ -214,7 +214,7 @@ function GithubSection() {
         ) : (
           <>
             <button type="button" className="n-primary" disabled={busy || !status?.configured} onClick={() => void connectOauth()}>Mit GitHub verbinden</button>
-            <button type="button" className="n-ghost" disabled={busy || !status?.gh?.available} onClick={() => void importGh()}>gh-Sitzung uebernehmen</button>
+            <button type="button" className="n-ghost" disabled={busy || !status?.gh?.available} onClick={() => void importGh()}>gh-Sitzung übernehmen</button>
           </>
         )}
       </div>
