@@ -31,7 +31,7 @@ export function parseIssueUrl(input) {
 // Fehlerbehandlung. `trim: false` (Patch-Diff) und Zusatz-Env (temporarer
 // Index) bleiben Aufrufer-Sache und werden hier durchgereicht.
 export async function runGit(args, cwd, { allowFailure = false, timeoutMs = 120000, env = {}, trim = true } = {}) {
-  const result = await git(args, cwd, { allowFailure: true, timeoutMs, env, trim })
+  const result = await git(args, cwd, { allowFailure: true, timeoutMs, env })
   if (!result.ok && !allowFailure) {
     throw Object.assign(new Error(`git ${args.join(' ')} fehlgeschlagen: ${String(result.stderr || '').slice(0, 400)}`), {
       code: 'git_failed',

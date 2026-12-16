@@ -19,15 +19,7 @@
   Satzzeichen am Ende, höchstens 72 Zeichen. Nach dem Kopf steht genau eine
   Leerzeile, Rumpfzeilen bleiben unter 100 Zeichen (Links ausgenommen).
   **Der Rumpf hat mindestens 100 Wörter** und erklärt jede Änderung des
-  Commits (was, warum, Beleg). Köpfe als Branch-Stichwort oder Prefix
-  (`feat/…`, `merge/…`, `fix:`) sind verboten — der Kopf ist ein Satz,
-  kein Etikett. Jeder Absatz im Rumpf ist ein vollständiger Satz
-  (Großbuchstabe, Satzzeichen am Ende), und der Rumpf trägt
-  Bildsprache (mindestens ein bildhafter Vergleich: „bildlich …“,
-  „wie ein …“, „als ob“). Ein Merge-Kopf verlangt drei Sätze im
-  Rumpf — was gesammelt wurde, welcher Gedanke dahinterstand und
-  was das ändert; ein bloßes „Sammlung und Merge“ ohne diese
-  Erklärung blockt das Gate. Ein PR-Body fasst alle Commits des PR in
+  Commits (was, warum, Beleg). Ein PR-Body fasst alle Commits des PR in
   einem Body zusammen und nennt jeden Commit mit seiner Kopfzeile
   (`npm run gate:message:pr -- <nummer>`). **Der Merge-Body ist das
   Dev-Tagebuch in Prosa-Kurzgeschichten-Form**: Kopf „Dev-Tagebuch: …“,

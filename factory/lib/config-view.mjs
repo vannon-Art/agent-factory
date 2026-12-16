@@ -50,6 +50,7 @@ export function configView() {
       retired: p.retired,
       auth: p.auth,
       docs: p.docs,
+      keyUrl: p.keyUrl || null,
       notes: p.notes,
       // Die aufgeloeste Base, nicht das leere Custom-Template. Sonst geht die
       // eingegebene URL beim erneuten Oeffnen der Konfiguration verloren.

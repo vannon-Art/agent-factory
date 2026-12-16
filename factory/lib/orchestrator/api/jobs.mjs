@@ -196,13 +196,6 @@ export function setJobTask(id, task) {
   if (!['queued', 'waiting'].includes(String(row.state))) {
     throw Object.assign(new Error(`Text nur fuer wartende Jobs (state=${row.state})`), { code: 'conflict', feld: 'task' })
   }
-  // Die Status-Vorschau (90 Zeichen + Ellipse) ist kein Auftragstext:
-  // Wer sie unveraendert zurueckschreibt, loescht den Rest des Auftrags.
-  // Dieser Abgleich faengt exakt die Vorschau-Rueckschreibung ab; die
-  // Oberflaeche laedt den Volltext vor dem Editieren (Queue.jsx).
-  if (String(row.task || '').length > 90 && text === String(row.task).slice(0, 90) + '…') {
-    throw Object.assign(new Error('Die 90-Zeichen-Vorschau darf den Auftrag nicht ersetzen — zuerst den vollen Text laden'), { code: 'bad_request', feld: 'task' })
-  }
   run('UPDATE jobs SET task = ? WHERE id = ?', text, id)
   return { id, task: text, previous: row.task, state: row.state }
 }

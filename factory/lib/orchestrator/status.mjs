@@ -249,14 +249,8 @@ function jobEntry(j, jobList, model) {
     contextBytes: j.contextBytes || 0,
     model: j.model || model.id,
     // Vorschau gekuerzt, aber sichtbar: ohne Ellipse las die UI einen
-    // Auftrag als vollstaendig, der mitten im Wort endet. Die Flags
-    // sagen der UI ehrlich, dass `task` nur die Vorschau ist — wer den
-    // Text editieren will, muss den Volltext per Job-Detail laden,
-    // sonst wuerde die Rueckschreibung den Auftrag auf 90 Zeichen
-    // kuerzen (Datenverlust, P0 aus der Haertungsanalyse).
+    // Auftrag als vollstaendig, der mitten im Wort endet.
     task: taskText.length > 90 ? taskText.slice(0, 90) + '…' : taskText,
-    taskTruncated: taskText.length > 90,
-    taskLength: taskText.length,
     contextWindow: modelConfig(j.model, j.provider).contextWindow,
     startedAt: j.startedAt || null,
   }

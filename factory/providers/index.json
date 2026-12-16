@@ -32,6 +32,7 @@
     "maxTokens": 8192,
     "free": true,
     "docs": "https://build.nvidia.com",
+    "keyUrl": "https://build.nvidia.com/explore/discover",
     "notes": "Free Endpoint, ca. 40 RPM. /models kann oeffentlich antworten; der Chat-Call entscheidet.",
     "capabilities": {
       "profileVersion": 1,
@@ -104,6 +105,7 @@
     "maxTokens": 65536,
     "free": true,
     "docs": "https://wiki.agnes-ai.com/en/docs/faqs",
+    "keyUrl": "https://platform.agnes-ai.com",
     "notes": "Free/default: dynamisches RPM-Limit (public 30, real ~20), 512K Kontext und 65.5K Output bei agnes-2.5-flash. Flash-only: nur IDs im Muster agnes-<version>-flash sind Katalog-, Pool- und Battle-Pin-faehig; Pro-/Non-Flash-IDs werden abgelehnt. Bis zu zehn Keys pro Provider, kommagetrennt in AGNES_API_KEY (fuenf passen in einen Slot); AGNES_API_KEY_2 ist ein zweiter Slot fuer denselben Pool.",
     "capabilities": {
       "profileVersion": 1,
@@ -158,6 +160,7 @@
       "X-Title": "Agent Factory"
     },
     "docs": "https://openrouter.ai/docs/api/reference/limits",
+    "keyUrl": "https://openrouter.ai/keys",
     "notes": "Nur :free-Modelle nutzen. 20 RPM; 50 Requests/Tag ohne Guthaben, 1000/Tag ab 10 Credits.",
     "capabilities": {
       "profileVersion": 1,
@@ -209,6 +212,7 @@
     "maxTokens": 8192,
     "free": true,
     "docs": "https://console.groq.com/docs/rate-limits",
+    "keyUrl": "https://console.groq.com/keys",
     "notes": "Free: 30 RPM, 1000 Requests/Tag, 8000 TPM. Grosse Kontexte dadurch praktisch begrenzt.",
     "capabilities": {
       "profileVersion": 1,
@@ -260,6 +264,7 @@
     "maxTokens": 8192,
     "free": false,
     "docs": "https://docs.mistral.ai/api/",
+    "keyUrl": "https://console.mistral.ai/api-keys",
     "notes": "Kein Free-API-Zugang mehr: API-Keys brauchen aktivierte Abrechnung und Prepaid-Guthaben.",
     "capabilities": {
       "profileVersion": 1,
@@ -312,6 +317,7 @@
     "maxTokens": 8192,
     "free": true,
     "docs": "https://ai.google.dev/gemini-api/docs/openai",
+    "keyUrl": "https://aistudio.google.com/apikey",
     "notes": "Base-URL endet auf /v1beta/openai/, nicht /v1. Free-Limits sind projektabhaengig.",
     "capabilities": {
       "profileVersion": 1,
@@ -363,6 +369,7 @@
     "maxTokens": 8192,
     "free": false,
     "docs": "https://inference-docs.cerebras.ai/resources/openai",
+    "keyUrl": "https://cloud.cerebras.ai",
     "notes": "Kein dauerhaftes Free-Tier: 5 USD Trial-Credits, 30 Tage, Zahlungsmethode noetig.",
     "capabilities": {
       "profileVersion": 1,
@@ -467,6 +474,7 @@
     "maxTokens": 8192,
     "free": false,
     "docs": "https://docs.together.ai/docs/inference/openai-compatibility",
+    "keyUrl": "https://api.together.ai/settings/api-keys",
     "notes": "Kein Free-Trial; mindestens 15 USD Prepaid. Einzelne Modelle sind als Free-Endpoint markiert.",
     "capabilities": {
       "profileVersion": 1,
@@ -597,6 +605,7 @@
     "free": false,
     "allowAnyModel": true,
     "docs": "https://api.z.ai/api/paas/v4",
+    "keyUrl": "https://z.ai/manage-apikey/apikeys",
     "notes": "OpenAI-kompatibel. Base-URL aus ZAI_BASE_URL, Key aus ZAI_API_KEY (Overlay oder Prozess). Modell-IDs behauptet die Vorlage nicht: /models oder /api/config/models fuellen den Pool. Credentials nur an api.z.ai oder per ZAI_ALLOWED_HOSTS freigegebene Hosts.",
     "capabilities": {
       "profileVersion": 1,
@@ -640,6 +649,7 @@
     "free": false,
     "allowAnyModel": true,
     "docs": "https://inpherio.co.uk/v1",
+    "keyUrl": "https://inpherio.co.uk",
     "notes": "OpenAI-kompatibel. Base-URL aus INPHERIO_BASE_URL, Key aus INPHERIO_API_KEY. Keine Modell-IDs in der Vorlage; Discovery oder /api/config/models fuellt den Pool. Credentials nur an inpherio.co.uk oder per INPHERIO_ALLOWED_HOSTS freigegebene Hosts.",
     "capabilities": {
       "profileVersion": 1,
@@ -683,6 +693,7 @@
     "free": false,
     "allowAnyModel": true,
     "docs": "https://platform.openai.com/docs/api-reference/chat/create",
+    "keyUrl": "https://platform.openai.com/api-keys",
     "notes": "Base-URL inkl. Versionspfad (meist /v1) und exakte Modell-ID eintragen.",
     "capabilities": {
       "profileVersion": 1,

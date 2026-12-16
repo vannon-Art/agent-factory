@@ -108,6 +108,10 @@ export function providerStatus() {
       retired: p.retired,
       auth: p.auth,
       docs: p.docs,
+      // Direkter Link zur Key-Seite des Anbieters (Template `keyUrl`): die
+      // Uebersicht zeigt ihn nur, wenn der Anbieter ihn deklariert hat —
+      // kein erfundener Link fuer lokale Endpunkte ohne Key-Seite.
+      keyUrl: p.keyUrl || null,
       notes: p.notes,
       // Die Anzeige nennt die URL, die der Router tatsaechlich nutzt: Overlay
       // und FACTORY_BASE_URL eingeschlossen. Die Vorlage ist nur der Fallback.

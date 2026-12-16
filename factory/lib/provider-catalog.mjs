@@ -203,6 +203,9 @@ function load() {
         rpmLimit: Number(p.rpmLimit) || 0,
         capabilities: p.capabilities && typeof p.capabilities === 'object' ? p.capabilities : {},
         docs: p.docs || '',
+        // Direkte Key-Seite des Anbieters fuer die Uebersicht; leer heisst:
+        // kein Link anzeigen, nie einen erfinden.
+        keyUrl: typeof p.keyUrl === 'string' ? p.keyUrl : '',
         notes: p.notes || '',
         retired: Boolean(p.retired),
         allowAnyModel: Boolean(p.allowAnyModel),

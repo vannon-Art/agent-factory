@@ -9,7 +9,7 @@ import {
   checkBranch, checkFullName, repoSlug, worktreeSlug, assertInside, REPOS_ROOT,
 } from './store.mjs'
 import { createPullRequest as githubCreatePullRequest, listPulls, repoInfo } from './api.mjs'
-import { badRequest, conflict } from '../domain/errors.mjs'
+import { conflict } from '../domain/errors.mjs'
 import { git, gitAuthArgs } from './git.mjs'
 import { ensureFactoryBranch } from './push.mjs'
 
@@ -133,13 +133,7 @@ export async function ensureRepoByName(fullName, { root, allowFileUrls = false }
   } catch (error) {
     await rm(staging, { recursive: true, force: true })
     const detail = String(error?.stderr || error?.message || error).slice(0, 400)
-    const message = `Repository konnte nicht geklont werden: ${name} (${detail})${token ? '' : ' Bei privaten Repos ist eine GitHub-Verbindung oder ein Token erforderlich.'}`
-    // Ein Git-404 ist ein Eingabefehler am Repo-Feld (unbekanntes Repo),
-    // kein Konflikt im Systemzustand: Die Aufrufer (Job-Enqueue) melden
-    // genau das als bad_request mit feld=repo. Netz- und Auth-Fehler
-    // bleiben ehrlich conflict.
-    if (/not found/i.test(detail)) throw Object.assign(badRequest(message), { feld: 'repo' })
-    throw conflict(message)
+    throw conflict(`Repository konnte nicht geklont werden: ${name} (${detail})${token ? '' : ' Bei privaten Repos ist eine GitHub-Verbindung oder ein Token erforderlich.'}`)
   }
   const branch = await git(['rev-parse', '--abbrev-ref', 'HEAD'], localPath, { allowFailure: true, timeoutMs: 10000 })
   const defaultBranch = branch.ok && branch.stdout ? branch.stdout : 'main'

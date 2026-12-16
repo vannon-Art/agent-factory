@@ -21,6 +21,7 @@ manuelle Modelle als Overlay, die UI zeigt beide Quellen.
 | `maxTokens` | providerabhängiges `max_tokens` |
 | `free` | Free-Tier-Hinweis; keine Garantie über Kontingente |
 | `docs` | Doku-URL des Providers |
+| `keyUrl` | direkte Key-Seite des Anbieters (optional); die UI zeigt sie als „Key holen“, fehlt sie, wird kein Link erfunden |
 | `notes` | ehrlicher Hinweis zu Limits, Trial oder Retirement |
 
 ## Capability-Profil (`capabilities`)
