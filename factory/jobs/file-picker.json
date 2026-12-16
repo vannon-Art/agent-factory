@@ -1,0 +1,5 @@
+{
+  "role": "file-picker",
+  "task": "Ordne die Aufgabe den tragenden Dateien zu, mit Aenderungsrisiko. Nur lesen.",
+  "context": "Aufgabe: <Vorhaben>"
+}

@@ -1,0 +1,74 @@
+#!/bin/sh
+# Pre-Push: erst das Eskalations-Gate (mechanisch, ohne LLM), dann das
+# Nachrichten-Pflichtgate ueber den zu pushenden Bereich, dann nur eine
+# Syntaxprüfung der geänderten .mjs/.js-Dateien. Die echten Suiten laufen
+# in der CI (`.github/workflows/ci.yml`).
+#
+# Wer lokal doch einen Scope-Lauf will: `npm test`.
+# Wer das volle Gate will: `npm run test:full`.
+set -e
+node factory/tools/commit-gate.mjs
+
+# Nachrichten-Pflichtgate: jeder Commit im Push-Bereich braucht einen
+# 100-Woerter-Body; Merge-Commits brauchen das Tagebuch (PR- und
+# Commit-Bodies woertlich). Basis ist der Upstream des Zweigs, sonst
+# origin/main — dieselbe Basis wie unten fuer die Syntaxpruefung.
+msg_base=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null || echo '')
+if [ -n "$msg_base" ]; then
+  msg_base=$(git merge-base HEAD "$msg_base" 2>/dev/null || echo '')
+fi
+if [ -z "$msg_base" ]; then
+  msg_base=$(git merge-base HEAD origin/main 2>/dev/null || echo '')
+fi
+if [ -n "$msg_base" ]; then
+  node factory/tools/message-gate.mjs --range "$msg_base..HEAD" || exit 1
+fi
+
+# Kein Zuwachs auf main von einem fremden Zweig: jeder Commit kommt ueber den
+# Sammelzweig (`FACTORY_SAMMEL_BRANCH`, Standard `sammel`). Git reicht die
+# gepushten Refs auf stdin herein.
+sammel="${FACTORY_SAMMEL_BRANCH:-sammel}"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main)
+      if [ "$local_sha" = "0000000000000000000000000000000000000000" ]; then
+        continue
+      fi
+      head_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo '')
+      if [ "$head_branch" != "$sammel" ]; then
+        echo "PRE-PUSH: nach main geht es nur ueber den Sammelzweig $sammel (jetzt: ${head_branch:-unbekannt})." >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+
+# Basis ist der echte Upstream des Branches. Der Name des Remotes ist nicht
+# festgelegt (origin, gitlab, ...), und ein geratener Name fällt still auf
+# HEAD~1 zurück — dann prüft der Hook nur den letzten Commit.
+base=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null || echo '')
+if [ -n "$base" ]; then
+  base=$(git merge-base HEAD "$base" 2>/dev/null || echo '')
+fi
+if [ -z "$base" ]; then
+  base=$(git merge-base HEAD origin/main 2>/dev/null \
+    || git merge-base HEAD gitlab/main 2>/dev/null \
+    || git rev-parse HEAD~1 2>/dev/null \
+    || echo '')
+fi
+if [ -z "$base" ]; then
+  exit 0
+fi
+
+files=$(git diff --name-only "$base" -- '*.mjs' '*.js' 2>/dev/null | tr '\n' ' ')
+if [ -z "$files" ]; then
+  exit 0
+fi
+
+for f in $files; do
+  if [ -f "$f" ]; then
+    node --check "$f" || exit 1
+  fi
+done
+
+exit 0

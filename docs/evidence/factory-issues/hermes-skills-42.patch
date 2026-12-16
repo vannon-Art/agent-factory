@@ -1,0 +1,73 @@
+diff --git a/tests/test_backup_verify.py b/tests/test_backup_verify.py
+new file mode 100644
+index 0000000..23fa0f3
+--- /dev/null
++++ b/tests/test_backup_verify.py
+@@ -0,0 +1,67 @@
++#!/usr/bin/env python3
++"""Tests for devops/backup-verifier/scripts/backup_verify.py.
++Standard library only: python3 -m unittest discover -s tests -v"""
++import io, os, subprocess, sys, tarfile, tempfile, unittest
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++BV = os.path.join(ROOT, 'devops', 'backup-verifier', 'scripts', 'backup_verify.py')
++PY = sys.executable
++
++
++def run(*args, ok=(0,)):
++    p = subprocess.run([PY, BV, *args], capture_output=True, text=True,
++                       cwd=ROOT, env=dict(os.environ, PYTHONIOENCODING='utf-8'))
++    if p.returncode not in ok:
++        raise AssertionError(
++            f'backup_verify.py exited {p.returncode}\n{p.stdout}\n{p.stderr}')
++    return p.stdout
++
++
++def _make_tar_gz(directory, name, payload_size=2048):
++    """Erzeugt ein gueltiges .tar.gz mit einem zufaelligen Payload (> min-size 1024 B)."""
++    path = os.path.join(directory, name)
++    with tarfile.open(path, 'w:gz') as tf:
++        payload = os.urandom(payload_size)
++        info = tarfile.TarInfo('data.bin')
++        info.size = len(payload)
++        tf.addfile(info, io.BytesIO(payload))
++    return path
++
++
++class BackupVerify(unittest.TestCase):
++    def test_valid_backup_exits_zero(self):
++        """Normalfall: gueltiges tar.gz > min-size (1024 B) → exit 0, Result: OK."""
++        with tempfile.TemporaryDirectory() as d:
++            backup = _make_tar_gz(d, 'backup.tar.gz')
++            out = run(backup)
++            self.assertIn('Result: OK', out)
++
++    def test_no_target_exits_two(self):
++        """Kein Target-Argument → argparse-Fehler auf stderr → exit 2."""
++        p = subprocess.run([PY, BV], capture_output=True, text=True,
++                           cwd=ROOT, env=dict(os.environ, PYTHONIOENCODING='utf-8'))
++        self.assertEqual(p.returncode, 2)
++        self.assertIn('target is required', p.stderr)
++
++    def test_missing_pattern_fails(self):
++        """Glob-Pattern ohne Treffer → exit 2, Meldung 'no backup file found'."""
++        with tempfile.TemporaryDirectory() as d:
++            out = run(os.path.join(d, 'nonexistent-*.tar.gz'), ok=(2,))
++            self.assertIn('no backup file found', out)
++
++    def test_corrupted_tar_gz_fails(self):
++        """Randfall: abgeschnitten (truncated) tar.gz → Integrity-FAIL → exit 2."""
++        with tempfile.TemporaryDirectory() as d:
++            good = _make_tar_gz(d, 'good.tar.gz')
++            with open(good, 'rb') as f:
++                blob = f.read()
++            bad = os.path.join(d, 'bad.tar.gz')
++            with open(bad, 'wb') as f:
++                f.write(blob[:len(blob) // 2])
++            out = run(bad, ok=(2,))
++            self.assertIn('integrity', out)
++            self.assertIn('FAIL', out)
++
++
++if __name__ == '__main__':
++    unittest.main()

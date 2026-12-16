@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "schema": "./schemas/project.v1.schema.json",
+  "catalog": {
+    "version": 1,
+    "allowedStatus": "keine-liste",
+    "boardStates": ["done"]
+  }
+}

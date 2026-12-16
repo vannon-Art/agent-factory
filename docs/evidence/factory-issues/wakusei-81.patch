@@ -1,0 +1,136 @@
+diff --git a/packages/wakusei/src/merge/index.test.ts b/packages/wakusei/src/merge/index.test.ts
+index cda9718..982bfef 100644
+--- a/packages/wakusei/src/merge/index.test.ts
++++ b/packages/wakusei/src/merge/index.test.ts
+@@ -450,6 +450,54 @@ export const listPosts=os.route({method:'GET',path:'/posts'}).handler(async({inp
+ })
+ `)
+   })
++
++  it('keeps an expression-bodied arrow handler on regeneration', () => {
++    const existing = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++import {readA} from '../a.js'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({id:z.string()})).handler(async()=>readA())
++`
++    const generated = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({})).handler(async({input})=>{})
++`
++    const first = mergeProcedureFile(existing, generated)
++    expect(first).toBe(
++      "import {os} from '@orpc/server'\n" +
++        "import * as z from 'zod/v4'\n" +
++        "import {readA} from '../a.js'\n" +
++        '\n' +
++        "export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({})).handler(async()=>readA())\n",
++    )
++    // the second merge changes nothing
++    expect(mergeProcedureFile(first, generated)).toBe(first)
++  })
++
++  it('keeps a named handler reference on regeneration', () => {
++    const existing = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++import {myHandler} from '../handlers.js'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({id:z.string()})).handler(myHandler)
++`
++    const generated = `import {os} from '@orpc/server'
++import * as z from 'zod/v4'
++
++export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({})).handler(async({input})=>{})
++`
++    const first = mergeProcedureFile(existing, generated)
++    expect(first).toBe(
++      "import {os} from '@orpc/server'\n" +
++        "import * as z from 'zod/v4'\n" +
++        "import {myHandler} from '../handlers.js'\n" +
++        '\n' +
++        "export const getPet=os.route({method:'GET',path:'/pets'}).input(z.object({})).handler(myHandler)\n",
++    )
++    // the second merge changes nothing
++    expect(mergeProcedureFile(first, generated)).toBe(first)
++  })
+ })
+ 
+ describe('procedureNames', () => {
+diff --git a/packages/wakusei/src/merge/index.ts b/packages/wakusei/src/merge/index.ts
+index 87f345a..8edc80a 100644
+--- a/packages/wakusei/src/merge/index.ts
++++ b/packages/wakusei/src/merge/index.ts
+@@ -56,7 +56,14 @@ type ChainCall = {
+ }
+ 
+ type Customization = {
++  /**
++   * The user's handler body as text: the function block for block-bodied handlers, or,
++   * for an expression-bodied arrow or a named handler reference (`handlerArgWhole`),
++   * the whole `.handler(...)` argument.
++   */
+   readonly handlerBody: string
++  /** `handlerBody` is the whole handler argument, not just a function block. */
++  readonly handlerArgWhole: boolean
+   /** `.use(...)` calls, each with the generated call it stood before. */
+   readonly useNodes: readonly { readonly text: string; readonly beforeMethod: string }[]
+   /** Whatever follows `.handler(...)` (`.callable()`, `.actionable()`, …). */
+@@ -156,8 +163,29 @@ function extractCustomization(source: Source, procedure: Procedure): Customizati
+   const postHandler =
+     handlerCall === undefined ? '' : code.slice(handlerCall.end, procedure.statement.end).trimEnd()
+   const body = handlerBodyOf(handlerCall)
++  const handlerArg = handlerCall?.arguments[0]
++  let handlerBody = '{}'
++  let handlerArgWhole = false
++  if (body !== undefined) {
++    handlerBody = textOf(code, body)
++  } else if (handlerArg !== undefined) {
++    // An expression-bodied arrow (.handler(async () => readA())) or a named reference
++    // (.handler(myHandler)) has no block to splice; the whole argument is user code.
++    // An empty expression arrow is a stub, though.
++    const emptyArrow =
++      handlerArg.type === 'ArrowFunctionExpression' &&
++      handlerArg.body.type === 'BlockStatement' &&
++      handlerArg.body.body.length === 0
++    if (emptyArrow) {
++      handlerBody = '{}'
++    } else {
++      handlerBody = textOf(code, handlerArg)
++    }
++    handlerArgWhole = true
++  }
+   return {
+-    handlerBody: body === undefined ? '{}' : textOf(code, body),
++    handlerBody,
++    handlerArgWhole,
+     useNodes,
+     postHandler,
+   }
+@@ -185,9 +213,15 @@ function mergeChain(source: Source, procedure: Procedure, custom: Customization)
+     const pos = callee.property.start - 1 - start
+     return [{ start: pos, end: pos, insert: useNode.text }]
+   })
+-  const body = isStubBody(custom.handlerBody)
+-    ? undefined
+-    : handlerBodyOf(findCall(procedure, 'handler'))
++  const handlerCall = findCall(procedure, 'handler')
++  // A whole-argument customization replaces the generated handler's argument; a block
++  // customization replaces the function block only.
++  const body =
++    isStubBody(custom.handlerBody) || handlerCall === undefined
++      ? undefined
++      : custom.handlerArgWhole
++        ? handlerCall.arguments[0]
++        : handlerBodyOf(handlerCall)
+   const replacements = [
+     ...useInsertions,
+     ...(body === undefined
+@@ -391,6 +425,7 @@ function statementKey(source: Source, statement: Program['body'][number]) {
+ function isSameCustomization(a: Customization, b: Customization) {
+   return (
+     a.handlerBody === b.handlerBody &&
++    a.handlerArgWhole === b.handlerArgWhole &&
+     a.postHandler === b.postHandler &&
+     a.useNodes.length === b.useNodes.length &&
+     a.useNodes.every(

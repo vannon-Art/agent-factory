@@ -1,0 +1,5 @@
+{
+  "role": "main",
+  "task": "Pruefe den Systemzustand als Maintainer: Befund, Risiko, naechster Schritt. Keine Umsetzung ohne Auftrag.",
+  "context": "Bereich: <Satz>\nLetzter Stand: <Satz>"
+}
