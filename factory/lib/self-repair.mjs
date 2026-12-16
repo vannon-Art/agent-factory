@@ -10,11 +10,7 @@ import { MANAGER_ROLES, dispatchJobs } from './dispatch.mjs'
 import { enqueue } from './job-queue.mjs'
 import { HIERARCHY, RELEASE_SCOPES, WRITE_ROLES, isFailedJob, isOpenJob } from './domain/hierarchy.mjs'
 import { blockingFindings } from './domain/contract.mjs'
-import { trace } from './trace.mjs'; import { config } from './store.mjs'
-import { getWorkspace } from './workspaces.mjs'; import { requestPermission } from './factory-tool.mjs'
-import { hasWorkCapability } from './capabilities.mjs'
-
-export { runApprovedTest } from './self-repair/test-exec.mjs'
+import { trace } from './trace.mjs'; import { config } from './store.mjs'; import { getWorkspace } from './workspaces.mjs'; import { requestPermission } from './factory-tool.mjs'; import { hasWorkCapability } from './capabilities.mjs'; export { runApprovedTest } from './self-repair/test-exec.mjs'
 
 // Der Sweep fragt alle 30 s nach offenen Jobs; ein und dieselbe ausstehende
 // Freigabe darf nicht alle 30 s denselben Trace schreiben. Live gesehen:
@@ -342,13 +338,16 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
 // kam nie an die Reihe (live an continuation.approval_pending gesehen).
 // Das Limit zaehlt jetzt echte Spawns, nicht gepruefte Kandidaten.
 export async function sweepOpenContinuations({ limit = 3 } = {}) {
-  let queued = 0
-  const hits = mapStores(() => all(
+  let queued = 0; const hits = mapStores(() => all(
+    // Neueste zuerst, Erledigtes per SQL ausgeschlossen: Sonst liest jeder Takt dieselben
+    // aeltesten Kandidaten (ASC + LIMIT-Fenster) und frische Fehlschlaege verhungern.
     `SELECT id FROM jobs
-     WHERE (state = 'blocked' AND exit = 96)
+     WHERE ((state = 'blocked' AND exit = 96)
         OR (state = 'complete_with_errors' AND exit = 96)
-        OR (state IN ('failed', 'complete_with_errors') AND exit IN (95, 88) AND contract_error IS NOT NULL AND contract_error != '')
-     ORDER BY created_at ASC LIMIT ?`,
+        OR (state IN ('failed', 'complete_with_errors') AND exit IN (95, 88) AND contract_error IS NOT NULL AND contract_error != ''))
+       AND NOT EXISTS (SELECT 1 FROM jobs s WHERE s.replaces_job_id = jobs.id AND s.state IN ('complete', 'complete_with_warnings', 'queued', 'running', 'waiting'))
+       AND (SELECT COUNT(*) FROM jobs f WHERE f.replaces_job_id = jobs.id AND f.state IN ('failed', 'blocked', 'cancelled', 'complete_with_errors', 'retired')) < 3
+     ORDER BY created_at DESC LIMIT ?`,
     Math.max(50, limit * 10),
   ))
   for (const hit of hits) {

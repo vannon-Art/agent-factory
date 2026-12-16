@@ -526,7 +526,7 @@
 "factory/lib/runtime-metrics.mjs","factory/lib","2020","52","mjs","Was die Runtime ueber sich selbst weiss: Speicher, Uptime, Event-Loop-Lag."
 "factory/lib/scoring/ledger.mjs","factory/lib","9641","248","mjs","Score-Ledger: die persistierte Zeile ist aus den Job-Ergebnissen abgeleitet."
 "factory/lib/scoring/weights.mjs","factory/lib","1712","45","mjs","Gewichte je Scope: die persistierte Zeile ist ein Override, keine Kopie der"
-"factory/lib/self-repair.mjs","factory/lib","21903","399","mjs","Selbstreparatur ist eine explizite, freigabepflichtige Faehigkeit. Kein"
+"factory/lib/self-repair.mjs","factory/lib","22414","398","mjs","Selbstreparatur ist eine explizite, freigabepflichtige Faehigkeit. Kein"
 "factory/lib/self-repair/test-exec.mjs","factory/lib","7211","182","mjs","Test-Sandbox der Selbstreparatur: `run_test` prueft nur feste"
 "factory/lib/session-repo.mjs","factory/lib","1110","39","mjs","Sessions sind der persistente Rahmen fuer einen Schwarmlauf: Projekt, Name,"
 "factory/lib/session/digest.mjs","factory/lib","7725","173","mjs","Der Session-Digest: was vom gespeicherten Kontext in den Prompt passt, was"
