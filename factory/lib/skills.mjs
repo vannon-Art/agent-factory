@@ -71,3 +71,12 @@ export {
   SPECIALIZATION_CATALOGS,
   detectWorkSpecialization,
 } from './skills/specializations.mjs'
+
+export {
+  importSkillPackage,
+  listPackages,
+  packageById,
+  packageGuidanceForTask,
+} from './skills/importer.mjs'
+
+export { registerRuntimeModule, dynamicSkillIds } from './skills/runtime/index.mjs'

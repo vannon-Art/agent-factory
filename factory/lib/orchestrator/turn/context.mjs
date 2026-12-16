@@ -161,6 +161,13 @@ async function injectTurnSkills(turn) {
   const { job, agent } = turn
   const skillInjection = matchAndInjectSkillsForJob(job, agent.id)
   turn.skillInjection = skillInjection
+  for (const pkg of skillInjection.packages || []) {
+    await trace('skill.package_activated', {
+      jobId: job.id, agentId: agent.id, role: job.role,
+      packageId: pkg.id, packageName: pkg.name, version: pkg.version, kind: pkg.kind,
+      summary: `Skill-Paket aktiviert: ${pkg.name} (${pkg.version})`,
+    })
+  }
   if (!skillInjection.activations.length) return
   job.activatedSkills = skillInjection.activations
   for (const activation of skillInjection.activations) {

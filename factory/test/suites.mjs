@@ -176,6 +176,7 @@ export const NATIVE_SUITES = [
   //     separiert: der Live-HTTP-Block startet einen Daemon und verliert ihn
   //     auf einem langsamen Windows-Host unter Pool-Last (kein Testfehler).
   { key: 'progression', script: 'progression.mjs', estMs: 38900, separated: true },
+  { key: 'skillPackages', script: 'skill-packages.mjs', estMs: 30000 },
   // Reasoning: keine Heuristik ohne Ledger, keine Stichprobe aus laufenden
   // Jobs, kein `reasoning_effort` an Modellen ohne Capability. Kein Netz.
   //     07.12.2026 nachgemessen: 14 Pruefungen, unter 400 ms.

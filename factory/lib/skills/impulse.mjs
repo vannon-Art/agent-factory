@@ -10,6 +10,7 @@ import { detectWorkSpecialization } from './specializations.mjs'
 import { hydrateSkillRow, hydrateImpulseRow, findFusionCandidates, performFusionTx, compactAgentSlots, recipeForPair, addXpToSkillRow } from './fusion.mjs'
 import { sanitizeAnimationSpec, defaultAnimationSpecForDomain, sanitizeSkillDirective, sanitizeSkillPromptLabel } from './sanitize.mjs'
 import { skillStepsView } from './steps.mjs'
+import { listPackages } from './importer.mjs'
 export function resolveAgentForWork(jobAgentId, role) {
   if (jobAgentId) {
     const exact = get('SELECT id, role FROM agents WHERE id = ?', jobAgentId)
@@ -300,10 +301,8 @@ export function buildSkillPoolView(agentId, role, agentLevel = 1) {
   const workMetrics = computeAgentWorkMetrics(agentId, role)
   const comboStats = listAgentComboStats(agentId, 6)
 
-  const recentImpulses = all(
-    'SELECT * FROM skill_impulses WHERE agent_id = ? ORDER BY created_at DESC, id DESC LIMIT 12',
-    agentId,
-  ).map(hydrateImpulseRow)
+  const recentImpulses = all('SELECT * FROM skill_impulses WHERE agent_id = ? ORDER BY created_at DESC, id DESC LIMIT 12', agentId)
+    .map(hydrateImpulseRow)
   const specialization = workMetrics.specialization || detectWorkSpecialization({ role })?.id || ''
 
   return {
@@ -319,6 +318,7 @@ export function buildSkillPoolView(agentId, role, agentLevel = 1) {
     skillFrequencyBoost: workMetrics.skillFrequencyBoost || 1,
     comboStats,
     preferredDirections: roleAffinity(role).preferred.map((d) => ({ id: d, label: DOMAIN_META[d]?.label || d, short: DOMAIN_META[d]?.short || d, icon: DOMAIN_META[d]?.icon || '◆' })),
+    packages: listPackages({ status: 'active' }).map((p) => ({ id: p.id, name: p.name, version: p.version, kind: p.kind, source: p.source, trust: p.trust })),
     skills,
     fusionCandidates,
     recentImpulses,

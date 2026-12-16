@@ -312,4 +312,23 @@ export const SKILLS_SQL = `
   CREATE INDEX IF NOT EXISTS skill_step_runs_job ON skill_step_runs(job_id);
   CREATE INDEX IF NOT EXISTS skill_step_runs_step ON skill_step_runs(step_id, created_at);
 
+  -- Skill-Pakete (Library): versionierte, importierte oder Factory-eigene
+  -- Skill-Module. KEINE Progressionsdaten — agent_skills bleibt die einzige
+  -- Wahrheit fuer Agentenfaehigkeiten (§6: Library != Progression).
+  CREATE TABLE IF NOT EXISTS skill_packages (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    version TEXT NOT NULL DEFAULT '0.0.0',
+    kind TEXT NOT NULL DEFAULT 'guidance',
+    source TEXT NOT NULL DEFAULT 'import',
+    origin_path TEXT NOT NULL DEFAULT '',
+    content_hash TEXT NOT NULL DEFAULT '',
+    trust TEXT NOT NULL DEFAULT 'unknown',
+    status TEXT NOT NULL DEFAULT 'active',
+    manifest_json TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS skill_packages_status ON skill_packages(status, kind);
+
 `

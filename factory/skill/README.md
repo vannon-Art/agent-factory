@@ -1,9 +1,9 @@
 # Context Forge – Skill-Sammlung
-Diese Sammlung besteht aus wiederverwendbaren Markdown-Prompts. Ein Skill ist kein Plugin und kein eigenes Laufzeitsystem.
+Diese Sammlung besteht aus wiederverwendbaren Markdown-Prompts. Diese Dateien sind die Guidance-Module der Skill-Pakete; ausführbare Module, Validatoren, Schemas und Referenzen liegen daneben (siehe `factory/lib/skills/package-model.mjs`).
 
 ## Verwendung
 
-Eine Rolle nennt ihre Skills fest in der ersten Zeile `SKILLS:` und enthält an der Stelle, an der sie wirken sollen, den Platzhalter `{{"Skillinhalt"}}`. Die Runtime liest genau die dort genannten Dateien und ersetzt den Platzhalter durch deren vollständigen Inhalt. Der Agent wählt, lädt oder ersetzt keine Skills.
+Eine Rolle nennt ihre Skills fest in der ersten Zeile `SKILLS:` und enthält an der Stelle, an der sie wirken sollen, den Platzhalter `{{"Skillinhalt"}}`. Die Runtime liest genau die dort genannten Dateien und ersetzt den Platzhalter durch deren vollständigen Inhalt. Daneben wirkt die dynamische Auswahl: `match.mjs` aktiviert gelernte Agenten-Skills je Aufgabe, und importierte Skill-Pakete (Library in `skill_packages`, Importer `factory/lib/skills/importer.mjs`) bringen ihre Guidance per Trigger in denselben Injektionspfad. Ausführbare Paket-Module löst der Resolver (`factory/lib/skills/runtime/resolver.mjs`) als `<paket>:<entrypoint>` auf — die 19 statischen Builtins bleiben unverändert registriert.
 
 Beispiel im Rollenprompt:
 
@@ -15,7 +15,7 @@ SKILLS: skill/paths-only.md, skill/output-contract.md
 Du bist ...
 ```
 
-Die Runtime entfernt die `SKILLS:`-Zeile aus dem Prompt und injiziert den Inhalt direkt an der Platzhalterstelle. Fehlt der Platzhalter, wird der Skillinhalt vor den Rollenprompt gesetzt. Es gibt keinen Resolver, keine Skill-Abhängigkeiten und keine dynamische Skill-Auswahl; Einzelaufruf und Pipeline benutzen denselben Pfad.
+Die Runtime entfernt die `SKILLS:`-Zeile aus dem Prompt und injiziert den Inhalt direkt an der Platzhalterstelle. Fehlt der Platzhalter, wird der Skillinhalt vor den Rollenprompt gesetzt. Skill-Abhängigkeiten deklariert ein Paket im Manifest (`dependsOn`); der Resolver prüft sie bei jeder Ausführung und blockiert benannt, was fehlt oder inkompatibel ist. Einzelaufruf und Pipeline benutzen denselben Pfad.
 
 ## Enthaltene Skills
 

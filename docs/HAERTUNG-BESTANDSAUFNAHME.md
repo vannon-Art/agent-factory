@@ -259,3 +259,25 @@ Tokenzahlen je nach Schema/Version unterschiedlich ausgewiesen.
   wiederholen, und die Pool-Sicht meldet je Schritt den
   juengsten Zustand in die Charakter-Karte. Gacha und Coins
   bleiben optionale Rekrutierung ohne Arbeits-Gate.
+- **Unified Skill Architecture (gebaut 2026-12-16)**: Ein
+  kanonisches Paket-Modell (Guidance, Scripts, Validatoren,
+  Schemas, Referenzen, Subskills in `package-model.mjs`),
+  versionierte Library (`skill_packages` — keine Progression
+  darin, `agent_skills` bleibt die einzige Fähigkeits-Wahrheit),
+  Importer für den Agent-Skills-Standard, Factory-Markdown und
+  YAML/JSON-Manifeste (`factory.skill.yaml|json`, fehlt eines,
+  wird es synthetisiert), dynamischer Resolver
+  (`runtime/resolver.mjs`): `<paket>:<entrypoint>` im
+  Subprozess mit geleerter Umgebung, Timeout und
+  Input/Output-Schema (Teilmenge — Unbekanntes wird blockiert
+  statt still passiert), Abhängigkeitsprüfung je Lauf,
+  Blueprint-Ausführung und Resume unverändert weiterverwendet,
+  die 19 Builtins unverändert. Paket-Guidance kommt per
+  Trigger in die bestehende Injektion (Trace
+  `skill.package_activated`), die Pool-Sicht zeigt den
+  Paket-Katalog getrennt von den Agenten-Skills. Grenzen
+  ehrlich benannt: Subprozess-Isolation ist keine Sandbox
+  (Env-Leerung, Timeout, Pfad-Guard), der YAML-Parser ist eine
+  benannte Untermenge, und ein manueller Auswahl-Dialog für
+  Pakete in der UI fehlt noch (Katalog vorhanden, Auswahl
+  läuft über Trigger im Manifest).

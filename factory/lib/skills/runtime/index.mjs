@@ -24,6 +24,7 @@ import * as gitIntegrationOrder from './git-integration-order.mjs'
 import * as gitRebaseSafety from './git-rebase-safety.mjs'
 import * as factoryDaemon from './factory-daemon.mjs'
 import { violation } from './_shared.mjs'
+import { findDynamicModule, hasInMemoryModule, runDynamicModule } from './resolver.mjs'
 
 export const SKILL_SCRIPTS = Object.freeze({
   'paths-only': pathsOnly,
@@ -49,6 +50,11 @@ export const SKILL_SCRIPTS = Object.freeze({
 
 export const SKILL_IDS = Object.freeze(Object.keys(SKILL_SCRIPTS))
 
+// Dynamische Registrierung ohne Aenderung dieser statischen Liste:
+// Paket-Module aus der Library und explizit registrierte Runner.
+// SKILL_IDS bleibt die unveraenderte Basis (19 Builtins).
+export { registerRuntimeModule, dynamicSkillIds } from './resolver.mjs'
+
 /**
  * `skill/paths-only.md`, `factory/skill/paths-only.md`, `paths-only.md`,
  * `skill/factory-daemon/SKILL.md` und `paths-only` ergeben dieselbe ID.
@@ -69,6 +75,11 @@ export function skillIdFromRef(ref) {
     const folder = segments[segments.length - 2]
     if (SKILL_SCRIPTS[folder]) return folder
   }
+  // Dynamische Paket-Module (`<paket>:<entrypoint>`) aus der Library —
+  // erst nach allen statischen Formen, damit alte Referenzen exakt
+  // gleich aufgeloest werden wie bisher. Kein DB-Zugriff ohne Paket.
+  const rawRef = String(ref || '').trim()
+  if (findDynamicModule(rawRef) || hasInMemoryModule(rawRef)) return rawRef
   return null
 }
 
@@ -91,6 +102,10 @@ export function runSkill(ref, input = {}) {
   }
   const script = SKILL_SCRIPTS[id]
   if (!script || typeof script.run !== 'function') {
+    // Dynamisches Paket-Modul: wird asynchron im Subprozess ausgefuehrt
+    // (Resolver). Aufrufer, die synchron lesen (runSkillSet), erhalten
+    // dort einen benannten Verstoss statt eines halbfertigen Ergebnisses.
+    if (findDynamicModule(id) || hasInMemoryModule(id)) return runDynamicModule(id, input)
     return {
       status: 'invalid_output',
       ok: false,
@@ -110,6 +125,12 @@ export function runSkillSet(refs, input = {}) {
   const violations = []
   for (const ref of list) {
     const output = runSkill(ref, input)
+    if (output && typeof output.then === 'function') {
+      const dynId = skillIdFromRef(ref)
+      results.push({ ref: String(ref || ''), id: dynId, ok: false, output: null })
+      violations.push(violation(dynId || 'skill-runtime', 'async_module_in_sync_set', `${ref} ist ein dynamisches Paket-Modul und braucht die Blueprint-Ausführung (await)`))
+      continue
+    }
     results.push({ ref: String(ref || ''), id: output.id || skillIdFromRef(ref), ok: output.ok === true, output })
     for (const entry of Array.isArray(output.violations) ? output.violations : []) violations.push(entry)
   }

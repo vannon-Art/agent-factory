@@ -104,7 +104,7 @@ export const AREAS = Object.freeze({
     // `factory/skill/` sind die Markdown-Anleitungen; die Laufzeit-Skripte
     // lesen sie als Eingabe. Ein Tippfehler dort ist ein Skill-Fehler.
     prefixes: ['factory/lib/skills', 'factory/lib/guild.mjs', 'factory/lib/guild/', 'factory/lib/progression/', 'factory/lib/progression.mjs', 'factory/lib/progression/coins.mjs', 'factory/lib/autonomy.mjs', 'factory/lib/relation', 'factory/lib/project-intelligence/', 'factory/lib/habit-patterns.mjs', 'factory/lib/gacha.mjs', 'factory/lib/skill-quality.mjs', 'factory/lib/skill-telemetry.mjs', 'skill/', 'factory/skill/'],
-    suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'autonomy', 'skillQuality', 'skillScripts', 'rankingQualityRisk', 'rankingCostRisk'],
+    suites: ['skills', 'skillsFusion', 'skillsSpecialization', 'guild', 'relation', 'progression', 'skillPackages', 'autonomy', 'skillQuality', 'skillScripts', 'rankingQualityRisk', 'rankingCostRisk'],
   },
   analytics: {
     prefixes: ['factory/lib/analytics/', 'factory/lib/scoring/', 'factory/lib/review-', 'factory/lib/run-summary.mjs', 'factory/bench/', 'factory/benchmark-live.mjs', 'factory/benchmark-runtime.mjs', 'factory/benchmark-', 'factory/report-weights.mjs', 'factory/lib/report-substance.mjs'],
