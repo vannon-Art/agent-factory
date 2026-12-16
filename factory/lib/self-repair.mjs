@@ -223,6 +223,14 @@ export async function queueOpenContinuation(jobId, { source = 'heartbeat' } = {}
     job.id,
   )
   if (active) return { id: active.id, deduped: true, replacesJobId: job.id }
+  // Eine erfolgreiche Ersatzkopie irgendwo in der Kette erledigt den
+  // Vorgaenger dauerhaft. Ohne diesen Halt erzeugt der Heartbeat fuer den
+  // alten Fehler immer neue Generationen, obwohl die Arbeit laengst fertig ist.
+  const resolved = get(
+    `WITH RECURSIVE chain(id) AS (SELECT id FROM jobs WHERE replaces_job_id = ? UNION ALL SELECT j.id FROM jobs j JOIN chain c ON j.replaces_job_id = c.id) SELECT id FROM jobs WHERE id IN (SELECT id FROM chain) AND state = 'complete' LIMIT 1`,
+    job.id,
+  )
+  if (resolved) return { id: resolved.id, deduped: true, resolved: true, replacesJobId: job.id }
   const depth = continuationDepth(job)
   if (depth >= MAX_OPEN_CONTINUATIONS) {
     await trace('continuation.limit_reached', { jobId: job.id, role: job.role, depth, quelle: source })
