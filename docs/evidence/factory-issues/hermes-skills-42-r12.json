@@ -1,0 +1,199 @@
+{
+  "kind": "factory-issue-mission",
+  "task": "easy",
+  "slug": "hermes-skills-42",
+  "issueUrl": "https://github.com/RobinBeraud/hermes-skills/issues/42",
+  "issueTitle": "Add unit tests for the standalone scripts (good first contribution)",
+  "repo": "RobinBeraud/hermes-skills",
+  "baseCommit": "7c638a1e30a242ae047cb0e04f7ce773f87153bc",
+  "runDir": "factory/test/.task-runs/external-runs/easy/r12",
+  "missionId": "mission-mxp4f7wk-ac658b",
+  "jobId": "job-mxp4f7x5-17d6e4",
+  "attempt": "r12",
+  "attempts": [
+    {
+      "attempt": "r12",
+      "jobId": "job-mxp4f7x5-17d6e4",
+      "state": "complete",
+      "exit": 0,
+      "provider": "nvidia",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b"
+    }
+  ],
+  "state": "blocked",
+  "exit": 0,
+  "provider": "nvidia",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "models": [
+    "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "agnes-2.5-flash",
+    "nvidia/nemotron-3.5-lightning-30b-a3b"
+  ],
+  "usage": {
+    "tokens": 634552
+  },
+  "contractSummary": "",
+  "changedFiles": [],
+  "ignoredUntracked": [],
+  "debug": {
+    "enabled": true,
+    "port": 37767,
+    "snapshotOk": true,
+    "routes": 10,
+    "pool": [
+      {
+        "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "status": 200,
+        "saved": true
+      },
+      {
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "status": 200,
+        "saved": true
+      }
+    ],
+    "repoBinding": {
+      "id": "repo-mxp4f7u5-deef73",
+      "fullName": "RobinBeraud/hermes-skills",
+      "localPath": "/workspace/chats/0eb861940eeae4825cfc0ab3/factory/test/.task-runs/external-runs/easy/r12/workspace"
+    },
+    "session": {
+      "id": "session-mxp4f7wf-27d018",
+      "workspace": "hermes-skills-42"
+    }
+  },
+  "mission": {
+    "id": "mission-mxp4f7wk-ac658b",
+    "state": "blocked",
+    "stage": "team-meeting",
+    "revision": 1,
+    "error": null,
+    "journal": [
+      {
+        "at": "2026-12-15T19:55:10.196Z",
+        "state": "running",
+        "stage": "plan",
+        "revision": 1,
+        "error": null
+      },
+      {
+        "at": "2026-12-15T20:02:10.435Z",
+        "state": "running",
+        "stage": "team-meeting",
+        "revision": 1,
+        "error": null
+      },
+      {
+        "at": "2026-12-15T20:07:56.128Z",
+        "state": "blocked",
+        "stage": "team-meeting",
+        "revision": 1,
+        "error": null
+      }
+    ]
+  },
+  "jobs": {
+    "total": 7,
+    "byRole": {
+      "thinker": 5,
+      "department-manager": 1,
+      "orchestrator": 1
+    },
+    "failed": [
+      {
+        "id": "job-mxp4o1or-99acc5",
+        "role": "thinker",
+        "state": "failed",
+        "exit": 90,
+        "error": "Provider nicht erreichbar (http_500)"
+      }
+    ]
+  },
+  "trace": {
+    "rows": 676,
+    "routingCalls": 58,
+    "tokens": 634552,
+    "providers": [
+      "nvidia",
+      "agnes"
+    ],
+    "models": [
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "agnes-2.5-flash",
+      "nvidia/nemotron-3.5-lightning-30b-a3b"
+    ],
+    "byType": {
+      "recovery.restart": 1,
+      "orchestrator.persistent": 1,
+      "art_director.persistent": 1,
+      "legacy.team": 1,
+      "gitqa.team": 1,
+      "daemon.start": 1,
+      "guild.team.changed": 1,
+      "bootstrap.done": 1,
+      "capabilities.sync": 1,
+      "http.listen": 1,
+      "debug.listen": 1,
+      "config.model_saved": 2,
+      "mission.baseline": 1,
+      "job.queued": 7,
+      "routing.dispatch": 7,
+      "stage.timing": 112,
+      "mission.stage": 1,
+      "job.worktree": 7,
+      "guild.identity": 5,
+      "agent.run": 7,
+      "routing.model": 7,
+      "job.workspace": 7,
+      "job.start": 7,
+      "session.context": 7,
+      "session.digest": 7,
+      "job.last_run_context": 7,
+      "context.prompt": 7,
+      "capability.resolved": 14,
+      "routing.pick": 100,
+      "routing.done": 58,
+      "tool.call": 54,
+      "manager.heartbeat": 11,
+      "job.waiting": 2,
+      "manager.wait": 2,
+      "event.dispatch": 7,
+      "mission.report": 5,
+      "job.contract": 9,
+      "routing.contract_advance": 7,
+      "llm.fehler": 28,
+      "routing.fallback": 46,
+      "routing.rotation": 13,
+      "llm.finalize": 2,
+      "routing.contract_retry": 2,
+      "skill.violations": 4,
+      "guild.turn": 4,
+      "job.end": 5,
+      "manager.wake": 2,
+      "handoff.prepared": 2,
+      "job.resume_context": 2,
+      "continuation.queued": 3,
+      "manager.battle_escalation": 1,
+      "skill.learned": 2,
+      "orchestrator.adjust": 1,
+      "progression.level_up": 1,
+      "battle.job.start": 1,
+      "routing.key_wait": 55,
+      "llm.transport_fehler": 20,
+      "battle.floor.pin_retry": 3,
+      "battle.job.error": 1
+    }
+  },
+  "testCommand": "python3 -m unittest discover -s tests -v",
+  "testExit": null,
+  "testSummary": null,
+  "testOutputTail": null,
+  "verifyClone": null,
+  "verifiedAt": null,
+  "startedAt": "2026-12-15T19:55:08.953Z",
+  "finishedAt": "2026-12-15T20:07:57.183Z",
+  "resultExit": 2,
+  "patchFile": null,
+  "patchBytes": 0,
+  "patchSha256": null
+}

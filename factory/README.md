@@ -114,6 +114,27 @@ Die UI spricht über die API (Loopback, Token- und Origin-Gates; Fehlerform
 Die reine Klassifikation steht in `factory/lib/intake/classify.mjs`, die
 Ausführung in `factory/lib/intake.mjs`.
 
+## Fremd-Issues und Debug-Option
+
+`node factory/tools/issue-run.mjs run --case <name> --attempt <rN>` fuehrt
+ein echtes GitHub-Issue eines fremden Repositories durch die Mission-Pipeline:
+der Treiber bindet das Ziel-Repository vor dem Start als `github_repos` in die
+globale Daemon-Datenbank, startet den Daemon mit `FACTORY_DEBUG=1` in einem
+frischen Datenverzeichnis, startet die Mission ueber `POST /api/missions`,
+wartet ohne Eingriff bis terminal (Standard-Timeout 180 Minuten), extrahiert
+den Workspace-Diff samt neuen Dateien als Patch und schreibt ein Ergebnis-JSON
+unter `docs/evidence/factory-issues/` mit `patchSha256`, `changedFiles`, Trace-
+und Job-Daten sowie Testlauf. `prepare`, `probe`, `verify` und `extract` stehen
+für Vorpruefung, Startweg-Probe, Patch-Pruefung auf frischem Klon und
+Diff-Sicherung bereit; `probe` erzeugt keinen Patch und zaehlt nicht als
+Erfolg. Erfolg verlangt Mission `complete`, einen echten Patch und einen
+gruenen Test. Betriebsdetails und Fallvorlagen: [docs/EXTERNAL-ISSUES.md](../docs/EXTERNAL-ISSUES.md)
+und `factory/tools/issue-cases.json`.
+
+Die Debug-Option (`FACTORY_DEBUG=1` oder `--debug-ui`) oeffnet zusaetzlich
+einen Loopback-Listener fuer Debug-Ansicht, Snapshot und Schreibrouten
+(`x-factory-debug: 1`); die regulaere Daemon-API bleibt unveraendert.
+
 ## GitHub-Konnektor
 
 Der Konnektor (`factory/lib/github/`) verbindet registrierte Repos als

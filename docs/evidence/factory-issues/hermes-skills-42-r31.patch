@@ -1,0 +1,108 @@
+diff --git a/tests/test_backup_verify.py b/tests/test_backup_verify.py
+new file mode 100644
+index 0000000..fe95d5e
+--- /dev/null
++++ b/tests/test_backup_verify.py
+@@ -0,0 +1,101 @@
++#!/usr/bin/env python3
++"""Unit-Tests für devops/backup-verifier/scripts/backup_verify.py.
++
++Konvention wie tests/test_ai_workforce.py: eine Importszeile, Modulkonstanten
++ROOT/PY/SKR und ein run_bv()-Helfer mit subprocess.run
++(capture_output=True, text=True) und ok-Tupel. Fixtures über
++tempfile.TemporaryDirectory (setUp/tearDown).
++Sechs Testfälle (rc 0/2-Abdeckung: OK, Missing, Empty, Stale, Size-FAIL, Selftest).
++Start: python3 -m unittest discover -s tests -p 'test_backup_verify.py' -v
++"""
++import os, subprocess, sys, tarfile, tempfile, time, unittest, zipfile, hashlib, json
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++PY = sys.executable
++SKR = os.path.join(ROOT, 'devops', 'backup-verifier', 'scripts', 'backup_verify.py')
++
++
++class TestBackupVerify(unittest.TestCase):
++
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory(prefix='bv_test_')
++        self.dir = self.tmp.name
++
++    def tearDown(self):
++        self.tmp.cleanup()
++
++    def _make_gz(self, name, contents_dict):
++        """Erzeugt ein gültiges .tar.gz in self.dir; returnt den absoluten Pfad."""
++        path = os.path.join(self.dir, name)
++        with tarfile.open(path, 'w:gz') as tf:
++            for rel, data in contents_dict.items():
++                member = os.path.join(self.dir, 'member-' + rel.replace('/', '_'))
++                with open(member, 'wb') as fh:
++                    fh.write(data)
++                try:
++                    tf.add(member, arcname=rel)
++                finally:
++                    os.remove(member)
++        return os.path.abspath(path)
++
++    def _make_zip(self, name, contents_dict):
++        """Erzeugt ein gültiges .zip in self.dir; returnt den absoluten Pfad."""
++        path = os.path.join(self.dir, name)
++        with zipfile.ZipFile(path, 'w') as zf:
++            for rel, data in contents_dict.items():
++                if isinstance(data, str):
++                    data = data.encode()
++                zf.writestr(rel, data)
++        return os.path.abspath(path)
++
++    def run_bv(self, args, ok=(0,)):
++        """Führt backup_verify.py aus; AssertionError, wenn rc nicht in ok."""
++        p = subprocess.run([PY, SKR, *args], capture_output=True, text=True)
++        if p.returncode not in ok:
++            raise AssertionError(f'backup_verify exited {p.returncode}\n{p.stdout}\n{p.stderr}')
++        return p
++
++    def test_ok_valid_archive_rc0(self):
++        """Gültiges, frisches Archiv über --min-size/--max-age-hours -> rc 0 (OK)."""
++        path = self._make_gz('db.tar.gz', {'data.txt': os.urandom(4096)})
++        p = self.run_bv([path, '--min-size', '10', '--max-age-hours', '48'], ok=(0,))
++        self.assertEqual(p.returncode, 0)
++        self.assertIn('integrity', p.stdout)
++        self.assertIn('Result: OK', p.stdout)
++
++    def test_missing_target_dir_rc2(self):
++        """Nicht existierendes Zielverzeichnis (Glob) -> keine Kandidaten -> rc 2 (FAIL)."""
++        nonexistent = os.path.join(self.dir, 'does-not-exist-*.tar.gz')
++        p = self.run_bv([nonexistent], ok=(2,))
++        self.assertEqual(p.returncode, 2)
++
++    def test_empty_pattern_no_candidates_rc2(self):
++        """Leeres Muster ohne Kandidaten -> rc 2 (FAIL)."""
++        leer = os.path.join(self.dir, 'leer-*.tar.gz')
++        p = self.run_bv([leer], ok=(2,))
++        self.assertEqual(p.returncode, 2)
++
++    def test_stale_archive_rc2(self):
++        """mtime 48 h zurück bei --max-age-hours 24 -> Freshness-FAIL (kein WARN-Zweig) -> rc 2.
++        Hinweis: Brief nannte rc 1 (WARN); backup_verify.py hat keinen WARN-Zweig, daher rc 2 (FAIL)."""
++        path = self._make_gz('stale.tar.gz', {'a.txt': os.urandom(4096)})
++        old = time.time() - 48 * 3600
++        os.utime(path, (old, old))
++        p = self.run_bv([path, '--max-age-hours', '24', '--min-size', '10'], ok=(2,))
++        self.assertEqual(p.returncode, 2)
++
++    def test_size_fail_rc2(self):
++        """Archivgröße unter --min-size -> Size-FAIL -> rc 2."""
++        path = self._make_gz('tiny.tar.gz', {'a.txt': b'z'})
++        p = self.run_bv([path, '--min-size', '999999', '--max-age-hours', '48'], ok=(2,))
++        self.assertEqual(p.returncode, 2)
++
++    def test_selftest_rc0(self):
++        """--selftest des Skripts -> rc 0 mit Erfolgsmeldung."""
++        p = self.run_bv(['--selftest'], ok=(0,))
++        self.assertEqual(p.returncode, 0)
++        self.assertIn('selftest passed', p.stdout)
++
++
++if __name__ == '__main__':
++    unittest.main()
+\ No newline at end of file

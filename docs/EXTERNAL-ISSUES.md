@@ -74,7 +74,46 @@ Startweg-Probe stehen in den datierten JSON-Dateien unter
 `wakusei-81` ist unter `docs/evidence/factory-issues/` ein historischer Beleg;
 das Issue ist inzwischen geschlossen und taugt nicht mehr als frischer Fall.
 
-Ein echter Mission-Lauf gegen die Modell-API ist mit Stand 2026-12-15 noch
-nicht gelaufen, weil `NVIDIA_API_KEY` in dieser Umgebung nicht gesetzt ist.
-Ein Patch-Erfolg wird erst gemeldet, wenn `run` einen echten Lauf bis terminal
-durchfuehrt und Patch sowie Ergebnis-JSON vorliegen.
+## Betriebsstand der echten Laeufe
+
+Der erste echte Lauf fuer `hermes-skills-42` endete nach 60 Minuten im Timeout
+ohne Patch und ist als `hermes-skills-42-r1-timeout.json` aufbewahrt. Die
+Ursachen lagen in der Runtime: Der Schreib-Guard erkannte den Arbeitsbaum
+nicht, weil die Mission keine `repo_id` hatte; offene Fortsetzungen verloren
+beim Enqueue die Abnahme; der Router zaehlte Keys im Cooldown als frei und
+wartete zu lange auf derselben Route; in der Planstufe durften Manager die
+erlaubten Rollen `thinker` und `atomizer` nicht beauftragen.
+
+Der Treiber bindet deshalb das Ziel-Repository vor dem Missionsstart als
+`github_repos` in die globale Daemon-Datenbank ein, schreibt die Bindung als
+`debug.repoBinding` in den Laufbericht und nutzt einen Standard-Timeout von
+180 Minuten. Der Belegname entsteht automatisch als `<slug>-<attempt>`. Die
+Stufenrollen stehen in `factory/lib/mission/stage-roles.mjs`; Dispatch-Guard,
+Tool-Schema und Systemprompt filtern danach, sodass Manager in der Planstufe
+nur erlaubte Rollen angeboten bekommen und keine abgewiesenen Versuche gegen
+`editor` oder `basher` mehr brauchen. Ein Lauf zaehlt weiterhin nur dann als
+Erfolg, wenn er terminal mit Mission `complete` endet, einen echten Patch
+liefert und der Test auf einem frischen Klon am Basiscommit gruen laeuft.
+
+Die Laeufe r2 bis r31 legten weitere Runtime-Luecken offen, die auf dem
+Themenzweig behoben sind: Contract-Normalisierung nimmt Evidence-Objekte,
+fehlende Findings, abgebrochene Abschlussklammern und gebraeuchliche
+Feldnamen wie `issue`, `befund` oder `verdict: complete` an; blockierende
+Pruefberichte gelten als fertiges Ergebnis (Exit 0) statt als Kind-Fehler;
+Reparaturen im Plan-Review werden nicht automatisch angestossen; eine
+erfolgreiche Ersatzkopie beendet die Fortsetzungskette; gesperrte
+Schreibversuche in Planstufen sind kein Phantom-Ergebnis; Plaene, deren
+Schritte alle mit `plan:` beginnen, werden der Implementierungsstufe
+zugeordnet; der Plan-Review-Manager mit `verdict: block` beendet die Stufe
+normal.
+
+Stand `r31` (`hermes-skills-42-r31.json`, `-r31.patch`,
+`-r31-verify.json`): Die Mission plante, replante nach Block, bestand die
+zweite Plan-Review und erzeugte in der Implementierungsstufe die Datei
+`tests/test_backup_verify.py`. Der Lauf endete danach nicht mit `complete`,
+sondern blockierte im Team-Meeting an einem Providerfehler (Exit 90). Der
+extrahierte Patch wurde auf einem frischen Klon am Basiscommit angewendet:
+`python3 -m unittest discover -s tests -v` lief mit 56 Tests (5 uebersprungen)
+und Exit 0. Das ist ein belegter Patch, aber kein Missionserfolg; der
+Missionszustand im Beleg bleibt `blocked`. Ein Lauf fuer `cartiq-crawler-12`
+ist gestartet und wird nach demselben Massstab geprueft.
