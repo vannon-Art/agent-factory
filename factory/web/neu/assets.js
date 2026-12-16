@@ -5,7 +5,7 @@
 // zurück; erfundene Ersatzbilder gibt es nicht. Zustandsbilder sind nur für
 // Personas gebunden, deren Dateien wirklich im Asset-Bestand liegen
 // (siehe avatarPersonaFor in /ui/cast.js).
-import { avatarPersonaFor } from '../../ui/cast.js'
+import { avatarPersonaFor, poolIdFor } from '../../ui/cast.js'
 
 const images = new Map()
 const failed = new Set()
@@ -22,6 +22,13 @@ function loadImage(src) {
 }
 
 export function stateAsset(role, pose) {
+  // Jenova hat keine Kern-Persona, aber eigene Zustands-Cuts im Bestand
+  // (Pose active statt work): Canvas und Charakterkarte zeigen dieselbe
+  // Figur statt Bueste auf der Buehne und Cut in der Karte.
+  if (pose && poolIdFor(role) === 'jenova') {
+    const src = '/ui/state-jenova-' + (pose === 'work' ? 'active' : pose) + '-cut.png'
+    return { src, image: loadImage(src) }
+  }
   const persona = avatarPersonaFor(role)
   if (!persona || !pose) return null
   const src = `/ui/state-${persona.id}-${pose}-cut.png`

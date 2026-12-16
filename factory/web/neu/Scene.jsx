@@ -57,6 +57,7 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
   // einen Wahrheit in NeuApp; hier steht nur die Auswahl-Rueckmeldung.
   const [selected, setSelected] = useState(null)
   const [selectedEdge, setSelectedEdge] = useState(null)
+  const [stageStats, setStageStats] = useState(null)
   const selectNode = useCallback((node) => {
     setSelectedEdge(null)
     setSelected(node || null)
@@ -114,6 +115,7 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
         status={status}
         selectedId={selected?.id ?? null}
         selectedEdgeId={selectedEdge ? (selectedEdge.id || selectedEdge.from + selectedEdge.to) : null}
+        onStats={setStageStats}
         scheduler={scheduler}
         reduced={reduced}
         lowPower={lowPower}
@@ -194,6 +196,7 @@ export function Scene({ status, animations = [], scheduler, enter = false, reduc
           </li>
         )) : <li className="n-empty">Keine Figur gemeldet. Die Bühne erfindet niemanden.</li>}
       </ul>
+      {stageStats?.fps ? <div className="n-fps" aria-label={'Bildrate ' + stageStats.fps + ' Bilder je Sekunde'}>{stageStats.fps} FPS</div> : null}
       <VnLeiste board={board} status={status} globalStatus={globalStatus} waitingJob={waitingJob} onChoice={onChoice} onOpenAgent={onOpenAgent} reduced={reduced} />
       {waiting.length || blocked.length || running.length ? (
         <div className="n-quests">

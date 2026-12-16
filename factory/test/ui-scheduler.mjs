@@ -622,9 +622,12 @@ ok('assets.state_asset_bound_for_four_personas',
   stateAsset('orchestrator', 'work')?.src === '/ui/state-shinon-work-cut.png'
   && stateAsset('editor', 'idle')?.src === '/ui/state-lhytaria-idle-cut.png'
   && stateAsset('evil-twin', 'waiting')?.src === '/ui/state-lillith-waiting-cut.png'
-  && stateAsset('main', 'failed')?.src === '/ui/state-vannon-failed-cut.png')
+  && stateAsset('main', 'failed')?.src === '/ui/state-vannon-failed-cut.png'
+  // Jenova hat keine Kern-Persona, aber eigene Zustands-Cuts im Bestand:
+  // Canvas und Karte zeigen dieselbe Figur (Posenname active statt work).
+  && stateAsset('crosscheck', 'work')?.src === '/ui/state-jenova-active-cut.png')
 ok('assets.state_asset_no_placeholder_for_unbound_role',
-  stateAsset('crosscheck', 'work') === null && stateAsset('reviewer', 'work') === null
+  stateAsset('basher', 'work') === null && stateAsset('reviewer', 'work') === null
   && stateAsset('thinker', 'work') === null && stateAsset('orchestrator', '') === null)
 ok('assets.fx_assets_central_no_invention',
   fxAsset('sparks')?.src === '/ui/fx-sparks.png' && fxAsset('neon')?.src === '/ui/fx-neon-bloom.png'

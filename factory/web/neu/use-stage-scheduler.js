@@ -20,6 +20,11 @@ export function useStageScheduler({
   settings = null,
 }) {
   const { scheduler, animations } = useScheduler({ reduced, lowPower })
+  // Nur die beiden Schalter als Primitive in die Abhaengigkeiten: ein
+  // neues Settings-Objekt mit gleichen Werten (z. B. Motion-Toggle)
+  // darf keinen Re-Ingest ausloesen.
+  const soundEnabled = Boolean(settings?.sound)
+  const haptikEnabled = Boolean(settings?.haptik)
   const feed = useRef(null)
   if (!feed.current) feed.current = createFeed()
 
@@ -32,13 +37,13 @@ export function useStageScheduler({
       const accepted = scheduler.ingest(events)
       if (accepted.length) {
         for (const event of events) {
-          if (event.kind) playSound(event.kind, { enabled: Boolean(settings?.sound), reduced })
-          vibrate(event.kind || event.class, settings)
+          if (event.kind) playSound(event.kind, { enabled: soundEnabled, reduced })
+          vibrate(event.kind || event.class, { haptik: haptikEnabled })
         }
       }
     }
     scheduler.reconcile(agentStates(status))
-  }, [scheduler, jobs, progression, level, messages, status, reduced, settings])
+  }, [scheduler, jobs, progression, level, messages, status, reduced, soundEnabled, haptikEnabled])
 
   // Fusion: die direkte API-Antwort ist ein echtes Ereignis. Die stabile ID
   // ist dieselbe wie die des Progression-Impulses, damit der Scheduler die
@@ -48,10 +53,10 @@ export function useStageScheduler({
     if (!event) return false
     const accepted = scheduler.ingest(event)
     if (!accepted.length) return false
-    playSound(event.kind, { enabled: Boolean(settings?.sound), reduced })
-    vibrate(event.kind, settings)
+    playSound(event.kind, { enabled: soundEnabled, reduced })
+    vibrate(event.kind, { haptik: haptikEnabled })
     return true
-  }, [scheduler, settings, reduced])
+  }, [scheduler, reduced, soundEnabled, haptikEnabled])
 
   return { scheduler, animations, pushFusion }
 }

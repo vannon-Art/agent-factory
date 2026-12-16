@@ -11140,17 +11140,17 @@ function en({ status: e = null, jobs: t = null, progression: n = null, messages:
 	let { scheduler: c, animations: l } = L({
 		reduced: a,
 		lowPower: o
-	}), u = (0, _.useRef)(null);
-	return u.current ||= It(), (0, _.useEffect)(() => {
-		let o = [...Gt(u.current, {
+	}), u = !!s?.sound, d = !!s?.haptik, f = (0, _.useRef)(null);
+	return f.current ||= It(), (0, _.useEffect)(() => {
+		let o = [...Gt(f.current, {
 			jobs: t,
 			progression: n,
 			level: i
-		}), ...Kt(u.current, r)];
+		}), ...Kt(f.current, r)];
 		if (o.length && c.ingest(o).length) for (let e of o) e.kind && pt(e.kind, {
-			enabled: !!s?.sound,
+			enabled: u,
 			reduced: a
-		}), $t(e.kind || e.class, s);
+		}), $t(e.kind || e.class, { haptik: d });
 		c.reconcile(zt(e));
 	}, [
 		c,
@@ -11160,20 +11160,22 @@ function en({ status: e = null, jobs: t = null, progression: n = null, messages:
 		r,
 		e,
 		a,
-		s
+		u,
+		d
 	]), {
 		scheduler: c,
 		animations: l,
 		pushFusion: (0, _.useCallback)((e) => {
 			let t = qt(e?.result, { role: e?.role });
 			return !t || !c.ingest(t).length ? !1 : (pt(t.kind, {
-				enabled: !!s?.sound,
+				enabled: u,
 				reduced: a
-			}), $t(t.kind, s), !0);
+			}), $t(t.kind, { haptik: d }), !0);
 		}, [
 			c,
-			s,
-			a
+			a,
+			u,
+			d
 		])
 	};
 }
@@ -12283,6 +12285,13 @@ function zn(e) {
 	}, t.src = e, Ln.set(e, t), t;
 }
 function Bn(e, t) {
+	if (t && k(e) === "jenova") {
+		let e = "/ui/state-jenova-" + (t === "work" ? "active" : t) + "-cut.png";
+		return {
+			src: e,
+			image: zn(e)
+		};
+	}
 	let n = de(e);
 	if (!n || !t) return null;
 	let r = `/ui/state-${n.id}-${t}-cut.png`;
@@ -14247,11 +14256,11 @@ function ti(e) {
 	return r;
 }
 function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduced: i = !1, lowPower: a = !1, board: o = null, globalStatus: s = null, waitingJob: c = null, onChoice: l, onOpenAgent: u, onNavigate: d }) {
-	let f = (0, _.useMemo)(() => ti(e), [e]), p = Array.isArray(e?.jobs) ? e.jobs : [], [m, h] = (0, _.useState)(null), [g, v] = (0, _.useState)(null), y = (0, _.useCallback)((e) => {
+	let f = (0, _.useMemo)(() => ti(e), [e]), p = Array.isArray(e?.jobs) ? e.jobs : [], [m, h] = (0, _.useState)(null), [g, v] = (0, _.useState)(null), [y, b] = (0, _.useState)(null), x = (0, _.useCallback)((e) => {
 		v(null), h(e || null);
-	}, []), b = (0, _.useCallback)((e) => {
+	}, []), S = (0, _.useCallback)((e) => {
 		h(null), v(e || null);
-	}, []), x = (0, _.useMemo)(() => {
+	}, []), ee = (0, _.useMemo)(() => {
 		let t = /* @__PURE__ */ new Set(), n = [];
 		for (let r of e?.agents || []) {
 			let e = j(r.role);
@@ -14262,9 +14271,9 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 			}));
 		}
 		return n;
-	}, [e]), S = p.filter((e) => I(e.state) === "laeuft"), ee = p.filter((e) => I(e.state) === "wartet").slice(0, 3), C = p.filter((e) => I(e.state) === "blockiert" || I(e.state) === "fehler").slice(0, 2), w = S.length, te = [...p].filter((e) => e.finishedAt || I(e.state) === "laeuft").sort((e, t) => String(t.finishedAt || t.startedAt || "").localeCompare(String(e.finishedAt || e.startedAt || ""))).slice(0, 6), T = e && (Number(e.queue) || 0) > 0, E = t.filter((e) => !e.cancelledAt), ne = E.find((e) => e.class === "skill.fused"), D = E.find((e) => e.class === "skill.upgraded" || e.class === "progression.level_up");
+	}, [e]), C = p.filter((e) => I(e.state) === "laeuft"), w = p.filter((e) => I(e.state) === "wartet").slice(0, 3), te = p.filter((e) => I(e.state) === "blockiert" || I(e.state) === "fehler").slice(0, 2), T = C.length, E = [...p].filter((e) => e.finishedAt || I(e.state) === "laeuft").sort((e, t) => String(t.finishedAt || t.startedAt || "").localeCompare(String(e.finishedAt || e.startedAt || ""))).slice(0, 6), ne = e && (Number(e.queue) || 0) > 0, D = t.filter((e) => !e.cancelledAt), re = D.find((e) => e.class === "skill.fused"), ie = D.find((e) => e.class === "skill.upgraded" || e.class === "progression.level_up");
 	return /* @__PURE__ */ (0, R.jsxs)("section", {
-		className: "n-scene" + (w ? " is-live" : "") + (r ? " enter" : ""),
+		className: "n-scene" + (T ? " is-live" : "") + (r ? " enter" : ""),
 		"aria-label": "Bühne",
 		children: [
 			/* @__PURE__ */ (0, R.jsx)("div", {
@@ -14287,14 +14296,14 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 				className: "n-fx-layer n-fx-dust",
 				"aria-hidden": "true"
 			}),
-			ne ? /* @__PURE__ */ (0, R.jsx)("div", {
+			re ? /* @__PURE__ */ (0, R.jsx)("div", {
 				className: "n-fx-layer n-fx-scanlines",
-				style: { animationDuration: Math.max(1, Number(ne.durationMs) || 900) + "ms" },
+				style: { animationDuration: Math.max(1, Number(re.durationMs) || 900) + "ms" },
 				"aria-hidden": "true"
 			}) : null,
-			D ? /* @__PURE__ */ (0, R.jsx)("div", {
+			ie ? /* @__PURE__ */ (0, R.jsx)("div", {
 				className: "n-fx-layer n-fx-bloom",
-				style: { animationDuration: Math.max(1, Number(D.durationMs) || 900) + "ms" },
+				style: { animationDuration: Math.max(1, Number(ie.durationMs) || 900) + "ms" },
 				"aria-hidden": "true"
 			}) : null,
 			/* @__PURE__ */ (0, R.jsx)(Yr, {
@@ -14306,13 +14315,13 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 				className: "n-scene-head",
 				children: [/* @__PURE__ */ (0, R.jsxs)("span", {
 					className: "n-scene-title",
-					children: ["Werkstatt ", /* @__PURE__ */ (0, R.jsx)("small", { children: w === 1 ? "1 Auftrag läuft" : w + " Aufträge laufen" })]
+					children: ["Werkstatt ", /* @__PURE__ */ (0, R.jsx)("small", { children: T === 1 ? "1 Auftrag läuft" : T + " Aufträge laufen" })]
 				}), /* @__PURE__ */ (0, R.jsxs)("span", {
-					className: "n-scene-live" + (w ? "" : " is-idle"),
+					className: "n-scene-live" + (T ? "" : " is-idle"),
 					children: [
 						/* @__PURE__ */ (0, R.jsx)("i", { "aria-hidden": "true" }),
 						"Bühne · ",
-						w ? "läuft" : T ? "Takt" : "ruht"
+						T ? "läuft" : ne ? "Takt" : "ruht"
 					]
 				})]
 			}),
@@ -14320,11 +14329,12 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 				status: e,
 				selectedId: m?.id ?? null,
 				selectedEdgeId: g ? g.id || g.from + g.to : null,
+				onStats: b,
 				scheduler: n,
 				reduced: i,
 				lowPower: a,
-				onSelect: y,
-				onSelectEdge: b
+				onSelect: x,
+				onSelectEdge: S
 			}),
 			/* @__PURE__ */ (0, R.jsx)(Xr, { animations: t }),
 			m ? /* @__PURE__ */ (0, R.jsxs)("div", {
@@ -14353,7 +14363,7 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 								onClick: () => d?.("quests"),
 								children: "In Quests öffnen"
 							}) : null,
-							m.kind === "guild" ? x.filter((e) => e.team === m.label).slice(0, 6).map((e) => /* @__PURE__ */ (0, R.jsx)("button", {
+							m.kind === "guild" ? ee.filter((e) => e.team === m.label).slice(0, 6).map((e) => /* @__PURE__ */ (0, R.jsx)("button", {
 								type: "button",
 								className: "n-ghost",
 								onClick: () => u?.(e.role),
@@ -14401,10 +14411,10 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 							e.state.group === "laeuft" && pn(e.startedAt) ? " · " + pn(e.startedAt) : ""
 						] })]
 					})]
-				}, e.name)), te.length ? /* @__PURE__ */ (0, R.jsx)("div", {
+				}, e.name)), E.length ? /* @__PURE__ */ (0, R.jsx)("div", {
 					className: "n-flow",
 					"aria-label": "Letzte Ereignisse",
-					children: te.map((e) => /* @__PURE__ */ (0, R.jsxs)("p", { children: [
+					children: E.map((e) => /* @__PURE__ */ (0, R.jsxs)("p", { children: [
 						Xe(e.finishedAt || e.startedAt) || "",
 						" ",
 						j(e.role),
@@ -14436,6 +14446,11 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 					children: "Keine Figur gemeldet. Die Bühne erfindet niemanden."
 				})
 			}),
+			y?.fps ? /* @__PURE__ */ (0, R.jsxs)("div", {
+				className: "n-fps",
+				"aria-label": "Bildrate " + y.fps + " Bilder je Sekunde",
+				children: [y.fps, " FPS"]
+			}) : null,
 			/* @__PURE__ */ (0, R.jsx)(Jr, {
 				board: o,
 				status: e,
@@ -14445,10 +14460,10 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 				onOpenAgent: u,
 				reduced: i
 			}),
-			ee.length || C.length || S.length ? /* @__PURE__ */ (0, R.jsxs)("div", {
+			w.length || te.length || C.length ? /* @__PURE__ */ (0, R.jsxs)("div", {
 				className: "n-quests",
 				children: [
-					S.slice(0, 1).map((e) => /* @__PURE__ */ (0, R.jsxs)("div", {
+					C.slice(0, 1).map((e) => /* @__PURE__ */ (0, R.jsxs)("div", {
 						className: "n-quest is-run",
 						children: [
 							/* @__PURE__ */ (0, R.jsx)("span", {
@@ -14465,7 +14480,7 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 							})
 						]
 					}, e.id)),
-					ee.map((e, t) => /* @__PURE__ */ (0, R.jsxs)("div", {
+					w.map((e, t) => /* @__PURE__ */ (0, R.jsxs)("div", {
 						className: "n-quest",
 						children: [
 							/* @__PURE__ */ (0, R.jsx)("span", {
@@ -14482,7 +14497,7 @@ function ni({ status: e, animations: t = [], scheduler: n, enter: r = !1, reduce
 							})
 						]
 					}, e.id)),
-					C.map((e) => /* @__PURE__ */ (0, R.jsxs)("div", {
+					te.map((e) => /* @__PURE__ */ (0, R.jsxs)("div", {
 						className: "n-quest is-bad",
 						children: [
 							/* @__PURE__ */ (0, R.jsx)("span", {

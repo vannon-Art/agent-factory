@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { portraitSrc, nameFor } from '/ui/cast.js'
-import { getConfig, previewIntake, req } from './api.js'
-import { shortTime } from './api.js'
+import { getConfig, previewIntake, shortTime } from './api.js'
 
 // Chat: eine Liste, ein Feld, ein Knopf. Genau ein Eingabeweg fuer Auftraege,
 // Korrekturen, Freigaben und Abbruch. Kein zweites Formular daneben.
