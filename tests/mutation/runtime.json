@@ -3,8 +3,8 @@
     {
       "id": "runtime.providers.requested_provider_ignored",
       "file": "factory/runtime/providers.mjs",
-      "find": "  if (wantedId) {",
-      "replace": "  if (false && wantedId) {",
+      "find": "  if (wantedId) {\n    const wanted = usable.find((entry) => entry.id.toLowerCase() === wantedId)\n    if (!wanted) throw new RuntimeError('no_pool_model', `Anbieter unbekannt oder ohne Modell: ${wantedId}`)\n    candidates = [wanted]\n  }",
+      "replace": "  if (false && wantedId) {\n    const wanted = usable.find((entry) => entry.id.toLowerCase() === wantedId)\n    if (!wanted) throw new RuntimeError('no_pool_model', `Anbieter unbekannt oder ohne Modell: ${wantedId}`)\n    candidates = [wanted]\n  }",
       "scope": "runtime"
     },
     {
@@ -206,21 +206,21 @@
     {
       "id": "runtime.turn.rotation_disabled",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
-      "find": "        if (!isRetryableProviderError(error) || index === candidates.length - 1) throw error",
+      "file": "factory/runtime/routing.mjs",
+      "find": "        if (!isRetryableProviderError(error)) throw error",
       "replace": "        if (true) throw error"
     },
     {
       "id": "runtime.turn.retry_429_5xx_disabled",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/routing.mjs",
       "find": "  return Number.isInteger(error?.status) && (error.status === 429 || error.status >= 500)",
       "replace": "  return false"
     },
     {
       "id": "runtime.turn.apikey_leaks_into_result",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/routing.mjs",
       "find": "  return { providerId: route.provider.id, model: route.model, keyName: keyLabel(candidate) }",
       "replace": "  return { providerId: route.provider.id, model: route.model, keyName: keyLabel(candidate), apiKey: candidate?.apiKey ?? null }"
     },
@@ -234,21 +234,21 @@
     {
       "id": "runtime.turn.candidates_reversed",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
-      "find": "  const candidates = candidatesOf(route)",
-      "replace": "  const candidates = candidatesOf(route).slice().reverse()"
+      "file": "factory/runtime/routing.mjs",
+      "find": "    const candidates = candidatesOf(route)",
+      "replace": "    const candidates = candidatesOf(route).slice().reverse()"
     },
     {
       "id": "runtime.turn.provider_resolved_event_missing",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
-      "find": "  eventLog.append({\n    type: 'provider.resolved', jobId: job.id,\n    payload: { ...ctx.provider, keyNames: candidates.map(keyLabel) },\n  })",
-      "replace": "  // provider.resolved entfernt"
+      "file": "factory/runtime/routing.mjs",
+      "find": "    eventLog.append({\n      type: 'provider.resolved', jobId,\n      payload: {\n        providerId: route.provider.id, model: route.model,\n        keyName: keyLabel(candidates[0]), keyNames: candidates.map(keyLabel),\n      },\n    })",
+      "replace": "    // provider.resolved entfernt"
     },
     {
       "id": "runtime.turn.attempt_code_lost",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/routing.mjs",
       "find": "          code: error?.code || 'runtime_error',",
       "replace": "          code: 'runtime_error',"
     },
@@ -384,6 +384,34 @@
       "file": "factory/runtime/providers.mjs",
       "find": "entry.retired !== true",
       "replace": "entry.retired === false"
+    },
+    {
+      "id": "runtime.pool.env_filter_ignored",
+      "scope": "runtime",
+      "file": "factory/runtime/providers.mjs",
+      "find": "  if (poolIds.length > 0) {",
+      "replace": "  if (false && poolIds.length > 0) {"
+    },
+    {
+      "id": "runtime.pool.provider_failover_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/routing.mjs",
+      "find": "  for (let routeIndex = 0; routeIndex < routes.length; routeIndex += 1) {",
+      "replace": "  for (let routeIndex = 0; routeIndex < 1; routeIndex += 1) {"
+    },
+    {
+      "id": "runtime.pool.review_guard_disabled",
+      "scope": "runtime",
+      "file": "factory/runtime/routing.mjs",
+      "find": "  if (!isReviewRole(role)) {",
+      "replace": "  if (true || !isReviewRole(role)) {"
+    },
+    {
+      "id": "runtime.pool.producer_models_ignored",
+      "scope": "runtime",
+      "file": "factory/runtime/routing.mjs",
+      "find": "  let allowed = ordered.filter((route) => !producerModels.has(route.model))",
+      "replace": "  let allowed = ordered.slice()"
     }
   ]
 }

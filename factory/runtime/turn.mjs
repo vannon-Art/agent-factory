@@ -11,7 +11,8 @@ import { createDeliverable } from '../delivery/deliverable.mjs'
 import { buildReport } from '../delivery/report.mjs'
 import { applySkillProgress } from '../skills/progression.mjs'
 import { RuntimeError } from './errors.mjs'
-import { resolveProvider } from './providers.mjs'
+import { resolveProviderPool } from './providers.mjs'
+import { chooseRoute, routeHistory, routeOrder, runWithRoutes } from './routing.mjs'
 import { createToolRunner } from './tools.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
@@ -84,57 +85,6 @@ function extractContract(text) {
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed
   }
   return null
-}
-
-function candidatesOf(route) {
-  if (Array.isArray(route.keys) && route.keys.length > 0) return route.keys
-  if (route.apiKey) return [{ apiKey: route.apiKey, keyName: route.keyName }]
-  return [{ apiKey: null, keyName: null }]
-}
-
-const keyLabel = (candidate) => candidate?.keyName || 'keyless'
-
-function providerMeta(route, candidate) {
-  return { providerId: route.provider.id, model: route.model, keyName: keyLabel(candidate) }
-}
-
-function isRetryableProviderError(error) {
-  if (error?.code === 'key_rejected') return true
-  if (error?.code !== 'provider_unavailable') return false
-  return Number.isInteger(error?.status) && (error.status === 429 || error.status >= 500)
-}
-
-async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs }) {
-  const working = messages.slice()
-  for (let step = 0; step < maxSteps; step += 1) {
-    const reply = await llm.chat({
-      baseUrl: route.provider.baseUrl,
-      apiKey: candidate?.apiKey ?? null,
-      model: route.model,
-      messages: working,
-      tools: tools.definitions,
-      maxTokens: route.provider.maxTokens,
-      timeoutMs,
-    })
-    if (!reply.toolCalls || reply.toolCalls.length === 0) return reply.content
-    working.push({
-      role: 'assistant',
-      content: reply.content || null,
-      tool_calls: reply.toolCalls.map((call) => ({
-        id: call.id, type: 'function', function: { name: call.name, arguments: call.arguments },
-      })),
-    })
-    for (const call of reply.toolCalls) {
-      let content
-      try {
-        content = tools.execute(call.name, call.arguments)
-      } catch (error) {
-        content = JSON.stringify({ error: error?.message || String(error), code: error?.code || 'tool_failed' })
-      }
-      working.push({ role: 'tool', tool_call_id: call.id, content })
-    }
-  }
-  throw new RuntimeError('contract_invalid', `Kein Ergebnisvertrag nach ${maxSteps} Schritten`, { exit: EXIT.contractInvalid })
 }
 
 function changedFiles(before, after) {
@@ -239,9 +189,9 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   for (const skill of selected) {
     eventLog.append({ type: 'skill.activated', payload: { skillId: skill.id, role: job.role } })
   }
-  let route
+  let pool
   try {
-    route = resolveProvider({
+    pool = resolveProviderPool({
       providers: settings.providers, env: settings.env, root: settings.root,
       getValues: settings.getValues, requestedProvider: settings.provider, requestedModel: settings.model,
     })
@@ -251,35 +201,15 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   const baseline = workspace.readTree()
   const tools = createToolRunner({ workspace, role: job.role })
   const messages = buildMessages({ rolePrompt, goal: job.goal, selected })
-  const candidates = candidatesOf(route)
+  const routes = routeOrder(pool, chooseRoute(pool, { role: job.role, history: routeHistory(store, job) }))
   const attempts = []
   ctx.attempts = attempts
-  ctx.provider = providerMeta(route, candidates[0])
-  eventLog.append({
-    type: 'provider.resolved', jobId: job.id,
-    payload: { ...ctx.provider, keyNames: candidates.map(keyLabel) },
-  })
   let contract
   try {
-    let content = ''
-    for (let index = 0; index < candidates.length; index += 1) {
-      const candidate = candidates[index]
-      ctx.provider = providerMeta(route, candidate)
-      try {
-        content = await runToolLoop({
-          llm, route, candidate, tools, messages,
-          maxSteps: settings.maxSteps ?? 6, timeoutMs: settings.timeoutMs ?? 120000,
-        })
-        break
-      } catch (error) {
-        attempts.push({
-          keyName: keyLabel(candidate),
-          code: error?.code || 'runtime_error',
-          status: Number.isInteger(error?.status) ? error.status : null,
-        })
-        if (!isRetryableProviderError(error) || index === candidates.length - 1) throw error
-      }
-    }
+    const content = await runWithRoutes({
+      llm, routes, tools, messages, maxSteps: settings.maxSteps ?? 6,
+      timeoutMs: settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx,
+    })
     contract = extractContract(content)
     if (!contract) throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
   } catch (error) {

@@ -28,6 +28,8 @@ function keyNamesOf(provider) {
   return provider.keyEnv.filter((name) => typeof name === 'string' && name.trim())
 }
 
+const isUsable = (entry) => Boolean(entry && entry.retired !== true && typeof entry.id === 'string' && entry.baseUrl && entry.defaultModel)
+
 // Alle nutzbaren Keys eines Anbieters in stabiler Reihenfolge: erst die
 // keyEnv-Slots, je Slot alle Werte. Dedupe verhindert, dass derselbe Key
 // mehrfach probiert wird; leere Slots zaehlen nicht.
@@ -61,7 +63,7 @@ export function resolveProvider({
   const wantedModel = String(requestedModel || env.FACTORY_MODEL || '').trim()
   // Stillgelegte Anbieter fliegen zentral raus, damit Default-Wahl und
   // ausdrueckliche Anfrage denselben Bestand sehen.
-  const usable = list.filter((entry) => entry && entry.retired !== true && typeof entry.id === 'string' && entry.baseUrl && entry.defaultModel)
+  const usable = list.filter(isUsable)
   let candidates = usable
   if (wantedId) {
     const wanted = usable.find((entry) => entry.id.toLowerCase() === wantedId)
@@ -80,5 +82,64 @@ export function resolveProvider({
     }
   }
   if (wantedId) throw new RuntimeError('no_key', `Kein Key fuer Anbieter ${wantedId}`)
+  throw new RuntimeError('no_key', 'Kein Anbieter mit Key gefunden')
+}
+
+// Anbieter-Pool fuer Missionen: alle nutzbaren Anbieter mit Key in Listenfolge.
+// Ein expliziter Anbieter oder FACTORY_PROVIDER_POOL (kommagetrennt) begrenzt
+// und ordnet den Pool; ohne Key-Pool bleibt ein lokaler Anbieter ohne keyEnv
+// als letzter Ausweg, genau wie bei resolveProvider.
+export function resolveProviderPool({
+  providers,
+  env = process.env,
+  root,
+  requestedProvider,
+  requestedModel,
+  getValues,
+} = {}) {
+  const list = Array.isArray(providers) ? providers : loadProviders()
+  const lookup = getValues ?? ((name) => getKeyValues(name, { env, root }))
+  const wantedId = String(requestedProvider || env.FACTORY_PROVIDER || '').trim().toLowerCase()
+  const wantedModel = String(requestedModel || env.FACTORY_MODEL || '').trim()
+  const usable = list.filter(isUsable)
+  const routeOf = (provider, keys) => ({
+    provider, model: wantedModel || provider.defaultModel,
+    apiKey: keys.length > 0 ? keys[0].apiKey : null,
+    keyName: keys.length > 0 ? keys[0].keyName : null, keys,
+  })
+  const poolIds = String(env.FACTORY_PROVIDER_POOL || '').split(',').map((id) => id.trim().toLowerCase()).filter(Boolean)
+  if (wantedId) {
+    const wanted = usable.find((entry) => entry.id.toLowerCase() === wantedId)
+    if (!wanted) throw new RuntimeError('no_pool_model', `Anbieter unbekannt oder ohne Modell: ${wantedId}`)
+    const names = keyNamesOf(wanted)
+    const keys = keyCandidates(names, lookup)
+    if (keys.length === 0 && names.length > 0) throw new RuntimeError('no_key', `Kein Key fuer Anbieter ${wantedId}`)
+    return [routeOf(wanted, keys)]
+  }
+  if (poolIds.length > 0) {
+    const seen = new Set()
+    const routes = []
+    for (const id of poolIds) {
+      if (seen.has(id)) continue
+      seen.add(id)
+      const provider = usable.find((entry) => entry.id.toLowerCase() === id)
+      if (!provider) throw new RuntimeError('no_pool_model', `Anbieter unbekannt oder ohne Modell: ${id}`)
+      const names = keyNamesOf(provider)
+      const keys = keyCandidates(names, lookup)
+      if (keys.length > 0 || names.length === 0) routes.push(routeOf(provider, keys))
+    }
+    if (routes.length === 0) throw new RuntimeError('no_key', `Kein Key fuer Anbieter-Pool ${poolIds.join(',')}`)
+    return routes
+  }
+  const routes = []
+  let local = null
+  for (const provider of usable) {
+    const names = keyNamesOf(provider)
+    const keys = keyCandidates(names, lookup)
+    if (keys.length > 0) routes.push(routeOf(provider, keys))
+    else if (names.length === 0 && !local) local = routeOf(provider, keys)
+  }
+  if (routes.length > 0) return routes
+  if (local) return [local]
   throw new RuntimeError('no_key', 'Kein Anbieter mit Key gefunden')
 }
