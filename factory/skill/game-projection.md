@@ -2,8 +2,8 @@
 
 Wenn eine Anzeige wie ein Spiel wirkt, muss sie sich aus echten
 Runtime-Ereignissen speisen — nie aus erfundenen Werten. Dieses Skill sagt,
-wie Quest, Figur, Fortschritt und Beute aus Snapshot und Ereignisstrom der
-Factory projiziert werden, ohne Fake.
+wie Quest, Mission, Figur, Fortschritt und Beute aus Snapshot und
+Ereignisstrom der Factory projiziert werden, ohne Fake.
 
 ## Grundregel
 
@@ -18,7 +18,7 @@ Lauf, ob sie traegt? Mechaniken ohne Runtime-Quelle werden nicht gebaut.
 | Verb | Echte Quelle | Anzeige-Regel |
 |---|---|---|
 | Quest | Job aus `POST /api/jobs` / `runtime.submitJob`, Ereignisse `job.assigned`, `job.started`, `job.completed`, `job.waiting`, `job.blocked`, `job.failed` | Zustand aus `payload.state` (Fallback-Tabelle im UI-Store); `role`, `goal`, `exit` nur aus Job/Snapshot |
-| Mission | `POST /api/missions` / `runtime.submitMission({goal})`, `GET /api/missions`, `GET /api/missions/:id`, `/api/snapshot.missions`; Stufen `plan`, `plan-review`, `implement`, `adversarial-review`, `harden`, `final-gate`, `push` | Stufe und Rolle nur aus Missionsdaten; HTTP-Endpunkte und `missions`-Liste im Snapshot existieren, die UI zeigt Missionen aber noch nicht — nicht vortaeuschen; keine eigenen `mission.*`-Events (der erste Stufen-Job loggt `job.assigned`) |
+| Mission | `POST /api/missions` / `runtime.submitMission({goal})`, `GET /api/missions`, `GET /api/missions/:id`, `/api/snapshot.missions`; Stufen `plan`, `plan-review`, `implement`, `adversarial-review`, `harden`, `final-gate`, `push` | Die UI zeigt Missionen im Tab **Missionen** aus `snapshot.missions` (Ziel, Zustand, `Stufe X/7 · stage`, Fortschrittsbalken, echte Job-Chips) und startet ueber `POST /api/missions` (`{ goal }`, 1–4000 Zeichen, getrimmt); Fehler/Auth werden ehrlich angezeigt, kein optimistischer Erfolg. `job.assigned` loest ueber `MISSION_REFRESH_EVENTS` einen Snapshot-Abgleich aus; keine eigenen `mission.*`-Events (der erste Stufen-Job loggt `job.assigned`). Stufe und Rolle nur aus Missions-/Job-Daten, keine erfundenen XP/Prozente; Browser-Abnahme bleibt offen |
 | Figur | Rolle aus `factory/roles/*.txt`; Fortschritt aus `/api/snapshot.progression` und `skill.learned`, `skill.upgraded`, `progression.level_up` | XP und Level woertlich aus dem Store; kein erfundenes Level |
 | Beute | Deliverable aus `/api/snapshot.deliverables` (inkl. persistiertem `applied`, `appliedAt`, `appliedTo`), `delivery.created`, `delivery.applied`; Anwenden ueber `POST /api/deliverables/:id/apply` in das getrennte Ziel (`FACTORY_APPLY_DIR`) | `summary`, `files`, `patch`, `report.tests` (Name, Status, Evidence), `risks`, `nextActions` nur aus Bericht/Deliverable; `applied`/`appliedAt`/`appliedTo` nur aus Antwort/Snapshot; Fehler beim Anwenden echt anzeigen (409-Codes `already_applied`, `apply_target_missing`, `apply_target_invalid`, `apply_failed`; 404 `deliverable_missing`) |
 | Skill | Skill-Engine `factory/skills/` (`/api/skills`), XP-Ledger | Skill-Level aus gespeichertem `level`, XP aus `xp`; keine Schaetzung aus Textlaenge |
@@ -66,15 +66,18 @@ professionelles Arbeiten nie verhindern oder verzoegern.
 1. Anker ist die echte Runtime-Ausgabe: Snapshot und Ereignisse eines
    Testlaufs mit Fake-LLM (keine echten Keys, kein Netz).
 2. Die Ansicht dagegen bauen: `factory/app/client/store.mjs` als reiner
-   Reducer (Node-Tests in `tests/ui/`), darueber `App.jsx` und `views.jsx`.
+   Reducer (Node-Tests in `tests/ui/`), `client/missions.mjs` fuer die reine
+   Missionslogik, darueber `App.jsx`, `MissionsView.jsx` und `views.jsx`.
 3. Luecken benennen statt wegerklaeren: Node-Tests und `npm run build:ui`
-   belegen Reducer und Bundle, nicht das gerenderte Bild. Ein visueller
-   Browser-Check (Tabs, Anwenden-Knopf, SSE im DOM) steht weiterhin aus und
-   wird als offen gemeldet; das Anwenden selbst ist gegen ein getrenntes
+   belegen Reducer, Missionslogik und Bundle, nicht das gerenderte Bild. Ein
+   visueller Browser-Check (Tabs inkl. Missionen, Startknopf, Fehleranzeige,
+   `job.assigned`-Refresh, Anwenden-Knopf, SSE im DOM) steht weiterhin aus
+   und wird als offen gemeldet; das Anwenden selbst ist gegen ein getrenntes
    Zielverzeichnis in API-/Runtime-Tests belegt und im UI-Store persistiert.
 4. Jede angezeigte Zahl muss auf ihre Herkunft zurueckfuehrbar sein (Job,
    Deliverable, Progression oder Event). Was das nicht kann, ist ein Bug.
 
-Abnahme: `node tests/run.mjs --scope ui` gruen, `npm run build:ui` gruen und
-eine ehrliche Liste der nicht geprueften Stellen (Browser-DOM; Anwenden auf
-einem echten Zielbaum nur soweit als Runtime-/API-Test belegt).
+Abnahme: `node tests/run.mjs --scope ui` (4 Dateien/50 Faelle) gruen,
+`npm run build:ui` (23 Module) gruen und eine ehrliche Liste der nicht
+geprueften Stellen (Browser-DOM inkl. Missions-UI; Anwenden auf einem echten
+Zielbaum nur soweit als Runtime-/API-Test belegt).

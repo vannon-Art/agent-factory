@@ -42,7 +42,7 @@ Schluessel. Laufzeitdaten in `factory/data/`, Agenten-Workspace unter
 | Methode und Pfad | Zweck |
 |---|---|
 | `GET /api/health` | Lebenszeichen, immer frei |
-| `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt, `missions` (Mission-View-Liste) |
+| `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt, `missions` (Mission-View-Liste, von der UI im Tab Missionen genutzt) |
 | `GET /api/jobs`, `POST /api/jobs` | Jobs lesen / einreihen (`{role, goal, missionId?, stage?}`) |
 | `GET /api/jobs/:id`, `GET /api/jobs/:id/deliverable` | Job-Detail / Deliverable des Jobs |
 | `GET /api/missions`, `POST /api/missions` | Missionen lesen / starten (`{goal}`: String, getrimmt, 1–4000 Zeichen, nur dieses Feld; 201 `{mission}`, Tick als Mikrotask) |
@@ -73,10 +73,17 @@ keine Owner- oder Mandantentrennung. Missionen erzeugen keine eigenen
 `mission.*`-Events: `createRuntime().submitMission({goal})` legt die Mission
 an, der erste Stufen-Job loggt `job.assigned`, und die Runtime fuehrt sie
 ueber die sieben Stufen (`plan` → `plan-review` → `implement` →
-`adversarial-review` → `harden` → `final-gate` → `push`). Die Missions-UI
-in `factory/app/` (Missionsbereich, Startknopf, Refresh auf `job.assigned`)
-und die Browser-Abnahme stehen noch aus und duerfen nicht vorgetaeuscht
-werden.
+`adversarial-review` → `harden` → `final-gate` → `push`). Die UI zeigt
+Missionen im Tab **Missionen** (`factory/app/MissionsView.jsx` +
+`client/missions.mjs`): Liste aus `snapshot.missions` mit Zustand, Stufe
+und echten Job-Referenzen, Start ueber `POST /api/missions` (`{ goal }`,
+1–4000 Zeichen), ehrliche Fehler-/Auth-Meldungen (400/401/409/413/500/
+Netzwerk, kein Erfolgstext bei Fehler). `job.assigned` loest ueber die
+separate Konstante `MISSION_REFRESH_EVENTS` in `needsSnapshotRefresh`
+einen Snapshot-Abgleich aus; nach erfolgreichem POST laedt die App einmal
+den Snapshot. Kein Polling, keine `mission.*`-Events. Die Browser-Abnahme
+(DOM-Klicklauf, gerenderte Ansicht, Screenshots) steht weiterhin aus und
+darf nicht vorgetaeuscht werden.
 
 ## Keys und Anbieter
 
