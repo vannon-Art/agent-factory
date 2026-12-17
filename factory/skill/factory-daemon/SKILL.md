@@ -24,6 +24,11 @@ npm start            # node factory/api/main.mjs, Adresse aus factory/config.jso
 Schluessel. Laufzeitdaten in `factory/data/`, Agenten-Workspace unter
 `FACTORY_WORKSPACE` (Default `factory/workspaces/default`).
 
+Die optionale Browser-Abnahme `npm run e2e:browser` startet je einen lokalen
+Testserver mit Token und Fake-LLM (Port 0, In-Memory-Store); sie braucht
+installiertes Chromium (`node_modules/.bin/playwright install chromium`) und
+laeuft ohne Browser ehrlich rot (kein Skip).
+
 ## Zugriff und Auth-Wand
 
 - Ohne gesetztes `FACTORY_AUTH_TOKEN` ist die API auf Loopback
@@ -33,7 +38,8 @@ Schluessel. Laufzeitdaten in `factory/data/`, Agenten-Workspace unter
 - Ein exponierter Host ohne Token startet gar nicht erst.
 - Token nur als Header senden: `Authorization: Bearer <token>` oder
   `x-factory-token`; ein Query-Token wird abgelehnt. Die UI liest `?token=`
-  nur in die Adresszeile des Browsers und schickt es danach als Header.
+  aus der Adresszeile und schickt es danach als Header; die URL wird derzeit
+  nicht bereinigt (`?token=` bleibt offen).
 - Statische Dateien der UI (`/`, `/assets/...`) sind ohne Token ladbar, damit
   die Oberflaeche starten kann; sie enthalten keine Geheimnisse.
 
@@ -81,9 +87,17 @@ und echten Job-Referenzen, Start ueber `POST /api/missions` (`{ goal }`,
 Netzwerk, kein Erfolgstext bei Fehler). `job.assigned` loest ueber die
 separate Konstante `MISSION_REFRESH_EVENTS` in `needsSnapshotRefresh`
 einen Snapshot-Abgleich aus; nach erfolgreichem POST laedt die App einmal
-den Snapshot. Kein Polling, keine `mission.*`-Events. Die Browser-Abnahme
-(DOM-Klicklauf, gerenderte Ansicht, Screenshots) steht weiterhin aus und
-darf nicht vorgetaeuscht werden.
+den Snapshot. Kein Polling, keine `mission.*`-Events. Der Ereigniskatalog
+(`factory/core/events.mjs`) hat 13 echte Typen; tote Typen sind entfernt.
+Die Browser-Abnahme ist real belegt: `npm run e2e:browser`
+(`devtools/e2e/*.mjs`, Headless-Chromium mit Fake-LLM gegen lokalen Server
+auf Port 0) prueft Missions-UI (Start, `job.assigned`-Refresh ohne Reload,
+Reload-Persistenz; beobachtet bis Stufe 2/7), Fehlerfaelle (ungueltige
+Eingabe, 401, 409 mit injiziertem `mission_exists` im E2E-Setup) und
+Beute/Anwenden inklusive Zieldatei; Exit 0, 0 unerwartete Konsole-/
+Pageerrors, 7 Screenshots gitignored unter
+`.freebuff/context/browser-*.png`. Kein echter Provider-Lauf, keine
+Owner-/Mandantentrennung; `?token=`-Bereinigung bleibt offen.
 
 ## Keys und Anbieter
 
@@ -106,6 +120,8 @@ darf nicht vorgetaeuscht werden.
   Reihenfolge als Kandidaten genutzt; bei HTTP 401/403/429/5xx rotiert der Turn
   zum naechsten Kandidaten, sichtbar ueber `provider.resolved` und
   `result.provider`/`result.attempts` (nur Slot-Namen, nie Key-Werte).
+  Anbieter mit `retired: true` sind nicht waehlbar: Default ueberspringt sie,
+  eine explizite Anfrage endet als `no_pool_model` (kein stiller Ersatz).
 
 ## Arbeitsregeln
 
@@ -123,15 +139,22 @@ darf nicht vorgetaeuscht werden.
    brauchen `verdict` und `findings`, `editor` `tests` und `changeReasons`.
 3. **Autonomie ohne Freigabeschleuse.** Kein Job wartet auf eine
    menschliche Freigabe. Offene oder vertragsgescheiterte Laeufe werden
-   hoechstens bis Generation 3 fortgesetzt (`exit 95/96`).
+   hoechstens bis Generation 3 fortgesetzt (`exit 95/96`). Der Loop-Guard
+   (`factory/runtime/loop-guard.mjs`) stoppt frueher, wenn zwei Generationen
+   dieselbe normalisierte `result.errors`-Signatur oder dieselbe sortierte
+   `board.openTasks`-Liste tragen: keine weitere Generation, Markierung
+   `result.loopGuard` im bestehenden Ergebnis-JSON, kein neues Event/Schema.
+   Eine auf `failed` gesetzte Mission hinterlaesst keine queued
+   Waisen-Fortsetzung; `partial` behaelt den Deckel 3.
 4. **Eine Skill-Engine.** Rollen und `factory/skill/**/*.md` speisen dieselbe
    Engine (`factory/skills/`); der Matcher waehlt hoechstens drei Skills,
    XP/Level haengen an derselben Skill-ID.
 5. **Ereignisse sind Beleg.** `job.assigned`, `job.started`, `provider.resolved`,
    `job.completed`, `job.waiting`, `job.blocked`, `job.failed`, `delivery.created`,
    `delivery.applied`, `skill.activated`, `skill.learned`, `skill.upgraded`,
-   `progression.level_up` mit monotoner `seq`. Details stehen im Job oder
-   Deliverable, nicht im Ereignis.
+   `progression.level_up` mit monotoner `seq`. Der Katalog umfasst genau diese
+   13 Typen; tote Typen (`message.delivered`, `message.answered`, `skill.fused`)
+   sind entfernt. Details stehen im Job oder Deliverable, nicht im Ereignis.
 6. **Keine Secrets.** Schluessel nur serverseitig im Authorization-Header
    des Anbieter-Calls; Fehlermeldungen redigieren den Key. Werte nie in
    Prompts, Events, Deliverables oder Logs schreiben.
