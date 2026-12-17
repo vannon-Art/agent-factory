@@ -1,0 +1,74 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.service_ws.write_context_always_default",
+      "file": "factory/runtime/service.mjs",
+      "find": "return multi ? gateway.requireWritable(workspaceId) : readContext(workspaceId)",
+      "replace": "return multi ? gateway.requireWritable('default') : readContext(workspaceId)",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.submit_job_ignores_workspace",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const ctx = writeContext(workspaceId)\n    const job = ctx.store.createJob({",
+      "replace": "    const ctx = writeContext(undefined)\n    const job = ctx.store.createJob({",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.advance_mission_default_store",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const stored = ctx.store.getMission(job.missionId)",
+      "replace": "    const stored = st.getMission(job.missionId)",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.run_turn_default_context",
+      "file": "factory/runtime/service.mjs",
+      "find": "job, settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace,",
+      "replace": "job, settings, store: st, eventLog: events, workspace: ws,",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.apply_target_default_root",
+      "file": "factory/runtime/service.mjs",
+      "find": "const result = applyDeliverableToDirectory(job.deliverable, ctx.targetDir)",
+      "replace": "const result = applyDeliverableToDirectory(job.deliverable, targetDir)",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.readonly_guard_removed",
+      "file": "factory/runtime/service-workspaces.mjs",
+      "find": "if (readOnly) throw new RuntimeError('workspace_read_only', `Workspace ist schreibgeschuetzt: ${ctx.id}`)",
+      "replace": "if (false && readOnly) throw new RuntimeError('workspace_read_only', `Workspace ist schreibgeschuetzt: ${ctx.id}`)",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.unavailable_guard_removed",
+      "file": "factory/runtime/service-workspaces.mjs",
+      "find": "if (!available) throw new RuntimeError('workspace_unavailable', `Workspace nicht verfuegbar: ${ctx.id}`)",
+      "replace": "if (false && !available) throw new RuntimeError('workspace_unavailable', `Workspace nicht verfuegbar: ${ctx.id}`)",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.resolve_ignores_workspace_id",
+      "file": "factory/runtime/service-workspaces.mjs",
+      "find": "const id = workspace === undefined || workspace === null ? 'default' : workspace",
+      "replace": "const id = 'default'",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.scan_opens_unused_workspaces",
+      "file": "factory/runtime/service-workspaces.mjs",
+      "find": "if (entry.id === 'default' || router.hasStore(entry.id)) {",
+      "replace": "if (true) {",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service_ws.find_deliverable_default_only",
+      "file": "factory/runtime/service-workspaces.mjs",
+      "find": "for (const ctx of all()) {",
+      "replace": "for (const ctx of [defaultContext]) {",
+      "scope": "runtime/service-workspaces.test.mjs"
+    }
+  ]
+}

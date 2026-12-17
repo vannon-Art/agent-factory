@@ -3,8 +3,10 @@ import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listL
 import { createApiClient } from './client/api.mjs'
 import { createSseParser } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
+import { parseWorkspaces, normalizeWorkspaceSelection, withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
 import { QuestsView, FiguresView, LootView } from './views.jsx'
 import { MissionsView } from './MissionsView.jsx'
+import { WorkspaceSelect } from './WorkspaceSelect.jsx'
 
 const TOKEN_KEY = 'factory.token'
 const TABS = [
@@ -40,7 +42,11 @@ export default function App() {
   const [feedback, setFeedback] = useState({})
   const [missionBusy, setMissionBusy] = useState(false)
   const [missionFeedback, setMissionFeedback] = useState(null)
+  const [workspaces, setWorkspaces] = useState([])
+  const [workspaceId, setWorkspaceId] = useState('default')
   const stateRef = useRef(state)
+  const snapshotGuard = useRef(null)
+  if (!snapshotGuard.current) snapshotGuard.current = createLatestGuard()
 
   const commit = useCallback((next) => {
     stateRef.current = next
@@ -48,16 +54,34 @@ export default function App() {
   }, [])
 
   const refreshSnapshot = useCallback(async () => {
+    const requestId = snapshotGuard.current.begin()
     try {
-      const snapshot = await api.getSnapshot()
+      const snapshot = await api.getSnapshot(workspaceId)
+      if (!snapshotGuard.current.isCurrent(requestId)) return false
       commit(applySnapshot(stateRef.current, snapshot))
       setNotice('')
       return true
     } catch (error) {
+      if (!snapshotGuard.current.isCurrent(requestId)) return false
       setNotice(`Snapshot nicht ladbar: ${error.message}`)
       return false
     }
-  }, [api, commit])
+  }, [api, commit, workspaceId])
+
+  useEffect(() => {
+    let ignore = false
+    api.listWorkspaces()
+      .then((out) => {
+        if (ignore) return
+        const parsed = parseWorkspaces(out)
+        setWorkspaces(parsed)
+        setWorkspaceId((current) => normalizeWorkspaceSelection(parsed, current))
+      })
+      .catch((error) => {
+        if (!ignore && error?.status !== 401) setNotice(`Workspaces nicht ladbar: ${error.message}`)
+      })
+    return () => { ignore = true }
+  }, [api])
 
   useEffect(() => {
     refreshSnapshot()
@@ -76,7 +100,8 @@ export default function App() {
         try {
           const headers = { accept: 'text/event-stream' }
           if (token) headers.authorization = `Bearer ${token}`
-          const response = await fetch(`/api/events/stream?after=${stateRef.current.lastSeq}`, {
+          const streamPath = withWorkspaceQuery(`/api/events/stream?after=${stateRef.current.lastSeq}`, workspaceId)
+          const response = await fetch(streamPath, {
             headers,
             signal: controller.signal,
           })
@@ -131,15 +156,25 @@ export default function App() {
     }
   }, [token, commit, refreshSnapshot])
 
+  function handleWorkspaceChange(nextId) {
+    if (!nextId || nextId === workspaceId) return
+    snapshotGuard.current.begin()
+    setNotice('')
+    setFeedback({})
+    setMissionFeedback(null)
+    commit(createUiState())
+    setWorkspaceId(nextId)
+  }
+
   async function handleCreate({ role, goal }) {
     setBusy(true)
     setNotice('')
     try {
-      const out = await api.createJob({ role, goal })
+      const out = await api.createJob({ role, goal, workspace: workspaceId })
       setNotice(`Quest ${out?.job?.id ?? ''} eingereiht.`)
       await refreshSnapshot()
     } catch (error) {
-      setNotice(`Quest nicht angelegt: ${error.message}`)
+      setNotice(`Quest nicht angelegt: ${workspaceErrorMessage(error)}`)
     } finally {
       setBusy(false)
     }
@@ -150,7 +185,7 @@ export default function App() {
     setMissionBusy(true)
     setMissionFeedback(null)
     try {
-      const result = await startMission(api, rawGoal)
+      const result = await startMission(api, rawGoal, { workspace: workspaceId })
       if (!result.ok) {
         setMissionFeedback({ kind: 'error', text: result.error })
         return result
@@ -198,6 +233,7 @@ export default function App() {
           </div>
         </div>
         <div className="top-status">
+          <WorkspaceSelect workspaces={workspaces} value={workspaceId} onChange={handleWorkspaceChange} busy={busy || missionBusy} />
           <span className={`live-dot ${state.connected ? 'is-live' : 'is-offline'}`} aria-hidden="true" />
           <span>{state.connected ? 'Strom verbunden' : 'Strom getrennt'}</span>
           <span className="seq">Sequenz {state.lastSeq}</span>

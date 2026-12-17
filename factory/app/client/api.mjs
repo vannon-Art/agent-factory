@@ -1,5 +1,7 @@
 // API-Adapter der UI: eine Stelle fuer Pfade, Token-Header und Fehlercodes.
 // Fehler kommen als Error mit .code aus der API-Antwort (nie als Prosa-Raten).
+import { withWorkspaceQuery } from './workspaces.mjs'
+
 export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
   const doFetch = fetchImpl === undefined
     ? (typeof globalThis.fetch === 'function' ? globalThis.fetch.bind(globalThis) : null)
@@ -39,18 +41,26 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
     return data
   }
 
+  const cleanWorkspace = (workspace) => (typeof workspace === 'string' ? workspace.trim() : '')
+
   return {
-    getSnapshot: () => request('/api/snapshot'),
-    createJob: ({ role, goal, stage } = {}) => {
+    getSnapshot: (workspace) => request(withWorkspaceQuery('/api/snapshot', workspace)),
+    createJob: ({ role, goal, stage, workspace } = {}) => {
       const body = { role, goal }
       if (stage) body.stage = stage
+      const ws = cleanWorkspace(workspace)
+      if (ws) body.workspace = ws
       return request('/api/jobs', { method: 'POST', body })
     },
     applyDeliverable: (id) => request(`/api/deliverables/${encodeURIComponent(id)}/apply`, { method: 'POST' }),
-    getEvents: (after = 0) => request(`/api/events?after=${encodeURIComponent(after)}`),
+    getEvents: (after = 0, workspace) => request(withWorkspaceQuery(`/api/events?after=${encodeURIComponent(after)}`, workspace)),
+    listWorkspaces: () => request('/api/workspaces'),
     createMission: async (input) => {
       const goal = typeof input === 'string' ? input : input?.goal
-      const out = await request('/api/missions', { method: 'POST', body: { goal } })
+      const body = { goal }
+      const ws = cleanWorkspace(typeof input === 'object' && input ? input.workspace : undefined)
+      if (ws) body.workspace = ws
+      const out = await request('/api/missions', { method: 'POST', body })
       const id = typeof out?.mission?.id === 'string' ? out.mission.id.trim() : ''
       if (!id) {
         const error = new Error('Antwort ohne Mission-ID')

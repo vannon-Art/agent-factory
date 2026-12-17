@@ -1,0 +1,88 @@
+{
+  "mutants": [
+    {
+      "id": "ui.workspaces.parse_dedupe_removed",
+      "file": "factory/app/client/workspaces.mjs",
+      "find": "if (!id || seen.has(id)) continue",
+      "replace": "if (!id) continue",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.selection_current_ignored",
+      "file": "factory/app/client/workspaces.mjs",
+      "find": "if (current && candidates.includes(current)) return current",
+      "replace": "if (false) return current",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.latest_guard_always_current",
+      "file": "factory/app/client/workspaces.mjs",
+      "find": "    isCurrent(token) { return token === latest },",
+      "replace": "    isCurrent() { return true },",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.latest_guard_begin_not_monotonic",
+      "file": "factory/app/client/workspaces.mjs",
+      "find": "    begin() { latest += 1; return latest },",
+      "replace": "    begin() { return latest },",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.query_separator_broken",
+      "file": "factory/app/client/workspaces.mjs",
+      "find": "const separator = base.includes('?') ? '&' : '?'",
+      "replace": "const separator = '?'",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.network_error_hidden",
+      "file": "factory/app/client/workspaces.mjs",
+      "find": "if (!code && status === null) {",
+      "replace": "if (false) {",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.api_snapshot_workspace_dropped",
+      "file": "factory/app/client/api.mjs",
+      "find": "getSnapshot: (workspace) => request(withWorkspaceQuery('/api/snapshot', workspace)),",
+      "replace": "getSnapshot: () => request('/api/snapshot'),",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.api_job_workspace_dropped",
+      "file": "factory/app/client/api.mjs",
+      "find": "      if (ws) body.workspace = ws\n      return request('/api/jobs', { method: 'POST', body })",
+      "replace": "      if (false) body.workspace = ws\n      return request('/api/jobs', { method: 'POST', body })",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.api_mission_workspace_dropped",
+      "file": "factory/app/client/api.mjs",
+      "find": "      if (ws) body.workspace = ws\n      const out = await request('/api/missions', { method: 'POST', body })",
+      "replace": "      if (false) body.workspace = ws\n      const out = await request('/api/missions', { method: 'POST', body })",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.api_events_workspace_dropped",
+      "file": "factory/app/client/api.mjs",
+      "find": "getEvents: (after = 0, workspace) => request(withWorkspaceQuery(`/api/events?after=${encodeURIComponent(after)}`, workspace)),",
+      "replace": "getEvents: (after = 0) => request(`/api/events?after=${encodeURIComponent(after)}`),",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.api_workspaces_path_changed",
+      "file": "factory/app/client/api.mjs",
+      "find": "listWorkspaces: () => request('/api/workspaces'),",
+      "replace": "listWorkspaces: () => request('/api/workspaces?x=1'),",
+      "scope": "ui/workspaces.test.mjs"
+    },
+    {
+      "id": "ui.workspaces.mission_workspace_dropped",
+      "file": "factory/app/client/missions.mjs",
+      "find": "out = await api.createMission(ws ? { goal: check.goal, workspace: ws } : check.goal)",
+      "replace": "out = await api.createMission(check.goal)",
+      "scope": "ui/workspaces.test.mjs"
+    }
+  ]
+}

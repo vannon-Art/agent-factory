@@ -1,0 +1,46 @@
+{
+  "mutants": [
+    {
+      "id": "store_schema.wal_mode",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "db.exec('PRAGMA journal_mode = WAL')",
+      "replace": "db.exec('PRAGMA journal_mode = DELETE')",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "store_schema.synchronous_full",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "db.exec('PRAGMA synchronous = FULL')",
+      "replace": "db.exec('PRAGMA synchronous = OFF')",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "store_schema.busy_timeout",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "db.exec('PRAGMA busy_timeout = 5000')",
+      "replace": "db.exec('PRAGMA busy_timeout = 0')",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "store_schema.future_guard",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "if (version > STORE_SCHEMA_VERSION) {",
+      "replace": "if (false && version > STORE_SCHEMA_VERSION) {",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "store_schema.version_anchor",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "if (version < STORE_SCHEMA_VERSION) {",
+      "replace": "if (false && version < STORE_SCHEMA_VERSION) {",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "store_schema.version_written",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "db.exec(`PRAGMA user_version = ${STORE_SCHEMA_VERSION}`)",
+      "replace": "db.exec('PRAGMA user_version = 0')",
+      "scope": "runtime/store-schema.test.mjs"
+    }
+  ]
+}

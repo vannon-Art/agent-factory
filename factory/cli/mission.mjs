@@ -6,9 +6,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig } from '../core/config.mjs'
-import { createStore } from '../runtime/store.mjs'
-import { createEventLog } from '../events/log.mjs'
-import { createWorkspace } from '../runtime/workspace.mjs'
+import { createWorkspaceRegistry } from '../runtime/workspaces.mjs'
+import { createStoreRouter, migrateLegacyData } from '../runtime/store-router.mjs'
 import { createSkillEngine } from '../skills/index.mjs'
 import { createRuntime } from '../runtime/service.mjs'
 import { MISSION_STAGES } from '../runtime/missions.mjs'
@@ -120,12 +119,16 @@ export async function runMission(options = {}) {
   const cfg = config ?? loadConfig({ env, root: rootDir })
   const rolesDir = path.join(rootDir, 'factory', 'roles')
   const skillEngine = createSkillEngine({ libraryDir: path.join(rootDir, 'factory', 'skill'), rolesDir })
-  const store = createStore({ file: path.join(dataPath, 'runtime.db'), now })
-  const eventLog = createEventLog({ file: path.join(dataPath, 'runtime-events.jsonl'), now })
-  const workspace = createWorkspace({ root: workspacePath })
+  const applyTarget = resolveDir(rootDir, applyDir ?? env.FACTORY_APPLY_DIR, 'factory/targets/default')
+  migrateLegacyData({ dataDir: dataPath })
+  const registry = createWorkspaceRegistry({
+    file: path.join(dataPath, 'registry.db'), rootDir, dataDir: dataPath, applyDir: applyTarget,
+    workspaceRoot: workspacePath, env, now,
+  })
+  const router = createStoreRouter({ dataDir: dataPath, registry, now })
   const runtimeOptions = {
-    store, eventLog, config: cfg, skillEngine, workspace, env, root: rootDir, rolesDir,
-    provider, model, applyDir: applyDir ?? env.FACTORY_APPLY_DIR, now,
+    router, config: cfg, skillEngine, env, root: rootDir, rolesDir,
+    provider, model, applyDir: applyTarget, now,
   }
   if (llm !== undefined) runtimeOptions.llm = llm
   if (providers !== undefined) runtimeOptions.providers = providers
@@ -155,7 +158,8 @@ export async function runMission(options = {}) {
     }
     return buildSummary({ runtime, missionId, applyResults, applyErrors })
   } finally {
-    store.close?.()
+    router.close?.()
+    registry.close?.()
   }
 }
 

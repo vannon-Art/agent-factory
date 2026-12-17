@@ -73,21 +73,21 @@
     {
       "id": "ui.missions.create_path_wrong",
       "file": "factory/app/client/api.mjs",
-      "find": "      const out = await request('/api/missions', { method: 'POST', body: { goal } })",
-      "replace": "      const out = await request('/api/jobs', { method: 'POST', body: { goal } })",
+      "find": "      const out = await request('/api/missions', { method: 'POST', body })",
+      "replace": "      const out = await request('/api/jobs', { method: 'POST', body })",
       "scope": "ui/missions.test.mjs"
     },
     {
       "id": "ui.missions.create_method_wrong",
       "file": "factory/app/client/api.mjs",
-      "find": "      const out = await request('/api/missions', { method: 'POST', body: { goal } })",
-      "replace": "      const out = await request('/api/missions', { method: 'GET', body: { goal } })",
+      "find": "      const out = await request('/api/missions', { method: 'POST', body })",
+      "replace": "      const out = await request('/api/missions', { method: 'GET', body })",
       "scope": "ui/missions.test.mjs"
     },
     {
       "id": "ui.missions.create_body_drops_goal",
       "file": "factory/app/client/api.mjs",
-      "find": "      const out = await request('/api/missions', { method: 'POST', body: { goal } })",
+      "find": "      const out = await request('/api/missions', { method: 'POST', body })",
       "replace": "      const out = await request('/api/missions', { method: 'POST', body: {} })",
       "scope": "ui/missions.test.mjs"
     },

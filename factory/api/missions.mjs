@@ -6,13 +6,16 @@ import { MISSION_STAGES } from '../runtime/missions.mjs'
 
 export const MISSION_GOAL_MAX = 4000
 
-// Nur das Feld goal ist erlaubt; unbekannte Felder werden nicht still ignoriert.
+// goal ist Pflicht; workspace ist optional (nicht-leerer Text). Unbekannte
+// Felder werden nicht still ignoriert.
 export function parseMissionInput(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new HttpError(400, 'JSON-Objekt erwartet', 'bad_request')
   }
   for (const key of Object.keys(body)) {
-    if (key !== 'goal') throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')
+    if (key !== 'goal' && key !== 'workspace') {
+      throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')
+    }
   }
   const raw = body.goal
   if (raw === undefined || raw === null) throw new HttpError(400, 'goal fehlt', 'bad_request')
@@ -24,7 +27,14 @@ export function parseMissionInput(body) {
   if (goal.length > MISSION_GOAL_MAX) {
     throw new HttpError(400, `goal ist zu lang (max ${MISSION_GOAL_MAX} Zeichen)`, 'bad_request')
   }
-  return { goal }
+  const input = { goal }
+  if (body.workspace !== undefined) {
+    if (typeof body.workspace !== 'string' || !body.workspace.trim()) {
+      throw new HttpError(400, 'workspace muss ein nicht-leerer Text sein', 'bad_request')
+    }
+    input.workspace = body.workspace.trim()
+  }
+  return input
 }
 
 // View ergaenzt Stufe und Job-Verknuepfung aus echten Store-Daten; die

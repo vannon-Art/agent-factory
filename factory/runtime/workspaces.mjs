@@ -1,0 +1,217 @@
+// Workspace-Registry: Default-, Env- und registrierte Arbeitsbaeume. Die
+// Registry liegt in einer eigenen SQLite-Datei; oeffentliche Listen zeigen
+// niemals Host-Pfade, und Schreibrechte brauchen eine ausdrueckliche Bestaetigung.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { RuntimeError } from './errors.mjs'
+
+export const DEFAULT_WORKSPACE_ID = 'default'
+export const MAX_WORKSPACES = 24
+const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
+
+export const isWorkspaceId = (value) => typeof value === 'string' && ID_RE.test(value)
+
+const fail = (code, message) => { throw new RuntimeError(code, message) }
+const isDir = (target) => {
+  try { return fs.statSync(target).isDirectory() } catch { return false }
+}
+const realOrResolved = (target) => {
+  try { return fs.realpathSync(target) } catch { return path.resolve(target) }
+}
+const sameOrInside = (child, parent) => {
+  const rel = path.relative(parent, child)
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
+}
+const compareId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS workspaces (
+  id TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  root TEXT NOT NULL,
+  read_only INTEGER NOT NULL,
+  source TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+`
+
+function parseEnvWorkspaces(raw, rootDir) {
+  const text = typeof raw === 'string' ? raw.trim() : ''
+  if (!text) return []
+  const entries = []
+  const seen = new Set([DEFAULT_WORKSPACE_ID])
+  for (const part of text.split(',')) {
+    const token = part.trim()
+    const eq = token.indexOf('=')
+    if (!token || eq <= 0 || eq === token.length - 1) {
+      fail('workspace_env_invalid', 'FACTORY_WORKSPACES erwartet id=pfad je Eintrag')
+    }
+    const id = token.slice(0, eq).trim()
+    const rawPath = token.slice(eq + 1).trim()
+    if (!isWorkspaceId(id) || seen.has(id)) {
+      fail('workspace_env_invalid', 'FACTORY_WORKSPACES enthaelt ungueltige oder doppelte ID')
+    }
+    const abs = path.isAbsolute(rawPath) ? rawPath : path.resolve(rootDir, rawPath)
+    if (!isDir(abs)) fail('workspace_env_invalid', 'FACTORY_WORKSPACES enthaelt ungueltigen Pfad')
+    entries.push({ id, label: id, root: realOrResolved(abs), readOnly: true, source: 'env' })
+    seen.add(id)
+  }
+  return entries
+}
+
+export function createWorkspaceRegistry({
+  file = ':memory:',
+  rootDir = process.cwd(),
+  dataDir = null,
+  applyDir = null,
+  workspaceRoot = null,
+  env = {},
+  now = Date.now,
+} = {}) {
+  if (typeof file !== 'string' || !file.trim()) fail('bad_request', 'Registry-Datei fehlt')
+  if (typeof now !== 'function') fail('bad_request', 'now muss eine Funktion sein')
+  const projectRoot = realOrResolved(path.resolve(rootDir))
+  const dataRoot = realOrResolved(path.resolve(dataDir || path.join(projectRoot, 'factory', 'data')))
+  const targetRoot = realOrResolved(path.resolve(applyDir || path.join(projectRoot, 'factory', 'targets', 'default')))
+  const defaultRoot = path.resolve(workspaceRoot || path.join(projectRoot, 'factory', 'workspaces', 'default'))
+  fs.mkdirSync(defaultRoot, { recursive: true })
+  const defaultReal = fs.realpathSync(defaultRoot)
+
+  const fsRoot = path.parse(projectRoot).root
+  const protectedRoots = [projectRoot, dataRoot, targetRoot, realOrResolved(os.homedir()), defaultReal]
+  const isProtected = (real) => {
+    if (real === fsRoot) return true
+    return protectedRoots.some((root) => sameOrInside(real, root) || sameOrInside(root, real))
+  }
+
+  const defaultEntry = Object.freeze({
+    id: DEFAULT_WORKSPACE_ID, label: 'Default', root: defaultReal, readOnly: false, source: 'default',
+  })
+  const envEntries = parseEnvWorkspaces(env?.FACTORY_WORKSPACES, projectRoot)
+  for (const entry of envEntries) {
+    if (entry.root === defaultReal || sameOrInside(entry.root, defaultReal) || sameOrInside(defaultReal, entry.root)) {
+      fail('workspace_env_invalid', 'FACTORY_WORKSPACES darf sich nicht mit dem Default-Workspace verschachteln')
+    }
+    for (const other of envEntries) {
+      if (other === entry) continue
+      if (other.root === entry.root || sameOrInside(other.root, entry.root) || sameOrInside(entry.root, other.root)) {
+        fail('workspace_env_invalid', 'FACTORY_WORKSPACES enthaelt doppelte oder verschachtelte Pfade')
+      }
+    }
+  }
+
+  if (file !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true })
+  const db = new DatabaseSync(file)
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 5000;')
+  db.exec(SCHEMA)
+  const sql = {
+    all: db.prepare('SELECT id, label, root, read_only, source FROM workspaces ORDER BY id ASC'),
+    get: db.prepare('SELECT id, label, root, read_only, source FROM workspaces WHERE id = ?'),
+    insert: db.prepare('INSERT INTO workspaces (id, label, root, read_only, source, created_at) VALUES (?, ?, ?, ?, ?, ?)'),
+    remove: db.prepare('DELETE FROM workspaces WHERE id = ?'),
+  }
+  const toEntry = (row) => ({
+    id: row.id, label: row.label, root: row.root, readOnly: Boolean(row.read_only), source: row.source,
+  })
+  const envById = new Map(envEntries.map((entry) => [entry.id, Object.freeze(entry)]))
+  let closed = false
+
+  function storedEntries() {
+    return sql.all.all().map(toEntry)
+  }
+
+  function findEntry(id) {
+    if (typeof id !== 'string' || !id) return null
+    if (id === DEFAULT_WORKSPACE_ID) return defaultEntry
+    if (envById.has(id)) return envById.get(id)
+    const row = sql.get.get(id)
+    return row ? toEntry(row) : null
+  }
+
+  // Env-Eintraege sind unveraenderlich; eine Kollision mit der persistierten
+  // Registry wuerde sonst doppelte IDs oder Schatten-Eintraege erzeugen.
+  for (const row of storedEntries()) {
+    for (const envEntry of envEntries) {
+      if (row.id === envEntry.id || row.root === envEntry.root
+        || sameOrInside(row.root, envEntry.root) || sameOrInside(envEntry.root, row.root)) {
+        db.close()
+        fail('workspace_env_invalid', 'FACTORY_WORKSPACES kollidiert mit registriertem Workspace')
+      }
+    }
+  }
+
+  function allEntries() {
+    return [defaultEntry, ...envEntries, ...storedEntries()]
+  }
+
+  function publicView(entry) {
+    return {
+      id: entry.id, label: entry.label, readOnly: Boolean(entry.readOnly),
+      available: isDir(entry.root), source: entry.source,
+    }
+  }
+
+  function list() {
+    return allEntries()
+      .sort((a, b) => (a.id === DEFAULT_WORKSPACE_ID ? -1 : b.id === DEFAULT_WORKSPACE_ID ? 1 : compareId(a, b)))
+      .map(publicView)
+  }
+
+  function register(input = {}) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) fail('bad_request', 'Workspace-Eingabe fehlt')
+    const name = typeof input.name === 'string' ? input.name.trim() : ''
+    if (!isWorkspaceId(name)) fail('bad_request', 'Workspace-Name ist ungueltig')
+    if (typeof input.path !== 'string' || !input.path.trim()) fail('bad_request', 'Workspace-Pfad fehlt')
+    if (input.readOnly !== undefined && typeof input.readOnly !== 'boolean') {
+      fail('bad_request', 'readOnly muss boolesch sein')
+    }
+    if (findEntry(name)) fail('workspace_exists', 'Workspace existiert bereits')
+    if (allEntries().length >= MAX_WORKSPACES) fail('workspace_limit', 'Maximale Workspace-Zahl erreicht')
+    const readOnly = input.readOnly === undefined ? true : input.readOnly
+    if (readOnly === false && input.confirmWritable !== true) {
+      fail('confirm_writable_required', 'Schreibbarer Workspace braucht confirmWritable=true')
+    }
+    const rawPath = input.path.trim()
+    if (!path.isAbsolute(rawPath)) fail('workspace_path_invalid', 'Workspace-Pfad muss absolut sein')
+    let real
+    try {
+      if (!isDir(rawPath)) throw new Error('kein Verzeichnis')
+      real = fs.realpathSync(rawPath)
+    } catch {
+      fail('workspace_path_invalid', 'Workspace-Pfad ist kein erreichbares Verzeichnis')
+    }
+    if (isProtected(real)) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')
+    for (const entry of allEntries()) {
+      if (entry.root === real) fail('workspace_path_duplicate', 'Workspace-Pfad ist bereits registriert')
+      if (sameOrInside(real, entry.root) || sameOrInside(entry.root, real)) {
+        fail('workspace_nested', 'Workspace-Pfade duerfen sich nicht verschachteln')
+      }
+    }
+    sql.insert.run(name, name, real, readOnly ? 1 : 0, 'registry', now())
+    return publicView({ id: name, label: name, root: real, readOnly, source: 'registry' })
+  }
+
+  function remove(id) {
+    const entry = typeof id === 'string' && id ? findEntry(id) : null
+    if (!entry) fail('workspace_missing', 'Workspace fehlt')
+    if (entry.source === 'default' || entry.source === 'env') {
+      fail('workspace_protected', 'Workspace ist geschuetzt')
+    }
+    sql.remove.run(entry.id)
+    return publicView(entry)
+  }
+
+  return {
+    list,
+    get: findEntry,
+    register,
+    remove,
+    close: () => {
+      if (closed) return
+      closed = true
+      db.close()
+    },
+  }
+}

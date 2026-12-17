@@ -1,6 +1,7 @@
 // Reine Missions-Logik der UI: Eingabe pruefen, Fehler ehrlich benennen,
 // Start abwickeln und Anzeigehelfer. Kein DOM, kein React, keine erfundenen
 // Daten; die Serverantwort bleibt die Wahrheit fuer Mission und Mission-ID.
+import { workspaceErrorMessage } from './workspaces.mjs'
 
 export const MISSION_GOAL_MAX = 4000
 export const MISSION_STAGES = Object.freeze([
@@ -50,6 +51,9 @@ export function missionErrorMessage(error) {
   const code = errorCode(error)
   const status = errorStatus(error)
   const detail = errorText(error)
+  if (code === 'unknown_workspace' || code.startsWith('workspace_') || code === 'workspaces_unavailable' || code === 'confirm_writable_required') {
+    return workspaceErrorMessage(error)
+  }
   if (code === 'invalid_response') {
     return 'Ungueltige Serverantwort (invalid_response): keine Mission-ID erhalten.'
   }
@@ -59,7 +63,7 @@ export function missionErrorMessage(error) {
   if (code === 'bad_request' || status === 400) {
     return `Ungueltige Eingabe (400 bad_request): ${detail || 'Ziel pruefen.'}`
   }
-  if (code === 'mission_exists' || status === 409) {
+  if (code === 'mission_exists' || (!code && status === 409)) {
     return `Mission existiert bereits (409 mission_exists)${detail ? `: ${detail}` : '.'}`
   }
   if (code === 'payload_too_large' || status === 413) {
@@ -86,12 +90,13 @@ export function missionErrorMessage(error) {
 
 // Startet nur mit gueltigem, getrimmtem Ziel; ungueltige Eingaben erreichen
 // die API nicht. Eine Antwort ohne echte Mission-ID ist kein Erfolg.
-export async function startMission(api, rawGoal) {
+export async function startMission(api, rawGoal, { workspace } = {}) {
   const check = validateMissionGoal(rawGoal)
   if (!check.ok) return { ok: false, code: check.code, error: check.error }
+  const ws = typeof workspace === 'string' ? workspace.trim() : ''
   let out
   try {
-    out = await api.createMission(check.goal)
+    out = await api.createMission(ws ? { goal: check.goal, workspace: ws } : check.goal)
   } catch (error) {
     const code = errorCode(error) || 'unknown_error'
     const result = { ok: false, code, error: missionErrorMessage(error) }

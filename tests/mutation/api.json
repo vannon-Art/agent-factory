@@ -30,14 +30,14 @@
     },
     {
       "id": "api.routes.goal_required",
-      "file": "factory/api/routes.mjs",
-      "find": "if (!goal) throw new HttpError(400, 'goal fehlt', 'bad_request')",
-      "replace": "if (false && !goal) throw new HttpError(400, 'goal fehlt', 'bad_request')",
+      "file": "factory/api/route-helpers.mjs",
+      "find": "  if (!goal) throw new HttpError(400, 'goal fehlt', 'bad_request')",
+      "replace": "  if (false && !goal) throw new HttpError(400, 'goal fehlt', 'bad_request')",
       "scope": "api"
     },
     {
       "id": "api.routes.unknown_stage_mapped",
-      "file": "factory/api/routes.mjs",
+      "file": "factory/api/route-helpers.mjs",
       "find": "  if (code === 'unknown_role' || code === 'bad_request' || code === 'unknown_stage') {",
       "replace": "  if (code === 'unknown_role' || code === 'bad_request' || code === 'nie') {",
       "scope": "api"
@@ -51,16 +51,16 @@
     },
     {
       "id": "api.routes.agent_level",
-      "file": "factory/api/routes.mjs",
-      "find": "level: roleLevelForXp(entry.xp),",
-      "replace": "level: 1,",
+      "file": "factory/api/route-helpers.mjs",
+      "find": "      level: roleLevelForXp(entry.xp),",
+      "replace": "      level: 1,",
       "scope": "api"
     },
     {
       "id": "api.routes.events_after",
       "file": "factory/api/routes.mjs",
-      "find": "      const after = parseAfter(url.searchParams.get('after'))\n      sendJson(res, 200, { events: eventLog.list({ after }), lastSeq: eventLog.lastSeq() })",
-      "replace": "      const after = 0\n      sendJson(res, 200, { events: eventLog.list({ after }), lastSeq: eventLog.lastSeq() })",
+      "find": "      const after = parseAfter(url.searchParams.get('after'))\n      sendJson(res, 200, { events: ctx.eventLog.list({ after }), lastSeq: ctx.eventLog.lastSeq() })",
+      "replace": "      const after = 0\n      sendJson(res, 200, { events: ctx.eventLog.list({ after }), lastSeq: ctx.eventLog.lastSeq() })",
       "scope": "api"
     },
     {
@@ -101,7 +101,7 @@
     {
       "id": "api.routes.apply_ready_always_true",
       "file": "factory/api/routes.mjs",
-      "find": "        apply: { ready: Boolean(runtime.applyStatus?.()?.ready) },",
+      "find": "        apply: { ready: Boolean(runtime.applyStatus?.({ workspace: ctx.id })?.ready) },",
       "replace": "        apply: { ready: true },",
       "scope": "api"
     },

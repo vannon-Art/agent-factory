@@ -1,6 +1,7 @@
 // Die Runtime als Ganzes: Auftraege annehmen, autonom abarbeiten, offene oder
 // vertragsgescheiterte Laeufe genau dreimal fortsetzen und Deliverables
-// anwenden. Keine Freigabeschleuse, keine Warteschleife auf den Menschen.
+// anwenden. Mit Router laufen getrennte Workspace-Kontexte im selben Kern;
+// ohne Router bleibt der bisherige Einzel-Store-Modus unveraendert.
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +17,7 @@ import { loadRolePrompt, listRoles, runTurn } from './turn.mjs'
 import { chainJobs, detectRepeatedFailure } from './loop-guard.mjs'
 import { RuntimeError } from './errors.mjs'
 import { applyTargetStatus, assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
+import { createWorkspaceGateway } from './service-workspaces.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const MAX_GENERATIONS = 3
@@ -25,6 +27,7 @@ export function createRuntime({
   store,
   eventLog,
   workspace,
+  router,
   config = {},
   skillEngine,
   llm,
@@ -41,11 +44,16 @@ export function createRuntime({
   const roles = rolesDir || DEFAULT_ROLES_DIR
   const clock = typeof now === 'function' ? now : () => now
   const rootDir = root ?? process.cwd()
-  const st = store ?? createStore({ now: clock })
-  const events = eventLog ?? createEventLog({ now: clock })
-  const ws = workspace ?? createWorkspace({ root: rootDir })
-  const targetDir = assertSeparateTarget(resolveApplyDir({ root: rootDir, env, applyDir }), ws.root)
-  const targetName = targetLabel(rootDir, targetDir)
+  const multi = Boolean(router)
+  const gateway = multi ? createWorkspaceGateway({ router, rootDir, env, applyDir }) : null
+  const defaultCtx = multi ? gateway.defaultContext : null
+  const st = multi ? defaultCtx.store : (store ?? createStore({ now: clock }))
+  const events = multi ? defaultCtx.eventLog : (eventLog ?? createEventLog({ now: clock }))
+  const ws = multi ? defaultCtx.workspace : (workspace ?? createWorkspace({ root: rootDir }))
+  const targetDir = multi
+    ? defaultCtx.targetDir
+    : assertSeparateTarget(resolveApplyDir({ root: rootDir, env, applyDir }), ws.root)
+  const targetName = multi ? defaultCtx.targetName : targetLabel(rootDir, targetDir)
   const skills = skillEngine ?? createSkillEngine({ rolesDir: roles })
   const client = llm ?? createLlmClient()
   const providerList = providers ?? loadProviders()
@@ -67,128 +75,189 @@ export function createRuntime({
     return `job-${clock().toString(36)}-${sequence.toString(36)}-${randomUUID().slice(0, 6)}`
   }
 
-  function submitJob({ role, goal, missionId = null, stage = null } = {}) {
+  const singleCtx = () => ({ id: 'default', store: st, eventLog: events, workspace: ws, targetDir, targetName })
+
+  function readContext(workspaceId) {
+    if (multi) return gateway.resolve(workspaceId)
+    if (workspaceId !== undefined && workspaceId !== null && workspaceId !== 'default') {
+      throw new RuntimeError('unknown_workspace', `Workspace unbekannt: ${workspaceId}`)
+    }
+    return singleCtx()
+  }
+
+  function writeContext(workspaceId) {
+    return multi ? gateway.requireWritable(workspaceId) : readContext(workspaceId)
+  }
+
+  function checkGoal(goal, message) {
     const cleanGoal = typeof goal === 'string' ? goal.trim() : ''
-    if (!cleanGoal) throw new RuntimeError('bad_request', 'Auftrag braucht ein nicht-leeres Ziel')
+    if (!cleanGoal) throw new RuntimeError('bad_request', message)
+    return cleanGoal
+  }
+
+  function submitJob({ role, goal, missionId = null, stage = null, workspace: workspaceId } = {}) {
+    const cleanGoal = checkGoal(goal, 'Auftrag braucht ein nicht-leeres Ziel')
     try {
       loadRolePrompt(role, roles)
     } catch (error) {
       throw new RuntimeError(error?.code || 'unknown_role', error?.message || `Rolle unbekannt: ${role}`)
     }
     if (stage !== null && stage !== undefined) stageRole(stage)
-    const job = st.createJob({
+    const ctx = writeContext(workspaceId)
+    const job = ctx.store.createJob({
       id: nextJobId(), role, goal: cleanGoal, missionId, stage,
       now: clock(),
     })
-    events.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
+    ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
     return job
   }
 
-  function enqueueStageJob(mission, stage) {
-    const job = st.createJob({
+  function enqueueStageJob(mission, stage, ctx) {
+    const job = ctx.store.createJob({
       id: nextJobId(), role: stageRole(stage), goal: mission.goal,
       missionId: mission.id, stage, now: clock(),
     })
-    events.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
+    ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
     return job
   }
 
-  function createMission({ goal } = {}) {
-    const cleanGoal = typeof goal === 'string' ? goal.trim() : ''
-    if (!cleanGoal) throw new RuntimeError('bad_request', 'Mission braucht ein nicht-leeres Ziel')
+  function storeMission(ctx, cleanGoal) {
     const draft = initialMission({ id: `mission-${clock().toString(36)}-${randomUUID().slice(0, 6)}`, goal: cleanGoal })
-    const stored = st.createMission({ id: draft.id, goal: draft.goal, now: clock() })
+    const stored = ctx.store.createMission({ id: draft.id, goal: draft.goal, now: clock() })
     return { ...stored, stage: MISSION_STAGES[stored.stageIndex] }
+  }
+
+  function createMission({ goal, workspace: workspaceId } = {}) {
+    const cleanGoal = checkGoal(goal, 'Mission braucht ein nicht-leeres Ziel')
+    return storeMission(writeContext(workspaceId), cleanGoal)
   }
 
   // Eine Mission startet auf der ersten Stufe; jede weitere Stufe entsteht
   // erst aus dem Ergebnis der laufenden. Keine Freigabe dazwischen.
-  function submitMission({ goal } = {}) {
-    const mission = createMission({ goal })
-    const job = enqueueStageJob(mission, mission.stage)
+  function submitMission({ goal, workspace: workspaceId } = {}) {
+    const cleanGoal = checkGoal(goal, 'Mission braucht ein nicht-leeres Ziel')
+    const ctx = writeContext(workspaceId)
+    const mission = storeMission(ctx, cleanGoal)
+    const job = enqueueStageJob(mission, mission.stage, ctx)
     return { mission, job }
   }
 
-  function advanceForMission(job, outcome) {
+  function advanceForMission(job, outcome, ctx) {
     if (!job.missionId) return null
-    const stored = st.getMission(job.missionId)
+    const stored = ctx.store.getMission(job.missionId)
     if (!stored) return null
     const mission = { ...stored, stage: MISSION_STAGES[stored.stageIndex] }
     if (job.stage && job.stage !== mission.stage) return null
     const next = advanceMission(mission, outcome)
-    const updated = st.updateMission(mission.id, {
+    const updated = ctx.store.updateMission(mission.id, {
       stageIndex: next.stageIndex, state: next.state, now: clock(),
     })
     if (next.state !== 'active') return null
-    return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage)
+    return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx)
   }
 
-  function enqueueContinuation(job) {
-    const next = st.createJob({
+  function enqueueContinuation(job, ctx) {
+    const next = ctx.store.createJob({
       id: nextJobId(), role: job.role, goal: job.goal, missionId: job.missionId, stage: job.stage,
       replacesJobId: job.id, generation: job.generation + 1, now: clock(),
     })
-    events.append({ type: 'job.assigned', jobId: next.id, payload: { state: 'queued' } })
+    ctx.eventLog.append({ type: 'job.assigned', jobId: next.id, payload: { state: 'queued' } })
     return next
   }
 
   // Gleiche Fehlersignatur in zwei Generationen beendet die Kette sichtbar;
   // die Markierung liegt im bestehenden Ergebnis-JSON, kein neues Schema.
-  function stopRepeatedLoop(job) {
-    const stored = st.getJob(job.id)
+  function stopRepeatedLoop(job, ctx) {
+    const stored = ctx.store.getJob(job.id)
     if (!stored) return false
-    const detection = detectRepeatedFailure(chainJobs(st.listJobs(), job.id))
+    const detection = detectRepeatedFailure(chainJobs(ctx.store.listJobs(), job.id))
     if (!detection.repeated) return false
     const result = {
       ...(stored.result && typeof stored.result === 'object' ? stored.result : {}),
       loopGuard: { stopped: true, reason: detection.reason, evidence: detection.evidence },
     }
-    st.finishJob(job.id, {
+    ctx.store.finishJob(job.id, {
       state: stored.state, exit: stored.exit, result, deliverable: stored.deliverable, now: clock(),
     })
     return true
   }
 
-  async function runNext() {
-    const job = st.claimNextJob({ now: clock() })
+  async function runNext({ workspace: workspaceId } = {}) {
+    let ctx = null
+    let job = null
+    if (multi) {
+      const candidates = workspaceId === undefined || workspaceId === null
+        ? gateway.all()
+        : [gateway.resolve(workspaceId)]
+      for (const candidate of candidates) {
+        const next = candidate.store.claimNextJob({ now: clock() })
+        if (next) {
+          ctx = candidate
+          job = next
+          break
+        }
+      }
+    } else {
+      ctx = readContext(workspaceId)
+      job = ctx.store.claimNextJob({ now: clock() })
+    }
     if (!job) return null
     const outcome = await runTurn({
-      job, settings, store: st, eventLog: events, workspace: ws,
+      job, settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace,
       skillEngine: skills, llm: client, rolesDir: roles, now: clock,
     })
     const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS
-    const loopStopped = continuable && stopRepeatedLoop(job)
-    advanceForMission(job, outcome)
-    const missionFailed = Boolean(job.missionId) && st.getMission(job.missionId)?.state === 'failed'
-    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job)
+    const loopStopped = continuable && stopRepeatedLoop(job, ctx)
+    advanceForMission(job, outcome, ctx)
+    const missionFailed = Boolean(job.missionId) && ctx.store.getMission(job.missionId)?.state === 'failed'
+    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)
     return outcome
   }
 
-  async function tick({ max = 50 } = {}) {
+  async function tick({ max = 50, workspace: workspaceId } = {}) {
     const outcomes = []
     for (let index = 0; index < max; index += 1) {
-      const outcome = await runNext()
+      const outcome = await runNext({ workspace: workspaceId })
       if (!outcome) break
       outcomes.push(outcome)
     }
     return outcomes
   }
 
-  function applyDeliverable(id) {
-    const job = st.listJobs().find((entry) => entry.deliverable && entry.deliverable.id === id)
+  function findJobForDeliverable(ctx, id) {
+    if (!ctx) return null
+    return ctx.store.listJobs().find((entry) => entry.deliverable && entry.deliverable.id === id) || null
+  }
+
+  function applyDeliverable(id, { workspace: workspaceId } = {}) {
+    let ctx
+    let job
+    if (multi && (workspaceId === undefined || workspaceId === null)) {
+      const found = gateway.findDeliverable(id)
+      ctx = found?.ctx || null
+      job = found?.job || null
+    } else {
+      ctx = readContext(workspaceId)
+      job = findJobForDeliverable(ctx, id)
+    }
     if (!job) throw new RuntimeError('deliverable_missing', `Deliverable fehlt: ${id}`)
     if (job.deliverable.applied) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)
-    if (!applyTargetStatus(targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')
+    if (!applyTargetStatus(ctx.targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')
     // Erst schreiben, dann persistieren: ein Kontextfehler laesst Ziel und
     // Store unberuehrt; eine erfolgreiche Anwendung bleibt ueber Neustarts da.
-    const result = applyDeliverableToDirectory(job.deliverable, targetDir)
+    const result = applyDeliverableToDirectory(job.deliverable, ctx.targetDir)
     const appliedAt = new Date(clock()).toISOString()
-    st.markDeliverableApplied(job.id, { target: targetName, appliedAt, now: clock() })
-    events.append({
+    ctx.store.markDeliverableApplied(job.id, { target: ctx.targetName, appliedAt, now: clock() })
+    ctx.eventLog.append({
       type: 'delivery.applied', jobId: job.id,
-      payload: { deliveryId: id, appliedAt, target: targetName },
+      payload: { deliveryId: id, appliedAt, target: ctx.targetName },
     })
-    return { applied: result.applied, removed: result.removed, target: targetName, appliedAt }
+    return { applied: result.applied, removed: result.removed, target: ctx.targetName, appliedAt }
+  }
+
+  function applyStatus({ workspace: workspaceId } = {}) {
+    const ctx = multi ? gateway.resolve(workspaceId) : readContext(workspaceId)
+    return { ready: applyTargetStatus(ctx.targetDir).ready }
   }
 
   return {
@@ -196,6 +265,7 @@ export function createRuntime({
     eventLog: events,
     skillEngine: skills,
     workspace: ws,
+    workspaces: multi ? router : null,
     settings,
     submitJob,
     createMission,
@@ -203,6 +273,6 @@ export function createRuntime({
     runNext,
     tick,
     applyDeliverable,
-    applyStatus: () => ({ ready: applyTargetStatus(targetDir).ready }),
+    applyStatus,
   }
 }

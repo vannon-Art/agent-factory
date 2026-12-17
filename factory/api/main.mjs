@@ -1,16 +1,15 @@
 #!/usr/bin/env node
-// Startpunkt des neuen Daemons: Konfiguration, Store, Event-Log, Skill-Engine,
-// Runtime, Auth-Wand und HTTP-Server. Hier werden keine Schluessel geloggt —
-// sichtbar ist nur die Adresse. Laufzeitdaten liegen in factory/data (ignoriert).
+// Startpunkt des neuen Daemons: Konfiguration, Workspace-Registry, getrennte
+// Stores/Event-Logs je Workspace, Skill-Engine, Runtime, Auth-Wand und Server.
+// Hier werden keine Schluessel geloggt — sichtbar ist nur die Adresse.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig } from '../core/config.mjs'
-import { createStore } from '../runtime/store.mjs'
-import { createWorkspace } from '../runtime/workspace.mjs'
+import { createWorkspaceRegistry } from '../runtime/workspaces.mjs'
+import { createStoreRouter, migrateLegacyData } from '../runtime/store-router.mjs'
 import { createRuntime } from '../runtime/service.mjs'
 import { createSkillEngine } from '../skills/index.mjs'
-import { createEventLog } from '../events/log.mjs'
 import { createAuthWall } from './auth.mjs'
 import { createApiServer } from './server.mjs'
 
@@ -31,21 +30,22 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
     ? path.resolve(root, configuredApply)
     : path.join(root, 'factory', 'targets', 'default')
   if (!configuredApply) fs.mkdirSync(applyDir, { recursive: true })
-  // Eigene Dateinamen: eine alte factory.db aus Legacy-Zeiten hat ein anderes
-  // Schema und darf den neuen Start nicht vergiften.
-  const store = createStore({ file: path.join(dataDir, 'runtime.db') })
-  const eventLog = createEventLog({ file: path.join(dataDir, 'runtime-events.jsonl') })
+  // Alte Einzel-DB wird einmalig in den Default-Workspace verschoben, nie
+  // ueberschrieben; Registry und Workspace-Stores bleiben getrennt.
+  migrateLegacyData({ dataDir })
+  const registry = createWorkspaceRegistry({
+    file: path.join(dataDir, 'registry.db'),
+    rootDir: root, dataDir, applyDir, workspaceRoot, env,
+  })
+  const router = createStoreRouter({ dataDir, registry })
   const skillEngine = createSkillEngine({
     libraryDir: path.join(root, 'factory', 'skill'),
     rolesDir: path.join(root, 'factory', 'roles'),
   })
-  const workspace = createWorkspace({ root: workspaceRoot })
   const runtime = createRuntime({
-    store,
-    eventLog,
+    router,
     config,
     skillEngine,
-    workspace,
     env,
     root,
     applyDir,
@@ -54,20 +54,24 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
   const auth = createAuthWall({ token: env.FACTORY_AUTH_TOKEN, host: config.host })
   const api = createApiServer({ runtime, auth, staticDir: path.join(root, 'factory', 'ui-dist') })
   await api.start({ port: config.port, host: config.host })
-  return { api, runtime, store, eventLog, config, workspaceRoot, applyDir }
+  return {
+    api, runtime, store: runtime.store, eventLog: runtime.eventLog,
+    router, registry, config, workspaceRoot, applyDir,
+  }
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   startDaemon()
-    .then(({ api, store }) => {
+    .then(({ api, router, registry }) => {
       console.log(`Factory laeuft auf ${api.url}`)
       let stopping = false
       const stop = async () => {
         if (stopping) return
         stopping = true
         await api.close()
-        store.close?.()
+        router?.close?.()
+        registry?.close?.()
         process.exit(0)
       }
       process.on('SIGINT', stop)

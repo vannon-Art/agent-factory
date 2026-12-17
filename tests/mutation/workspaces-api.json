@@ -1,0 +1,53 @@
+{
+  "mutants": [
+    {
+      "id": "api.workspaces.snapshot_drops_workspace",
+      "file": "factory/api/routes.mjs",
+      "find": "if (multi) body.workspace = ctx.id",
+      "replace": "if (false) body.workspace = ctx.id",
+      "scope": "api/workspaces.test.mjs"
+    },
+    {
+      "id": "api.workspaces.empty_query_accepted",
+      "file": "factory/api/workspaces.mjs",
+      "find": "if (typeof value !== 'string' || !value.trim()) {\n    throw new HttpError(400, 'workspace muss ein nicht-leerer Text sein', 'bad_request')",
+      "replace": "if (false) {\n    throw new HttpError(400, 'workspace muss ein nicht-leerer Text sein', 'bad_request')",
+      "scope": "api/workspaces.test.mjs"
+    },
+    {
+      "id": "api.workspaces.delete_guard_bypassed",
+      "file": "factory/api/workspaces.mjs",
+      "find": "    router.remove(id)\n    sendJson(res, 200, { removed: true, id })",
+      "replace": "    sendJson(res, 200, { removed: true, id })",
+      "scope": "api/workspaces.test.mjs"
+    },
+    {
+      "id": "api.workspaces.readonly_status_wrong",
+      "file": "factory/api/workspaces.mjs",
+      "find": "  workspace_read_only: 409,",
+      "replace": "  workspace_read_only: 400,",
+      "scope": "api/workspaces.test.mjs"
+    },
+    {
+      "id": "api.workspaces.jobs_scope_ignored",
+      "file": "factory/api/routes.mjs",
+      "find": "sendJson(res, 200, { jobs: tag(ctx.store.listJobs(), ctx.id) })",
+      "replace": "sendJson(res, 200, { jobs: tag(runtime.store.listJobs(), ctx.id) })",
+      "scope": "api/workspaces.test.mjs"
+    },
+    {
+      "id": "api.workspaces.mission_workspace_not_forwarded",
+      "file": "factory/api/routes.mjs",
+      "find": "runtime.submitMission(wsId === undefined ? { goal: input.goal } : { goal: input.goal, workspace: target.id })",
+      "replace": "runtime.submitMission({ goal: input.goal })",
+      "scope": "api/workspaces.test.mjs"
+    },
+    {
+      "id": "api.workspaces.single_store_unknown_allowed",
+      "file": "factory/api/workspaces.mjs",
+      "find": "if (id === undefined || id === 'default') {",
+      "replace": "if (id === undefined || id === 'default' || id === 'alpha') {",
+      "scope": "api/workspaces.test.mjs"
+    }
+  ]
+}

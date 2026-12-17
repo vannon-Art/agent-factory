@@ -5,41 +5,7 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { RuntimeError } from './errors.mjs'
-
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS jobs (
-  id TEXT PRIMARY KEY,
-  state TEXT NOT NULL,
-  role TEXT NOT NULL,
-  goal TEXT NOT NULL,
-  mission_id TEXT,
-  stage TEXT,
-  exit INTEGER,
-  result TEXT,
-  deliverable TEXT,
-  replaces_job_id TEXT,
-  generation INTEGER NOT NULL DEFAULT 1,
-  created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS jobs_state_idx ON jobs (state, created_at);
-CREATE TABLE IF NOT EXISTS missions (
-  id TEXT PRIMARY KEY,
-  goal TEXT NOT NULL,
-  stage_index INTEGER NOT NULL,
-  state TEXT NOT NULL,
-  created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS skill_progress (
-  role TEXT NOT NULL,
-  skill_id TEXT NOT NULL,
-  xp INTEGER NOT NULL,
-  level INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL,
-  PRIMARY KEY (role, skill_id)
-);
-`
+import { applyStoreSchema } from './store-schema.mjs'
 
 const isInt = (value) => typeof value === 'number' && Number.isInteger(value)
 const isText = (value) => typeof value === 'string' && value.trim().length > 0
@@ -94,7 +60,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
   if (typeof file !== 'string' || !file.trim()) throw new RuntimeError('store_invalid', 'Store-Datei fehlt')
   if (file !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true })
   const db = new DatabaseSync(file)
-  db.exec(SCHEMA)
+  applyStoreSchema(db)
   const clock = (value) => (isInt(value) ? value : now())
   const sql = {
     getJob: db.prepare('SELECT * FROM jobs WHERE id = ?'),

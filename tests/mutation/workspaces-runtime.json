@@ -1,0 +1,88 @@
+{
+  "mutants": [
+    {
+      "id": "ws.runtime.id_regex_too_wide",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/",
+      "replace": "const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,1024}$/",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.duplicate_path_guard_off",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "if (entry.root === real) fail('workspace_path_duplicate', 'Workspace-Pfad ist bereits registriert')",
+      "replace": "if (entry.root === real && false) fail('workspace_path_duplicate', 'Workspace-Pfad ist bereits registriert')",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.protected_path_guard_off",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "if (isProtected(real)) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')",
+      "replace": "if (false && isProtected(real)) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.confirm_writable_guard_off",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "if (readOnly === false && input.confirmWritable !== true) {",
+      "replace": "if (false && readOnly === false && input.confirmWritable !== true) {",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.limit_guard_off",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "if (allEntries().length >= MAX_WORKSPACES) fail('workspace_limit', 'Maximale Workspace-Zahl erreicht')",
+      "replace": "if (false && allEntries().length >= MAX_WORKSPACES) fail('workspace_limit', 'Maximale Workspace-Zahl erreicht')",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.public_view_leaks_root",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "available: isDir(entry.root), source: entry.source,",
+      "replace": "available: isDir(entry.root), source: entry.source, root: entry.root,",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.store_path_uses_default",
+      "file": "factory/runtime/store-router.mjs",
+      "find": "const dir = path.join(base, 'stores', entry.id)",
+      "replace": "const dir = path.join(base, 'stores', 'default')",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.remove_busy_guard_off",
+      "file": "factory/runtime/store-router.mjs",
+      "find": "if (ctx.store.listJobs().some(isActive)) {",
+      "replace": "if (false && ctx.store.listJobs().some(isActive)) {",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.legacy_overwrite_allowed",
+      "file": "factory/runtime/store-router.mjs",
+      "find": "if (fs.existsSync(legacyDb) && !fs.existsSync(targetDb)) {",
+      "replace": "if (fs.existsSync(legacyDb)) {",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.unknown_workspace_wrong_code",
+      "file": "factory/runtime/store-router.mjs",
+      "find": "if (!entry) throw new RuntimeError('unknown_workspace', 'Workspace unbekannt')",
+      "replace": "if (!entry) throw new RuntimeError('bad_request', 'Workspace unbekannt')",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
+      "id": "ws.runtime.env_db_collision_guard_off",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "      if (row.id === envEntry.id || row.root === envEntry.root\n        || sameOrInside(row.root, envEntry.root) || sameOrInside(envEntry.root, row.root)) {",
+      "replace": "      if (false && (row.id === envEntry.id || row.root === envEntry.root\n        || sameOrInside(row.root, envEntry.root) || sameOrInside(envEntry.root, row.root))) {",
+      "scope": "runtime/workspaces-hardening.test.mjs"
+    },
+    {
+      "id": "ws.runtime.has_store_creates_context",
+      "file": "factory/runtime/store-router.mjs",
+      "find": "    return fs.existsSync(path.join(base, 'stores', entry.id, 'runtime.db'))",
+      "replace": "    return Boolean(context(id))",
+      "scope": "runtime/workspaces-hardening.test.mjs"
+    }
+  ]
+}

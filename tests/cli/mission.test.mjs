@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { DatabaseSync } from 'node:sqlite'
 import { test, eq, ok, notOk, throws } from '../helpers/harness.mjs'
 import { RuntimeError } from '../../factory/runtime/errors.mjs'
 import { runMission, parseArgs } from '../../factory/cli/mission.mjs'
@@ -16,6 +17,8 @@ export const required = [
   'cli.mission.failover_summary_is_secret_free',
   'cli.mission.provider_failure_not_ok',
   'cli.mission.apply_missing_target_reports_error',
+  'cli.mission.default_workspace_store_files',
+  'cli.mission.legacy_runtime_db_migrated',
   'cli.mission.parse_args_validation',
   'cli.mission.parse_args_help',
 ]
@@ -209,6 +212,61 @@ test('cli.mission.apply_missing_target_reports_error', async () => {
   eq(summary.applyErrors[0].code, 'apply_target_missing')
   eq(summary.ok, false)
   ok(!fs.existsSync(dirs.target))
+  dirs.cleanup()
+})
+
+test('cli.mission.default_workspace_store_files', async () => {
+  const dirs = setupDirs()
+  const summary = await runMission({
+    goal: GOAL, root: ROOT, workspaceDir: dirs.workspace, applyDir: dirs.target, dataDir: dirs.dataDir,
+    env: ollamaEnv, llm: scriptedLlm(missionReplies()),
+  })
+  eq(summary.ok, true)
+  ok(fs.existsSync(path.join(dirs.dataDir, 'registry.db')))
+  ok(fs.existsSync(path.join(dirs.dataDir, 'stores', 'default', 'runtime.db')))
+  ok(fs.existsSync(path.join(dirs.dataDir, 'stores', 'default', 'events.jsonl')))
+  notOk(fs.existsSync(path.join(dirs.dataDir, 'runtime.db')))
+  notOk(fs.existsSync(path.join(dirs.dataDir, 'runtime-events.jsonl')))
+  dirs.cleanup()
+})
+
+test('cli.mission.legacy_runtime_db_migrated', async () => {
+  const dirs = setupDirs()
+  fs.mkdirSync(dirs.dataDir, { recursive: true })
+  const legacy = new DatabaseSync(path.join(dirs.dataDir, 'runtime.db'))
+  legacy.exec(`
+    CREATE TABLE jobs (id TEXT PRIMARY KEY, state TEXT NOT NULL, role TEXT NOT NULL, goal TEXT NOT NULL,
+      mission_id TEXT, stage TEXT, exit INTEGER, result TEXT, deliverable TEXT, replaces_job_id TEXT,
+      generation INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+    CREATE TABLE missions (id TEXT PRIMARY KEY, goal TEXT NOT NULL, stage_index INTEGER NOT NULL,
+      state TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+    CREATE TABLE skill_progress (role TEXT NOT NULL, skill_id TEXT NOT NULL, xp INTEGER NOT NULL,
+      level INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (role, skill_id));
+  `)
+  legacy.prepare(`INSERT INTO jobs (id, state, role, goal, mission_id, stage, exit, result, deliverable,
+    replaces_job_id, generation, created_at, updated_at) VALUES ('job-legacy', 'complete', 'editor', 'Alt',
+    'mission-legacy', 'implement', 0, NULL, NULL, NULL, 1, 1, 1)`).run()
+  legacy.close()
+  fs.writeFileSync(path.join(dirs.dataDir, 'runtime-events.jsonl'), `${JSON.stringify({
+    id: 'ev-legacy', type: 'job.assigned', at: 1, seq: 1, jobId: 'job-legacy', payload: { state: 'queued' },
+  })}\n`)
+  const summary = await runMission({
+    goal: GOAL, root: ROOT, workspaceDir: dirs.workspace, applyDir: dirs.target, dataDir: dirs.dataDir,
+    env: ollamaEnv, llm: scriptedLlm(missionReplies()),
+  })
+  eq(summary.ok, true)
+  notOk(fs.existsSync(path.join(dirs.dataDir, 'runtime.db')))
+  notOk(fs.existsSync(path.join(dirs.dataDir, 'runtime-events.jsonl')))
+  const storeFile = path.join(dirs.dataDir, 'stores', 'default', 'runtime.db')
+  ok(fs.existsSync(storeFile))
+  ok(fs.existsSync(path.join(dirs.dataDir, 'stores', 'default', 'events.jsonl')))
+  const migrated = new DatabaseSync(storeFile)
+  const row = migrated.prepare("SELECT id FROM jobs WHERE id = 'job-legacy'").get()
+  const version = migrated.prepare('PRAGMA user_version').get()
+  migrated.close()
+  eq(row.id, 'job-legacy')
+  eq(Number(version.user_version), 1)
+  ok(summary.events.count > 1)
   dirs.cleanup()
 })
 

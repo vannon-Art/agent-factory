@@ -24,8 +24,8 @@
     {
       "id": "missions.input.unknown_field_ignored",
       "file": "factory/api/missions.mjs",
-      "find": "    if (key !== 'goal') throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')",
-      "replace": "    if (false && key !== 'goal') throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')",
+      "find": "    if (key !== 'goal' && key !== 'workspace') {\n      throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')\n    }",
+      "replace": "    if (false && key !== 'goal' && key !== 'workspace') {\n      throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')\n    }",
       "scope": "api/missions.test.mjs"
     },
     {
@@ -59,21 +59,21 @@
     {
       "id": "missions.route.post_status_200",
       "file": "factory/api/routes.mjs",
-      "find": "    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })",
-      "replace": "    sendJson(res, 200, { mission: missionView(submitted.mission, store.listJobs()) })",
+      "find": "    sendJson(res, 201, { mission: tag(view, target.id) })",
+      "replace": "    sendJson(res, 200, { mission: tag(view, target.id) })",
       "scope": "api/missions.test.mjs"
     },
     {
       "id": "missions.route.tick_skipped",
       "file": "factory/api/routes.mjs",
-      "find": "    scheduleTick()\n    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })",
-      "replace": "    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })",
+      "find": "    scheduleTick()\n    const view = missionView(submitted.mission, target.store.listJobs())",
+      "replace": "    const view = missionView(submitted.mission, target.store.listJobs())",
       "scope": "api/missions.test.mjs"
     },
     {
       "id": "missions.route.list_always_empty",
       "file": "factory/api/routes.mjs",
-      "find": "      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })",
+      "find": "      sendJson(res, 200, { missions: tag(missionsView(ctx.store.listMissions(), ctx.store.listJobs()), ctx.id) })",
       "replace": "      sendJson(res, 200, { missions: [] })",
       "scope": "api/missions.test.mjs"
     },
@@ -87,15 +87,15 @@
     {
       "id": "missions.route.snapshot_missions_empty",
       "file": "factory/api/routes.mjs",
-      "find": "        missions: missionsView(store.listMissions(), jobs),",
+      "find": "        missions: tag(missionsView(ctx.store.listMissions(), rawJobs), ctx.id),",
       "replace": "        missions: [],",
       "scope": "api/missions.test.mjs"
     },
     {
       "id": "missions.route.method_allow_wrong",
       "file": "factory/api/routes.mjs",
-      "find": "    const method = requireMethod(req, ['GET', 'POST'])\n    if (method === 'GET') {\n      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })",
-      "replace": "    const method = requireMethod(req, ['GET', 'POST', 'DELETE'])\n    if (method === 'GET') {\n      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })",
+      "find": "    const method = requireMethod(req, ['GET', 'POST'])\n    if (method === 'GET') {\n      const ctx = ctxFor(queryWs)\n      sendJson(res, 200, { missions: tag(missionsView(ctx.store.listMissions(), ctx.store.listJobs()), ctx.id) })",
+      "replace": "    const method = requireMethod(req, ['GET', 'POST', 'DELETE'])\n    if (method === 'GET') {\n      const ctx = ctxFor(queryWs)\n      sendJson(res, 200, { missions: tag(missionsView(ctx.store.listMissions(), ctx.store.listJobs()), ctx.id) })",
       "scope": "api/missions.test.mjs"
     },
     {
@@ -108,8 +108,8 @@
     {
       "id": "missions.route.bad_encoding_not_400",
       "file": "factory/api/routes.mjs",
-      "find": "      const mission = store.getMission(decodeSegment(id))",
-      "replace": "      const mission = store.getMission(id)",
+      "find": "      const mission = ctx.store.getMission(decodeSegment(id))",
+      "replace": "      const mission = ctx.store.getMission(id)",
       "scope": "api/missions.test.mjs"
     },
     {

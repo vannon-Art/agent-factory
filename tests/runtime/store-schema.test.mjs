@@ -1,0 +1,170 @@
+// Pflichtfaelle fuer das Store-Schema: PRAGMAs, Schema-Anker user_version,
+// Zukunftsversion-Schutz und Migration einer Alt-DB (Version 0) ohne Datenverlust.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { test, eq, ok, throws } from '../helpers/harness.mjs'
+import { createStore } from '../../factory/runtime/store.mjs'
+import { applyStoreSchema, STORE_SCHEMA_VERSION } from '../../factory/runtime/store-schema.mjs'
+
+export const required = [
+  'runtime.store_schema.pragmas_and_version',
+  'runtime.store_schema.memory_crud',
+  'runtime.store_schema.create_store_file_anchor',
+  'runtime.store_schema.future_version_rejected',
+  'runtime.store_schema.legacy_migrated',
+]
+
+const LEGACY_SCHEMA = `
+CREATE TABLE jobs (
+  id TEXT PRIMARY KEY, state TEXT NOT NULL, role TEXT NOT NULL, goal TEXT NOT NULL,
+  mission_id TEXT, stage TEXT, exit INTEGER, result TEXT, deliverable TEXT,
+  replaces_job_id TEXT, generation INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE INDEX jobs_state_idx ON jobs (state, created_at);
+CREATE TABLE missions (
+  id TEXT PRIMARY KEY, goal TEXT NOT NULL, stage_index INTEGER NOT NULL,
+  state TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE skill_progress (
+  role TEXT NOT NULL, skill_id TEXT NOT NULL, xp INTEGER NOT NULL,
+  level INTEGER NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (role, skill_id)
+);`
+
+const pragma = (db, name) => db.prepare(`PRAGMA ${name}`).get()
+
+function tempFile(label) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `factory-store-schema-${label}-`))
+  return { dir, file: path.join(dir, 'runtime.db') }
+}
+
+test('runtime.store_schema.pragmas_and_version', () => {
+  eq(STORE_SCHEMA_VERSION, 1)
+  const { dir, file } = tempFile('pragmas')
+  const db = new DatabaseSync(file)
+  try {
+    applyStoreSchema(db)
+    applyStoreSchema(db)
+    eq(pragma(db, 'journal_mode').journal_mode, 'wal')
+    eq(pragma(db, 'synchronous').synchronous, 2)
+    eq(pragma(db, 'foreign_keys').foreign_keys, 1)
+    eq(pragma(db, 'busy_timeout').timeout, 5000)
+    eq(pragma(db, 'wal_autocheckpoint').wal_autocheckpoint, 512)
+    eq(pragma(db, 'user_version').user_version, 1)
+    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map((row) => row.name)
+    for (const name of ['jobs', 'missions', 'skill_progress']) ok(tables.includes(name), `Tabelle ${name} fehlt`)
+    const index = db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='jobs_state_idx'").get()
+    ok(index, 'Index jobs_state_idx fehlt')
+  } finally {
+    db.close()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('runtime.store_schema.memory_crud', () => {
+  const store = createStore({ file: ':memory:', now: () => 1000 })
+  try {
+    const job = store.createJob({ id: 'j1', role: 'editor', goal: 'Speicher bleibt nutzbar.' })
+    eq(job.state, 'queued')
+    eq(store.claimNextJob({ now: 1100 }).state, 'running')
+    const done = store.finishJob('j1', { state: 'complete', exit: 0, result: { ok: true }, now: 1200 })
+    eq(done.exit, 0)
+    eq(store.createMission({ id: 'm1', goal: 'Ziel' }).state, 'active')
+    store.setSkillProgress('editor', 'diff-guard', { xp: 10, level: 1 })
+    eq(store.listSkillProgress('editor').length, 1)
+    eq(store.listJobs().map((entry) => entry.id), ['j1'])
+    eq(store.listMissions().map((entry) => entry.id), ['m1'])
+  } finally {
+    store.close()
+  }
+})
+
+test('runtime.store_schema.create_store_file_anchor', () => {
+  const { dir, file } = tempFile('anchor')
+  try {
+    const store = createStore({ file, now: () => 2000 })
+    store.createJob({ id: 'j1', role: 'editor', goal: 'Datei mit Anker.' })
+    store.close()
+    const raw = new DatabaseSync(file)
+    try {
+      eq(pragma(raw, 'journal_mode').journal_mode, 'wal')
+      eq(pragma(raw, 'user_version').user_version, STORE_SCHEMA_VERSION)
+      const tables = raw.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='jobs'").all()
+      eq(tables.map((row) => row.name), ['jobs'])
+    } finally {
+      raw.close()
+    }
+    const reopened = createStore({ file })
+    eq(reopened.getJob('j1').goal, 'Datei mit Anker.')
+    reopened.close()
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('runtime.store_schema.future_version_rejected', () => {
+  const { dir, file } = tempFile('future')
+  try {
+    const raw = new DatabaseSync(file)
+    raw.exec('PRAGMA user_version = 99')
+    raw.close()
+    const error = throws(() => createStore({ file }))
+    eq(error.code, 'store_schema')
+    const check = new DatabaseSync(file)
+    try {
+      eq(pragma(check, 'user_version').user_version, 99)
+      const tables = check.prepare(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('jobs','missions','skill_progress')",
+      ).all()
+      eq(tables.length, 0)
+    } finally {
+      check.close()
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('runtime.store_schema.legacy_migrated', () => {
+  const { dir, file } = tempFile('legacy')
+  try {
+    const legacy = new DatabaseSync(file)
+    legacy.exec(LEGACY_SCHEMA)
+    legacy.exec(`
+      INSERT INTO jobs (id, state, role, goal, mission_id, stage, exit, result, deliverable,
+        replaces_job_id, generation, created_at, updated_at)
+      VALUES ('legacy-job', 'complete', 'editor', 'Altjob', 'legacy-mission', 'implement', 0,
+        '{"ok":true}', NULL, NULL, 1, 1000, 1100);
+      INSERT INTO missions (id, goal, stage_index, state, created_at, updated_at)
+      VALUES ('legacy-mission', 'Altmission', 2, 'active', 1000, 1100);
+      INSERT INTO skill_progress (role, skill_id, xp, level, updated_at)
+      VALUES ('editor', 'diff-guard', 30, 2, 1100);`)
+    eq(pragma(legacy, 'user_version').user_version, 0)
+    legacy.close()
+    const store = createStore({ file, now: () => 5000 })
+    try {
+      const job = store.getJob('legacy-job')
+      ok(job, 'Altjob muss erhalten bleiben')
+      eq(job.goal, 'Altjob')
+      eq(job.result, { ok: true })
+      const mission = store.getMission('legacy-mission')
+      ok(mission, 'Altmission muss erhalten bleiben')
+      eq(mission.goal, 'Altmission')
+      eq(mission.stageIndex, 2)
+      eq(store.listSkillProgress('editor'), [{ role: 'editor', skillId: 'diff-guard', xp: 30, level: 2 }])
+      eq(store.createMission({ id: 'neu', goal: 'Nach Migration' }).state, 'active')
+    } finally {
+      store.close()
+    }
+    const raw = new DatabaseSync(file)
+    try {
+      eq(pragma(raw, 'user_version').user_version, 1)
+    } finally {
+      raw.close()
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

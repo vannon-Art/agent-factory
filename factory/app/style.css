@@ -38,7 +38,9 @@ body {
 }
 .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.04em; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
-.top-status { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.top-status { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+.workspace-picker { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.workspace-picker select { width: auto; max-width: 220px; padding: 4px 8px; border-radius: 8px; font-size: 12px; }
 .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
 .live-dot.is-live { background: var(--ok); box-shadow: 0 0 12px rgba(110, 247, 200, 0.8); }
 .live-dot.is-offline { background: var(--bad); }

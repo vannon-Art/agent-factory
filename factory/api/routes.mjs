@@ -3,78 +3,18 @@
 // direkt aus Store, Event-Log oder Skill-Engine — nichts wird erfunden.
 import { HttpError, sendJson, readJsonBody, requireMethod, requestUrl } from './http.mjs'
 import { openSse, parseAfter } from './sse.mjs'
-import { roleLevelForXp } from '../skills/progression.mjs'
 import { missionErrorToHttp, missionView, missionsView, parseMissionInput } from './missions.mjs'
-
-function withApplied(deliverable) {
-  return {
-    ...deliverable,
-    applied: Boolean(deliverable.applied),
-    appliedAt: deliverable.appliedAt ?? null,
-    appliedTo: deliverable.appliedTo ?? null,
-  }
-}
-
-function deliverablesOf(jobs) {
-  return jobs
-    .filter((job) => job && job.deliverable)
-    .map((job) => ({ ...withApplied(job.deliverable), jobId: job.id }))
-}
-
-function agentsOf(rows) {
-  const roles = new Map()
-  for (const row of rows) {
-    if (!roles.has(row.role)) roles.set(row.role, { role: row.role, xp: 0, skills: [] })
-    const entry = roles.get(row.role)
-    entry.xp += row.xp
-    entry.skills.push({ skillId: row.skillId, xp: row.xp, level: row.level })
-  }
-  return [...roles.values()]
-    .map((entry) => ({
-      ...entry,
-      level: roleLevelForXp(entry.xp),
-      skills: entry.skills.sort((a, b) => (a.skillId < b.skillId ? -1 : a.skillId > b.skillId ? 1 : 0)),
-    }))
-    .sort((a, b) => (a.role < b.role ? -1 : a.role > b.role ? 1 : 0))
-}
-
-function jobInput(body) {
-  const role = typeof body.role === 'string' ? body.role.trim() : ''
-  const goal = typeof body.goal === 'string' ? body.goal.trim() : ''
-  if (!role) throw new HttpError(400, 'role fehlt', 'bad_request')
-  if (!goal) throw new HttpError(400, 'goal fehlt', 'bad_request')
-  const input = { role, goal }
-  for (const field of ['missionId', 'stage']) {
-    if (body[field] === undefined) continue
-    if (typeof body[field] !== 'string' || !body[field].trim()) {
-      throw new HttpError(400, `${field} muss ein nicht-leerer Text sein`, 'bad_request')
-    }
-    input[field] = body[field].trim()
-  }
-  return input
-}
-
-function decodeSegment(raw) {
-  try {
-    return decodeURIComponent(raw)
-  } catch {
-    throw new HttpError(400, 'Pfad ungueltig', 'bad_request')
-  }
-}
-
-function runtimeErrorToHttp(error) {
-  const code = String(error?.code || '')
-  if (code === 'unknown_role' || code === 'bad_request' || code === 'unknown_stage') {
-    return new HttpError(400, String(error?.message || code), code)
-  }
-  return error
-}
+import { agentsOf, decodeSegment, deliverablesOf, jobInput, runtimeErrorToHttp, withApplied } from './route-helpers.mjs'
+import { handleWorkspaces, hasWorkspaceRouter, parseBodyWorkspace, resolveWorkspaceContext, tagWorkspace, workspaceParam } from './workspaces.mjs'
 
 export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
     throw new Error('createRoutes: runtime mit store, eventLog und skillEngine fehlt')
   }
-  const { store, eventLog, skillEngine } = runtime
+  const { skillEngine } = runtime
+  const multi = hasWorkspaceRouter(runtime)
+  const ctxFor = (workspaceId) => resolveWorkspaceContext(runtime, workspaceId)
+  const tag = (items, id) => tagWorkspace(items, id, multi)
 
   function scheduleTick() {
     if (!autoTick) return
@@ -90,9 +30,11 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
   }
 
   async function handleJob(req, res, url, id, sub) {
+    const queryWs = workspaceParam(url)
     if (sub === 'deliverable') {
       requireMethod(req, ['GET'])
-      const job = store.getJob(decodeSegment(id))
+      const ctx = ctxFor(queryWs)
+      const job = ctx.store.getJob(decodeSegment(id))
       if (!job) throw new HttpError(404, 'Job nicht gefunden', 'not_found')
       if (!job.deliverable) throw new HttpError(404, 'Keine Lieferung fuer diesen Job', 'not_found')
       sendJson(res, 200, withApplied(job.deliverable))
@@ -102,48 +44,60 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     if (id === undefined) {
       const method = requireMethod(req, ['GET', 'POST'])
       if (method === 'GET') {
-        sendJson(res, 200, { jobs: store.listJobs() })
+        const ctx = ctxFor(queryWs)
+        sendJson(res, 200, { jobs: tag(ctx.store.listJobs(), ctx.id) })
         return
       }
-      const input = jobInput(await readJsonBody(req))
+      const body = await readJsonBody(req)
+      const input = jobInput(body)
+      const bodyWs = parseBodyWorkspace(body.workspace)
+      const wsId = bodyWs ?? queryWs
+      const target = ctxFor(wsId)
       let job
       try {
-        job = runtime.submitJob(input)
+        job = runtime.submitJob(wsId === undefined ? input : { ...input, workspace: target.id })
       } catch (error) {
         throw runtimeErrorToHttp(error)
       }
       scheduleTick()
-      sendJson(res, 201, { job })
+      sendJson(res, 201, { job: tag(job, target.id) })
       return
     }
     requireMethod(req, ['GET'])
-    const job = store.getJob(decodeSegment(id))
+    const ctx = ctxFor(queryWs)
+    const job = ctx.store.getJob(decodeSegment(id))
     if (!job) throw new HttpError(404, 'Job nicht gefunden', 'not_found')
-    sendJson(res, 200, { job })
+    sendJson(res, 200, { job: tag(job, ctx.id) })
   }
 
-  async function handleMissions(req, res, id) {
+  async function handleMissions(req, res, url, id) {
+    const queryWs = workspaceParam(url)
     if (id !== undefined) {
       requireMethod(req, ['GET'])
-      const mission = store.getMission(decodeSegment(id))
+      const ctx = ctxFor(queryWs)
+      const mission = ctx.store.getMission(decodeSegment(id))
       if (!mission) throw new HttpError(404, 'Mission nicht gefunden', 'mission_missing')
-      sendJson(res, 200, { mission: missionView(mission, store.listJobs()) })
+      sendJson(res, 200, { mission: tag(missionView(mission, ctx.store.listJobs()), ctx.id) })
       return
     }
     const method = requireMethod(req, ['GET', 'POST'])
     if (method === 'GET') {
-      sendJson(res, 200, { missions: missionsView(store.listMissions(), store.listJobs()) })
+      const ctx = ctxFor(queryWs)
+      sendJson(res, 200, { missions: tag(missionsView(ctx.store.listMissions(), ctx.store.listJobs()), ctx.id) })
       return
     }
     const input = parseMissionInput(await readJsonBody(req))
+    const wsId = input.workspace ?? queryWs
+    const target = ctxFor(wsId)
     let submitted
     try {
-      submitted = runtime.submitMission(input)
+      submitted = runtime.submitMission(wsId === undefined ? { goal: input.goal } : { goal: input.goal, workspace: target.id })
     } catch (error) {
       throw missionErrorToHttp(error) || runtimeErrorToHttp(error)
     }
     scheduleTick()
-    sendJson(res, 201, { mission: missionView(submitted.mission, store.listJobs()) })
+    const view = missionView(submitted.mission, target.store.listJobs())
+    sendJson(res, 201, { mission: tag(view, target.id) })
   }
 
   async function route(req, res, url) {
@@ -158,17 +112,25 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       sendJson(res, 200, { ok: true, at: now() })
       return
     }
+    if (resource === 'workspaces' && parts.length >= 2 && parts.length <= 3) {
+      await handleWorkspaces(req, res, { runtime, url, id: parts.length === 3 ? decodeSegment(id) : undefined })
+      return
+    }
     if (resource === 'snapshot' && parts.length === 2) {
       requireMethod(req, ['GET'])
-      const jobs = store.listJobs()
-      sendJson(res, 200, {
-        lastSeq: eventLog.lastSeq(),
+      const ctx = ctxFor(workspaceParam(url))
+      const rawJobs = ctx.store.listJobs()
+      const jobs = tag(rawJobs, ctx.id)
+      const body = {
+        lastSeq: ctx.eventLog.lastSeq(),
         jobs,
-        missions: missionsView(store.listMissions(), jobs),
+        missions: tag(missionsView(ctx.store.listMissions(), rawJobs), ctx.id),
         deliverables: deliverablesOf(jobs),
-        progression: store.listSkillProgress(),
-        apply: { ready: Boolean(runtime.applyStatus?.()?.ready) },
-      })
+        progression: ctx.store.listSkillProgress(),
+        apply: { ready: Boolean(runtime.applyStatus?.({ workspace: ctx.id })?.ready) },
+      }
+      if (multi) body.workspace = ctx.id
+      sendJson(res, 200, body)
       return
     }
     if (resource === 'jobs' && parts.length >= 2 && parts.length <= 4) {
@@ -177,12 +139,13 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     }
     if (resource === 'missions' && parts.length >= 2) {
       if (parts.length > 3) throw new HttpError(404, 'nicht gefunden', 'not_found')
-      await handleMissions(req, res, id)
+      await handleMissions(req, res, url, id)
       return
     }
     if (resource === 'deliverables' && parts.length === 2) {
       requireMethod(req, ['GET'])
-      sendJson(res, 200, { deliverables: deliverablesOf(store.listJobs()) })
+      const ctx = ctxFor(workspaceParam(url))
+      sendJson(res, 200, { deliverables: deliverablesOf(ctx.store.listJobs()) })
       return
     }
     if (resource === 'deliverables' && parts.length === 4 && sub === 'apply') {
@@ -211,19 +174,22 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     }
     if (resource === 'agents' && parts.length === 2) {
       requireMethod(req, ['GET'])
-      sendJson(res, 200, { agents: agentsOf(store.listSkillProgress()) })
+      const ctx = ctxFor(workspaceParam(url))
+      sendJson(res, 200, { agents: agentsOf(ctx.store.listSkillProgress()) })
       return
     }
     if (resource === 'events' && parts.length === 2) {
       requireMethod(req, ['GET'])
+      const ctx = ctxFor(workspaceParam(url))
       const after = parseAfter(url.searchParams.get('after'))
-      sendJson(res, 200, { events: eventLog.list({ after }), lastSeq: eventLog.lastSeq() })
+      sendJson(res, 200, { events: ctx.eventLog.list({ after }), lastSeq: ctx.eventLog.lastSeq() })
       return
     }
     if (resource === 'events' && parts.length === 3 && id === 'stream') {
       requireMethod(req, ['GET'])
+      const ctx = ctxFor(workspaceParam(url))
       const after = parseAfter(url.searchParams.get('after'))
-      openSse({ req, res, eventLog, after })
+      openSse({ req, res, eventLog: ctx.eventLog, after })
       return
     }
     if (extra !== undefined && resource !== undefined) throw new HttpError(404, 'nicht gefunden', 'not_found')
