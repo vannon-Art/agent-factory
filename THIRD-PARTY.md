@@ -1,8 +1,6 @@
 # Fremde Bestandteile
 
-Das gebaute Bundle (`factory/ui-dist/l4-app.js`) enthält fremden Code und drei
-fremde Schriften. Deren Lizenzen gelten für genau diese Teile; der Rest des
-Repos steht unter `AGPL-3.0-or-later` (siehe [LICENSE](LICENSE)).
+Das gebaute Bundle (`factory/ui-dist/assets/index-*.js`, Vite-Build) enthält React 19 (MIT). Der Rest des Repos steht unter `AGPL-3.0-or-later` (siehe [LICENSE](LICENSE)). Derzeit liegen keine Schrift- oder Bilddateien im Baum; frühere Verweise auf `factory/ui/*.woff2` und `factory/ui-dist/l4-app.js` waren tote Pfade und sind entfernt.
 
 ## React 19 — MIT
 
@@ -32,23 +30,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Schriften — SIL Open Font License 1.1
+## Schriften — derzeit keine im Baum
 
-Die Dateien liegen neben ihrem Lizenztext in `factory/ui/`. Eingebunden über
-`factory/ui/fonts.css`, im Bundle als Byte-Kopie.
-
-| Schrift | Datei | Lizenz |
-|---|---|---|
-| Cinzel | `factory/ui/cinzel.woff2` | [`cinzel.OFL.txt`](factory/ui/cinzel.OFL.txt) |
-| JetBrains Mono | `factory/ui/jetbrains-mono.woff2` | [`jetbrains-mono.OFL.txt`](factory/ui/jetbrains-mono.OFL.txt) |
-| Plus Jakarta Sans | `factory/ui/plus-jakarta-sans.woff2` | [`plus-jakarta-sans.OFL.txt`](factory/ui/plus-jakarta-sans.OFL.txt) |
-
-Die OFL erlaubt Weitergabe und Einbettung; die Schriften dürfen nicht einzeln
-verkauft und nicht umbenannt weitergegeben werden. Der volle Text steht in den
-drei Dateien, inklusive Copyright-Zeile je Projekt.
+Es sind keine WOFF2-Dateien und keine OFL-Texte im Repository. Der Asset-Store `vannon-Art/factory-assets` ist öffentlich per GitHub erreichbar (Bilder/Paletten CC BY 4.0, Schriften SIL OFL 1.1); eine separate ARTSTYLE-Doku wurde in den Hauptbäumen nicht gefunden. Die Übernahme von Bildern oder Schriften erfolgt erst nach Stil- und Lizenzprüfung; dann werden die Lizenztexte mitgeliefert. Keine erfundenen Pfade oder Lizenzbehauptungen.
 
 ## Was hier nicht steht
 
-Alles andere im Repo — Code, Dokumente, Tests, Skripte — steht unter der AGPL,
-nicht unter diesen Lizenzen. Bilder und Figuren stehen unter CC BY 4.0; die
-Zuordnung steht im README, Abschnitt „Lizenz".
+Alles andere im Repo — Code, Dokumente, Tests, Skripte — steht unter der AGPL, nicht unter diesen Lizenzen. Es sind keine Bilder oder Figuren im Baum; frühere CC-BY-4.0-Verweise auf `factory/ui/*` sind entfernt, bis Assets tatsächlich mit Attribution vorliegen. Dev-Werkzeuge (Vite, `@vitejs/plugin-react`, Playwright) sind nicht Teil des ausgelieferten Bundles; ihre Lizenzen stehen in den jeweiligen npm-Paketen.
