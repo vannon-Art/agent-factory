@@ -13,6 +13,9 @@ export const required = [
   'ui.api.apply_encodes_id',
   'ui.api.events_after_query',
   'ui.api.invalid_json_response_error',
+  'ui.api.create_mission_body',
+  'ui.api.create_mission_errors',
+  'ui.api.create_mission_invalid_response',
   'ui.cast.core_figures',
 ]
 
@@ -107,6 +110,70 @@ test('ui.api.invalid_json_response_error', async () => {
   const error = await rejects(api.getSnapshot(), /JSON/i)
   eq(error.code, 'invalid_response')
   throws(() => createApiClient({ fetchImpl: null }), /fetch/i)
+})
+
+test('ui.api.create_mission_body', async () => {
+  const { calls, fetchImpl } = fakeFetch(() => json(201, { mission: { id: 'm1', goal: 'Ziel' } }))
+  const api = createApiClient({ fetchImpl, token: 't' })
+  const out = await api.createMission('Ziel')
+  eq(out.mission.id, 'm1')
+  eq(calls.length, 1)
+  eq(calls[0].url, '/api/missions')
+  eq(calls[0].init.method, 'POST')
+  eq(calls[0].init.headers.authorization, 'Bearer t')
+  eq(calls[0].init.headers['content-type'], 'application/json')
+  const body = JSON.parse(calls[0].init.body)
+  eq(body, { goal: 'Ziel' })
+  eq(Object.keys(body), ['goal'])
+  const other = fakeFetch(() => json(201, { mission: { id: 'm2' } }))
+  const anon = createApiClient({ fetchImpl: other.fetchImpl })
+  await anon.createMission('Ohne Token')
+  eq(other.calls[0].init.headers.authorization, undefined)
+})
+
+test('ui.api.create_mission_errors', async () => {
+  const cases = [
+    [400, { error: 'goal fehlt', code: 'bad_request' }, 400, 'bad_request', /goal fehlt/],
+    [401, { error: 'nicht autorisiert', code: 'unauthorized' }, 401, 'unauthorized', /nicht autorisiert/],
+    [409, { error: 'Mission existiert bereits', code: 'mission_exists' }, 409, 'mission_exists', /existiert bereits/],
+    [413, { error: 'zu gross', code: 'payload_too_large' }, 413, 'payload_too_large', /zu gross/],
+  ]
+  for (const [status, body, wantStatus, wantCode, pattern] of cases) {
+    const { fetchImpl } = fakeFetch(() => json(status, body))
+    const api = createApiClient({ fetchImpl })
+    const error = await rejects(api.createMission('Ziel'), pattern)
+    eq(error.status, wantStatus)
+    eq(error.code, wantCode)
+    eq(error.message, body.error)
+  }
+  const { fetchImpl } = fakeFetch(() => new Response('kaputt', { status: 500 }))
+  const api = createApiClient({ fetchImpl })
+  const serverError = await rejects(api.createMission('Ziel'), /HTTP 500/)
+  eq(serverError.status, 500)
+  eq(serverError.code, 'http_500')
+})
+
+test('ui.api.create_mission_invalid_response', async () => {
+  const badPayloads = [
+    [201, {}],
+    [201, { mission: {} }],
+    [201, { mission: { id: '   ' } }],
+    [201, { mission: { id: 7 } }],
+  ]
+  for (const [status, body] of badPayloads) {
+    const { fetchImpl } = fakeFetch(() => json(status, body))
+    const api = createApiClient({ fetchImpl })
+    const error = await rejects(api.createMission('Ziel'), /Mission-ID/)
+    eq(error.code, 'invalid_response')
+    eq(error.status, 201)
+  }
+  const nonJson = createApiClient({ fetchImpl: fakeFetch(() => new Response('<html>kein json</html>', { status: 201 })).fetchImpl })
+  const broken = await rejects(nonJson.createMission('Ziel'), /JSON/i)
+  eq(broken.code, 'invalid_response')
+  eq(broken.status, 201)
+  const network = createApiClient({ fetchImpl: fakeFetch(() => Promise.reject(new Error('fetch failed'))).fetchImpl })
+  const offline = await rejects(network.createMission('Ziel'), /fetch failed/)
+  eq(offline.code, undefined)
 })
 
 test('ui.cast.core_figures', () => {

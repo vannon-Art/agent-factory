@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, needsSnapshotRefresh } from './client/store.mjs'
+import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, listMissions, needsSnapshotRefresh } from './client/store.mjs'
 import { createApiClient } from './client/api.mjs'
 import { createSseParser } from './client/sse.mjs'
+import { startMission } from './client/missions.mjs'
 import { QuestsView, FiguresView, LootView } from './views.jsx'
+import { MissionsView } from './MissionsView.jsx'
 
 const TOKEN_KEY = 'factory.token'
 const TABS = [
   { id: 'quests', label: 'Quests' },
+  { id: 'missions', label: 'Missionen' },
   { id: 'figures', label: 'Figuren' },
   { id: 'beute', label: 'Beute' },
 ]
@@ -35,6 +38,8 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [applying, setApplying] = useState('')
   const [feedback, setFeedback] = useState({})
+  const [missionBusy, setMissionBusy] = useState(false)
+  const [missionFeedback, setMissionFeedback] = useState(null)
   const stateRef = useRef(state)
 
   const commit = useCallback((next) => {
@@ -140,6 +145,33 @@ export default function App() {
     }
   }
 
+  async function handleStartMission(rawGoal) {
+    if (missionBusy) return { ok: false, code: 'busy', error: 'Ein Missionsstart laeuft bereits.' }
+    setMissionBusy(true)
+    setMissionFeedback(null)
+    try {
+      const result = await startMission(api, rawGoal)
+      if (!result.ok) {
+        setMissionFeedback({ kind: 'error', text: result.error })
+        return result
+      }
+      const refreshed = await refreshSnapshot()
+      if (!refreshed) {
+        const text = `Mission ${result.mission.id} gestartet, aber Anzeige nicht aktualisiert: Snapshot nicht ladbar.`
+        setMissionFeedback({ kind: 'error', text })
+        return { ...result, message: text, refreshed: false }
+      }
+      setMissionFeedback({ kind: 'success', text: result.message })
+      return result
+    } catch {
+      const error = 'Mission konnte nicht angelegt werden: unerwarteter Fehler.'
+      setMissionFeedback({ kind: 'error', text: error })
+      return { ok: false, code: 'unexpected_error', error }
+    } finally {
+      setMissionBusy(false)
+    }
+  }
+
   async function handleApply(id) {
     setApplying(id)
     try {
@@ -190,6 +222,15 @@ export default function App() {
       <main>
         {tab === 'quests' ? (
           <QuestsView jobs={listJobs(state)} onCreate={handleCreate} busy={busy} />
+        ) : null}
+        {tab === 'missions' ? (
+          <MissionsView
+            missions={listMissions(state)}
+            jobs={listJobs(state)}
+            onStart={handleStartMission}
+            busy={missionBusy}
+            feedback={missionFeedback}
+          />
         ) : null}
         {tab === 'figures' ? <FiguresView figures={state.figures} /> : null}
         {tab === 'beute' ? (

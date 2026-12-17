@@ -54,8 +54,23 @@ function missionReplies() {
   ]
 }
 
+// SQLite-Commits im /tmp-Overlay warten auf fsync und reissen sonst den
+// Runner-Timeout; /dev/shm (tmpfs) bietet dieselbe Datei-API ohne Disk-Wait.
+function tempBase() {
+  for (const base of ['/dev/shm', os.tmpdir()]) {
+    try {
+      if (!fs.statSync(base).isDirectory()) continue
+      fs.accessSync(base, fs.constants.W_OK | fs.constants.X_OK)
+      return base
+    } catch {
+      // Naechsten Kandidaten versuchen; os.tmpdir() bleibt der ehrliche Fallback.
+    }
+  }
+  return os.tmpdir()
+}
+
 function setupDirs({ target = true } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-cli-'))
+  const root = fs.mkdtempSync(path.join(tempBase(), 'factory-cli-'))
   const workspace = path.join(root, 'workspace')
   const targetDir = path.join(root, 'target')
   const dataDir = path.join(root, 'data')

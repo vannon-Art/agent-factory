@@ -48,5 +48,17 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
     },
     applyDeliverable: (id) => request(`/api/deliverables/${encodeURIComponent(id)}/apply`, { method: 'POST' }),
     getEvents: (after = 0) => request(`/api/events?after=${encodeURIComponent(after)}`),
+    createMission: async (input) => {
+      const goal = typeof input === 'string' ? input : input?.goal
+      const out = await request('/api/missions', { method: 'POST', body: { goal } })
+      const id = typeof out?.mission?.id === 'string' ? out.mission.id.trim() : ''
+      if (!id) {
+        const error = new Error('Antwort ohne Mission-ID')
+        error.code = 'invalid_response'
+        error.status = 201
+        throw error
+      }
+      return out
+    },
   }
 }

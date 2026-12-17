@@ -1,0 +1,186 @@
+{
+  "mutants": [
+    {
+      "id": "ui.missions.initial_missions_missing",
+      "file": "factory/app/client/store.mjs",
+      "find": "    missions: [],\n    loot: {},",
+      "replace": "    missions: null,\n    loot: {},",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.snapshot_drops_missions",
+      "file": "factory/app/client/store.mjs",
+      "find": "    missions: buildMissions(snapshot.missions),",
+      "replace": "    missions: [],",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.snapshot_non_array_guard_removed",
+      "file": "factory/app/client/store.mjs",
+      "find": "  if (!Array.isArray(source)) return []",
+      "replace": "  if (false) return []",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.snapshot_invalid_entry_guard_removed",
+      "file": "factory/app/client/store.mjs",
+      "find": "    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue",
+      "replace": "    if (false) continue",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.snapshot_duplicate_ids_kept",
+      "file": "factory/app/client/store.mjs",
+      "find": "    if (!id || seen.has(id)) continue",
+      "replace": "    if (!id) continue",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.snapshot_goal_untrimmed",
+      "file": "factory/app/client/store.mjs",
+      "find": "      goal: cleanText(entry.goal),",
+      "replace": "      goal: typeof entry.goal === 'string' ? entry.goal : '',",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.snapshot_stage_index_unguarded",
+      "file": "factory/app/client/store.mjs",
+      "find": "      stageIndex: Number.isInteger(entry.stageIndex) && entry.stageIndex >= 0 ? entry.stageIndex : null,",
+      "replace": "      stageIndex: entry.stageIndex ?? null,",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.snapshot_job_ids_unfiltered",
+      "file": "factory/app/client/store.mjs",
+      "find": "      jobIds: Array.isArray(entry.jobIds) ? entry.jobIds.map(cleanText).filter(Boolean) : [],",
+      "replace": "      jobIds: Array.isArray(entry.jobIds) ? entry.jobIds.slice() : [],",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.refresh_job_assigned_ignored",
+      "file": "factory/app/client/store.mjs",
+      "find": "  return SNAPSHOT_REFRESH_EVENTS.has(type) || MISSION_REFRESH_EVENTS.has(type)",
+      "replace": "  return SNAPSHOT_REFRESH_EVENTS.has(type)",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.refresh_always_true",
+      "file": "factory/app/client/store.mjs",
+      "find": "  return SNAPSHOT_REFRESH_EVENTS.has(type) || MISSION_REFRESH_EVENTS.has(type)",
+      "replace": "  return true",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.create_path_wrong",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const out = await request('/api/missions', { method: 'POST', body: { goal } })",
+      "replace": "      const out = await request('/api/jobs', { method: 'POST', body: { goal } })",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.create_method_wrong",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const out = await request('/api/missions', { method: 'POST', body: { goal } })",
+      "replace": "      const out = await request('/api/missions', { method: 'GET', body: { goal } })",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.create_body_drops_goal",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const out = await request('/api/missions', { method: 'POST', body: { goal } })",
+      "replace": "      const out = await request('/api/missions', { method: 'POST', body: {} })",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.create_accepts_missing_id",
+      "file": "factory/app/client/api.mjs",
+      "find": "      if (!id) {\n        const error = new Error('Antwort ohne Mission-ID')",
+      "replace": "      if (false) {\n        const error = new Error('Antwort ohne Mission-ID')",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.create_string_input_ignored",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const goal = typeof input === 'string' ? input : input?.goal",
+      "replace": "      const goal = input?.goal",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.goal_trim_dropped",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  const goal = raw.trim()",
+      "replace": "  const goal = raw",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.goal_empty_allowed",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  if (!goal) {\n    return { ok: false, code: 'goal_missing', error: 'Ziel fehlt: Bitte eine Aufgabe eingeben.' }\n  }",
+      "replace": "  if (false) {\n    return { ok: false, code: 'goal_missing', error: 'Ziel fehlt: Bitte eine Aufgabe eingeben.' }\n  }",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.goal_max_off_by_one",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  if (goal.length > MISSION_GOAL_MAX) {",
+      "replace": "  if (goal.length > MISSION_GOAL_MAX + 1) {",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.start_invalid_calls_api",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  if (!check.ok) return { ok: false, code: check.code, error: check.error }",
+      "replace": "  if (false) return { ok: false, code: check.code, error: check.error }",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.start_error_returns_ok",
+      "file": "factory/app/client/missions.mjs",
+      "find": "    const result = { ok: false, code, error: missionErrorMessage(error) }",
+      "replace": "    const result = { ok: true, code, error: missionErrorMessage(error) }",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.start_missing_id_accepted",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  if (!id) {\n    return {\n      ok: false,\n      code: 'invalid_response',",
+      "replace": "  if (false) {\n    return {\n      ok: false,\n      code: 'invalid_response',",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.success_message_without_id",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  return { ok: true, mission, message: `Mission ${id} gestartet.` }",
+      "replace": "  return { ok: true, mission, message: 'Mission gestartet.' }",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.error_unauthorized_generic",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  if (code === 'unauthorized' || status === 401) {",
+      "replace": "  if (false) {",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.error_network_generic",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  if (!code && status === null) {",
+      "replace": "  if (false) {",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.stage_progress_off_by_one",
+      "file": "factory/app/client/missions.mjs",
+      "find": "  return `Stufe ${index + 1}/7 · ${stageName}`",
+      "replace": "  return `Stufe ${index}/7 · ${stageName}`",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
+      "id": "ui.missions.job_refs_invent_role",
+      "file": "factory/app/client/missions.mjs",
+      "find": "      role: job ? cleanText(job.role) || null : null,",
+      "replace": "      role: job ? cleanText(job.role) || 'unbekannt' : 'unbekannt',",
+      "scope": "ui/missions.test.mjs"
+    }
+  ]
+}

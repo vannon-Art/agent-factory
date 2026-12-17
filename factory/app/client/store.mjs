@@ -14,10 +14,12 @@ const JOB_STATE_BY_EVENT = Object.freeze({
 // Ereignisse, deren Details nur der Snapshot traegt (Bericht, Belege, Patch,
 // Ergebnis). Der Client laedt danach einmal frisch statt eine Huelle zu zeigen.
 const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])
+// job.assigned traegt keine MissionView; der Snapshot liefert die ehrliche Liste.
+const MISSION_REFRESH_EVENTS = new Set(['job.assigned'])
 
 export function needsSnapshotRefresh(event) {
   const type = typeof event?.type === 'string' ? event.type : ''
-  return SNAPSHOT_REFRESH_EVENTS.has(type)
+  return SNAPSHOT_REFRESH_EVENTS.has(type) || MISSION_REFRESH_EVENTS.has(type)
 }
 
 const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')
@@ -45,10 +47,36 @@ export function createUiState() {
     applyReady: true,
     jobs: {},
     order: [],
+    missions: [],
     loot: {},
     figures: {},
     skipped: 0,
   }
+}
+
+// Missionen kommen nur aus dem Snapshot; ungueltige Eintraege werden nicht
+// erfunden, sondern verworfen und die echten Felder sauber normalisiert.
+function buildMissions(source) {
+  if (!Array.isArray(source)) return []
+  const seen = new Set()
+  const missions = []
+  for (const entry of source) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
+    const id = cleanText(entry.id)
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    missions.push({
+      id,
+      goal: cleanText(entry.goal),
+      stageIndex: Number.isInteger(entry.stageIndex) && entry.stageIndex >= 0 ? entry.stageIndex : null,
+      stage: cleanText(entry.stage) || null,
+      state: cleanText(entry.state) || 'unbekannt',
+      jobIds: Array.isArray(entry.jobIds) ? entry.jobIds.map(cleanText).filter(Boolean) : [],
+      createdAt: Number.isInteger(entry.createdAt) ? entry.createdAt : null,
+      updatedAt: Number.isInteger(entry.updatedAt) ? entry.updatedAt : null,
+    })
+  }
+  return missions
 }
 
 export function setConnected(state, connected) {
@@ -119,6 +147,7 @@ export function applySnapshot(state, snapshot) {
     applyReady,
     jobs,
     order,
+    missions: buildMissions(snapshot.missions),
     loot,
     figures: buildFigures(snapshot.progression),
     skipped: 0,
@@ -219,4 +248,8 @@ export function listJobs(state) {
 
 export function listLoot(state) {
   return Object.values(state.loot)
+}
+
+export function listMissions(state) {
+  return Array.isArray(state?.missions) ? state.missions.slice() : []
 }

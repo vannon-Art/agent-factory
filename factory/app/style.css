@@ -64,7 +64,15 @@ h3 { margin: 0; font-size: 15px; }
   background: linear-gradient(180deg, rgba(21, 29, 44, 0.96), rgba(14, 21, 33, 0.96));
   border: 1px solid var(--line); border-radius: 14px; padding: 16px;
 }
-.quest-form { margin-bottom: 18px; }
+.quest-form, .mission-form { margin-bottom: 18px; }
+.char-count { align-self: flex-end; font-size: 11px; color: var(--muted); }
+.char-count.is-over { color: var(--bad); }
+.mission-feedback {
+  margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; font-size: 13px;
+  border: 1px solid var(--line);
+}
+.mission-feedback.is-error { color: var(--bad); border-color: rgba(255, 92, 174, 0.45); background: rgba(255, 92, 174, 0.08); }
+.mission-feedback.is-success { color: var(--ok); border-color: rgba(110, 247, 200, 0.45); background: rgba(110, 247, 200, 0.08); }
 .form-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
 .form-row label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
 .form-row .grow { flex: 1 1 280px; }
@@ -91,6 +99,22 @@ button.primary:disabled { opacity: 0.45; cursor: not-allowed; }
 .muted { color: var(--muted); }
 
 .quest-card { border-left: 3px solid var(--accent); }
+.mission-card { display: grid; gap: 10px; border-left: 3px solid var(--info); }
+.mission-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mission-goal { margin: 0; }
+.mission-state { font-weight: 700; }
+.state-active { color: var(--info); border-color: rgba(120, 200, 255, 0.45); }
+.state-done { color: var(--ok); border-color: rgba(110, 247, 200, 0.5); }
+.mission-progress { display: grid; gap: 5px; }
+.mission-progress-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.mission-progress-fill { height: 100%; background: linear-gradient(90deg, var(--info), var(--ok)); }
+.mission-progress-text { font-size: 12px; color: var(--muted); }
+.mission-jobs { display: flex; gap: 6px; flex-wrap: wrap; }
+.job-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, 0.04);
+}
+.job-chip small { color: var(--muted); font-size: 11px; }
 .quest-head, .loot-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .figure-chip { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent); }
 .figure-chip small { color: var(--muted); font-weight: 400; }
@@ -134,6 +158,6 @@ pre {
 @media (max-width: 640px) {
   .app { padding: 14px 12px 48px; }
   .form-row { flex-direction: column; align-items: stretch; }
-  .quest-form button.primary { width: 100%; }
+  .quest-form button.primary, .mission-form button.primary { width: 100%; }
   .top { align-items: flex-start; }
 }
