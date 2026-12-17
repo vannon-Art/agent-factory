@@ -129,8 +129,8 @@
     {
       "id": "runtime.service.continuation_one_too_many",
       "file": "factory/runtime/service.mjs",
-      "find": "    if (CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS) {",
-      "replace": "    if (CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= MAX_GENERATIONS) {",
+      "find": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS",
+      "replace": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= MAX_GENERATIONS",
       "scope": "runtime"
     },
     {
@@ -370,6 +370,20 @@
       "file": "factory/runtime/tools.mjs",
       "find": "  return canWrite ? defs : defs.filter((entry) => entry.function.name !== 'write_file')",
       "replace": "  return defs"
+    },
+    {
+      "id": "runtime.providers.retired_not_filtered",
+      "scope": "runtime",
+      "file": "factory/runtime/providers.mjs",
+      "find": "entry && entry.retired !== true && typeof entry.id",
+      "replace": "entry && typeof entry.id"
+    },
+    {
+      "id": "runtime.providers.retired_only_explicit_false",
+      "scope": "runtime",
+      "file": "factory/runtime/providers.mjs",
+      "find": "entry.retired !== true",
+      "replace": "entry.retired === false"
     }
   ]
 }

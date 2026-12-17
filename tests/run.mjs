@@ -13,6 +13,17 @@ const SENTINEL = '__FACTORY_TEST_RESULT__'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const RUN_FILE = path.join(ROOT, 'tests/helpers/run-file.mjs')
 
+function parseTimeout(value) {
+  const ms = Number(value)
+  if (!Number.isFinite(ms) || ms <= 0) throw new Error(`--timeout ungueltig: ${value}`)
+  return ms
+}
+
+function requiredEqualsValue(name, value) {
+  if (!value) throw new Error(`${name} braucht einen Wert`)
+  return value
+}
+
 function parseArgs(argv) {
   const options = { scopes: [], json: false, timeoutMs: 30000, testsDir: path.join(ROOT, 'tests') }
   for (let index = 0; index < argv.length; index += 1) {
@@ -24,15 +35,14 @@ function parseArgs(argv) {
       index += 1
       if (arg === '--scope') options.scopes.push(value)
       else if (arg === '--tests-dir') options.testsDir = path.resolve(value)
-      else {
-        const ms = Number(value)
-        if (!Number.isFinite(ms) || ms <= 0) throw new Error(`--timeout ungueltig: ${value}`)
-        options.timeoutMs = ms
-      }
-    } else if (arg.startsWith('--scope=')) options.scopes.push(arg.slice('--scope='.length))
-    else if (arg.startsWith('--tests-dir=')) options.testsDir = path.resolve(arg.slice('--tests-dir='.length))
-    else if (arg.startsWith('--timeout=')) options.timeoutMs = Number(arg.slice('--timeout='.length))
-    else throw new Error(`unbekannte Option: ${arg}`)
+      else options.timeoutMs = parseTimeout(value)
+    } else if (arg.startsWith('--scope=')) {
+      options.scopes.push(requiredEqualsValue('--scope', arg.slice('--scope='.length)))
+    } else if (arg.startsWith('--tests-dir=')) {
+      options.testsDir = path.resolve(requiredEqualsValue('--tests-dir', arg.slice('--tests-dir='.length)))
+    } else if (arg.startsWith('--timeout=')) {
+      options.timeoutMs = parseTimeout(arg.slice('--timeout='.length))
+    } else throw new Error(`unbekannte Option: ${arg}`)
   }
   return options
 }

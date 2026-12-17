@@ -332,7 +332,7 @@ test('api.routes.events_after_and_invalid', async () => {
       eq(res.json.code, 'bad_request')
     }
     eq((await call(url, '/api/events?after=')).status, 200)
-    runtime.eventLog.append({ type: 'message.delivered', payload: { text: 'Hallo.', role: 'editor' } })
+    runtime.eventLog.append({ type: 'delivery.created', payload: { deliveryId: 'd-1', status: 'complete' } })
     const next = await call(url, '/api/events?after=1')
     eq(next.json.events.map((event) => event.seq), [2])
   })

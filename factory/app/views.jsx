@@ -6,7 +6,6 @@ const STATE_LABEL = {
   running: 'laeuft',
   waiting: 'wartet auf Eingang',
   blocked: 'blockiert',
-  completed: 'fertig',
   failed: 'gescheitert',
   complete: 'fertig',
   complete_with_warnings: 'fertig mit Hinweis',

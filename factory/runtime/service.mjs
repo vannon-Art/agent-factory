@@ -13,6 +13,7 @@ import { createStore } from './store.mjs'
 import { createWorkspace } from './workspace.mjs'
 import { MISSION_STAGES, advanceMission, initialMission, stageRole } from './missions.mjs'
 import { loadRolePrompt, listRoles, runTurn } from './turn.mjs'
+import { chainJobs, detectRepeatedFailure } from './loop-guard.mjs'
 import { RuntimeError } from './errors.mjs'
 import { applyTargetStatus, assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
 
@@ -131,6 +132,23 @@ export function createRuntime({
     return next
   }
 
+  // Gleiche Fehlersignatur in zwei Generationen beendet die Kette sichtbar;
+  // die Markierung liegt im bestehenden Ergebnis-JSON, kein neues Schema.
+  function stopRepeatedLoop(job) {
+    const stored = st.getJob(job.id)
+    if (!stored) return false
+    const detection = detectRepeatedFailure(chainJobs(st.listJobs(), job.id))
+    if (!detection.repeated) return false
+    const result = {
+      ...(stored.result && typeof stored.result === 'object' ? stored.result : {}),
+      loopGuard: { stopped: true, reason: detection.reason, evidence: detection.evidence },
+    }
+    st.finishJob(job.id, {
+      state: stored.state, exit: stored.exit, result, deliverable: stored.deliverable, now: clock(),
+    })
+    return true
+  }
+
   async function runNext() {
     const job = st.claimNextJob({ now: clock() })
     if (!job) return null
@@ -138,10 +156,11 @@ export function createRuntime({
       job, settings, store: st, eventLog: events, workspace: ws,
       skillEngine: skills, llm: client, rolesDir: roles, now: clock,
     })
-    if (CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS) {
-      enqueueContinuation(job)
-    }
+    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS
+    const loopStopped = continuable && stopRepeatedLoop(job)
     advanceForMission(job, outcome)
+    const missionFailed = Boolean(job.missionId) && st.getMission(job.missionId)?.state === 'failed'
+    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job)
     return outcome
   }
 

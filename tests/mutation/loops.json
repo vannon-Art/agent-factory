@@ -1,0 +1,46 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.loops.repeat_disabled",
+      "file": "factory/runtime/loop-guard.mjs",
+      "find": "    if (ids.size >= 2 && generations.size >= 2) {",
+      "replace": "    if (false && ids.size >= 2 && generations.size >= 2) {",
+      "scope": "runtime/loops.test.mjs"
+    },
+    {
+      "id": "runtime.loops.generation_guard_off",
+      "file": "factory/runtime/loop-guard.mjs",
+      "find": "    if (ids.size >= 2 && generations.size >= 2) {",
+      "replace": "    if (ids.size >= 2 && generations.size >= 1) {",
+      "scope": "runtime/loops.test.mjs"
+    },
+    {
+      "id": "runtime.loops.open_tasks_unsorted",
+      "file": "factory/runtime/loop-guard.mjs",
+      "find": "  const lines = tasks\n    .map((entry) => String(entry ?? '').trim())\n    .filter(Boolean)\n    .sort()",
+      "replace": "  const lines = tasks\n    .map((entry) => String(entry ?? '').trim())\n    .filter(Boolean)",
+      "scope": "runtime/loops.test.mjs"
+    },
+    {
+      "id": "runtime.loops.chain_walk_stops_early",
+      "file": "factory/runtime/loop-guard.mjs",
+      "find": "    cursor = cursor.replacesJobId ? byId.get(cursor.replacesJobId) : null",
+      "replace": "    cursor = null",
+      "scope": "runtime/loops.test.mjs"
+    },
+    {
+      "id": "runtime.loops.service_ignores_stop",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job)",
+      "replace": "    if (continuable && !missionFailed) enqueueContinuation(job)",
+      "scope": "runtime/loops.test.mjs"
+    },
+    {
+      "id": "runtime.loops.service_orphan_continuation",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job)",
+      "replace": "    if (continuable && !loopStopped) enqueueContinuation(job)",
+      "scope": "runtime/loops.test.mjs"
+    }
+  ]
+}

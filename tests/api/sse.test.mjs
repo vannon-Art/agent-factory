@@ -181,10 +181,10 @@ test('api.sse.empty_log_connect', async () => {
     const state = { buffer: '', withTimeout }
     const pending = nextEvent(reader, decoder, state)
     await new Promise((resolve) => setTimeout(resolve, 30))
-    eventLog.append({ type: 'message.delivered', payload: { text: 'Erster.', role: 'editor' } })
+    eventLog.append({ type: 'delivery.created', payload: { deliveryId: 'd-1', status: 'complete' } })
     const frame = await pending
     eq(frame.id, 1)
-    eq(frame.event, 'message.delivered')
+    eq(frame.event, 'delivery.created')
     controller.abort()
     ok(api.url === null || typeof api.url === 'string')
     const started = Date.now()

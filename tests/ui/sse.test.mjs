@@ -36,7 +36,7 @@ test('ui.sse.split_chunks', () => {
   parser.push('\n')
   eq(frames.length, 1)
   eq(frames[0].seq, 5)
-  parser.push('id: 6\nevent: message.delivered\ndata: {"seq":6}\n\nid: 7\nevent: message.delivered\ndata: {"seq":7}\n\n')
+  parser.push('id: 6\nevent: delivery.created\ndata: {"seq":6}\n\nid: 7\nevent: delivery.created\ndata: {"seq":7}\n\n')
   eq(frames.map((frame) => frame.seq), [5, 6, 7])
 })
 
@@ -45,25 +45,25 @@ test('ui.sse.comment_ping_ignored', () => {
   parser.push(': ping\n\n')
   parser.push(': keepalive\n\n')
   eq(frames.length, 0)
-  parser.push('id: 1\nevent: message.delivered\ndata: {"seq":1}\n\n')
+  parser.push('id: 1\nevent: delivery.created\ndata: {"seq":1}\n\n')
   eq(frames.length, 1)
 })
 
 test('ui.sse.multiline_data', () => {
   const { frames, parser } = collect()
-  parser.push('id: 9\nevent: message.delivered\ndata: {"seq":9,\ndata: "type":"message.delivered"}\n\n')
+  parser.push('id: 9\nevent: delivery.created\ndata: {"seq":9,\ndata: "type":"delivery.created"}\n\n')
   eq(frames.length, 1)
-  eq(frames[0].data, { seq: 9, type: 'message.delivered' })
-  eq(frames[0].event, 'message.delivered')
+  eq(frames[0].data, { seq: 9, type: 'delivery.created' })
+  eq(frames[0].event, 'delivery.created')
 })
 
 test('ui.sse.non_numeric_id_null', () => {
   const { frames, parser } = collect()
-  parser.push('id: abc\nevent: message.delivered\ndata: {"seq":2}\n\n')
+  parser.push('id: abc\nevent: delivery.created\ndata: {"seq":2}\n\n')
   eq(frames[0].seq, null)
-  parser.push('event: message.delivered\ndata: {"seq":3}\n\n')
+  parser.push('event: delivery.created\ndata: {"seq":3}\n\n')
   eq(frames[1].seq, null)
-  eq(frames[1].event, 'message.delivered')
+  eq(frames[1].event, 'delivery.created')
 })
 
 test('ui.sse.incomplete_frame_kept', () => {
@@ -74,7 +74,7 @@ test('ui.sse.incomplete_frame_kept', () => {
   eq(frames.length, 1)
   eq(frames[0].seq, 11)
   // Daten ohne JSON sind kein Ereignis, sondern werden als Rohtext gemeldet.
-  parser.push('id: 12\nevent: message.delivered\ndata: kein json\n\n')
+  parser.push('id: 12\nevent: delivery.created\ndata: kein json\n\n')
   eq(frames.length, 2)
   eq(frames[1].data, null)
   eq(frames[1].raw, 'kein json')

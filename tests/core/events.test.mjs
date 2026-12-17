@@ -9,7 +9,7 @@ export const required = [
   'core.events.unknown_type_rejected',
   'core.events.envelope_fields',
   'core.events.job_requires_job_id',
-  'core.events.message_payload',
+  'core.events.dead_types_rejected',
   'core.events.skill_payload',
   'core.events.level_up_payload',
   'core.events.delivery_payload',
@@ -36,6 +36,9 @@ test('core.events.catalog_real_only', () => {
   notOk(EVENT_TYPES.includes('relation.confirmed'))
   notOk(EVENT_TYPES.includes('ambient.decor'))
   notOk(EVENT_TYPES.includes('release.gate'))
+  notOk(EVENT_TYPES.includes('message.delivered'))
+  notOk(EVENT_TYPES.includes('message.answered'))
+  notOk(EVENT_TYPES.includes('skill.fused'))
   eq(new Set(EVENT_TYPES).size, EVENT_TYPES.length)
 })
 
@@ -73,17 +76,23 @@ test('core.events.job_requires_job_id', () => {
   ok(codes(validateEvent(noState)).includes('payload_field_missing'))
 })
 
-test('core.events.message_payload', () => {
-  const good = envelope('message.delivered', { text: 'Fertig.', role: 'editor' })
-  ok(validateEvent(good).ok)
-  const bad = envelope('message.delivered', { text: '   ', role: 'editor' })
-  const result = validateEvent(bad)
-  notOk(result.ok)
-  ok(codes(result).includes('payload_field_invalid'))
+test('core.events.dead_types_rejected', () => {
+  const dead = [
+    ['message.delivered', { text: 'Fertig.', role: 'editor' }],
+    ['message.answered', { text: 'Antwort.', role: 'editor' }],
+    ['skill.fused', { skillId: 'skill-1', role: 'editor' }],
+  ]
+  for (const [type, payload] of dead) {
+    notOk(EVENT_TYPES.includes(type), `${type} darf nicht im Katalog stehen`)
+    const result = validateEvent(envelope(type, payload))
+    notOk(result.ok, type)
+    ok(codes(result).includes('event_type_unknown'), type)
+    throws(() => createEvent({ type, payload }), /unbekannt/i)
+  }
 })
 
 test('core.events.skill_payload', () => {
-  for (const type of ['skill.learned', 'skill.upgraded', 'skill.fused', 'skill.activated']) {
+  for (const type of ['skill.learned', 'skill.upgraded', 'skill.activated']) {
     ok(validateEvent(envelope(type, { skillId: 'skill-1', role: 'editor' })).ok, type)
     ok(codes(validateEvent(envelope(type, { role: 'editor' }))).includes('payload_field_missing'), type)
   }

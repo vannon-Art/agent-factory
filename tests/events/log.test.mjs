@@ -37,7 +37,7 @@ test('events.log.seq_monotonic', () => {
   eq(log.lastSeq(), 0)
   const first = log.append(jobEvent('job.assigned', 'queued'))
   const second = log.append(jobEvent('job.started', 'running'))
-  const third = log.append({ type: 'message.delivered', payload: { text: 'Hallo.', role: 'editor' } })
+  const third = log.append({ type: 'delivery.created', payload: { deliveryId: 'd-1', status: 'complete' } })
   eq(first.seq, 1)
   eq(second.seq, 2)
   eq(third.seq, 3)

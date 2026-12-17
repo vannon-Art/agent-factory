@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test, eq, ok, throws, includes } from '../helpers/harness.mjs'
 import {
   AUTONOMY_LEVELS,
@@ -23,6 +24,7 @@ export const required = [
   'core.config.invalid_autonomy_rejected',
   'core.config.budget_validated',
   'core.config.path_override',
+  'core.config.repo_config_active_keys_only',
 ]
 
 function tempDir() {
@@ -133,4 +135,32 @@ test('core.config.path_override', () => {
   eq(configFilePath({ env: { FACTORY_CONFIG_FILE: 'x/c.json' }, root: '/tmp/p' }), path.join('/tmp/p', 'x/c.json'))
   const abs = path.join(os.tmpdir(), 'c.json')
   eq(configFilePath({ env: { FACTORY_CONFIG_FILE: abs }, root: '/tmp/p' }), abs)
+})
+
+// Die echte Repo-Konfiguration traegt nur Felder, die validateConfig liest.
+// Tote Altfelder sind Ballast und wuerden Fehler beim Lesen verschleiern.
+test('core.config.repo_config_active_keys_only', () => {
+  const file = fileURLToPath(new URL('../../factory/config.json', import.meta.url))
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
+  eq(Object.keys(raw).sort(), [
+    'autonomy',
+    'heartbeatMs',
+    'host',
+    'maxSteps',
+    'port',
+    'requestTimeoutMs',
+    'workers',
+  ])
+  ok(!('optimization' in raw))
+  ok(!('batch' in raw))
+  const effective = loadConfig({ file })
+  eq(effective, {
+    port: 7717,
+    host: '127.0.0.1',
+    workers: 3,
+    maxSteps: 6,
+    heartbeatMs: 30000,
+    autonomy: 2,
+    budgets: { turnTokens: 0, requestTimeoutMs: 120000 },
+  })
 })

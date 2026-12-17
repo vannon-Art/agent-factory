@@ -312,7 +312,13 @@ test('api.integration.no_key_fails_honestly', async () => {
 })
 
 test('api.integration.invalid_contract_fails_95_with_chain', async () => {
-  const llm = scriptedLlm([{ content: 'Das ist kein JSON-Vertrag.', toolCalls: [] }])
+  // Drei unterschiedliche Fehlersignaturen: identische Fehler stoppt der
+  // Loop-Guard bereits nach Generation 2 (eigener Pflichtfall in loops.test).
+  const llm = scriptedLlm([
+    { content: 'Das ist kein JSON-Vertrag.', toolCalls: [] },
+    contractStep({ summary: '' }),
+    contractStep({ status: 'quatsch' }),
+  ])
   const ctx = await setup({ llm })
   try {
     const created = await call(ctx.url, '/api/jobs', { method: 'POST', body: { role: 'editor', goal: 'Kaputter Vertrag' } })

@@ -59,7 +59,9 @@ export function resolveProvider({
   const lookup = getValues ?? ((name) => getKeyValues(name, { env, root }))
   const wantedId = String(requestedProvider || env.FACTORY_PROVIDER || '').trim().toLowerCase()
   const wantedModel = String(requestedModel || env.FACTORY_MODEL || '').trim()
-  const usable = list.filter((entry) => entry && typeof entry.id === 'string' && entry.baseUrl && entry.defaultModel)
+  // Stillgelegte Anbieter fliegen zentral raus, damit Default-Wahl und
+  // ausdrueckliche Anfrage denselben Bestand sehen.
+  const usable = list.filter((entry) => entry && entry.retired !== true && typeof entry.id === 'string' && entry.baseUrl && entry.defaultModel)
   let candidates = usable
   if (wantedId) {
     const wanted = usable.find((entry) => entry.id.toLowerCase() === wantedId)

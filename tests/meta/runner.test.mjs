@@ -39,6 +39,10 @@ export const required = [
   'meta.runner.dynamic_registration_fails',
   'meta.runner.invalid_required_entries_exit1',
   'meta.runner.json_failure_path',
+  'meta.runner.timeout_equals_invalid_exit2',
+  'meta.runner.timeout_equals_nonpositive_exit2',
+  'meta.runner.timeout_equals_valid',
+  'meta.runner.empty_equals_values_exit2',
 ]
 
 test('meta.runner.pass_exit0', () => {
@@ -186,4 +190,39 @@ test('meta.runner.json_failure_path', () => {
   const bad = JSON.parse(scoped.out)
   eq(bad.ok, false)
   ok(Array.isArray(bad.errors) && bad.errors.some((line) => line.includes('gibt-es-nicht')), 'JSON-Fehlerpfad muss errors nennen')
+})
+
+test('meta.runner.timeout_equals_invalid_exit2', () => {
+  for (const value of ['abc', '']) {
+    const result = run(['--tests-dir', fixture('pass'), `--timeout=${value}`])
+    eq(result.code, 2, output(result))
+    includes(result.err, `--timeout ungueltig: ${value}`)
+    notOk(output(result).includes('Timeout nach'), 'ungueltiger Timeout darf nicht als Lauf-Timeout enden')
+  }
+})
+
+test('meta.runner.timeout_equals_nonpositive_exit2', () => {
+  for (const value of ['0', '-5']) {
+    const result = run(['--tests-dir', fixture('pass'), `--timeout=${value}`])
+    eq(result.code, 2, output(result))
+    includes(result.err, `--timeout ungueltig: ${value}`)
+    notOk(output(result).includes('Timeout nach'), 'nichtpositiver Timeout ist ein Argumentfehler, kein Lauf-Timeout')
+  }
+})
+
+test('meta.runner.timeout_equals_valid', () => {
+  const result = run(['--tests-dir', fixture('pass'), '--timeout=5000'])
+  eq(result.code, 0, output(result))
+  includes(result.out, 'PASS  meta.fx.pass_add')
+  includes(result.out, 'GATE gruen')
+  notOk(output(result).includes('ungueltig'), 'gueltiger Timeout darf nicht als ungueltig gemeldet werden')
+})
+
+test('meta.runner.empty_equals_values_exit2', () => {
+  const scope = run(['--tests-dir', fixture('pass'), '--scope='])
+  eq(scope.code, 2, output(scope))
+  includes(scope.err, '--scope braucht einen Wert')
+  const dir = run(['--tests-dir=', '--scope', 'pass'])
+  eq(dir.code, 2, output(dir))
+  includes(dir.err, '--tests-dir braucht einen Wert')
 })

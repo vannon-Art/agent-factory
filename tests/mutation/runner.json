@@ -13,6 +13,27 @@
       "find": "  const ok = files.length > 0 && files.every((file) => file.ok && file.errors.length === 0) && duplicates.length === 0",
       "replace": "  const ok = files.length > 0 && files.every((file) => file.ok && file.errors.length === 0)",
       "scope": "meta"
+    },
+    {
+      "id": "meta.runner.timeout_equals_unchecked",
+      "file": "tests/run.mjs",
+      "find": "      options.timeoutMs = parseTimeout(arg.slice('--timeout='.length))",
+      "replace": "      options.timeoutMs = Number(arg.slice('--timeout='.length))",
+      "scope": "meta"
+    },
+    {
+      "id": "meta.runner.timeout_nonpositive_allowed",
+      "file": "tests/run.mjs",
+      "find": "  if (!Number.isFinite(ms) || ms <= 0) throw new Error(`--timeout ungueltig: ${value}`)",
+      "replace": "  if (!Number.isFinite(ms)) throw new Error(`--timeout ungueltig: ${value}`)",
+      "scope": "meta"
+    },
+    {
+      "id": "meta.runner.empty_equals_value_allowed",
+      "file": "tests/run.mjs",
+      "find": "  if (!value) throw new Error(`${name} braucht einen Wert`)",
+      "replace": "  if (false) throw new Error(`${name} braucht einen Wert`)",
+      "scope": "meta"
     }
   ]
 }

@@ -41,6 +41,48 @@
       "find": "    if (baselineFailures.length > 0) {",
       "replace": "    if (false && baselineFailures.length > 0) {",
       "scope": "devtools/mutation-gate.test.mjs"
+    },
+    {
+      "id": "devtools.message.trailer_ignored",
+      "file": "devtools/gates/message-gate.mjs",
+      "find": "  const match = String(line || '').match(TRAILER)",
+      "replace": "  const match = null",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.message.header_length_ignored",
+      "file": "devtools/gates/message-gate.mjs",
+      "find": "  if (text.length > 72) return",
+      "replace": "  if (false && text.length > 72) return",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.message.body_word_min_ignored",
+      "file": "devtools/gates/message-gate.mjs",
+      "find": "  if (words >= MIN_BODY_WORDS) return ''",
+      "replace": "  if (true || words >= MIN_BODY_WORDS) return ''",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.message.body_long_line_allowed",
+      "file": "devtools/gates/message-gate.mjs",
+      "find": "    if (line.length > 100 && !/https?:\\/\\//.test(line)) {",
+      "replace": "    if (false && line.length > 100 && !/https?:\\/\\//.test(line)) {",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.message.bildsprache_disabled",
+      "file": "devtools/gates/message-gate.mjs",
+      "find": "  if (/\\b(bildlich|gleichsam|als ob)\\b/i.test(text)) return ''",
+      "replace": "  if (true) return ''",
+      "scope": "devtools"
+    },
+    {
+      "id": "devtools.message.missing_blank_line_allowed",
+      "file": "devtools/gates/message-gate.mjs",
+      "find": "  if (firstContent === 0) {",
+      "replace": "  if (false && firstContent === 0) {",
+      "scope": "devtools"
     }
   ]
 }

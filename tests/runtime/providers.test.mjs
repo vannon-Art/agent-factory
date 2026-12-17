@@ -25,6 +25,9 @@ export const required = [
   'runtime.providers.candidates_multi_slot_order',
   'runtime.providers.candidates_keyless_empty',
   'runtime.providers.candidates_real_fixture_pattern',
+  'runtime.providers.retired_default_skipped',
+  'runtime.providers.retired_requested_rejected',
+  'runtime.providers.retired_false_selectable',
 ]
 
 const provider = (over = {}) => ({
@@ -251,4 +254,53 @@ test('runtime.providers.candidates_real_fixture_pattern', () => {
     { apiKey: valueOf('CCR_NVIDIA_API_KEY'), keyName: 'CCR_NVIDIA_API_KEY' },
   ])
   fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('runtime.providers.retired_default_skipped', () => {
+  // Ein stillgelegter Anbieter darf die Default-Wahl nicht kapern, auch wenn
+  // fuer ihn ein Key vorliegt; der erste aktive Anbieter gewinnt.
+  const list = [
+    provider({ id: 'alt', keyEnv: ['ALT_KEY'], retired: true }),
+    provider({ id: 'neu', defaultModel: 'model-neu', keyEnv: ['NEU_KEY'] }),
+  ]
+  const route = resolveProvider({
+    providers: list, env: {}, getValues: values({ ALT_KEY: ['k-alt'], NEU_KEY: ['k-neu'] }),
+  })
+  eq(route.provider.id, 'neu')
+  eq(route.apiKey, 'k-neu')
+})
+
+test('runtime.providers.retired_requested_rejected', () => {
+  // Auch ausdruecklich verlangt bleibt ein retired Anbieter draussen; keine
+  // stille Ersetzung, sondern der klare Fehler wie fuer einen unbekannten.
+  const list = [
+    provider({ id: 'alt', keyEnv: ['ALT_KEY'], retired: true }),
+    provider({ id: 'neu', defaultModel: 'model-neu', keyEnv: ['NEU_KEY'] }),
+  ]
+  const error = throws(
+    () => resolveProvider({
+      providers: list, env: {}, requestedProvider: 'alt',
+      getValues: values({ ALT_KEY: ['k-alt'], NEU_KEY: ['k-neu'] }),
+    }),
+    /unbekannt/,
+  )
+  eq(error.code, 'no_pool_model')
+})
+
+test('runtime.providers.retired_false_selectable', () => {
+  const list = [
+    provider({ id: 'alt', retired: true, keyEnv: ['ALT_KEY'] }),
+    provider({ id: 'aktiv', retired: false, keyEnv: ['AKTIV_KEY'] }),
+    provider({ id: 'ohne-flag', keyEnv: ['OHNE_KEY'] }),
+  ]
+  const route = resolveProvider({
+    providers: list, env: {},
+    getValues: values({ ALT_KEY: ['k-alt'], AKTIV_KEY: ['k-aktiv'], OHNE_KEY: ['k-ohne'] }),
+  })
+  eq(route.provider.id, 'aktiv')
+  const second = resolveProvider({
+    providers: list, env: {}, requestedProvider: 'ohne-flag',
+    getValues: values({ OHNE_KEY: ['k-ohne'] }),
+  })
+  eq(second.provider.id, 'ohne-flag')
 })
