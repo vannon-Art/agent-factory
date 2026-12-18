@@ -1,0 +1,74 @@
+{
+  "mutants": [
+    {
+      "id": "graph.max_label_not_clipped",
+      "file": "factory/core/graph.mjs",
+      "find": "const MAX_LABEL = 80",
+      "replace": "const MAX_LABEL = 4",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.role_node_per_job",
+      "file": "factory/core/graph.mjs",
+      "find": "      const roleId = `role:${role}`",
+      "replace": "      const roleId = `role:${role}:${rawId}`",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.mission_edge_unguarded",
+      "file": "factory/core/graph.mjs",
+      "find": "    if (missionId && missionIds.has(missionId)) {",
+      "replace": "    if (missionId) {",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.thread_edge_unguarded",
+      "file": "factory/core/graph.mjs",
+      "find": "      if (jobId && jobIds.has(jobId)) {\n        addEdge(threadNodeId,",
+      "replace": "      if (jobId) {\n        addEdge(threadNodeId,",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.deliverable_from_jobs_ignored",
+      "file": "factory/core/graph.mjs",
+      "find": "  const deliverableList = explicit.length > 0 ? explicit : derived",
+      "replace": "  const deliverableList = explicit",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.counts_nodes_zero",
+      "file": "factory/core/graph.mjs",
+      "find": "    counts: { nodes: sortedNodes.length, edges: sortedEdges.length },",
+      "replace": "    counts: { nodes: 0, edges: sortedEdges.length },",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.nodes_unsorted",
+      "file": "factory/core/graph.mjs",
+      "find": "  const sortedNodes = [...nodes.values()].sort(byId)",
+      "replace": "  const sortedNodes = [...nodes.values()]",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.edges_unsorted",
+      "file": "factory/core/graph.mjs",
+      "find": "  const sortedEdges = [...edges.values()].sort(byId)",
+      "replace": "  const sortedEdges = [...edges.values()]",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.job_label_uses_id",
+      "file": "factory/core/graph.mjs",
+      "find": "      label: clean(job.goal) || `Job ${rawId}`,",
+      "replace": "      label: `Job ${rawId}`,",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "graph.thread_edge_wrong_type",
+      "file": "factory/core/graph.mjs",
+      "find": "        addEdge(threadNodeId, `job:${jobId}`, 'thread_job', 'Nachricht')",
+      "replace": "        addEdge(threadNodeId, `job:${jobId}`, 'job_role', 'Nachricht')",
+      "scope": "core/graph.test.mjs"
+    }
+  ]
+}

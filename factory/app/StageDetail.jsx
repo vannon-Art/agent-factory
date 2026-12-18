@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { figureForRole, roleName } from './cast.mjs'
 import { figureStateForRole } from './client/chat.mjs'
-import { jobEffort, latestJobForRole, loopGuardSummary } from './client/leitstand.mjs'
+import { jobEffort, jobErrorSummary, loopGuardSummary, stageJobForRole } from './client/leitstand.mjs'
 import { figureImageFor, visualStateForRoleState } from './assetMap.mjs'
 
 // Detailakte einer Figur: zeigt ausschliesslich echte Snapshot-/Thread-Werte.
@@ -71,6 +71,7 @@ function Row({ label, value }) {
 
 export function StageDetail({
   role,
+  jobId = '',
   jobs = [],
   threads = [],
   figures = {},
@@ -90,13 +91,14 @@ export function StageDetail({
   const name = figure ? figure.name : roleName(role)
   const accent = figure ? figure.accent : '#c9b8a0'
   const runtimeState = figureStateForRole(jobs, role)
-  const job = typeof latestJobForRole === 'function' ? latestJobForRole(jobs, role) : null
+  const job = stageJobForRole(jobs, role, jobId)
   const rawState = clean(job?.state)
   const visual = visualStateForRoleState(rawState || runtimeState, role)
   const image = figureImageFor(role, visual) || figureImageFor(role, 'idle')
   const provider = providerFields(job)
   const runEffort = jobEffort(job)
   const guard = loopGuardSummary(job)
+  const errorInfo = jobErrorSummary(job)
   const deliverable = job?.deliverable && typeof job.deliverable === 'object' ? job.deliverable : null
   const deliverableFiles = Array.isArray(deliverable?.files) ? deliverable.files.filter((file) => clean(file)) : []
   const thread = lastThreadForRole(threads, role, activeThreadId)
@@ -113,6 +115,7 @@ export function StageDetail({
       role="dialog"
       aria-label="Figur-Detail"
       data-role={role}
+      data-job-id={job?.id || undefined}
       style={{ '--accent': accent }}
     >
       <header className="stage-detail-head">
@@ -132,7 +135,7 @@ export function StageDetail({
         </button>
       </header>
 
-      <Section title="Letzter Job">
+      <Section title={clean(jobId) ? 'Job' : 'Letzter Job'}>
         {!job ? (
           <p className="detail-empty">Kein Job fuer diese Rolle.</p>
         ) : (
@@ -184,6 +187,28 @@ export function StageDetail({
           </div>
         </Section>
       ) : null}
+
+      <Section title="Fehler">
+        {!errorInfo.hasError ? (
+          <p className="detail-empty">Kein Fehlertext.</p>
+        ) : (
+          <div className="detail-grid" data-testid="stage-detail-error">
+            <Row label="Code" value={errorInfo.code} />
+            <Row label="Fehlertext" value={errorInfo.error} />
+          </div>
+        )}
+        {errorInfo.attempts.length > 0 ? (
+          <div className="detail-grid" data-testid="stage-detail-attempts">
+            {errorInfo.attempts.map((attempt, index) => (
+              <Row
+                key={`${attempt.keyName || 'slot'}-${index}`}
+                label={`Versuch ${index + 1}`}
+                value={[attempt.keyName, attempt.code, attempt.status !== null ? String(attempt.status) : null].filter(Boolean).join(' · ')}
+              />
+            ))}
+          </div>
+        ) : null}
+      </Section>
 
       <Section title="Lieferung">
         {!deliverable ? (

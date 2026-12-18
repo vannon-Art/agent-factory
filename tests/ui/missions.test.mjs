@@ -110,11 +110,11 @@ test('ui.missions.list_missions_copy', () => {
 })
 
 test('ui.missions.job_assigned_requires_refresh', () => {
-  for (const type of ['delivery.created', 'delivery.applied', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed']) {
+  for (const type of ['delivery.created', 'delivery.applied', 'job.started', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed', 'thread.created', 'thread.message']) {
     eq(storeModule.needsSnapshotRefresh({ type }), true, `${type} muss Refresh ausloesen`)
   }
   eq(storeModule.needsSnapshotRefresh({ type: 'job.assigned' }), true, 'job.assigned muss Snapshot-Refresh ausloesen')
-  for (const event of [{ type: 'job.started' }, { type: 'skill.learned' }, { type: 'skill.upgraded' }, { type: 'progression.level_up' }, { type: 'unbekannt' }, null, {}]) {
+  for (const event of [{ type: 'skill.learned' }, { type: 'skill.upgraded' }, { type: 'progression.level_up' }, { type: 'unbekannt' }, null, {}]) {
     eq(storeModule.needsSnapshotRefresh(event), false, `${JSON.stringify(event)} darf keinen Refresh ausloesen`)
   }
 })

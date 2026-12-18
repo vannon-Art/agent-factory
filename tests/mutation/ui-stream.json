@@ -1,0 +1,53 @@
+{
+  "mutants": [
+    {
+      "id": "ui.stream.coalesce_queued_dropped",
+      "file": "factory/app/client/sse.mjs",
+      "find": "        queued = true\n        return current",
+      "replace": "        queued = false\n        return current",
+      "scope": "ui/stream-events.test.mjs"
+    },
+    {
+      "id": "ui.stream.coalesce_trailing_skipped",
+      "file": "factory/app/client/sse.mjs",
+      "find": "      } while (queued && !disposed)",
+      "replace": "      } while (false)",
+      "scope": "ui/stream-events.test.mjs"
+    },
+    {
+      "id": "ui.stream.coalesce_cancel_ignored",
+      "file": "factory/app/client/sse.mjs",
+      "find": "      disposed = true\n      queued = false",
+      "replace": "      disposed = false\n      queued = false",
+      "scope": "ui/stream-events.test.mjs"
+    },
+    {
+      "id": "ui.stream.evolution_events_skipped",
+      "file": "factory/app/client/store.mjs",
+      "find": "  if (type.startsWith('evolution.')) return { ...next, lastRoutineEvent: lastEvent }",
+      "replace": "  if (false) return { ...next, lastRoutineEvent: lastEvent }",
+      "scope": "ui/stream-events.test.mjs"
+    },
+    {
+      "id": "ui.stream.neutral_events_skipped",
+      "file": "factory/app/client/store.mjs",
+      "find": "  if (type === 'provider.resolved' || type === 'skill.activated') return next",
+      "replace": "  if (false) return next",
+      "scope": "ui/stream-events.test.mjs"
+    },
+    {
+      "id": "ui.stream.snapshot_graph_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "    graph: snapshot.graph && typeof snapshot.graph === 'object' && !Array.isArray(snapshot.graph) ? snapshot.graph : null,",
+      "replace": "    graph: null,",
+      "scope": "ui/stream-events.test.mjs"
+    },
+    {
+      "id": "ui.stream.api_get_graph_wrong_path",
+      "file": "factory/app/client/api.mjs",
+      "find": "    getGraph: (workspace) => request(withWorkspaceQuery('/api/graph', workspace)),",
+      "replace": "    getGraph: (workspace) => request(withWorkspaceQuery('/api/graphs', workspace)),",
+      "scope": "ui/stream-events.test.mjs"
+    }
+  ]
+}

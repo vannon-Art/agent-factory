@@ -1,0 +1,111 @@
+/* Graph-Ansicht: warme Dunkelheit, klare Typfarben, ruhige Kanten.
+   Das Diagramm ist eine echte Projektion; die Listen darunter sind die
+   barrierefreie Vollansicht. Reduced Motion schaltet die Knotenanimation ab. */
+.graph-view { display: flex; flex-direction: column; gap: 16px; padding: 18px; min-width: 0; }
+.graph-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.graph-eyebrow {
+  margin: 0 0 4px; color: var(--warn); font: 500 10.5px/1.2 var(--mono);
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+.graph-head h2 { margin: 0; font-size: 22px; }
+.graph-lead { max-width: 62ch; margin: 8px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.graph-count {
+  flex: none; padding: 5px 9px; border: 1px solid var(--hair); border-radius: 999px;
+  color: var(--muted); font: 500 11px/1.2 var(--mono); white-space: nowrap;
+}
+.graph-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.graph-stat {
+  padding: 5px 10px; border: 1px solid var(--hair); border-radius: 999px;
+  color: var(--muted); font-size: 11.5px;
+}
+.graph-stat strong { margin-left: 4px; color: var(--paper); font-family: var(--mono); }
+.graph-stat-mission { border-color: rgba(199, 163, 255, 0.4); }
+.graph-stat-job { border-color: rgba(220, 255, 74, 0.35); }
+.graph-stat-role { border-color: rgba(121, 204, 255, 0.35); }
+.graph-stat-thread { border-color: rgba(255, 162, 199, 0.35); }
+.graph-stat-deliverable { border-color: rgba(255, 178, 120, 0.35); }
+.graph-figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.graph-canvas-scroll {
+  overflow-x: auto; border: 1px solid var(--hair); border-radius: var(--r-card); padding: 6px;
+  background:
+    radial-gradient(500px 240px at 15% 0%, rgba(199, 163, 255, 0.08), transparent 70%),
+    radial-gradient(440px 220px at 90% 100%, rgba(220, 255, 74, 0.05), transparent 70%),
+    rgba(8, 6, 4, 0.45);
+}
+.graph-svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.graph-svg-edge { stroke: rgba(246, 232, 210, 0.28); stroke-width: 1.6; stroke-linecap: round; }
+.graph-svg-edge-mission_job { stroke: rgba(199, 163, 255, 0.55); }
+.graph-svg-edge-job_role { stroke: rgba(121, 204, 255, 0.5); }
+.graph-svg-edge-thread_job { stroke: rgba(255, 162, 199, 0.5); }
+.graph-svg-edge-job_deliverable { stroke: rgba(110, 247, 200, 0.5); }
+.graph-svg-node circle { fill: var(--panel-hi); stroke-width: 2.2; animation: graph-node-pulse 3.2s ease-in-out infinite; }
+.graph-svg-node-mission circle { stroke: var(--lavender); }
+.graph-svg-node-job circle { stroke: var(--signal); }
+.graph-svg-node-role circle { stroke: var(--sky); }
+.graph-svg-node-thread circle { stroke: var(--sakura); }
+.graph-svg-node-deliverable circle { stroke: var(--peach); }
+.graph-svg-node text { fill: var(--muted); font: 500 10px/1 var(--mono); }
+@keyframes graph-node-pulse {
+  0%, 100% { stroke-opacity: 0.85; }
+  50% { stroke-opacity: 1; }
+}
+.graph-caption { color: var(--dim); font-size: 11.5px; line-height: 1.5; }
+.graph-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 14px; align-items: start; }
+.graph-section {
+  min-width: 0; border: 1px solid var(--hair); border-radius: var(--r-card);
+  background: rgba(8, 6, 4, 0.32); padding: 12px;
+}
+.graph-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.graph-section-head h3 { margin: 0; font-size: 14px; }
+.graph-node-list, .graph-edge-list {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
+}
+.graph-node-card, .graph-edge-card {
+  border: 1px solid var(--hair2); border-radius: 10px; background: var(--card-bg);
+  padding: 9px 10px; min-width: 0;
+}
+.graph-node-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.graph-badge {
+  display: inline-flex; align-items: center; padding: 2px 7px; border: 1px solid var(--hair-strong);
+  border-radius: 999px; font: 500 10px/1.35 var(--mono); letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--paper);
+}
+.graph-badge-mission { border-color: rgba(199, 163, 255, 0.55); color: var(--lavender); }
+.graph-badge-job { border-color: rgba(220, 255, 74, 0.45); color: var(--signal); }
+.graph-badge-role { border-color: rgba(121, 204, 255, 0.45); color: var(--sky); }
+.graph-badge-thread { border-color: rgba(255, 162, 199, 0.45); color: var(--sakura); }
+.graph-badge-deliverable { border-color: rgba(255, 178, 120, 0.45); color: var(--peach); }
+.graph-node-id { color: var(--dim); font-size: 10.5px; overflow-wrap: anywhere; }
+.graph-node-label { display: block; margin-top: 6px; color: var(--paper); font-size: 12.5px; overflow-wrap: anywhere; }
+.graph-node-detail { margin: 5px 0 0; color: var(--dim); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.graph-edge-label {
+  display: block; margin-bottom: 5px; color: var(--warn); font: 500 10.5px/1.2 var(--mono);
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.graph-edge-route {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap; color: var(--muted);
+  font-size: 11.5px; min-width: 0;
+}
+.graph-edge-route code {
+  font-family: var(--mono); font-size: 10.5px; color: var(--paper); overflow-wrap: anywhere;
+}
+.graph-empty, .graph-state, .graph-error {
+  border: 1px dashed var(--hair-strong); border-radius: var(--r-card); padding: 16px;
+  color: var(--muted); font-size: 12.5px; line-height: 1.55;
+}
+.graph-empty p, .graph-error p, .graph-state { margin: 0; }
+.graph-hint { color: var(--dim); font-size: 11.5px; }
+.graph-error { border-color: rgba(255, 105, 97, 0.6); color: var(--bad); }
+.graph-button {
+  margin-top: 10px; padding: 6px 11px; border: 1px solid var(--hair-strong); border-radius: 8px;
+  background: var(--panel-hi); color: var(--paper); font: 500 11.5px/1.2 var(--sans); cursor: pointer;
+}
+.graph-button:hover { border-color: var(--signal); }
+@media (max-width: 760px) {
+  .graph-view { padding: 14px; }
+  .graph-grid { grid-template-columns: minmax(0, 1fr); }
+  .graph-svg { min-width: 560px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .graph-svg-node circle { animation: none; }
+}

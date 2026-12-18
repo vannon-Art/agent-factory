@@ -71,6 +71,13 @@
       "scope": "ui/missions.test.mjs"
     },
     {
+      "id": "ui.missions.refresh_thread_events_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.started', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed', 'thread.created', 'thread.message'])",
+      "replace": "const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.started', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
+      "scope": "ui/missions.test.mjs"
+    },
+    {
       "id": "ui.missions.create_path_wrong",
       "file": "factory/app/client/api.mjs",
       "find": "      const out = await request('/api/missions', { method: 'POST', body })",

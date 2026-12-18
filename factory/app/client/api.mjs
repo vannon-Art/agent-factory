@@ -73,6 +73,7 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
       return request('/api/evolution/model', { method: 'PUT', body })
     },
     getEffort: (workspace) => request(withWorkspaceQuery('/api/effort', workspace)),
+    getGraph: (workspace) => request(withWorkspaceQuery('/api/graph', workspace)),
     setEffort: ({ mode, workspace } = {}) => {
       const body = { mode }
       const ws = cleanWorkspace(workspace)

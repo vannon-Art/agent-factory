@@ -87,7 +87,7 @@
     {
       "id": "missions.route.snapshot_missions_empty",
       "file": "factory/api/routes.mjs",
-      "find": "        missions: tag(missionsView(ctx.store.listMissions(), rawJobs), ctx.id),",
+      "find": "        missions: tag(missionsView(rawMissions, rawJobs), ctx.id),",
       "replace": "        missions: [],",
       "scope": "api/missions.test.mjs"
     },

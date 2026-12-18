@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, listMissions, listThreads, needsSnapshotRefresh, seedEvents } from './client/store.mjs'
 import { kpiCounts } from './client/leitstand.mjs'
 import { createApiClient } from './client/api.mjs'
-import { createSseParser } from './client/sse.mjs'
+import { createSseParser, createRefreshCoalescer } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
 import { startThread, sendMessage } from './client/chat.mjs'
 import { parseWorkspaces, normalizeWorkspaceSelection, withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
@@ -16,9 +16,9 @@ import { EventStream } from './EventStream.jsx'
 import { StageDetail } from './StageDetail.jsx'
 import { EffortPanel } from './EffortPanel.jsx'
 import { EvolutionView } from './EvolutionView.jsx'
+import { GraphView } from './GraphView.jsx'
 import { saveEffort } from './client/effort.mjs'
 import './chat.css'
-
 const TOKEN_KEY = 'factory.token'
 
 function readToken() {
@@ -48,23 +48,25 @@ export default function App() {
   const [effortFeedback, setEffortFeedback] = useState(null)
   const [activeThreadId, setActiveThreadId] = useState('')
   const [selectedRole, setSelectedRole] = useState('')
+  const [selectedJobId, setSelectedJobId] = useState('')
+  const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }
   const [workspaces, setWorkspaces] = useState([])
   const [workspaceId, setWorkspaceId] = useState('default')
   const stateRef = useRef(state)
   const snapshotGuard = useRef(null)
   if (!snapshotGuard.current) snapshotGuard.current = createLatestGuard()
-
   const commit = useCallback((next) => { stateRef.current = next; setState(next) }, [])
 
   const refreshSnapshot = useCallback(async () => {
     const requestId = snapshotGuard.current.begin()
     try {
       const snapshot = await api.getSnapshot(workspaceId)
-      if (!snapshotGuard.current.isCurrent(requestId)) return false
+      // Ein neuerer Lauf uebernimmt die Anzeige; dieser Lauf ist kein Fehler.
+      if (!snapshotGuard.current.isCurrent(requestId)) return true
       commit(applySnapshot(stateRef.current, snapshot))
       setNotice('')
     } catch (error) {
-      if (!snapshotGuard.current.isCurrent(requestId)) return false
+      if (!snapshotGuard.current.isCurrent(requestId)) return true
       setNotice(`Snapshot nicht ladbar: ${error.message}`)
       return false
     }
@@ -105,7 +107,9 @@ export default function App() {
   useEffect(() => {
     let closed = false
     let controller = null
+    let refresher = null
     async function run() {
+      refresher = createRefreshCoalescer(() => refreshSnapshot())
       while (!closed) {
         controller = new AbortController()
         let resync = false
@@ -124,7 +128,7 @@ export default function App() {
             const next = applyEvent(stateRef.current, event)
             if (next.needsResync) { resync = true; controller.abort(); return }
             commit(next)
-            if (needsSnapshotRefresh(event)) refreshSnapshot()
+            if (needsSnapshotRefresh(event)) refresher.trigger()
           })
           const reader = response.body.getReader()
           const decoder = new TextDecoder()
@@ -138,13 +142,13 @@ export default function App() {
           if (!resync) { commit(setConnected(stateRef.current, false)); await sleep(1500); continue }
         }
         if (closed) return
-        if (resync) { await refreshSnapshot(); continue }
+        if (resync) { await refresher.trigger(); continue }
         commit(setConnected(stateRef.current, false))
         await sleep(1500)
       }
     }
     run()
-    return () => { closed = true; if (controller) controller.abort() }
+    return () => { closed = true; if (refresher) refresher.cancel(); if (controller) controller.abort() }
   }, [token, commit, refreshSnapshot])
 
   function handleWorkspaceChange(nextId) {
@@ -259,11 +263,12 @@ export default function App() {
           activeThreadId={activeThreadId} onSelectThread={setActiveThreadId} />
         <main className="stage-column">
           <GameStage jobs={jobs} threads={threads} activeThreadId={activeThreadId}
-            lastEvent={state.lastEvent} onSelectRole={setSelectedRole} />
+            lastEvent={state.lastEvent} onSelectRole={selectRole} />
           <EffortPanel effort={state.effort} busy={effortBusy} feedback={effortFeedback} onChange={handleEffortChange} />
           <section className="workspace-pane" data-pane={tab}>
             {tab === 'chat' ? (
               <ChatView threads={threads} activeThreadId={activeThreadId}
+                jobs={jobs} onSelectRole={selectRole}
                 onSelectThread={setActiveThreadId} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
                 busy={chatBusy} feedback={chatFeedback} />
             ) : null}
@@ -278,12 +283,13 @@ export default function App() {
                 applyReady={state.applyReady} />
             ) : null}
             {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
+            {tab === 'graph' ? <GraphView graph={state.graph} loading={!state.graph && !notice} error={!state.graph ? notice : ''} onRetry={refreshSnapshot} /> : null}
           </section>
         </main>
         <aside className="monitor-rail" aria-label="Monitor">
           {selectedRole ? (
-            <StageDetail role={selectedRole} jobs={jobs} threads={threads} figures={state.figures}
-              activeThreadId={activeThreadId} onClose={() => setSelectedRole('')} />
+            <StageDetail role={selectedRole} jobId={selectedJobId} jobs={jobs} threads={threads} figures={state.figures}
+              activeThreadId={activeThreadId} onClose={() => { setSelectedRole(''); setSelectedJobId('') }} />
           ) : null}
           <EventStream events={state.events} lastSeq={state.lastSeq} />
         </aside>

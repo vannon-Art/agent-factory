@@ -8,6 +8,7 @@ const TABS = [
   { id: 'figures', label: 'Figuren' },
   { id: 'beute', label: 'Beute' },
   { id: 'evolution', label: 'Evolution' },
+  { id: 'graph', label: 'Graph' },
 ]
 
 // Seitenleiste des Leitstands: Ansichten, echte Thread-Schnellwahl und

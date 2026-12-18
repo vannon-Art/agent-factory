@@ -50,3 +50,49 @@ export function createSseParser(onFrame) {
     },
   }
 }
+
+// Refresh-Koaleszenz fuer den Ereignisstrom: hoechstens ein Snapshot-Refresh
+// laeuft, weitere Ausloeser merken sich genau einen Nachlauf. Der Aufrufer
+// meldet eigene Fehler sichtbar; ein Fehler darf die Kette nicht verstopfen.
+export function createRefreshCoalescer(run) {
+  if (typeof run !== 'function') throw new Error('run fehlt')
+  let running = false
+  let queued = false
+  let disposed = false
+  let current = Promise.resolve()
+
+  async function drain() {
+    try {
+      do {
+        queued = false
+        if (disposed) break
+        try {
+          await run()
+        } catch {
+          // Der Refresh meldet Fehler selbst (Notice/Alert); hier nicht werfen.
+        }
+      } while (queued && !disposed)
+    } finally {
+      running = false
+    }
+  }
+
+  return {
+    trigger() {
+      if (disposed) return current
+      if (running) {
+        queued = true
+        return current
+      }
+      running = true
+      current = drain()
+      return current
+    },
+    cancel() {
+      disposed = true
+      queued = false
+    },
+    get running() { return running },
+    get queued() { return queued },
+  }
+}

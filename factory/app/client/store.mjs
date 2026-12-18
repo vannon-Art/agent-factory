@@ -16,7 +16,7 @@ const JOB_STATE_BY_EVENT = Object.freeze({
 
 // Ereignisse, deren Details nur der Snapshot traegt (Bericht, Belege, Patch,
 // Ergebnis). Der Client laedt danach einmal frisch statt eine Huelle zu zeigen.
-const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])
+const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.started', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed', 'thread.created', 'thread.message'])
 // job.assigned traegt keine MissionView; der Snapshot liefert die ehrliche Liste.
 const MISSION_REFRESH_EVENTS = new Set(['job.assigned'])
 
@@ -49,6 +49,7 @@ export function createUiState() {
     needsResync: false,
     applyReady: true,
     effort: null,
+    graph: null,
     jobs: {},
     order: [],
     missions: [],
@@ -57,6 +58,7 @@ export function createUiState() {
     skipped: 0,
     threads: [],
     lastEvent: null,
+    lastRoutineEvent: null,
     events: [],
   }
 }
@@ -153,11 +155,13 @@ export function applySnapshot(state, snapshot) {
     needsResync: false,
     applyReady,
     effort: normalizeEffort(snapshot.effort),
+    graph: snapshot.graph && typeof snapshot.graph === 'object' && !Array.isArray(snapshot.graph) ? snapshot.graph : null,
     jobs,
     order,
     missions: buildMissions(snapshot.missions),
     threads: normalizeThreads(snapshot.threads),
     lastEvent: null,
+    lastRoutineEvent: null,
     events: [],
     loot,
     figures: buildFigures(snapshot.progression),
@@ -217,6 +221,8 @@ export function applyEvent(state, event) {
   const lastEvent = { seq: event.seq, type, payload }
   if (Number.isInteger(event.at)) lastEvent.at = event.at
   const next = { ...state, lastSeq: event.seq, lastEvent, events: appendEventHistory(state.events, event) }
+  if (type.startsWith('evolution.')) return { ...next, lastRoutineEvent: lastEvent }
+  if (type === 'provider.resolved' || type === 'skill.activated') return next
   if (type === 'thread.created' || type === 'thread.message') {
     const result = applyThreadEvent(next, event, payload)
     if (result) return result

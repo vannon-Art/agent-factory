@@ -1,0 +1,137 @@
+{
+  "mutants": [
+    {
+      "id": "ui.graph.unknown_node_type_allowed",
+      "file": "factory/app/client/graph.mjs",
+      "find": "    if (!id || !GRAPH_NODE_TYPES.includes(type) || nodesById.has(id)) continue",
+      "replace": "    if (!id || false || nodesById.has(id)) continue",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.duplicate_node_overwrites_first",
+      "file": "factory/app/client/graph.mjs",
+      "find": "    if (!id || !GRAPH_NODE_TYPES.includes(type) || nodesById.has(id)) continue",
+      "replace": "    if (!id || !GRAPH_NODE_TYPES.includes(type)) continue",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.node_label_fallback_missing",
+      "file": "factory/app/client/graph.mjs",
+      "find": "      label: cleanText(entry.label) || id,",
+      "replace": "      label: cleanText(entry.label),",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.self_edge_allowed",
+      "file": "factory/app/client/graph.mjs",
+      "find": "    if (!from || !to || from === to || !ids.has(from) || !ids.has(to)) continue",
+      "replace": "    if (!from || !to || !ids.has(from) || !ids.has(to)) continue",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.dangling_edge_allowed",
+      "file": "factory/app/client/graph.mjs",
+      "find": "    if (!from || !to || from === to || !ids.has(from) || !ids.has(to)) continue",
+      "replace": "    if (!from || !to || from === to) continue",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.edge_id_fallback_missing",
+      "file": "factory/app/client/graph.mjs",
+      "find": "    const id = cleanText(entry.id) || `${type}:${from}->${to}`",
+      "replace": "    const id = cleanText(entry.id)",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.edge_label_fallback_missing",
+      "file": "factory/app/client/graph.mjs",
+      "find": "      label: cleanText(entry.label) || edgeTypeLabel(type),",
+      "replace": "      label: cleanText(entry.label),",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.counts_edges_zero",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  return { nodes, edges, counts: { nodes: nodes.length, edges: edges.length } }",
+      "replace": "  return { nodes, edges, counts: { nodes: nodes.length, edges: 0 } }",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.summary_empty_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  if (view.nodes.length === 0) return 'Noch keine Graph-Daten.'",
+      "replace": "  if (view.nodes.length === 0) return 'Graph'",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.summary_plural_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  const edges = view.edges.length === 1 ? '1 Kante' : `${view.edges.length} Kanten`",
+      "replace": "  const edges = `${view.edges.length} Kante`",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.nodes_filter_ignored",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  return view.nodes.filter((node) => node.type === wanted)",
+      "replace": "  return view.nodes.slice()",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.edges_filter_ignored",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  return view.edges.filter((edge) => edge.type === wanted)",
+      "replace": "  return view.edges.slice()",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.type_counts_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  for (const node of view.nodes) counts.set(node.type, (counts.get(node.type) || 0) + 1)",
+      "replace": "  for (const node of view.nodes) counts.set(node.type, (counts.get(node.type) || 0) + 2)",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.node_type_fallback_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  return NODE_LABELS[key] || key || 'unbekannt'",
+      "replace": "  return NODE_LABELS[key] || 'unbekannt'",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.relation_label_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  return key === 'relation' ? 'Beziehung' : (key || 'unbekannt')",
+      "replace": "  return key === 'relation' ? 'Kante' : (key || 'unbekannt')",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.node_detail_drops_state",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  if (cleanText(node.state)) parts.push(cleanText(node.state))",
+      "replace": "  if (false) parts.push(cleanText(node.state))",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.layout_role_column_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 2, deliverable: 2 })",
+      "replace": "const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 1, deliverable: 2 })",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.layout_row_increment_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "    rows[column] += 1",
+      "replace": "    rows[0] += 1",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.layout_width_wrong",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  const width = Math.max(520, padX * 2 + colGap * 2)",
+      "replace": "  const width = Math.max(520, padX * 2 + colGap)",
+      "scope": "ui/graph.test.mjs"
+    }
+  ]
+}

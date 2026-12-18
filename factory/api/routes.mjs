@@ -9,6 +9,7 @@ import { agentsOf, decodeSegment, deliverablesOf, jobInput, runtimeErrorToHttp, 
 import { handleWorkspaces, hasWorkspaceRouter, parseBodyWorkspace, resolveWorkspaceContext, tagWorkspace, workspaceParam } from './workspaces.mjs'
 import { handleEvolution } from './evolution.mjs'
 import { handleEffort } from './effort.mjs'
+import { buildGraph } from '../core/graph.mjs'
 
 export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
@@ -18,6 +19,18 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
   const multi = hasWorkspaceRouter(runtime)
   const ctxFor = (workspaceId) => resolveWorkspaceContext(runtime, workspaceId)
   const tag = (items, id) => tagWorkspace(items, id, multi)
+
+  function graphFor(ctx) {
+    const jobs = ctx.store.listJobs()
+    const rawThreads = typeof ctx.store.listThreads === 'function' ? ctx.store.listThreads() : []
+    const threads = threadsView(rawThreads, (threadId) => ctx.store.listMessages(threadId))
+    return buildGraph({
+      jobs,
+      missions: ctx.store.listMissions(),
+      threads,
+      deliverables: deliverablesOf(jobs),
+    })
+  }
 
   function scheduleTick() {
     if (!autoTick) return
@@ -126,18 +139,27 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       const jobs = tag(rawJobs, ctx.id)
       const rawThreads = typeof ctx.store.listThreads === 'function' ? ctx.store.listThreads() : []
       const threads = threadsView(rawThreads, (threadId) => ctx.store.listMessages(threadId))
+      const rawMissions = ctx.store.listMissions()
       const body = {
         lastSeq: ctx.eventLog.lastSeq(),
         jobs,
-        missions: tag(missionsView(ctx.store.listMissions(), rawJobs), ctx.id),
+        missions: tag(missionsView(rawMissions, rawJobs), ctx.id),
         threads: tag(threads, ctx.id),
         deliverables: deliverablesOf(jobs),
+        graph: buildGraph({ jobs: rawJobs, missions: rawMissions, threads, deliverables: deliverablesOf(rawJobs) }),
         progression: ctx.store.listSkillProgress(),
         effort: typeof runtime.effortConfig === 'function' ? runtime.effortConfig({ workspace: ctx.id }) : null,
         apply: { ready: Boolean(runtime.applyStatus?.({ workspace: ctx.id })?.ready) },
       }
       if (multi) body.workspace = ctx.id
       sendJson(res, 200, body)
+      return
+    }
+    if (resource === 'graph') {
+      if (parts.length !== 2) throw new HttpError(404, 'nicht gefunden', 'not_found')
+      requireMethod(req, ['GET'])
+      const ctx = ctxFor(workspaceParam(url))
+      sendJson(res, 200, { graph: graphFor(ctx) })
       return
     }
     if (resource === 'jobs' && parts.length >= 2 && parts.length <= 4) {

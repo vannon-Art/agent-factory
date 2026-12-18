@@ -170,6 +170,10 @@ export function eventDetail(event) {
   if (blockId) parts.push(blockId)
   const intentId = cleanText(payload.intentId)
   if (intentId) parts.push(intentId)
+  const eventJobId = cleanText(event?.jobId)
+  if (eventJobId && !parts.includes(`Job ${eventJobId}`)) parts.push(`Job ${eventJobId}`)
+  const threadId = cleanText(event?.threadId)
+  if (threadId) parts.push(`Thread ${threadId}`)
   return parts.join(' · ')
 }
 
@@ -189,6 +193,14 @@ export function latestJobForRole(jobs, role) {
     if (isRecord(job) && cleanText(job.role) === wanted) latest = job
   }
   return latest
+}
+
+// Detailakte: eine verlinkte Job-ID gewinnt; ohne ID gilt der letzte Job der Rolle.
+export function stageJobForRole(jobs, role, jobId = '') {
+  const list = jobList(jobs)
+  const wanted = cleanText(jobId)
+  if (wanted) return list.find((job) => isRecord(job) && cleanText(job.id) === wanted) || null
+  return latestJobForRole(list, role)
 }
 
 const LOOP_GUARD_LABELS = Object.freeze({
@@ -243,4 +255,32 @@ export function loopGuardSummary(job) {
     usedSteps: Number.isInteger(guard.usedSteps) ? guard.usedSteps : null,
     budget: Number.isInteger(guard.budget) ? guard.budget : null,
   }
+}
+
+export function messageJobReference(message, jobs = []) {
+  const jobId = cleanText(message?.jobId)
+  if (!jobId) return { jobId: null, linked: false, status: null, role: null, goal: null, label: 'kein Jobbezug' }
+  const job = jobList(jobs).find((entry) => isRecord(entry) && cleanText(entry.id) === jobId) || null
+  return {
+    jobId,
+    linked: true,
+    status: job ? (cleanText(job.state) || null) : null,
+    role: job ? (cleanText(job.role) || null) : null,
+    goal: job ? (clip(job.goal, 60) || null) : null,
+    label: `Job ${jobId}`,
+  }
+}
+
+export function jobErrorSummary(job) {
+  const result = isRecord(job?.result) ? job.result : {}
+  const code = cleanText(result.code) || null
+  const error = cleanText(result.error) || null
+  const attempts = Array.isArray(result.attempts)
+    ? result.attempts.filter(isRecord).map((entry) => ({
+        keyName: cleanText(entry.keyName) || null,
+        code: cleanText(entry.code) || null,
+        status: Number.isInteger(entry.status) ? entry.status : null,
+      })).filter((entry) => entry.keyName || entry.code || entry.status !== null)
+    : []
+  return { hasError: Boolean(code || error), code, error, attempts }
 }

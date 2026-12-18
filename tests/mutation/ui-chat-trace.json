@@ -1,0 +1,74 @@
+{
+  "mutants": [
+    {
+      "id": "ui.chat_trace.reference_absent_returns_linked",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  if (!jobId) return { jobId: null, linked: false, status: null, role: null, goal: null, label: 'kein Jobbezug' }",
+      "replace": "  if (jobId) return { jobId: null, linked: false, status: null, role: null, goal: null, label: 'kein Jobbezug' }",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.reference_job_lookup_inverted",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  const job = jobList(jobs).find((entry) => isRecord(entry) && cleanText(entry.id) === jobId) || null",
+      "replace": "  const job = jobList(jobs).find((entry) => isRecord(entry) && cleanText(entry.id) !== jobId) || null",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.reference_label_renamed",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "label: 'kein Jobbezug' }",
+      "replace": "label: 'ohne Job' }",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.error_has_error_always_false",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  return { hasError: Boolean(code || error), code, error, attempts }",
+      "replace": "  return { hasError: false, code, error, attempts }",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.error_code_dropped",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  const code = cleanText(result.code) || null",
+      "replace": "  const code = null",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.error_attempts_filtered_out",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "      })).filter((entry) => entry.keyName || entry.code || entry.status !== null)",
+      "replace": "      })).filter(() => false)",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.error_attempt_keyname_dropped",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "        keyName: cleanText(entry.keyName) || null,",
+      "replace": "        keyName: null,",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.event_job_correlation_dropped",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  if (eventJobId && !parts.includes(`Job ${eventJobId}`)) parts.push(`Job ${eventJobId}`)",
+      "replace": "  if (false && eventJobId) parts.push(`Job ${eventJobId}`)",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.event_thread_correlation_dropped",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  if (threadId) parts.push(`Thread ${threadId}`)",
+      "replace": "  if (false) parts.push(`Thread ${threadId}`)",
+      "scope": "ui/chat-trace.test.mjs"
+    },
+    {
+      "id": "ui.chat_trace.stage_job_id_ignored",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  if (wanted) return list.find((job) => isRecord(job) && cleanText(job.id) === wanted) || null",
+      "replace": "  if (wanted) return null",
+      "scope": "ui/chat-trace.test.mjs"
+    }
+  ]
+}

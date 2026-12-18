@@ -73,8 +73,8 @@
     {
       "id": "ui.store.refresh_hint_drops_delivery",
       "file": "factory/app/client/store.mjs",
-      "find": "const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
-      "replace": "const SNAPSHOT_REFRESH_EVENTS = new Set(['job.completed', 'job.waiting', 'job.blocked', 'job.failed'])",
+      "find": "const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.started', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed', 'thread.created', 'thread.message'])",
+      "replace": "const SNAPSHOT_REFRESH_EVENTS = new Set(['job.started', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed', 'thread.created', 'thread.message'])",
       "scope": "ui"
     },
     {
