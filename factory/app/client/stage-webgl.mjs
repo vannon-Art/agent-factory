@@ -1,6 +1,8 @@
-// WebGL-Linienschicht der Buehne: echte Kanten als leuchtende Baender mit
-// Lauflinien, pulsierender Skalierung und Wachsen vom Absender zum Empfaenger.
-// Fehlt WebGL, liefert die Fabrik null; dann uebernimmt die SVG/CSS-Animation.
+// WebGL-Linienschicht der Buehne: echte Kanten als leuchtende Baender. Der
+// Zustand faerbt die Linie (laufend kraeftig, fertig gedimmt, gescheitert
+// dunkelrot); es gibt keine Dauer-Lauflinie und kein Paket im Shader. Der
+// Shader blendet neue Kanten einmal vom Absender zum Empfaenger ein. Ohne
+// WebGL oder bei Context-Verlust uebernimmt SVG/CSS als Fallback.
 const COLORS = Object.freeze({
   mission_job: [0.78, 0.64, 1.0],
   job_role: [0.47, 0.8, 1.0],
@@ -8,44 +10,45 @@ const COLORS = Object.freeze({
   job_deliverable: [0.43, 0.97, 0.78],
   relation: [0.96, 0.91, 0.82],
 })
+const FAILED_COLOR = Object.freeze([0.64, 0.14, 0.14])
 const FLOATS = 11
 const SEGMENTS = 36
+
+export function stageEdgeColor(edge) {
+  const base = COLORS[edge?.type] || COLORS.relation
+  const state = edge?.state || 'idle'
+  if (state === 'failed') return FAILED_COLOR.slice()
+  const factor = state === 'running' ? 1 : state === 'done' ? 0.55 : 0.62
+  return base.map((value) => Math.min(1, value * factor))
+}
 
 const VERTEX = `
 precision mediump float;
 attribute vec2 aPos; attribute vec2 aNormal; attribute float aCorner;
-attribute float aProgress; attribute vec3 aColor; attribute float aSeed; attribute float aBirth;
-uniform vec2 uSize; uniform float uTime;
-varying float vAcross; varying float vProgress; varying vec3 vColor; varying float vBirth;
+attribute float aProgress; attribute vec3 aColor; attribute float aBirth; attribute float aFlow;
+uniform vec2 uSize;
+varying float vAcross; varying float vProgress; varying vec3 vColor; varying float vBirth; varying float vFlow;
 void main() {
-  float age = max(uTime - aBirth, 0.0);
-  float wave = 0.78 + 0.36 * sin(aProgress * 24.0 - age * 5.2 + aSeed * 6.2831);
-  float lane = fract(aProgress * 1.1 - age * 0.42 + aSeed * 3.7);
-  float burst = smoothstep(0.82, 1.0, lane) * 1.15;
-  float width = 1.5 + 2.1 * wave + burst;
+  float width = 2.0 + 0.75 * aFlow;
   vec2 pos = aPos + aNormal * aCorner * width;
   vec2 clip = (pos / uSize) * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
-  vAcross = aCorner; vProgress = aProgress; vColor = aColor; vBirth = aBirth;
+  vAcross = aCorner; vProgress = aProgress; vColor = aColor; vBirth = aBirth; vFlow = aFlow;
 }`
 
 const FRAGMENT = `
 precision mediump float;
-varying float vAcross; varying float vProgress; varying vec3 vColor; varying float vBirth;
-uniform float uTime;
+varying float vAcross; varying float vProgress; varying vec3 vColor; varying float vBirth; varying float vFlow;
+uniform float uTime; uniform float uInstant;
 void main() {
   float across = abs(vAcross);
   float core = smoothstep(1.0, 0.05, across);
-  float glow = smoothstep(1.0, 0.45, across) * 0.42;
-  float age = max(uTime - vBirth, 0.0);
-  float reveal = clamp(age / 0.9, 0.0, 1.0);
-  float grow = 1.0 - smoothstep(reveal - 0.018, reveal + 0.018, vProgress);
-  float stream = 0.55 + 0.45 * sin(vProgress * 36.0 - age * 6.4 + 3.0);
-  float lane = fract(vProgress * 1.25 - age * 0.42);
-  float packet = smoothstep(0.84, 1.0, lane) + smoothstep(0.05, 0.0, lane);
-  float alpha = (core * (0.34 + 0.22 * stream + 0.8 * packet) + glow * 0.55) * grow;
-  vec3 col = vColor * (0.7 + 0.35 * stream + 1.05 * packet);
-  gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+  float glow = smoothstep(1.0, 0.38, across) * 0.5;
+  float grow = clamp((uTime - vBirth) / 0.85, 0.0, 1.0);
+  float reveal = mix(grow, 1.0, uInstant);
+  float mask = 1.0 - smoothstep(reveal - 0.02, reveal + 0.02, vProgress);
+  float alpha = (core * (0.36 + 0.18 * vFlow) + glow * 0.5) * mask;
+  gl_FragColor = vec4(vColor * (0.82 + 0.18 * vFlow), clamp(alpha, 0.0, 1.0));
 }`
 
 function compile(gl, type, source) {
@@ -83,8 +86,6 @@ export function createStageLineRenderer(canvas) {
   const options = { alpha: true, antialias: true, premultipliedAlpha: false, preserveDrawingBuffer: true }
   let gl = null
   try {
-    // WebGL1 zuerst: die Shader nutzen attribute/varying/gl_FragColor und
-    // laufen damit ohne Versionswechsel; WebGL2 dient als Rueckfall.
     gl = canvas.getContext('webgl', options) || canvas.getContext('webgl2', options)
   } catch {
     gl = null
@@ -100,18 +101,20 @@ export function createStageLineRenderer(canvas) {
     corner: gl.getAttribLocation(program, 'aCorner'),
     progress: gl.getAttribLocation(program, 'aProgress'),
     color: gl.getAttribLocation(program, 'aColor'),
-    seed: gl.getAttribLocation(program, 'aSeed'),
     birth: gl.getAttribLocation(program, 'aBirth'),
+    flow: gl.getAttribLocation(program, 'aFlow'),
   }
   const uniforms = {
     size: gl.getUniformLocation(program, 'uSize'),
     time: gl.getUniformLocation(program, 'uTime'),
+    instant: gl.getUniformLocation(program, 'uInstant'),
   }
   const vertexBuffer = gl.createBuffer()
   const indexBuffer = gl.createBuffer()
   let indexCount = 0
   let viewWidth = 1000
   let viewHeight = 620
+  let lastKey = ''
   let disposed = false
 
   function setEdges(edges, width, height, births = []) {
@@ -119,15 +122,21 @@ export function createStageLineRenderer(canvas) {
     const list = Array.isArray(edges) ? edges.slice(0, uintOk ? 500 : 250) : []
     viewWidth = Number(width) || viewWidth
     viewHeight = Number(height) || viewHeight
+    const key = [
+      viewWidth, viewHeight,
+      ...list.map((edge, index) => `${edge?.id || index}:${edge?.state || ''}:${(edge?.curve || []).join(',')}:${Number(births[index]) || 0}`),
+    ].join('|')
+    if (key === lastKey) return true
+    lastKey = key
     const verts = []
     const indices = []
     list.forEach((edge, edgeIndex) => {
       const curve = Array.isArray(edge?.curve) ? edge.curve : null
       if (!curve || curve.length !== 8) return
       const [p0x, p0y, p1x, p1y, p2x, p2y, p3x, p3y] = curve
-      const color = COLORS[edge.type] || COLORS.relation
-      const seed = (edgeIndex * 0.173) % 1
+      const color = stageEdgeColor(edge)
       const birth = Number(births[edgeIndex]) || 0
+      const flow = edge?.state === 'running' ? 1 : 0
       const base = verts.length / FLOATS
       for (let i = 0; i <= SEGMENTS; i += 1) {
         const t = i / SEGMENTS
@@ -140,7 +149,7 @@ export function createStageLineRenderer(canvas) {
         const nx = -ty / length
         const ny = tx / length
         for (const corner of [-1, 1]) {
-          verts.push(x, y, nx, ny, corner, t, color[0], color[1], color[2], seed, birth)
+          verts.push(x, y, nx, ny, corner, t, color[0], color[1], color[2], birth, flow)
         }
       }
       for (let i = 0; i < SEGMENTS; i += 1) {
@@ -169,12 +178,12 @@ export function createStageLineRenderer(canvas) {
     bind(attr.corner, 1, 4)
     bind(attr.progress, 1, 5)
     bind(attr.color, 3, 6)
-    bind(attr.seed, 1, 9)
-    bind(attr.birth, 1, 10)
+    bind(attr.birth, 1, 9)
+    bind(attr.flow, 1, 10)
     return true
   }
 
-  function draw(time = 0) {
+  function draw(time = 0, { instant = false } = {}) {
     if (disposed || !indexCount) return false
     if (gl.isContextLost?.()) return false
     const dpr = Math.min(typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1, 2)
@@ -196,6 +205,7 @@ export function createStageLineRenderer(canvas) {
     gl.useProgram(program)
     gl.uniform2f(uniforms.size, viewWidth, viewHeight)
     gl.uniform1f(uniforms.time, Number(time) || 0)
+    gl.uniform1f(uniforms.instant, instant ? 1 : 0)
     gl.drawElements(gl.TRIANGLES, indexCount, uintOk ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0)
     return true
   }

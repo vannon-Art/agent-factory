@@ -50,7 +50,7 @@ test('runtime.apply_target.separate_guard', () => {
   const parent = throws(() => assertSeparateTarget(base, ws), /getrennt/)
   eq(parent.code, 'apply_target_invalid')
   const link = path.join(base, 'link-auf-ws')
-  fs.symlinkSync(ws, link, 'dir')
+  fs.symlinkSync(ws, link, process.platform === 'win32' ? 'junction' : 'dir')
   const viaLink = throws(() => assertSeparateTarget(link, ws), /getrennt/)
   eq(viaLink.code, 'apply_target_invalid')
   ok(!path.resolve(link).startsWith(ws), 'Lexikalisch ist der Link ausserhalb; erst realpath deckt den Konflikt auf')

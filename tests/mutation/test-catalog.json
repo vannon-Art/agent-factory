@@ -1,0 +1,25 @@
+{
+  "mutants": [
+    {
+      "id": "catalog.without_tier_ignored",
+      "file": "devtools/catalog/build-catalog.mjs",
+      "find": "    if (!fast && !hard) errors.push(`Testdatei ohne Tier: ${rel}`)",
+      "replace": "    if (false && !fast && !hard) errors.push(`Testdatei ohne Tier: ${rel}`)",
+      "scope": "devtools/test-catalog.test.mjs"
+    },
+    {
+      "id": "catalog.marker_missing_not_null",
+      "file": "devtools/catalog/render.mjs",
+      "find": "  if (start === -1 || end === -1 || end < start) return null",
+      "replace": "  if (false && (start === -1 || end === -1 || end < start)) return null",
+      "scope": "devtools/test-catalog.test.mjs"
+    },
+    {
+      "id": "catalog.import_recursion_skipped",
+      "file": "devtools/catalog/build-catalog.mjs",
+      "find": "      if (target && !seen.has(target)) queue.push(target)",
+      "replace": "      if (false && target && !seen.has(target)) queue.push(target)",
+      "scope": "devtools/test-catalog.test.mjs"
+    }
+  ]
+}

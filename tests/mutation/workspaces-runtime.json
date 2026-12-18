@@ -17,8 +17,8 @@
     {
       "id": "ws.runtime.protected_path_guard_off",
       "file": "factory/runtime/workspaces.mjs",
-      "find": "if (isProtected(real)) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')",
-      "replace": "if (false && isProtected(real)) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')",
+      "find": "if (isProtected(real) || isManaged(real)) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')",
+      "replace": "if (false && (isProtected(real) || isManaged(real))) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')",
       "scope": "runtime/workspaces.test.mjs"
     },
     {

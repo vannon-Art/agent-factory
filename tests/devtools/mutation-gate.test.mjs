@@ -7,7 +7,8 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, includes, notOk } from '../helpers/harness.mjs'
-import { runGate, buildReport, writeReport, parseReportArg } from '../../devtools/gates/mutation-gate.mjs'
+import { runGate, buildReport, writeReport, parseReportArg, parseShardArg, partitionMutants } from '../../devtools/gates/mutation-gate.mjs'
+import { aggregateReports } from '../../devtools/gates/mutation-aggregate.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const NOW = new Date('2026-12-16T12:00:00.000Z')
@@ -26,6 +27,11 @@ export const required = [
   'devtools.mutation.report_write',
   'devtools.mutation.report_write_error',
   'devtools.mutation.report_arg_error',
+  'devtools.mutation.shard_partition_covers_all',
+  'devtools.mutation.shard_arg_validation',
+  'devtools.mutation.aggregate_complete_and_gaps',
+  'devtools.mutation.crlf_find_matches',
+  'devtools.mutation.shard_pipeline_fixture',
 ]
 
 const CLEAN = 'export function add(a, b) {\n  return a + b\n}\n'
@@ -242,6 +248,80 @@ test('devtools.mutation.report_write_error', () => {
   } finally {
     fs.rmSync(base, { recursive: true, force: true })
   }
+})
+
+test('devtools.mutation.shard_partition_covers_all', () => {
+  const mutants = [
+    { id: 'b', manifest: 'm1.json' }, { id: 'a', manifest: 'm2.json' },
+    { id: 'c', manifest: 'm1.json' }, { id: 'd', manifest: 'm2.json' }, { id: 'e', manifest: 'm1.json' },
+  ]
+  const buckets = [1, 2, 3].map((index) => partitionMutants(mutants, { index, total: 3 }))
+  const ids = buckets.flat().map((m) => m.id).sort()
+  eq(ids, ['a', 'b', 'c', 'd', 'e'])
+  eq(buckets.map((bucket) => bucket.length), [2, 2, 1])
+  eq(partitionMutants(mutants, { index: 2, total: 3 }).map((m) => m.id), ['c', 'd'])
+  eq(partitionMutants(mutants, null), mutants)
+})
+
+test('devtools.mutation.shard_arg_validation', () => {
+  eq(parseShardArg(['--only', 'x']).total, 0)
+  eq(parseShardArg(['--shard', '2/3']).index, 2)
+  eq(parseShardArg(['--shard', '2/3']).total, 3)
+  for (const args of [['--shard'], ['--shard', '0/3'], ['--shard', '4/3'], ['--shard', 'a/b'], ['--shard', '1/0']]) {
+    ok(parseShardArg(args).error.length > 0, `ungueltig: ${args.join(' ')}`)
+  }
+  const cli = spawnSync(process.execPath, ['devtools/gates/mutation-gate.mjs', '--shard', '9/2'], { cwd: ROOT, encoding: 'utf8' })
+  eq(cli.status, 2)
+})
+
+test('devtools.mutation.aggregate_complete_and_gaps', () => {
+  const fx = withFixture('aggregate', mutant({ id: 'fixture.a' }))
+  try {
+    const id2 = { ...mutant({ id: 'fixture.b' }), find: 'return a + b', replace: 'return a - b' }
+    fs.writeFileSync(path.join(fx.root, 'tests', 'mutation', 'fixture.json'), JSON.stringify({ mutants: [mutant({ id: 'fixture.a' }), id2] }))
+    const report = (ids, status = 'killed') => ({
+      schema: 'factory.mutation-report.v1', ok: status === 'killed', fatal: null,
+      results: ids.map((id) => ({ id, status })),
+    })
+    eq(aggregateReports(fx.root, [report(['fixture.a']), report(['fixture.b'])], { shards: 2 }).ok, true)
+    const missing = aggregateReports(fx.root, [report(['fixture.a'])], { shards: 2 })
+    includes(missing.errors.join('\n'), 'Shard-Anzahl falsch')
+    includes(missing.errors.join('\n'), 'Mutant fehlt in allen Shards: fixture.b')
+    const dupe = aggregateReports(fx.root, [report(['fixture.a']), report(['fixture.a']), report(['fixture.b'])], { shards: 3 })
+    includes(dupe.errors.join('\n'), 'Mutant doppelt: fixture.a')
+    const survived = aggregateReports(fx.root, [report(['fixture.a']), report(['fixture.b'], 'survived')], { shards: 2 })
+    includes(survived.errors.join('\n'), 'Mutant nicht getoetet: fixture.b')
+    const unknown = aggregateReports(fx.root, [report(['fixture.a', 'fremd']), report(['fixture.b'])], { shards: 2 })
+    includes(unknown.errors.join('\n'), 'Unbekannter Mutant: fremd')
+  } finally { fx.cleanup() }
+})
+
+test('devtools.mutation.crlf_find_matches', () => {
+  const fx = withFixture('crlf', mutant(), CLEAN.replace(/\n/g, '\r\n'))
+  try {
+    const result = runGate(fx.root)
+    eq(result.ok, true)
+    eq(result.results[0].status, 'killed')
+    eq(fs.readFileSync(path.join(fx.root, 'factory', 'core', 'calc.mjs'), 'utf8'), CLEAN.replace(/\n/g, '\r\n'))
+  } finally { fx.cleanup() }
+})
+
+test('devtools.mutation.shard_pipeline_fixture', () => {
+  const fx = withFixture('shard-pipeline', mutant({ id: 'fixture.a' }))
+  try {
+    const manifest = path.join(fx.root, 'tests', 'mutation', 'fixture.json')
+    fs.writeFileSync(manifest, JSON.stringify({ mutants: [mutant({ id: 'fixture.a' }), mutant({ id: 'fixture.b' })] }))
+    const first = runGate(fx.root, { shard: { index: 1, total: 2 } })
+    const second = runGate(fx.root, { shard: { index: 2, total: 2 } })
+    eq([first.total, second.total], [1, 1])
+    eq([first.ok, second.ok], [true, true])
+    const combined = aggregateReports(fx.root, [
+      { ...buildReport(first, { now: NOW }), name: 'shard-1.json' },
+      { ...buildReport(second, { now: NOW }), name: 'shard-2.json' },
+    ], { shards: 2 })
+    eq(combined.ok, true, combined.errors.join('; '))
+    eq(combined.killed, 2)
+  } finally { fx.cleanup() }
 })
 
 test('devtools.mutation.report_arg_error', () => {

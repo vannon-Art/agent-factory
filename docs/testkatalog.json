@@ -1,0 +1,4460 @@
+{
+  "schema": "factory.test-catalog.v1",
+  "totals": {
+    "testFiles": 99,
+    "cases": 994,
+    "required": 970,
+    "manifests": 45,
+    "mutants": 711,
+    "scopes": 62,
+    "productFiles": 131,
+    "reachable": 94,
+    "exempt": 37
+  },
+  "tests": [
+    {
+      "file": "api/api.test.mjs",
+      "scope": "api/api.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.routes.apply_error_codes",
+        "api.routes.auth_wall",
+        "api.routes.auto_tick",
+        "api.routes.deliverable_endpoints",
+        "api.routes.events_after_and_invalid",
+        "api.routes.health_snapshot",
+        "api.routes.job_create_and_list",
+        "api.routes.job_unknown_role",
+        "api.routes.job_unknown_stage",
+        "api.routes.job_validation",
+        "api.routes.not_found_and_method",
+        "api.routes.payload_too_large",
+        "api.routes.skills_agents",
+        "api.routes.static_and_traversal"
+      ],
+      "cases": [
+        "api.routes.apply_error_codes",
+        "api.routes.auth_wall",
+        "api.routes.auto_tick",
+        "api.routes.deliverable_endpoints",
+        "api.routes.events_after_and_invalid",
+        "api.routes.health_snapshot",
+        "api.routes.job_create_and_list",
+        "api.routes.job_unknown_role",
+        "api.routes.job_unknown_stage",
+        "api.routes.job_validation",
+        "api.routes.not_found_and_method",
+        "api.routes.payload_too_large",
+        "api.routes.skills_agents",
+        "api.routes.static_and_traversal"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/apply-target.test.mjs",
+      "scope": "api/apply-target.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.applyflow.api_snapshot_and_apply",
+        "api.applyflow.conflict_not_marked",
+        "api.applyflow.missing_target_code",
+        "api.applyflow.persisted_applied_after_reopen",
+        "api.applyflow.separate_target_and_workspace_untouched",
+        "api.applyflow.target_inside_workspace_rejected"
+      ],
+      "cases": [
+        "api.applyflow.api_snapshot_and_apply",
+        "api.applyflow.conflict_not_marked",
+        "api.applyflow.missing_target_code",
+        "api.applyflow.persisted_applied_after_reopen",
+        "api.applyflow.separate_target_and_workspace_untouched",
+        "api.applyflow.target_inside_workspace_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/auth.test.mjs",
+      "scope": "api/auth.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.auth.exposed_without_token_throws",
+        "api.auth.health_always_free",
+        "api.auth.loopback_cases",
+        "api.auth.loopback_open_without_token",
+        "api.auth.non_api_path_allowed",
+        "api.auth.query_token_not_accepted",
+        "api.auth.token_required_when_configured",
+        "api.auth.wrong_token_rejected",
+        "api.auth.x_factory_token_header"
+      ],
+      "cases": [
+        "api.auth.exposed_without_token_throws",
+        "api.auth.health_always_free",
+        "api.auth.loopback_cases",
+        "api.auth.loopback_open_without_token",
+        "api.auth.non_api_path_allowed",
+        "api.auth.query_token_not_accepted",
+        "api.auth.token_required_when_configured",
+        "api.auth.wrong_token_rejected",
+        "api.auth.x_factory_token_header"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/contracts.test.mjs",
+      "scope": "api/contracts.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.contracts.list_detail_adapt_revision",
+        "api.contracts.not_found_and_methods",
+        "api.contracts.validation_errors"
+      ],
+      "cases": [
+        "api.contracts.list_detail_adapt_revision",
+        "api.contracts.not_found_and_methods",
+        "api.contracts.validation_errors"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/effort.test.mjs",
+      "scope": "api/effort.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.effort.auth_wall",
+        "api.effort.get_and_snapshot",
+        "api.effort.put_persists",
+        "api.effort.validation_and_methods",
+        "api.effort.workspace_scope"
+      ],
+      "cases": [
+        "api.effort.auth_wall",
+        "api.effort.get_and_snapshot",
+        "api.effort.put_persists",
+        "api.effort.validation_and_methods",
+        "api.effort.workspace_scope"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/evolution.test.mjs",
+      "scope": "api/evolution.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.evolution.auth_wall",
+        "api.evolution.disabled_runtime",
+        "api.evolution.get_snapshot",
+        "api.evolution.put_model_persists",
+        "api.evolution.validation_and_methods",
+        "api.evolution.workspace_query"
+      ],
+      "cases": [
+        "api.evolution.auth_wall",
+        "api.evolution.disabled_runtime",
+        "api.evolution.get_snapshot",
+        "api.evolution.put_model_persists",
+        "api.evolution.validation_and_methods",
+        "api.evolution.workspace_query"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/graph.test.mjs",
+      "scope": "api/graph.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.graph.auth_wall",
+        "api.graph.empty_graph",
+        "api.graph.filled_snapshot_and_route",
+        "api.graph.method_and_subpath",
+        "api.graph.workspace_scope"
+      ],
+      "cases": [
+        "api.graph.auth_wall",
+        "api.graph.empty_graph",
+        "api.graph.filled_snapshot_and_route",
+        "api.graph.method_and_subpath",
+        "api.graph.workspace_scope"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/integration.test.mjs",
+      "scope": "api/integration.test.mjs",
+      "tier": "hard",
+      "required": [
+        "api.integration.apply_conflict_not_persisted",
+        "api.integration.apply_missing_target",
+        "api.integration.events_and_snapshot_match",
+        "api.integration.invalid_contract_fails_95_with_chain",
+        "api.integration.job_to_deliverable_to_apply",
+        "api.integration.no_key_fails_honestly",
+        "api.integration.sse_live_completion"
+      ],
+      "cases": [
+        "api.integration.apply_conflict_not_persisted",
+        "api.integration.apply_missing_target",
+        "api.integration.events_and_snapshot_match",
+        "api.integration.invalid_contract_fails_95_with_chain",
+        "api.integration.job_to_deliverable_to_apply",
+        "api.integration.no_key_fails_honestly",
+        "api.integration.sse_live_completion"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/missions.test.mjs",
+      "scope": "api/missions.test.mjs",
+      "tier": "hard",
+      "required": [
+        "api.missions.auth_wall",
+        "api.missions.body_errors_and_limits",
+        "api.missions.create_and_snapshot",
+        "api.missions.error_mapping",
+        "api.missions.events_and_sse",
+        "api.missions.method_and_not_found",
+        "api.missions.non_blocking_tick",
+        "api.missions.real_runtime_flow",
+        "api.missions.validation_bad_goal"
+      ],
+      "cases": [
+        "api.missions.auth_wall",
+        "api.missions.body_errors_and_limits",
+        "api.missions.create_and_snapshot",
+        "api.missions.error_mapping",
+        "api.missions.events_and_sse",
+        "api.missions.method_and_not_found",
+        "api.missions.non_blocking_tick",
+        "api.missions.real_runtime_flow",
+        "api.missions.validation_bad_goal"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/snapshot-retry.test.mjs",
+      "scope": "api/snapshot-retry.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.routes.snapshot_retry_events"
+      ],
+      "cases": [
+        "api.routes.snapshot_retry_events"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/sse.test.mjs",
+      "scope": "api/sse.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.sse.after_beyond_last_seq",
+        "api.sse.auth_required",
+        "api.sse.empty_log_connect",
+        "api.sse.invalid_after",
+        "api.sse.live_after_replay",
+        "api.sse.parse_after",
+        "api.sse.replay_after"
+      ],
+      "cases": [
+        "api.sse.after_beyond_last_seq",
+        "api.sse.auth_required",
+        "api.sse.empty_log_connect",
+        "api.sse.invalid_after",
+        "api.sse.live_after_replay",
+        "api.sse.parse_after",
+        "api.sse.replay_after"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/threads-hardening.test.mjs",
+      "scope": "api/threads-hardening.test.mjs",
+      "tier": "hard",
+      "required": [
+        "api.threads_hardening.auth_all_routes",
+        "api.threads_hardening.bad_json_and_limits",
+        "api.threads_hardening.internal_error_no_leak",
+        "api.threads_hardening.persistence_restart",
+        "api.threads_hardening.sse_thread_events_order",
+        "api.threads_hardening.static_assets_and_traversal",
+        "api.threads_hardening.workspace_isolation_and_readonly"
+      ],
+      "cases": [
+        "api.threads_hardening.auth_all_routes",
+        "api.threads_hardening.bad_json_and_limits",
+        "api.threads_hardening.internal_error_no_leak",
+        "api.threads_hardening.persistence_restart",
+        "api.threads_hardening.sse_thread_events_order",
+        "api.threads_hardening.static_assets_and_traversal",
+        "api.threads_hardening.workspace_isolation_and_readonly"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/threads.test.mjs",
+      "scope": "api/threads.test.mjs",
+      "tier": "hard",
+      "required": [
+        "api.threads.auth_wall",
+        "api.threads.create_list_detail_snapshot",
+        "api.threads.error_mapping_and_internal",
+        "api.threads.message_flow_events_sse",
+        "api.threads.not_found_and_methods",
+        "api.threads.validation"
+      ],
+      "cases": [
+        "api.threads.auth_wall",
+        "api.threads.create_list_detail_snapshot",
+        "api.threads.error_mapping_and_internal",
+        "api.threads.message_flow_events_sse",
+        "api.threads.not_found_and_methods",
+        "api.threads.validation"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/workspaces-managed.test.mjs",
+      "scope": "api/workspaces-managed.test.mjs",
+      "tier": "hard",
+      "required": [
+        "api.workspaces_managed.auth_wall",
+        "api.workspaces_managed.create_and_list_location",
+        "api.workspaces_managed.delete_removes_folder",
+        "api.workspaces_managed.discovered_folder_listed_and_protected",
+        "api.workspaces_managed.validation_codes"
+      ],
+      "cases": [
+        "api.workspaces_managed.auth_wall",
+        "api.workspaces_managed.create_and_list_location",
+        "api.workspaces_managed.delete_removes_folder",
+        "api.workspaces_managed.discovered_folder_listed_and_protected",
+        "api.workspaces_managed.validation_codes"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/workspaces.test.mjs",
+      "scope": "api/workspaces.test.mjs",
+      "tier": "hard",
+      "required": [
+        "api.workspaces.auth_wall",
+        "api.workspaces.bad_workspace_params",
+        "api.workspaces.delete_guards",
+        "api.workspaces.events_and_sse_scoped",
+        "api.workspaces.list_and_register",
+        "api.workspaces.readonly_and_unavailable_blocked",
+        "api.workspaces.register_validation",
+        "api.workspaces.scope_jobs_missions_snapshot",
+        "api.workspaces.single_store_compat"
+      ],
+      "cases": [
+        "api.workspaces.auth_wall",
+        "api.workspaces.bad_workspace_params",
+        "api.workspaces.delete_guards",
+        "api.workspaces.events_and_sse_scoped",
+        "api.workspaces.list_and_register",
+        "api.workspaces.readonly_and_unavailable_blocked",
+        "api.workspaces.register_validation",
+        "api.workspaces.scope_jobs_missions_snapshot",
+        "api.workspaces.single_store_compat"
+      ],
+      "meta": null
+    },
+    {
+      "file": "cli/mission.test.mjs",
+      "scope": "cli/mission.test.mjs",
+      "tier": "hard",
+      "required": [
+        "cli.mission.apply_missing_target_reports_error",
+        "cli.mission.default_workspace_store_files",
+        "cli.mission.failover_summary_is_secret_free",
+        "cli.mission.full_run_applies_to_target",
+        "cli.mission.legacy_runtime_db_migrated",
+        "cli.mission.parse_args_help",
+        "cli.mission.parse_args_validation",
+        "cli.mission.provider_failure_not_ok",
+        "cli.mission.without_apply_leaves_target_untouched"
+      ],
+      "cases": [
+        "cli.mission.apply_missing_target_reports_error",
+        "cli.mission.default_workspace_store_files",
+        "cli.mission.failover_summary_is_secret_free",
+        "cli.mission.full_run_applies_to_target",
+        "cli.mission.legacy_runtime_db_migrated",
+        "cli.mission.parse_args_help",
+        "cli.mission.parse_args_validation",
+        "cli.mission.provider_failure_not_ok",
+        "cli.mission.without_apply_leaves_target_untouched"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/config.test.mjs",
+      "scope": "core/config.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.config.autonomy_default_two",
+        "core.config.autonomy_policy",
+        "core.config.broken_json_named",
+        "core.config.budget_validated",
+        "core.config.defaults_without_file",
+        "core.config.invalid_autonomy_rejected",
+        "core.config.invalid_port_rejected",
+        "core.config.invalid_workers_rejected",
+        "core.config.path_override",
+        "core.config.reads_file",
+        "core.config.repo_config_active_keys_only",
+        "core.config.run_effort_validated"
+      ],
+      "cases": [
+        "core.config.autonomy_default_two",
+        "core.config.autonomy_policy",
+        "core.config.broken_json_named",
+        "core.config.budget_validated",
+        "core.config.defaults_without_file",
+        "core.config.invalid_autonomy_rejected",
+        "core.config.invalid_port_rejected",
+        "core.config.invalid_workers_rejected",
+        "core.config.path_override",
+        "core.config.reads_file",
+        "core.config.repo_config_active_keys_only",
+        "core.config.run_effort_validated"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/contract-delegation.test.mjs",
+      "scope": "core/contract-delegation.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.contract.delegation_invalid_role",
+        "core.contract.delegation_limit",
+        "core.contract.delegation_self_and_fields",
+        "core.contract.delegation_valid"
+      ],
+      "cases": [
+        "core.contract.delegation_invalid_role",
+        "core.contract.delegation_limit",
+        "core.contract.delegation_self_and_fields",
+        "core.contract.delegation_valid"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/contract.test.mjs",
+      "scope": "core/contract.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.contract.blocked_needs_reason",
+        "core.contract.board_invalid",
+        "core.contract.output_catalog_no_legacy_refs",
+        "core.contract.output_catalog_runtime_refs_exist",
+        "core.contract.partial_needs_input",
+        "core.contract.plan_cycle",
+        "core.contract.plan_dependency",
+        "core.contract.review_findings",
+        "core.contract.review_roles_drift",
+        "core.contract.role_mismatch",
+        "core.contract.role_scope_required",
+        "core.contract.role_unknown",
+        "core.contract.status_invalid",
+        "core.contract.summary_missing",
+        "core.contract.template_evidence_exists",
+        "core.contract.valid_minimal"
+      ],
+      "cases": [
+        "core.contract.blocked_needs_reason",
+        "core.contract.board_invalid",
+        "core.contract.catalog_constants",
+        "core.contract.output_catalog_no_legacy_refs",
+        "core.contract.output_catalog_runtime_refs_exist",
+        "core.contract.partial_needs_input",
+        "core.contract.plan_cycle",
+        "core.contract.plan_dependency",
+        "core.contract.plan_valid",
+        "core.contract.review_findings",
+        "core.contract.review_roles_drift",
+        "core.contract.role_mismatch",
+        "core.contract.role_scope_required",
+        "core.contract.role_unknown",
+        "core.contract.status_invalid",
+        "core.contract.summary_missing",
+        "core.contract.template_evidence_exists",
+        "core.contract.valid_minimal"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/events.test.mjs",
+      "scope": "core/events.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.events.catalog_real_only",
+        "core.events.create_event_frozen",
+        "core.events.dead_types_rejected",
+        "core.events.delivery_payload",
+        "core.events.envelope_fields",
+        "core.events.evolution_payloads",
+        "core.events.job_requires_job_id",
+        "core.events.job_valid",
+        "core.events.level_up_payload",
+        "core.events.skill_payload",
+        "core.events.thread_envelope_invalid",
+        "core.events.thread_events_valid",
+        "core.events.unknown_type_rejected"
+      ],
+      "cases": [
+        "core.events.catalog_real_only",
+        "core.events.create_event_frozen",
+        "core.events.dead_types_rejected",
+        "core.events.delivery_payload",
+        "core.events.envelope_fields",
+        "core.events.evolution_payloads",
+        "core.events.job_requires_job_id",
+        "core.events.job_valid",
+        "core.events.level_up_payload",
+        "core.events.skill_payload",
+        "core.events.thread_envelope_invalid",
+        "core.events.thread_events_valid",
+        "core.events.unknown_type_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/factory-home.test.mjs",
+      "scope": "core/factory-home.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.factory_home.ensure_creates_layout",
+        "core.factory_home.env_override",
+        "core.factory_home.keys_lookup_order",
+        "core.factory_home.legacy_copy_once",
+        "core.factory_home.resolve_default"
+      ],
+      "cases": [
+        "core.factory_home.ensure_creates_layout",
+        "core.factory_home.env_override",
+        "core.factory_home.keys_lookup_order",
+        "core.factory_home.legacy_copy_once",
+        "core.factory_home.resolve_default"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/graph.test.mjs",
+      "scope": "core/graph.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.graph.deliverable_from_jobs",
+        "core.graph.deterministic_and_dedup",
+        "core.graph.empty",
+        "core.graph.filled_projection",
+        "core.graph.label_clip",
+        "core.graph.real_data_only",
+        "core.graph.retry_attempt_visible"
+      ],
+      "cases": [
+        "core.graph.deliverable_from_jobs",
+        "core.graph.deterministic_and_dedup",
+        "core.graph.empty",
+        "core.graph.filled_projection",
+        "core.graph.label_clip",
+        "core.graph.real_data_only",
+        "core.graph.retry_attempt_visible"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/keys.test.mjs",
+      "scope": "core/keys.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.keys.default_path",
+        "core.keys.deleted_file_empty",
+        "core.keys.dump_bounds_and_meta",
+        "core.keys.dump_explicit_wins",
+        "core.keys.dump_freetext_prefixes",
+        "core.keys.env_wins",
+        "core.keys.factory_env_assignment_format",
+        "core.keys.factory_env_lookup",
+        "core.keys.factory_format_pattern",
+        "core.keys.hot_reload",
+        "core.keys.invalid_name_rejected",
+        "core.keys.meta_no_values",
+        "core.keys.missing_file",
+        "core.keys.override_path",
+        "core.keys.parse_bad_name",
+        "core.keys.parse_basic",
+        "core.keys.parse_bom_and_crlf",
+        "core.keys.parse_continuation",
+        "core.keys.parse_export_and_spaces",
+        "core.keys.parse_inline_comment_unquoted",
+        "core.keys.parse_malformed_line",
+        "core.keys.parse_quoted_comment",
+        "core.keys.parse_unknown_names_kept",
+        "core.keys.root_env_fallback"
+      ],
+      "cases": [
+        "core.keys.default_path",
+        "core.keys.deleted_file_empty",
+        "core.keys.dump_bounds_and_meta",
+        "core.keys.dump_explicit_wins",
+        "core.keys.dump_freetext_prefixes",
+        "core.keys.env_wins",
+        "core.keys.factory_env_assignment_format",
+        "core.keys.factory_env_lookup",
+        "core.keys.factory_format_pattern",
+        "core.keys.hot_reload",
+        "core.keys.invalid_name_rejected",
+        "core.keys.meta_no_values",
+        "core.keys.missing_file",
+        "core.keys.override_path",
+        "core.keys.parse_bad_name",
+        "core.keys.parse_basic",
+        "core.keys.parse_bom_and_crlf",
+        "core.keys.parse_continuation",
+        "core.keys.parse_export_and_spaces",
+        "core.keys.parse_inline_comment_unquoted",
+        "core.keys.parse_malformed_line",
+        "core.keys.parse_quoted_comment",
+        "core.keys.parse_unknown_names_kept",
+        "core.keys.root_env_fallback"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/paths.test.mjs",
+      "scope": "core/paths.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.paths.absolute_rejected",
+        "core.paths.empty_rejected",
+        "core.paths.escape_rejected",
+        "core.paths.null_byte_rejected",
+        "core.paths.protected_detection",
+        "core.paths.protected_read_allowed",
+        "core.paths.protected_write_rejected",
+        "core.paths.resolve_nested_normalized",
+        "core.paths.resolve_plain",
+        "core.paths.windows_escape_rejected"
+      ],
+      "cases": [
+        "core.paths.absolute_rejected",
+        "core.paths.empty_rejected",
+        "core.paths.escape_rejected",
+        "core.paths.null_byte_rejected",
+        "core.paths.protected_detection",
+        "core.paths.protected_read_allowed",
+        "core.paths.protected_write_rejected",
+        "core.paths.resolve_nested_normalized",
+        "core.paths.resolve_plain",
+        "core.paths.windows_escape_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "core/status.test.mjs",
+      "scope": "core/status.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.status.cancelled_is_failed",
+        "core.status.exit_complete",
+        "core.status.exit_open",
+        "core.status.exit_reason_capacity",
+        "core.status.exit_reason_unknown",
+        "core.status.exit_table",
+        "core.status.open_blocked_is_failed",
+        "core.status.open_partial_not_failed",
+        "core.status.terminal_states",
+        "core.status.unknown_status_rejected"
+      ],
+      "cases": [
+        "core.status.cancelled_is_failed",
+        "core.status.complete_is_not_failed",
+        "core.status.exit_complete",
+        "core.status.exit_open",
+        "core.status.exit_reason_capacity",
+        "core.status.exit_reason_unknown",
+        "core.status.exit_table",
+        "core.status.open_blocked_is_failed",
+        "core.status.open_partial_not_failed",
+        "core.status.terminal_states",
+        "core.status.unknown_exit_is_failed",
+        "core.status.unknown_status_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "delivery/apply.test.mjs",
+      "scope": "delivery/apply.test.mjs",
+      "tier": "fast",
+      "required": [
+        "delivery.apply.context_mismatch_rejected",
+        "delivery.apply.hunk_count_mismatch_rejected",
+        "delivery.apply.malformed_patch_rejected",
+        "delivery.apply.no_newline_roundtrip",
+        "delivery.apply.path_traversal_rejected",
+        "delivery.apply.roundtrip_modify",
+        "delivery.apply.roundtrip_new_and_delete"
+      ],
+      "cases": [
+        "delivery.apply.atomic_on_second_file_error",
+        "delivery.apply.context_mismatch_rejected",
+        "delivery.apply.delete_missing_rejected",
+        "delivery.apply.empty_new_file_roundtrip",
+        "delivery.apply.hunk_count_mismatch_rejected",
+        "delivery.apply.malformed_patch_rejected",
+        "delivery.apply.new_file_existing_rejected",
+        "delivery.apply.no_newline_roundtrip",
+        "delivery.apply.path_traversal_rejected",
+        "delivery.apply.roundtrip_modify",
+        "delivery.apply.roundtrip_new_and_delete",
+        "delivery.apply.tampered_added_line_detected_by_compare"
+      ],
+      "meta": null
+    },
+    {
+      "file": "delivery/deliverable.test.mjs",
+      "scope": "delivery/deliverable.test.mjs",
+      "tier": "fast",
+      "required": [
+        "delivery.deliverable.complete_requires_passing_test",
+        "delivery.deliverable.create_roundtrip",
+        "delivery.deliverable.empty_patch_complete_rejected",
+        "delivery.deliverable.patch_must_reproduce_result",
+        "delivery.deliverable.report_missing_change_rejected",
+        "delivery.deliverable.validate_detects_tampered_patch"
+      ],
+      "cases": [
+        "delivery.deliverable.complete_requires_passing_test",
+        "delivery.deliverable.create_roundtrip",
+        "delivery.deliverable.empty_patch_complete_rejected",
+        "delivery.deliverable.empty_patch_partial_allowed",
+        "delivery.deliverable.id_is_deterministic",
+        "delivery.deliverable.patch_must_reproduce_result",
+        "delivery.deliverable.report_missing_change_rejected",
+        "delivery.deliverable.unchanged_files_ignored",
+        "delivery.deliverable.validate_detects_bad_shape",
+        "delivery.deliverable.validate_detects_tampered_patch"
+      ],
+      "meta": null
+    },
+    {
+      "file": "delivery/fs-apply.test.mjs",
+      "scope": "delivery/fs-apply.test.mjs",
+      "tier": "fast",
+      "required": [
+        "delivery.fsapply.applies_modify_and_new",
+        "delivery.fsapply.context_mismatch_changes_nothing",
+        "delivery.fsapply.deletes_file",
+        "delivery.fsapply.invalid_deliverable_rejected",
+        "delivery.fsapply.path_escape_rejected",
+        "delivery.fsapply.symlink_escape_rejected"
+      ],
+      "cases": [
+        "delivery.fsapply.applies_modify_and_new",
+        "delivery.fsapply.context_mismatch_changes_nothing",
+        "delivery.fsapply.deletes_file",
+        "delivery.fsapply.invalid_deliverable_rejected",
+        "delivery.fsapply.path_escape_rejected",
+        "delivery.fsapply.symlink_escape_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "delivery/report.test.mjs",
+      "scope": "delivery/report.test.mjs",
+      "tier": "fast",
+      "required": [
+        "delivery.report.bad_test_status_rejected",
+        "delivery.report.build_default_reason",
+        "delivery.report.build_from_contract",
+        "delivery.report.build_invalid_files_rejected",
+        "delivery.report.build_missing_contract_rejected",
+        "delivery.report.complete_requires_passed_test",
+        "delivery.report.empty_reason_rejected",
+        "delivery.report.empty_summary_rejected",
+        "delivery.report.missing_file_rejected",
+        "delivery.report.unknown_file_rejected",
+        "delivery.report.valid_accepted"
+      ],
+      "cases": [
+        "delivery.report.bad_status_rejected",
+        "delivery.report.bad_test_status_rejected",
+        "delivery.report.build_default_reason",
+        "delivery.report.build_from_contract",
+        "delivery.report.build_invalid_files_rejected",
+        "delivery.report.build_missing_contract_rejected",
+        "delivery.report.complete_requires_passed_test",
+        "delivery.report.duplicate_file_rejected",
+        "delivery.report.empty_reason_rejected",
+        "delivery.report.empty_risk_entries_rejected",
+        "delivery.report.empty_summary_rejected",
+        "delivery.report.missing_file_rejected",
+        "delivery.report.normalize_trims_and_defaults",
+        "delivery.report.status_sets_named",
+        "delivery.report.unknown_file_rejected",
+        "delivery.report.valid_accepted"
+      ],
+      "meta": null
+    },
+    {
+      "file": "delivery/udiff.test.mjs",
+      "scope": "delivery/udiff.test.mjs",
+      "tier": "fast",
+      "required": [
+        "delivery.udiff.binary_rejected",
+        "delivery.udiff.deleted_file",
+        "delivery.udiff.modify_hunk",
+        "delivery.udiff.new_file",
+        "delivery.udiff.no_trailing_newline",
+        "delivery.udiff.path_traversal_rejected"
+      ],
+      "cases": [
+        "delivery.udiff.binary_rejected",
+        "delivery.udiff.deleted_file",
+        "delivery.udiff.header_only_new_empty_file",
+        "delivery.udiff.identical_empty",
+        "delivery.udiff.insert_only",
+        "delivery.udiff.modify_hunk",
+        "delivery.udiff.multiple_hunks",
+        "delivery.udiff.new_file",
+        "delivery.udiff.no_nonsense_changes",
+        "delivery.udiff.no_trailing_newline",
+        "delivery.udiff.patch_combines_and_rejects_duplicates",
+        "delivery.udiff.path_traversal_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "devtools/gates.test.mjs",
+      "scope": "devtools/gates.test.mjs",
+      "tier": "fast",
+      "required": [
+        "devtools.ci.branch_present",
+        "devtools.ci.catalog_and_parity",
+        "devtools.ci.full_steps",
+        "devtools.ci.no_bypass",
+        "devtools.ci.stale_branch_absent",
+        "devtools.ci.watcher_issues",
+        "devtools.hooks.devtools_paths",
+        "devtools.hooks.no_legacy_paths",
+        "devtools.legacy.removed",
+        "devtools.loc.legacy_empty",
+        "devtools.secret.env_blocked",
+        "devtools.secret.env_local_blocked",
+        "devtools.secret.example_allowed",
+        "devtools.secret.factory_env_blocked",
+        "devtools.secret.hits_listed",
+        "devtools.secret.keys_blocked",
+        "devtools.secret.normal_allowed",
+        "devtools.secret.secrets_dir_blocked"
+      ],
+      "cases": [
+        "devtools.ci.branch_present",
+        "devtools.ci.catalog_and_parity",
+        "devtools.ci.full_steps",
+        "devtools.ci.no_bypass",
+        "devtools.ci.stale_branch_absent",
+        "devtools.ci.watcher_issues",
+        "devtools.hooks.devtools_paths",
+        "devtools.hooks.no_legacy_paths",
+        "devtools.legacy.removed",
+        "devtools.loc.legacy_empty",
+        "devtools.secret.env_blocked",
+        "devtools.secret.env_local_blocked",
+        "devtools.secret.example_allowed",
+        "devtools.secret.factory_env_blocked",
+        "devtools.secret.hits_listed",
+        "devtools.secret.keys_blocked",
+        "devtools.secret.normal_allowed",
+        "devtools.secret.secrets_dir_blocked"
+      ],
+      "meta": null
+    },
+    {
+      "file": "devtools/message-gate.test.mjs",
+      "scope": "devtools/message-gate.test.mjs",
+      "tier": "fast",
+      "required": [
+        "devtools.message.bildsprache_rules",
+        "devtools.message.body_line_rules",
+        "devtools.message.body_structure_and_blanks",
+        "devtools.message.body_trailer_and_comment",
+        "devtools.message.canonical_diary_header",
+        "devtools.message.collection_rules",
+        "devtools.message.comment_lines_ignored",
+        "devtools.message.diary_entry_missing_parts",
+        "devtools.message.diary_rules",
+        "devtools.message.empty_message",
+        "devtools.message.good_passes",
+        "devtools.message.header_prefix_and_merge",
+        "devtools.message.header_rules",
+        "devtools.message.header_trailer",
+        "devtools.message.merge_message_requires_collection",
+        "devtools.message.message_body_failures",
+        "devtools.message.sentence_rules",
+        "devtools.message.word_count_boundaries"
+      ],
+      "cases": [
+        "devtools.message.bildsprache_rules",
+        "devtools.message.body_line_rules",
+        "devtools.message.body_structure_and_blanks",
+        "devtools.message.body_trailer_and_comment",
+        "devtools.message.canonical_diary_header",
+        "devtools.message.collection_rules",
+        "devtools.message.comment_lines_ignored",
+        "devtools.message.diary_entry_missing_parts",
+        "devtools.message.diary_rules",
+        "devtools.message.empty_message",
+        "devtools.message.good_passes",
+        "devtools.message.header_prefix_and_merge",
+        "devtools.message.header_rules",
+        "devtools.message.header_trailer",
+        "devtools.message.merge_message_requires_collection",
+        "devtools.message.message_body_failures",
+        "devtools.message.sentence_rules",
+        "devtools.message.word_count_boundaries"
+      ],
+      "meta": null
+    },
+    {
+      "file": "devtools/migration-register.test.mjs",
+      "scope": "devtools/migration-register.test.mjs",
+      "tier": "hard",
+      "required": [
+        "devtools.migration.gate_cli_file_without_value_red",
+        "devtools.migration.gate_cli_green",
+        "devtools.migration.gate_cli_red_dropped_without_owner",
+        "devtools.migration.gate_cli_red_unreadable",
+        "devtools.migration.gate_wired_npm_and_ci",
+        "devtools.migration.generator_pinned_commit_and_idempotent",
+        "devtools.migration.register_actual_valid",
+        "devtools.migration.register_additions_invalid_red",
+        "devtools.migration.register_build_sorted_open",
+        "devtools.migration.register_count_field_mismatch_red",
+        "devtools.migration.register_dropped_without_owner_red",
+        "devtools.migration.register_dropped_without_reason_red",
+        "devtools.migration.register_duplicate_path_red",
+        "devtools.migration.register_hash_sort_stable",
+        "devtools.migration.register_merged_into_target_missing_red",
+        "devtools.migration.register_merged_into_target_required_red",
+        "devtools.migration.register_missing_entry_red",
+        "devtools.migration.register_ported_target_missing_red",
+        "devtools.migration.register_ported_without_target_red",
+        "devtools.migration.register_schema_and_source_invalid_red",
+        "devtools.migration.register_tampered_anchor_red",
+        "devtools.migration.register_unknown_status_red"
+      ],
+      "cases": [
+        "devtools.migration.gate_cli_file_without_value_red",
+        "devtools.migration.gate_cli_green",
+        "devtools.migration.gate_cli_red_dropped_without_owner",
+        "devtools.migration.gate_cli_red_unreadable",
+        "devtools.migration.gate_wired_npm_and_ci",
+        "devtools.migration.generator_pinned_commit_and_idempotent",
+        "devtools.migration.register_actual_valid",
+        "devtools.migration.register_additions_invalid_red",
+        "devtools.migration.register_build_sorted_open",
+        "devtools.migration.register_count_field_mismatch_red",
+        "devtools.migration.register_dropped_without_owner_red",
+        "devtools.migration.register_dropped_without_reason_red",
+        "devtools.migration.register_duplicate_path_red",
+        "devtools.migration.register_hash_sort_stable",
+        "devtools.migration.register_merged_into_target_missing_red",
+        "devtools.migration.register_merged_into_target_required_red",
+        "devtools.migration.register_missing_entry_red",
+        "devtools.migration.register_ported_target_missing_red",
+        "devtools.migration.register_ported_without_target_red",
+        "devtools.migration.register_schema_and_source_invalid_red",
+        "devtools.migration.register_tampered_anchor_red",
+        "devtools.migration.register_unknown_status_red"
+      ],
+      "meta": null
+    },
+    {
+      "file": "devtools/mutation-gate.test.mjs",
+      "scope": "devtools/mutation-gate.test.mjs",
+      "tier": "hard",
+      "required": [
+        "devtools.mutation.aggregate_complete_and_gaps",
+        "devtools.mutation.baseline_red",
+        "devtools.mutation.crlf_find_matches",
+        "devtools.mutation.import_error_not_killed",
+        "devtools.mutation.invalid_find",
+        "devtools.mutation.killed_mutant",
+        "devtools.mutation.path_escape_invalid",
+        "devtools.mutation.report_arg_error",
+        "devtools.mutation.report_fatal",
+        "devtools.mutation.report_killed",
+        "devtools.mutation.report_survivor",
+        "devtools.mutation.report_write",
+        "devtools.mutation.report_write_error",
+        "devtools.mutation.shard_arg_validation",
+        "devtools.mutation.shard_partition_covers_all",
+        "devtools.mutation.shard_pipeline_fixture",
+        "devtools.mutation.survivor_red",
+        "devtools.mutation.wrong_scope_baseline_red"
+      ],
+      "cases": [
+        "devtools.mutation.aggregate_complete_and_gaps",
+        "devtools.mutation.baseline_red",
+        "devtools.mutation.crlf_find_matches",
+        "devtools.mutation.import_error_not_killed",
+        "devtools.mutation.invalid_find",
+        "devtools.mutation.killed_mutant",
+        "devtools.mutation.path_escape_invalid",
+        "devtools.mutation.report_arg_error",
+        "devtools.mutation.report_fatal",
+        "devtools.mutation.report_killed",
+        "devtools.mutation.report_survivor",
+        "devtools.mutation.report_write",
+        "devtools.mutation.report_write_error",
+        "devtools.mutation.shard_arg_validation",
+        "devtools.mutation.shard_partition_covers_all",
+        "devtools.mutation.shard_pipeline_fixture",
+        "devtools.mutation.survivor_red",
+        "devtools.mutation.wrong_scope_baseline_red"
+      ],
+      "meta": null
+    },
+    {
+      "file": "devtools/test-catalog.test.mjs",
+      "scope": "devtools/test-catalog.test.mjs",
+      "tier": "hard",
+      "required": [
+        "devtools.catalog.exemption_reason_owner",
+        "devtools.catalog.gate_current_green",
+        "devtools.catalog.imports_and_reachability",
+        "devtools.catalog.markers_and_drift",
+        "devtools.catalog.runner_list_no_execution",
+        "devtools.catalog.runner_tier_filter",
+        "devtools.catalog.validation_errors"
+      ],
+      "cases": [
+        "devtools.catalog.exemption_reason_owner",
+        "devtools.catalog.gate_current_green",
+        "devtools.catalog.imports_and_reachability",
+        "devtools.catalog.markers_and_drift",
+        "devtools.catalog.runner_list_no_execution",
+        "devtools.catalog.runner_tier_filter",
+        "devtools.catalog.validation_errors"
+      ],
+      "meta": null
+    },
+    {
+      "file": "events/log.test.mjs",
+      "scope": "events/log.test.mjs",
+      "tier": "fast",
+      "required": [
+        "events.log.after_filter",
+        "events.log.corrupt_file_rejected",
+        "events.log.invalid_no_seq_consumed",
+        "events.log.job_event_requires_job",
+        "events.log.limit_and_invalid_args",
+        "events.log.nonmonotonic_file_rejected",
+        "events.log.persist_reload",
+        "events.log.seq_monotonic",
+        "events.log.subscribe_and_unsubscribe"
+      ],
+      "cases": [
+        "events.log.after_filter",
+        "events.log.corrupt_file_rejected",
+        "events.log.invalid_no_seq_consumed",
+        "events.log.job_event_requires_job",
+        "events.log.limit_and_invalid_args",
+        "events.log.nonmonotonic_file_rejected",
+        "events.log.persist_reload",
+        "events.log.seq_monotonic",
+        "events.log.subscribe_and_unsubscribe"
+      ],
+      "meta": null
+    },
+    {
+      "file": "evolution/prompts.test.mjs",
+      "scope": "evolution/prompts.test.mjs",
+      "tier": "fast",
+      "required": [
+        "evolution.prompts.assemble_identity_skills_order",
+        "evolution.prompts.budget_drops_low_blocks",
+        "evolution.prompts.goal_text_does_not_change_plan",
+        "evolution.prompts.intent_structured_match",
+        "evolution.prompts.invalid_inputs",
+        "evolution.prompts.no_placeholder_left",
+        "evolution.prompts.plan_shape",
+        "evolution.prompts.role_wildcard_and_inactive_filter",
+        "evolution.prompts.split_base_parts"
+      ],
+      "cases": [
+        "evolution.prompts.assemble_identity_skills_order",
+        "evolution.prompts.budget_drops_low_blocks",
+        "evolution.prompts.goal_text_does_not_change_plan",
+        "evolution.prompts.intent_structured_match",
+        "evolution.prompts.invalid_inputs",
+        "evolution.prompts.no_placeholder_left",
+        "evolution.prompts.plan_shape",
+        "evolution.prompts.role_wildcard_and_inactive_filter",
+        "evolution.prompts.split_base_parts"
+      ],
+      "meta": null
+    },
+    {
+      "file": "meta/runner.test.mjs",
+      "scope": "meta/runner.test.mjs",
+      "tier": "hard",
+      "required": [
+        "meta.runner.assertion_fail_exit1",
+        "meta.runner.cross_file_duplicate_exit1",
+        "meta.runner.duplicate_id_exit1",
+        "meta.runner.dynamic_registration_fails",
+        "meta.runner.empty_equals_values_exit2",
+        "meta.runner.empty_required_exit1",
+        "meta.runner.human_lists_pass_and_fail",
+        "meta.runner.import_error_exit1",
+        "meta.runner.invalid_required_entries_exit1",
+        "meta.runner.json_failure_path",
+        "meta.runner.json_output",
+        "meta.runner.missing_required_id_exit1",
+        "meta.runner.multi_scope_missing_exit1",
+        "meta.runner.no_required_exit1",
+        "meta.runner.no_test_files_exit1",
+        "meta.runner.pass_exit0",
+        "meta.runner.scope_filter",
+        "meta.runner.scope_without_match_exit1",
+        "meta.runner.timeout_equals_invalid_exit2",
+        "meta.runner.timeout_equals_nonpositive_exit2",
+        "meta.runner.timeout_equals_valid",
+        "meta.runner.timeout_exit1",
+        "meta.runner.zero_cases_exit1"
+      ],
+      "cases": [
+        "meta.runner.assertion_fail_exit1",
+        "meta.runner.cross_file_duplicate_exit1",
+        "meta.runner.duplicate_id_exit1",
+        "meta.runner.dynamic_registration_fails",
+        "meta.runner.empty_equals_values_exit2",
+        "meta.runner.empty_required_exit1",
+        "meta.runner.human_lists_pass_and_fail",
+        "meta.runner.import_error_exit1",
+        "meta.runner.invalid_required_entries_exit1",
+        "meta.runner.json_failure_path",
+        "meta.runner.json_output",
+        "meta.runner.missing_required_id_exit1",
+        "meta.runner.multi_scope_missing_exit1",
+        "meta.runner.no_required_exit1",
+        "meta.runner.no_test_files_exit1",
+        "meta.runner.pass_exit0",
+        "meta.runner.scope_filter",
+        "meta.runner.scope_without_match_exit1",
+        "meta.runner.timeout_equals_invalid_exit2",
+        "meta.runner.timeout_equals_nonpositive_exit2",
+        "meta.runner.timeout_equals_valid",
+        "meta.runner.timeout_exit1",
+        "meta.runner.zero_cases_exit1"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/apply-target.test.mjs",
+      "scope": "runtime/apply-target.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.apply_target.resolve_precedence",
+        "runtime.apply_target.separate_guard",
+        "runtime.apply_target.status_and_label"
+      ],
+      "cases": [
+        "runtime.apply_target.resolve_precedence",
+        "runtime.apply_target.separate_guard",
+        "runtime.apply_target.status_and_label"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/chat-hardening.test.mjs",
+      "scope": "runtime/chat-hardening.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.chat_hardening.claim_job_null_fails_honestly",
+        "runtime.chat_hardening.claim_job_once",
+        "runtime.chat_hardening.history_order_current_last",
+        "runtime.chat_hardening.llm_error_recovery_events",
+        "runtime.chat_hardening.missing_thread_no_side_effects",
+        "runtime.chat_hardening.persistence_across_reopen",
+        "runtime.chat_hardening.role_and_message_validation",
+        "runtime.chat_hardening.unexpected_turn_throw_recovery",
+        "runtime.chat_hardening.workspace_isolation"
+      ],
+      "cases": [
+        "runtime.chat_hardening.claim_job_null_fails_honestly",
+        "runtime.chat_hardening.claim_job_once",
+        "runtime.chat_hardening.history_order_current_last",
+        "runtime.chat_hardening.llm_error_recovery_events",
+        "runtime.chat_hardening.missing_thread_no_side_effects",
+        "runtime.chat_hardening.persistence_across_reopen",
+        "runtime.chat_hardening.role_and_message_validation",
+        "runtime.chat_hardening.unexpected_turn_throw_recovery",
+        "runtime.chat_hardening.workspace_isolation"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/chat.test.mjs",
+      "scope": "runtime/chat.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.chat.assistant_reply_for_states",
+        "runtime.chat.empty_default",
+        "runtime.chat.error_reply_is_honest",
+        "runtime.chat.history_limit_and_sanitize",
+        "runtime.chat.message_roundtrip_events_history",
+        "runtime.chat.thread_created_event_and_persist",
+        "runtime.chat.validation_errors"
+      ],
+      "cases": [
+        "runtime.chat.assistant_reply_for_states",
+        "runtime.chat.empty_default",
+        "runtime.chat.error_reply_is_honest",
+        "runtime.chat.history_limit_and_sanitize",
+        "runtime.chat.message_roundtrip_events_history",
+        "runtime.chat.thread_created_event_and_persist",
+        "runtime.chat.validation_errors"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/effort.test.mjs",
+      "scope": "runtime/effort.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.effort.auto_not_generous",
+        "runtime.effort.auto_short_vs_complex",
+        "runtime.effort.continuation_inherits_profile",
+        "runtime.effort.estimate_structural",
+        "runtime.effort.loop_guard_stops_thorough",
+        "runtime.effort.normalize_and_validate",
+        "runtime.effort.profiles_monotonic",
+        "runtime.effort.runtime_quick_fast_no_chain",
+        "runtime.effort.runtime_quick_step_cap",
+        "runtime.effort.runtime_thorough_more_room",
+        "runtime.effort.setting_persists",
+        "runtime.effort.step_budget_stops_chain",
+        "runtime.effort.too_many_steps_detected"
+      ],
+      "cases": [
+        "runtime.effort.auto_not_generous",
+        "runtime.effort.auto_short_vs_complex",
+        "runtime.effort.continuation_inherits_profile",
+        "runtime.effort.estimate_structural",
+        "runtime.effort.loop_guard_stops_thorough",
+        "runtime.effort.normalize_and_validate",
+        "runtime.effort.profiles_monotonic",
+        "runtime.effort.runtime_quick_fast_no_chain",
+        "runtime.effort.runtime_quick_step_cap",
+        "runtime.effort.runtime_thorough_more_room",
+        "runtime.effort.setting_persists",
+        "runtime.effort.step_budget_stops_chain",
+        "runtime.effort.too_many_steps_detected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/evolution-store.test.mjs",
+      "scope": "runtime/evolution-store.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.evolution_store.duplicate_ids_rejected",
+        "runtime.evolution_store.intents_upsert_sort",
+        "runtime.evolution_store.intents_validation",
+        "runtime.evolution_store.list_limits_and_status",
+        "runtime.evolution_store.persist_across_reopen",
+        "runtime.evolution_store.prompt_blocks_crud_sort",
+        "runtime.evolution_store.prompt_blocks_validation",
+        "runtime.evolution_store.routine_notes_order_limit",
+        "runtime.evolution_store.routine_runs_lifecycle",
+        "runtime.evolution_store.routine_runs_validation",
+        "runtime.evolution_store.settings_roundtrip",
+        "runtime.evolution_store.skill_blocks_crud_sort",
+        "runtime.evolution_store.skill_blocks_validation"
+      ],
+      "cases": [
+        "runtime.evolution_store.duplicate_ids_rejected",
+        "runtime.evolution_store.intents_upsert_sort",
+        "runtime.evolution_store.intents_validation",
+        "runtime.evolution_store.list_limits_and_status",
+        "runtime.evolution_store.persist_across_reopen",
+        "runtime.evolution_store.prompt_blocks_crud_sort",
+        "runtime.evolution_store.prompt_blocks_validation",
+        "runtime.evolution_store.routine_notes_order_limit",
+        "runtime.evolution_store.routine_runs_lifecycle",
+        "runtime.evolution_store.routine_runs_validation",
+        "runtime.evolution_store.settings_roundtrip",
+        "runtime.evolution_store.skill_blocks_crud_sort",
+        "runtime.evolution_store.skill_blocks_validation"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/evolution.test.mjs",
+      "scope": "runtime/evolution.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.evolution.after_turn_queues_run",
+        "runtime.evolution.blocks_stored_separately_and_events",
+        "runtime.evolution.disabled_keeps_behavior",
+        "runtime.evolution.dossier_and_anomalies_real",
+        "runtime.evolution.dossier_includes_prompt_content",
+        "runtime.evolution.fifo_order_and_chat_turn",
+        "runtime.evolution.learned_skill_selected_next_turn",
+        "runtime.evolution.model_selection_persists_and_validates",
+        "runtime.evolution.phase1_invalid_marks_failed",
+        "runtime.evolution.phase2_invalid_draft_writes_nothing",
+        "runtime.evolution.phase2_requires_skill_block",
+        "runtime.evolution.tick_runs_two_phases_separate_context"
+      ],
+      "cases": [
+        "runtime.evolution.after_turn_queues_run",
+        "runtime.evolution.blocks_stored_separately_and_events",
+        "runtime.evolution.disabled_keeps_behavior",
+        "runtime.evolution.dossier_and_anomalies_real",
+        "runtime.evolution.dossier_includes_prompt_content",
+        "runtime.evolution.fifo_order_and_chat_turn",
+        "runtime.evolution.learned_skill_selected_next_turn",
+        "runtime.evolution.model_selection_persists_and_validates",
+        "runtime.evolution.phase1_invalid_marks_failed",
+        "runtime.evolution.phase2_invalid_draft_writes_nothing",
+        "runtime.evolution.phase2_requires_skill_block",
+        "runtime.evolution.tick_runs_two_phases_separate_context"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/key-failover.test.mjs",
+      "scope": "runtime/key-failover.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.keyfail.401_switches_to_second_slot",
+        "runtime.keyfail.429_rotates_to_third_slot",
+        "runtime.keyfail.exhausted_secret_free",
+        "runtime.keyfail.format_pattern_candidates",
+        "runtime.keyfail.keyless_provider_metadata",
+        "runtime.keyfail.non_retryable_stops_immediately"
+      ],
+      "cases": [
+        "runtime.keyfail.401_switches_to_second_slot",
+        "runtime.keyfail.429_rotates_to_third_slot",
+        "runtime.keyfail.exhausted_secret_free",
+        "runtime.keyfail.format_pattern_candidates",
+        "runtime.keyfail.keyless_provider_metadata",
+        "runtime.keyfail.non_retryable_stops_immediately"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/key-pool.test.mjs",
+      "scope": "runtime/key-pool.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.keypool.distinct_keys_for_parallel_leases",
+        "runtime.keypool.exclude_and_keyless",
+        "runtime.keypool.exhausted_keys_fail_cleanly",
+        "runtime.keypool.parallel_tick_uses_distinct_keys",
+        "runtime.keypool.parallel_waits_for_two_keys",
+        "runtime.keypool.rotation_releases_and_switches",
+        "runtime.keypool.routine_leases_and_releases",
+        "runtime.keypool.waits_until_release"
+      ],
+      "cases": [
+        "runtime.keypool.distinct_keys_for_parallel_leases",
+        "runtime.keypool.exclude_and_keyless",
+        "runtime.keypool.exhausted_keys_fail_cleanly",
+        "runtime.keypool.parallel_tick_uses_distinct_keys",
+        "runtime.keypool.parallel_waits_for_two_keys",
+        "runtime.keypool.rotation_releases_and_switches",
+        "runtime.keypool.routine_leases_and_releases",
+        "runtime.keypool.waits_until_release"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/llm-client.test.mjs",
+      "scope": "runtime/llm-client.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.llm.content_parts",
+        "runtime.llm.empty_message",
+        "runtime.llm.error_body_redacts_key",
+        "runtime.llm.http_401",
+        "runtime.llm.http_403",
+        "runtime.llm.http_429",
+        "runtime.llm.http_429_redacts_key",
+        "runtime.llm.http_500",
+        "runtime.llm.http_status_meta",
+        "runtime.llm.invalid_json",
+        "runtime.llm.missing_base",
+        "runtime.llm.network_error",
+        "runtime.llm.no_auth_header",
+        "runtime.llm.no_choices",
+        "runtime.llm.non_http_no_status",
+        "runtime.llm.request_shape",
+        "runtime.llm.timeout",
+        "runtime.llm.tool_calls"
+      ],
+      "cases": [
+        "runtime.llm.content_parts",
+        "runtime.llm.empty_message",
+        "runtime.llm.error_body_redacts_key",
+        "runtime.llm.http_401",
+        "runtime.llm.http_403",
+        "runtime.llm.http_429",
+        "runtime.llm.http_429_redacts_key",
+        "runtime.llm.http_500",
+        "runtime.llm.http_status_meta",
+        "runtime.llm.invalid_json",
+        "runtime.llm.missing_base",
+        "runtime.llm.network_error",
+        "runtime.llm.no_auth_header",
+        "runtime.llm.no_choices",
+        "runtime.llm.non_http_no_status",
+        "runtime.llm.request_shape",
+        "runtime.llm.timeout",
+        "runtime.llm.tool_calls"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/loops.test.mjs",
+      "scope": "runtime/loops.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.loops.chain_cycle_and_cap",
+        "runtime.loops.different_errors_continue",
+        "runtime.loops.different_open_tasks_continue",
+        "runtime.loops.errors_repeat_stops",
+        "runtime.loops.mission_failed_no_orphan",
+        "runtime.loops.open_tasks_repeat_stops",
+        "runtime.loops.single_and_empty_no_stop"
+      ],
+      "cases": [
+        "runtime.loops.chain_cycle_and_cap",
+        "runtime.loops.different_errors_continue",
+        "runtime.loops.different_open_tasks_continue",
+        "runtime.loops.errors_repeat_stops",
+        "runtime.loops.mission_failed_no_orphan",
+        "runtime.loops.open_tasks_repeat_stops",
+        "runtime.loops.single_and_empty_no_stop"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/mission-retry.test.mjs",
+      "scope": "runtime/mission-retry.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.mission_retry.empty_provider_response_retries",
+        "runtime.mission_retry.exhausted_no_orphan",
+        "runtime.mission_retry.invalid_provider_json_retries",
+        "runtime.mission_retry.quick_effort_still_retries",
+        "runtime.mission_retry.retry_attempts_bounded_and_noted",
+        "runtime.mission_retry.success_continues_to_done",
+        "runtime.mission_retry.unparseable_retries_with_stage_context"
+      ],
+      "cases": [
+        "runtime.mission_retry.empty_provider_response_retries",
+        "runtime.mission_retry.exhausted_no_orphan",
+        "runtime.mission_retry.invalid_provider_json_retries",
+        "runtime.mission_retry.quick_effort_still_retries",
+        "runtime.mission_retry.retry_attempts_bounded_and_noted",
+        "runtime.mission_retry.success_continues_to_done",
+        "runtime.mission_retry.unparseable_retries_with_stage_context"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/missions.test.mjs",
+      "scope": "runtime/missions.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.missions.advance_full_chain",
+        "runtime.missions.blocked_and_partial_halt",
+        "runtime.missions.failed_halts",
+        "runtime.missions.initial",
+        "runtime.missions.initial_invalid",
+        "runtime.missions.last_stage_done",
+        "runtime.missions.stage_goal_context",
+        "runtime.missions.stage_roles_exist",
+        "runtime.missions.stages_fixed",
+        "runtime.missions.unknown_outcome_noop",
+        "runtime.missions.unknown_stage",
+        "runtime.missions.verdict_block_halts",
+        "runtime.missions.warnings_advance"
+      ],
+      "cases": [
+        "runtime.missions.advance_full_chain",
+        "runtime.missions.blocked_and_partial_halt",
+        "runtime.missions.failed_halts",
+        "runtime.missions.initial",
+        "runtime.missions.initial_invalid",
+        "runtime.missions.last_stage_done",
+        "runtime.missions.stage_goal_context",
+        "runtime.missions.stage_roles_exist",
+        "runtime.missions.stages_fixed",
+        "runtime.missions.unknown_outcome_noop",
+        "runtime.missions.unknown_stage",
+        "runtime.missions.verdict_block_halts",
+        "runtime.missions.warnings_advance"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/orchestrator.test.mjs",
+      "scope": "runtime/orchestrator.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.orchestrator.brief_hierarchy_structure_blockers_snapshots",
+        "runtime.orchestrator.plan_editor_gets_context",
+        "runtime.orchestrator.plan_empty_space_direct_editor",
+        "runtime.orchestrator.plan_limit_and_unknown_roles",
+        "runtime.orchestrator.plan_review_gets_snapshot_ref",
+        "runtime.orchestrator.plan_teamlead_gets_watch",
+        "runtime.orchestrator.service_enqueues_delegation_and_snapshot",
+        "runtime.orchestrator.snapshot_invalid_rejected",
+        "runtime.orchestrator.snapshot_save_list_get_adapt",
+        "runtime.orchestrator.thread_delegates_children_in_order"
+      ],
+      "cases": [
+        "runtime.orchestrator.brief_hierarchy_structure_blockers_snapshots",
+        "runtime.orchestrator.plan_editor_gets_context",
+        "runtime.orchestrator.plan_empty_space_direct_editor",
+        "runtime.orchestrator.plan_limit_and_unknown_roles",
+        "runtime.orchestrator.plan_review_gets_snapshot_ref",
+        "runtime.orchestrator.plan_teamlead_gets_watch",
+        "runtime.orchestrator.service_enqueues_delegation_and_snapshot",
+        "runtime.orchestrator.snapshot_invalid_rejected",
+        "runtime.orchestrator.snapshot_save_list_get_adapt",
+        "runtime.orchestrator.thread_delegates_children_in_order"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/provider-models.test.mjs",
+      "scope": "runtime/provider-models.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.models.agnes_flash_only",
+        "runtime.models.catalog_nvidia_agnes",
+        "runtime.models.evolution_selects_all_four",
+        "runtime.models.openrouter_default_super",
+        "runtime.models.pool_uses_catalog_defaults"
+      ],
+      "cases": [
+        "runtime.models.agnes_flash_only",
+        "runtime.models.catalog_nvidia_agnes",
+        "runtime.models.evolution_selects_all_four",
+        "runtime.models.openrouter_default_super",
+        "runtime.models.pool_uses_catalog_defaults"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/provider-pool.test.mjs",
+      "scope": "runtime/provider-pool.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.pool.all_keyed_in_order",
+        "runtime.pool.choose_alternates",
+        "runtime.pool.env_filter_and_order",
+        "runtime.pool.failover_next_provider",
+        "runtime.pool.forced_provider_single",
+        "runtime.pool.keyless_only_fallback",
+        "runtime.pool.mission_rotates_and_separates_reviews",
+        "runtime.pool.no_key_rejected",
+        "runtime.pool.non_retryable_no_provider_switch",
+        "runtime.pool.review_not_producer_model",
+        "runtime.pool.review_single_model_fallback",
+        "runtime.pool.unknown_id_rejected"
+      ],
+      "cases": [
+        "runtime.pool.all_keyed_in_order",
+        "runtime.pool.choose_alternates",
+        "runtime.pool.env_filter_and_order",
+        "runtime.pool.failover_next_provider",
+        "runtime.pool.forced_provider_single",
+        "runtime.pool.keyless_only_fallback",
+        "runtime.pool.mission_rotates_and_separates_reviews",
+        "runtime.pool.no_key_rejected",
+        "runtime.pool.non_retryable_no_provider_switch",
+        "runtime.pool.review_not_producer_model",
+        "runtime.pool.review_single_model_fallback",
+        "runtime.pool.unknown_id_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/providers.test.mjs",
+      "scope": "runtime/providers.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.providers.candidates_keyless_empty",
+        "runtime.providers.candidates_multi_slot_order",
+        "runtime.providers.candidates_order_trim_dedupe",
+        "runtime.providers.candidates_real_fixture_pattern",
+        "runtime.providers.env_overrides",
+        "runtime.providers.first_keyed_wins",
+        "runtime.providers.keyenv_order_fallback",
+        "runtime.providers.keyless_local",
+        "runtime.providers.load_invalid",
+        "runtime.providers.load_real",
+        "runtime.providers.missing_key_requested",
+        "runtime.providers.multi_key_first",
+        "runtime.providers.no_key_available",
+        "runtime.providers.real_index_fallback_slot",
+        "runtime.providers.requested_model",
+        "runtime.providers.requested_provider",
+        "runtime.providers.retired_default_skipped",
+        "runtime.providers.retired_false_selectable",
+        "runtime.providers.retired_requested_rejected",
+        "runtime.providers.unknown_provider",
+        "runtime.providers.whitespace_key_ignored"
+      ],
+      "cases": [
+        "runtime.providers.candidates_keyless_empty",
+        "runtime.providers.candidates_multi_slot_order",
+        "runtime.providers.candidates_order_trim_dedupe",
+        "runtime.providers.candidates_real_fixture_pattern",
+        "runtime.providers.env_overrides",
+        "runtime.providers.first_keyed_wins",
+        "runtime.providers.keyenv_order_fallback",
+        "runtime.providers.keyless_local",
+        "runtime.providers.load_invalid",
+        "runtime.providers.load_real",
+        "runtime.providers.missing_key_requested",
+        "runtime.providers.multi_key_first",
+        "runtime.providers.no_key_available",
+        "runtime.providers.real_index_fallback_slot",
+        "runtime.providers.requested_model",
+        "runtime.providers.requested_provider",
+        "runtime.providers.retired_default_skipped",
+        "runtime.providers.retired_false_selectable",
+        "runtime.providers.retired_requested_rejected",
+        "runtime.providers.unknown_provider",
+        "runtime.providers.whitespace_key_ignored"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/roles.test.mjs",
+      "scope": "runtime/roles.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.roles.editor_report_requirements",
+        "runtime.roles.findings_empty_allowed",
+        "runtime.roles.json_contract_and_stage_fields",
+        "runtime.roles.no_invented_tests",
+        "runtime.roles.write_file_only_editor",
+        "runtime.turn.build_messages_skills_once",
+        "runtime.turn.contract_rules_truth",
+        "runtime.turn.no_raw_placeholders_any_role",
+        "runtime.turn.stage_roles_json_contract"
+      ],
+      "cases": [
+        "runtime.roles.editor_report_requirements",
+        "runtime.roles.findings_empty_allowed",
+        "runtime.roles.json_contract_and_stage_fields",
+        "runtime.roles.no_invented_tests",
+        "runtime.roles.write_file_only_editor",
+        "runtime.turn.build_messages_skills_once",
+        "runtime.turn.contract_rules_truth",
+        "runtime.turn.no_raw_placeholders_any_role",
+        "runtime.turn.stage_roles_json_contract"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/service-workspaces.test.mjs",
+      "scope": "runtime/service-workspaces.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.service_ws.apply_deliverable_in_workspace",
+        "runtime.service_ws.continuation_stays_in_workspace",
+        "runtime.service_ws.isolated_stores_and_logs",
+        "runtime.service_ws.mission_chain_stays_in_workspace",
+        "runtime.service_ws.mission_stage_context_and_verdict_block",
+        "runtime.service_ws.readonly_and_unavailable_rejected",
+        "runtime.service_ws.scan_does_not_open_unused_workspaces",
+        "runtime.service_ws.single_store_mode_compat",
+        "runtime.service_ws.tick_runs_in_workspace_root",
+        "runtime.service_ws.unknown_workspace_rejected"
+      ],
+      "cases": [
+        "runtime.service_ws.apply_deliverable_in_workspace",
+        "runtime.service_ws.continuation_stays_in_workspace",
+        "runtime.service_ws.isolated_stores_and_logs",
+        "runtime.service_ws.mission_chain_stays_in_workspace",
+        "runtime.service_ws.mission_stage_context_and_verdict_block",
+        "runtime.service_ws.readonly_and_unavailable_rejected",
+        "runtime.service_ws.scan_does_not_open_unused_workspaces",
+        "runtime.service_ws.single_store_mode_compat",
+        "runtime.service_ws.tick_runs_in_workspace_root",
+        "runtime.service_ws.unknown_workspace_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/service.test.mjs",
+      "scope": "runtime/service.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.service.apply_conflict_not_persisted",
+        "runtime.service.apply_missing",
+        "runtime.service.apply_persists_across_reopen",
+        "runtime.service.apply_target_invalid",
+        "runtime.service.apply_target_missing",
+        "runtime.service.complete_no_continuation",
+        "runtime.service.continuation_cap",
+        "runtime.service.contract_error_continues_once",
+        "runtime.service.mission_blocks_after_cap",
+        "runtime.service.mission_runs_all_stages",
+        "runtime.service.mission_stage_passed",
+        "runtime.service.submit_assigns",
+        "runtime.service.submit_rejects_bad",
+        "runtime.service.tick_completes_delivers_applies"
+      ],
+      "cases": [
+        "runtime.service.apply_conflict_not_persisted",
+        "runtime.service.apply_missing",
+        "runtime.service.apply_persists_across_reopen",
+        "runtime.service.apply_target_invalid",
+        "runtime.service.apply_target_missing",
+        "runtime.service.complete_no_continuation",
+        "runtime.service.continuation_cap",
+        "runtime.service.contract_error_continues_once",
+        "runtime.service.mission_blocks_after_cap",
+        "runtime.service.mission_runs_all_stages",
+        "runtime.service.mission_stage_passed",
+        "runtime.service.submit_assigns",
+        "runtime.service.submit_rejects_bad",
+        "runtime.service.tick_completes_delivers_applies"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/store-schema.test.mjs",
+      "scope": "runtime/store-schema.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.store_schema.create_store_file_anchor",
+        "runtime.store_schema.future_version_rejected",
+        "runtime.store_schema.legacy_migrated",
+        "runtime.store_schema.memory_crud",
+        "runtime.store_schema.pragmas_and_version",
+        "runtime.store_schema.v1_migrated",
+        "runtime.store_schema.v2_migrated"
+      ],
+      "cases": [
+        "runtime.store_schema.create_store_file_anchor",
+        "runtime.store_schema.future_version_rejected",
+        "runtime.store_schema.legacy_migrated",
+        "runtime.store_schema.memory_crud",
+        "runtime.store_schema.pragmas_and_version",
+        "runtime.store_schema.v1_migrated",
+        "runtime.store_schema.v2_migrated"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/store.test.mjs",
+      "scope": "runtime/store.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.store.claim_oldest",
+        "runtime.store.deliverable_apply_errors",
+        "runtime.store.deliverable_apply_persists_file",
+        "runtime.store.deliverable_apply_roundtrip",
+        "runtime.store.file_persistence",
+        "runtime.store.finish_errors",
+        "runtime.store.finish_roundtrip",
+        "runtime.store.job_create_defaults",
+        "runtime.store.job_duplicate_and_invalid",
+        "runtime.store.mission_errors",
+        "runtime.store.mission_lifecycle",
+        "runtime.store.missions_listed",
+        "runtime.store.skill_progress_invalid",
+        "runtime.store.skill_progress_other_role",
+        "runtime.store.skill_progress_upsert"
+      ],
+      "cases": [
+        "runtime.store.claim_oldest",
+        "runtime.store.deliverable_apply_errors",
+        "runtime.store.deliverable_apply_persists_file",
+        "runtime.store.deliverable_apply_roundtrip",
+        "runtime.store.file_persistence",
+        "runtime.store.finish_errors",
+        "runtime.store.finish_roundtrip",
+        "runtime.store.job_create_defaults",
+        "runtime.store.job_duplicate_and_invalid",
+        "runtime.store.mission_errors",
+        "runtime.store.mission_lifecycle",
+        "runtime.store.missions_listed",
+        "runtime.store.skill_progress_invalid",
+        "runtime.store.skill_progress_other_role",
+        "runtime.store.skill_progress_upsert"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/threads.test.mjs",
+      "scope": "runtime/threads.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.threads.claim_job",
+        "runtime.threads.create_and_list_order",
+        "runtime.threads.create_validation_and_duplicate",
+        "runtime.threads.message_duplicate",
+        "runtime.threads.message_order_and_touch",
+        "runtime.threads.message_validation_and_missing_thread"
+      ],
+      "cases": [
+        "runtime.threads.claim_job",
+        "runtime.threads.create_and_list_order",
+        "runtime.threads.create_validation_and_duplicate",
+        "runtime.threads.message_duplicate",
+        "runtime.threads.message_order_and_touch",
+        "runtime.threads.message_validation_and_missing_thread"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/tools.test.mjs",
+      "scope": "runtime/tools.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.tools.bad_args",
+        "runtime.tools.definitions",
+        "runtime.tools.editor_and_unknown_roles",
+        "runtime.tools.missing_content",
+        "runtime.tools.path_error_feedback",
+        "runtime.tools.runner_requires_workspace",
+        "runtime.tools.unknown_tool",
+        "runtime.tools.write_read_list",
+        "runtime.tools.write_role_guard",
+        "runtime.workspace.path_escape",
+        "runtime.workspace.protected_write",
+        "runtime.workspace.root_required",
+        "runtime.workspace.tree_filters",
+        "runtime.workspace.write_read_list"
+      ],
+      "cases": [
+        "runtime.tools.bad_args",
+        "runtime.tools.definitions",
+        "runtime.tools.editor_and_unknown_roles",
+        "runtime.tools.missing_content",
+        "runtime.tools.path_error_feedback",
+        "runtime.tools.runner_requires_workspace",
+        "runtime.tools.unknown_tool",
+        "runtime.tools.write_read_list",
+        "runtime.tools.write_role_guard",
+        "runtime.workspace.path_escape",
+        "runtime.workspace.protected_write",
+        "runtime.workspace.root_required",
+        "runtime.workspace.tree_filters",
+        "runtime.workspace.write_read_list"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/turn.test.mjs",
+      "scope": "runtime/turn.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.turn.blocked_exit_96",
+        "runtime.turn.complete_deliverable",
+        "runtime.turn.contract_boolean_checked_normalized",
+        "runtime.turn.contract_braces_in_prose",
+        "runtime.turn.contract_invalid_95",
+        "runtime.turn.contract_null_handoff_normalized",
+        "runtime.turn.contract_role_case_normalized",
+        "runtime.turn.contract_stage_name_role_normalized",
+        "runtime.turn.contract_string_checked_normalized",
+        "runtime.turn.contract_unparseable_95",
+        "runtime.turn.max_steps_contract_invalid",
+        "runtime.turn.max_three_skills",
+        "runtime.turn.no_change_no_deliverable",
+        "runtime.turn.no_key_exit_3",
+        "runtime.turn.partial_exit_96",
+        "runtime.turn.provider_error_exit_90",
+        "runtime.turn.skill_findings_downgrade",
+        "runtime.turn.tool_error_goes_to_model",
+        "runtime.turn.unknown_role_exit_97",
+        "runtime.turn.write_only_editor",
+        "runtime.turn.xp_level_up_events"
+      ],
+      "cases": [
+        "runtime.turn.blocked_exit_96",
+        "runtime.turn.complete_deliverable",
+        "runtime.turn.contract_boolean_checked_normalized",
+        "runtime.turn.contract_braces_in_prose",
+        "runtime.turn.contract_invalid_95",
+        "runtime.turn.contract_null_handoff_normalized",
+        "runtime.turn.contract_role_case_normalized",
+        "runtime.turn.contract_stage_name_role_normalized",
+        "runtime.turn.contract_string_checked_normalized",
+        "runtime.turn.contract_unparseable_95",
+        "runtime.turn.max_steps_contract_invalid",
+        "runtime.turn.max_three_skills",
+        "runtime.turn.no_change_no_deliverable",
+        "runtime.turn.no_key_exit_3",
+        "runtime.turn.partial_exit_96",
+        "runtime.turn.provider_error_exit_90",
+        "runtime.turn.skill_findings_downgrade",
+        "runtime.turn.tool_error_goes_to_model",
+        "runtime.turn.unknown_role_exit_97",
+        "runtime.turn.write_only_editor",
+        "runtime.turn.xp_level_up_events"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/workspaces-hardening.test.mjs",
+      "scope": "runtime/workspaces-hardening.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.workspaces_hardening.env_db_id_collision_rejected",
+        "runtime.workspaces_hardening.env_db_nested_collision_rejected",
+        "runtime.workspaces_hardening.env_db_path_collision_rejected",
+        "runtime.workspaces_hardening.has_store_no_side_effects"
+      ],
+      "cases": [
+        "runtime.workspaces_hardening.env_db_id_collision_rejected",
+        "runtime.workspaces_hardening.env_db_nested_collision_rejected",
+        "runtime.workspaces_hardening.env_db_path_collision_rejected",
+        "runtime.workspaces_hardening.has_store_no_side_effects"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/workspaces-managed.test.mjs",
+      "scope": "runtime/workspaces-managed.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.workspaces_managed.create_without_path",
+        "runtime.workspaces_managed.discovered_folders_shown_safely",
+        "runtime.workspaces_managed.public_location_relative",
+        "runtime.workspaces_managed.router_remove_deletes_managed_only",
+        "runtime.workspaces_managed.validation_and_duplicates"
+      ],
+      "cases": [
+        "runtime.workspaces_managed.create_without_path",
+        "runtime.workspaces_managed.discovered_folders_shown_safely",
+        "runtime.workspaces_managed.public_location_relative",
+        "runtime.workspaces_managed.router_remove_deletes_managed_only",
+        "runtime.workspaces_managed.validation_and_duplicates"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/workspaces.test.mjs",
+      "scope": "runtime/workspaces.test.mjs",
+      "tier": "hard",
+      "required": [
+        "runtime.workspaces.legacy_migration",
+        "runtime.workspaces.public_view_hides_root",
+        "runtime.workspaces.registry_default_env",
+        "runtime.workspaces.registry_duplicates_nesting",
+        "runtime.workspaces.registry_limit",
+        "runtime.workspaces.registry_protected_paths",
+        "runtime.workspaces.registry_readonly_confirm",
+        "runtime.workspaces.registry_register_persist",
+        "runtime.workspaces.registry_remove_guards",
+        "runtime.workspaces.registry_validation",
+        "runtime.workspaces.router_close_reopen",
+        "runtime.workspaces.router_isolation_files",
+        "runtime.workspaces.router_remove_guard_cleanup",
+        "runtime.workspaces.router_unknown"
+      ],
+      "cases": [
+        "runtime.workspaces.legacy_migration",
+        "runtime.workspaces.public_view_hides_root",
+        "runtime.workspaces.registry_default_env",
+        "runtime.workspaces.registry_duplicates_nesting",
+        "runtime.workspaces.registry_limit",
+        "runtime.workspaces.registry_protected_paths",
+        "runtime.workspaces.registry_readonly_confirm",
+        "runtime.workspaces.registry_register_persist",
+        "runtime.workspaces.registry_remove_guards",
+        "runtime.workspaces.registry_validation",
+        "runtime.workspaces.router_close_reopen",
+        "runtime.workspaces.router_isolation_files",
+        "runtime.workspaces.router_remove_guard_cleanup",
+        "runtime.workspaces.router_unknown"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/contract-consistency.test.mjs",
+      "scope": "skills/contract-consistency.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.consistency.adversarial_review_full_contract",
+        "skills.consistency.evidence_and_acceptance_json",
+        "skills.consistency.legacy_markers_gone",
+        "skills.consistency.output_contract_json_only",
+        "skills.consistency.specialized_skills_envelope",
+        "skills.consistency.task_dossier_json_statuses",
+        "skills.consistency.unified_diff_json_write_file"
+      ],
+      "cases": [
+        "skills.consistency.adversarial_review_full_contract",
+        "skills.consistency.evidence_and_acceptance_json",
+        "skills.consistency.legacy_markers_gone",
+        "skills.consistency.output_contract_json_only",
+        "skills.consistency.specialized_skills_envelope",
+        "skills.consistency.task_dossier_json_statuses",
+        "skills.consistency.unified_diff_json_write_file"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/engine.test.mjs",
+      "scope": "skills/engine.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.engine.real_library_role_picks_output_contract",
+        "skills.engine.reload_picks_up_new_skill",
+        "skills.engine.select_then_run_finding",
+        "skills.engine.select_then_run_green",
+        "skills.engine.unknown_ref_rejected"
+      ],
+      "cases": [
+        "skills.engine.real_library_role_picks_output_contract",
+        "skills.engine.reload_picks_up_new_skill",
+        "skills.engine.select_then_run_finding",
+        "skills.engine.select_then_run_green",
+        "skills.engine.unknown_ref_rejected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/learned-blocks.test.mjs",
+      "scope": "skills/learned-blocks.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.learned.compose_filters_inactive",
+        "skills.learned.compose_groups_and_orders",
+        "skills.learned.compose_invalid_throws",
+        "skills.learned.draft_normalizers",
+        "skills.learned.engine_learned_duplicate_rejected",
+        "skills.learned.engine_reload_uses_provider",
+        "skills.learned.engine_select_learned_by_role_stage",
+        "skills.learned.loader_merges_and_rejects_duplicate"
+      ],
+      "cases": [
+        "skills.learned.compose_filters_inactive",
+        "skills.learned.compose_groups_and_orders",
+        "skills.learned.compose_invalid_throws",
+        "skills.learned.draft_normalizers",
+        "skills.learned.engine_learned_duplicate_rejected",
+        "skills.learned.engine_reload_uses_provider",
+        "skills.learned.engine_select_learned_by_role_stage",
+        "skills.learned.loader_merges_and_rejects_duplicate"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/loader.test.mjs",
+      "scope": "skills/loader.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.loader.builtins_present",
+        "skills.loader.daemon_folder_skill",
+        "skills.loader.duplicate_rejected",
+        "skills.loader.frontmatter_unclosed",
+        "skills.loader.real_library_loaded",
+        "skills.loader.real_roles_attached",
+        "skills.loader.reload_sees_change",
+        "skills.loader.resolve_forms",
+        "skills.loader.resolve_unknown",
+        "skills.loader.role_ref_unknown",
+        "skills.loader.skill_file_missing",
+        "skills.loader.title_missing"
+      ],
+      "cases": [
+        "skills.loader.builtins_present",
+        "skills.loader.daemon_folder_skill",
+        "skills.loader.duplicate_rejected",
+        "skills.loader.frontmatter_unclosed",
+        "skills.loader.real_library_loaded",
+        "skills.loader.real_roles_attached",
+        "skills.loader.reload_sees_change",
+        "skills.loader.resolve_forms",
+        "skills.loader.resolve_unknown",
+        "skills.loader.role_ref_unknown",
+        "skills.loader.skill_file_missing",
+        "skills.loader.title_missing"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/model.test.mjs",
+      "scope": "skills/model.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.model.defaults",
+        "skills.model.duplicate_free",
+        "skills.model.error_is_skill_error",
+        "skills.model.id_daemon_folder",
+        "skills.model.id_empty_rejected",
+        "skills.model.id_from_path",
+        "skills.model.id_garbage_rejected",
+        "skills.model.id_traversal_rejected",
+        "skills.model.id_uppercase_slug",
+        "skills.model.name_required",
+        "skills.model.progression_checked",
+        "skills.model.source_rejected",
+        "skills.model.triggers_normalized",
+        "skills.model.validators_checked"
+      ],
+      "cases": [
+        "skills.model.defaults",
+        "skills.model.duplicate_free",
+        "skills.model.error_is_skill_error",
+        "skills.model.id_daemon_folder",
+        "skills.model.id_empty_rejected",
+        "skills.model.id_from_path",
+        "skills.model.id_garbage_rejected",
+        "skills.model.id_traversal_rejected",
+        "skills.model.id_uppercase_slug",
+        "skills.model.name_required",
+        "skills.model.progression_checked",
+        "skills.model.source_rejected",
+        "skills.model.triggers_normalized",
+        "skills.model.validators_checked"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/one-engine.test.mjs",
+      "scope": "skills/one-engine.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.single.create_engine_only_in_factory_skills",
+        "skills.single.legacy_paths_gone",
+        "skills.single.legacy_roles_gone",
+        "skills.single.library_and_engine_present",
+        "skills.single.non_skill_domains_allowed",
+        "skills.single.one_definition_each",
+        "skills.single.only_skill_dirs",
+        "skills.single.skill_engine_file_fixture_detected",
+        "skills.single.skill_engine_files_forbidden"
+      ],
+      "cases": [
+        "skills.single.create_engine_only_in_factory_skills",
+        "skills.single.legacy_paths_gone",
+        "skills.single.legacy_roles_gone",
+        "skills.single.library_and_engine_present",
+        "skills.single.non_skill_domains_allowed",
+        "skills.single.one_definition_each",
+        "skills.single.only_skill_dirs",
+        "skills.single.skill_engine_file_fixture_detected",
+        "skills.single.skill_engine_files_forbidden"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/progression.test.mjs",
+      "scope": "skills/progression.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.progression.dedupe_skill_ids",
+        "skills.progression.existing_xp_accumulates",
+        "skills.progression.input_not_mutated",
+        "skills.progression.invalid_input_rejected",
+        "skills.progression.level_thresholds",
+        "skills.progression.level_up_values",
+        "skills.progression.other_roles_kept",
+        "skills.progression.role_level",
+        "skills.progression.skill_id_normalized",
+        "skills.progression.total_role_xp",
+        "skills.progression.unknown_status_rejected",
+        "skills.progression.xp_complete",
+        "skills.progression.xp_per_status",
+        "skills.progression.zero_xp_no_levelup"
+      ],
+      "cases": [
+        "skills.progression.dedupe_skill_ids",
+        "skills.progression.existing_xp_accumulates",
+        "skills.progression.input_not_mutated",
+        "skills.progression.invalid_input_rejected",
+        "skills.progression.level_thresholds",
+        "skills.progression.level_up_values",
+        "skills.progression.other_roles_kept",
+        "skills.progression.role_level",
+        "skills.progression.skill_id_normalized",
+        "skills.progression.total_role_xp",
+        "skills.progression.unknown_status_rejected",
+        "skills.progression.xp_complete",
+        "skills.progression.xp_per_status",
+        "skills.progression.zero_xp_no_levelup"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/run.test.mjs",
+      "scope": "skills/run.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.run.custom_missing",
+        "skills.run.custom_pass_and_fail",
+        "skills.run.good_output_ok",
+        "skills.run.invalid_output_reported",
+        "skills.run.multi_skill_aggregated",
+        "skills.run.non_empty_array",
+        "skills.run.one_of_rejected",
+        "skills.run.requires_fields_dotted",
+        "skills.run.requires_fields_missing",
+        "skills.run.types_known",
+        "skills.run.unknown_type_reported"
+      ],
+      "cases": [
+        "skills.run.custom_missing",
+        "skills.run.custom_pass_and_fail",
+        "skills.run.good_output_ok",
+        "skills.run.invalid_output_reported",
+        "skills.run.multi_skill_aggregated",
+        "skills.run.non_empty_array",
+        "skills.run.one_of_rejected",
+        "skills.run.requires_fields_dotted",
+        "skills.run.requires_fields_missing",
+        "skills.run.types_known",
+        "skills.run.unknown_type_reported"
+      ],
+      "meta": null
+    },
+    {
+      "file": "skills/select.test.mjs",
+      "scope": "skills/select.test.mjs",
+      "tier": "fast",
+      "required": [
+        "skills.select.cap_three",
+        "skills.select.invalid_max_rejected",
+        "skills.select.keyword_case_insensitive",
+        "skills.select.keyword_hit",
+        "skills.select.max_constant",
+        "skills.select.no_duplicates",
+        "skills.select.no_match_empty",
+        "skills.select.role_ordering",
+        "skills.select.stage_hit",
+        "skills.select.tie_break_id"
+      ],
+      "cases": [
+        "skills.select.cap_three",
+        "skills.select.invalid_max_rejected",
+        "skills.select.keyword_case_insensitive",
+        "skills.select.keyword_hit",
+        "skills.select.max_constant",
+        "skills.select.no_duplicates",
+        "skills.select.no_match_empty",
+        "skills.select.role_ordering",
+        "skills.select.stage_hit",
+        "skills.select.tie_break_id"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/api.test.mjs",
+      "scope": "ui/api.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.api.apply_encodes_id",
+        "ui.api.create_job_body",
+        "ui.api.create_mission_body",
+        "ui.api.create_mission_errors",
+        "ui.api.create_mission_invalid_response",
+        "ui.api.create_thread_body",
+        "ui.api.error_code_from_body",
+        "ui.api.events_after_query",
+        "ui.api.get_thread_encodes_id",
+        "ui.api.invalid_json_response_error",
+        "ui.api.list_threads_url",
+        "ui.api.no_token_header_when_empty",
+        "ui.api.non_json_error_status",
+        "ui.api.post_message_body",
+        "ui.api.snapshot_url",
+        "ui.api.thread_errors",
+        "ui.api.token_header",
+        "ui.cast.core_figures"
+      ],
+      "cases": [
+        "ui.api.apply_encodes_id",
+        "ui.api.create_job_body",
+        "ui.api.create_mission_body",
+        "ui.api.create_mission_errors",
+        "ui.api.create_mission_invalid_response",
+        "ui.api.create_thread_body",
+        "ui.api.error_code_from_body",
+        "ui.api.events_after_query",
+        "ui.api.get_thread_encodes_id",
+        "ui.api.invalid_json_response_error",
+        "ui.api.list_threads_url",
+        "ui.api.no_token_header_when_empty",
+        "ui.api.non_json_error_status",
+        "ui.api.post_message_body",
+        "ui.api.snapshot_url",
+        "ui.api.thread_errors",
+        "ui.api.token_header",
+        "ui.cast.core_figures"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/assets.test.mjs",
+      "scope": "ui/assets.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.assets.asset_paths_exist_and_safe",
+        "ui.assets.core_state_files_exist",
+        "ui.assets.fx_and_props_whitelist",
+        "ui.assets.licenses_and_attribution_exist",
+        "ui.assets.portrait_files_exist",
+        "ui.assets.role_mapping_and_fallbacks",
+        "ui.assets.rooms_props_fx_fonts_exist",
+        "ui.assets.situation_clock_and_storm",
+        "ui.assets.visual_state_mapping"
+      ],
+      "cases": [
+        "ui.assets.asset_paths_exist_and_safe",
+        "ui.assets.core_state_files_exist",
+        "ui.assets.fx_and_props_whitelist",
+        "ui.assets.licenses_and_attribution_exist",
+        "ui.assets.portrait_files_exist",
+        "ui.assets.role_mapping_and_fallbacks",
+        "ui.assets.rooms_props_fx_fonts_exist",
+        "ui.assets.situation_clock_and_storm",
+        "ui.assets.visual_state_mapping"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/cast.test.mjs",
+      "scope": "ui/cast.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.cast.core_names_match_cast",
+        "ui.cast.portrait_resolution_no_borrowing",
+        "ui.cast.role_name_lookup_fallbacks",
+        "ui.cast.role_options_cover_all_roles"
+      ],
+      "cases": [
+        "ui.cast.core_names_match_cast",
+        "ui.cast.portrait_resolution_no_borrowing",
+        "ui.cast.role_name_lookup_fallbacks",
+        "ui.cast.role_options_cover_all_roles"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/chat-followups.test.mjs",
+      "scope": "ui/chat-followups.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.followups.find_job_and_thread_badge",
+        "ui.followups.followups_blocked_and_finding",
+        "ui.followups.followups_done_from_contract",
+        "ui.followups.followups_partial_and_failed",
+        "ui.followups.no_followups_for_running_or_missing",
+        "ui.followups.outcome_states_and_honesty",
+        "ui.followups.running_is_not_terminal"
+      ],
+      "cases": [
+        "ui.followups.find_job_and_thread_badge",
+        "ui.followups.followups_blocked_and_finding",
+        "ui.followups.followups_done_from_contract",
+        "ui.followups.followups_partial_and_failed",
+        "ui.followups.no_followups_for_running_or_missing",
+        "ui.followups.outcome_states_and_honesty",
+        "ui.followups.running_is_not_terminal"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/chat-trace.test.mjs",
+      "scope": "ui/chat-trace.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.chat_trace.event_detail_correlation",
+        "ui.chat_trace.event_labels_evolution",
+        "ui.chat_trace.job_error_summary_attempts",
+        "ui.chat_trace.job_error_summary_empty",
+        "ui.chat_trace.job_error_summary_error",
+        "ui.chat_trace.message_job_reference",
+        "ui.chat_trace.message_job_reference_absent",
+        "ui.chat_trace.message_job_reference_unknown",
+        "ui.chat_trace.stage_job_selection"
+      ],
+      "cases": [
+        "ui.chat_trace.event_detail_correlation",
+        "ui.chat_trace.event_labels_evolution",
+        "ui.chat_trace.job_error_summary_attempts",
+        "ui.chat_trace.job_error_summary_empty",
+        "ui.chat_trace.job_error_summary_error",
+        "ui.chat_trace.message_job_reference",
+        "ui.chat_trace.message_job_reference_absent",
+        "ui.chat_trace.message_job_reference_unknown",
+        "ui.chat_trace.stage_job_selection"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/chat.test.mjs",
+      "scope": "ui/chat.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.chat.author_label_and_preview",
+        "ui.chat.error_messages_are_honest",
+        "ui.chat.figure_state_for_role",
+        "ui.chat.send_message_maps_api_error",
+        "ui.chat.send_message_rejects_invalid_response",
+        "ui.chat.send_message_rejects_invalid_without_api",
+        "ui.chat.send_message_success",
+        "ui.chat.start_thread_maps_api_error",
+        "ui.chat.start_thread_rejects_invalid_response",
+        "ui.chat.start_thread_rejects_invalid_without_api",
+        "ui.chat.start_thread_success",
+        "ui.chat.validate_message_text",
+        "ui.chat.validate_thread_input",
+        "ui.store.list_threads_copy_and_last_event",
+        "ui.store.thread_event_invalid_and_duplicate",
+        "ui.store.thread_message_missing_thread_resync"
+      ],
+      "cases": [
+        "ui.chat.author_label_and_preview",
+        "ui.chat.error_messages_are_honest",
+        "ui.chat.figure_state_for_role",
+        "ui.chat.send_message_maps_api_error",
+        "ui.chat.send_message_rejects_invalid_response",
+        "ui.chat.send_message_rejects_invalid_without_api",
+        "ui.chat.send_message_success",
+        "ui.chat.start_thread_maps_api_error",
+        "ui.chat.start_thread_rejects_invalid_response",
+        "ui.chat.start_thread_rejects_invalid_without_api",
+        "ui.chat.start_thread_success",
+        "ui.chat.validate_message_text",
+        "ui.chat.validate_thread_input",
+        "ui.store.list_threads_copy_and_last_event",
+        "ui.store.thread_event_invalid_and_duplicate",
+        "ui.store.thread_message_missing_thread_resync"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/cleanup.test.mjs",
+      "scope": "ui/cleanup.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.cleanup.dead_state_labels_removed",
+        "ui.cleanup.real_state_styles_kept"
+      ],
+      "cases": [
+        "ui.cleanup.dead_state_labels_removed",
+        "ui.cleanup.real_state_styles_kept"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/effort.test.mjs",
+      "scope": "ui/effort.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.effort.api_effort_and_evolution",
+        "ui.effort.event_labels_and_details",
+        "ui.effort.job_effort_and_loop_guard",
+        "ui.effort.mode_and_source_labels",
+        "ui.effort.normalize_effort_snapshot",
+        "ui.effort.profile_rows_and_timeout",
+        "ui.effort.save_effort_errors",
+        "ui.effort.save_effort_success",
+        "ui.effort.store_snapshot_effort",
+        "ui.effort.validate_mode"
+      ],
+      "cases": [
+        "ui.effort.api_effort_and_evolution",
+        "ui.effort.event_labels_and_details",
+        "ui.effort.job_effort_and_loop_guard",
+        "ui.effort.mode_and_source_labels",
+        "ui.effort.normalize_effort_snapshot",
+        "ui.effort.profile_rows_and_timeout",
+        "ui.effort.save_effort_errors",
+        "ui.effort.save_effort_success",
+        "ui.effort.store_snapshot_effort",
+        "ui.effort.validate_mode"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/evolution.test.mjs",
+      "scope": "ui/evolution.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.evolution.empty_and_invalid_inputs",
+        "ui.evolution.initial_selection",
+        "ui.evolution.no_keys_leak",
+        "ui.evolution.normalize_snapshot",
+        "ui.evolution.note_summary",
+        "ui.evolution.phase_summary",
+        "ui.evolution.provider_and_model_options",
+        "ui.evolution.provider_badges_and_counts",
+        "ui.evolution.status_and_source_labels",
+        "ui.evolution.timestamps_and_errors",
+        "ui.evolution.validate_selection"
+      ],
+      "cases": [
+        "ui.evolution.empty_and_invalid_inputs",
+        "ui.evolution.initial_selection",
+        "ui.evolution.no_keys_leak",
+        "ui.evolution.normalize_snapshot",
+        "ui.evolution.note_summary",
+        "ui.evolution.phase_summary",
+        "ui.evolution.provider_and_model_options",
+        "ui.evolution.provider_badges_and_counts",
+        "ui.evolution.status_and_source_labels",
+        "ui.evolution.timestamps_and_errors",
+        "ui.evolution.validate_selection"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/game-feel.test.mjs",
+      "scope": "ui/game-feel.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.game_feel.collect_event_badges_batch",
+        "ui.game_feel.figure_mood_label",
+        "ui.game_feel.job_state_badge",
+        "ui.game_feel.stage_event_badge_job",
+        "ui.game_feel.stage_event_badge_level_up",
+        "ui.game_feel.stage_event_badge_no_secrets",
+        "ui.game_feel.stage_event_badge_skill",
+        "ui.game_feel.stage_event_badge_unknown_null"
+      ],
+      "cases": [
+        "ui.game_feel.collect_event_badges_batch",
+        "ui.game_feel.figure_mood_label",
+        "ui.game_feel.job_state_badge",
+        "ui.game_feel.stage_event_badge_job",
+        "ui.game_feel.stage_event_badge_level_up",
+        "ui.game_feel.stage_event_badge_no_secrets",
+        "ui.game_feel.stage_event_badge_skill",
+        "ui.game_feel.stage_event_badge_unknown_null"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/graph.test.mjs",
+      "scope": "ui/graph.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.graph.counts_and_summary",
+        "ui.graph.edge_types_match_core",
+        "ui.graph.labels_and_details",
+        "ui.graph.layout_deterministic",
+        "ui.graph.no_invented_data",
+        "ui.graph.normalize_empty_and_invalid",
+        "ui.graph.normalize_nodes_and_edges",
+        "ui.graph.type_counts"
+      ],
+      "cases": [
+        "ui.graph.counts_and_summary",
+        "ui.graph.edge_types_match_core",
+        "ui.graph.labels_and_details",
+        "ui.graph.layout_deterministic",
+        "ui.graph.no_invented_data",
+        "ui.graph.normalize_empty_and_invalid",
+        "ui.graph.normalize_nodes_and_edges",
+        "ui.graph.type_counts"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/history.test.mjs",
+      "scope": "ui/history.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.history.keeps_retry_history_beyond_40_events",
+        "ui.history.mission_view_includes_retry_context",
+        "ui.history.mission_view_keeps_orphan_retry_event",
+        "ui.history.normalizes_persisted_retry_events",
+        "ui.history.snapshot_seeds_persisted_retry_history",
+        "ui.history.sse_retry_appears_live_and_survives_40_events"
+      ],
+      "cases": [
+        "ui.history.keeps_retry_history_beyond_40_events",
+        "ui.history.mission_view_includes_retry_context",
+        "ui.history.mission_view_keeps_orphan_retry_event",
+        "ui.history.normalizes_persisted_retry_events",
+        "ui.history.snapshot_seeds_persisted_retry_history",
+        "ui.history.sse_retry_appears_live_and_survives_40_events"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/honest-data.test.mjs",
+      "scope": "ui/honest-data.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.honest.event_display_known_catalog",
+        "ui.honest.event_display_no_key_values",
+        "ui.honest.event_display_unknown_honest",
+        "ui.honest.extra_progress_roles",
+        "ui.honest.figure_progress_empty",
+        "ui.honest.figure_progress_invalid_values",
+        "ui.honest.figure_progress_real",
+        "ui.honest.quest_goal_label"
+      ],
+      "cases": [
+        "ui.honest.event_display_known_catalog",
+        "ui.honest.event_display_no_key_values",
+        "ui.honest.event_display_unknown_honest",
+        "ui.honest.extra_progress_roles",
+        "ui.honest.figure_progress_empty",
+        "ui.honest.figure_progress_invalid_values",
+        "ui.honest.figure_progress_real",
+        "ui.honest.quest_goal_label"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/leitstand.test.mjs",
+      "scope": "ui/leitstand.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.leitstand.append_history_rejects_invalid",
+        "ui.leitstand.event_history_order_dedupe_limit",
+        "ui.leitstand.event_time",
+        "ui.leitstand.kpi_counts",
+        "ui.leitstand.labels_and_details",
+        "ui.leitstand.latest_job_for_role",
+        "ui.leitstand.list_events_copy",
+        "ui.leitstand.retry_event_detail",
+        "ui.leitstand.seed_events_keeps_cursor",
+        "ui.leitstand.store_events_and_snapshot",
+        "ui.leitstand.store_unknown_event_in_history"
+      ],
+      "cases": [
+        "ui.leitstand.append_history_rejects_invalid",
+        "ui.leitstand.event_history_order_dedupe_limit",
+        "ui.leitstand.event_time",
+        "ui.leitstand.kpi_counts",
+        "ui.leitstand.labels_and_details",
+        "ui.leitstand.latest_job_for_role",
+        "ui.leitstand.list_events_copy",
+        "ui.leitstand.retry_event_detail",
+        "ui.leitstand.seed_events_keeps_cursor",
+        "ui.leitstand.store_events_and_snapshot",
+        "ui.leitstand.store_unknown_event_in_history"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/missions.test.mjs",
+      "scope": "ui/missions.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.missions.api_create_posts_trimmed_goal",
+        "ui.missions.error_messages_are_honest",
+        "ui.missions.goal_validation_bounds",
+        "ui.missions.initial_and_snapshot_parse",
+        "ui.missions.job_assigned_flow_with_snapshot",
+        "ui.missions.job_assigned_requires_refresh",
+        "ui.missions.labels_and_job_refs",
+        "ui.missions.list_missions_copy",
+        "ui.missions.snapshot_replaces_and_defaults_empty",
+        "ui.missions.snapshot_sanitizes_and_dedupes",
+        "ui.missions.start_maps_api_error",
+        "ui.missions.start_rejects_invalid_response",
+        "ui.missions.start_rejects_invalid_without_api"
+      ],
+      "cases": [
+        "ui.missions.api_create_posts_trimmed_goal",
+        "ui.missions.error_messages_are_honest",
+        "ui.missions.goal_validation_bounds",
+        "ui.missions.initial_and_snapshot_parse",
+        "ui.missions.job_assigned_flow_with_snapshot",
+        "ui.missions.job_assigned_requires_refresh",
+        "ui.missions.labels_and_job_refs",
+        "ui.missions.list_missions_copy",
+        "ui.missions.snapshot_replaces_and_defaults_empty",
+        "ui.missions.snapshot_sanitizes_and_dedupes",
+        "ui.missions.start_maps_api_error",
+        "ui.missions.start_rejects_invalid_response",
+        "ui.missions.start_rejects_invalid_without_api"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/mobile.test.mjs",
+      "scope": "ui/mobile.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.mobile.reduced_motion_behavior",
+        "ui.mobile.schedule_raf",
+        "ui.mobile.scroll_selector",
+        "ui.mobile.scroll_target_desktop_noop",
+        "ui.mobile.scroll_target_missing_safe",
+        "ui.mobile.scroll_target_mobile",
+        "ui.mobile.width_guard"
+      ],
+      "cases": [
+        "ui.mobile.reduced_motion_behavior",
+        "ui.mobile.schedule_raf",
+        "ui.mobile.scroll_selector",
+        "ui.mobile.scroll_target_desktop_noop",
+        "ui.mobile.scroll_target_missing_safe",
+        "ui.mobile.scroll_target_mobile",
+        "ui.mobile.width_guard"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/sse.test.mjs",
+      "scope": "ui/sse.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.sse.comment_ping_ignored",
+        "ui.sse.incomplete_frame_kept",
+        "ui.sse.multiline_data",
+        "ui.sse.non_numeric_id_null",
+        "ui.sse.reset_clears_buffer",
+        "ui.sse.single_frame",
+        "ui.sse.split_chunks"
+      ],
+      "cases": [
+        "ui.sse.comment_ping_ignored",
+        "ui.sse.incomplete_frame_kept",
+        "ui.sse.multiline_data",
+        "ui.sse.non_numeric_id_null",
+        "ui.sse.reset_clears_buffer",
+        "ui.sse.single_frame",
+        "ui.sse.split_chunks"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/stage-cues.test.mjs",
+      "scope": "ui/stage-cues.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.stage_cues.burst_cap_and_live_window",
+        "ui.stage_cues.cue_frame_packet_and_pulse",
+        "ui.stage_cues.event_for_job_state_and_key",
+        "ui.stage_cues.event_specs_and_directions",
+        "ui.stage_cues.initial_seen_seq_ignores_history",
+        "ui.stage_cues.no_cue_for_unknown_event",
+        "ui.stage_cues.pending_waits_and_expires"
+      ],
+      "cases": [
+        "ui.stage_cues.burst_cap_and_live_window",
+        "ui.stage_cues.cue_frame_packet_and_pulse",
+        "ui.stage_cues.event_for_job_state_and_key",
+        "ui.stage_cues.event_specs_and_directions",
+        "ui.stage_cues.initial_seen_seq_ignores_history",
+        "ui.stage_cues.no_cue_for_unknown_event",
+        "ui.stage_cues.pending_waits_and_expires"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/stage-detail.test.mjs",
+      "scope": "ui/stage-detail.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.stage_detail.focus_cycle_backward",
+        "ui.stage_detail.focus_cycle_forward",
+        "ui.stage_detail.focusable_filter",
+        "ui.stage_detail.key_actions",
+        "ui.stage_detail.selector_covers_controls"
+      ],
+      "cases": [
+        "ui.stage_detail.focus_cycle_backward",
+        "ui.stage_detail.focus_cycle_forward",
+        "ui.stage_detail.focusable_filter",
+        "ui.stage_detail.key_actions",
+        "ui.stage_detail.selector_covers_controls"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/stage-idle.test.mjs",
+      "scope": "ui/stage-idle.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.stage_idle.ambient_fight_walk_lunge_hit",
+        "ui.stage_idle.ambient_talk_bubble_between_roles",
+        "ui.stage_idle.ambient_without_edge_has_no_bug",
+        "ui.stage_idle.idle_story_and_busy_gate",
+        "ui.stage_idle.source_has_no_endless_flow_or_dom_measure"
+      ],
+      "cases": [
+        "ui.stage_idle.ambient_fight_walk_lunge_hit",
+        "ui.stage_idle.ambient_talk_bubble_between_roles",
+        "ui.stage_idle.ambient_without_edge_has_no_bug",
+        "ui.stage_idle.idle_story_and_busy_gate",
+        "ui.stage_idle.source_has_no_endless_flow_or_dom_measure"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/stage-motion.test.mjs",
+      "scope": "ui/stage-motion.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.stage_motion.edge_seed_independent_of_order",
+        "ui.stage_motion.layout_height_fixed",
+        "ui.stage_motion.layout_slots_stable",
+        "ui.stage_motion.reshape_keeps_seed_and_moves_curve",
+        "ui.stage_motion.retarget_chain_spawns_at_known_ancestor",
+        "ui.stage_motion.retarget_new_node_spawns_at_parent",
+        "ui.stage_motion.step_converges_without_jump",
+        "ui.stage_motion.webgl_state_colors"
+      ],
+      "cases": [
+        "ui.stage_motion.edge_seed_independent_of_order",
+        "ui.stage_motion.layout_height_fixed",
+        "ui.stage_motion.layout_slots_stable",
+        "ui.stage_motion.reshape_keeps_seed_and_moves_curve",
+        "ui.stage_motion.retarget_chain_spawns_at_known_ancestor",
+        "ui.stage_motion.retarget_new_node_spawns_at_parent",
+        "ui.stage_motion.step_converges_without_jump",
+        "ui.stage_motion.webgl_state_colors"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/store.test.mjs",
+      "scope": "ui/store.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.store.connected_flag",
+        "ui.store.delivery_applied_event_fields",
+        "ui.store.delivery_applied_refreshes_and_persists",
+        "ui.store.delivery_loot_lifecycle",
+        "ui.store.duplicate_ignored",
+        "ui.store.event_applies_in_order",
+        "ui.store.event_state_from_payload",
+        "ui.store.gap_requires_resync",
+        "ui.store.initial_state",
+        "ui.store.malformed_event_counted",
+        "ui.store.needs_refresh_after_delivery",
+        "ui.store.resync_clears_gap",
+        "ui.store.skill_progress_updates_figure",
+        "ui.store.snapshot_applies_persisted_state",
+        "ui.store.snapshot_builds_state",
+        "ui.store.snapshot_keeps_report_evidence",
+        "ui.store.snapshot_threads_normalized",
+        "ui.store.thread_created_event",
+        "ui.store.thread_message_event",
+        "ui.store.unknown_event_counted"
+      ],
+      "cases": [
+        "ui.store.connected_flag",
+        "ui.store.delivery_applied_event_fields",
+        "ui.store.delivery_applied_refreshes_and_persists",
+        "ui.store.delivery_loot_lifecycle",
+        "ui.store.duplicate_ignored",
+        "ui.store.event_applies_in_order",
+        "ui.store.event_state_from_payload",
+        "ui.store.gap_requires_resync",
+        "ui.store.initial_state",
+        "ui.store.malformed_event_counted",
+        "ui.store.needs_refresh_after_delivery",
+        "ui.store.resync_clears_gap",
+        "ui.store.skill_progress_updates_figure",
+        "ui.store.snapshot_applies_persisted_state",
+        "ui.store.snapshot_builds_state",
+        "ui.store.snapshot_keeps_report_evidence",
+        "ui.store.snapshot_threads_normalized",
+        "ui.store.thread_created_event",
+        "ui.store.thread_message_event",
+        "ui.store.unknown_event_counted"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/stream-events.test.mjs",
+      "scope": "ui/stream-events.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.stream.api_get_graph",
+        "ui.stream.catalog_neutral_events_no_skip",
+        "ui.stream.coalesce_cancel_blocks_trailing",
+        "ui.stream.coalesce_error_does_not_break",
+        "ui.stream.coalesce_many_events_one_trailing",
+        "ui.stream.coalesce_single_trailing",
+        "ui.stream.evolution_events_no_skip",
+        "ui.stream.snapshot_graph_preserved"
+      ],
+      "cases": [
+        "ui.stream.api_get_graph",
+        "ui.stream.catalog_neutral_events_no_skip",
+        "ui.stream.coalesce_cancel_blocks_trailing",
+        "ui.stream.coalesce_error_does_not_break",
+        "ui.stream.coalesce_many_events_one_trailing",
+        "ui.stream.coalesce_single_trailing",
+        "ui.stream.evolution_events_no_skip",
+        "ui.stream.snapshot_graph_preserved"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/trace-polish.test.mjs",
+      "scope": "ui/trace-polish.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.trace_polish.event_correlation",
+        "ui.trace_polish.event_correlation_missing",
+        "ui.trace_polish.graph_error_from_notice",
+        "ui.trace_polish.notice_retryable",
+        "ui.trace_polish.notice_tone_error",
+        "ui.trace_polish.notice_tone_info",
+        "ui.trace_polish.rail_threads_visibility"
+      ],
+      "cases": [
+        "ui.trace_polish.event_correlation",
+        "ui.trace_polish.event_correlation_missing",
+        "ui.trace_polish.graph_error_from_notice",
+        "ui.trace_polish.notice_retryable",
+        "ui.trace_polish.notice_tone_error",
+        "ui.trace_polish.notice_tone_info",
+        "ui.trace_polish.rail_threads_visibility"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/workspaces.test.mjs",
+      "scope": "ui/workspaces.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.workspaces.api_events_and_list",
+        "ui.workspaces.api_job_workspace",
+        "ui.workspaces.api_manage_workspaces",
+        "ui.workspaces.api_mission_workspace",
+        "ui.workspaces.api_snapshot_workspace",
+        "ui.workspaces.error_messages_honest",
+        "ui.workspaces.latest_guard",
+        "ui.workspaces.location_sanitized",
+        "ui.workspaces.name_validation",
+        "ui.workspaces.parse_list_sanitizes",
+        "ui.workspaces.query_builder",
+        "ui.workspaces.selection_normalized",
+        "ui.workspaces.start_mission_errors_honest",
+        "ui.workspaces.start_mission_passthrough"
+      ],
+      "cases": [
+        "ui.workspaces.api_events_and_list",
+        "ui.workspaces.api_job_workspace",
+        "ui.workspaces.api_manage_workspaces",
+        "ui.workspaces.api_mission_workspace",
+        "ui.workspaces.api_snapshot_workspace",
+        "ui.workspaces.error_messages_honest",
+        "ui.workspaces.latest_guard",
+        "ui.workspaces.location_sanitized",
+        "ui.workspaces.name_validation",
+        "ui.workspaces.parse_list_sanitizes",
+        "ui.workspaces.query_builder",
+        "ui.workspaces.selection_normalized",
+        "ui.workspaces.start_mission_errors_honest",
+        "ui.workspaces.start_mission_passthrough"
+      ],
+      "meta": null
+    }
+  ],
+  "manifests": [
+    {
+      "manifest": "api.json",
+      "mutants": 19,
+      "scopes": [
+        "api"
+      ],
+      "targets": [
+        "factory/api/auth.mjs",
+        "factory/api/http.mjs",
+        "factory/api/route-helpers.mjs",
+        "factory/api/routes.mjs",
+        "factory/api/server.mjs",
+        "factory/api/sse.mjs"
+      ]
+    },
+    {
+      "manifest": "cli.json",
+      "mutants": 6,
+      "scopes": [
+        "cli"
+      ],
+      "targets": [
+        "factory/cli/mission.mjs"
+      ]
+    },
+    {
+      "manifest": "core.json",
+      "mutants": 23,
+      "scopes": [
+        "core",
+        "core/events.test.mjs"
+      ],
+      "targets": [
+        "factory/contracts/output.json",
+        "factory/core/contract.mjs",
+        "factory/core/events.mjs",
+        "factory/core/paths.mjs",
+        "factory/core/status.mjs"
+      ]
+    },
+    {
+      "manifest": "delivery.json",
+      "mutants": 15,
+      "scopes": [
+        "delivery"
+      ],
+      "targets": [
+        "factory/delivery/apply.mjs",
+        "factory/delivery/deliverable.mjs",
+        "factory/delivery/fs-apply.mjs",
+        "factory/delivery/report.mjs",
+        "factory/delivery/udiff.mjs"
+      ]
+    },
+    {
+      "manifest": "devtools.json",
+      "mutants": 12,
+      "scopes": [
+        "devtools",
+        "devtools/mutation-gate.test.mjs"
+      ],
+      "targets": [
+        "devtools/gates/commit-gate.mjs",
+        "devtools/gates/message-gate.mjs",
+        "devtools/gates/mutation-gate.mjs"
+      ]
+    },
+    {
+      "manifest": "effort.json",
+      "mutants": 19,
+      "scopes": [
+        "api/effort.test.mjs",
+        "runtime/effort.test.mjs"
+      ],
+      "targets": [
+        "factory/api/effort.mjs",
+        "factory/api/routes.mjs",
+        "factory/runtime/effort.mjs",
+        "factory/runtime/loop-guard.mjs",
+        "factory/runtime/run-control.mjs",
+        "factory/runtime/service.mjs"
+      ]
+    },
+    {
+      "manifest": "events.json",
+      "mutants": 5,
+      "scopes": [
+        "events"
+      ],
+      "targets": [
+        "factory/events/log.mjs"
+      ]
+    },
+    {
+      "manifest": "evolution-prompts.json",
+      "mutants": 12,
+      "scopes": [
+        "evolution/prompts.test.mjs",
+        "skills/learned-blocks.test.mjs"
+      ],
+      "targets": [
+        "factory/evolution/blocks.mjs",
+        "factory/evolution/prompts.mjs",
+        "factory/skills/blocks.mjs",
+        "factory/skills/index.mjs",
+        "factory/skills/loader.mjs",
+        "factory/skills/select.mjs"
+      ]
+    },
+    {
+      "manifest": "evolution-routine.json",
+      "mutants": 11,
+      "scopes": [
+        "api/evolution.test.mjs",
+        "core/events.test.mjs",
+        "runtime/evolution.test.mjs"
+      ],
+      "targets": [
+        "factory/api/evolution.mjs",
+        "factory/core/events.mjs",
+        "factory/evolution/evidence.mjs",
+        "factory/evolution/routine.mjs",
+        "factory/evolution/service.mjs",
+        "factory/runtime/service.mjs",
+        "factory/runtime/turn.mjs"
+      ]
+    },
+    {
+      "manifest": "evolution-store.json",
+      "mutants": 10,
+      "scopes": [
+        "runtime/evolution-store.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/evolution-store.mjs"
+      ]
+    },
+    {
+      "manifest": "graph.json",
+      "mutants": 10,
+      "scopes": [
+        "core/graph.test.mjs"
+      ],
+      "targets": [
+        "factory/core/graph.mjs"
+      ]
+    },
+    {
+      "manifest": "key-pool.json",
+      "mutants": 11,
+      "scopes": [
+        "runtime/key-pool.test.mjs"
+      ],
+      "targets": [
+        "factory/evolution/routine.mjs",
+        "factory/runtime/key-pool.mjs",
+        "factory/runtime/routing.mjs",
+        "factory/runtime/service.mjs"
+      ]
+    },
+    {
+      "manifest": "keys.json",
+      "mutants": 26,
+      "scopes": [
+        "core/config.test.mjs",
+        "core/keys.test.mjs"
+      ],
+      "targets": [
+        "factory/core/config.mjs",
+        "factory/core/keys.mjs"
+      ]
+    },
+    {
+      "manifest": "llm.json",
+      "mutants": 5,
+      "scopes": [
+        "runtime/llm-client.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/llm-client.mjs"
+      ]
+    },
+    {
+      "manifest": "loops.json",
+      "mutants": 6,
+      "scopes": [
+        "runtime/loops.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/loop-guard.mjs",
+        "factory/runtime/service.mjs"
+      ]
+    },
+    {
+      "manifest": "migration-register.json",
+      "mutants": 13,
+      "scopes": [
+        "devtools"
+      ],
+      "targets": [
+        "devtools/gates/migration-register-gate.mjs",
+        "devtools/migration/register.mjs"
+      ]
+    },
+    {
+      "manifest": "mission-retry.json",
+      "mutants": 14,
+      "scopes": [
+        "core/graph.test.mjs",
+        "runtime/mission-retry.test.mjs",
+        "ui/leitstand.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/leitstand.mjs",
+        "factory/core/graph.mjs",
+        "factory/runtime/errors.mjs",
+        "factory/runtime/llm-client.mjs",
+        "factory/runtime/mission-retry.mjs",
+        "factory/runtime/service.mjs",
+        "factory/runtime/turn.mjs"
+      ]
+    },
+    {
+      "manifest": "missions.json",
+      "mutants": 20,
+      "scopes": [
+        "api/missions.test.mjs",
+        "runtime/missions.test.mjs",
+        "runtime/store.test.mjs"
+      ],
+      "targets": [
+        "factory/api/missions.mjs",
+        "factory/api/routes.mjs",
+        "factory/runtime/missions.mjs",
+        "factory/runtime/store.mjs"
+      ]
+    },
+    {
+      "manifest": "provider-models.json",
+      "mutants": 8,
+      "scopes": [
+        "runtime/provider-models.test.mjs"
+      ],
+      "targets": [
+        "factory/providers/index.json"
+      ]
+    },
+    {
+      "manifest": "runner.json",
+      "mutants": 5,
+      "scopes": [
+        "meta"
+      ],
+      "targets": [
+        "tests/run.mjs"
+      ]
+    },
+    {
+      "manifest": "runtime.json",
+      "mutants": 108,
+      "scopes": [
+        "runtime",
+        "runtime/chat-hardening.test.mjs",
+        "runtime/chat.test.mjs",
+        "runtime/service-workspaces.test.mjs",
+        "runtime/store-schema.test.mjs",
+        "runtime/threads.test.mjs"
+      ],
+      "targets": [
+        "factory/providers/index.json",
+        "factory/runtime/apply-target.mjs",
+        "factory/runtime/chat-service.mjs",
+        "factory/runtime/chat.mjs",
+        "factory/runtime/llm-client.mjs",
+        "factory/runtime/missions.mjs",
+        "factory/runtime/providers.mjs",
+        "factory/runtime/routing.mjs",
+        "factory/runtime/service-apply.mjs",
+        "factory/runtime/service.mjs",
+        "factory/runtime/store-schema.mjs",
+        "factory/runtime/store.mjs",
+        "factory/runtime/thread-store.mjs",
+        "factory/runtime/tools.mjs",
+        "factory/runtime/turn.mjs",
+        "factory/runtime/workspace.mjs"
+      ]
+    },
+    {
+      "manifest": "skills.json",
+      "mutants": 24,
+      "scopes": [
+        "skills",
+        "skills/progression.test.mjs"
+      ],
+      "targets": [
+        "factory/skill/adversarial-review.md",
+        "factory/skill/output-contract.md",
+        "factory/skill/unified-diff.md",
+        "factory/skills/index.mjs",
+        "factory/skills/loader.mjs",
+        "factory/skills/model.mjs",
+        "factory/skills/progression.mjs",
+        "factory/skills/run.mjs",
+        "factory/skills/select.mjs"
+      ]
+    },
+    {
+      "manifest": "test-catalog.json",
+      "mutants": 3,
+      "scopes": [
+        "devtools/test-catalog.test.mjs"
+      ],
+      "targets": [
+        "devtools/catalog/build-catalog.mjs",
+        "devtools/catalog/render.mjs"
+      ]
+    },
+    {
+      "manifest": "threads.json",
+      "mutants": 20,
+      "scopes": [
+        "api/threads.test.mjs"
+      ],
+      "targets": [
+        "factory/api/routes.mjs",
+        "factory/api/threads.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-assets.json",
+      "mutants": 24,
+      "scopes": [
+        "ui/assets.test.mjs"
+      ],
+      "targets": [
+        "factory/app/assetMap.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-chat-trace.json",
+      "mutants": 10,
+      "scopes": [
+        "ui/chat-trace.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/leitstand.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-effort.json",
+      "mutants": 12,
+      "scopes": [
+        "ui/effort.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/api.mjs",
+        "factory/app/client/effort.mjs",
+        "factory/app/client/leitstand.mjs",
+        "factory/app/client/store.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-evolution.json",
+      "mutants": 13,
+      "scopes": [
+        "ui/evolution.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/evolution.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-game-feel.json",
+      "mutants": 15,
+      "scopes": [
+        "ui/game-feel.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/game-feel.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-graph.json",
+      "mutants": 20,
+      "scopes": [
+        "ui/graph.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/graph.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-history.json",
+      "mutants": 9,
+      "scopes": [
+        "api/snapshot-retry.test.mjs",
+        "ui/history.test.mjs"
+      ],
+      "targets": [
+        "factory/api/routes.mjs",
+        "factory/app/client/history.mjs",
+        "factory/app/client/store.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-honest.json",
+      "mutants": 10,
+      "scopes": [
+        "ui/honest-data.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/honest.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-missions.json",
+      "mutants": 27,
+      "scopes": [
+        "ui/missions.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/api.mjs",
+        "factory/app/client/missions.mjs",
+        "factory/app/client/store.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-mobile.json",
+      "mutants": 8,
+      "scopes": [
+        "ui/mobile.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/mobile.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-stage-detail.json",
+      "mutants": 7,
+      "scopes": [
+        "ui/stage-detail.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/overlay.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-stream.json",
+      "mutants": 7,
+      "scopes": [
+        "ui/stream-events.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/api.mjs",
+        "factory/app/client/sse.mjs",
+        "factory/app/client/store.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-threads.json",
+      "mutants": 60,
+      "scopes": [
+        "ui",
+        "ui/api.test.mjs",
+        "ui/chat.test.mjs",
+        "ui/leitstand.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/api.mjs",
+        "factory/app/client/chat.mjs",
+        "factory/app/client/leitstand.mjs",
+        "factory/app/client/store.mjs",
+        "factory/app/client/threads.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-trace-polish.json",
+      "mutants": 11,
+      "scopes": [
+        "ui/trace-polish.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/trace.mjs"
+      ]
+    },
+    {
+      "manifest": "ui.json",
+      "mutants": 18,
+      "scopes": [
+        "ui"
+      ],
+      "targets": [
+        "factory/app/client/api.mjs",
+        "factory/app/client/sse.mjs",
+        "factory/app/client/store.mjs"
+      ]
+    },
+    {
+      "manifest": "workspaces-api.json",
+      "mutants": 7,
+      "scopes": [
+        "api/workspaces.test.mjs"
+      ],
+      "targets": [
+        "factory/api/routes.mjs",
+        "factory/api/workspaces.mjs"
+      ]
+    },
+    {
+      "manifest": "workspaces-managed.json",
+      "mutants": 8,
+      "scopes": [
+        "api/workspaces-managed.test.mjs",
+        "core/factory-home.test.mjs",
+        "runtime/workspaces-managed.test.mjs"
+      ],
+      "targets": [
+        "factory/api/workspaces.mjs",
+        "factory/core/factory-home.mjs",
+        "factory/runtime/store-router.mjs",
+        "factory/runtime/workspaces.mjs"
+      ]
+    },
+    {
+      "manifest": "workspaces-runtime.json",
+      "mutants": 12,
+      "scopes": [
+        "runtime/workspaces-hardening.test.mjs",
+        "runtime/workspaces.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/store-router.mjs",
+        "factory/runtime/workspaces.mjs"
+      ]
+    },
+    {
+      "manifest": "workspaces-service.json",
+      "mutants": 10,
+      "scopes": [
+        "runtime/service-workspaces.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/service-apply.mjs",
+        "factory/runtime/service-workspaces.mjs",
+        "factory/runtime/service.mjs"
+      ]
+    },
+    {
+      "manifest": "workspaces-store.json",
+      "mutants": 6,
+      "scopes": [
+        "runtime/store-schema.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/store-schema.mjs"
+      ]
+    },
+    {
+      "manifest": "workspaces-ui.json",
+      "mutants": 12,
+      "scopes": [
+        "ui/workspaces.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/api.mjs",
+        "factory/app/client/missions.mjs",
+        "factory/app/client/workspaces.mjs"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "file": "factory/api/auth.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/contracts.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/effort.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/evolution.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/http.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/main.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Prozess-Einstieg des Daemons; Module werden direkt getestet.",
+      "owner": "runtime"
+    },
+    {
+      "file": "factory/api/missions.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/route-helpers.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/routes.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/server.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/sse.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/static.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/threads.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/workspaces.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/App.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/ChatEffort.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/ChatFollowUps.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/ChatView.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/EventStream.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/EvolutionView.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/GameStage.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/MissionHistory.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/MissionsView.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/NoticeBar.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/SideRail.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageDetail.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageDetailSpuren.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageGraph.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageIdleStory.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageNodes.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/TopBar.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/WorkspaceManager.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/WorkspaceSelect.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/assetMap.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/cast.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/chat-rail.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/chat.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/client/api.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/chat-followups.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/chat.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/effort.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/evolution.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/game-feel.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/graph.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/history.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/honest.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/idle-story.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/leitstand.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/missions.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/mobile.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/overlay.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/sse.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-cues.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-dom.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/client/stage-graph.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-idle.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-motion.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-webgl.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/store.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/threads.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/trace.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/use-workspace-admin.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/client/workspaces.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/evolution.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/history.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/main.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/mobile.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/stage-detail.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/stage-graph.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/style.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/theme.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/useStageDirector.js",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/views.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/workspace-manager.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/cli/mission.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/config.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/contract.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/events.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/factory-home.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/graph.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/keys.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/paths.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/status.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/delivery/apply.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/delivery/deliverable.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/delivery/fs-apply.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/delivery/report.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/delivery/udiff.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/events/index.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Barrel-Export; Tests importieren die Module direkt.",
+      "owner": "runtime"
+    },
+    {
+      "file": "factory/events/log.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/blocks.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/evidence.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/prompts.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/routine.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/service.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/apply-target.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/chat-service.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/chat.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/contract-snapshots.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/effort.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/errors.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/evolution-store.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/index.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Barrel-Export; Tests importieren die Module direkt.",
+      "owner": "runtime"
+    },
+    {
+      "file": "factory/runtime/key-pool.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/llm-client.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/loop-guard.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/mission-retry.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/missions.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/orchestrator.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/providers.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/routing.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/run-control.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/service-apply.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/service-workspaces.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/service.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/store-router.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/store-schema.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/store.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/thread-store.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/tools.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/turn.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/workspace.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/workspaces.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/blocks.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/builtins.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/index.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/loader.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/model.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/progression.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/run.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/skills/select.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    }
+  ]
+}

@@ -110,8 +110,11 @@ export function createWorkspaceRegistry({
 
   if (file !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true })
   const db = new DatabaseSync(file)
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 5000;')
-  db.exec(SCHEMA)
+  try { db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 5000;' + SCHEMA) } catch (error) {
+    // Kein offenes SQLite-Handle zuruecklassen, sonst blockiert Windows das Aufraeumen.
+    try { db.close() } catch { /* urspruenglicher Fehler bleibt sichtbar */ }
+    throw error
+  }
   const sql = {
     all: db.prepare('SELECT id, label, root, read_only, source FROM workspaces ORDER BY id ASC'),
     get: db.prepare('SELECT id, label, root, read_only, source FROM workspaces WHERE id = ?'),

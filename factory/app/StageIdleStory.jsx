@@ -1,19 +1,32 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { roleName } from './cast.mjs'
 import { figureImageFor } from './assetMap.mjs'
-import { idleStoryFor } from './client/idle-story.mjs'
+import { idleStoryFor, isStageIdle, STORY_BEAT_MS } from './client/idle-story.mjs'
 
 // Leerlauf-Erzaehlung: reine Unterhaltung, sichtbar als Pausenlager markiert.
 // Sie behauptet keine echten Events und keinen Fortschritt; sie schaltet sich
-// aus, sobald ein Job arbeitet.
+// aus, sobald ein Job arbeitet. Der Timer weckt nur zum naechsten Takt, nicht
+// dauerhaft alle 500 ms.
 export function useIdleStory(jobs) {
+  const idle = isStageIdle(jobs)
   const [elapsed, setElapsed] = useState(0)
   useEffect(() => {
+    if (!idle) return undefined
     const start = performance.now()
-    const timer = setInterval(() => setElapsed(performance.now() - start), 500)
-    return () => clearInterval(timer)
-  }, [])
-  return idleStoryFor(jobs, elapsed)
+    let timer = 0
+    const schedule = () => {
+      const since = performance.now() - start
+      const rest = STORY_BEAT_MS - (since % STORY_BEAT_MS)
+      timer = setTimeout(() => {
+        setElapsed(performance.now() - start)
+        schedule()
+      }, Math.max(16, rest + 12))
+    }
+    setElapsed(0)
+    schedule()
+    return () => clearTimeout(timer)
+  }, [idle])
+  return useMemo(() => (idle ? idleStoryFor([], elapsed) : null), [idle, elapsed])
 }
 
 export function StageIdleStory({ story }) {

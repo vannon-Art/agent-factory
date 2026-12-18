@@ -1,6 +1,26 @@
 # Testgate — Runner, Pflichtfälle, Mutationen, LOC-Cap, Nachrichten, CI
 
-Stand: 18.12.2026, Branch `sammel`, Code-Baseline `5e6951a`, Phase E1 Evolution-Grundlage plus M0 Bezug/Register, F2 Chat/Threads + Leitstand-Spielbühne und Discovery-Baseline (`origin/main` `332b5d9` bleibt unberührt). Die E1-Ergebnisse stehen in Abschnitt 8; M0-, F2-, F1- und Batch-3/4-Läufe sind dort ausdrücklich als Historie geführt. **Discovery-Befund (18.12.2026):** Der lokale Windows-Lauf von `node tests/run.mjs --json` im sauberen Checkout ergab 71 Dateien, 781 Fälle: 778 grün, 3 rot (`core.config.path_override`, `core.keys.override_path`, `runtime.store_schema.future_version_rejected`), 0 Timeouts; der volle Windows-Mutationslauf brach an der roten Baseline der Scopes `core` und `runtime` ab (0 Mutanten) und ist kein gültiger Beleg. Die historische Linux-Zahl 71 Dateien/781 Fälle grün bzw. 523/523 Mutanten bleibt Historie und wurde auf Windows nicht als grün bestätigt. Details: [docs/discovery/PHASE1_BERICHT.md](discovery/PHASE1_BERICHT.md). Ein Push oder CI-Lauf für E1, M0, F2 oder die Discovery ist hier nicht behauptet.
+<!-- testkatalog:start -->
+Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
+
+- Testdateien: 99 (fast: 79, hard: 20)
+- Faelle: 994, Pflichtfaelle: 970
+- Mutation: 45 Manifeste, 711 Mutanten, 62 Scopes
+- Produktdateien: 131, erreichbar: 94, begruendet ausgenommen: 37
+- Details: docs/TESTKATALOG.md
+<!-- testkatalog:end -->
+
+Stand: 18.12.2026, Branch `sammel`, Code-Baseline `5e6951a`, Phase E1 Evolution-Grundlage plus M0 Bezug/Register, F2 Chat/Threads + Leitstand-Spielbühne und Discovery-Baseline (`origin/main` `332b5d9` bleibt unberührt). Die E1-Ergebnisse stehen in Abschnitt 8; M0-, F2-, F1- und Batch-3/4-Läufe sind dort ausdrücklich als Historie geführt. **Discovery-Befund (18.12.2026, historischer Schnappschuss):** Der lokale Windows-Lauf von `node tests/run.mjs --json` im sauberen Checkout ergab 71 Dateien, 781 Fälle: 778 grün, 3 rot (`core.config.path_override`, `core.keys.override_path`, `runtime.store_schema.future_version_rejected`), 0 Timeouts; der volle Windows-Mutationslauf brach an der roten Baseline der Scopes `core` und `runtime` ab (0 Mutanten) und ist kein gültiger Beleg. Die historische Linux-Zahl 71 Dateien/781 Fälle grün bzw. 523/523 Mutanten bleibt Historie und wurde auf Windows nicht als grün bestätigt. Details: [docs/discovery/PHASE1_BERICHT.md](discovery/PHASE1_BERICHT.md). Ein Push oder CI-Lauf für E1, M0, F2 oder die Discovery ist hier nicht behauptet.
+
+## 0. Geteilte Testlinie (18.12.2026)
+
+Die Marker oben und der [Testkatalog](TESTKATALOG.md) sind die einzige Wahrheit fuer aktuelle Zahlen; die Abschnitte unten sind Historie und werden nicht mehr von Hand nachgezaehlt.
+
+- **Tiers:** `tests/test-schema.json` teilt jede Testdatei in genau eine Liste: `fast` (79 Dateien) oder `hard` (20 Dateien). `npm run test:fast` faehrt nur `fast` (Windows lokal rund 16 s gemessen), `npm test` faehrt alles. Eine neue Testdatei ohne Tier macht den Lauf rot; `--tier fast|hard|all` gilt lokal und in CI gleich.
+- **Katalog:** `node devtools/catalog/catalog-gate.mjs --write` erzeugt `docs/TESTKATALOG.md`, `docs/testkatalog.json` und die Marker in AGENTS/TESTGATE aus einem Sammellauf (`tests/run.mjs --list --json`, fuehrt keine Faelle aus), den Manifesten und dem Importgraphen. `npm run gate:catalog` prueft Bytegleichheit; Produktdateien muessen erreichbar oder in `devtools/test-coverage-exempt.json` mit Grund und Owner begruendet sein.
+- **Lokal vs. CI:** `quick` faehrt auf Ubuntu und Windows dieselben schnellen Schritte (Tests, Migration, LOC, Katalog, UI-Build). Die harten Mutanten laufen als 8er-Matrix mit `--shard i/8` und Aggregat, das die erwartete Menge aus den Manifesten ableitet. Browser-E2E ist ein eigener Ubuntu-Job. Push-Laeufe auf `sammel` werden nicht abgebrochen; nur PR-Laeufe duerfen sich gegenseitig ersetzen.
+- **Watcher:** `.github/workflows/watch.yml` legt bei roten Gate-Laeufen auf `sammel`/`main` ein Issue an, kommentiert Folgefehler und schliesst es beim naechsten gruenen Lauf. `workflow_run` greift erst, sobald die Datei auf dem Default-Branch (`main`) liegt; bis dahin ist der Waechter lokal/auf `sammel` nur vorbereitet.
+- **Paritaet:** Pfadtests nutzen echte Host-Roots, SQLite-Handles werden bei Schemafehlern geschlossen, Verzeichnis-Links laufen unter Windows als Junction, das Mutations-Gate normalisiert CRLF vor dem `find`-Vergleich und die Node-Version kommt aus `.node-version`.
 
 ## 1. Test-Runner: `npm test` = `node tests/run.mjs`
 

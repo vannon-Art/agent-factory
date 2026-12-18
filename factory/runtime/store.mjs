@@ -62,7 +62,13 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
   if (typeof file !== 'string' || !file.trim()) throw new RuntimeError('store_invalid', 'Store-Datei fehlt')
   if (file !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true })
   const db = new DatabaseSync(file)
-  applyStoreSchema(db)
+  try {
+    applyStoreSchema(db)
+  } catch (error) {
+    // Windows sperrt die Datei, solange das Handle offen ist; erst schliessen, dann werfen.
+    try { db.close() } catch { /* urspruenglicher Fehler bleibt sichtbar */ }
+    throw error
+  }
   const clock = (value) => (isInt(value) ? value : now())
   const threads = createThreadStore({ db, clock })
   const evolution = createEvolutionStore({ db, clock })

@@ -31,15 +31,15 @@
     {
       "id": "workspaces-managed.folder_delete_unprotected",
       "file": "factory/runtime/workspaces.mjs",
-      "find": "    if (entry.source === 'folder') {\n      fail('workspace_protected', 'Ordner im Workspace-Verzeichnis gehoert dem Nutzer')\n    }",
-      "replace": "    if (false) {",
+      "find": "    if (entry.source === 'folder') {",
+      "replace": "    if (false && entry.source === 'folder') {",
       "scope": "runtime/workspaces-managed.test.mjs"
     },
     {
       "id": "workspaces-managed.readonly_protection_removed",
       "file": "factory/runtime/store-router.mjs",
-      "find": "    if (entry.managed === true && entry.readOnly === true) {\n      throw new RuntimeError('workspace_protected', 'Schreibgeschuetzter verwalteter Workspace bleibt geschuetzt')\n    }",
-      "replace": "    if (false) {",
+      "find": "    if (entry.managed === true && entry.readOnly === true) {",
+      "replace": "    if (false && entry.managed === true && entry.readOnly === true) {",
       "scope": "runtime/workspaces-managed.test.mjs"
     },
     {

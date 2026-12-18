@@ -155,7 +155,7 @@ test('runtime.workspaces.registry_duplicates_nesting', () => {
     registry.register({ name: 'parent', path: parent })
     expectCode(() => registry.register({ name: 'same', path: parent }), 'workspace_path_duplicate')
     const alias = path.join(base, 'alias-parent')
-    fs.symlinkSync(parent, alias)
+    fs.symlinkSync(parent, alias, process.platform === 'win32' ? 'junction' : 'dir')
     expectCode(() => registry.register({ name: 'alias', path: alias }), 'workspace_path_duplicate')
     expectCode(() => registry.register({ name: 'child', path: child }), 'workspace_nested')
     expectCode(() => registry.register({ name: 'outer', path: outer }), 'workspace_nested')

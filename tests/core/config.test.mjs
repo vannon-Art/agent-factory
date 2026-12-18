@@ -147,10 +147,12 @@ test('core.config.budget_validated', () => {
 })
 
 test('core.config.path_override', () => {
-  eq(configFilePath({ env: {}, root: '/tmp/p' }), path.join('/tmp/p', 'factory', 'config.json'))
-  eq(configFilePath({ env: { FACTORY_CONFIG_FILE: 'x/c.json' }, root: '/tmp/p' }), path.join('/tmp/p', 'x/c.json'))
+  // Echter Host-Root statt POSIX-Literal: sonst laufen join und resolve unter Windows auseinander.
+  const root = os.tmpdir()
+  eq(configFilePath({ env: {}, root }), path.join(root, 'factory', 'config.json'))
+  eq(configFilePath({ env: { FACTORY_CONFIG_FILE: 'x/c.json' }, root }), path.resolve(root, 'x/c.json'))
   const abs = path.join(os.tmpdir(), 'c.json')
-  eq(configFilePath({ env: { FACTORY_CONFIG_FILE: abs }, root: '/tmp/p' }), abs)
+  eq(configFilePath({ env: { FACTORY_CONFIG_FILE: abs }, root }), abs)
 })
 
 // Die echte Repo-Konfiguration traegt nur Felder, die validateConfig liest.

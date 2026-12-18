@@ -1,8 +1,9 @@
 name: gate
 
-# Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap, Mutations-Gate
-# und UI-Build. Kein stiller Skip und keine Fortsetzung trotz Fehler: jeder
-# Schritt bricht den Lauf bei Rot ab. Der Arbeitsbranch sammel laeuft mit.
+# Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap, Testkatalog,
+# Mutations-Gate und UI-Build. Kein stiller Skip und keine Fortsetzung trotz
+# Fehler: jeder Schritt bricht den Lauf bei Rot ab. Ubuntu und Windows fahren
+# dieselben schnellen Schritte; die harten Mutanten laufen als Shard-Matrix.
 on:
   push:
     branches: [main, sammel]
@@ -14,20 +15,24 @@ permissions:
 
 concurrency:
   group: gate-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  gate:
-    name: Gate (Tests, LOC-Cap, Mutation, UI-Build)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  quick:
+    name: Schnell (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: '.node-version'
           cache: npm
       - name: Abhaengigkeiten
         run: npm ci --prefer-offline --no-audit --no-fund
@@ -37,7 +42,75 @@ jobs:
         run: npm run gate:migration
       - name: LOC-Cap
         run: npm run gate:loc
-      - name: Mutations-Gate
-        run: npm run gate:mutation
+      - name: Testkatalog
+        run: npm run gate:catalog
       - name: UI bauen
         run: npm run build:ui
+
+  mutation:
+    name: Mutation Shard ${{ matrix.shard }}/8
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+      - name: Abhaengigkeiten
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Mutations-Gate Shard
+        run: npm run gate:mutation -- --shard ${{ matrix.shard }}/8 --report reports/shard-${{ matrix.shard }}.json
+      - name: Shard-Report hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report-${{ matrix.shard }}
+          path: reports/shard-${{ matrix.shard }}.json
+          if-no-files-found: error
+
+  aggregate:
+    name: Mutation Aggregat
+    needs: mutation
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mutation-report-*
+          path: reports
+          merge-multiple: true
+      - name: Aggregat pruefen
+        run: node devtools/gates/mutation-aggregate.mjs --dir reports --shards 8
+
+  e2e:
+    name: Browser-Abnahme
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+      - name: Abhaengigkeiten
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Chromium installieren
+        run: npx playwright install --with-deps chromium
+      - name: UI bauen
+        run: npm run build:ui
+      - name: Browser-Abnahme
+        run: npm run e2e:browser

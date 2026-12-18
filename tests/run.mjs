@@ -4,6 +4,7 @@
 // gruener Exit.
 //
 //   node tests/run.mjs [--scope <name>]... [--json] [--timeout <ms>] [--tests-dir <dir>]
+//     [--list] [--tier fast|hard|all]
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -24,17 +25,24 @@ function requiredEqualsValue(name, value) {
   return value
 }
 
+function parseTier(value) {
+  if (!['fast', 'hard', 'all'].includes(value)) throw new Error(`--tier ungueltig: ${value}`)
+  return value
+}
+
 function parseArgs(argv) {
-  const options = { scopes: [], json: false, timeoutMs: 30000, testsDir: path.join(ROOT, 'tests') }
+  const options = { scopes: [], json: false, timeoutMs: 30000, testsDir: path.join(ROOT, 'tests'), list: false, tier: 'all' }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--json') options.json = true
-    else if (arg === '--scope' || arg === '--tests-dir' || arg === '--timeout') {
+    else if (arg === '--list') options.list = true
+    else if (arg === '--scope' || arg === '--tests-dir' || arg === '--timeout' || arg === '--tier') {
       const value = argv[index + 1]
       if (!value) throw new Error(`${arg} braucht einen Wert`)
       index += 1
       if (arg === '--scope') options.scopes.push(value)
       else if (arg === '--tests-dir') options.testsDir = path.resolve(value)
+      else if (arg === '--tier') options.tier = parseTier(value)
       else options.timeoutMs = parseTimeout(value)
     } else if (arg.startsWith('--scope=')) {
       options.scopes.push(requiredEqualsValue('--scope', arg.slice('--scope='.length)))
@@ -42,9 +50,37 @@ function parseArgs(argv) {
       options.testsDir = path.resolve(requiredEqualsValue('--tests-dir', arg.slice('--tests-dir='.length)))
     } else if (arg.startsWith('--timeout=')) {
       options.timeoutMs = parseTimeout(arg.slice('--timeout='.length))
+    } else if (arg.startsWith('--tier=')) {
+      options.tier = parseTier(requiredEqualsValue('--tier', arg.slice('--tier='.length)))
     } else throw new Error(`unbekannte Option: ${arg}`)
   }
   return options
+}
+
+// Tier-Zuordnung kommt aus dem geprueften Schema, nicht aus Laufzeitraten.
+// Jede Testdatei steht in genau einer Liste; fehlt sie, ist --tier rot.
+function filterByTier(entries, tier, testsDir) {
+  if (tier === 'all') return { entries, errors: [] }
+  const schemaFile = path.join(testsDir, 'test-schema.json')
+  let schema
+  try {
+    schema = JSON.parse(fs.readFileSync(schemaFile, 'utf8'))
+  } catch (error) {
+    return { entries: [], errors: [`Test-Schema nicht lesbar: ${error.message}`] }
+  }
+  const fast = new Set(Array.isArray(schema?.tiers?.fast) ? schema.tiers.fast : [])
+  const hard = new Set(Array.isArray(schema?.tiers?.hard) ? schema.tiers.hard : [])
+  const errors = []
+  const wanted = []
+  for (const entry of entries) {
+    const inFast = fast.has(entry.rel)
+    const inHard = hard.has(entry.rel)
+    if (inFast && inHard) errors.push(`Testdatei in beiden Tiers: ${entry.rel}`)
+    else if (!inFast && !inHard) errors.push(`Testdatei ohne Tier: ${entry.rel}`)
+    if ((tier === 'fast' && inFast && !inHard) || (tier === 'hard' && inHard && !inFast)) wanted.push(entry)
+  }
+  if (errors.length === 0 && wanted.length === 0) errors.push(`keine Testdateien fuer Tier ${tier}`)
+  return { entries: wanted, errors }
 }
 
 function walk(dir, base = dir, found = []) {
@@ -67,9 +103,10 @@ function inScope(rel, scope) {
   return rel === clean || rel.startsWith(`${clean}/`) || rel.startsWith(`${clean}.`)
 }
 
-function runFile(entry, options) {
+function runFile(entry, options, { list = false } = {}) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [RUN_FILE, entry.abs], {
+    const args = list ? [RUN_FILE, '--list', entry.abs] : [RUN_FILE, entry.abs]
+    const child = spawn(process.execPath, args, {
       cwd: ROOT,
       stdio: ['ignore', 'pipe', 'pipe'],
     })
@@ -110,6 +147,11 @@ function runFile(entry, options) {
         ok: Boolean(parsed.ok) && code === 0,
         errors: Array.isArray(parsed.errors) ? parsed.errors : [],
         cases: Array.isArray(parsed.cases) ? parsed.cases : [],
+        ...(Array.isArray(parsed.caseIds) ? {
+          required: Array.isArray(parsed.required) ? parsed.required : [],
+          caseIds: parsed.caseIds,
+          meta: parsed.meta ?? null,
+        } : {}),
       })
     })
   })
@@ -196,6 +238,19 @@ async function main() {
     }
     entries = allEntries.filter((entry) => options.scopes.some((scope) => inScope(entry.rel, scope)))
   }
+  const tiered = filterByTier(allEntries, options.tier, options.testsDir)
+  if (tiered.errors.length > 0) {
+    const failure = summarize([])
+    failure.errors = tiered.errors
+    if (options.json) console.log(JSON.stringify(failure, null, 2))
+    else console.log(`FAIL  ${tiered.errors.join('; ')}\nGATE fail: Tier-Zuordnung unvollstaendig`)
+    process.exitCode = 1
+    return
+  }
+  if (options.tier !== 'all') {
+    const allowed = new Set(tiered.entries.map((entry) => entry.rel))
+    entries = entries.filter((entry) => allowed.has(entry.rel))
+  }
   entries.sort((a, b) => a.rel.localeCompare(b.rel))
   if (entries.length === 0) {
     const failure = summarize([])
@@ -203,6 +258,32 @@ async function main() {
     if (options.json) console.log(JSON.stringify(failure, null, 2))
     else console.log('FAIL  keine Testdateien gefunden\nGATE fail: keine Testdateien')
     process.exitCode = 1
+    return
+  }
+  if (options.list) {
+    const listed = []
+    const ids = new Set()
+    const duplicates = new Set()
+    for (const entry of entries) {
+      const item = await runFile(entry, options, { list: true })
+      for (const id of item.caseIds || []) {
+        if (ids.has(id)) duplicates.add(id)
+        ids.add(id)
+      }
+      listed.push(item)
+    }
+    const summary = {
+      ok: listed.length > 0 && listed.every((item) => item.ok && item.errors.length === 0) && duplicates.size === 0,
+      totals: { files: listed.length, cases: listed.reduce((sum, item) => sum + (item.caseIds?.length || 0), 0) },
+      duplicates: [...duplicates].sort(),
+      files: listed,
+    }
+    if (options.json) console.log(JSON.stringify(summary, null, 2))
+    else {
+      for (const item of listed) console.log(`${item.ok ? 'LIST' : 'FAIL'}  ${item.file} (${item.caseIds?.length || 0} Faelle)`)
+      console.log(`tests: ${summary.totals.files} Dateien, ${summary.totals.cases} Faelle`)
+    }
+    process.exitCode = summary.ok ? 0 : 1
     return
   }
   const files = []

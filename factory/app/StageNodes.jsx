@@ -6,8 +6,8 @@ import { figureImageFor, visualStateForRoleState } from './assetMap.mjs'
 import { nodeDetail, nodeTypeLabel } from './client/graph.mjs'
 
 // Knoten der Buehne: Rollen-Portraet (bleibt immer eine echte Figur) und
-// Detailkarte. Die Pausenstory setzt nur Klassen fuer die Animation, sie
-// veraendert keinen Zustand und keine echten Daten.
+// Detailkarte. Cue-Ton und Ambient-Klassen sind reine Darstellung; sie
+// veraendern keinen Zustand und keine echten Daten.
 const STATE_LABEL = Object.freeze({
   idle: 'bereit', waiting: 'wartet', active: 'laeuft', review: 'prueft', done: 'fertig', failed: 'gescheitert',
 })
@@ -29,7 +29,7 @@ function clipLabel(value, max = 30) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
-export function RoleNode({ node, jobs, activeRole, onSelectRole, story = null }) {
+export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '' }) {
   const role = node.role
   const runtimeState = figureStateForRole(jobs, role)
   const rawState = latestJobForRole(jobs, role)?.state
@@ -40,15 +40,10 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, story = null })
   const mood = figureMoodLabel(rawState || runtimeState)
   const isActive = Boolean(activeRole) && activeRole === role
   const figureLabel = figure.name || roleName(role)
-  const storyClass = story?.speaker === role
-    ? ' is-story-speaking'
-    : story?.actors?.includes(role)
-      ? ' is-story-listening'
-      : ''
   return (
     <button
       type="button"
-      className={`stage-figure stage-graph-node stage-graph-role is-${visual}${isActive ? ' is-speaking' : ''}${storyClass}`}
+      className={`stage-figure stage-graph-node stage-graph-role is-${visual}${isActive ? ' is-speaking' : ''}${cueTone ? ` is-cue-${cueTone}` : ''}`}
       style={{ '--accent': figure.accent }}
       data-role={role}
       data-node-id={node.id}
@@ -57,6 +52,7 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, story = null })
       data-runtime-state={runtimeState}
       data-active={isActive ? 'true' : 'false'}
       data-mood={mood}
+      data-cue-tone={cueTone || undefined}
       title={mood}
       aria-label={`${figureLabel} · ${role} · ${label}`}
       onClick={() => onSelectRole?.(role)}
@@ -84,19 +80,21 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, story = null })
   )
 }
 
-export function DetailNode({ node, width, height }) {
+export function DetailNode({ node, width, height, cueTone = '', nodeRef = null }) {
   const detail = nodeDetail(node)
   const state = typeof node.state === 'string' && node.state ? node.state : ''
   const label = clipLabel(node.label, 30)
   return (
     <article
-      className="stage-graph-node stage-graph-detail"
+      ref={nodeRef}
+      className={`stage-graph-node stage-graph-detail${cueTone ? ` is-cue-${cueTone}` : ''}`}
       style={{
         '--node-x': `${(node.x / width) * 100}%`,
         '--node-y': `${(node.y / height) * 100}%`,
       }}
       data-node-id={node.id}
       data-node-type={node.type}
+      data-cue-tone={cueTone || undefined}
       title={`${nodeTypeLabel(node.type)}: ${node.label}${detail ? ` · ${detail}` : ''}`}
     >
       <span className="stage-graph-node-head">

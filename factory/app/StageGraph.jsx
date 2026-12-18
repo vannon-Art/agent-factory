@@ -1,17 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { CAST } from './cast.mjs'
+import { useEffect, useState } from 'react'
 import { edgeTypeLabel, graphSummary } from './client/graph.mjs'
-import { buildStageLayout } from './client/stage-graph.mjs'
-import { createStageLineRenderer } from './client/stage-webgl.mjs'
+import { setEdgePart } from './client/stage-dom.mjs'
+import { useStageDirector } from './useStageDirector.js'
 import { DetailNode, RoleNode } from './StageNodes.jsx'
 import './stage-graph.css'
 
-// Die Buehne ist der Graph: Rollen-Portraets, Auftraege, Missionen, Threads und
-// Lieferungen aus der echten Projektion. WebGL zeichnet die Linien als
-// leuchtende Baender mit Lauflinien und Skalierung; SVG/CSS bleiben als Fallback
-// und tragen Fracht-Tags sowie Botschaften in der Universumssprache.
-const CAST_ROLES = Object.freeze(CAST.map((figure) => figure.role))
-
+// Die Buehne ist der Graph: feste Slots fuer echte Knoten, Federn fuer Bewegung,
+// kurze Cues aus echten Events und ein klar getrenntes Ambient-Skript im
+// Leerlauf. WebGL zeichnet die Kanten nach Zustand; SVG traegt Tags, Cues und
+// das gestrichelte Pausenlager. Reduced Motion friert alles ein.
 function usePrefersReducedMotion() {
   const query = () => (typeof window !== 'undefined' && window.matchMedia
     ? Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -29,96 +26,32 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-export function StageGraph({ graph = null, jobs = [], activeRole = '', onSelectRole, story = null }) {
+export function StageGraph({
+  graph = null, jobs = [], activeRole = '', onSelectRole, story = null,
+  events = [], lastEvent = null, lastSeq = 0,
+}) {
   const reduced = usePrefersReducedMotion()
-  const layout = useMemo(
-    () => buildStageLayout(graph, { baseRoles: [...CAST_ROLES, activeRole].filter(Boolean) }),
-    [graph, activeRole],
-  )
-  const glCanvasRef = useRef(null)
-  const rendererRef = useRef(null)
-  const [glActive, setGlActive] = useState(false)
-  const pathRefs = useRef(new Map())
-  const packetRefs = useRef(new Map())
-  const startRef = useRef(0)
-  const birthRef = useRef(new Map())
-
-  // WebGL-Layer an die echten Kanten binden; jede Kante erhaelt ihre Geburtszeit
-  // fuer das Wachsen vom Absender zum Empfaenger. Ohne WebGL bleibt SVG/CSS.
-  useEffect(() => {
-    const canvas = glCanvasRef.current
-    if (!canvas) return undefined
-    const renderer = createStageLineRenderer(canvas)
-    if (!renderer) {
-      rendererRef.current = null
-      setGlActive(false)
-      return undefined
-    }
-    const nowSec = performance.now() / 1000
-    const births = layout.edges.map((edge) => {
-      if (!birthRef.current.has(edge.id)) birthRef.current.set(edge.id, nowSec)
-      return birthRef.current.get(edge.id)
-    })
-    const ready = renderer.setEdges(layout.edges, layout.width, layout.height, births)
-    rendererRef.current = ready ? renderer : null
-    setGlActive(Boolean(ready))
-    const onLost = (event) => {
-      event.preventDefault()
-      rendererRef.current = null
-      setGlActive(false)
-    }
-    canvas.addEventListener('webglcontextlost', onLost)
-    return () => {
-      canvas.removeEventListener('webglcontextlost', onLost)
-      rendererRef.current = null
-      renderer.dispose()
-    }
-  }, [layout])
-
-  // Ein rAF-Lauf treibt WebGL-Zeit und die Botschafts-Pillen entlang der Kurve;
-  // reduced motion zeichnet einen statischen WebGL-Frame ohne Pakete.
-  useEffect(() => {
-    if (reduced) {
-      rendererRef.current?.draw(performance.now() / 1000 + 5)
-      return undefined
-    }
-    if (!startRef.current) startRef.current = performance.now()
-    let raf = 0
-    const tick = (now) => {
-      rendererRef.current?.draw(now / 1000)
-      for (const edge of layout.edges) {
-        const pathEl = pathRefs.current.get(edge.id)
-        const packetEl = packetRefs.current.get(edge.id)
-        if (!pathEl || !packetEl || typeof pathEl.getTotalLength !== 'function') continue
-        const length = pathEl.getTotalLength()
-        if (!length) continue
-        const duration = 3600 + (edge.index % 5) * 650
-        const phase = ((now - startRef.current + edge.index * 617) % duration) / duration
-        const point = pathEl.getPointAtLength(phase * length)
-        packetEl.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`)
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [layout, reduced, glActive])
-
+  const { layout, cues, glActive, glCanvasRef, dom, roleTone, nodeTone, ambientOn } = useStageDirector({
+    graph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced,
+  })
   const roleNodes = layout.nodes.filter((node) => node.type === 'role')
   const detailNodes = layout.nodes.filter((node) => node.type !== 'role')
   return (
     <div className="stage-graph-scroll">
       <section
-        className={`stage-graph${glActive ? ' has-webgl' : ''}`}
+        className={`stage-graph${glActive ? ' has-webgl' : ''}${ambientOn ? ' has-ambient' : ''}`}
         data-testid="stage-graph"
         data-nodes={layout.counts.nodes}
         data-edges={layout.counts.edges}
         data-renderer={glActive ? 'webgl' : 'css'}
         data-story-kind={story?.kind || ''}
+        data-ambient={ambientOn ? 'on' : 'off'}
+        data-cues={cues.length}
         aria-label="Buehnen-Graph"
       >
         <div className="stage-graph-meta">
           <span className="stage-graph-summary">{graphSummary(layout.view)}</span>
-          <span className="stage-graph-hint">Buehne ist Graph: echte Knoten, wachsende Linien, sichtbare Botschaften.</span>
+          <span className="stage-graph-hint">Feste Slots, echte Cues aus Ereignissen, stille Kanten nach Zustand.</span>
         </div>
         <div className="stage-graph-canvas" style={{ aspectRatio: `${layout.width} / ${layout.height}` }}>
           <canvas ref={glCanvasRef} className="stage-graph-gl" aria-hidden="true" />
@@ -129,60 +62,130 @@ export function StageGraph({ graph = null, jobs = [], activeRole = '', onSelectR
             aria-label={`Buehnen-Graph mit ${layout.nodes.length} Knoten und ${layout.edges.length} Kanten`}
           >
             <g className="stage-graph-edges">
-              {layout.edges.map((edge) => (
-                <g
-                  key={edge.id}
-                  className={`stage-edge-group stage-edge-${edge.type}`}
-                  data-edge-id={edge.id}
-                  data-edge-type={edge.type}
-                >
-                  <path className="stage-edge-shadow" d={edge.d} pathLength="1" />
-                  <path className="stage-edge-core" d={edge.d} pathLength="1" />
-                  <path
-                    ref={(el) => { if (el) pathRefs.current.set(edge.id, el) }}
-                    className="stage-edge-flow"
-                    d={edge.d}
-                  />
-                  {reduced ? null : (
+              {layout.edges.map((edge) => {
+                const state = edge.state || 'idle'
+                return (
+                  <g
+                    key={edge.id}
+                    className={`stage-edge-group stage-edge-${edge.type} stage-edge-state-${state}`}
+                    data-edge-id={edge.id}
+                    data-edge-type={edge.type}
+                    data-edge-state={state}
+                  >
+                    <path
+                      ref={(el) => setEdgePart(dom, edge.id, 'shadow', el)}
+                      className="stage-edge-shadow" d={edge.d} pathLength="1"
+                    />
+                    <path
+                      ref={(el) => setEdgePart(dom, edge.id, 'core', el)}
+                      className="stage-edge-core" d={edge.d} pathLength="1"
+                    />
+                    <path
+                      ref={(el) => setEdgePart(dom, edge.id, 'flow', el)}
+                      className="stage-edge-flow" d={edge.d}
+                    />
                     <g
-                      ref={(el) => { if (el) packetRefs.current.set(edge.id, el) }}
-                      className="stage-edge-packet"
-                      data-from={edge.sender}
-                      data-to={edge.receiver}
-                      aria-hidden="true"
+                      ref={(el) => { if (el) dom.edgeTags.set(edge.id, el); else dom.edgeTags.delete(edge.id) }}
+                      className={`stage-edge-tag${edge.innerTag ? ' is-inner' : ''}`}
+                      transform={`translate(${edge.labelX} ${edge.labelY})`}
                     >
-                      <rect
-                        x={-edge.messageWidth / 2}
-                        y="-9"
-                        width={edge.messageWidth}
-                        height="18"
-                        rx="9"
-                      />
-                      <text textAnchor="middle" y="3.6">{edge.message}</text>
+                      <rect x={-edge.cargoWidth / 2} y="-9" width={edge.cargoWidth} height="18" rx="9" />
+                      <text textAnchor="middle" y="3.5">{edge.cargo}</text>
+                      <title>{`${edgeTypeLabel(edge.type)}: ${edge.cargo} · ${edge.message}`}</title>
                     </g>
-                  )}
-                  <g className="stage-edge-tag" transform={`translate(${edge.labelX} ${edge.labelY})`}>
-                    <rect x={-edge.cargoWidth / 2} y="-9" width={edge.cargoWidth} height="18" rx="9" />
-                    <text textAnchor="middle" y="3.5">{edge.cargo}</text>
-                    <title>{`${edgeTypeLabel(edge.type)}: ${edge.cargo}`}</title>
                   </g>
-                </g>
+                )
+              })}
+            </g>
+            <g
+              className={`stage-ambient${ambientOn ? ' is-on' : ''}`}
+              data-ambient={ambientOn ? 'on' : 'off'}
+              aria-hidden="true"
+            >
+              <path ref={(el) => { dom.ambient.trail = el }} className="stage-ambient-trail" d="" />
+              <g ref={(el) => { dom.ambient.bug = el }} className="stage-ambient-bug">
+                <ellipse rx="10" ry="6" />
+                <path d="M -6 -5 L -11 -9 M -6 5 L -11 9 M 0 -6 L 1 -11 M 0 6 L 1 11" />
+                <circle cx="-8" cy="-1.8" r="1.4" />
+                <circle cx="-8" cy="1.8" r="1.4" />
+              </g>
+              {Array.from({ length: 6 }, (_, index) => (
+                <circle
+                  key={index}
+                  ref={(el) => { dom.ambient.dust[index] = el }}
+                  className="stage-ambient-dust" cx="0" cy="0" r="2" style={{ opacity: 0 }}
+                />
               ))}
+              <g ref={(el) => { dom.ambient.bubble = el }} className="stage-ambient-bubble">
+                <rect ref={(el) => { dom.ambient.bubbleRect = el }} x="-46" y="-11" width="92" height="22" rx="11" />
+                <text ref={(el) => { dom.ambient.bubbleText = el }} textAnchor="middle" y="3.5">…</text>
+              </g>
+            </g>
+            <g className="stage-cues">
+              {cues.map((cue) => {
+                const label = typeof cue.label === 'string' ? cue.label : ''
+                const width = Math.max(46, Math.min(136, label.length * 6 + 18))
+                if (cue.kind === 'pulse') {
+                  return (
+                    <g
+                      key={cue.id}
+                      ref={(el) => { if (el) dom.cues.set(cue.id, el); else dom.cues.delete(cue.id) }}
+                      className={`stage-cue stage-cue-pulse tone-${cue.tone}`}
+                      data-cue-id={cue.id} data-cue-kind="pulse" data-cue-tone={cue.tone}
+                      style={{ opacity: 0 }}
+                    >
+                      <circle className="stage-cue-ring" r="28" />
+                    </g>
+                  )
+                }
+                return (
+                  <g
+                    key={cue.id}
+                    ref={(el) => { if (el) dom.cues.set(cue.id, el); else dom.cues.delete(cue.id) }}
+                    className={`stage-cue stage-cue-packet tone-${cue.tone}`}
+                    data-cue-id={cue.id} data-cue-kind="packet" data-cue-tone={cue.tone}
+                    style={{ opacity: 0 }}
+                  >
+                    <circle className="stage-cue-dot" r="7" />
+                    {label ? (
+                      <g className="stage-cue-label" transform="translate(0 -21)">
+                        <rect x={-width / 2} y="-10" width={width} height="20" rx="10" />
+                        <text textAnchor="middle" y="3.4">{label}</text>
+                      </g>
+                    ) : null}
+                  </g>
+                )
+              })}
             </g>
           </svg>
           {detailNodes.map((node) => (
-            <DetailNode key={node.id} node={node} width={layout.width} height={layout.height} />
+            <DetailNode
+              key={node.id}
+              node={node}
+              width={layout.width}
+              height={layout.height}
+              cueTone={nodeTone[node.id] || ''}
+              nodeRef={(el) => { if (el) dom.details.set(node.id, el); else dom.details.delete(node.id) }}
+            />
           ))}
           {roleNodes.map((node) => (
             <div
               key={node.id}
+              ref={(el) => { if (el) dom.roleSlots.set(node.id, el); else dom.roleSlots.delete(node.id) }}
               className="stage-graph-role-slot"
+              data-role-node={node.id}
               style={{
                 left: `${(node.x / layout.width) * 100}%`,
                 top: `${(node.y / layout.height) * 100}%`,
               }}
             >
-              <RoleNode node={node} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={story} />
+              <RoleNode
+                node={node}
+                jobs={jobs}
+                activeRole={activeRole}
+                onSelectRole={onSelectRole}
+                cueTone={roleTone[node.id] || ''}
+              />
             </div>
           ))}
         </div>

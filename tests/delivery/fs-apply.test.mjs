@@ -96,10 +96,10 @@ test('delivery.fsapply.invalid_deliverable_rejected', () => {
 })
 
 test('delivery.fsapply.symlink_escape_rejected', () => {
-  if (process.platform === 'win32') return
   const dir = tempDir()
   const outside = tempDir()
-  fs.symlinkSync(outside, path.join(dir, 'link'))
+  // Windows braucht fuer Verzeichnis-Links eine Junction; kein stiller Skip mehr.
+  fs.symlinkSync(outside, path.join(dir, 'link'), process.platform === 'win32' ? 'junction' : 'dir')
   const deliverable = deliverableFor({}, { 'link/x.txt': 'ausbruch\n' })
   throws(() => applyDeliverableToDirectory(deliverable, dir), /Pfad|Symlink|Zielverzeichnis/i)
   eq(fs.existsSync(path.join(outside, 'x.txt')), false)

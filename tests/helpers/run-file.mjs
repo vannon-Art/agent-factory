@@ -6,7 +6,9 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SENTINEL = '__FACTORY_TEST_RESULT__'
-const file = process.argv[2]
+const argv = process.argv.slice(2)
+const listOnly = argv.includes('--list')
+const file = argv.find((arg) => !arg.startsWith('--'))
 
 function emit(result) {
   process.stdout.write(`\n${SENTINEL}${JSON.stringify(result)}\n`)
@@ -51,6 +53,16 @@ async function main() {
     if (invalid.length > 0) result.errors.push('required enthaelt ungueltige IDs')
     const unknown = required.filter((id) => typeof id === 'string' && id.trim() && !ids.has(id))
     if (unknown.length > 0) result.errors.push(`required-ID nicht registriert: ${unknown.join(', ')}`)
+  }
+
+  if (listOnly) {
+    // Nur sammeln: kein Testfall wird ausgefuehrt, kein Zustand angefasst.
+    result.required = Array.isArray(required) ? required : []
+    result.caseIds = cases.map((entry) => entry.id)
+    result.meta = mod?.meta ?? null
+    result.ok = result.errors.length === 0
+    emit(result)
+    return
   }
 
   result.cases = await harness.__runAll()

@@ -159,8 +159,14 @@ test('runtime.workspaces_managed.router_remove_deletes_managed_only', () => {
     registry.register({ name: 'lesen', readOnly: true })
     const lesenDir = path.join(env.managedRoot, 'lesen')
     fs.writeFileSync(path.join(lesenDir, 'notiz.txt'), 'bleibt\n')
+    // Der Store muss vor dem verbotenen Entfernen existieren, sonst beweist der
+    // Fehler nur die Registry-Pruefung und nicht den Schutz im Router selbst.
+    router.context('lesen')
+    const lesenStore = path.join(env.dataDir, 'stores', 'lesen')
+    ok(fs.existsSync(lesenStore), 'Store des readOnly-Workspace existiert')
     eq(throws(() => router.remove('lesen')).code, 'workspace_protected')
     ok(fs.existsSync(path.join(lesenDir, 'notiz.txt')), 'readOnly-Ordner wird nicht geloescht')
+    ok(fs.existsSync(lesenStore), 'Store des readOnly-Workspace bleibt erhalten')
     eq(registry.get('lesen').readOnly, true)
     eq(throws(() => router.remove('default')).code, 'workspace_protected')
   } finally {

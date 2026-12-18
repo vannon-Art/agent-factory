@@ -11,9 +11,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { parseShardArg, partitionMutants, toLf } from './mutation-shard.mjs'
+
+export { parseShardArg, partitionMutants } from './mutation-shard.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const SKIP_ANY = new Set(['.git', 'node_modules', '.freebuff', 'artifacts', 'docs', '.env', 'keys.env'])
+const SKIP_ANY = new Set(['.git', 'node_modules', '.freebuff', 'artifacts', '.env', 'keys.env'])
 const SKIP_IN_FACTORY = new Set(['ui', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets'])
 const RUN_TIMEOUT_MS = 120000
 const REPORT_SCHEMA = 'factory.mutation-report.v1'
@@ -24,7 +27,7 @@ function isSafeRelative(rel) {
   return !norm.startsWith('../') && norm !== '..' && !norm.includes('/../') && !norm.startsWith('/')
 }
 
-function readManifests(root) {
+export function readManifests(root) {
   const dir = path.join(root, 'tests', 'mutation')
   if (!fs.existsSync(dir)) throw new Error('tests/mutation/ fehlt — keine Mutanten definiert.')
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
@@ -134,14 +137,19 @@ function baselineProblem(root, scope) {
   return ''
 }
 
+// Checkouts unter Windows tragen CRLF, Manifeste und Linux LF. Vor dem Vergleich
+// auf LF normalisieren und den Originalstand beim Zurueckschreiben roh erhalten.
 function applyMutant(mutant, root) {
   const target = path.join(root, mutant.file)
   const original = fs.readFileSync(target, 'utf8')
-  const occurrences = original.split(mutant.find).length - 1
+  const content = toLf(original)
+  const needle = toLf(mutant.find)
+  const replacement = toLf(mutant.replace)
+  const occurrences = content.split(needle).length - 1
   if (occurrences !== 1) {
     return { ok: false, status: 'invalid', reason: `find kommt ${occurrences}x vor (genau 1x noetig)` }
   }
-  fs.writeFileSync(target, original.replace(mutant.find, () => mutant.replace))
+  fs.writeFileSync(target, content.replace(needle, () => replacement))
   let run
   try {
     run = runScope(root, mutant.scope)
@@ -160,7 +168,7 @@ function applyMutant(mutant, root) {
   return { ok: true, status: 'killed', reason: `Suite rot (Exit ${run.status}, ${failed} Testfall/Testfaelle gescheitert)` }
 }
 
-export function runGate(root, { only = '' } = {}) {
+export function runGate(root, { only = '', shard = null } = {}) {
   let mutants
   try {
     mutants = readManifests(root)
@@ -168,12 +176,18 @@ export function runGate(root, { only = '' } = {}) {
     return { ok: false, fatal: error.message, results: [], total: 0, killed: 0 }
   }
   if (only) mutants = mutants.filter((m) => String(m.id).includes(only))
-  if (!mutants.length) return { ok: false, fatal: `kein Mutant passt zu "${only}"`, results: [], total: 0, killed: 0 }
+  mutants = partitionMutants(mutants, shard)
+  if (!mutants.length) {
+    const label = [only ? `"${only}"` : '', shard?.total ? `Shard ${shard.index}/${shard.total}` : ''].filter(Boolean).join(' ')
+    return { ok: false, fatal: `kein Mutant passt zu ${label || 'Filter'}`, results: [], total: 0, killed: 0 }
+  }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-mutation-'))
   try {
     copyTree(root, tmp)
     const nodeModules = path.join(root, 'node_modules')
-    if (fs.existsSync(nodeModules)) fs.symlinkSync(nodeModules, path.join(tmp, 'node_modules'), 'dir')
+    if (fs.existsSync(nodeModules)) {
+      fs.symlinkSync(nodeModules, path.join(tmp, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
+    }
     const scopes = [...new Set(mutants.map((m) => (typeof m.scope === 'string' ? m.scope.trim() : '')).filter(Boolean))]
     const baselineFailures = scopes.map((scope) => baselineProblem(tmp, scope)).filter(Boolean)
     if (baselineFailures.length > 0) {
@@ -320,7 +334,13 @@ if (isMain) {
     console.error(`MUTATION GATE fail — ${reportArg.error}`)
     process.exit(1)
   }
-  const result = runGate(ROOT, { only })
+  const shardArg = parseShardArg(argv)
+  if (shardArg.error) {
+    console.error(`MUTATION GATE fail — ${shardArg.error}`)
+    process.exit(2)
+  }
+  const shard = shardArg.total ? { index: shardArg.index, total: shardArg.total } : null
+  const result = runGate(ROOT, { only, shard })
   const writeRequestedReport = () => {
     if (!reportArg.path) return
     try {

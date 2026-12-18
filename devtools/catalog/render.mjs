@@ -1,0 +1,69 @@
+// Rendert den Katalog und die Doku-Marker deterministisch. Keine Zeitstempel,
+// POSIX-Pfade, feste Zeilenenden: Windows und Linux erzeugen dieselben Bytes.
+export const MARKER_START = '<!-- testkatalog:start -->'
+export const MARKER_END = '<!-- testkatalog:end -->'
+
+export function renderMarker(catalog) {
+  const t = catalog.totals
+  return [
+    MARKER_START,
+    'Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.',
+    '',
+    `- Testdateien: ${t.testFiles} (fast: ${catalog.tests.filter((x) => x.tier === 'fast').length}, hard: ${catalog.tests.filter((x) => x.tier === 'hard').length})`,
+    `- Faelle: ${t.cases}, Pflichtfaelle: ${t.required}`,
+    `- Mutation: ${t.manifests} Manifeste, ${t.mutants} Mutanten, ${t.scopes} Scopes`,
+    `- Produktdateien: ${t.productFiles}, erreichbar: ${t.reachable}, begruendet ausgenommen: ${t.exempt}`,
+    '- Details: docs/TESTKATALOG.md',
+    MARKER_END,
+  ].join('\n')
+}
+
+export function renderMarkdown(catalog) {
+  const t = catalog.totals
+  const lines = [
+    '# Testkatalog',
+    '',
+    'Automatisch erzeugt durch `node devtools/catalog/catalog-gate.mjs --write`.',
+    'Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.',
+    '',
+    '## Summen',
+    '',
+    `- Testdateien: ${t.testFiles}`,
+    `- Faelle: ${t.cases}`,
+    `- Pflichtfaelle: ${t.required}`,
+    `- Mutationsmanifeste: ${t.manifests}`,
+    `- Mutanten: ${t.mutants}`,
+    `- Mutations-Scopes: ${t.scopes}`,
+    `- Produktdateien: ${t.productFiles} (erreichbar: ${t.reachable}, ausgenommen: ${t.exempt})`,
+    '',
+    '## Testdateien',
+    '',
+    '| Datei | Tier | Faelle | Pflichtfaelle |',
+    '|---|---|---|---|',
+  ]
+  for (const test of catalog.tests) {
+    lines.push(`| ${test.file} | ${test.tier} | ${test.cases.length} | ${test.required.length} |`)
+  }
+  lines.push('', '## Mutationsmanifeste', '', '| Manifest | Mutanten | Scopes | Ziele |', '|---|---|---|---|')
+  for (const manifest of catalog.manifests) {
+    lines.push(`| ${manifest.manifest} | ${manifest.mutants} | ${manifest.scopes.join(', ')} | ${manifest.targets.join(', ')} |`)
+  }
+  const exempt = catalog.coverage.filter((entry) => entry.exempt)
+  lines.push('', '## Begruendet ausgenommene Produktdateien', '')
+  if (exempt.length === 0) lines.push('Keine.')
+  else {
+    lines.push('| Datei | Grund | Owner |', '|---|---|---|')
+    for (const entry of exempt) lines.push(`| ${entry.file} | ${entry.reason || ''} | ${entry.owner || ''} |`)
+  }
+  lines.push('')
+  return lines.join('\n')
+}
+
+export function replaceMarker(text, marker) {
+  const start = text.indexOf(MARKER_START)
+  const end = text.indexOf(MARKER_END)
+  if (start === -1 || end === -1 || end < start) return null
+  const before = text.slice(0, start)
+  const after = text.slice(end + MARKER_END.length)
+  return `${before}${marker}${after}`
+}

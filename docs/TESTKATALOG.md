@@ -1,0 +1,211 @@
+# Testkatalog
+
+Automatisch erzeugt durch `node devtools/catalog/catalog-gate.mjs --write`.
+Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
+
+## Summen
+
+- Testdateien: 99
+- Faelle: 994
+- Pflichtfaelle: 970
+- Mutationsmanifeste: 45
+- Mutanten: 711
+- Mutations-Scopes: 62
+- Produktdateien: 131 (erreichbar: 94, ausgenommen: 37)
+
+## Testdateien
+
+| Datei | Tier | Faelle | Pflichtfaelle |
+|---|---|---|---|
+| api/api.test.mjs | fast | 14 | 14 |
+| api/apply-target.test.mjs | fast | 6 | 6 |
+| api/auth.test.mjs | fast | 9 | 9 |
+| api/contracts.test.mjs | fast | 3 | 3 |
+| api/effort.test.mjs | fast | 5 | 5 |
+| api/evolution.test.mjs | fast | 6 | 6 |
+| api/graph.test.mjs | fast | 5 | 5 |
+| api/integration.test.mjs | hard | 7 | 7 |
+| api/missions.test.mjs | hard | 9 | 9 |
+| api/snapshot-retry.test.mjs | fast | 1 | 1 |
+| api/sse.test.mjs | fast | 7 | 7 |
+| api/threads-hardening.test.mjs | hard | 7 | 7 |
+| api/threads.test.mjs | hard | 6 | 6 |
+| api/workspaces-managed.test.mjs | hard | 5 | 5 |
+| api/workspaces.test.mjs | hard | 9 | 9 |
+| cli/mission.test.mjs | hard | 9 | 9 |
+| core/config.test.mjs | fast | 12 | 12 |
+| core/contract-delegation.test.mjs | fast | 4 | 4 |
+| core/contract.test.mjs | fast | 18 | 16 |
+| core/events.test.mjs | fast | 13 | 13 |
+| core/factory-home.test.mjs | fast | 5 | 5 |
+| core/graph.test.mjs | fast | 7 | 7 |
+| core/keys.test.mjs | fast | 24 | 24 |
+| core/paths.test.mjs | fast | 10 | 10 |
+| core/status.test.mjs | fast | 12 | 10 |
+| delivery/apply.test.mjs | fast | 12 | 7 |
+| delivery/deliverable.test.mjs | fast | 10 | 6 |
+| delivery/fs-apply.test.mjs | fast | 6 | 6 |
+| delivery/report.test.mjs | fast | 16 | 11 |
+| delivery/udiff.test.mjs | fast | 12 | 6 |
+| devtools/gates.test.mjs | fast | 18 | 18 |
+| devtools/message-gate.test.mjs | fast | 18 | 18 |
+| devtools/migration-register.test.mjs | hard | 22 | 22 |
+| devtools/mutation-gate.test.mjs | hard | 18 | 18 |
+| devtools/test-catalog.test.mjs | hard | 7 | 7 |
+| events/log.test.mjs | fast | 9 | 9 |
+| evolution/prompts.test.mjs | fast | 9 | 9 |
+| meta/runner.test.mjs | hard | 23 | 23 |
+| runtime/apply-target.test.mjs | fast | 3 | 3 |
+| runtime/chat-hardening.test.mjs | hard | 9 | 9 |
+| runtime/chat.test.mjs | fast | 7 | 7 |
+| runtime/effort.test.mjs | fast | 13 | 13 |
+| runtime/evolution-store.test.mjs | hard | 13 | 13 |
+| runtime/evolution.test.mjs | fast | 12 | 12 |
+| runtime/key-failover.test.mjs | fast | 6 | 6 |
+| runtime/key-pool.test.mjs | fast | 8 | 8 |
+| runtime/llm-client.test.mjs | fast | 18 | 18 |
+| runtime/loops.test.mjs | fast | 7 | 7 |
+| runtime/mission-retry.test.mjs | fast | 7 | 7 |
+| runtime/missions.test.mjs | fast | 13 | 13 |
+| runtime/orchestrator.test.mjs | fast | 10 | 10 |
+| runtime/provider-models.test.mjs | fast | 5 | 5 |
+| runtime/provider-pool.test.mjs | fast | 12 | 12 |
+| runtime/providers.test.mjs | fast | 21 | 21 |
+| runtime/roles.test.mjs | fast | 9 | 9 |
+| runtime/service-workspaces.test.mjs | hard | 10 | 10 |
+| runtime/service.test.mjs | hard | 14 | 14 |
+| runtime/store-schema.test.mjs | hard | 7 | 7 |
+| runtime/store.test.mjs | hard | 15 | 15 |
+| runtime/threads.test.mjs | fast | 6 | 6 |
+| runtime/tools.test.mjs | fast | 14 | 14 |
+| runtime/turn.test.mjs | fast | 21 | 21 |
+| runtime/workspaces-hardening.test.mjs | hard | 4 | 4 |
+| runtime/workspaces-managed.test.mjs | hard | 5 | 5 |
+| runtime/workspaces.test.mjs | hard | 14 | 14 |
+| skills/contract-consistency.test.mjs | fast | 7 | 7 |
+| skills/engine.test.mjs | fast | 5 | 5 |
+| skills/learned-blocks.test.mjs | fast | 8 | 8 |
+| skills/loader.test.mjs | fast | 12 | 12 |
+| skills/model.test.mjs | fast | 14 | 14 |
+| skills/one-engine.test.mjs | fast | 9 | 9 |
+| skills/progression.test.mjs | fast | 14 | 14 |
+| skills/run.test.mjs | fast | 11 | 11 |
+| skills/select.test.mjs | fast | 10 | 10 |
+| ui/api.test.mjs | fast | 18 | 18 |
+| ui/assets.test.mjs | fast | 9 | 9 |
+| ui/cast.test.mjs | fast | 4 | 4 |
+| ui/chat-followups.test.mjs | fast | 7 | 7 |
+| ui/chat-trace.test.mjs | fast | 9 | 9 |
+| ui/chat.test.mjs | fast | 16 | 16 |
+| ui/cleanup.test.mjs | fast | 2 | 2 |
+| ui/effort.test.mjs | fast | 10 | 10 |
+| ui/evolution.test.mjs | fast | 11 | 11 |
+| ui/game-feel.test.mjs | fast | 8 | 8 |
+| ui/graph.test.mjs | fast | 8 | 8 |
+| ui/history.test.mjs | fast | 6 | 6 |
+| ui/honest-data.test.mjs | fast | 8 | 8 |
+| ui/leitstand.test.mjs | fast | 11 | 11 |
+| ui/missions.test.mjs | fast | 13 | 13 |
+| ui/mobile.test.mjs | fast | 7 | 7 |
+| ui/sse.test.mjs | fast | 7 | 7 |
+| ui/stage-cues.test.mjs | fast | 7 | 7 |
+| ui/stage-detail.test.mjs | fast | 5 | 5 |
+| ui/stage-idle.test.mjs | fast | 5 | 5 |
+| ui/stage-motion.test.mjs | fast | 8 | 8 |
+| ui/store.test.mjs | fast | 20 | 20 |
+| ui/stream-events.test.mjs | fast | 8 | 8 |
+| ui/trace-polish.test.mjs | fast | 7 | 7 |
+| ui/workspaces.test.mjs | fast | 14 | 14 |
+
+## Mutationsmanifeste
+
+| Manifest | Mutanten | Scopes | Ziele |
+|---|---|---|---|
+| api.json | 19 | api | factory/api/auth.mjs, factory/api/http.mjs, factory/api/route-helpers.mjs, factory/api/routes.mjs, factory/api/server.mjs, factory/api/sse.mjs |
+| cli.json | 6 | cli | factory/cli/mission.mjs |
+| core.json | 23 | core, core/events.test.mjs | factory/contracts/output.json, factory/core/contract.mjs, factory/core/events.mjs, factory/core/paths.mjs, factory/core/status.mjs |
+| delivery.json | 15 | delivery | factory/delivery/apply.mjs, factory/delivery/deliverable.mjs, factory/delivery/fs-apply.mjs, factory/delivery/report.mjs, factory/delivery/udiff.mjs |
+| devtools.json | 12 | devtools, devtools/mutation-gate.test.mjs | devtools/gates/commit-gate.mjs, devtools/gates/message-gate.mjs, devtools/gates/mutation-gate.mjs |
+| effort.json | 19 | api/effort.test.mjs, runtime/effort.test.mjs | factory/api/effort.mjs, factory/api/routes.mjs, factory/runtime/effort.mjs, factory/runtime/loop-guard.mjs, factory/runtime/run-control.mjs, factory/runtime/service.mjs |
+| events.json | 5 | events | factory/events/log.mjs |
+| evolution-prompts.json | 12 | evolution/prompts.test.mjs, skills/learned-blocks.test.mjs | factory/evolution/blocks.mjs, factory/evolution/prompts.mjs, factory/skills/blocks.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/select.mjs |
+| evolution-routine.json | 11 | api/evolution.test.mjs, core/events.test.mjs, runtime/evolution.test.mjs | factory/api/evolution.mjs, factory/core/events.mjs, factory/evolution/evidence.mjs, factory/evolution/routine.mjs, factory/evolution/service.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
+| evolution-store.json | 10 | runtime/evolution-store.test.mjs | factory/runtime/evolution-store.mjs |
+| graph.json | 10 | core/graph.test.mjs | factory/core/graph.mjs |
+| key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
+| keys.json | 26 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
+| llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
+| loops.json | 6 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
+| migration-register.json | 13 | devtools | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
+| mission-retry.json | 14 | core/graph.test.mjs, runtime/mission-retry.test.mjs, ui/leitstand.test.mjs | factory/app/client/leitstand.mjs, factory/core/graph.mjs, factory/runtime/errors.mjs, factory/runtime/llm-client.mjs, factory/runtime/mission-retry.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
+| missions.json | 20 | api/missions.test.mjs, runtime/missions.test.mjs, runtime/store.test.mjs | factory/api/missions.mjs, factory/api/routes.mjs, factory/runtime/missions.mjs, factory/runtime/store.mjs |
+| provider-models.json | 8 | runtime/provider-models.test.mjs | factory/providers/index.json |
+| runner.json | 5 | meta | tests/run.mjs |
+| runtime.json | 108 | runtime, runtime/chat-hardening.test.mjs, runtime/chat.test.mjs, runtime/service-workspaces.test.mjs, runtime/store-schema.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/providers.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
+| skills.json | 24 | skills, skills/progression.test.mjs | factory/skill/adversarial-review.md, factory/skill/output-contract.md, factory/skill/unified-diff.md, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/model.mjs, factory/skills/progression.mjs, factory/skills/run.mjs, factory/skills/select.mjs |
+| test-catalog.json | 3 | devtools/test-catalog.test.mjs | devtools/catalog/build-catalog.mjs, devtools/catalog/render.mjs |
+| threads.json | 20 | api/threads.test.mjs | factory/api/routes.mjs, factory/api/threads.mjs |
+| ui-assets.json | 24 | ui/assets.test.mjs | factory/app/assetMap.mjs |
+| ui-chat-trace.json | 10 | ui/chat-trace.test.mjs | factory/app/client/leitstand.mjs |
+| ui-effort.json | 12 | ui/effort.test.mjs | factory/app/client/api.mjs, factory/app/client/effort.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs |
+| ui-evolution.json | 13 | ui/evolution.test.mjs | factory/app/client/evolution.mjs |
+| ui-game-feel.json | 15 | ui/game-feel.test.mjs | factory/app/client/game-feel.mjs |
+| ui-graph.json | 20 | ui/graph.test.mjs | factory/app/client/graph.mjs |
+| ui-history.json | 9 | api/snapshot-retry.test.mjs, ui/history.test.mjs | factory/api/routes.mjs, factory/app/client/history.mjs, factory/app/client/store.mjs |
+| ui-honest.json | 10 | ui/honest-data.test.mjs | factory/app/client/honest.mjs |
+| ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
+| ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
+| ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
+| ui-stream.json | 7 | ui/stream-events.test.mjs | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
+| ui-threads.json | 60 | ui, ui/api.test.mjs, ui/chat.test.mjs, ui/leitstand.test.mjs | factory/app/client/api.mjs, factory/app/client/chat.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs, factory/app/client/threads.mjs |
+| ui-trace-polish.json | 11 | ui/trace-polish.test.mjs | factory/app/client/trace.mjs |
+| ui.json | 18 | ui | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
+| workspaces-api.json | 7 | api/workspaces.test.mjs | factory/api/routes.mjs, factory/api/workspaces.mjs |
+| workspaces-managed.json | 8 | api/workspaces-managed.test.mjs, core/factory-home.test.mjs, runtime/workspaces-managed.test.mjs | factory/api/workspaces.mjs, factory/core/factory-home.mjs, factory/runtime/store-router.mjs, factory/runtime/workspaces.mjs |
+| workspaces-runtime.json | 12 | runtime/workspaces-hardening.test.mjs, runtime/workspaces.test.mjs | factory/runtime/store-router.mjs, factory/runtime/workspaces.mjs |
+| workspaces-service.json | 10 | runtime/service-workspaces.test.mjs | factory/runtime/service-apply.mjs, factory/runtime/service-workspaces.mjs, factory/runtime/service.mjs |
+| workspaces-store.json | 6 | runtime/store-schema.test.mjs | factory/runtime/store-schema.mjs |
+| workspaces-ui.json | 12 | ui/workspaces.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/workspaces.mjs |
+
+## Begruendet ausgenommene Produktdateien
+
+| Datei | Grund | Owner |
+|---|---|---|
+| factory/api/main.mjs | Prozess-Einstieg des Daemons; Module werden direkt getestet. | runtime |
+| factory/app/App.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/ChatEffort.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/ChatFollowUps.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/ChatView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/EventStream.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/EvolutionView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/GameStage.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/MissionHistory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/MissionsView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/NoticeBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/SideRail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageDetail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageDetailSpuren.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageGraph.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageIdleStory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageNodes.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/TopBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/WorkspaceManager.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/WorkspaceSelect.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/chat.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/client/stage-dom.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
+| factory/app/client/use-workspace-admin.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
+| factory/app/evolution.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/history.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/main.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/mobile.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/stage-detail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/stage-graph.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/style.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/theme.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/useStageDirector.js | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
+| factory/app/views.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/workspace-manager.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/events/index.mjs | Barrel-Export; Tests importieren die Module direkt. | runtime |
+| factory/runtime/index.mjs | Barrel-Export; Tests importieren die Module direkt. | runtime |
+

@@ -45,22 +45,22 @@ function tempDir() {
 }
 
 test('core.keys.default_path', () => {
-  const file = keysFilePath({ env: {}, root: '/tmp/projekt' })
-  eq(file, path.join('/tmp/projekt', DEFAULT_KEYS_FILE))
-  ok(file.endsWith(path.join('factory', 'keys.env')))
+  const root = tempDir()
+  try {
+    const file = keysFilePath({ env: {}, root })
+    eq(file, path.join(root, DEFAULT_KEYS_FILE))
+    ok(file.endsWith(path.join('factory', 'keys.env')))
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
 test('core.keys.override_path', () => {
-  eq(
-    keysFilePath({ env: { FACTORY_KEYS_FILE: 'geheim/keys.env' }, root: '/tmp/projekt' }),
-    path.join('/tmp/projekt', 'geheim/keys.env'),
-  )
-  const abs = path.join(os.tmpdir(), 'irgendwo', 'keys.env')
-  eq(keysFilePath({ env: { FACTORY_KEYS_FILE: abs }, root: '/tmp/projekt' }), abs)
-  eq(
-    keysFilePath({ env: { FACTORY_KEYS_FILE: '  ' }, root: '/tmp/projekt' }),
-    path.join('/tmp/projekt', DEFAULT_KEYS_FILE),
-  )
+  const root = tempDir()
+  try {
+    eq(keysFilePath({ env: { FACTORY_KEYS_FILE: 'geheim/keys.env' }, root }), path.resolve(root, 'geheim/keys.env'))
+    const abs = path.join(os.tmpdir(), 'irgendwo', 'keys.env')
+    eq(keysFilePath({ env: { FACTORY_KEYS_FILE: abs }, root }), abs)
+    eq(keysFilePath({ env: { FACTORY_KEYS_FILE: '  ' }, root }), path.join(root, DEFAULT_KEYS_FILE))
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
 test('core.keys.parse_basic', () => {

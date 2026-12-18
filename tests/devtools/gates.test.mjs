@@ -22,6 +22,8 @@ export const required = [
   'devtools.ci.stale_branch_absent',
   'devtools.ci.no_bypass',
   'devtools.ci.full_steps',
+  'devtools.ci.catalog_and_parity',
+  'devtools.ci.watcher_issues',
   'devtools.hooks.devtools_paths',
   'devtools.hooks.no_legacy_paths',
   'devtools.loc.legacy_empty',
@@ -91,6 +93,23 @@ test('devtools.ci.full_steps', () => {
   for (const step of ['npm ci', 'npm test', 'npm run gate:migration', 'npm run gate:loc', 'npm run gate:mutation', 'npm run build:ui']) {
     includes(ci, step)
   }
+})
+
+test('devtools.ci.catalog_and_parity', () => {
+  const ci = read('.github/workflows/ci.yml')
+  for (const needle of [
+    'npm run gate:catalog', 'windows-latest', 'ubuntu-latest', '--shard ${{ matrix.shard }}/8',
+    'mutation-aggregate.mjs', 'playwright install --with-deps chromium',
+    "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+  ]) includes(ci, needle)
+})
+
+test('devtools.ci.watcher_issues', () => {
+  const watch = read('.github/workflows/watch.yml')
+  for (const needle of ['workflow_run:', 'issues: write', "head_branch == 'sammel'", "head_branch == 'main'", 'gh issue create', 'gh issue close']) {
+    includes(watch, needle)
+  }
+  notOk(watch.includes('pull_request_target'), 'kein pull_request_target im Waechter')
 })
 
 test('devtools.hooks.devtools_paths', () => {

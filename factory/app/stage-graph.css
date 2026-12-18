@@ -1,7 +1,8 @@
-/* Buehne = Graph: Rollen-Portraets auf dem aeusseren Ring, Auftraege,
-   Missionen, Threads und Lieferungen innen. Linien wachsen beim Erscheinen,
-   tragen ihre Information sichtbar und bewegen echte Pakete entlang des Pfads.
-   Reduced Motion stoppt jede Bewegung, alle Informationen bleiben sichtbar. */
+/* Buehne = Graph: feste Slots fuer echte Knoten, Federn fuer Bewegung. Kanten
+   zeigen nur ihren Zustand (laufend pulsiert langsam, fertig still, gescheitert
+   dunkelrot); Pakete sind kurze Cues aus echten Events, keine Dauerlaeufer.
+   Das Pausenlager ist gestrichelt und entsaettigt und blendet bei echten
+   Ereignissen in 300 ms aus. Reduced Motion friert alles ein. */
 .stage-graph-scroll {
   position: relative; z-index: 5; overflow-x: auto; overflow-y: hidden;
   border: 1px solid rgba(246, 232, 210, 0.1); border-radius: 16px;
@@ -19,14 +20,14 @@
 .stage-graph-canvas { position: relative; width: 100%; aspect-ratio: 1000 / 620; container-type: inline-size; }
 .stage-graph-gl { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .stage-graph-svg { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
-.stage-graph.has-webgl .stage-edge-shadow, .stage-graph.has-webgl .stage-edge-core, .stage-graph.has-webgl .stage-edge-flow { opacity: 0; animation: none; }
 
-/* Kanten: dunkles Kabel, farbiger Kern, wandernde Energie, sichtbare Fracht. */
+/* Kanten: Zustand statt Dauerstrom. */
 .stage-edge-mission_job { --edge-color: #c7a3ff; }
 .stage-edge-job_role { --edge-color: #79ccff; }
 .stage-edge-thread_job { --edge-color: #ffa2c7; }
 .stage-edge-job_deliverable { --edge-color: #6ef7c8; }
 .stage-edge-relation { --edge-color: rgba(246, 232, 210, 0.5); }
+.stage-edge-state-failed { --edge-color: #d24a44; }
 .stage-edge-shadow {
   fill: none; stroke: rgba(0, 0, 0, 0.62); stroke-width: 9; stroke-linecap: round;
   vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0;
@@ -38,67 +39,142 @@
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--edge-color, #f6e8d2) 45%, transparent));
   animation: stage-edge-grow 920ms ease-out both;
 }
+.stage-edge-state-done .stage-edge-core, .stage-edge-state-idle .stage-edge-core { opacity: 0.72; }
+.stage-edge-state-failed .stage-edge-core { stroke-width: 3; filter: drop-shadow(0 0 3px rgba(210, 74, 68, 0.35)); }
 .stage-edge-flow {
-  fill: none; stroke: var(--edge-color, rgba(246, 232, 210, 0.55)); stroke-width: 4.6; stroke-linecap: round;
-  vector-effect: non-scaling-stroke; stroke-dasharray: 3 18;
-  animation: stage-edge-flow 1.7s linear infinite, stage-edge-fade 900ms ease-out both;
+  fill: none; stroke: var(--edge-color, rgba(246, 232, 210, 0.55)); stroke-width: 4.2; stroke-linecap: round;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 3 15; opacity: 0; pointer-events: none;
 }
-.stage-edge-packet rect {
-  fill: rgba(10, 7, 5, 0.94); stroke: var(--edge-color, #f6e8d2); stroke-width: 1.2;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--edge-color, #f6e8d2) 60%, transparent));
+.stage-edge-state-running .stage-edge-flow {
+  opacity: 0.72; animation: stage-edge-breathe 2.6s ease-in-out infinite;
 }
-.stage-edge-packet text {
-  fill: var(--paper, #f6e8d2); font: 600 10px/1 var(--mono); letter-spacing: 0.01em;
-}
+.stage-graph.has-webgl .stage-edge-shadow, .stage-graph.has-webgl .stage-edge-core { opacity: 0; animation: none; }
+.stage-graph.has-webgl .stage-edge-state-done .stage-edge-core,
+.stage-graph.has-webgl .stage-edge-state-idle .stage-edge-core { opacity: 0; }
+.stage-graph.has-webgl .stage-edge-state-running .stage-edge-flow { opacity: 0.5; }
 .stage-edge-tag rect {
   fill: rgba(10, 7, 5, 0.9); stroke: var(--edge-color, rgba(246, 232, 210, 0.5)); stroke-width: 1;
 }
 .stage-edge-tag text {
   fill: var(--paper, #f6e8d2); font: 600 11px/1 var(--mono); letter-spacing: 0.01em;
 }
-.stage-edge-tag { animation: stage-edge-fade 760ms ease-out 380ms both; }
+/* Fracht-Tags bleiben aus dem Gedraenge heraus und erscheinen am Kabel-Hover. */
+.stage-edge-tag { opacity: 0; transition: opacity 150ms ease; }
+.stage-edge-group:hover .stage-edge-tag { opacity: 0.96; }
+.stage-edge-group .stage-edge-shadow, .stage-edge-group .stage-edge-core,
+.stage-edge-group .stage-edge-flow { pointer-events: stroke; }
+.stage-edge-state-failed .stage-edge-tag rect { stroke: #d24a44; }
 
-/* Knoten: Portraets blenden weich ein, Detailkarten tragen Typ, Label und Zustand. */
-.stage-graph-role-slot { position: absolute; z-index: 4; transform: translate(-50%, -50%); }
+/* Knoten: Portraets und Detailkarten auf festen Slots. */
+.stage-graph-role-slot {
+  position: absolute; z-index: 4; transform: translate(-50%, -50%); will-change: left, top;
+  --dx: 0px; --dy: 0px;
+}
+.stage-graph-role-slot.is-ambient-lunge {
+  transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px)));
+}
 .game-stage .stage-graph-role {
   position: relative; width: 128px; padding: 4px 2px 6px;
   animation: stage-portrait-fade 620ms ease-out both;
 }
 .game-stage .stage-graph-role:hover { transform: translateY(-2px); }
+.stage-graph.has-ambient .stage-graph-role .stage-avatar {
+  transform-origin: 50% 85%; animation: stage-ambient-breathe 3.4s ease-in-out infinite;
+}
+.stage-graph-role.is-cue-good .stage-portrait, .stage-graph-role.is-cue-loot .stage-portrait {
+  animation: stage-npc-cheer 640ms ease-out 1 both;
+}
+.stage-graph-role.is-cue-bad .stage-portrait, .stage-graph-role.is-cue-warn .stage-portrait {
+  animation: stage-npc-hit 420ms ease-out 1 both;
+}
+.stage-graph-role.is-cue-level .avatar-ring, .stage-graph-role.is-cue-skill .avatar-ring {
+  animation: stage-npc-ring 900ms ease-out 1 both;
+}
+.stage-graph-role-slot.is-ambient-hit .stage-graph-role { animation: stage-ambient-hit 200ms ease-out 1 both; }
 .stage-graph-detail {
   position: absolute; left: var(--node-x); top: var(--node-y); z-index: 3;
-  display: grid; gap: 0.2cqw; width: 13.4cqw; max-width: 13.4cqw;
-  padding: 0.45cqw 0.7cqw 0.5cqw; border-radius: 1cqw; border: 1px solid var(--node-color, var(--hair-strong));
+  display: grid; gap: 0.16cqw; width: 13.2cqw; max-width: 13.2cqw;
+  padding: 0.4cqw 0.6cqw 0.45cqw; border-radius: 0.9cqw; border: 1px solid var(--node-color, var(--hair-strong));
   background: rgba(12, 8, 5, 0.9); box-shadow: 0 10px 20px -12px #000;
-  transform: translate(-50%, -50%);
-  animation: stage-graph-node-in 520ms ease-out both; backdrop-filter: blur(4px);
+  transform: translate(-50%, -50%); animation: stage-graph-node-in 520ms ease-out both;
+  backdrop-filter: blur(4px); will-change: left, top;
 }
 .stage-graph-detail[data-node-type="mission"] { --node-color: rgba(199, 163, 255, 0.75); }
 .stage-graph-detail[data-node-type="job"] { --node-color: rgba(220, 255, 74, 0.65); }
 .stage-graph-detail[data-node-type="thread"] { --node-color: rgba(255, 162, 199, 0.7); }
 .stage-graph-detail[data-node-type="deliverable"] { --node-color: rgba(255, 178, 120, 0.7); }
-.stage-graph-node-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6cqw; min-width: 0; }
+.stage-graph-detail.is-cue-good .stage-graph-label, .stage-graph-detail.is-cue-loot .stage-graph-label {
+  animation: stage-detail-cue 640ms ease-out 1 both;
+}
+.stage-graph-detail.is-cue-bad .stage-graph-label, .stage-graph-detail.is-cue-warn .stage-graph-label {
+  animation: stage-detail-cue-bad 480ms ease-out 1 both;
+}
+.stage-graph-node-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5cqw; min-width: 0; }
 .stage-graph-kind {
-  color: var(--node-color, var(--dim)); font: 700 0.9cqw/1.2 var(--mono);
+  color: var(--node-color, var(--dim)); font: 700 0.88cqw/1.2 var(--mono);
   letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
 }
 .stage-graph-state {
-  color: var(--paper); font: 600 0.85cqw/1.2 var(--mono); white-space: nowrap;
-  padding: 0.1cqw 0.5cqw; border-radius: 999px; border: 1px solid var(--hair2); background: rgba(13, 8, 5, 0.8);
+  color: var(--paper); font: 600 0.82cqw/1.2 var(--mono); white-space: nowrap;
+  padding: 0.08cqw 0.45cqw; border-radius: 999px; border: 1px solid var(--hair2); background: rgba(13, 8, 5, 0.8);
 }
 .stage-graph-state.state-active, .stage-graph-state.state-running, .stage-graph-state.state-review { color: var(--signal); border-color: rgba(220, 255, 74, 0.45); }
 .stage-graph-state.state-failed, .stage-graph-state.state-blocked { color: var(--bad); border-color: rgba(255, 105, 97, 0.5); }
 .stage-graph-state.state-done, .stage-graph-state.state-complete, .stage-graph-state.state-complete_with_warnings { color: var(--mint); border-color: rgba(110, 247, 200, 0.45); }
 .stage-graph-label {
-  color: var(--paper); font-size: 1.12cqw; font-weight: 600; line-height: 1.3;
+  color: var(--paper); font-size: 1.08cqw; font-weight: 600; line-height: 1.25;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .stage-graph-detail-text {
-  color: var(--dim); font: 500 0.9cqw/1.35 var(--mono);
+  color: var(--dim); font: 500 0.86cqw/1.3 var(--mono);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-/* Pausenlager: Leerlauf-Geschichte, sichtbar getrennt von echten Events. */
+/* Echte Cues: kurzlebig, leuchtend, feste Töne. */
+.stage-cues { pointer-events: none; }
+.stage-cue { opacity: 0; will-change: transform, opacity; }
+.stage-cue.tone-info { --cue-color: #79ccff; }
+.stage-cue.tone-good { --cue-color: #6ef7c8; }
+.stage-cue.tone-warn { --cue-color: #ffbe55; }
+.stage-cue.tone-bad { --cue-color: #ff6961; }
+.stage-cue.tone-loot { --cue-color: #ffb278; }
+.stage-cue.tone-level, .stage-cue.tone-skill { --cue-color: #c7a3ff; }
+.stage-cue-dot {
+  fill: var(--cue-color, #f6e8d2); stroke: rgba(10, 7, 5, 0.9); stroke-width: 2;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cue-color, #f6e8d2) 65%, transparent));
+}
+.stage-cue-label rect {
+  fill: rgba(10, 7, 5, 0.94); stroke: var(--cue-color, #f6e8d2); stroke-width: 1.1;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--cue-color, #f6e8d2) 45%, transparent));
+}
+.stage-cue-label text { fill: var(--paper, #f6e8d2); font: 600 10px/1 var(--mono); letter-spacing: 0.01em; }
+.stage-cue-ring {
+  fill: color-mix(in srgb, var(--cue-color, #f6e8d2) 12%, transparent);
+  stroke: var(--cue-color, #f6e8d2); stroke-width: 3; vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--cue-color, #f6e8d2) 50%, transparent));
+}
+
+/* Pausenlager: gestrichelt, entsaettigt, blendet bei echten Events in 300 ms aus. */
+.stage-ambient { opacity: 0; transition: opacity 300ms ease; pointer-events: none; }
+.stage-ambient.is-on { opacity: 1; }
+.stage-ambient-trail {
+  fill: none; stroke: rgba(172, 162, 190, 0.62); stroke-width: 1.6;
+  stroke-dasharray: 6 7; stroke-linecap: round; vector-effect: non-scaling-stroke;
+}
+.stage-ambient-bug { opacity: 0; pointer-events: none; }
+.stage-ambient-bug ellipse { fill: rgba(88, 80, 100, 0.88); stroke: rgba(190, 180, 206, 0.85); stroke-width: 1.3; stroke-dasharray: 3 2; }
+.stage-ambient-bug path { fill: none; stroke: rgba(176, 166, 192, 0.8); stroke-width: 1.2; stroke-linecap: round; }
+.stage-ambient-bug circle { fill: rgba(222, 214, 234, 0.85); }
+.stage-ambient-dust { fill: rgba(186, 178, 202, 0.8); pointer-events: none; }
+.stage-ambient-bubble { opacity: 0; pointer-events: none; }
+.stage-ambient-bubble rect {
+  fill: rgba(19, 15, 24, 0.84); stroke: rgba(184, 174, 204, 0.7); stroke-width: 1.1; stroke-dasharray: 5 4;
+}
+.stage-ambient-bubble text {
+  fill: rgba(222, 214, 234, 0.92); font: 600 9.6px/1 var(--mono); letter-spacing: 0.01em;
+}
+
+/* Pausenlager-Karte: Text bleibt getrennt von echten Events sichtbar. */
 .stage-idle-story {
   position: relative; z-index: 5; display: grid; gap: 7px; margin-top: 10px; padding: 10px 12px;
   border: 1px dashed rgba(199, 163, 255, 0.45); border-radius: 14px;
@@ -126,50 +202,45 @@
 .stage-idle-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--hair-strong); }
 .stage-idle-dot.is-on { background: var(--lavender); box-shadow: 0 0 8px var(--lavender); }
 
-/* Erzaehlende Portraets: Sprechen, Zuhoeren, Bug-Kampf. Nur Darstellung. */
-.stage-graph[data-story-kind="talk"] .stage-graph-role.is-story-speaking .stage-avatar {
-  animation: stage-story-bob 1.5s ease-in-out infinite;
-}
-.stage-graph[data-story-kind="talk"] .stage-graph-role.is-story-listening .avatar-ring {
-  animation: stage-story-listen 1.9s ease-in-out infinite;
-}
-.stage-graph[data-story-kind="fight"] .stage-graph-role.is-story-speaking .stage-avatar {
-  animation: stage-story-strike 1.1s ease-in-out infinite;
-}
-.stage-graph[data-story-kind="fight"] .stage-graph-role.is-story-listening .stage-avatar {
-  animation: stage-story-dodge 1.1s ease-in-out infinite;
-}
 @keyframes stage-idle-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes stage-story-bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.03); } }
-@keyframes stage-story-listen { 0%, 100% { opacity: 0.35; transform: scale(0.98); } 50% { opacity: 0.95; transform: scale(1.06); } }
-@keyframes stage-story-strike {
-  0%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
-  35% { transform: translate(10px, -4px) rotate(6deg) scale(1.09); }
-  55% { transform: translate(-4px, 2px) rotate(-3deg) scale(0.98); }
-}
-@keyframes stage-story-dodge {
-  0%, 100% { transform: translate(0, 0); }
-  40% { transform: translate(-7px, 2px) rotate(-4deg); }
-  70% { transform: translate(3px, -2px); }
-}
-
 @keyframes stage-edge-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes stage-edge-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes stage-edge-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -42; } }
-@keyframes stage-portrait-fade {
-  from { opacity: 0; filter: blur(7px); transform: translateY(10px) scale(0.92); }
-  to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
-}
+@keyframes stage-edge-breathe { 0%, 100% { opacity: 0.34; } 50% { opacity: 0.82; } }
+@keyframes stage-portrait-fade { from { opacity: 0; filter: blur(7px); } to { opacity: 1; filter: blur(0); } }
 @keyframes stage-graph-node-in {
   from { opacity: 0; filter: blur(6px); transform: translate(-50%, -46%) scale(0.92); }
   to { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
 }
-@media (max-width: 900px) {
-  .stage-graph { min-width: 680px; }
+@keyframes stage-ambient-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.018); } }
+@keyframes stage-ambient-hit {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-4px) rotate(-3deg); }
+  55% { transform: translateX(4px) rotate(3deg); }
+  80% { transform: translateX(-2px) rotate(-1deg); }
 }
+@keyframes stage-npc-cheer {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-8px) scale(1.05); }
+  65% { transform: translateY(0) scale(0.99); }
+}
+@keyframes stage-npc-hit {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  25% { transform: translateX(-5px) rotate(-4deg); }
+  55% { transform: translateX(5px) rotate(4deg); }
+  80% { transform: translateX(-2px) rotate(-1deg); }
+}
+@keyframes stage-npc-ring {
+  0% { opacity: 0.3; transform: scale(0.94); }
+  45% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0.45; transform: scale(1); }
+}
+@keyframes stage-detail-cue { 0%, 100% { color: var(--paper); } 40% { color: var(--mint); } }
+@keyframes stage-detail-cue-bad { 0%, 100% { color: var(--paper); } 40% { color: var(--bad); } }
+@media (max-width: 900px) { .stage-graph { min-width: 680px; } }
 @media (prefers-reduced-motion: reduce) {
   .stage-edge-shadow, .stage-edge-core, .stage-edge-flow, .stage-edge-tag,
-  .stage-idle-story, .stage-graph[data-story-kind] .stage-graph-role .stage-avatar,
-  .stage-graph[data-story-kind] .stage-graph-role .avatar-ring,
-  .game-stage .stage-graph-role, .stage-graph-detail { animation: none !important; }
+  .stage-idle-story, .stage-graph-role .stage-avatar, .stage-graph-role .stage-portrait, .stage-graph-role .avatar-ring,
+  .game-stage .stage-graph-role, .stage-graph-detail, .stage-graph-detail .stage-graph-label, .stage-ambient {
+    animation: none !important; transition: none !important;
+  }
 }

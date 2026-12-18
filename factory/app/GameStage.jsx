@@ -204,7 +204,8 @@ export function GameStage({
         </div>
       ) : null}
 
-      <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory} />
+      <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory}
+        events={events} lastEvent={lastEvent} lastSeq={lastSeq} />
       <StageIdleStory story={idleStory} />
 
       <div

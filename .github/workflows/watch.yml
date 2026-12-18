@@ -1,0 +1,48 @@
+name: watcher
+
+# Waechter: blockierende rote Gate-Laeufe auf sammel/main werden als ein
+# offenes Issue gefuehrt und beim naechsten gruenen Lauf geschlossen. Keine
+# Secrets, nur das automatische GITHUB_TOKEN mit issues:write.
+on:
+  workflow_run:
+    workflows: ['gate']
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  issue:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      (github.event.workflow_run.head_branch == 'sammel' ||
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Blockierende Fehler als Issue fuehren
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          title="CI rot auf ${BRANCH}: blockierende Gate-Fehler"
+          body=$(printf 'Der Gate-Lauf auf %s ist rot.\n\n- Branch: %s\n- Commit: %s\n- Lauf: %s\n\nBitte Ursache beheben; das Issue schliesst sich beim naechsten gruenen Lauf.\n' "$BRANCH" "$BRANCH" "$SHA" "$RUN_URL")
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          if [ "$CONCLUSION" = "success" ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --repo "$GITHUB_REPOSITORY" --comment "Gate auf ${BRANCH} ist wieder gruen: ${RUN_URL}"
+            fi
+            exit 0
+          fi
+          if [ "$CONCLUSION" = "failure" ] || [ "$CONCLUSION" = "timed_out" ]; then
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
+            fi
+          fi
