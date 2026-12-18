@@ -8,7 +8,10 @@ artifacts/
 *.tmp
 .DS_Store
 
-# Geheimnisse: nie in den Index (eine Keys-Datei: factory/keys.env oder .env im Root).
+# Lokales Zuhause: Registry, Stores, Workspaces, Ziele und optionale Keys.
+.factory/
+
+# Geheimnisse: nie in den Index (eine Keys-Datei: .factory/keys.env, factory/keys.env oder .env im Root).
 .env
 .env.*
 !.env.example

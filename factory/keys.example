@@ -1,12 +1,14 @@
 # Agent Factory – Keys-Datei (Vorlage, keine echten Keys eintragen)
 #
-# Kopiere diese Datei nach factory/keys.env und fuelle sie aus. Alternativ
-# liest das Fundament eine bestehende Datei in dieser Reihenfolge:
+# Kopiere diese Datei nach .factory/keys.env (lokales Zuhause neben dem Code)
+# und fuelle sie aus. Alternativ liest das Fundament eine bestehende Datei in
+# dieser Reihenfolge:
 #   1. FACTORY_KEYS_FILE (Override, relativ zum Projektroot oder absolut)
-#   2. factory/keys.env
-#   3. factory/.env
-#   4. .env im Projektroot
-#   5. sonst factory/keys.env (fehlt -> keine Keys)
+#   2. .factory/keys.env (lokales Zuhause)
+#   3. factory/keys.env
+#   4. factory/.env
+#   5. .env im Projektroot
+#   6. sonst factory/keys.env (fehlt -> keine Keys)
 # Die genannten Key-Dateien (nicht diese Vorlage) sind per .gitignore
 # ausgeschlossen und werden bei jeder Abfrage frisch gelesen (Rotation ohne
 # Neustart). Prozess-Umgebungsvariablen schlagen die Datei.
@@ -38,13 +40,11 @@
 # - Beim toleranten Lesen ueber `readKeysFile` gelten Zeilen ohne `=` als
 #   Freitext: bekannte Schluessel-Praefixe werden zu einem Pool je Anbieter
 #   gebuendelt (`sk-or-`/`sk-pro-` -> OPENROUTER_API_KEY, `nvapi-` ->
-#   NVIDIA_API_KEY, `sk-lnv` -> AGNES_API_KEY, `sk-ccr-` ->
-#   CCR_KEY_LOCAL_GATEWAY, `ccr-profile-` -> CCR_KEY_PROFILE_CLAUDE_CODE_2,
-#   `sk-6b` -> NINEROUTER_GATEWAY_KEY, `zlai-` -> ZEROLIMIT_API_KEY, `sk_` ->
-#   ELEVENLABS_API_KEY). Tokens brauchen mindestens 12 Zeichen, pro Pool
-#   werden hoechstens 10 eindeutige Tokens uebernommen. Alles andere ohne `=`
-#   (auch ein einzelner Name wie `OPENROUTER_API_KEY` ohne `=`) wird als
-#   Freitext ignoriert und nicht als Tippfehler gemeldet.
+#   NVIDIA_API_KEY, `sk-lnv` -> AGNES_API_KEY). Fremde Praefixe werden nicht
+#   geroutet. Tokens brauchen mindestens 12 Zeichen, pro Pool werden hoechstens
+#   10 eindeutige Tokens uebernommen. Alles andere ohne `=` (auch ein einzelner
+#   Name wie `OPENROUTER_API_KEY` ohne `=`) wird als Freitext ignoriert und
+#   nicht als Tippfehler gemeldet.
 # - Explizite `NAME=wert`-Zeilen haben Vorrang vor Tokens aus dem Freitext.
 #
 # Key-Slots und Rotation:
@@ -76,10 +76,4 @@ AGNES_API_KEY_2=
 OPENROUTER_API_KEY=
 OPENROUTER_API_KEY_2=
 GROQ_API_KEY=
-MISTRAL_API_KEY=
 GEMINI_API_KEY=
-CEREBRAS_API_KEY=
-TOGETHER_API_KEY=
-ZAI_API_KEY=
-INPHERIO_API_KEY=
-GITHUB_TOKEN=

@@ -122,11 +122,11 @@ test('api.workspaces.list_and_register', async () => {
   await withApi({}, async ({ url, mkdir, base }) => {
     const empty = await call(url, '/api/workspaces')
     eq(empty.status, 200)
-    eq(empty.json.workspaces, [{ id: 'default', label: 'Default', readOnly: false, available: true, source: 'default' }])
+    eq(empty.json.workspaces, [{ id: 'default', label: 'Default', readOnly: false, available: true, source: 'default', managed: false }])
     const alphaDir = mkdir('alpha')
     const created = await register(url, 'alpha', alphaDir)
     eq(created.status, 201)
-    eq(created.json.workspace, { id: 'alpha', label: 'alpha', readOnly: false, available: true, source: 'registry' })
+    eq(created.json.workspace, { id: 'alpha', label: 'alpha', readOnly: false, available: true, source: 'registry', managed: false })
     notOk('root' in created.json.workspace)
     const list = await call(url, '/api/workspaces')
     eq(list.json.workspaces.map((entry) => entry.id), ['default', 'alpha'])

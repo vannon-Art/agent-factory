@@ -1,0 +1,35 @@
+.workspace-admin { position: relative; display: inline-flex; }
+.workspace-admin-toggle {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(10, 14, 22, 0.8);
+  color: inherit;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.workspace-admin-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  width: min(360px, 90vw);
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: #0e141f;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  display: grid;
+  gap: 8px;
+}
+.workspace-admin-form { display: grid; gap: 4px; }
+.workspace-admin-form input { padding: 4px 6px; }
+.workspace-admin-error { color: #ff8a8a; margin: 0; }
+.workspace-admin-ok { color: #8ee6a8; margin: 0; }
+.workspace-admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.workspace-admin-list li { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.workspace-admin-meta { display: grid; gap: 1px; font-size: 0.82rem; }
+.workspace-admin-meta code { font-size: 0.75rem; opacity: 0.8; }
+.workspace-admin-confirm { display: inline-flex; gap: 4px; }
+.workspace-admin-list button,
+.workspace-admin-form button { cursor: pointer; padding: 3px 7px; }
+.workspace-admin-list button.danger { color: #ff8a8a; }

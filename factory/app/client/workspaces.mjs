@@ -16,16 +16,40 @@ export function parseWorkspaces(payload) {
     const id = cleanText(raw.id)
     if (!id || seen.has(id)) continue
     seen.add(id)
-    entries.push({
+    const entry = {
       id,
       label: cleanText(raw.label) || id,
       readOnly: raw.readOnly === true,
       available: raw.available === true,
       source: cleanText(raw.source) || null,
-    })
+      managed: raw.managed === true,
+    }
+    const location = safeLocation(raw.location)
+    if (location) entry.location = location
+    entries.push(entry)
   }
   const rank = (entry) => (entry.id === 'default' ? 0 : 1)
   return entries.sort((a, b) => (rank(a) - rank(b)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+}
+
+// Nur relative Anzeige-Pfade fuer den Nutzer; Host-Pfade oder Ausbrueche
+// gelangen nie in den UI-Zustand.
+function safeLocation(value) {
+  const text = cleanText(value).replace(/\\/g, '/')
+  if (!text || text.startsWith('/') || text.includes(':') || text.includes('\0')) return ''
+  const parts = text.split('/')
+  if (parts.some((part) => !part || part === '.' || part === '..')) return ''
+  return parts.join('/')
+}
+
+// Name fuer einen neuen verwalteten Workspace: gleiche Regel wie die Registry.
+export function workspaceNameError(name) {
+  const clean = cleanText(name)
+  if (!clean) return 'Name fehlt.'
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(clean)) {
+    return 'Name: Buchstabe oder Zahl zuerst, dann nur Buchstaben, Zahlen, _ oder -, max. 64 Zeichen.'
+  }
+  return ''
 }
 
 // Behaelt die Auswahl nur, wenn sie existiert; sonst Default, sonst erste ID.

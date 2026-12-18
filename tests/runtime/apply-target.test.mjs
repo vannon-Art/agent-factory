@@ -24,15 +24,15 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'factory-target-'))
 test('runtime.apply_target.resolve_precedence', () => {
   const root = tmp()
   eq(APPLY_DIR_ENV, 'FACTORY_APPLY_DIR')
-  eq(DEFAULT_APPLY_DIR, 'factory/targets/default')
-  eq(resolveApplyDir({ root, env: {} }), path.join(root, 'factory', 'targets', 'default'))
+  eq(DEFAULT_APPLY_DIR, '.factory/targets/default')
+  eq(resolveApplyDir({ root, env: {} }), path.join(root, '.factory', 'targets', 'default'))
   eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: 'ziel/relativ' } }), path.join(root, 'ziel', 'relativ'))
   const abs = path.join(root, 'absolut', 'ziel')
   eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: abs } }), abs)
   // Explizites applyDir schlaegt die Umgebung; leere Werte fallen zurueck.
   eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: 'aus-env' }, applyDir: 'aus-param' }), path.join(root, 'aus-param'))
   eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: 'aus-env' }, applyDir: '   ' }), path.join(root, 'aus-env'))
-  eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: '   ' } }), path.join(root, 'factory', 'targets', 'default'))
+  eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: '   ' } }), path.join(root, '.factory', 'targets', 'default'))
   fs.rmSync(root, { recursive: true, force: true })
 })
 

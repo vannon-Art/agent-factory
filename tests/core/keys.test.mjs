@@ -172,14 +172,14 @@ test('core.keys.root_env_fallback', () => {
 })
 
 test('core.keys.dump_freetext_prefixes', () => {
-  const dir = tempDir()
-  const rootEnv = path.join(dir, '.env')
+  const dir = tempDir(), rootEnv = path.join(dir, '.env')
   fs.writeFileSync(rootEnv, [
     '# Notizblock',
     'OpenRouter frei: sk-or-v1-aaaabbbbcccc, sk-or-v1-ddddeeeeffff',
     'sk-pro-1234567890abcdef',
     'NVIDIA Pool nvapi-abcdefghijklmnop nvapi-abcdefghijklmnop',
     'Agnes sk-lnv-1234567890abcdef',
+    'Fremd: sk-6b-abcdefghijklmnop zlai-abcdefghijklmnop sk_abcdefghijklmnop',
     'kurz nvapi-123',
     'Notiz ohne Key',
   ].join('\n'))
@@ -190,21 +190,22 @@ test('core.keys.dump_freetext_prefixes', () => {
   eq(getKeyValues('NVIDIA_API_KEY', { env, root: dir }), ['nvapi-abcdefghijklmnop'])
   eq(getKeyValues('AGNES_API_KEY', { env, root: dir }), ['sk-lnv-1234567890abcdef'])
   eq(getKeyValues('GEMINI_API_KEY', { env, root: dir }), [])
+  for (const name of ['NINEROUTER_GATEWAY_KEY', 'ZEROLIMIT_API_KEY', 'ELEVENLABS_API_KEY']) {
+    eq(getKeyValues(name, { env, root: dir }), [], `${name}: Fremdprefix wird nicht geroutet`)
+  }
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
 test('core.keys.dump_explicit_wins', () => {
-  const dir = tempDir()
-  const file = path.join(dir, 'keys.env')
+  const dir = tempDir(), file = path.join(dir, 'keys.env')
   fs.writeFileSync(file, [
     'OPENROUTER_API_KEY=sk-explizit-123456',
-    'Notiz: nvapi-abcdefghijklmnop und zlai-abcdefghijklmnop',
+    'Notiz: nvapi-abcdefghijklmnop und sk-or-abcdefghijklmnop',
     'NVIDIA_API_KEY="nv-aus-zeile"',
   ].join('\n'))
   const env = { FACTORY_KEYS_FILE: file }
   eq(getKeyValues('OPENROUTER_API_KEY', { env, root: dir }), ['sk-explizit-123456'])
   eq(getKeyValues('NVIDIA_API_KEY', { env, root: dir }), ['nv-aus-zeile'])
-  eq(getKeyValues('ZEROLIMIT_API_KEY', { env, root: dir }), ['zlai-abcdefghijklmnop'])
   fs.writeFileSync(file, 'OPENROUTER_API_KEY="offen\nnvapi-abcdefghijklmnop\n')
   throws(() => getKeyValues('OPENROUTER_API_KEY', { env, root: dir }), /Anfuehrungszeichen/)
   fs.writeFileSync(file, '=wert\nnvapi-abcdefghijklmnop\n')
@@ -213,8 +214,7 @@ test('core.keys.dump_explicit_wins', () => {
 })
 
 test('core.keys.dump_bounds_and_meta', () => {
-  const dir = tempDir()
-  const file = path.join(dir, '.env')
+  const dir = tempDir(), file = path.join(dir, '.env')
   const tokens = Array.from({ length: 12 }, (_, index) => `nvapi-token-${String(index).padStart(4, '0')}`)
   fs.writeFileSync(file, `NVIDIA Dump: ${tokens.join(' ')}\nFreitext ohne Schluessel\n`)
   const env = { FACTORY_KEYS_FILE: file }

@@ -9,6 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 export const DEFAULT_KEYS_FILE = 'factory/keys.env'
 // Weitere uebliche Fundorte: die Notizdatei im factory-Ordner und die eine
 // Keys-Datei im Projektroot. Reihenfolge: Override, keys.env, factory/.env, .env.
+export const FACTORY_HOME_KEYS_FILE = '.factory/keys.env'
 export const FACTORY_ENV_FILE = 'factory/.env'
 export const ROOT_ENV_FILE = '.env'
 export const KEYS_FILE_ENV = 'FACTORY_KEYS_FILE'
@@ -34,6 +35,8 @@ export function resolveKeyName(name) {
 export function keysFilePath({ env = process.env, root = ROOT } = {}) {
   const configured = String(env[KEYS_FILE_ENV] ?? '').trim()
   if (configured) return path.isAbsolute(configured) ? path.normalize(configured) : path.resolve(root, configured)
+  const homeKeys = path.join(root, FACTORY_HOME_KEYS_FILE)
+  if (fs.existsSync(homeKeys)) return homeKeys
   const primary = path.join(root, DEFAULT_KEYS_FILE)
   if (fs.existsSync(primary)) return primary
   const factoryEnv = path.join(root, FACTORY_ENV_FILE)
@@ -93,20 +96,17 @@ function decodeValue(raw, file, line) {
 // Notiz-Dateien tragen Schluessel oft als Freitext ohne "NAME=wert". Bekannte
 // Praefixe werden erkannt und zu einem Pool je Anbieter gebuendelt; explizite
 // Zeilen behalten Vorrang, Freitext ohne bekannten Praefix bleibt folgenlos.
+// Nur Praefixe der Anbieter im Katalog; fremde Tools aus der Key-Liste
+// bekommen keinen Sonderweg.
 export const DUMP_PREFIXES = Object.freeze([
   ['sk-or-', 'OPENROUTER_API_KEY'],
   ['sk-pro-', 'OPENROUTER_API_KEY'],
   ['nvapi-', 'NVIDIA_API_KEY'],
   ['sk-lnv', 'AGNES_API_KEY'],
-  ['sk-ccr-', 'CCR_KEY_LOCAL_GATEWAY'],
-  ['ccr-profile-', 'CCR_KEY_PROFILE_CLAUDE_CODE_2'],
-  ['sk-6b', 'NINEROUTER_GATEWAY_KEY'],
-  ['zlai-', 'ZEROLIMIT_API_KEY'],
-  ['sk_', 'ELEVENLABS_API_KEY'],
 ])
 const DUMP_MAX_PER_NAME = 10
 const DUMP_MIN_LENGTH = 12
-const DUMP_TOKEN_RE = /(?:sk-or-|sk-pro-|nvapi-|sk-lnv|sk-ccr-|ccr-profile-|sk-6b|zlai-|sk_)[A-Za-z0-9._-]*/g
+const DUMP_TOKEN_RE = /(?:sk-or-|sk-pro-|nvapi-|sk-lnv)[A-Za-z0-9._-]*/g
 
 function dumpNameFor(token) {
   for (const [prefix, name] of DUMP_PREFIXES) {

@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { test, eq, ok, throws } from '../helpers/harness.mjs'
+import { test, eq, ok, notOk, throws } from '../helpers/harness.mjs'
 import { loadProviders, resolveProvider } from '../../factory/runtime/providers.mjs'
 
 export const required = [
@@ -38,9 +38,15 @@ const values = (map) => (name) => map[name] ?? []
 
 test('runtime.providers.load_real', () => {
   const list = loadProviders()
-  ok(Array.isArray(list) && list.length >= 10, 'echte Providerliste hat mindestens 10 Eintraege')
+  ok(Array.isArray(list) && list.length >= 6, 'echte Providerliste hat mindestens 6 Eintraege')
   ok(list.some((entry) => entry.id === 'nvidia'), 'nvidia ist enthalten')
   ok(list.some((entry) => entry.id === 'ollama' && entry.keyEnv.length === 0), 'lokaler Anbieter ohne keyEnv enthalten')
+  for (const id of ['github', 'mistral', 'cerebras', 'together', 'zai', 'inpherio', 'custom', 'lmstudio']) {
+    notOk(list.some((entry) => entry.id === id), `Bloat-Anbieter ${id} ist entfernt`)
+  }
+  for (const entry of list) {
+    ok(entry.models.length > 0 && entry.baseUrl && entry.defaultModel, `Anbieter ${entry.id} hat nutzbare Modelle`)
+  }
 })
 
 test('runtime.providers.load_invalid', () => {

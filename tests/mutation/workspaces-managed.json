@@ -1,0 +1,53 @@
+{
+  "mutants": [
+    {
+      "id": "factory-home.default_name_changed",
+      "file": "factory/core/factory-home.mjs",
+      "find": "export const DEFAULT_FACTORY_HOME = '.factory'",
+      "replace": "export const DEFAULT_FACTORY_HOME = '.factory-old'",
+      "scope": "core/factory-home.test.mjs"
+    },
+    {
+      "id": "factory-home.ensure_target_missing",
+      "file": "factory/core/factory-home.mjs",
+      "find": "    layout.defaultWorkspaceDir, layout.targetsDir, layout.defaultTargetDir,",
+      "replace": "    layout.defaultWorkspaceDir, layout.targetsDir,",
+      "scope": "core/factory-home.test.mjs"
+    },
+    {
+      "id": "factory-home.legacy_workspace_skipped",
+      "file": "factory/core/factory-home.mjs",
+      "find": "  const migratedWorkspace = migrateDir(path.join(base, LEGACY_WORKSPACE_DIR), layout.defaultWorkspaceDir)",
+      "replace": "  const migratedWorkspace = false",
+      "scope": "core/factory-home.test.mjs"
+    },
+    {
+      "id": "workspaces-managed.existing_folder_adopted",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "        if (error?.code === 'EEXIST') fail('workspace_path_duplicate', 'Workspace-Ordner existiert bereits')",
+      "replace": "        if (error?.code === 'EEXIST') { fs.mkdirSync(dir, { recursive: true }); real = fs.realpathSync(dir); sql.insert.run(name, name, real, 0, 'registry', now()); return publicView(withManaged({ id: name, label: name, root: real, readOnly: false, source: 'registry' })) }",
+      "scope": "runtime/workspaces-managed.test.mjs"
+    },
+    {
+      "id": "workspaces-managed.managed_flag_false",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "      managed: entry.source !== 'env' && isManaged(entry.root),",
+      "replace": "      managed: false,",
+      "scope": "runtime/workspaces-managed.test.mjs"
+    },
+    {
+      "id": "workspaces-managed.readonly_folder_deleted",
+      "file": "factory/runtime/store-router.mjs",
+      "find": "    if (entry.managed === true && entry.readOnly !== true) {",
+      "replace": "    if (entry.managed === true) {",
+      "scope": "runtime/workspaces-managed.test.mjs"
+    },
+    {
+      "id": "workspaces-managed.api_path_optional_broken",
+      "file": "factory/api/workspaces.mjs",
+      "find": "  if (body.path !== undefined) input.path = body.path.trim()",
+      "replace": "  input.path = typeof body.path === 'string' ? body.path.trim() : ''",
+      "scope": "api/workspaces-managed.test.mjs"
+    }
+  ]
+}

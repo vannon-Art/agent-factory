@@ -7,7 +7,7 @@ import path from 'node:path'
 import { RuntimeError } from './errors.mjs'
 
 export const APPLY_DIR_ENV = 'FACTORY_APPLY_DIR'
-export const DEFAULT_APPLY_DIR = 'factory/targets/default'
+export const DEFAULT_APPLY_DIR = '.factory/targets/default'
 
 export function resolveApplyDir({ root, env = process.env, applyDir } = {}) {
   const explicit = typeof applyDir === 'string' && applyDir.trim() ? applyDir.trim() : ''

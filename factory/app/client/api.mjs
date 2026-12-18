@@ -81,6 +81,13 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
       return request('/api/effort', { method: 'PUT', body })
     },
     listWorkspaces: () => request('/api/workspaces'),
+    createWorkspace: async ({ name } = {}) => {
+      const out = await request('/api/workspaces', { method: 'POST', body: { name } })
+      const id = typeof out?.workspace?.id === 'string' ? out.workspace.id.trim() : ''
+      if (!id) invalidResponse('Antwort ohne Workspace-ID', 201)
+      return out
+    },
+    deleteWorkspace: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}`, { method: 'DELETE' }),
     createMission: async (input) => {
       const goal = typeof input === 'string' ? input : input?.goal
       const body = { goal }

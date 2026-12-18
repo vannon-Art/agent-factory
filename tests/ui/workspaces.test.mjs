@@ -7,6 +7,7 @@ import {
   normalizeWorkspaceSelection,
   withWorkspaceQuery,
   workspaceErrorMessage,
+  workspaceNameError,
   createLatestGuard,
 } from '../../factory/app/client/workspaces.mjs'
 import { createApiClient } from '../../factory/app/client/api.mjs'
@@ -24,6 +25,9 @@ export const required = [
   'ui.workspaces.api_events_and_list',
   'ui.workspaces.start_mission_passthrough',
   'ui.workspaces.start_mission_errors_honest',
+  'ui.workspaces.location_sanitized',
+  'ui.workspaces.name_validation',
+  'ui.workspaces.api_manage_workspaces',
 ]
 
 function fakeFetch(handler) {
@@ -263,4 +267,54 @@ test('ui.workspaces.start_mission_errors_honest', async () => {
   eq(broken.ok, false)
   eq(broken.code, 'invalid_response')
   ok(/Mission-ID/i.test(broken.error))
+})
+
+test('ui.workspaces.location_sanitized', () => {
+  const parsed = parseWorkspaces({
+    workspaces: [
+      { id: 'alpha', label: 'Alpha', readOnly: false, available: true, source: 'registry', managed: true, location: '.factory/workspaces/alpha' },
+      { id: 'beta', label: 'Beta', readOnly: false, available: true, source: 'registry', location: '/etc/passwd' },
+      { id: 'gamma', label: 'Gamma', readOnly: false, available: true, source: 'registry', location: '../geheim' },
+      { id: 'delta', label: 'Delta', readOnly: false, available: true, source: 'registry', location: 'C:\\Users\\x' },
+      { id: 'eps', label: 'Eps', readOnly: false, available: true, source: 'registry' },
+    ],
+  })
+  eq(parsed.find((entry) => entry.id === 'alpha').location, '.factory/workspaces/alpha')
+  eq(parsed.find((entry) => entry.id === 'alpha').managed, true)
+  eq(parsed.find((entry) => entry.id === 'beta').managed, false)
+  for (const id of ['beta', 'gamma', 'delta', 'eps']) {
+    notOk(Object.hasOwn(parsed.find((entry) => entry.id === id), 'location'), `${id} bekommt keinen Pfad`)
+  }
+  notOk(JSON.stringify(parsed).includes('geheim'))
+})
+
+test('ui.workspaces.name_validation', () => {
+  eq(workspaceNameError('todo-shell'), '')
+  eq(workspaceNameError('A_1'), '')
+  for (const bad of ['', '   ', 'bad name', '-start', '_start', 'a/b', 'a.b', 'x'.repeat(65), null]) {
+    ok(workspaceNameError(bad).length > 0, `Name muss abgelehnt werden: ${String(bad)}`)
+  }
+})
+
+test('ui.workspaces.api_manage_workspaces', async () => {
+  const created = fakeFetch(() => json(201, { workspace: { id: 'alpha', label: 'alpha', readOnly: false, available: true, source: 'registry', location: '.factory/workspaces/alpha' } }))
+  const api = createApiClient({ fetchImpl: created.fetchImpl, token: 't' })
+  const out = await api.createWorkspace({ name: 'alpha' })
+  eq(out.workspace.id, 'alpha')
+  eq(created.calls[0].url, '/api/workspaces')
+  eq(created.calls[0].init.method, 'POST')
+  eq(JSON.parse(created.calls[0].init.body), { name: 'alpha' })
+  eq(created.calls[0].init.headers.authorization, 'Bearer t')
+  const removed = fakeFetch(() => json(200, { removed: true, id: 'alpha' }))
+  const api2 = createApiClient({ fetchImpl: removed.fetchImpl })
+  await api2.deleteWorkspace('a b/c')
+  eq(removed.calls[0].url, '/api/workspaces/a%20b%2Fc')
+  eq(removed.calls[0].init.method, 'DELETE')
+  const broken = fakeFetch(() => json(201, { workspace: {} }))
+  const api3 = createApiClient({ fetchImpl: broken.fetchImpl })
+  await rejects(api3.createWorkspace({ name: 'alpha' }), /Workspace-ID/i)
+  const denied = createApiClient({ fetchImpl: fakeFetch(() => json(401, { error: 'nicht autorisiert', code: 'unauthorized' })).fetchImpl })
+  const error = await rejects(denied.deleteWorkspace('default'), /nicht autorisiert/)
+  eq(error.code, 'unauthorized')
+  eq(error.status, 401)
 })

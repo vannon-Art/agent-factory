@@ -266,7 +266,7 @@ test('runtime.service_ws.apply_deliverable_in_workspace', async () => {
     seed: { alpha: { 'app.txt': 'alt\n' } },
   })
   try {
-    const alphaTarget = path.join(h.rootDir, 'factory', 'targets', 'workspaces', 'alpha')
+    const alphaTarget = path.join(h.rootDir, '.factory', 'targets', 'workspaces', 'alpha')
     fs.mkdirSync(alphaTarget, { recursive: true })
     fs.writeFileSync(path.join(alphaTarget, 'app.txt'), 'alt\n')
     const job = h.runtime.submitJob({ role: 'editor', goal: 'Alpha anwenden.', workspace: 'alpha' })

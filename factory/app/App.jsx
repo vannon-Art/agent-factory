@@ -5,7 +5,8 @@ import { createApiClient } from './client/api.mjs'
 import { createSseParser, createRefreshCoalescer } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
 import { startThread, sendMessage } from './client/chat.mjs'
-import { parseWorkspaces, normalizeWorkspaceSelection, withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
+import { withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
+import { useWorkspaceAdmin } from './client/use-workspace-admin.mjs'
 import { QuestsView, FiguresView, LootView } from './views.jsx'
 import { MissionsView } from './MissionsView.jsx'
 import { ChatView } from './ChatView.jsx'
@@ -53,7 +54,6 @@ export default function App() {
   const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }
   const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
   const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }
-  const [workspaces, setWorkspaces] = useState([])
   const [workspaceId, setWorkspaceId] = useState('default')
   const stateRef = useRef(state)
   const snapshotGuard = useRef(null)
@@ -89,18 +89,6 @@ export default function App() {
     }
     return true
   }, [api, commit, workspaceId])
-  useEffect(() => {
-    let ignore = false
-    api.listWorkspaces().then((out) => {
-      if (ignore) return
-      const parsed = parseWorkspaces(out)
-      setWorkspaces(parsed)
-      setWorkspaceId((current) => normalizeWorkspaceSelection(parsed, current))
-    }).catch((error) => {
-      if (!ignore && error?.status !== 401) setNotice(`Workspaces nicht ladbar: ${error.message}`)
-    })
-    return () => { ignore = true }
-  }, [api])
   useEffect(() => { refreshSnapshot() }, [refreshSnapshot])
   // SSE ueber fetch (Token-Header). Sequenzluecke -> Strom abbrechen, Snapshot
   // laden, ab neuer Sequenz verbinden; geraten wird nie. Erst nach dem ersten
@@ -248,6 +236,12 @@ export default function App() {
     } finally { setApplying('') }
   }
 
+  const workspaceAdmin = useWorkspaceAdmin({
+    api,
+    onSelect: (id) => { if (id) handleWorkspaceChange(id) },
+    onRemoved: (id) => { if (id === workspaceId) handleWorkspaceChange('default') },
+  })
+  const workspaces = workspaceAdmin.workspaces
   const jobs = listJobs(state)
   const missions = listMissions(state)
   const threads = listThreads(state)
@@ -257,8 +251,9 @@ export default function App() {
   return (
     <div className="app leitstand" data-view={tab}>
       <TopBar counts={counts} connected={state.connected} lastSeq={state.lastSeq}
-        workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange} busy={importBusy} />
-      <NoticeBar notice={notice} onRetry={refreshSnapshot} />
+        workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
+        workspaceAdmin={workspaceAdmin} busy={importBusy} />
+      <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
       <div className="leitstand-grid">
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs}
           activeThreadId={activeThreadId} onSelectThread={selectThread} />

@@ -6,7 +6,7 @@ import path from 'node:path'
 import { isProtectedWrite, resolveWorkspacePath } from '../core/paths.mjs'
 
 const SKIP_PARTS = new Set(['.git', 'node_modules', '.freebuff', 'ui-dist'])
-const SKIP_PREFIXES = ['factory/data/', 'factory/state/', 'factory/secrets/']
+const SKIP_PREFIXES = ['factory/data/', 'factory/state/', 'factory/secrets/', '.factory/']
 const MAX_FILES = 500
 const MAX_BYTES = 256 * 1024
 
@@ -14,7 +14,7 @@ function isIgnored(rel) {
   const parts = rel.split('/')
   if (parts.some((part) => SKIP_PARTS.has(part))) return true
   if (SKIP_PREFIXES.some((prefix) => rel.startsWith(prefix))) return true
-  if (rel === 'factory/data' || rel === 'factory/state' || rel === 'factory/secrets') return true
+  if (rel === 'factory/data' || rel === 'factory/state' || rel === 'factory/secrets' || rel === '.factory') return true
   return isProtectedWrite(rel)
 }
 

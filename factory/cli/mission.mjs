@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig } from '../core/config.mjs'
+import { resolveFactoryHome } from '../core/factory-home.mjs'
 import { createWorkspaceRegistry } from '../runtime/workspaces.mjs'
 import { createStoreRouter, migrateLegacyData } from '../runtime/store-router.mjs'
 import { createSkillEngine } from '../skills/index.mjs'
@@ -112,18 +113,19 @@ export async function runMission(options = {}) {
   const cleanGoal = typeof goal === 'string' ? goal.trim() : ''
   if (!cleanGoal) throw new Error('Mission braucht ein nicht-leeres Ziel (--goal)')
   if (!Number.isInteger(maxTicks) || maxTicks < 1) throw new Error('maxTicks muss eine ganze Zahl >= 1 sein')
-  const workspacePath = resolveDir(rootDir, workspaceDir ?? env.FACTORY_WORKSPACE, 'factory/workspaces/default')
-  const dataPath = resolveDir(rootDir, dataDir ?? env.FACTORY_DATA_DIR, 'factory/data')
+  const layout = resolveFactoryHome({ root: rootDir, env })
+  const workspacePath = resolveDir(rootDir, workspaceDir ?? env.FACTORY_WORKSPACE, layout.defaultWorkspaceDir)
+  const dataPath = resolveDir(rootDir, dataDir ?? env.FACTORY_DATA_DIR, layout.dataDir)
   fs.mkdirSync(workspacePath, { recursive: true })
   fs.mkdirSync(dataPath, { recursive: true })
   const cfg = config ?? loadConfig({ env, root: rootDir })
   const rolesDir = path.join(rootDir, 'factory', 'roles')
   const skillEngine = createSkillEngine({ libraryDir: path.join(rootDir, 'factory', 'skill'), rolesDir })
-  const applyTarget = resolveDir(rootDir, applyDir ?? env.FACTORY_APPLY_DIR, 'factory/targets/default')
+  const applyTarget = resolveDir(rootDir, applyDir ?? env.FACTORY_APPLY_DIR, layout.defaultTargetDir)
   migrateLegacyData({ dataDir: dataPath })
   const registry = createWorkspaceRegistry({
     file: path.join(dataPath, 'registry.db'), rootDir, dataDir: dataPath, applyDir: applyTarget,
-    workspaceRoot: workspacePath, env, now,
+    workspaceRoot: workspacePath, env, now, managedRoot: layout.workspacesDir,
   })
   const router = createStoreRouter({ dataDir: dataPath, registry, now })
   const runtimeOptions = {

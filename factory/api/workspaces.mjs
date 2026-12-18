@@ -21,7 +21,7 @@ const ERROR_STATUS = Object.freeze({
 })
 
 const DEFAULT_VIEW = Object.freeze([
-  { id: 'default', label: 'Default', readOnly: false, available: true, source: 'default' },
+  { id: 'default', label: 'Default', readOnly: false, available: true, source: 'default', managed: false },
 ])
 
 export function workspaceErrorToHttp(error) {
@@ -98,14 +98,18 @@ export function parseWorkspaceInput(body) {
     if (!allowed.has(key)) throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')
   }
   if (typeof body.name !== 'string' || !body.name.trim()) throw new HttpError(400, 'name fehlt', 'bad_request')
-  if (typeof body.path !== 'string' || !body.path.trim()) throw new HttpError(400, 'path fehlt', 'bad_request')
+  if (body.path !== undefined && (typeof body.path !== 'string' || !body.path.trim())) {
+    throw new HttpError(400, 'path fehlt', 'bad_request')
+  }
   if (body.readOnly !== undefined && typeof body.readOnly !== 'boolean') {
     throw new HttpError(400, 'readOnly muss boolesch sein', 'bad_request')
   }
   if (body.confirmWritable !== undefined && typeof body.confirmWritable !== 'boolean') {
     throw new HttpError(400, 'confirmWritable muss boolesch sein', 'bad_request')
   }
-  const input = { name: body.name.trim(), path: body.path.trim() }
+  // Ohne path legt die Factory einen verwalteten Workspace unter .factory/workspaces an.
+  const input = { name: body.name.trim() }
+  if (body.path !== undefined) input.path = body.path.trim()
   if (body.readOnly !== undefined) input.readOnly = body.readOnly
   if (body.confirmWritable !== undefined) input.confirmWritable = body.confirmWritable
   return input

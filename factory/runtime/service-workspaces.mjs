@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
+import { resolveFactoryHome } from '../core/factory-home.mjs'
 import { RuntimeError } from './errors.mjs'
 
 export function createWorkspaceGateway({ router, rootDir, env = {}, applyDir } = {}) {
@@ -22,7 +23,7 @@ export function createWorkspaceGateway({ router, rootDir, env = {}, applyDir } =
   function targetFor(ctx) {
     if (!targets.has(ctx.id)) {
       const dir = assertSeparateTarget(
-        path.join(rootDir, 'factory', 'targets', 'workspaces', ctx.id),
+        path.join(resolveFactoryHome({ root: rootDir, env }).targetsDir, 'workspaces', ctx.id),
         ctx.root,
       )
       targets.set(ctx.id, { dir, name: targetLabel(rootDir, dir) })

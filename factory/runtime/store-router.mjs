@@ -116,6 +116,15 @@ export function createStoreRouter({
     contexts.delete(id)
     ctx.store.close?.()
     fs.rmSync(path.join(base, 'stores', entry.id), { recursive: true, force: true })
+    // Nur beschreibbare verwaltete Workspaces gehen mit weg; externe Pfade
+    // und schreibgeschuetzte Ordner bleiben stehen (nur der Eintrag faellt).
+    if (entry.managed === true && entry.readOnly !== true) {
+      const managedReal = registry.managedRoot ? fs.realpathSync(registry.managedRoot) : null
+      const rootReal = fs.existsSync(entry.root) ? fs.realpathSync(entry.root) : entry.root
+      if (managedReal && rootReal !== managedReal && rootReal.startsWith(managedReal + path.sep)) {
+        fs.rmSync(rootReal, { recursive: true, force: true })
+      }
+    }
     registry.remove(id)
     return { removed: true, id }
   }

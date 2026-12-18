@@ -1,4 +1,5 @@
 import { WorkspaceSelect } from './WorkspaceSelect.jsx'
+import { WorkspaceManager } from './WorkspaceManager.jsx'
 
 // Leitstand-Kopf: Marke, echte KPIs aus dem Snapshot und die bestehende
 // Workspace-/SSE-Anzeige. Keine erfundenen Zahlen; fehlende Werte sind 0.
@@ -23,6 +24,7 @@ export function TopBar({
   workspaces = [],
   workspaceId = 'default',
   onWorkspaceChange,
+  workspaceAdmin = null,
   busy = false,
 }) {
   const seq = Number.isInteger(lastSeq) && lastSeq >= 0 ? lastSeq : 0
@@ -50,6 +52,7 @@ export function TopBar({
           onChange={onWorkspaceChange}
           busy={Boolean(busy)}
         />
+        <WorkspaceManager admin={workspaceAdmin} />
         <span className={`live-dot ${connected ? 'is-live' : 'is-offline'}`} aria-hidden="true" />
         <span>{connected ? 'Strom verbunden' : 'Strom getrennt'}</span>
         <span className="seq">Sequenz {seq}</span>

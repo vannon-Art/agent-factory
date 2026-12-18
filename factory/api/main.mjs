@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig } from '../core/config.mjs'
+import { ensureFactoryHome, migrateLegacyFactoryHome } from '../core/factory-home.mjs'
 import { createWorkspaceRegistry } from '../runtime/workspaces.mjs'
 import { createStoreRouter, migrateLegacyData } from '../runtime/store-router.mjs'
 import { createRuntime } from '../runtime/service.mjs'
@@ -17,25 +18,26 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 
 export async function startDaemon({ root = ROOT, env = process.env } = {}) {
   const config = loadConfig({ env, root })
-  const dataDir = path.join(root, 'factory', 'data')
-  fs.mkdirSync(dataDir, { recursive: true })
+  migrateLegacyFactoryHome({ root, env })
+  const layout = ensureFactoryHome({ root, env })
+  const dataDir = layout.dataDir
   const workspaceRoot = env.FACTORY_WORKSPACE
     ? path.resolve(root, env.FACTORY_WORKSPACE)
-    : path.join(root, 'factory', 'workspaces', 'default')
+    : layout.defaultWorkspaceDir
   fs.mkdirSync(workspaceRoot, { recursive: true })
   // Getrenntes Anwendungsziel: nie der Agenten-Workspace. Ein explizit
   // gesetztes Ziel wird nicht angelegt; der Operator liefert dort den Basisstand.
   const configuredApply = String(env.FACTORY_APPLY_DIR ?? '').trim()
   const applyDir = configuredApply
     ? path.resolve(root, configuredApply)
-    : path.join(root, 'factory', 'targets', 'default')
-  if (!configuredApply) fs.mkdirSync(applyDir, { recursive: true })
+    : layout.defaultTargetDir
   // Alte Einzel-DB wird einmalig in den Default-Workspace verschoben, nie
   // ueberschrieben; Registry und Workspace-Stores bleiben getrennt.
   migrateLegacyData({ dataDir })
   const registry = createWorkspaceRegistry({
-    file: path.join(dataDir, 'registry.db'),
+    file: layout.registryFile,
     rootDir: root, dataDir, applyDir, workspaceRoot, env,
+    managedRoot: layout.workspacesDir,
   })
   const router = createStoreRouter({ dataDir, registry })
   const skillEngine = createSkillEngine({

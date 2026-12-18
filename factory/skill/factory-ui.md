@@ -139,7 +139,7 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
 - Der Anwenden-Knopf ruft den echten Endpunkt und zeigt die echte Antwort
   oder den Fehler. Die strikte Anwendung prueft den Kontext gegen das
   getrennte Zielverzeichnis (`FACTORY_APPLY_DIR`, Default
-  `factory/targets/default`, gitignored); der Agenten-Workspace wird beim
+  `.factory/targets/default`, gitignored); der Agenten-Workspace wird beim
   Anwenden nie veraendert. Fehlercodes: `deliverable_missing` (404),
   `already_applied`, `apply_target_missing`, `apply_target_invalid` (Ziel
   gleich/verschachtelt mit dem Workspace) und `apply_failed` (Kontext- oder
