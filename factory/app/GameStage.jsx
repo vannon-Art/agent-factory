@@ -1,43 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { CAST, figureForRole, roleName } from './cast.mjs'
-import { figureStateForRole } from './client/chat.mjs'
-import { latestJobForRole } from './client/leitstand.mjs'
+import { roleName } from './cast.mjs'
 import { eventDisplay } from './client/honest.mjs'
-import { collectEventBadges, figureMoodLabel, jobStateBadge, stageEventBadge } from './client/game-feel.mjs'
+import { collectEventBadges, jobStateBadge, stageEventBadge } from './client/game-feel.mjs'
 import {
   ROOM_LABELS,
   STAGE_PROPS,
-  figureImageFor,
   fxSrcForEvent,
   propSrc,
   roomFullSrc,
   roomSrc,
   situationFor,
-  visualStateForRoleState,
 } from './assetMap.mjs'
+import { StageGraph } from './StageGraph.jsx'
 
-// Spielbuehne: Raum, Requisiten und Figuren kommen aus echten Assets; jeder
-// Zustand stammt aus echten Jobs, jede Sprechblase aus echten Thread-Nachrichten.
-// Keine erfundenen XP, Prozente, Posen oder Zeiten.
-const STATE_LABEL = Object.freeze({
-  idle: 'bereit',
-  waiting: 'wartet',
-  active: 'laeuft',
-  review: 'prueft',
-  done: 'fertig',
-  failed: 'gescheitert',
-})
-
-function roleInitial(name) {
-  const clean = String(name || '').trim()
-  return clean ? clean.slice(0, 1).toUpperCase() : '?'
-}
-
-function stateLabel(runtimeState, visualState) {
-  if (runtimeState === 'blocked') return 'blockiert'
-  if (runtimeState === 'partial') return 'teilweise'
-  return STATE_LABEL[visualState] || visualState
-}
+// Spielbuehne: Raum, Requisiten und der Buehnen-Graph kommen aus echten Assets
+// und echten Projektionen; jeder Zustand stammt aus echten Jobs, jede
+// Sprechblase aus echten Thread-Nachrichten. Keine erfundenen Daten.
 
 function lastMessageOf(thread) {
   const messages = Array.isArray(thread?.messages) ? thread.messages : []
@@ -51,14 +29,10 @@ function tickerText(event) {
   return `Sequenz ${seq} · ${display.label}${display.detail ? ` · ${display.detail}` : ''}`
 }
 
-function extraFigure(role) {
-  if (!role || figureForRole(role)) return null
-  return { id: role, role, name: roleName(role), accent: '#c9b8a0', perspective: '' }
-}
-
 export function GameStage({
   jobs = [],
   threads = [],
+  graph = null,
   activeThreadId = '',
   lastEvent = null,
   events = [],
@@ -149,7 +123,6 @@ export function GameStage({
     const timer = setTimeout(() => setBadgeQueue((prev) => prev.slice(1)), 6000)
     return () => clearTimeout(timer)
   }, [badge?.key])
-  const figures = [...CAST, extraFigure(activeRole)].filter(Boolean)
   const propList = Array.isArray(STAGE_PROPS) ? STAGE_PROPS : []
 
   return (
@@ -206,7 +179,7 @@ export function GameStage({
       <div className="stage-head">
         <div>
           <h2 className="stage-title">BÜHNE</h2>
-          <p className="stage-sub">Zustaende aus echten Jobs, Worte aus echten Thread-Nachrichten.</p>
+          <p className="stage-sub">Buehne ist Graph: Figuren, Auftraege und Linien aus echten Jobs und Threads.</p>
         </div>
         <span className="stage-situation" data-situation={situation}>{roomLabel}</span>
         <div key={`ticker-${lastEvent?.seq ?? 'none'}`} className="event-ticker" data-event-type={lastEvent?.type || ''} aria-live="polite">
@@ -228,58 +201,7 @@ export function GameStage({
         </div>
       ) : null}
 
-      <div className="stage-floor">
-        {figures.map((figure) => {
-          const runtimeState = figureStateForRole(jobs, figure.role)
-          const rawState = latestJobForRole(jobs, figure.role)?.state
-          const visual = visualStateForRoleState(rawState || runtimeState, figure.role)
-          const label = rawState === 'blocked'
-            ? 'blockiert'
-            : rawState === 'partial'
-              ? 'teilweise'
-              : stateLabel(runtimeState, visual)
-          const image = figureImageFor(figure.role, visual)
-          const mood = figureMoodLabel(rawState || runtimeState)
-          const isActive = Boolean(activeRole) && activeRole === figure.role
-          const figureLabel = figure.name || roleName(figure.role)
-          return (
-            <button
-              key={figure.role}
-              type="button"
-              className={`stage-figure is-${visual}${isActive ? ' is-speaking' : ''}`}
-              style={{ '--accent': figure.accent }}
-              data-role={figure.role}
-              data-state={visual}
-              data-runtime-state={runtimeState}
-              data-active={isActive ? 'true' : 'false'}
-              data-mood={mood}
-              title={mood}
-              aria-label={`${figureLabel} · ${figure.role} · ${label}`}
-              onClick={() => onSelectRole?.(figure.role)}
-            >
-              <span className="stage-avatar">
-                {image ? (
-                  <img
-                    key={`${figure.role}-${visual}-${runtimeState}`}
-                    className="stage-portrait"
-                    src={image}
-                    alt={figureLabel}
-                    draggable="false"
-                  />
-                ) : (
-                  <span className="stage-fallback" aria-hidden="true">{roleInitial(figureLabel)}</span>
-                )}
-                <span className="avatar-ring" aria-hidden="true" />
-              </span>
-              <span className="stage-nameplate">
-                <strong className="stage-name">{figureLabel}</strong>
-                <span className="stage-role">{figure.role}</span>
-                <span className={`stage-state state-${visual}`}>{label}</span>
-              </span>
-            </button>
-          )
-        })}
-      </div>
+      <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} />
 
       <div
         key={lastMessage ? lastMessage.id : `empty-${activeThreadId}`}

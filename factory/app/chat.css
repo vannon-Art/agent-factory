@@ -58,10 +58,6 @@
 .stage-toast-skill { border-color: rgba(199, 163, 255, 0.5); color: var(--lavender); }
 .stage-toast-loot { border-color: rgba(110, 247, 200, 0.5); color: var(--mint); }
 
-.stage-floor {
-  position: relative; z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px; align-items: end; min-height: 292px; padding-top: 120px;
-}
 .stage-figure {
   display: grid; justify-items: center; gap: 3px; text-align: center; cursor: pointer;
   padding: 6px 4px 8px; border: 1px solid transparent; border-radius: 14px;
@@ -256,13 +252,11 @@
 
 @media (max-width: 900px) {
   .chat-layout { grid-template-columns: 1fr; }
-  .stage-floor { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 70px; min-height: 280px; }
   .event-ticker { border-radius: 12px; }
   .event-ticker span:last-child { max-width: none; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 }
 @media (max-width: 560px) {
   .game-stage { min-height: 390px; padding: 10px; }
-  .stage-floor { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding-top: 118px; min-height: 250px; }
   .stage-figure { padding: 2px 0 4px; gap: 2px; }
   .stage-figure img, .stage-avatar .stage-fallback, .stage-fallback { width: 62px; height: 62px; }
   .stage-figure img { border-width: 1px; }

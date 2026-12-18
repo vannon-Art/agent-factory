@@ -1,0 +1,114 @@
+/* Buehne = Graph: Rollen-Portraets auf dem aeusseren Ring, Auftraege,
+   Missionen, Threads und Lieferungen innen. Linien wachsen beim Erscheinen,
+   tragen ihre Information sichtbar und bewegen echte Pakete entlang des Pfads.
+   Reduced Motion stoppt jede Bewegung, alle Informationen bleiben sichtbar. */
+.stage-graph-scroll {
+  position: relative; z-index: 5; overflow-x: auto; overflow-y: hidden;
+  border: 1px solid rgba(246, 232, 210, 0.1); border-radius: 16px;
+  background:
+    radial-gradient(58% 48% at 50% 46%, rgba(220, 255, 74, 0.045), transparent 72%),
+    rgba(8, 5, 4, 0.34);
+}
+.stage-graph { position: relative; min-width: 720px; padding: 8px 10px 10px; }
+.stage-graph-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 2px; }
+.stage-graph-summary {
+  padding: 3px 9px; border: 1px solid rgba(220, 255, 74, 0.35); border-radius: 999px;
+  color: var(--signal); font: 600 10px/1.3 var(--mono); letter-spacing: 0.04em;
+}
+.stage-graph-hint { color: var(--dim); font: 500 10.5px/1.4 var(--sans); }
+.stage-graph-canvas { position: relative; width: 100%; aspect-ratio: 1000 / 620; container-type: inline-size; }
+.stage-graph-svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+
+/* Kanten: dunkles Kabel, farbiger Kern, wandernde Energie, sichtbare Fracht. */
+.stage-edge-mission_job { --edge-color: #c7a3ff; }
+.stage-edge-job_role { --edge-color: #79ccff; }
+.stage-edge-thread_job { --edge-color: #ffa2c7; }
+.stage-edge-job_deliverable { --edge-color: #6ef7c8; }
+.stage-edge-relation { --edge-color: rgba(246, 232, 210, 0.5); }
+.stage-edge-shadow {
+  fill: none; stroke: rgba(0, 0, 0, 0.62); stroke-width: 9; stroke-linecap: round;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0;
+  animation: stage-edge-grow 920ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.stage-edge-core {
+  fill: none; stroke: var(--edge-color, rgba(246, 232, 210, 0.55)); stroke-width: 2.6; stroke-linecap: round;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--edge-color, #f6e8d2) 45%, transparent));
+  animation: stage-edge-grow 920ms ease-out both;
+}
+.stage-edge-flow {
+  fill: none; stroke: var(--edge-color, rgba(246, 232, 210, 0.55)); stroke-width: 4.6; stroke-linecap: round;
+  vector-effect: non-scaling-stroke; stroke-dasharray: 3 18;
+  animation: stage-edge-flow 1.7s linear infinite, stage-edge-fade 900ms ease-out both;
+}
+.stage-edge-packet .packet-core { fill: var(--edge-color, #f6e8d2); }
+.stage-edge-packet .packet-halo {
+  fill: var(--edge-color, #f6e8d2); opacity: 0.3;
+  filter: drop-shadow(0 0 6px var(--edge-color, #f6e8d2));
+}
+.stage-edge-tag rect {
+  fill: rgba(10, 7, 5, 0.9); stroke: var(--edge-color, rgba(246, 232, 210, 0.5)); stroke-width: 1;
+}
+.stage-edge-tag text {
+  fill: var(--paper, #f6e8d2); font: 600 11px/1 var(--mono); letter-spacing: 0.01em;
+}
+.stage-edge-tag { animation: stage-edge-fade 760ms ease-out 380ms both; }
+
+/* Knoten: Portraets blenden weich ein, Detailkarten tragen Typ, Label und Zustand. */
+.stage-graph-role-slot { position: absolute; z-index: 3; transform: translate(-50%, -50%); }
+.game-stage .stage-graph-role {
+  position: relative; width: 128px; padding: 4px 2px 6px;
+  animation: stage-portrait-fade 620ms ease-out both;
+}
+.game-stage .stage-graph-role:hover { transform: translateY(-2px); }
+.stage-graph-detail {
+  position: absolute; left: var(--node-x); top: var(--node-y); z-index: 2;
+  display: grid; gap: 0.2cqw; width: 13.4cqw; max-width: 13.4cqw;
+  padding: 0.45cqw 0.7cqw 0.5cqw; border-radius: 1cqw; border: 1px solid var(--node-color, var(--hair-strong));
+  background: rgba(12, 8, 5, 0.9); box-shadow: 0 10px 20px -12px #000;
+  transform: translate(-50%, -50%);
+  animation: stage-graph-node-in 520ms ease-out both; backdrop-filter: blur(4px);
+}
+.stage-graph-detail[data-node-type="mission"] { --node-color: rgba(199, 163, 255, 0.75); }
+.stage-graph-detail[data-node-type="job"] { --node-color: rgba(220, 255, 74, 0.65); }
+.stage-graph-detail[data-node-type="thread"] { --node-color: rgba(255, 162, 199, 0.7); }
+.stage-graph-detail[data-node-type="deliverable"] { --node-color: rgba(255, 178, 120, 0.7); }
+.stage-graph-node-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6cqw; min-width: 0; }
+.stage-graph-kind {
+  color: var(--node-color, var(--dim)); font: 700 0.9cqw/1.2 var(--mono);
+  letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+}
+.stage-graph-state {
+  color: var(--paper); font: 600 0.85cqw/1.2 var(--mono); white-space: nowrap;
+  padding: 0.1cqw 0.5cqw; border-radius: 999px; border: 1px solid var(--hair2); background: rgba(13, 8, 5, 0.8);
+}
+.stage-graph-state.state-active, .stage-graph-state.state-running, .stage-graph-state.state-review { color: var(--signal); border-color: rgba(220, 255, 74, 0.45); }
+.stage-graph-state.state-failed, .stage-graph-state.state-blocked { color: var(--bad); border-color: rgba(255, 105, 97, 0.5); }
+.stage-graph-state.state-done, .stage-graph-state.state-complete, .stage-graph-state.state-complete_with_warnings { color: var(--mint); border-color: rgba(110, 247, 200, 0.45); }
+.stage-graph-label {
+  color: var(--paper); font-size: 1.12cqw; font-weight: 600; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stage-graph-detail-text {
+  color: var(--dim); font: 500 0.9cqw/1.35 var(--mono);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+@keyframes stage-edge-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes stage-edge-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes stage-edge-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -42; } }
+@keyframes stage-portrait-fade {
+  from { opacity: 0; filter: blur(7px); transform: translateY(10px) scale(0.92); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+}
+@keyframes stage-graph-node-in {
+  from { opacity: 0; filter: blur(6px); transform: translate(-50%, -46%) scale(0.92); }
+  to { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
+}
+@media (max-width: 900px) {
+  .stage-graph { min-width: 680px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-edge-shadow, .stage-edge-core, .stage-edge-flow, .stage-edge-tag,
+  .game-stage .stage-graph-role, .stage-graph-detail { animation: none !important; }
+}

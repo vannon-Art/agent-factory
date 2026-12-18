@@ -17,10 +17,8 @@ import { EventStream } from './EventStream.jsx'
 import { StageDetail } from './StageDetail.jsx'
 import { EffortPanel } from './EffortPanel.jsx'
 import { EvolutionView } from './EvolutionView.jsx'
-import { GraphView } from './GraphView.jsx'
 import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
-import { graphErrorFromNotice } from './client/trace.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
 import './chat.css'
 const TOKEN_KEY = 'factory.token'
@@ -258,7 +256,7 @@ export default function App() {
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs}
           activeThreadId={activeThreadId} onSelectThread={selectThread} />
         <main className="stage-column">
-          <GameStage jobs={jobs} threads={threads} activeThreadId={activeThreadId}
+          <GameStage jobs={jobs} threads={threads} graph={state.graph} activeThreadId={activeThreadId}
             lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} onSelectRole={selectRole} />
           <EffortPanel effort={state.effort} busy={effortBusy} feedback={effortFeedback} onChange={handleEffortChange} />
           <section className="workspace-pane" data-pane={tab}>
@@ -279,7 +277,6 @@ export default function App() {
                 applyReady={state.applyReady} />
             ) : null}
             {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
-            {tab === 'graph' ? <GraphView graph={state.graph} loading={!state.graph && !notice} error={!state.graph ? graphErrorFromNotice(notice) : ''} onRetry={refreshSnapshot} /> : null}
           </section>
         </main>
         <aside className="monitor-rail" aria-label="Monitor">

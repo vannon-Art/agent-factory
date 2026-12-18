@@ -128,7 +128,7 @@ Der Nutzerauftrag ist klar: **alles, was passiert, muss in Chat und Graph nachvo
 
 - **Chat:** Threads und Nachrichten sind echt persistiert, die Bühne spricht aus denselben Daten, der Composer führt einen echten Turn aus. Die Kette Nachricht → Job → Event → Ergebnis ist aber noch nicht sichtbar; eine fehlgeschlagene Figur zeigt nur `failed`/Exit-Code, keinen Fehlertext und keinen Loop-Guard-Grund.
 - **SSE:** Der Strom verbindet sich, liefert Replay und Resync bei Sequenzlücken. Beim Laden löst das Replay derzeit sechs Snapshot-Requests aus; `evolution.*` landet im Store als `skipped`.
-- **Graph:** Es gibt keinen. `GET /api/graph` antwortet 404, es gibt keinen Tab und keine Delegationskanten. Der Graph ist P0 im Backlog: Projektion aus Jobs, Missionen, Rollen und Kanten, danach `snapshot.graph` und ein Graph-Tab.
+- **Graph = Bühne:** Die Bühne ist der Graph. Es gibt keinen getrennten Graph-Tab mehr; `GET /api/graph` und `snapshot.graph` liefern die echte Projektion aus Jobs, Missionen, Threads, Rollen und Lieferungen direkt an die Bühne. Rollen erscheinen als Porträts mit weichem Einblenden, neue Kanten wachsen als physische Linien (dunkles Kabel, farbiger Kern, wandernde Energie) statt aufzupoppen, und jede Linie trägt ihre Information sichtbar mit: Kantenart, Zustand und Knotendetails. Erfunden werden weder Knoten noch Delegationskanten.
 
 Die Details mit Dateizeilen und Messwerten stehen in der [Funktionslandkarte](docs/discovery/FUNKTIONSKARTE.md) und im [Backlog](docs/discovery/BACKLOG.md).
 
@@ -189,7 +189,7 @@ FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie 
 - **Keine inhaltliche Wahrheit:** ein valider Contract bestätigt Struktur, nicht die Wahrheit jeder Aussage.
 - **Keine Provider-Garantie:** Keys, Quoten und Modellverfügbarkeit ändern sich außerhalb der Runtime; ein Live-Provider-Lauf mit echten Keys steht aus.
 - **Keine Crash-Atomizität:** lokales Apply rollt gewöhnliche Fehler zurück, nicht jeden Dateisystemzustand; Job und Event sind nicht atomar, und ein Absturz kann einen Job in `running` zurücklassen.
-- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, Graph, Evolution-UI, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, GitHub-Connector, Release-Service, Gacha/Fusion/Gilden/Beziehungen/Battle. Diese Punkte sind Backlog, keine Behauptungen.
+- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, Evolution-UI, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, GitHub-Connector, Release-Service, Gacha/Fusion/Gilden/Beziehungen/Battle. Diese Punkte sind Backlog, keine Behauptungen.
 - **`push` ist kein Push:** Die siebte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
 
 Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md).
