@@ -1,0 +1,110 @@
+import { figureForRole, roleName } from './cast.mjs'
+import { figureStateForRole } from './client/chat.mjs'
+import { latestJobForRole } from './client/leitstand.mjs'
+import { figureMoodLabel } from './client/game-feel.mjs'
+import { figureImageFor, visualStateForRoleState } from './assetMap.mjs'
+import { nodeDetail, nodeTypeLabel } from './client/graph.mjs'
+
+// Knoten der Buehne: Rollen-Portraet (bleibt immer eine echte Figur) und
+// Detailkarte. Die Pausenstory setzt nur Klassen fuer die Animation, sie
+// veraendert keinen Zustand und keine echten Daten.
+const STATE_LABEL = Object.freeze({
+  idle: 'bereit', waiting: 'wartet', active: 'laeuft', review: 'prueft', done: 'fertig', failed: 'gescheitert',
+})
+
+function roleInitial(name) {
+  const clean = String(name || '').trim()
+  return clean ? clean.slice(0, 1).toUpperCase() : '?'
+}
+
+function stateLabel(runtimeState, visualState) {
+  if (runtimeState === 'blocked') return 'blockiert'
+  if (runtimeState === 'partial') return 'teilweise'
+  return STATE_LABEL[visualState] || visualState
+}
+
+function clipLabel(value, max = 30) {
+  const text = typeof value === 'string' ? value.trim() : ''
+  if (!text) return 'unbenannt'
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+
+export function RoleNode({ node, jobs, activeRole, onSelectRole, story = null }) {
+  const role = node.role
+  const runtimeState = figureStateForRole(jobs, role)
+  const rawState = latestJobForRole(jobs, role)?.state
+  const visual = visualStateForRoleState(rawState || runtimeState, role)
+  const label = stateLabel(runtimeState, visual)
+  const figure = figureForRole(role) || { id: role, role, name: roleName(role), accent: '#c9b8a0', perspective: '' }
+  const image = figureImageFor(role, visual)
+  const mood = figureMoodLabel(rawState || runtimeState)
+  const isActive = Boolean(activeRole) && activeRole === role
+  const figureLabel = figure.name || roleName(role)
+  const storyClass = story?.speaker === role
+    ? ' is-story-speaking'
+    : story?.actors?.includes(role)
+      ? ' is-story-listening'
+      : ''
+  return (
+    <button
+      type="button"
+      className={`stage-figure stage-graph-node stage-graph-role is-${visual}${isActive ? ' is-speaking' : ''}${storyClass}`}
+      style={{ '--accent': figure.accent }}
+      data-role={role}
+      data-node-id={node.id}
+      data-node-type="role"
+      data-state={visual}
+      data-runtime-state={runtimeState}
+      data-active={isActive ? 'true' : 'false'}
+      data-mood={mood}
+      title={mood}
+      aria-label={`${figureLabel} · ${role} · ${label}`}
+      onClick={() => onSelectRole?.(role)}
+    >
+      <span className="stage-avatar">
+        {image ? (
+          <img
+            key={`${role}-${visual}-${runtimeState}`}
+            className="stage-portrait"
+            src={image}
+            alt={figureLabel}
+            draggable="false"
+          />
+        ) : (
+          <span className="stage-fallback" aria-hidden="true">{roleInitial(figureLabel)}</span>
+        )}
+        <span className="avatar-ring" aria-hidden="true" />
+      </span>
+      <span className="stage-nameplate">
+        <strong className="stage-name">{figureLabel}</strong>
+        <span className="stage-role">{role}</span>
+        <span className={`stage-state state-${visual}`}>{label}</span>
+      </span>
+    </button>
+  )
+}
+
+export function DetailNode({ node, width, height }) {
+  const detail = nodeDetail(node)
+  const state = typeof node.state === 'string' && node.state ? node.state : ''
+  const label = clipLabel(node.label, 30)
+  return (
+    <article
+      className="stage-graph-node stage-graph-detail"
+      style={{
+        '--node-x': `${(node.x / width) * 100}%`,
+        '--node-y': `${(node.y / height) * 100}%`,
+      }}
+      data-node-id={node.id}
+      data-node-type={node.type}
+      title={`${nodeTypeLabel(node.type)}: ${node.label}${detail ? ` · ${detail}` : ''}`}
+    >
+      <span className="stage-graph-node-head">
+        <span className="stage-graph-kind">{nodeTypeLabel(node.type)}</span>
+        {state ? <span className={`stage-graph-state state-${state}`}>{state}</span> : null}
+      </span>
+      <strong className="stage-graph-label">{label}</strong>
+      {detail ? <span className="stage-graph-detail-text">{detail}</span> : null}
+    </article>
+  )
+}

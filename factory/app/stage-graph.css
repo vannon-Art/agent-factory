@@ -17,7 +17,9 @@
 }
 .stage-graph-hint { color: var(--dim); font: 500 10.5px/1.4 var(--sans); }
 .stage-graph-canvas { position: relative; width: 100%; aspect-ratio: 1000 / 620; container-type: inline-size; }
-.stage-graph-svg { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.stage-graph-gl { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.stage-graph-svg { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.stage-graph.has-webgl .stage-edge-shadow, .stage-graph.has-webgl .stage-edge-core, .stage-graph.has-webgl .stage-edge-flow { opacity: 0; animation: none; }
 
 /* Kanten: dunkles Kabel, farbiger Kern, wandernde Energie, sichtbare Fracht. */
 .stage-edge-mission_job { --edge-color: #c7a3ff; }
@@ -41,10 +43,12 @@
   vector-effect: non-scaling-stroke; stroke-dasharray: 3 18;
   animation: stage-edge-flow 1.7s linear infinite, stage-edge-fade 900ms ease-out both;
 }
-.stage-edge-packet .packet-core { fill: var(--edge-color, #f6e8d2); }
-.stage-edge-packet .packet-halo {
-  fill: var(--edge-color, #f6e8d2); opacity: 0.3;
-  filter: drop-shadow(0 0 6px var(--edge-color, #f6e8d2));
+.stage-edge-packet rect {
+  fill: rgba(10, 7, 5, 0.94); stroke: var(--edge-color, #f6e8d2); stroke-width: 1.2;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--edge-color, #f6e8d2) 60%, transparent));
+}
+.stage-edge-packet text {
+  fill: var(--paper, #f6e8d2); font: 600 10px/1 var(--mono); letter-spacing: 0.01em;
 }
 .stage-edge-tag rect {
   fill: rgba(10, 7, 5, 0.9); stroke: var(--edge-color, rgba(246, 232, 210, 0.5)); stroke-width: 1;
@@ -55,14 +59,14 @@
 .stage-edge-tag { animation: stage-edge-fade 760ms ease-out 380ms both; }
 
 /* Knoten: Portraets blenden weich ein, Detailkarten tragen Typ, Label und Zustand. */
-.stage-graph-role-slot { position: absolute; z-index: 3; transform: translate(-50%, -50%); }
+.stage-graph-role-slot { position: absolute; z-index: 4; transform: translate(-50%, -50%); }
 .game-stage .stage-graph-role {
   position: relative; width: 128px; padding: 4px 2px 6px;
   animation: stage-portrait-fade 620ms ease-out both;
 }
 .game-stage .stage-graph-role:hover { transform: translateY(-2px); }
 .stage-graph-detail {
-  position: absolute; left: var(--node-x); top: var(--node-y); z-index: 2;
+  position: absolute; left: var(--node-x); top: var(--node-y); z-index: 3;
   display: grid; gap: 0.2cqw; width: 13.4cqw; max-width: 13.4cqw;
   padding: 0.45cqw 0.7cqw 0.5cqw; border-radius: 1cqw; border: 1px solid var(--node-color, var(--hair-strong));
   background: rgba(12, 8, 5, 0.9); box-shadow: 0 10px 20px -12px #000;
@@ -94,6 +98,61 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
+/* Pausenlager: Leerlauf-Geschichte, sichtbar getrennt von echten Events. */
+.stage-idle-story {
+  position: relative; z-index: 5; display: grid; gap: 7px; margin-top: 10px; padding: 10px 12px;
+  border: 1px dashed rgba(199, 163, 255, 0.45); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(26, 17, 30, 0.9), rgba(12, 8, 10, 0.92));
+  animation: stage-idle-in 420ms ease-out both;
+}
+.stage-idle-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stage-idle-badge {
+  padding: 2px 8px; border: 1px solid rgba(199, 163, 255, 0.55); border-radius: 999px;
+  color: var(--lavender); font: 700 9.5px/1.35 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+}
+.stage-idle-title { color: var(--paper); font-size: 12px; }
+.stage-idle-note { color: var(--dim); font: 500 9.5px/1.3 var(--mono); }
+.stage-idle-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.stage-idle-avatar {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: 50% 18%;
+  border: 1px solid rgba(199, 163, 255, 0.6); background: rgba(8, 5, 4, 0.6);
+}
+.stage-idle-text { margin: 0; color: var(--paper); font-size: 12.5px; line-height: 1.45; }
+.stage-idle-speaker {
+  display: block; margin-bottom: 1px; color: var(--warn);
+  font: 600 9.5px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.stage-idle-dots { display: flex; gap: 5px; }
+.stage-idle-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--hair-strong); }
+.stage-idle-dot.is-on { background: var(--lavender); box-shadow: 0 0 8px var(--lavender); }
+
+/* Erzaehlende Portraets: Sprechen, Zuhoeren, Bug-Kampf. Nur Darstellung. */
+.stage-graph[data-story-kind="talk"] .stage-graph-role.is-story-speaking .stage-avatar {
+  animation: stage-story-bob 1.5s ease-in-out infinite;
+}
+.stage-graph[data-story-kind="talk"] .stage-graph-role.is-story-listening .avatar-ring {
+  animation: stage-story-listen 1.9s ease-in-out infinite;
+}
+.stage-graph[data-story-kind="fight"] .stage-graph-role.is-story-speaking .stage-avatar {
+  animation: stage-story-strike 1.1s ease-in-out infinite;
+}
+.stage-graph[data-story-kind="fight"] .stage-graph-role.is-story-listening .stage-avatar {
+  animation: stage-story-dodge 1.1s ease-in-out infinite;
+}
+@keyframes stage-idle-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes stage-story-bob { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.03); } }
+@keyframes stage-story-listen { 0%, 100% { opacity: 0.35; transform: scale(0.98); } 50% { opacity: 0.95; transform: scale(1.06); } }
+@keyframes stage-story-strike {
+  0%, 100% { transform: translate(0, 0) rotate(0) scale(1); }
+  35% { transform: translate(10px, -4px) rotate(6deg) scale(1.09); }
+  55% { transform: translate(-4px, 2px) rotate(-3deg) scale(0.98); }
+}
+@keyframes stage-story-dodge {
+  0%, 100% { transform: translate(0, 0); }
+  40% { transform: translate(-7px, 2px) rotate(-4deg); }
+  70% { transform: translate(3px, -2px); }
+}
+
 @keyframes stage-edge-grow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes stage-edge-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes stage-edge-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -42; } }
@@ -110,5 +169,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .stage-edge-shadow, .stage-edge-core, .stage-edge-flow, .stage-edge-tag,
+  .stage-idle-story, .stage-graph[data-story-kind] .stage-graph-role .stage-avatar,
+  .stage-graph[data-story-kind] .stage-graph-role .avatar-ring,
   .game-stage .stage-graph-role, .stage-graph-detail { animation: none !important; }
 }

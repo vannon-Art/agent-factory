@@ -1,16 +1,42 @@
 // Reine Geometrie fuer die Buehne als Graph: dieselbe echte Projektion wie
 // /api/graph, deterministisch auf die Buehnenflaeche gelegt. Es werden keine
-// Knoten oder Kanten erfunden; fehlende Daten bleiben leer.
+// Knoten oder Kanten erfunden; Absender, Empfaenger und Botschaft stammen aus
+// den echten Endknoten und ihrem Zustand in der Universumssprache.
+import { figureForRole } from '../cast.mjs'
 import { normalizeGraph, nodeDetail } from './graph.mjs'
 
 export const STAGE_VIEW = Object.freeze({ width: 1000, height: 620 })
 const CENTER = Object.freeze({ x: 500, y: 300 })
+
+const STATE_STORY = Object.freeze({
+  queued: 'wartet am Feuer',
+  running: 'legt Hand an',
+  waiting: 'haelt den Atem an',
+  review: 'tritt zum Pruefstand',
+  complete: 'uebergibt das Werkstueck',
+  complete_with_warnings: 'uebergibt mit Narben',
+  failed: 'wird von einem Bug gebissen',
+  blocked: 'sitzt im Schatten fest',
+  partial: 'birgt ein Teilwerk',
+})
 
 function pointOnRing(cx, cy, rx, ry, angle) {
   return {
     x: Math.round(cx + Math.cos(angle) * rx),
     y: Math.round(cy + Math.sin(angle) * ry),
   }
+}
+
+function figureName(role) {
+  const clean = typeof role === 'string' ? role.trim() : ''
+  if (!clean) return ''
+  const figure = figureForRole(clean)
+  return figure ? figure.name : clean
+}
+
+function clipText(value, max) {
+  const text = String(value || '').trim().replace(/\s+/g, ' ')
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
 function sortedRoles(nodes, baseRoles) {
@@ -71,9 +97,11 @@ export function buildStageLayout(graph, { baseRoles = [] } = {}) {
     if (!from || !to) return null
     const shape = buildEdgeShape(from, to, index)
     const cargo = edgeCargo(edge, byId)
+    const talk = edgeMessage(edge, byId)
     return {
-      ...edge, ...shape, cargo, index,
+      ...edge, ...shape, cargo, ...talk, index,
       cargoWidth: Math.max(50, Math.min(228, cargo.length * 6.4 + 20)),
+      messageWidth: Math.max(66, Math.min(226, talk.message.length * 5.4 + 16)),
     }
   }).filter(Boolean)
   return { view, width, height, nodes, edges, counts: { nodes: nodes.length, edges: edges.length } }
@@ -100,6 +128,7 @@ export function buildEdgeShape(from, to, index = 0) {
     d,
     labelX: Math.round(labelX),
     labelY: Math.round(labelY),
+    curve: [from.x, from.y, c1x, c1y, c2x, c2y, to.x, to.y],
   }
 }
 
@@ -108,16 +137,45 @@ export function buildEdgeShape(from, to, index = 0) {
 export function edgeCargo(edge, byId) {
   const from = byId?.get(edge.from)
   const to = byId?.get(edge.to)
-  const clip = (text) => {
-    const value = String(text || '').trim()
-    return value.length > 30 ? `${value.slice(0, 29)}…` : value
-  }
-  const join = (...parts) => clip(parts.filter(Boolean).join(' · '))
+  const join = (...parts) => clipText(parts.filter(Boolean).join(' · '), 34)
   if (edge.type === 'mission_job') return join('Stufe', to?.state)
   if (edge.type === 'job_role') return join('Rolle', from?.state, to?.role)
   if (edge.type === 'thread_job') return join('Nachricht', to?.state)
   if (edge.type === 'job_deliverable') return join('Lieferung', from?.state)
-  return clip(edge.label || edge.type)
+  return clipText(edge.label || edge.type, 34)
+}
+
+// Botschaft in der Universumssprache: Absender, Empfaenger und ein Bild fuer
+// den echten Zustand. Die Richtung folgt immer der echten Kante from -> to.
+export function edgeMessage(edge, byId) {
+  const from = byId?.get(edge.from)
+  const to = byId?.get(edge.to)
+  const stateWord = (state) => STATE_STORY[state] || (state ? `Zustand ${state}` : 'ist unterwegs')
+  let sender = ''
+  let receiver = ''
+  let phrase = ''
+  if (edge.type === 'mission_job') {
+    sender = clipText(from?.label || 'Auftrag', 14)
+    receiver = figureName(to?.role) || 'Stufe'
+    phrase = stateWord(to?.state)
+  } else if (edge.type === 'job_role') {
+    sender = 'Auftrag'
+    receiver = figureName(to?.role || from?.role) || 'Rolle'
+    phrase = stateWord(from?.state)
+  } else if (edge.type === 'thread_job') {
+    sender = figureName(from?.role) || clipText(from?.label || 'Thread', 14)
+    receiver = figureName(to?.role) || 'Rolle'
+    phrase = stateWord(to?.state)
+  } else if (edge.type === 'job_deliverable') {
+    sender = figureName(from?.role) || 'Werkstatt'
+    receiver = 'Beute'
+    phrase = stateWord(from?.state)
+  } else {
+    sender = clipText(from?.label || 'Knoten', 14)
+    receiver = clipText(to?.label || 'Knoten', 14)
+    phrase = edge.label || edge.type
+  }
+  return { sender, receiver, message: clipText(`${sender} → ${receiver}: ${phrase}`, 42) }
 }
 
 export function stageNodeDetail(node) {

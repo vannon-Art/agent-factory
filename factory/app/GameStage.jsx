@@ -12,6 +12,7 @@ import {
   situationFor,
 } from './assetMap.mjs'
 import { StageGraph } from './StageGraph.jsx'
+import { StageIdleStory, useIdleStory } from './StageIdleStory.jsx'
 
 // Spielbuehne: Raum, Requisiten und der Buehnen-Graph kommen aus echten Assets
 // und echten Projektionen; jeder Zustand stammt aus echten Jobs, jede
@@ -52,6 +53,7 @@ export function GameStage({
       ? 'Noch keine Nachricht in diesem Thread.'
       : 'Waehle einen Thread, damit eine Figur spricht.'
   const situation = situationFor(Date.now(), jobs)
+  const idleStory = useIdleStory(jobs)
   const [roomFallback, setRoomFallback] = useState(false)
   const [roomMissing, setRoomMissing] = useState(false)
 
@@ -130,6 +132,7 @@ export function GameStage({
       className="game-stage"
       data-stage="game"
       data-room={roomState}
+      data-story-kind={idleStory?.kind || ''}
       aria-label="Spielbuehne"
     >
       {roomSource ? (
@@ -201,7 +204,8 @@ export function GameStage({
         </div>
       ) : null}
 
-      <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} />
+      <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory} />
+      <StageIdleStory story={idleStory} />
 
       <div
         key={lastMessage ? lastMessage.id : `empty-${activeThreadId}`}
