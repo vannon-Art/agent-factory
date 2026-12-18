@@ -42,7 +42,7 @@ export function QuestsView({ jobs, onCreate, busy }) {
         <div className="form-row">
           <label>
             <span>Figur / Rolle</span>
-            <select value={role} onChange={(event) => setRole(event.target.value)}>
+            <select id="quest-role" name="quest-role" value={role} onChange={(event) => setRole(event.target.value)}>
               {CAST.map((figure) => (
                 <option key={figure.role} value={figure.role}>
                   {figure.name} · {figure.role}
@@ -53,6 +53,7 @@ export function QuestsView({ jobs, onCreate, busy }) {
           <label className="grow">
             <span>Auftrag</span>
             <textarea
+              id="quest-goal" name="quest-goal"
               value={goal}
               rows={2}
               placeholder="Was soll die Figur im Workspace tun?"

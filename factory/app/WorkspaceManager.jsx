@@ -46,7 +46,7 @@ export function WorkspaceManager({ admin }) {
         <section className="workspace-admin-panel" aria-label="Workspace-Verwaltung">
           <form className="workspace-admin-form" onSubmit={handleCreate}>
             <label htmlFor="workspace-new-name">Neuer Workspace</label>
-            <input id="workspace-new-name" type="text" value={name} disabled={busy}
+            <input id="workspace-new-name" name="workspace-name" autoComplete="off" type="text" value={name} disabled={busy}
               placeholder="z. B. todo-shell" maxLength={64}
               onChange={(event) => setName(event.target.value)} />
             <button type="submit" disabled={busy || !name.trim()}>Anlegen</button>

@@ -13,7 +13,7 @@ export function WorkspaceSelect({ workspaces = [], value = '', onChange, busy = 
     <label className="workspace-picker" htmlFor="workspace-select">
       <span>Workspace</span>
       <select
-        id="workspace-select"
+        id="workspace-select" name="workspace"
         aria-label="Workspace"
         value={current}
         onChange={handleChange}

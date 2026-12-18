@@ -41,6 +41,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
           <label className="grow">
             <span>Missionsziel</span>
             <textarea
+              id="mission-goal" name="mission-goal"
               value={goal}
               rows={3}
               placeholder="Was soll die Mission erreichen?"

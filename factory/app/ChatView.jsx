@@ -96,6 +96,7 @@ export function ChatView({
           <label className="thread-form-row">
             <span className="sr-only">Titel (optional)</span>
             <input
+              id="chat-thread-title" name="thread-title" autoComplete="off"
               type="text"
               value={title}
               maxLength={THREAD_TITLE_MAX}
@@ -231,6 +232,7 @@ export function ChatView({
               <label className="grow">
                 <span>Nachricht</span>
                 <textarea
+                  id="chat-message-text" name="message-text" autoComplete="off"
                   ref={composerRef}
                   value={text}
                   rows={3}

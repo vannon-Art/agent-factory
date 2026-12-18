@@ -149,7 +149,7 @@ export function EvolutionView({ api, workspaceId }) {
               <div className="evo-form-row">
                 <label>
                   <span>Anbieter</span>
-                  <select data-testid="evolution-provider" value={selection.providerId}
+                  <select id="evolution-provider" name="evolution-provider" data-testid="evolution-provider" value={selection.providerId}
                     onChange={(event) => chooseProvider(event.target.value)} disabled={saving}>
                     {providers.map((provider) => (
                       <option key={provider.id} value={provider.id}>
@@ -160,7 +160,7 @@ export function EvolutionView({ api, workspaceId }) {
                 </label>
                 <label>
                   <span>Modell</span>
-                  <select data-testid="evolution-model" value={selection.model}
+                  <select id="evolution-model" name="evolution-model" data-testid="evolution-model" value={selection.model}
                     onChange={(event) => { setSelection((prev) => ({ ...prev, model: event.target.value })); setFeedback(null) }}
                     disabled={saving || models.length === 0}>
                     {models.map((model) => <option key={model} value={model}>{model}</option>)}
