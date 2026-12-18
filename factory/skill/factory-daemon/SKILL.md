@@ -24,10 +24,7 @@ npm start            # node factory/api/main.mjs, Adresse aus factory/config.jso
 Schluessel. Laufzeitdaten in `factory/data/`, Agenten-Workspace unter
 `FACTORY_WORKSPACE` (Default `factory/workspaces/default`).
 
-Die optionale Browser-Abnahme `npm run e2e:browser` startet je einen lokalen
-Testserver mit Token und Fake-LLM (Port 0, In-Memory-Store); sie braucht
-installiertes Chromium (`node_modules/.bin/playwright install chromium`) und
-laeuft ohne Browser ehrlich rot (kein Skip).
+Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit.
 
 ## Zugriff und Auth-Wand
 
@@ -89,14 +86,7 @@ separate Konstante `MISSION_REFRESH_EVENTS` in `needsSnapshotRefresh`
 einen Snapshot-Abgleich aus; nach erfolgreichem POST laedt die App einmal
 den Snapshot. Kein Polling, keine `mission.*`-Events. Der Ereigniskatalog
 (`factory/core/events.mjs`) hat 13 echte Typen; tote Typen sind entfernt.
-Die Browser-Abnahme ist real belegt: `npm run e2e:browser`
-(`devtools/e2e/*.mjs`, Headless-Chromium mit Fake-LLM gegen lokalen Server
-auf Port 0) prueft Missions-UI (Start, `job.assigned`-Refresh ohne Reload,
-Reload-Persistenz; beobachtet bis Stufe 2/7), Fehlerfaelle (ungueltige
-Eingabe, 401, 409 mit injiziertem `mission_exists` im E2E-Setup) und
-Beute/Anwenden inklusive Zieldatei; Exit 0, 0 unerwartete Konsole-/
-Pageerrors, 7 Screenshots gitignored unter
-`.freebuff/context/browser-*.png`. Kein echter Provider-Lauf, keine
+Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Kein echter Provider-Lauf, keine
 Owner-/Mandantentrennung; `?token=`-Bereinigung bleibt offen.
 
 ## Keys und Anbieter

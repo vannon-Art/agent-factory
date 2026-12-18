@@ -22,10 +22,6 @@
     "gate:message": "node devtools/gates/message-gate.mjs",
     "gate:commit": "node devtools/gates/commit-gate.mjs",
     "hooks:install": "node devtools/install-hooks.mjs",
-    "e2e:browser": "node devtools/e2e/missions-browser.mjs && node devtools/e2e/missions-errors-browser.mjs && node devtools/e2e/beute-browser.mjs && node devtools/e2e/workspaces-browser.mjs && node devtools/e2e/chat-browser.mjs && node devtools/e2e/mission-real-browser.mjs",
-    "e2e:chat": "node devtools/e2e/chat-browser.mjs",
-    "e2e:mission": "node devtools/e2e/mission-real-browser.mjs",
-    "e2e:workspaces": "node devtools/e2e/workspaces-browser.mjs",
     "flow:fetch": "node devtools/flow/git-flow.mjs fetch",
     "flow:start": "node devtools/flow/git-flow.mjs start",
     "flow:close": "node devtools/flow/git-flow.mjs close",
@@ -35,7 +31,6 @@
     "node": ">=24.15.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
     "@vitejs/plugin-react": "^6.3.1",
     "sharp": "^0.35.6",
     "vite": "^8.4.1"

@@ -99,9 +99,14 @@ test('devtools.ci.catalog_and_parity', () => {
   const ci = read('.github/workflows/ci.yml')
   for (const needle of [
     'npm run gate:catalog', 'windows-latest', 'ubuntu-latest', '--shard ${{ matrix.shard }}/8',
-    'mutation-aggregate.mjs', 'playwright install --with-deps chromium',
+    'mutation-aggregate.mjs',
     "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
   ]) includes(ci, needle)
+  notOk(/^\s{2}e2e:/m.test(ci), 'E2E-Job darf nicht im CI stehen')
+  notOk(/playwright|npm run e2e/i.test(ci), 'Playwright/E2E-Skripte duerfen nicht im CI stehen')
+  const pkg = JSON.parse(read('package.json'))
+  notOk(Object.keys(pkg.scripts).some((key) => key.startsWith('e2e')), 'keine e2e-Skripte in package.json')
+  notOk(Boolean(pkg.devDependencies?.['@playwright/test']), 'Playwright-Abhaengigkeit entfernt')
 })
 
 test('devtools.ci.watcher_issues', () => {

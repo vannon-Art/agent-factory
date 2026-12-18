@@ -60,4 +60,4 @@ Die vollständige Herkunfts- und Änderungsliste steht in
 
 ## Was hier nicht steht
 
-Alles andere im Repo — Code, Dokumente, Tests, Skripte — steht unter der AGPL, nicht unter diesen Lizenzen. Bilder, Figuren und Schriften sind ausschließlich die oben genannten Dateien unter `factory/app/public/assets/`; es gibt keine weiteren Asset-Pfade. Dev-Werkzeuge (Vite, `@vitejs/plugin-react`, Playwright) sind nicht Teil des ausgelieferten Bundles; ihre Lizenzen stehen in den jeweiligen npm-Paketen.
+Alles andere im Repo — Code, Dokumente, Tests, Skripte — steht unter der AGPL, nicht unter diesen Lizenzen. Bilder, Figuren und Schriften sind ausschließlich die oben genannten Dateien unter `factory/app/public/assets/`; es gibt keine weiteren Asset-Pfade. Dev-Werkzeuge (Vite, `@vitejs/plugin-react`) sind nicht Teil des ausgelieferten Bundles; ihre Lizenzen stehen in den jeweiligen npm-Paketen.

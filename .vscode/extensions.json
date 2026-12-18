@@ -1,6 +1,5 @@
 {
   "recommendations": [
-    "ms-vscode.live-server",
-    "ms-playwright.playwright"
+    "ms-vscode.live-server"
   ]
 }

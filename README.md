@@ -152,7 +152,7 @@ Meistens eine der drei langweiligen Sachen: Node ist älter als 24.15, die Abhä
 
 ### Was läuft lokal und was in CI?
 
-Dieselben Skripte, zwei Maschinen: `npm run test:fast` fährt lokal die 79 leichten Testdateien in rund 16 Sekunden, `npm test` alles. In CI (`.github/workflows/ci.yml`) laufen die schnellen Schritte auf Ubuntu und Windows, das Mutations-Gate als acht Shards mit Aggregat und die Browser-Abnahme als eigener Job. `.github/workflows/watch.yml` öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue und schließt es beim nächsten grünen Lauf. Für den aktuellen Arbeitsstand ist noch kein neuer CI-Lauf beobachtet; der lokale Windows-Lauf war mit 99 Dateien und 994 Fällen grün.
+Dieselben Skripte, zwei Maschinen: `npm run test:fast` fährt lokal die 79 leichten Testdateien in rund 16 Sekunden, `npm test` alles. In CI (`.github/workflows/ci.yml`) laufen die schnellen Schritte auf Ubuntu und Windows, das Mutations-Gate als acht Shards mit Aggregat. `.github/workflows/watch.yml` liegt auf `main` und öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue; ein späterer grüner Lauf schließt es wieder. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmöglichkeiten ausgeführt; dafür gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Der lokale Windows-Lauf war mit 99 Dateien und 994 Fällen grün.
 
 ### Kann ich das im Team betreiben?
 

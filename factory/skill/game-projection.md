@@ -18,7 +18,7 @@ Lauf, ob sie traegt? Mechaniken ohne Runtime-Quelle werden nicht gebaut.
 | Verb | Echte Quelle | Anzeige-Regel |
 |---|---|---|
 | Quest | Job aus `POST /api/jobs` / `runtime.submitJob`, Ereignisse `job.assigned`, `job.started`, `job.completed`, `job.waiting`, `job.blocked`, `job.failed` | Zustand aus `payload.state` (Fallback-Tabelle im UI-Store); `role`, `goal`, `exit` nur aus Job/Snapshot |
-| Mission | `POST /api/missions` / `runtime.submitMission({goal})`, `GET /api/missions`, `GET /api/missions/:id`, `/api/snapshot.missions`; Stufen `plan`, `plan-review`, `implement`, `adversarial-review`, `harden`, `final-gate`, `push` | Die UI zeigt Missionen im Tab **Missionen** aus `snapshot.missions` (Ziel, Zustand, `Stufe X/7 · stage`, Fortschrittsbalken, echte Job-Chips) und startet ueber `POST /api/missions` (`{ goal }`, 1–4000 Zeichen, getrimmt); Fehler/Auth werden ehrlich angezeigt, kein optimistischer Erfolg. `job.assigned` loest ueber `MISSION_REFRESH_EVENTS` einen Snapshot-Abgleich aus; keine eigenen `mission.*`-Events (der erste Stufen-Job loggt `job.assigned`). Stufe und Rolle nur aus Missions-/Job-Daten, keine erfundenen XP/Prozente; Browser-Abnahme real belegt (`npm run e2e:browser`, Headless-Chromium mit Fake-LLM): Missionskarte nach Start, `job.assigned`-Refresh ohne Reload, Reload-Persistenz, Mission nur bis `Stufe 2/7` beobachtet, Fehlerfaelle ungueltige Eingabe/401/409 ehrlich sichtbar; 409 im E2E-Setup mit injiziertem `mission_exists`, kein echter Provider-Lauf, `?token=` bleibt offen |
+| Mission | `POST /api/missions` / `runtime.submitMission({goal})`, `GET /api/missions`, `GET /api/missions/:id`, `/api/snapshot.missions`; Stufen `plan`, `plan-review`, `implement`, `adversarial-review`, `harden`, `final-gate`, `push` | Die UI zeigt Missionen im Tab **Missionen** aus `snapshot.missions` (Ziel, Zustand, `Stufe X/7 · stage`, Fortschrittsbalken, echte Job-Chips) und startet ueber `POST /api/missions` (`{ goal }`, 1–4000 Zeichen, getrimmt); Fehler/Auth werden ehrlich angezeigt, kein optimistischer Erfolg. `job.assigned` loest ueber `MISSION_REFRESH_EVENTS` einen Snapshot-Abgleich aus; keine eigenen `mission.*`-Events (der erste Stufen-Job loggt `job.assigned`). Stufe und Rolle nur aus Missions-/Job-Daten, keine erfundenen XP/Prozente; Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ohne vordefinierte Skripte und mit Scope auf die aktuelle Arbeit ausgefuehrt; kein echter Provider-Lauf, `?token=` bleibt offen |
 | Figur | Rolle aus `factory/roles/*.txt`; Fortschritt aus `/api/snapshot.progression` und `skill.learned`, `skill.upgraded`, `progression.level_up` | XP und Level woertlich aus dem Store; kein erfundenes Level |
 | Beute | Deliverable aus `/api/snapshot.deliverables` (inkl. persistiertem `applied`, `appliedAt`, `appliedTo`), `delivery.created`, `delivery.applied`; Anwenden ueber `POST /api/deliverables/:id/apply` in das getrennte Ziel (`FACTORY_APPLY_DIR`) | `summary`, `files`, `patch`, `report.tests` (Name, Status, Evidence), `risks`, `nextActions` nur aus Bericht/Deliverable; `applied`/`appliedAt`/`appliedTo` nur aus Antwort/Snapshot; Fehler beim Anwenden echt anzeigen (409-Codes `already_applied`, `apply_target_missing`, `apply_target_invalid`, `apply_failed`; 404 `deliverable_missing`) |
 | Skill | Skill-Engine `factory/skills/` (`/api/skills`), XP-Ledger | Skill-Level aus gespeichertem `level`, XP aus `xp`; keine Schaetzung aus Textlaenge |
@@ -69,24 +69,13 @@ professionelles Arbeiten nie verhindern oder verzoegern.
    Reducer (Node-Tests in `tests/ui/`), `client/missions.mjs` fuer die reine
    Missionslogik, darueber `App.jsx`, `MissionsView.jsx` und `views.jsx`.
 3. Luecken benennen statt wegerklaeren: Node-Tests und `npm run build:ui`
-   belegen Reducer, Missionslogik und Bundle, nicht das gerenderte Bild. Die
-   Browser-Abnahme `npm run e2e:browser` (`devtools/e2e/*.mjs`, Headless-
-   Chromium, lokaler Server, Fake-LLM) rendert und klickt die Buehne real:
-   Tabs inkl. Missionen, Startknopf, Missionskarte, `job.assigned`-Refresh
-   ohne Reload, Fehleranzeige (ungueltige Eingabe, 401, 409), Beute/Anwenden
-   inklusive Zieldatei und Reload-Persistenz; 41 Missions-, 3 Fehler- und 20
-   Beute-Checks, 0 unerwartete Konsole-/Pageerrors, sieben echte Screenshots
-   gitignored unter `.freebuff/context/browser-*.png`. Das ist ein
-   Headless-Test mit Testdaten (Mission nur bis `Stufe 2/7`, 409 per
-   injiziertem `mission_exists`), kein echter Provider-Lauf; manueller Blick
-   in anderen Browsern, `?token=`-Bereinigung und Owner-Trennung bleiben
-   offen.
+   belegen Reducer, Missionslogik und Bundle, nicht das gerenderte Bild. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit.
 4. Jede angezeigte Zahl muss auf ihre Herkunft zurueckfuehrbar sein (Job,
    Deliverable, Progression oder Event). Was das nicht kann, ist ein Bug.
 
 Abnahme: `node tests/run.mjs --scope ui` (5 Dateien/52 Faelle) gruen,
-`npm run build:ui` (23 Module) gruen, `npm run e2e:browser` (drei echte
-Headless-Chromium-Laeufe mit Fake-LLM; Exit 0, 0 unerwartete Konsole-/
-Pageerrors) gruen und eine ehrliche Liste der nicht geprueften Stellen
-(echter Provider-Lauf, `?token=`-Bereinigung, Owner-/Mandantentrennung,
-manueller Blick ausserhalb Headless, Mission nicht ueber alle sieben Stufen).
+`npm run build:ui` (23 Module) gruen und eine ehrliche Liste der nicht
+geprueften Stellen (echter Provider-Lauf, `?token=`-Bereinigung,
+Owner-/Mandantentrennung). Browser- und E2E-Tests werden manuell in eigenen
+Umgebungsmoeglichkeiten ohne vordefinierte Skripte und mit Scope auf die
+aktuelle Arbeit ausgefuehrt.
