@@ -30,9 +30,11 @@ export function useIdleStory(jobs) {
 }
 
 export function StageIdleStory({ story }) {
-  if (!story) return null
-  const speakerName = roleName(story.speaker)
-  const image = figureImageFor(story.speaker, 'idle')
+  if (!story || typeof story !== 'object') return null
+  const speaker = typeof story.speaker === 'string' ? story.speaker : ''
+  const speakerName = roleName(speaker)
+  const image = speaker ? figureImageFor(speaker, 'idle') : null
+  const lineCount = Number.isFinite(Number(story.lineCount)) ? Math.max(0, Math.min(12, Math.trunc(Number(story.lineCount)))) : 0
   return (
     <div
       className="stage-idle-story"
@@ -51,11 +53,11 @@ export function StageIdleStory({ story }) {
         {image ? <img className="stage-idle-avatar" src={image} alt={speakerName} draggable="false" /> : null}
         <p className="stage-idle-text">
           <span className="stage-idle-speaker">{speakerName}</span>
-          {story.text}
+          {typeof story.text === 'string' ? story.text : ''}
         </p>
       </div>
       <div className="stage-idle-dots" aria-hidden="true">
-        {Array.from({ length: story.lineCount }, (_, index) => (
+        {Array.from({ length: lineCount }, (_, index) => (
           <span key={index} className={`stage-idle-dot${index === story.lineIndex ? ' is-on' : ''}`} />
         ))}
       </div>

@@ -2,14 +2,14 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 99,
-    "cases": 994,
-    "required": 970,
-    "manifests": 45,
-    "mutants": 711,
-    "scopes": 62,
-    "productFiles": 131,
-    "reachable": 94,
-    "exempt": 37
+    "cases": 1005,
+    "required": 981,
+    "manifests": 46,
+    "mutants": 723,
+    "scopes": 65,
+    "productFiles": 132,
+    "reachable": 96,
+    "exempt": 36
   },
   "tests": [
     {
@@ -2747,6 +2747,10 @@
         "ui.stage_cues.cue_frame_packet_and_pulse",
         "ui.stage_cues.event_for_job_state_and_key",
         "ui.stage_cues.event_specs_and_directions",
+        "ui.stage_cues.feed_job_baseline_and_transition",
+        "ui.stage_cues.feed_merge_caps_and_reduced",
+        "ui.stage_cues.feed_pending_retries_on_layout",
+        "ui.stage_cues.feed_workspace_reset",
         "ui.stage_cues.initial_seen_seq_ignores_history",
         "ui.stage_cues.no_cue_for_unknown_event",
         "ui.stage_cues.pending_waits_and_expires"
@@ -2756,6 +2760,10 @@
         "ui.stage_cues.cue_frame_packet_and_pulse",
         "ui.stage_cues.event_for_job_state_and_key",
         "ui.stage_cues.event_specs_and_directions",
+        "ui.stage_cues.feed_job_baseline_and_transition",
+        "ui.stage_cues.feed_merge_caps_and_reduced",
+        "ui.stage_cues.feed_pending_retries_on_layout",
+        "ui.stage_cues.feed_workspace_reset",
         "ui.stage_cues.initial_seen_seq_ignores_history",
         "ui.stage_cues.no_cue_for_unknown_event",
         "ui.stage_cues.pending_waits_and_expires"
@@ -2787,18 +2795,26 @@
       "scope": "ui/stage-idle.test.mjs",
       "tier": "fast",
       "required": [
+        "ui.stage_idle.ambient_and_idle_edge_cases",
         "ui.stage_idle.ambient_fight_walk_lunge_hit",
         "ui.stage_idle.ambient_talk_bubble_between_roles",
         "ui.stage_idle.ambient_without_edge_has_no_bug",
+        "ui.stage_idle.dom_helpers_guard_missing_and_nan",
+        "ui.stage_idle.dom_upload_injected_time",
         "ui.stage_idle.idle_story_and_busy_gate",
-        "ui.stage_idle.source_has_no_endless_flow_or_dom_measure"
+        "ui.stage_idle.source_has_no_endless_flow_or_dom_measure",
+        "ui.stage_idle.webgl_clears_empty_and_disposed"
       ],
       "cases": [
+        "ui.stage_idle.ambient_and_idle_edge_cases",
         "ui.stage_idle.ambient_fight_walk_lunge_hit",
         "ui.stage_idle.ambient_talk_bubble_between_roles",
         "ui.stage_idle.ambient_without_edge_has_no_bug",
+        "ui.stage_idle.dom_helpers_guard_missing_and_nan",
+        "ui.stage_idle.dom_upload_injected_time",
         "ui.stage_idle.idle_story_and_busy_gate",
-        "ui.stage_idle.source_has_no_endless_flow_or_dom_measure"
+        "ui.stage_idle.source_has_no_endless_flow_or_dom_measure",
+        "ui.stage_idle.webgl_clears_empty_and_disposed"
       ],
       "meta": null
     },
@@ -2809,6 +2825,9 @@
       "required": [
         "ui.stage_motion.edge_seed_independent_of_order",
         "ui.stage_motion.layout_height_fixed",
+        "ui.stage_motion.layout_overflow_18_inside_and_17th_slot",
+        "ui.stage_motion.layout_overflow_grows_after_18",
+        "ui.stage_motion.layout_overflow_role_slot_conflict",
         "ui.stage_motion.layout_slots_stable",
         "ui.stage_motion.reshape_keeps_seed_and_moves_curve",
         "ui.stage_motion.retarget_chain_spawns_at_known_ancestor",
@@ -2819,6 +2838,9 @@
       "cases": [
         "ui.stage_motion.edge_seed_independent_of_order",
         "ui.stage_motion.layout_height_fixed",
+        "ui.stage_motion.layout_overflow_18_inside_and_17th_slot",
+        "ui.stage_motion.layout_overflow_grows_after_18",
+        "ui.stage_motion.layout_overflow_role_slot_conflict",
         "ui.stage_motion.layout_slots_stable",
         "ui.stage_motion.reshape_keeps_seed_and_moves_curve",
         "ui.stage_motion.retarget_chain_spawns_at_known_ancestor",
@@ -3415,6 +3437,24 @@
       ]
     },
     {
+      "manifest": "ui-stage.json",
+      "mutants": 12,
+      "scopes": [
+        "ui/stage-cues.test.mjs",
+        "ui/stage-idle.test.mjs",
+        "ui/stage-motion.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/idle-story.mjs",
+        "factory/app/client/stage-cues.mjs",
+        "factory/app/client/stage-feed.mjs",
+        "factory/app/client/stage-graph.mjs",
+        "factory/app/client/stage-idle.mjs",
+        "factory/app/client/stage-motion.mjs",
+        "factory/app/client/stage-webgl.mjs"
+      ]
+    },
+    {
       "manifest": "ui-stream.json",
       "mutants": 7,
       "scopes": [
@@ -3912,10 +3952,17 @@
     },
     {
       "file": "factory/app/client/stage-dom.mjs",
-      "reachable": false,
-      "exempt": true,
-      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
-      "owner": "ui"
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-feed.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
     },
     {
       "file": "factory/app/client/stage-graph.mjs",

@@ -56,7 +56,8 @@ export function isStageIdle(jobs) {
 
 export function idleStoryFor(jobs, elapsedMs = 0) {
   if (!isStageIdle(jobs)) return null
-  const elapsed = Math.max(0, Number(elapsedMs) || 0)
+  const raw = Number(elapsedMs)
+  const elapsed = Number.isFinite(raw) && raw > 0 ? raw : 0
   const sceneIndex = Math.floor(elapsed / STORY_SCENE_MS) % STORY_SCENES.length
   const scene = STORY_SCENES[sceneIndex]
   const local = elapsed % STORY_SCENE_MS

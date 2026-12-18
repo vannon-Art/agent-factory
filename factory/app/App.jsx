@@ -257,7 +257,7 @@ export default function App() {
         <main className="workbench">
           <div className="stage-column">
             <GameStage jobs={jobs} threads={threads} graph={state.graph} activeThreadId={activeThreadId}
-              lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} onSelectRole={selectRole} />
+              lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} workspaceId={workspaceId} onSelectRole={selectRole} />
             {tab !== 'chat' ? (
               <section className="workspace-pane" data-pane={tab}>
                 {tab === 'quests' ? <QuestsView jobs={jobs} onCreate={handleCreate} busy={busy} /> : null}

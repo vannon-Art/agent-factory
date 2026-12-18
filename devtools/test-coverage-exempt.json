@@ -85,10 +85,6 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
-    "factory/app/client/stage-dom.mjs": {
-      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
-      "owner": "ui"
-    },
     "factory/app/client/use-workspace-admin.mjs": {
       "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
       "owner": "ui"

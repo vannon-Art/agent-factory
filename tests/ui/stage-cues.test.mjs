@@ -6,6 +6,9 @@ import {
   CUE_MAX, CUE_PENDING_MS, baselineSeq, bezierAt, capCues, cueFrame, cueKey, cueSpecsFor, ease, easeInOut,
   enqueueSpecs, eventForJobState, initialSeenSeq, liveCues, resolvePending, resolveSpec, spreadBurst,
 } from '../../factory/app/client/stage-cues.mjs'
+import {
+  createStageFeed, ingestEvents, ingestJobStates, mergeCues, resetStageFeed, retryPending,
+} from '../../factory/app/client/stage-feed.mjs'
 
 export const required = [
   'ui.stage_cues.event_specs_and_directions',
@@ -15,6 +18,10 @@ export const required = [
   'ui.stage_cues.burst_cap_and_live_window',
   'ui.stage_cues.cue_frame_packet_and_pulse',
   'ui.stage_cues.no_cue_for_unknown_event',
+  'ui.stage_cues.feed_workspace_reset',
+  'ui.stage_cues.feed_job_baseline_and_transition',
+  'ui.stage_cues.feed_pending_retries_on_layout',
+  'ui.stage_cues.feed_merge_caps_and_reduced',
 ]
 
 const EDGES = [
@@ -170,4 +177,114 @@ test('ui.stage_cues.no_cue_for_unknown_event', () => {
   const unresolved = resolveSpec({ kind: 'packet', edgeType: 'mission_job', side: 'to', nodeId: 'job:fehlt', delay: 0, dur: 900, limit: 1, label: '', tone: 'info' }, ctx(), 0, () => 'x')
   eq(unresolved, null)
   notOk(cueSpecsFor({ type: 'progression.level_up', payload: { level: 3 } }).length)
+})
+
+test('ui.stage_cues.feed_workspace_reset', () => {
+  const feed = createStageFeed({ events: [], lastEvent: null, lastSeq: 0 })
+  const first = ingestEvents(feed, {
+    events: [{ seq: 101, type: 'job.assigned', jobId: 'j1' }],
+    lastEvent: null, lastSeq: 101, now: 1000, ctx: ctx(),
+  })
+  eq(first.fresh, 1)
+  ok(first.cues.length > 0)
+  eq(feed.seenSeq, 101)
+  const pending = ingestEvents(feed, {
+    events: [{ seq: 102, type: 'delivery.created', payload: { deliveryId: 'd9' } }],
+    lastEvent: null, lastSeq: 102, now: 1100, ctx: ctx(),
+  })
+  eq(pending.cues.length, 0)
+  eq(feed.pending.length, 1)
+  resetStageFeed(feed, { events: [], lastEvent: null, lastSeq: 0 })
+  eq(feed.seenSeq, 0)
+  eq(feed.seenKeys.size, 0)
+  eq(feed.seenJobs, null)
+  eq(feed.pending.length, 0, 'alter Pending-Leak wird geloescht')
+  const accepted = ingestEvents(feed, {
+    events: [{ seq: 5, type: 'job.assigned', jobId: 'j1' }], lastEvent: null, lastSeq: 5, now: 1200, ctx: ctx(),
+  })
+  eq(accepted.fresh, 1, 'kleine Sequenz des neuen Workspace wird nicht verschluckt')
+  ok(accepted.cues.length > 0, 'alte Dedupe-Schluessel blockieren den neuen Workspace nicht')
+  resetStageFeed(feed, {
+    events: [{ seq: 9, type: 'job.assigned', jobId: 'j1' }], lastEvent: { seq: 9, type: 'job.assigned' }, lastSeq: 9,
+  })
+  const history = ingestEvents(feed, {
+    events: [{ seq: 9, type: 'job.assigned', jobId: 'j1' }], lastEvent: { seq: 9, type: 'job.assigned' },
+    lastSeq: 9, now: 1300, ctx: ctx(),
+  })
+  eq(history.cues.length, 0, 'Historie beim Reset toest nicht')
+  eq(history.fresh, 0)
+  const baseline = ingestEvents(feed, { events: [], lastEvent: null, lastSeq: 61, now: 1400, ctx: ctx() })
+  eq(baseline.baseline, true)
+  eq(feed.seenSeq, 61)
+})
+
+test('ui.stage_cues.feed_job_baseline_and_transition', () => {
+  const feed = createStageFeed()
+  const running = [{ id: 'j1', state: 'running', role: 'editor' }]
+  eq(ingestJobStates(feed, { jobs: running, now: 0, ctx: ctx() }).cues.length, 0, 'Erst-Baseline toest nicht')
+  eq(ingestJobStates(feed, { jobs: running, now: 10, ctx: ctx() }).cues.length, 0, 'unveraenderter Snapshot toest nicht')
+  const done = ingestJobStates(feed, { jobs: [{ ...running[0], state: 'complete' }], now: 20, ctx: ctx() })
+  ok(done.cues.length > 0, 'echter Zustandswechsel erzeugt Cue')
+  eq(done.cues[0].edgeId, 'jr')
+  eq(ingestJobStates(feed, { jobs: [], now: 30, ctx: ctx() }).cues.length, 0)
+  eq(feed.seenJobs, null, 'leere Liste setzt Baseline zurueck')
+  eq(ingestJobStates(feed, { jobs: [{ id: 'j2', state: 'failed' }], now: 40, ctx: ctx() }).cues.length, 0)
+  const replay = ingestJobStates(feed, { jobs: [{ id: 'j2', state: 'failed' }], now: 50, ctx: ctx() })
+  eq(replay.cues.length, 0, 'historischer Job nach Wechsel erzeugt keinen Cue')
+})
+
+test('ui.stage_cues.feed_pending_retries_on_layout', () => {
+  const feed = createStageFeed()
+  const missing = ingestEvents(feed, {
+    events: [{ seq: 1, type: 'delivery.created', payload: { deliveryId: 'd9' } }],
+    lastEvent: null, lastSeq: 1, now: 1000, ctx: ctx(),
+  })
+  eq(missing.cues.length, 0)
+  eq(feed.pending.length, 1)
+  const still = retryPending(feed, { ctx: ctx(), now: 1500 })
+  eq(still.cues.length, 0)
+  eq(feed.pending.length, 1, 'ohne neue Kante bleibt Pending liegen')
+  const blocked = retryPending(feed, { ctx: ctx(), now: 1600, reduced: true })
+  eq(blocked.cues.length, 0)
+  eq(feed.pending.length, 1, 'reduced laesst Pending unaufgeloest')
+  const late = {
+    edges: [...EDGES, { id: 'jd9', type: 'job_deliverable', from: 'job:j1', to: 'deliverable:d9', curve: [0, 0, 1, 1, 2, 2, 3, 3] }],
+    nodeIds: ctx().nodeIds,
+  }
+  const arrived = retryPending(feed, { ctx: late, now: 2000 })
+  eq(arrived.cues.length, 1)
+  eq(arrived.cues[0].edgeId, 'jd9')
+  eq(feed.pending.length, 0)
+  eq(retryPending(feed, { ctx: late, now: 9000 }).cues.length, 0)
+})
+
+test('ui.stage_cues.feed_merge_caps_and_reduced', () => {
+  const feed = createStageFeed()
+  const reduced = ingestEvents(feed, {
+    events: [{ seq: 1, type: 'job.assigned', jobId: 'j1' }], lastEvent: null, lastSeq: 1, now: 0, ctx: ctx(), reduced: true,
+  })
+  eq(reduced.cues.length, 0, 'reduced erzeugt keine Cues')
+  eq(reduced.fresh, 1)
+  eq(feed.seenSeq, 1)
+  const events = Array.from({ length: 18 }, (_, index) => ({
+    seq: index + 1, type: 'thread.message', threadId: 't1', payload: { text: `Nachricht ${index + 1}` },
+  }))
+  const replayFeed = createStageFeed()
+  const replay = ingestEvents(replayFeed, { events, lastEvent: null, lastSeq: 18, now: 0, ctx: ctx() })
+  eq(replay.fresh, CUE_MAX, 'Replay wird auf CUE_MAX gedeckelt')
+  eq(replay.cues.length, CUE_MAX)
+  const live = [{ id: 'old', kind: 'pulse', nodeId: 'job:j1', t0: 0, dur: 500 }, { id: 'fresh', kind: 'pulse', nodeId: 'job:j1', t0: 900, dur: 500 }]
+  const many = Array.from({ length: 14 }, (_, index) => ({
+    id: `n${index}`, kind: 'pulse', nodeId: 'job:j1', tone: 'info', label: '', t0: 1000, dur: 1000,
+  }))
+  const capped = mergeCues(live, many, 1000)
+  eq(capped.length, CUE_MAX)
+  eq(capped[capped.length - 1].id, 'n13')
+  notOk(capped.some((cue) => cue.id === 'old'), 'abgelaufene Cues fallen beim Merge raus')
+  const small = mergeCues(live, many.slice(0, 6), 1000)
+  eq(small.length, 7)
+  eq(small[0].id, 'fresh', 'lebende Cues bleiben beim Merge erhalten')
+  eq(small[2].t0, 1070, 'gestaffelter Burst verzoegert ab dem fuenften Cue')
+  eq(mergeCues(live, [], 1000), null)
+  eq(mergeCues([], many, 1000).length, CUE_MAX)
 })

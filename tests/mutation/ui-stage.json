@@ -1,0 +1,88 @@
+{
+  "mutants": [
+    {
+      "id": "ui.stage_feed.reset_keeps_seen_keys",
+      "file": "factory/app/client/stage-feed.mjs",
+      "find": "  feed.seenKeys = new Set()",
+      "replace": "  feed.seenKeys = feed.seenKeys || new Set()",
+      "scope": "ui/stage-cues.test.mjs"
+    },
+    {
+      "id": "ui.stage_feed.baseline_ignored",
+      "file": "factory/app/client/stage-feed.mjs",
+      "find": "  if (baseline !== before) {",
+      "replace": "  if (false && baseline !== before) {",
+      "scope": "ui/stage-cues.test.mjs"
+    },
+    {
+      "id": "ui.stage_feed.empty_jobs_keeps_baseline",
+      "file": "factory/app/client/stage-feed.mjs",
+      "find": "  if (!list.length) {\n    feed.seenJobs = null\n    return { cues: [], fresh: 0 }\n  }",
+      "replace": "  if (!list.length) return { cues: [], fresh: 0 }",
+      "scope": "ui/stage-cues.test.mjs"
+    },
+    {
+      "id": "ui.stage_feed.replay_cap_missing",
+      "file": "factory/app/client/stage-feed.mjs",
+      "find": "  if (fresh.length > CUE_MAX) fresh = fresh.slice(-CUE_MAX)",
+      "replace": "  if (false && fresh.length > CUE_MAX) fresh = fresh.slice(-CUE_MAX)",
+      "scope": "ui/stage-cues.test.mjs"
+    },
+    {
+      "id": "ui.stage_feed.expired_cues_survive",
+      "file": "factory/app/client/stage-feed.mjs",
+      "find": "  return capCues([...liveCues(Array.isArray(existing) ? existing : [], now), ...spreadBurst(added)], CUE_MAX)",
+      "replace": "  return capCues([...(Array.isArray(existing) ? existing : []), ...spreadBurst(added)], CUE_MAX)",
+      "scope": "ui/stage-cues.test.mjs"
+    },
+    {
+      "id": "ui.stage_cues.unknown_job_event_allowed",
+      "file": "factory/app/client/stage-cues.mjs",
+      "find": "  if (type.startsWith('job.') && !jobId) return []",
+      "replace": "  if (false && type.startsWith('job.') && !jobId) return []",
+      "scope": "ui/stage-cues.test.mjs"
+    },
+    {
+      "id": "ui.stage_graph.overflow_slot_jump",
+      "file": "factory/app/client/stage-graph.mjs",
+      "find": "    let slot = 0\n    while (used.has(slot)) slot += 1",
+      "replace": "    const slot = GRID_SLOTS + Object.keys(next).length",
+      "scope": "ui/stage-motion.test.mjs"
+    },
+    {
+      "id": "ui.stage_graph.overflow_height_fixed",
+      "file": "factory/app/client/stage-graph.mjs",
+      "find": "  const height = Math.max(STAGE_VIEW.height, maxInnerY + 70)",
+      "replace": "  const height = STAGE_VIEW.height",
+      "scope": "ui/stage-motion.test.mjs"
+    },
+    {
+      "id": "ui.stage_motion.reshape_noop",
+      "file": "factory/app/client/stage-motion.mjs",
+      "find": "    return { ...edge, ...buildEdgeShape(from, to, edge.seed ?? edge.id ?? 0, edge.labelT) }",
+      "replace": "    return edge",
+      "scope": "ui/stage-motion.test.mjs"
+    },
+    {
+      "id": "ui.stage_idle.lunge_no_direction",
+      "file": "factory/app/client/stage-idle.mjs",
+      "find": "      dx: Math.round((dx / dist) * LUNGE_PX * power * 100) / 100,",
+      "replace": "      dx: 0,",
+      "scope": "ui/stage-idle.test.mjs"
+    },
+    {
+      "id": "ui.stage_idle.story_on_busy",
+      "file": "factory/app/client/idle-story.mjs",
+      "find": "  if (!isStageIdle(jobs)) return null",
+      "replace": "  if (false && !isStageIdle(jobs)) return null",
+      "scope": "ui/stage-idle.test.mjs"
+    },
+    {
+      "id": "ui.stage_webgl.empty_draw_fails",
+      "file": "factory/app/client/stage-webgl.mjs",
+      "find": "    // Ohne Kanten bleibt das Canvas leer; alte Linien duerfen nicht stehen bleiben.\n    if (!indexCount) return true",
+      "replace": "    // Ohne Kanten bleibt das Canvas leer; alte Linien duerfen nicht stehen bleiben.\n    if (!indexCount) return false",
+      "scope": "ui/stage-idle.test.mjs"
+    }
+  ]
+}

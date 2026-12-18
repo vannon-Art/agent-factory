@@ -6,12 +6,12 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 99
-- Faelle: 994
-- Pflichtfaelle: 970
-- Mutationsmanifeste: 45
-- Mutanten: 711
-- Mutations-Scopes: 62
-- Produktdateien: 131 (erreichbar: 94, ausgenommen: 37)
+- Faelle: 1005
+- Pflichtfaelle: 981
+- Mutationsmanifeste: 46
+- Mutanten: 723
+- Mutations-Scopes: 65
+- Produktdateien: 132 (erreichbar: 96, ausgenommen: 36)
 
 ## Testdateien
 
@@ -108,10 +108,10 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/missions.test.mjs | fast | 13 | 13 |
 | ui/mobile.test.mjs | fast | 7 | 7 |
 | ui/sse.test.mjs | fast | 7 | 7 |
-| ui/stage-cues.test.mjs | fast | 7 | 7 |
+| ui/stage-cues.test.mjs | fast | 11 | 11 |
 | ui/stage-detail.test.mjs | fast | 5 | 5 |
-| ui/stage-idle.test.mjs | fast | 5 | 5 |
-| ui/stage-motion.test.mjs | fast | 8 | 8 |
+| ui/stage-idle.test.mjs | fast | 9 | 9 |
+| ui/stage-motion.test.mjs | fast | 11 | 11 |
 | ui/store.test.mjs | fast | 20 | 20 |
 | ui/stream-events.test.mjs | fast | 8 | 8 |
 | ui/trace-polish.test.mjs | fast | 7 | 7 |
@@ -156,6 +156,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
 | ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
+| ui-stage.json | 12 | ui/stage-cues.test.mjs, ui/stage-idle.test.mjs, ui/stage-motion.test.mjs | factory/app/client/idle-story.mjs, factory/app/client/stage-cues.mjs, factory/app/client/stage-feed.mjs, factory/app/client/stage-graph.mjs, factory/app/client/stage-idle.mjs, factory/app/client/stage-motion.mjs, factory/app/client/stage-webgl.mjs |
 | ui-stream.json | 7 | ui/stream-events.test.mjs | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
 | ui-threads.json | 60 | ui, ui/api.test.mjs, ui/chat.test.mjs, ui/leitstand.test.mjs | factory/app/client/api.mjs, factory/app/client/chat.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs, factory/app/client/threads.mjs |
 | ui-trace-polish.json | 11 | ui/trace-polish.test.mjs | factory/app/client/trace.mjs |
@@ -193,7 +194,6 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/WorkspaceSelect.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/chat.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
-| factory/app/client/stage-dom.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/client/use-workspace-admin.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/evolution.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/history.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

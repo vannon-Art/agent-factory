@@ -8,6 +8,9 @@ import { stageEdgeColor } from '../../factory/app/client/stage-webgl.mjs'
 export const required = [
   'ui.stage_motion.layout_slots_stable',
   'ui.stage_motion.layout_height_fixed',
+  'ui.stage_motion.layout_overflow_18_inside_and_17th_slot',
+  'ui.stage_motion.layout_overflow_grows_after_18',
+  'ui.stage_motion.layout_overflow_role_slot_conflict',
   'ui.stage_motion.edge_seed_independent_of_order',
   'ui.stage_motion.retarget_new_node_spawns_at_parent',
   'ui.stage_motion.retarget_chain_spawns_at_known_ancestor',
@@ -59,18 +62,114 @@ test('ui.stage_motion.layout_slots_stable', () => {
   eq(first.nodes.find((n) => n.id === 'role:editor').x, second.nodes.find((n) => n.id === 'role:editor').x)
 })
 
+const ROLES5 = ['editor', 'main', 'orchestrator', 'crosscheck', 'evil-twin']
+const extraJobs = (count) => Array.from({ length: count }, (_, index) => ({
+  id: `job:j${index + 2}`, type: 'job', label: `Job ${index + 2}`, state: 'complete', role: 'editor',
+}))
+const extraEdgesOf = (nodes) => nodes.map((node) => ({ id: `m-${node.id}`, from: 'mission:m1', to: node.id, type: 'mission_job' }))
+
 test('ui.stage_motion.layout_height_fixed', () => {
-  const extraNodes = Array.from({ length: 15 }, (_, index) => ({
-    id: `job:j${index + 2}`, type: 'job', label: `Job ${index + 2}`, state: 'complete', role: 'editor',
-  }))
-  const extraEdges = extraNodes.map((node) => ({ id: `m-${node.id}`, from: 'mission:m1', to: node.id, type: 'mission_job' }))
-  const small = buildStageLayout(graphOf(), { baseRoles: ['editor', 'main'], slots: {} })
-  const large = buildStageLayout(graphOf(extraNodes, extraEdges), { baseRoles: ['editor', 'main'], slots: small.slots })
+  const extraNodes = extraJobs(15)
+  const small = buildStageLayout(graphOf(), { baseRoles: ROLES5, slots: {} })
+  const large = buildStageLayout(graphOf(extraNodes, extraEdgesOf(extraNodes)), { baseRoles: ROLES5, slots: small.slots })
   eq(small.width, STAGE_VIEW.width)
   eq(small.height, STAGE_VIEW.height)
   eq(large.width, STAGE_VIEW.width)
-  eq(large.height, STAGE_VIEW.height, 'Buehne waechst nicht mit der Knotenzahl')
+  eq(large.height, STAGE_VIEW.height, 'Buehne waechst bis 18 Innenknoten nicht')
   eq(large.nodes.filter((node) => node.type !== 'role').length, 18)
+})
+
+test('ui.stage_motion.layout_overflow_18_inside_and_17th_slot', () => {
+  const few = extraJobs(14)
+  const first = buildStageLayout(graphOf(few, extraEdgesOf(few)), { baseRoles: ROLES5, slots: {} })
+  const inner17 = first.nodes.filter((node) => node.type !== 'role')
+  eq(inner17.length, 17)
+  const overflowEntry = Object.entries(first.slots.inner).find(([, slot]) => slot >= 16)
+  eq(overflowEntry?.[1], 16, '17. Knoten bekommt Slot 16, nicht 32')
+  const seventeenth = inner17.find((node) => node.id === overflowEntry[0])
+  eq(seventeenth.x, 500, 'Ueberlauf sitzt mittig im Gang')
+  ok(seventeenth.y > 430 && seventeenth.y < 620, '17. Karte bleibt in der festen Flaeche')
+  const extra = extraJobs(15)
+  const layout = buildStageLayout(graphOf(extra, extraEdgesOf(extra)), { baseRoles: ROLES5, slots: first.slots })
+  const inner = layout.nodes.filter((node) => node.type !== 'role')
+  const roles = layout.nodes.filter((node) => node.type === 'role')
+  eq(inner.length, 18)
+  eq(layout.height, STAGE_VIEW.height)
+  eq(layout.width, STAGE_VIEW.width)
+  for (const node of inner) {
+    ok(node.x >= 0 && node.x <= layout.width, `${node.id} bleibt horizontal in der Flaeche`)
+    ok(node.y >= 0 && node.y <= layout.height, `${node.id} bleibt vertikal in der Flaeche`)
+  }
+  const keys = inner.map((node) => `${node.x}:${node.y}`)
+  eq(new Set(keys).size, keys.length, 'alle Innenknoten haben eigene Slots')
+  const overflow = inner.filter((node) => layout.slots.inner[node.id] >= 16)
+  eq(overflow.length, 2)
+  for (const node of overflow) {
+    for (const role of roles) {
+      const apart = Math.abs(node.x - role.x) >= 66 + 64 || Math.abs(node.y - role.y) >= 26 + 80
+      ok(apart, `${node.id} ueberdeckt Rolle ${role.id} nicht`)
+    }
+  }
+  for (const node of first.nodes) {
+    const kept = layout.nodes.find((entry) => entry.id === node.id)
+    eq(`${kept.x}:${kept.y}`, `${node.x}:${node.y}`, `${node.id} behaelt seinen Slot`)
+  }
+})
+
+test('ui.stage_motion.layout_overflow_grows_after_18', () => {
+  const extra = extraJobs(17)
+  const layout = buildStageLayout(graphOf(extra, extraEdgesOf(extra)), { baseRoles: ROLES5, slots: {} })
+  const inner = layout.nodes.filter((node) => node.type !== 'role')
+  eq(inner.length, 20)
+  eq(layout.width, STAGE_VIEW.width)
+  ok(layout.height > STAGE_VIEW.height, 'ab dem 19. Knoten waechst die Flaeche nach unten')
+  for (const node of inner) {
+    ok(node.x >= 0 && node.x <= layout.width, `${node.id} bleibt horizontal sichtbar`)
+    ok(node.y >= 0 && node.y <= layout.height, `${node.id} bleibt vertikal sichtbar`)
+  }
+  const keys = inner.map((node) => `${node.x}:${node.y}`)
+  eq(new Set(keys).size, keys.length)
+  const role = layout.nodes.find((node) => node.type === 'role')
+  eq(role.y <= STAGE_VIEW.height, true, 'Rollen bleiben im festen Ring')
+})
+
+test('ui.stage_motion.layout_overflow_role_slot_conflict', () => {
+  const extraRoles = (count) => Array.from({ length: count }, (_, index) => ({
+    id: `role:extra${index}`, type: 'role', role: `extra${index}`, label: `Extra ${index}`,
+  }))
+  const extra = extraJobs(14)
+  const five = buildStageLayout(graphOf(), { baseRoles: ROLES5, slots: {} })
+  const nine = buildStageLayout(graphOf([...extraRoles(4), ...extra], extraEdgesOf(extra)), {
+    baseRoles: ROLES5, slots: five.slots,
+  })
+  const inner17 = nine.nodes.filter((node) => node.type !== 'role')
+  eq(inner17.length, 17)
+  const newRoles = Object.keys(nine.slots.roles).filter((role) => five.slots.roles[role] === undefined)
+  eq(newRoles.length, 4, 'vier Rollen kommen spaeter hinzu')
+  notOk(Object.values(nine.slots.roles).includes(6), 'Slot 6 bleibt bei 5->9 Rollen fuer den Ueberlauf frei')
+  const overflow = inner17.filter((node) => nine.slots.inner[node.id] >= 16)
+  for (const node of overflow) {
+    for (const role of nine.nodes.filter((entry) => entry.type === 'role')) {
+      const apart = Math.abs(node.x - role.x) >= 66 + 64 || Math.abs(node.y - role.y) >= 26 + 80
+      ok(apart, `${node.id} ueberdeckt Rolle ${role.id} bei 9 Rollen nicht`)
+    }
+  }
+  const twelve = buildStageLayout(graphOf([...extraRoles(7), ...extra], extraEdgesOf(extra)), {
+    baseRoles: ROLES5, slots: {},
+  })
+  eq(Object.keys(twelve.slots.roles).length, 12)
+  ok(Object.values(twelve.slots.roles).includes(6), 'bei vollem Ring ist Slot 6 belegt')
+  ok(twelve.height > STAGE_VIEW.height, 'Ueberlauf rutscht bei belegtem Mittelgang unter die Flaeche')
+  for (const node of twelve.nodes) {
+    ok(node.x >= 0 && node.x <= twelve.width && node.y >= 0 && node.y <= twelve.height, `${node.id} bleibt sichtbar`)
+  }
+  const overflow12 = twelve.nodes.filter((node) => node.type !== 'role' && twelve.slots.inner[node.id] >= 16)
+  for (const node of overflow12) {
+    for (const role of twelve.nodes.filter((entry) => entry.type === 'role')) {
+      const apart = Math.abs(node.x - role.x) >= 66 + 64 || Math.abs(node.y - role.y) >= 26 + 80
+      ok(apart, `${node.id} ueberdeckt Rolle ${role.id} bei 12 Rollen nicht`)
+    }
+  }
 })
 
 test('ui.stage_motion.edge_seed_independent_of_order', () => {

@@ -66,16 +66,24 @@ function compile(gl, type, source) {
 function createProgram(gl) {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX)
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT)
-  if (!vertex || !fragment) return null
+  if (!vertex || !fragment) {
+    if (vertex) gl.deleteShader?.(vertex)
+    if (fragment) gl.deleteShader?.(fragment)
+    return null
+  }
   const program = gl.createProgram()
-  if (!program) return null
+  if (!program) {
+    gl.deleteShader?.(vertex)
+    gl.deleteShader?.(fragment)
+    return null
+  }
   gl.attachShader(program, vertex)
   gl.attachShader(program, fragment)
   gl.linkProgram(program)
-  gl.deleteShader(vertex)
-  gl.deleteShader(fragment)
+  gl.deleteShader?.(vertex)
+  gl.deleteShader?.(fragment)
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    gl.deleteProgram(program)
+    gl.deleteProgram?.(program)
     return null
   }
   return program
@@ -124,7 +132,7 @@ export function createStageLineRenderer(canvas) {
     viewHeight = Number(height) || viewHeight
     const key = [
       viewWidth, viewHeight,
-      ...list.map((edge, index) => `${edge?.id || index}:${edge?.state || ''}:${(edge?.curve || []).join(',')}:${Number(births[index]) || 0}`),
+      ...list.map((edge, index) => `${edge?.id || index}:${edge?.type || ''}:${edge?.state || ''}:${(edge?.curve || []).join(',')}:${Number(births[index]) || 0}`),
     ].join('|')
     if (key === lastKey) return true
     lastKey = key
@@ -184,7 +192,7 @@ export function createStageLineRenderer(canvas) {
   }
 
   function draw(time = 0, { instant = false } = {}) {
-    if (disposed || !indexCount) return false
+    if (disposed) return false
     if (gl.isContextLost?.()) return false
     const dpr = Math.min(typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1, 2)
     const cssW = canvas.clientWidth || 0
@@ -202,6 +210,8 @@ export function createStageLineRenderer(canvas) {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
     gl.clearColor(0, 0, 0, 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
+    // Ohne Kanten bleibt das Canvas leer; alte Linien duerfen nicht stehen bleiben.
+    if (!indexCount) return true
     gl.useProgram(program)
     gl.uniform2f(uniforms.size, viewWidth, viewHeight)
     gl.uniform1f(uniforms.time, Number(time) || 0)
@@ -213,11 +223,17 @@ export function createStageLineRenderer(canvas) {
   function dispose() {
     if (disposed) return
     disposed = true
-    if (gl.deleteBuffer) {
-      gl.deleteBuffer(vertexBuffer)
-      gl.deleteBuffer(indexBuffer)
+    indexCount = 0
+    lastKey = ''
+    try {
+      if (gl.deleteBuffer) {
+        gl.deleteBuffer(vertexBuffer)
+        gl.deleteBuffer(indexBuffer)
+      }
+      gl.deleteProgram?.(program)
+    } catch {
+      // Ein bereits verlorener Kontext darf das Aufraeumen nicht sprengen.
     }
-    gl.deleteProgram?.(program)
   }
 
   return { setEdges, draw, dispose }

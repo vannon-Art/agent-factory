@@ -28,11 +28,11 @@ function usePrefersReducedMotion() {
 
 export function StageGraph({
   graph = null, jobs = [], activeRole = '', onSelectRole, story = null,
-  events = [], lastEvent = null, lastSeq = 0,
+  events = [], lastEvent = null, lastSeq = 0, workspaceId = 'default',
 }) {
   const reduced = usePrefersReducedMotion()
   const { layout, cues, glActive, glCanvasRef, dom, roleTone, nodeTone, ambientOn } = useStageDirector({
-    graph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced,
+    graph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced, workspaceId,
   })
   const roleNodes = layout.nodes.filter((node) => node.type === 'role')
   const detailNodes = layout.nodes.filter((node) => node.type !== 'role')
@@ -72,6 +72,7 @@ export function StageGraph({
                     data-edge-type={edge.type}
                     data-edge-state={state}
                   >
+                    <title>{`${edgeTypeLabel(edge.type)}: ${edge.cargo} · ${edge.message}`}</title>
                     <path
                       ref={(el) => setEdgePart(dom, edge.id, 'shadow', el)}
                       className="stage-edge-shadow" d={edge.d} pathLength="1"
@@ -86,12 +87,11 @@ export function StageGraph({
                     />
                     <g
                       ref={(el) => { if (el) dom.edgeTags.set(edge.id, el); else dom.edgeTags.delete(edge.id) }}
-                      className={`stage-edge-tag${edge.innerTag ? ' is-inner' : ''}`}
+                      className="stage-edge-tag"
                       transform={`translate(${edge.labelX} ${edge.labelY})`}
                     >
                       <rect x={-edge.cargoWidth / 2} y="-9" width={edge.cargoWidth} height="18" rx="9" />
                       <text textAnchor="middle" y="3.5">{edge.cargo}</text>
-                      <title>{`${edgeTypeLabel(edge.type)}: ${edge.cargo} · ${edge.message}`}</title>
                     </g>
                   </g>
                 )

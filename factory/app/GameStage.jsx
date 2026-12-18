@@ -38,6 +38,7 @@ export function GameStage({
   lastEvent = null,
   events = [],
   lastSeq = 0,
+  workspaceId = 'default',
   onSelectRole,
 }) {
   const list = Array.isArray(threads) ? threads : []
@@ -205,7 +206,7 @@ export function GameStage({
       ) : null}
 
       <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory}
-        events={events} lastEvent={lastEvent} lastSeq={lastSeq} />
+        events={events} lastEvent={lastEvent} lastSeq={lastSeq} workspaceId={workspaceId} />
       <StageIdleStory story={idleStory} />
 
       <div

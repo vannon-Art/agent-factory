@@ -4,9 +4,9 @@
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
 - Testdateien: 99 (fast: 79, hard: 20)
-- Faelle: 994, Pflichtfaelle: 970
-- Mutation: 45 Manifeste, 711 Mutanten, 62 Scopes
-- Produktdateien: 131, erreichbar: 94, begruendet ausgenommen: 37
+- Faelle: 1005, Pflichtfaelle: 981
+- Mutation: 46 Manifeste, 723 Mutanten, 65 Scopes
+- Produktdateien: 132, erreichbar: 96, begruendet ausgenommen: 36
 - Details: docs/TESTKATALOG.md
 <!-- testkatalog:end -->
 

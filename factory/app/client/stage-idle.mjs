@@ -24,10 +24,11 @@ function roleNode(role) {
 }
 
 function nodePoint(nodes, positions, id) {
+  if (!id) return null
   const at = positions?.get?.(id)
-  if (at) return at
+  if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) return at
   const node = (Array.isArray(nodes) ? nodes : []).find((entry) => entry && entry.id === id)
-  return node ? { x: node.x, y: node.y } : null
+  return node && Number.isFinite(node.x) && Number.isFinite(node.y) ? { x: node.x, y: node.y } : null
 }
 
 function roleOfNode(node) {
@@ -50,17 +51,18 @@ function bendCurve(from, to) {
 }
 
 export function curvePath(curve) {
-  if (!Array.isArray(curve) || curve.length !== 8) return ''
+  if (!Array.isArray(curve) || curve.length !== 8 || !curve.every((value) => Number.isFinite(value))) return ''
   return `M ${curve[0]} ${curve[1]} C ${curve[2]} ${curve[3]}, ${curve[4]} ${curve[5]}, ${curve[6]} ${curve[7]}`
 }
 
 function speechPacket(story, localMs, beatMs, nodes, positions) {
-  const speaker = story.speaker || story.actors?.[0] || ''
-  const listener = (story.actors || []).find((role) => role && role !== speaker) || speaker
+  const actors = Array.isArray(story.actors) ? story.actors : []
+  const speaker = (typeof story.speaker === 'string' && story.speaker.trim()) || actors[0] || ''
+  const listener = actors.find((role) => role && role !== speaker) || speaker
   const from = nodePoint(nodes, positions, roleNode(speaker))
   const to = nodePoint(nodes, positions, roleNode(listener))
   const text = unit(story.text, 28)
-  if (!from || !to) return null
+  if (!from || !to || !text) return null
   const curve = bendCurve(from, to)
   const travel = clamp(localMs / (beatMs * 0.78), 0, 1)
   const at = bezierAt(curve, easeInOut(travel))
@@ -70,7 +72,8 @@ function speechPacket(story, localMs, beatMs, nodes, positions) {
 }
 
 function chooseBugEdge(edges, nodes) {
-  const list = (Array.isArray(edges) ? edges : []).filter((edge) => Array.isArray(edge?.curve) && edge.curve.length === 8)
+  const list = (Array.isArray(edges) ? edges : []).filter((edge) => Array.isArray(edge?.curve)
+    && edge.curve.length === 8 && edge.curve.every((value) => Number.isFinite(value)))
   if (!list.length) return null
   const roleIds = new Map()
   for (const node of Array.isArray(nodes) ? nodes : []) {
@@ -157,9 +160,12 @@ function bugScript(localMs, beatMs, chosen, nodes, positions) {
 }
 
 export function ambientFrame(story, localMs, { nodes = [], edges = [], positions = null, beatMs = STORY_BEAT_MS } = {}) {
-  if (!story) return { active: false, beat: '', bubble: null, bug: null, dust: [], lunge: null }
-  const beat = Number(beatMs) > 0 ? Number(beatMs) : STORY_BEAT_MS
-  const local = ((Number(localMs) || 0) % beat + beat) % beat
+  if (!story || typeof story !== 'object') return { active: false, beat: '', bubble: null, bug: null, dust: [], lunge: null }
+  const rawBeat = Number(beatMs)
+  const beat = Number.isFinite(rawBeat) && rawBeat > 0 ? rawBeat : STORY_BEAT_MS
+  const rawLocal = Number(localMs)
+  const safeLocal = Number.isFinite(rawLocal) ? rawLocal : 0
+  const local = ((safeLocal % beat) + beat) % beat
   const bubble = speechPacket(story, local, beat, nodes, positions)
   if (story.kind !== 'fight') {
     return { active: true, sceneId: story.sceneId || '', beat: 'say', localMs: local, bubble, bug: null, dust: [], lunge: null }

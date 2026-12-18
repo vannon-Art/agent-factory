@@ -4,7 +4,7 @@
 // bekommen einen stabilen Seed aus ihrer ID, damit neue Kanten alte Kruemmungen
 // nie umdrehen. Es werden keine Knoten oder Kanten erfunden.
 import { figureForRole } from '../cast.mjs'
-import { normalizeGraph, nodeDetail } from './graph.mjs'
+import { normalizeGraph } from './graph.mjs'
 
 export const STAGE_VIEW = Object.freeze({ width: 1000, height: 620 })
 const CENTER = Object.freeze({ x: 500, y: 310 })
@@ -79,6 +79,9 @@ function sortedRoles(nodes, baseRoles) {
 }
 
 function freeRingSlot(used, prev, freshCount) {
+  for (let slot = 0; slot < RING.slots; slot += 1) {
+    if (slot !== 6 && !used.has(slot)) return slot
+  }
   for (let slot = 0; slot < RING.slots; slot += 1) if (!used.has(slot)) return slot
   return RING.slots + freshCount
 }
@@ -95,10 +98,12 @@ function roleAngles(roles, prevRoles) {
   }
   const fresh = roles.filter((role) => slots[role] === undefined)
   if (used.size === 0 && fresh.length > 0) {
-    // Erstverteilung: gleichmaessig ueber den festen Ring, nicht als Block.
+    // Gerade Rollenzahlen drehen um halben Schritt; Slot 6 bleibt fuer Ueberlauf frei.
     const total = roles.length
+    const base = roles.map((_, index) => Math.round((index * RING.slots) / total) % RING.slots)
+    const shift = base.includes(6) && total < RING.slots ? 0.5 : 0
     roles.forEach((role, index) => {
-      let slot = Math.round((index * RING.slots) / total) % RING.slots
+      let slot = Math.round(((index + shift) * RING.slots) / total) % RING.slots
       while (used.has(slot)) slot = (slot + 1) % RING.slots
       slots[role] = slot
       used.add(slot)
@@ -124,48 +129,49 @@ function innerSlots(ids, prevInner) {
   const next = {}
   for (const id of ids) {
     const kept = prevInner && Number.isInteger(prevInner[id]) ? prevInner[id] : -1
-    if (kept >= 0 && kept < GRID_SLOTS && !used.has(kept)) {
-      next[id] = kept
-      used.add(kept)
-    }
+    if (kept < 0 || used.has(kept)) continue
+    next[id] = kept
+    used.add(kept)
   }
   for (const id of ids) {
     if (next[id] !== undefined) continue
-    let slot = -1
-    for (let i = 0; i < GRID_SLOTS; i += 1) {
-      if (!used.has(i)) { slot = i; break }
-    }
-    if (slot < 0) slot = GRID_SLOTS + Object.keys(next).length
+    let slot = 0
+    while (used.has(slot)) slot += 1
     next[id] = slot
     used.add(slot)
   }
   return next
 }
 
-function gridPoint(slot) {
-  const cell = slot < GRID_SLOTS ? GRID_ORDER[slot] : slot - GRID_SLOTS
+function gridPoint(slot, bottomBusy = false) {
+  const over = slot - GRID_SLOTS
+  if (over >= 0) {
+    // Slots 16/17 sitzen im Mittelgang unten; ist er belegt, rutscht der Ueberlauf darunter.
+    if (!bottomBusy && over < 2) return { x: CENTER.x, y: CENTER.y + 168 + over * 60 }
+    const extra = bottomBusy ? over : over - 2
+    return {
+      x: Math.round(CENTER.x + ((extra % GRID.cols) - (GRID.cols - 1) / 2) * GRID.cellW),
+      y: STAGE_VIEW.height + 40 + Math.floor(extra / GRID.cols) * 60,
+    }
+  }
+  const cell = GRID_ORDER[slot]
   const col = cell % GRID.cols
   const row = Math.floor(cell / GRID.cols)
-  const x = Math.round(CENTER.x + (col - (GRID.cols - 1) / 2) * GRID.cellW)
-  if (slot < GRID_SLOTS) {
-    return { x, y: Math.round(CENTER.y + (row - (GRID.rows - 1) / 2) * GRID.cellH) }
-  }
-  return { x, y: Math.round(CENTER.y + ((GRID.rows - 1) / 2 + row + 1) * GRID.cellH) }
+  return { x: Math.round(CENTER.x + (col - (GRID.cols - 1) / 2) * GRID.cellW), y: Math.round(CENTER.y + (row - (GRID.rows - 1) / 2) * GRID.cellH) }
 }
 
-// Feste Slots: Rollen auf dem Ring, alle anderen Knoten im Raster. Die Buehne
-// behaelt ihre 1000x620-Flaeche; neue Knoten fuellen freie Slots und laufen
-// per Feder vom Elternknoten dorthin.
+// Feste Slots: Rollen auf dem Ring, Innenknoten im Raster/ueberlauf; die Flaeche
+// bleibt bis 18 Innenknoten 1000x620 und waechst danach nur nach unten.
 export function buildStageLayout(graph, { baseRoles = [], slots = {} } = {}) {
   const view = normalizeGraph(graph)
   const width = STAGE_VIEW.width
-  const height = STAGE_VIEW.height
   const roles = sortedRoles(view.nodes, Array.isArray(baseRoles) ? baseRoles : [])
   const inner = view.nodes.filter((node) => node.type !== 'role')
   const prevRoles = slots && typeof slots.roles === 'object' ? slots.roles : {}
   const prevInner = slots && typeof slots.inner === 'object' ? slots.inner : {}
   const { slots: roleSlots, angleOf } = roleAngles(roles, prevRoles)
   const innerMap = innerSlots(inner.map((node) => node.id), prevInner)
+  const bottomBusy = roles.some((role) => roleSlots[role] === 6)
   const nodes = []
   const roleById = new Map(view.nodes.filter((node) => node.type === 'role').map((node) => [roleOf(node), node]))
   roles.forEach((role, index) => {
@@ -176,11 +182,15 @@ export function buildStageLayout(graph, { baseRoles = [], slots = {} } = {}) {
       label: existing?.label || role, x: point.x, y: point.y, ring: 'role', index,
     })
   })
+  let maxInnerY = 0
   inner.forEach((node, index) => {
     const slot = innerMap[node.id]
-    const point = gridPoint(slot)
+    const point = gridPoint(slot, bottomBusy)
+    maxInnerY = Math.max(maxInnerY, point.y)
     nodes.push({ ...node, x: point.x, y: point.y, ring: 'grid', index })
   })
+  // Bis 18 Innenknoten bleibt die Flaeche fix; erst danach waechst sie nach unten.
+  const height = Math.max(STAGE_VIEW.height, maxInnerY + 70)
   const byId = new Map(nodes.map((node) => [node.id, node]))
   const edges = view.edges.map((edge) => {
     const from = byId.get(edge.from)
@@ -194,9 +204,8 @@ export function buildStageLayout(graph, { baseRoles = [], slots = {} } = {}) {
     const cargo = edgeCargo(edge, byId)
     const talk = edgeMessage(edge, byId)
     return {
-      ...edge, ...shape, cargo, ...talk, seed, labelT, innerTag: !outer, state: edgeState(edge, byId),
+      ...edge, ...shape, cargo, ...talk, seed, labelT, state: edgeState(edge, byId),
       cargoWidth: Math.max(50, Math.min(228, cargo.length * 6.4 + 20)),
-      messageWidth: Math.max(66, Math.min(226, talk.message.length * 5.4 + 16)),
     }
   }).filter(Boolean)
   return {
@@ -289,6 +298,3 @@ export function edgeMessage(edge, byId) {
   return { sender, receiver, message: clipText(`${sender} → ${receiver}: ${phrase}`, 42) }
 }
 
-export function stageNodeDetail(node) {
-  return nodeDetail(node)
-}
