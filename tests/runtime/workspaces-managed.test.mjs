@@ -13,6 +13,7 @@ export const required = [
   'runtime.workspaces_managed.validation_and_duplicates',
   'runtime.workspaces_managed.public_location_relative',
   'runtime.workspaces_managed.router_remove_deletes_managed_only',
+  'runtime.workspaces_managed.discovered_folders_shown_safely',
 ]
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'factory-managed-'))
@@ -77,7 +78,7 @@ test('runtime.workspaces_managed.validation_and_duplicates', () => {
     try {
       const notesDir = mkDir(env2.managedRoot, 'notes')
       fs.writeFileSync(path.join(notesDir, 'wichtig.txt'), 'bleibt\n')
-      eq(throws(() => env2.registry.register({ name: 'notes' })).code, 'workspace_path_duplicate')
+      eq(throws(() => env2.registry.register({ name: 'notes' })).code, 'workspace_exists')
       eq(fs.readFileSync(path.join(notesDir, 'wichtig.txt'), 'utf8'), 'bleibt\n')
       fs.writeFileSync(path.join(env2.managedRoot, 'datei'), 'x')
       eq(throws(() => env2.registry.register({ name: 'datei' })).code, 'workspace_path_duplicate')
@@ -154,14 +155,75 @@ test('runtime.workspaces_managed.router_remove_deletes_managed_only', () => {
     notOk(fs.existsSync(path.join(env.dataDir, 'stores', 'managed')))
     router.remove('extern')
     ok(fs.existsSync(path.join(externalDir, 'wichtig.txt')), 'externer Ordner bleibt erhalten')
-    // Schreibgeschuetzter verwalteter Workspace: Eintrag faellt, Ordner bleibt.
+    // Schreibgeschuetzter verwalteter Workspace bleibt geschuetzt und stehen.
     registry.register({ name: 'lesen', readOnly: true })
     const lesenDir = path.join(env.managedRoot, 'lesen')
     fs.writeFileSync(path.join(lesenDir, 'notiz.txt'), 'bleibt\n')
-    router.remove('lesen')
+    eq(throws(() => router.remove('lesen')).code, 'workspace_protected')
     ok(fs.existsSync(path.join(lesenDir, 'notiz.txt')), 'readOnly-Ordner wird nicht geloescht')
-    notOk(registry.list().some((entry) => entry.id === 'lesen'))
+    eq(registry.get('lesen').readOnly, true)
     eq(throws(() => router.remove('default')).code, 'workspace_protected')
+  } finally {
+    router?.close?.()
+    registry?.close?.()
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('runtime.workspaces_managed.discovered_folders_shown_safely', () => {
+  const base = tmp()
+  let router
+  let registry
+  try {
+    const env = setup(base)
+    registry = env.registry
+    router = createStoreRouter({ dataDir: env.dataDir, registry, now: () => 1 })
+    // Direkt abgelegter Ordner erscheint automatisch als Workspace.
+    const dropped = mkDir(env.managedRoot, 'fallback')
+    fs.writeFileSync(path.join(dropped, 'datei.txt'), 'da\n')
+    const listed = registry.list()
+    const entry = listed.find((item) => item.id === 'fallback')
+    ok(entry, 'Ordner erscheint in der Liste')
+    eq(entry.source, 'folder')
+    eq(entry.readOnly, false)
+    eq(entry.available, true)
+    eq(entry.location, '.factory/workspaces/fallback')
+    eq(registry.get('fallback').root, fs.realpathSync(dropped))
+    ok(registry.get('fallback').managed, true)
+    eq(router.context('fallback').workspace.root, fs.realpathSync(dropped))
+    // Automatisch erkannte Ordner werden nie geloescht, nur der Eintrag ist tabu.
+    eq(throws(() => router.remove('fallback')).code, 'workspace_protected')
+    eq(throws(() => registry.remove('fallback')).code, 'workspace_protected')
+    eq(fs.readFileSync(path.join(dropped, 'datei.txt'), 'utf8'), 'da\n')
+    // Dateien, ungueltige Namen und Symlinks zaehlen nicht als Workspace.
+    fs.writeFileSync(path.join(env.managedRoot, 'datei.txt'), 'x')
+    mkDir(env.managedRoot, '.versteckt')
+    mkDir(env.managedRoot, 'mit leerzeichen')
+    const outside = mkDir(base, 'draussen')
+    let linked = false
+    try {
+      fs.symlinkSync(outside, path.join(env.managedRoot, 'verlinkt'), 'junction')
+      linked = true
+    } catch { /* Plattform ohne Symlink-Rechte */ }
+    const ids = registry.list().map((item) => item.id)
+    notOk(ids.includes('datei.txt'))
+    notOk(ids.includes('.versteckt'))
+    notOk(ids.includes('mit leerzeichen'))
+    notOk(ids.includes('verlinkt'))
+    eq(registry.get('verlinkt'), null)
+    if (linked) {
+      eq(throws(() => registry.register({ name: 'verlinkt' })).code, 'workspace_path_duplicate')
+      eq(throws(() => router.remove('verlinkt')).code, 'workspace_missing')
+      ok(fs.statSync(outside).isDirectory(), 'Symlink-Ziel bleibt unberuehrt')
+    }
+    // Ein bereits registrierter Name gewinnt vor einem gleichnamigen Ordner.
+    const ext = mkDir(base, 'extern-registriert')
+    registry.register({ name: 'extern2', path: ext, readOnly: true })
+    mkDir(env.managedRoot, 'extern2')
+    const externEntry = registry.list().filter((item) => item.id === 'extern2')
+    eq(externEntry.length, 1)
+    eq(externEntry[0].source, 'registry')
+    eq(registry.get('extern2').root, fs.realpathSync(ext))
   } finally {
     router?.close?.()
     registry?.close?.()

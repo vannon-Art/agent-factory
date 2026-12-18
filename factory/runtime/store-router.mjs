@@ -109,6 +109,14 @@ export function createStoreRouter({
     if (entry.source === 'default' || entry.source === 'env') {
       throw new RuntimeError('workspace_protected', 'Workspace ist geschuetzt')
     }
+    // Automatisch erkannte Ordner und schreibgeschuetzte verwaltete Workspaces
+    // bleiben stehen; nur selbst angelegte beschreibbare Eintraege verschwinden.
+    if (entry.source === 'folder') {
+      throw new RuntimeError('workspace_protected', 'Ordner im Workspace-Verzeichnis gehoert dem Nutzer')
+    }
+    if (entry.managed === true && entry.readOnly === true) {
+      throw new RuntimeError('workspace_protected', 'Schreibgeschuetzter verwalteter Workspace bleibt geschuetzt')
+    }
     const ctx = context(id)
     if (ctx.store.listJobs().some(isActive)) {
       throw new RuntimeError('workspace_busy', 'Workspace hat aktive Jobs')
@@ -116,9 +124,9 @@ export function createStoreRouter({
     contexts.delete(id)
     ctx.store.close?.()
     fs.rmSync(path.join(base, 'stores', entry.id), { recursive: true, force: true })
-    // Nur beschreibbare verwaltete Workspaces gehen mit weg; externe Pfade
-    // und schreibgeschuetzte Ordner bleiben stehen (nur der Eintrag faellt).
-    if (entry.managed === true && entry.readOnly !== true) {
+    // Nur frisch angelegte, beschreibbare verwaltete Workspaces gehen mit weg;
+    // externe Pfade und schreibgeschuetzte Ordner bleiben stehen.
+    if (entry.source === 'registry' && entry.managed === true && entry.readOnly !== true) {
       const managedReal = registry.managedRoot ? fs.realpathSync(registry.managedRoot) : null
       const rootReal = fs.existsSync(entry.root) ? fs.realpathSync(entry.root) : entry.root
       if (managedReal && rootReal !== managedReal && rootReal.startsWith(managedReal + path.sep)) {

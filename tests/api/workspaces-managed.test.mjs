@@ -22,6 +22,7 @@ export const required = [
   'api.workspaces_managed.validation_codes',
   'api.workspaces_managed.delete_removes_folder',
   'api.workspaces_managed.auth_wall',
+  'api.workspaces_managed.discovered_folder_listed_and_protected',
 ]
 
 async function call(url, route, { method = 'GET', body, headers = {} } = {}) {
@@ -130,6 +131,26 @@ test('api.workspaces_managed.delete_removes_folder', async () => {
     eq((await call(url, '/api/workspaces')).json.workspaces.map((entry) => entry.id), ['default'])
     eq((await call(url, '/api/workspaces', { method: 'DELETE' })).status, 405)
     eq((await call(url, '/api/workspaces/missing', { method: 'DELETE' })).status, 404)
+  })
+})
+
+test('api.workspaces_managed.discovered_folder_listed_and_protected', async () => {
+  await withApi('', async ({ url, layout }) => {
+    const dropped = path.join(layout.workspacesDir, 'handablage')
+    fs.mkdirSync(dropped, { recursive: true })
+    fs.writeFileSync(path.join(dropped, 'notiz.txt'), 'bleibt\n')
+    const list = await call(url, '/api/workspaces')
+    eq(list.json.workspaces.map((entry) => entry.id), ['default', 'handablage'])
+    const entry = list.json.workspaces[1]
+    eq(entry.source, 'folder')
+    eq(entry.readOnly, false)
+    eq(entry.managed, true)
+    eq(entry.location, '.factory/workspaces/handablage')
+    const del = await call(url, '/api/workspaces/handablage', { method: 'DELETE' })
+    eq(del.status, 409)
+    eq(del.json.code, 'workspace_protected')
+    ok(fs.existsSync(path.join(dropped, 'notiz.txt')), 'Ordner bleibt erhalten')
+    eq((await call(url, '/api/workspaces')).json.workspaces.map((item) => item.id), ['default', 'handablage'])
   })
 })
 

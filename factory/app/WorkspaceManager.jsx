@@ -34,7 +34,12 @@ export function WorkspaceManager({ admin }) {
   return (
     <div className="workspace-admin">
       <button type="button" className="workspace-admin-toggle" aria-expanded={open}
-        onClick={() => { setOpen((value) => !value); setPending(''); setMessage('') }}>
+        onClick={() => {
+          setOpen((value) => !value)
+          setPending('')
+          setMessage('')
+          if (!open && typeof admin?.refresh === 'function') admin.refresh()
+        }}>
         Workspaces
       </button>
       {open ? (
@@ -50,13 +55,14 @@ export function WorkspaceManager({ admin }) {
           {message ? <p className="workspace-admin-ok" role="status">{message}</p> : null}
           <ul className="workspace-admin-list">
             {list.map((entry) => {
-              const removable = entry.source === 'registry' && entry.id !== 'default' && !busy
+              const removable = entry.source === 'registry' && entry.id !== 'default'
+                && !(entry.managed === true && entry.readOnly === true) && !busy
               const deletesFolder = entry.managed === true && entry.readOnly !== true
               return (
                 <li key={entry.id} data-workspace={entry.id}>
                   <div className="workspace-admin-meta">
                     <strong>{entry.label || entry.id}</strong>
-                    <span>{entry.readOnly ? 'nur lesen' : 'beschreibbar'}{entry.available ? '' : ' · nicht verfuegbar'}</span>
+                    <span>{entry.readOnly ? 'nur lesen' : 'beschreibbar'}{entry.source === 'folder' ? ' · Ordner im Workspace-Verzeichnis' : ''}{entry.available ? '' : ' · nicht verfuegbar'}</span>
                     {entry.location ? <code>{entry.location}</code> : <span>externer Pfad</span>}
                   </div>
                   {removable ? (

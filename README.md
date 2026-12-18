@@ -169,7 +169,7 @@ npm run build:ui
 npm start
 ```
 
-Der Leitstand läuft dann unter **http://127.0.0.1:7717**. Alle lokalen Daten legt der Daemon beim ersten Start in `.factory/` neben dem Code ab: Registry und Stores unter `.factory/data/`, Arbeitsbäume unter `.factory/workspaces/` (in der UI über „Workspaces“ anlegen und entfernen) und Anwendungsziele unter `.factory/targets/`. Den Ort überschreibt `FACTORY_HOME`; `.factory/` ist gitignored und wird nie mitcommittet. Für die Entwicklung mit heißem Reload:
+Der Leitstand läuft dann unter **http://127.0.0.1:7717**. Alle lokalen Daten legt der Daemon beim ersten Start in `.factory/` neben dem Code ab: Registry und Stores unter `.factory/data/`, Arbeitsbäume unter `.factory/workspaces/` (in der UI über „Workspaces“ anlegen und entfernen; direkt dort abgelegte Ordner erscheinen automatisch als Workspaces, Symlinks werden ignoriert) und Anwendungsziele unter `.factory/targets/`. Den Ort überschreibt `FACTORY_HOME`; `.factory/` ist gitignored und wird nie mitcommittet. Für die Entwicklung mit heißem Reload:
 
 ```bash
 npm run dev:ui -- --port 3000   # Vite auf http://127.0.0.1:3000, proxyt /api an den Daemon

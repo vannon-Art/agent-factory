@@ -130,12 +130,38 @@ export function createWorkspaceRegistry({
     return sql.all.all().map(toEntry)
   }
 
+  // Ordner, die direkt im verwalteten Bereich liegen, erscheinen automatisch
+  // als Workspaces. Symlinks, Junctions, Dateien, ungueltige Namen und bereits
+  // bekannte IDs bleiben aussen vor; der echte Pfad muss im Bereich liegen.
+  function scanDiscovered() {
+    if (!managedReal) return []
+    let names
+    try { names = fs.readdirSync(managedReal) } catch { return [] }
+    const known = new Set([DEFAULT_WORKSPACE_ID, ...envById.keys(), ...storedEntries().map((entry) => entry.id)])
+    const found = []
+    for (const name of names) {
+      if (known.has(name) || !isWorkspaceId(name)) continue
+      const full = path.join(managedReal, name)
+      try {
+        const stat = fs.lstatSync(full)
+        const real = fs.realpathSync(full)
+        if (stat.isSymbolicLink() || !stat.isDirectory()) continue
+        if (real !== managedReal && sameOrInside(real, managedReal)) {
+          found.push({ id: name, label: name, root: real, readOnly: false, source: 'folder' })
+        }
+      } catch { /* verschwundene oder unlesbare Eintraege ueberspringen */ }
+    }
+    return found
+  }
+
   function findEntry(id) {
     if (typeof id !== 'string' || !id) return null
     if (id === DEFAULT_WORKSPACE_ID) return withManaged(defaultEntry)
     if (envById.has(id)) return withManaged(envById.get(id))
     const row = sql.get.get(id)
-    return row ? withManaged(toEntry(row)) : null
+    if (row) return withManaged(toEntry(row))
+    const found = scanDiscovered().find((entry) => entry.id === id)
+    return found ? withManaged(found) : null
   }
 
   // Env-Eintraege sind unveraenderlich; eine Kollision mit der persistierten
@@ -151,7 +177,7 @@ export function createWorkspaceRegistry({
   }
 
   function allEntries() {
-    return [defaultEntry, ...envEntries, ...storedEntries()]
+    return [defaultEntry, ...envEntries, ...storedEntries(), ...scanDiscovered()]
   }
 
   function publicView(entry) {
@@ -223,11 +249,17 @@ export function createWorkspaceRegistry({
       }
       if (isProtected(real) || isManaged(real)) fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')
     }
-    for (const entry of allEntries()) {
-      if (entry.root === real) fail('workspace_path_duplicate', 'Workspace-Pfad ist bereits registriert')
-      if (sameOrInside(real, entry.root) || sameOrInside(entry.root, real)) {
-        fail('workspace_nested', 'Workspace-Pfade duerfen sich nicht verschachteln')
+    try {
+      for (const entry of allEntries()) {
+        if (entry.id === name) continue
+        if (entry.root === real) fail('workspace_path_duplicate', 'Workspace-Pfad ist bereits registriert')
+        if (sameOrInside(real, entry.root) || sameOrInside(entry.root, real)) {
+          fail('workspace_nested', 'Workspace-Pfade duerfen sich nicht verschachteln')
+        }
       }
+    } catch (error) {
+      if (managedMode) fs.rmSync(real, { recursive: true, force: true })
+      throw error
     }
     sql.insert.run(name, name, real, readOnly ? 1 : 0, 'registry', now())
     return publicView(withManaged({ id: name, label: name, root: real, readOnly, source: 'registry' }))
@@ -238,6 +270,12 @@ export function createWorkspaceRegistry({
     if (!entry) fail('workspace_missing', 'Workspace fehlt')
     if (entry.source === 'default' || entry.source === 'env') {
       fail('workspace_protected', 'Workspace ist geschuetzt')
+    }
+    if (entry.source === 'folder') {
+      fail('workspace_protected', 'Ordner im Workspace-Verzeichnis gehoert dem Nutzer')
+    }
+    if (entry.managed === true && entry.readOnly === true) {
+      fail('workspace_protected', 'Schreibgeschuetzter verwalteter Workspace bleibt geschuetzt')
     }
     sql.remove.run(entry.id)
     return publicView(withManaged(entry))
