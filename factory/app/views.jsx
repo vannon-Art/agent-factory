@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CAST, figureForRole, roleName } from './cast.mjs'
 import { figureImageFor, portraitForRole } from './assetMap.mjs'
+import { extraProgressRoles, figureProgressView, HONEST_PROGRESS_NOTE, questGoalLabel } from './client/honest.mjs'
 
 const STATE_LABEL = {
   queued: 'wartet',
@@ -88,7 +89,7 @@ export function QuestsView({ jobs, onCreate, busy }) {
                   </span>
                   <StateBadge state={job.state} />
                 </div>
-                <p className="quest-goal">{job.goal || 'Auftrag wird geladen …'}</p>
+                <p className="quest-goal">{questGoalLabel(job.goal)}</p>
                 <div className="meta">
                   <code>{job.id}</code>
                   {Number.isInteger(job.exit) ? <span>Exit {job.exit}</span> : null}
@@ -104,15 +105,16 @@ export function QuestsView({ jobs, onCreate, busy }) {
 }
 
 export function FiguresView({ figures }) {
-  const known = new Set(CAST.map((figure) => figure.role))
-  const extras = Object.keys(figures || {}).filter((role) => !known.has(role))
+  const extras = extraProgressRoles(figures, CAST.map((figure) => figure.role))
 
   return (
     <section className="figures">
+      <p className="muted" data-testid="figure-trace-note" style={{ margin: '0 0 10px', fontSize: '12px' }}>
+        {HONEST_PROGRESS_NOTE}
+      </p>
       <div className="figure-grid">
         {CAST.map((figure) => {
-          const progress = figures?.[figure.role]
-          const skills = progress ? Object.entries(progress.skills || {}) : []
+          const progress = figureProgressView(figures?.[figure.role])
           const image = figureImage(figure.role)
           return (
             <article key={figure.id} className="card figure-card" style={{ '--accent': figure.accent }}>
@@ -126,17 +128,28 @@ export function FiguresView({ figures }) {
                 </div>
               </div>
               <div className="stats">
-                <span className="stat"><strong>Level {progress?.level ?? 1}</strong></span>
-                <span className="stat">{progress?.xp ?? 0} XP</span>
+                {progress.hasProgress ? (
+                  <>
+                    {progress.level !== null ? <span className="stat"><strong>Level {progress.level}</strong></span> : null}
+                    {progress.xp !== null ? <span className="stat">{progress.xp} XP</span> : null}
+                    <span className="stat">Spuren</span>
+                  </>
+                ) : (
+                  <span className="stat">Noch keine Spuren</span>
+                )}
               </div>
-              {skills.length === 0 ? (
-                <p className="empty small">Noch keine Skill-Spuren. Arbeit an einer Quest bringt XP.</p>
+              {progress.skills.length === 0 ? (
+                <p className="empty small">
+                  {progress.hasProgress
+                    ? 'Noch keine Skill-Spuren.'
+                    : 'Noch keine Spuren. Arbeit an einer Quest erzeugt echte Event-Spuren.'}
+                </p>
               ) : (
                 <ul className="skills">
-                  {skills.map(([skillId, skill]) => (
-                    <li key={skillId}>
-                      <span>{skillId}</span>
-                      <span className="skill-meta">Lv {skill.level} · {skill.xp} XP</span>
+                  {progress.skills.map((skill) => (
+                    <li key={skill.id}>
+                      <span>{skill.id}</span>
+                      <span className="skill-meta">Lv {skill.level ?? '—'} · {skill.xp ?? '—'} XP</span>
                     </li>
                   ))}
                 </ul>
@@ -150,12 +163,11 @@ export function FiguresView({ figures }) {
           <h3>Weitere Rollen mit Fortschritt</h3>
           <ul className="skills">
             {extras.map((role) => {
-              const progress = figures[role]
-              const skills = Object.entries(progress?.skills || {})
+              const progress = figureProgressView(figures[role])
               return (
                 <li key={role}>
-                  <span>{role} · Level {progress.level ?? 1}</span>
-                  <span className="skill-meta">{progress.xp ?? 0} XP · {skills.length} Skill(s)</span>
+                  <span>{role} · Level {progress.level ?? '—'}</span>
+                  <span className="skill-meta">{progress.xp ?? '—'} XP · {progress.skills.length} Skill(s)</span>
                 </li>
               )
             })}

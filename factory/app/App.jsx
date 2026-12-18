@@ -18,9 +18,11 @@ import { EffortPanel } from './EffortPanel.jsx'
 import { EvolutionView } from './EvolutionView.jsx'
 import { GraphView } from './GraphView.jsx'
 import { saveEffort } from './client/effort.mjs'
+import { scheduleMobileScroll } from './client/mobile.mjs'
+import { graphErrorFromNotice } from './client/trace.mjs'
+import { NoticeBar } from './NoticeBar.jsx'
 import './chat.css'
 const TOKEN_KEY = 'factory.token'
-
 function readToken() {
   try {
     const fromUrl = new URLSearchParams(window.location.search).get('token')
@@ -28,13 +30,12 @@ function readToken() {
     return window.localStorage.getItem(TOKEN_KEY) || ''
   } catch { return '' }
 }
-
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
 export default function App() {
   const [token] = useState(readToken)
   const api = useMemo(() => createApiClient({ token }), [token])
   const [state, setState] = useState(createUiState)
+  const [hydrated, setHydrated] = useState(false)
   const [tab, setTab] = useState('chat')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -50,13 +51,14 @@ export default function App() {
   const [selectedRole, setSelectedRole] = useState('')
   const [selectedJobId, setSelectedJobId] = useState('')
   const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }
+  const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
+  const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }
   const [workspaces, setWorkspaces] = useState([])
   const [workspaceId, setWorkspaceId] = useState('default')
   const stateRef = useRef(state)
   const snapshotGuard = useRef(null)
   if (!snapshotGuard.current) snapshotGuard.current = createLatestGuard()
   const commit = useCallback((next) => { stateRef.current = next; setState(next) }, [])
-
   const refreshSnapshot = useCallback(async () => {
     const requestId = snapshotGuard.current.begin()
     try {
@@ -64,6 +66,7 @@ export default function App() {
       // Ein neuerer Lauf uebernimmt die Anzeige; dieser Lauf ist kein Fehler.
       if (!snapshotGuard.current.isCurrent(requestId)) return true
       commit(applySnapshot(stateRef.current, snapshot))
+      setHydrated(true)
       setNotice('')
     } catch (error) {
       if (!snapshotGuard.current.isCurrent(requestId)) return true
@@ -86,7 +89,6 @@ export default function App() {
     }
     return true
   }, [api, commit, workspaceId])
-
   useEffect(() => {
     let ignore = false
     api.listWorkspaces().then((out) => {
@@ -99,12 +101,12 @@ export default function App() {
     })
     return () => { ignore = true }
   }, [api])
-
   useEffect(() => { refreshSnapshot() }, [refreshSnapshot])
-
   // SSE ueber fetch (Token-Header). Sequenzluecke -> Strom abbrechen, Snapshot
-  // laden, ab neuer Sequenz verbinden; geraten wird nie.
+  // laden, ab neuer Sequenz verbinden; geraten wird nie. Erst nach dem ersten
+  // Snapshot starten, damit die Historie nicht als frische Rueckmeldung tost.
   useEffect(() => {
+    if (!hydrated) return undefined
     let closed = false
     let controller = null
     let refresher = null
@@ -149,17 +151,16 @@ export default function App() {
     }
     run()
     return () => { closed = true; if (refresher) refresher.cancel(); if (controller) controller.abort() }
-  }, [token, commit, refreshSnapshot])
-
+  }, [token, commit, refreshSnapshot, hydrated])
   function handleWorkspaceChange(nextId) {
     if (!nextId || nextId === workspaceId) return
     snapshotGuard.current.begin()
+    setHydrated(false)
     setNotice(''); setFeedback({}); setMissionFeedback(null); setChatFeedback(null); setEffortFeedback(null)
     setActiveThreadId(''); setSelectedRole('')
     commit(createUiState())
     setWorkspaceId(nextId)
   }
-
   async function handleCreate({ role, goal }) {
     setBusy(true); setNotice('')
     try {
@@ -257,19 +258,19 @@ export default function App() {
     <div className="app leitstand" data-view={tab}>
       <TopBar counts={counts} connected={state.connected} lastSeq={state.lastSeq}
         workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange} busy={importBusy} />
-      {notice ? <p className="notice" role="status">{notice}</p> : null}
+      <NoticeBar notice={notice} onRetry={refreshSnapshot} />
       <div className="leitstand-grid">
-        <SideRail tab={tab} onTab={setTab} threads={threads} missions={missions} jobs={jobs}
-          activeThreadId={activeThreadId} onSelectThread={setActiveThreadId} />
+        <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs}
+          activeThreadId={activeThreadId} onSelectThread={selectThread} />
         <main className="stage-column">
           <GameStage jobs={jobs} threads={threads} activeThreadId={activeThreadId}
-            lastEvent={state.lastEvent} onSelectRole={selectRole} />
+            lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} onSelectRole={selectRole} />
           <EffortPanel effort={state.effort} busy={effortBusy} feedback={effortFeedback} onChange={handleEffortChange} />
           <section className="workspace-pane" data-pane={tab}>
             {tab === 'chat' ? (
               <ChatView threads={threads} activeThreadId={activeThreadId}
                 jobs={jobs} onSelectRole={selectRole}
-                onSelectThread={setActiveThreadId} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
+                onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
                 busy={chatBusy} feedback={chatFeedback} />
             ) : null}
             {tab === 'quests' ? <QuestsView jobs={jobs} onCreate={handleCreate} busy={busy} /> : null}
@@ -283,7 +284,7 @@ export default function App() {
                 applyReady={state.applyReady} />
             ) : null}
             {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
-            {tab === 'graph' ? <GraphView graph={state.graph} loading={!state.graph && !notice} error={!state.graph ? notice : ''} onRetry={refreshSnapshot} /> : null}
+            {tab === 'graph' ? <GraphView graph={state.graph} loading={!state.graph && !notice} error={!state.graph ? graphErrorFromNotice(notice) : ''} onRetry={refreshSnapshot} /> : null}
           </section>
         </main>
         <aside className="monitor-rail" aria-label="Monitor">

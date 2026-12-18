@@ -1,5 +1,7 @@
 import { roleName } from './cast.mjs'
 import { missionStageLabel, missionStateLabel } from './client/missions.mjs'
+import { railThreadsVisible } from './client/trace.mjs'
+import './mobile.css'
 
 const TABS = [
   { id: 'chat', label: 'Chat' },
@@ -55,41 +57,40 @@ export function SideRail({
         <p className="rail-meta">Threads {threadList.length} · Missionen {missionList.length}{activeMissions > 0 ? ` (${activeMissions} aktiv)` : ''} · Quests {jobList.length}</p>
       </section>
 
-      <section className="card rail-card rail-threads" aria-label="Thread-Schnellwahl">
-        <div className="list-head">
-          <h2>Threads</h2>
-          <span className="count">{threadList.length}</span>
-        </div>
-        {shownThreads.length === 0 ? (
-          <p className="rail-empty">Noch kein Thread. Er erscheint hier nach dem ersten Anlegen.</p>
-        ) : (
-          <ul className="rail-list">
-            {shownThreads.map((thread) => {
-              const active = thread.id === activeThreadId
-              return (
-                <li key={thread.id}>
-                  <button
-                    type="button"
-                    className={`rail-thread${active ? ' is-active' : ''}`}
-                    data-thread-id={thread.id}
-                    aria-pressed={active}
-                    onClick={() => {
-                      onSelectThread?.(thread.id)
-                      onTab?.('chat')
-                    }}
-                  >
-                    <span>{thread.title || 'Ohne Titel'}</span>
-                    <small>{roleName(thread.role)}</small>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-        {threadList.length > shownThreads.length ? (
-          <p className="rail-empty">… und {threadList.length - shownThreads.length} weitere.</p>
-        ) : null}
-      </section>
+      {railThreadsVisible(tab) ? (
+        <section className="card rail-card rail-threads" aria-label="Thread-Schnellwahl">
+          <div className="list-head">
+            <h2>Threads</h2>
+            <span className="count">{threadList.length}</span>
+          </div>
+          {shownThreads.length === 0 ? (
+            <p className="rail-empty">Noch kein Thread. Er erscheint hier nach dem ersten Anlegen.</p>
+          ) : (
+            <ul className="rail-list">
+              {shownThreads.map((thread) => {
+                const active = thread.id === activeThreadId
+                return (
+                  <li key={thread.id}>
+                    <button
+                      type="button"
+                      className={`rail-thread${active ? ' is-active' : ''}`}
+                      data-thread-id={thread.id}
+                      aria-pressed={active}
+                      onClick={() => onSelectThread?.(thread.id)}
+                    >
+                      <span>{thread.title || 'Ohne Titel'}</span>
+                      <small>{roleName(thread.role)}</small>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {threadList.length > shownThreads.length ? (
+            <p className="rail-empty">… und {threadList.length - shownThreads.length} weitere.</p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className="card rail-card rail-missions" aria-label="Missionslage">
         <div className="list-head">

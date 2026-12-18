@@ -26,7 +26,7 @@ export function EffortPanel({ effort = null, busy = false, feedback = null, onCh
     .filter(Boolean)
 
   return (
-    <section className="card effort-panel" data-testid="effort-panel" aria-label="Laufdauer">
+    <section className="card effort-panel" data-testid="effort-panel" data-effort-mode={effort.mode} aria-label="Laufdauer" aria-busy={busy ? 'true' : 'false'}>
       <div className="effort-head">
         <div>
           <h2>Laufdauer</h2>

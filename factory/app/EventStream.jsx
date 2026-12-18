@@ -1,4 +1,6 @@
-import { eventLabel, eventDetail, eventTime } from './client/leitstand.mjs'
+import { eventTime } from './client/leitstand.mjs'
+import { eventDisplay } from './client/honest.mjs'
+import { eventCorrelation } from './client/trace.mjs'
 
 // Ereignisstrom: zeigt ausschliesslich echte Runtime-Events aus dem
 // UI-Store (SSE + Snapshot-Historie). Neueste zuerst, keine erfundenen Zeilen.
@@ -19,7 +21,8 @@ export function EventStream({ events = [], lastSeq = 0 }) {
         <ol className="stream-list" role="log" aria-live="polite" aria-label="Ereignisse">
           {ordered.map((event) => {
             const time = eventTime(event.at)
-            const detail = eventDetail(event)
+            const display = eventDisplay(event)
+            const correlation = eventCorrelation(event)
             const isEvolution = typeof event.type === 'string' && event.type.startsWith('evolution.')
             return (
               <li
@@ -28,14 +31,18 @@ export function EventStream({ events = [], lastSeq = 0 }) {
                 data-event-type={event.type}
                 data-seq={event.seq}
                 data-routine={isEvolution ? 'true' : undefined}
+                data-known={display.known ? 'true' : 'false'}
+                data-job-id={correlation.jobId || undefined}
+                data-thread-id={correlation.threadId || undefined}
               >
                 <span className="stream-seq">#{event.seq}</span>
                 <strong className="stream-type">
-                  {eventLabel(event.type)}
+                  {display.label}
                   {isEvolution ? <span className="stream-badge">Routine</span> : null}
+                  {!display.known && display.type ? <span className="stream-badge">unbekannt</span> : null}
                 </strong>
                 {time ? <time className="stream-time">{time}</time> : null}
-                {detail ? <p className="stream-detail">{detail}</p> : null}
+                {display.detail ? <p className="stream-detail">{display.detail}</p> : null}
               </li>
             )
           })}

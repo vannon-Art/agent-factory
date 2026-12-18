@@ -6,7 +6,7 @@ const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Arra
 const nullableText = (value) => cleanText(value) || null
 
 export const GRAPH_NODE_TYPES = Object.freeze(['mission', 'job', 'role', 'thread', 'deliverable'])
-export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable', 'mission_role'])
+export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable'])
 
 const NODE_LABELS = Object.freeze({
   mission: 'Mission',
@@ -21,7 +21,6 @@ const EDGE_LABELS = Object.freeze({
   job_role: 'Job → Rolle',
   thread_job: 'Thread → Job',
   job_deliverable: 'Job → Lieferung',
-  mission_role: 'Mission → Rolle',
 })
 
 const NODE_ORDER = Object.freeze(Object.fromEntries(GRAPH_NODE_TYPES.map((type, index) => [type, index])))
@@ -93,25 +92,6 @@ export function normalizeGraph(source) {
   }
   const edges = [...edgesById.values()].sort(compareEdges)
   return { nodes, edges, counts: { nodes: nodes.length, edges: edges.length } }
-}
-
-export function graphCounts(graph) {
-  const view = normalizeGraph(graph)
-  return { nodes: view.nodes.length, edges: view.edges.length }
-}
-
-export function graphNodes(graph, type = null) {
-  const view = normalizeGraph(graph)
-  const wanted = cleanText(type).toLowerCase()
-  if (!wanted) return view.nodes.slice()
-  return view.nodes.filter((node) => node.type === wanted)
-}
-
-export function graphEdges(graph, type = null) {
-  const view = normalizeGraph(graph)
-  const wanted = cleanText(type).toLowerCase()
-  if (!wanted) return view.edges.slice()
-  return view.edges.filter((edge) => edge.type === wanted)
 }
 
 export function graphTypeCounts(graph) {

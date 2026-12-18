@@ -1,0 +1,60 @@
+{
+  "mutants": [
+    {
+      "id": "ui.mobile.width_boundary_off",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "  return Number.isFinite(value) && value > 0 && value <= MOBILE_MAX_WIDTH",
+      "replace": "  return Number.isFinite(value) && value > 0 && value < MOBILE_MAX_WIDTH",
+      "scope": "ui/mobile.test.mjs"
+    },
+    {
+      "id": "ui.mobile.thread_selector_wrong",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "  if (kind === 'thread') return '.chat-panel'",
+      "replace": "  if (kind === 'thread') return '[data-pane]'",
+      "scope": "ui/mobile.test.mjs"
+    },
+    {
+      "id": "ui.mobile.tab_selector_dropped",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "  return clean ? `[data-pane=\"${clean}\"]` : '[data-pane]'",
+      "replace": "  return '[data-pane]'",
+      "scope": "ui/mobile.test.mjs"
+    },
+    {
+      "id": "ui.mobile.reduced_motion_ignored",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "  return reducedMotion ? 'auto' : 'smooth'",
+      "replace": "  return 'smooth'",
+      "scope": "ui/mobile.test.mjs"
+    },
+    {
+      "id": "ui.mobile.desktop_scroll_allowed",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "  if (!shouldScrollOnMobile(width)) return false",
+      "replace": "  if (false) return false",
+      "scope": "ui/mobile.test.mjs"
+    },
+    {
+      "id": "ui.mobile.scroll_block_changed",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "  target.scrollIntoView({ behavior: scrollBehaviorFor(reduced), block: 'start' })",
+      "replace": "  target.scrollIntoView({ behavior: scrollBehaviorFor(reduced), block: 'center' })",
+      "scope": "ui/mobile.test.mjs"
+    },
+    {
+      "id": "ui.mobile.missing_target_throws",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "  if (!target || typeof target.scrollIntoView !== 'function') return false",
+      "replace": "  if (!target) return false",
+      "scope": "ui/mobile.test.mjs"
+    },
+    {
+      "id": "ui.mobile.schedule_raf_noop",
+      "file": "factory/app/client/mobile.mjs",
+      "find": "    raf(() => scrollTargetIntoView(kind, tab, env))\n    return true",
+      "replace": "    return false",
+      "scope": "ui/mobile.test.mjs"
+    }
+  ]
+}

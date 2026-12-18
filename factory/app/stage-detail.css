@@ -1,0 +1,94 @@
+/* Figur-Detailakte als fokussiertes Overlay: Backdrop, Drawer, Fokus und
+   mobile Vollansicht. Die alten Inline-Regeln bleiben als Basis erhalten;
+   diese Datei setzt Position, Groesse und Scrollverhalten. */
+.stage-detail-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 24px;
+  background: rgba(8, 5, 3, 0.72);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: stage-detail-fade 180ms ease-out both;
+}
+.stage-detail.stage-detail-overlay {
+  position: relative;
+  width: min(430px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--hair-strong);
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, rgba(38, 25, 17, 0.99), rgba(18, 12, 8, 0.99));
+  box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(246, 232, 210, 0.08);
+  animation: stage-detail-slide 220ms ease-out both;
+  outline: none;
+}
+.stage-detail-overlay .stage-detail-close {
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 16px;
+  line-height: 1;
+}
+.stage-detail-overlay .detail-honest-note {
+  margin: 0 0 4px;
+  padding: 7px 9px;
+  border: 1px solid rgba(199, 163, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(199, 163, 255, 0.06);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.stage-detail-overlay .detail-skills li {
+  padding: 4px 6px;
+  border-radius: 7px;
+  background: rgba(246, 232, 210, 0.035);
+}
+@keyframes stage-detail-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes stage-detail-slide {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (max-width: 760px) {
+  .stage-detail-backdrop {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  .stage-detail.stage-detail-overlay {
+    width: 100%;
+    max-width: none;
+    max-height: 100dvh;
+    min-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    padding: 14px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    animation: stage-detail-rise 220ms ease-out both;
+  }
+  .stage-detail-overlay .stage-detail-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@keyframes stage-detail-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-detail-backdrop,
+  .stage-detail.stage-detail-overlay {
+    animation: none !important;
+  }
+}

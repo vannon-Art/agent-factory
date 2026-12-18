@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CAST, figureForRole, roleName } from './cast.mjs'
 import { figureStateForRole } from './client/chat.mjs'
-import { eventDetail, eventLabel, latestJobForRole } from './client/leitstand.mjs'
+import { latestJobForRole } from './client/leitstand.mjs'
+import { eventDisplay } from './client/honest.mjs'
+import { collectEventBadges, figureMoodLabel, jobStateBadge, stageEventBadge } from './client/game-feel.mjs'
 import {
   ROOM_LABELS,
   STAGE_PROPS,
@@ -45,9 +47,8 @@ function lastMessageOf(thread) {
 function tickerText(event) {
   if (!event || typeof event !== 'object') return 'Noch kein Event empfangen.'
   const seq = Number.isInteger(event.seq) ? event.seq : '?'
-  const label = eventLabel(event.type)
-  const detail = eventDetail(event)
-  return `Sequenz ${seq} · ${label}${detail ? ` · ${detail}` : ''}`
+  const display = eventDisplay(event)
+  return `Sequenz ${seq} · ${display.label}${display.detail ? ` · ${display.detail}` : ''}`
 }
 
 function extraFigure(role) {
@@ -60,6 +61,8 @@ export function GameStage({
   threads = [],
   activeThreadId = '',
   lastEvent = null,
+  events = [],
+  lastSeq = 0,
   onSelectRole,
 }) {
   const list = Array.isArray(threads) ? threads : []
@@ -92,6 +95,60 @@ export function GameStage({
   const roomState = roomMissing ? 'fallback' : situation
   const roomLabel = ROOM_LABELS?.[situation] || situation
   const fxSource = fxSrcForEvent(lastEvent?.type)
+  const [badgeQueue, setBadgeQueue] = useState([])
+  const badge = badgeQueue[0] || null
+  const seenJobs = useRef(null)
+  const seenEventSeq = useRef(Number.isInteger(lastSeq) && lastSeq >= 0 ? lastSeq : 0)
+  const seenLastEventSeq = useRef(Number.isInteger(lastEvent?.seq) ? lastEvent.seq : 0)
+  function enqueueBadges(items) {
+    if (!items.length) return
+    setBadgeQueue((prev) => {
+      const known = new Set(prev.map((entry) => entry.key))
+      const fresh = items.filter((entry) => !known.has(entry.key))
+      return fresh.length ? [...prev, ...fresh].slice(-5) : prev
+    })
+  }
+  useEffect(() => {
+    const list = Array.isArray(events) ? events : []
+    if (list.length === 0) {
+      if (Number.isInteger(lastSeq) && lastSeq > seenEventSeq.current) seenEventSeq.current = lastSeq
+      return
+    }
+    const { badges: fresh, maxSeq } = collectEventBadges(list, seenEventSeq.current)
+    const nextSeen = Math.max(maxSeq, Number.isInteger(lastSeq) ? lastSeq : 0)
+    if (nextSeen > seenEventSeq.current) seenEventSeq.current = nextSeen
+    if (fresh.length) enqueueBadges(fresh)
+  }, [events, lastSeq])
+  useEffect(() => {
+    if (Array.isArray(events) && events.length > 0) return
+    if (!lastEvent || !Number.isInteger(lastEvent.seq)) return
+    if (lastEvent.seq <= seenLastEventSeq.current) return
+    seenLastEventSeq.current = lastEvent.seq
+    const next = stageEventBadge(lastEvent)
+    if (next) enqueueBadges([{ ...next, key: `event-${lastEvent.seq}`, seq: lastEvent.seq, type: lastEvent.type || '' }])
+  }, [lastEvent, events])
+  useEffect(() => {
+    const list = Array.isArray(jobs) ? jobs : []
+    if (list.length === 0) { seenJobs.current = null; return }
+    const states = new Map(list.filter((job) => job?.id).map((job) => [job.id, job.state]))
+    if (seenJobs.current) {
+      const fresh = []
+      for (const job of list) {
+        const before = seenJobs.current.get(job.id)
+        if (before === job.state) continue
+        if (before === undefined && !['failed', 'complete', 'complete_with_warnings', 'blocked'].includes(job.state)) continue
+        const next = jobStateBadge(job)
+        if (next) fresh.push({ ...next, key: `job-${job.id}`, seq: `job-${job.id}-${job.state}`, type: `job.${job.state}` })
+      }
+      if (fresh.length) enqueueBadges(fresh)
+    }
+    seenJobs.current = states
+  }, [jobs])
+  useEffect(() => {
+    if (!badge) return undefined
+    const timer = setTimeout(() => setBadgeQueue((prev) => prev.slice(1)), 6000)
+    return () => clearTimeout(timer)
+  }, [badge?.key])
   const figures = [...CAST, extraFigure(activeRole)].filter(Boolean)
   const propList = Array.isArray(STAGE_PROPS) ? STAGE_PROPS : []
 
@@ -158,6 +215,19 @@ export function GameStage({
         </div>
       </div>
 
+      {badge ? (
+        <div
+          key={`badge-${badge.key ?? badge.seq ?? 'none'}`}
+          className={`stage-toast stage-toast-${badge.tone}`}
+          data-testid="stage-event-badge"
+          data-event-type={badge.type}
+          role="status"
+        >
+          <strong>{badge.label}</strong>
+          {badge.detail ? <span>{badge.detail}</span> : null}
+        </div>
+      ) : null}
+
       <div className="stage-floor">
         {figures.map((figure) => {
           const runtimeState = figureStateForRole(jobs, figure.role)
@@ -169,6 +239,7 @@ export function GameStage({
               ? 'teilweise'
               : stateLabel(runtimeState, visual)
           const image = figureImageFor(figure.role, visual)
+          const mood = figureMoodLabel(rawState || runtimeState)
           const isActive = Boolean(activeRole) && activeRole === figure.role
           const figureLabel = figure.name || roleName(figure.role)
           return (
@@ -181,6 +252,8 @@ export function GameStage({
               data-state={visual}
               data-runtime-state={runtimeState}
               data-active={isActive ? 'true' : 'false'}
+              data-mood={mood}
+              title={mood}
               aria-label={`${figureLabel} · ${figure.role} · ${label}`}
               onClick={() => onSelectRole?.(figure.role)}
             >

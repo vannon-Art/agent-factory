@@ -1,8 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { figureForRole, roleName } from './cast.mjs'
 import { figureStateForRole } from './client/chat.mjs'
 import { jobEffort, jobErrorSummary, loopGuardSummary, stageJobForRole } from './client/leitstand.mjs'
 import { figureImageFor, visualStateForRoleState } from './assetMap.mjs'
+import { focusableIn, overlayKeyAction } from './client/overlay.mjs'
+import { StageDetailSpuren } from './StageDetailSpuren.jsx'
+import './stage-detail.css'
 
 // Detailakte einer Figur: zeigt ausschliesslich echte Snapshot-/Thread-Werte.
 // Fehlende Sektionen sagen das ehrlich; Key-Werte oder erfundene XP gibt es nie.
@@ -78,13 +82,41 @@ export function StageDetail({
   activeThreadId = '',
   onClose,
 }) {
+  const dialogRef = useRef(null)
+  const previousFocusRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
   useEffect(() => {
+    if (!role) return undefined
+    const dialog = dialogRef.current
+    const previous = document.activeElement
+    previousFocusRef.current = previous && typeof previous.focus === 'function' ? previous : null
+    const initial = focusableIn(dialog)[0] || dialog
+    initial?.focus?.()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     function onKey(event) {
-      if (event.key === 'Escape') onClose?.()
+      const list = focusableIn(dialog)
+      const action = overlayKeyAction(event.key, {
+        shiftKey: event.shiftKey,
+        activeIndex: list.indexOf(document.activeElement),
+        count: list.length,
+      })
+      if (!action) return
+      event.preventDefault()
+      if (action.type === 'close') { onCloseRef.current?.(); return }
+      if (list.length === 0) { dialog?.focus?.(); return }
+      if (action.index >= 0) list[action.index]?.focus?.()
     }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+      const target = previousFocusRef.current
+      if (target && target.isConnected !== false && typeof target.focus === 'function') target.focus()
+    }
+  }, [role])
 
   if (!role) return null
   const figure = figureForRole(role)
@@ -103,21 +135,26 @@ export function StageDetail({
   const deliverableFiles = Array.isArray(deliverable?.files) ? deliverable.files.filter((file) => clean(file)) : []
   const thread = lastThreadForRole(threads, role, activeThreadId)
   const message = lastMessageOf(thread)
-  const progress = figures && typeof figures === 'object' ? figures[role] : null
-  const skillList = progress && progress.skills && typeof progress.skills === 'object'
-    ? Object.entries(progress.skills).filter(([id]) => clean(id))
-    : []
   const imageLabel = STATE_LABEL[rawState] || STATE_LABEL[runtimeState] || runtimeState || 'unbekannt'
 
-  return (
-    <aside
-      className="stage-detail"
-      role="dialog"
-      aria-label="Figur-Detail"
-      data-role={role}
-      data-job-id={job?.id || undefined}
-      style={{ '--accent': accent }}
+  return createPortal((
+    <div
+      className="stage-detail-backdrop"
+      data-testid="stage-detail-backdrop"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onCloseRef.current?.() }}
     >
+      <aside
+        ref={dialogRef}
+        className="stage-detail stage-detail-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Figur-Detail ${name}`}
+        data-testid="stage-detail-dialog"
+        data-role={role}
+        data-job-id={job?.id || undefined}
+        tabIndex={-1}
+        style={{ '--accent': accent }}
+      >
       <header className="stage-detail-head">
         <div className="stage-detail-figure">
           {image ? (
@@ -234,22 +271,8 @@ export function StageDetail({
         )}
       </Section>
 
-      <Section title="Skills">
-        {skillList.length === 0 ? (
-          <p className="detail-empty">Keine Skill-Daten.</p>
-        ) : (
-          <ul className="detail-skills">
-            {skillList.map(([skillId, skill]) => (
-              <li key={skillId}>
-                <span>{skillId}</span>
-                <span className="skill-meta">
-                  Lv {Number.isInteger(skill?.level) ? skill.level : '?'} · {Number.isInteger(skill?.xp) ? skill.xp : '?'} XP
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Section>
-    </aside>
-  )
+      <StageDetailSpuren progress={figures?.[role]} />
+      </aside>
+    </div>
+  ), document.body)
 }

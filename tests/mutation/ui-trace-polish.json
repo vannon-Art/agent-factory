@@ -1,0 +1,81 @@
+{
+  "mutants": [
+    {
+      "id": "ui.trace_polish.chat_threads_visible",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  return key !== 'chat'",
+      "replace": "  return true",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.other_tabs_hidden",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  return key !== 'chat'",
+      "replace": "  return key === 'chat'",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.error_notice_missed",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  return value && ERROR_NOTICE_PATTERN.test(value) ? 'error' : 'info'",
+      "replace": "  return 'info'",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.success_notice_error",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  return value && ERROR_NOTICE_PATTERN.test(value) ? 'error' : 'info'",
+      "replace": "  return value ? 'error' : 'info'",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.job_id_dropped",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  const jobId = cleanText(event.jobId) || cleanText(payload.jobId) || null",
+      "replace": "  const jobId = null",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.thread_id_dropped",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  const threadId = cleanText(event.threadId) || cleanText(payload.threadId) || null",
+      "replace": "  const threadId = null",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.payload_fallback_dropped",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  const jobId = cleanText(event.jobId) || cleanText(payload.jobId) || null",
+      "replace": "  const jobId = cleanText(event.jobId) || null",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.missing_event_throws",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  if (!isRecord(event)) return { jobId: null, threadId: null }",
+      "replace": "  if (!isRecord(event)) return { jobId: 'erfunden', threadId: null }",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.workspace_retry_promised",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  return Boolean(value) && !/^Workspaces nicht ladbar/i.test(value)",
+      "replace": "  return Boolean(value)",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.graph_error_accepts_quest",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  return value && /^(Snapshot|Ereignisstrom|Graph) nicht ladbar/i.test(value) ? value : ''",
+      "replace": "  return value && /nicht ladbar/i.test(value) ? value : ''",
+      "scope": "ui/trace-polish.test.mjs"
+    },
+    {
+      "id": "ui.trace_polish.graph_error_dropped",
+      "file": "factory/app/client/trace.mjs",
+      "find": "  return value && /^(Snapshot|Ereignisstrom|Graph) nicht ladbar/i.test(value) ? value : ''",
+      "replace": "  return ''",
+      "scope": "ui/trace-polish.test.mjs"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "mutants": [
+    {
+      "id": "ui.game_feel.level_up_label_wrong",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "    return badge('Level up', parts.join(' · '), 'level')",
+      "replace": "    return badge('Level down', parts.join(' · '), 'level')",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.skill_learned_xp_dropped",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "    if (xp !== null) parts.push(`+${xp} XP`)",
+      "replace": "    if (false) parts.push(`+${xp} XP`)",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.skill_upgraded_level_dropped",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "    if (level !== null) parts.push(`Lv ${level}`)",
+      "replace": "    if (false) parts.push(`Lv ${level}`)",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.job_failed_tone_wrong",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  if (type === 'job.failed') return badge('Quest gescheitert', jobId ? `Job ${jobId}` : '', 'bad')",
+      "replace": "  if (type === 'job.failed') return badge('Quest gescheitert', jobId ? `Job ${jobId}` : '', 'good')",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.unknown_event_invented",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  if (type === 'delivery.created') {\n    const deliveryId = clip(payload.deliveryId, 40)\n    return badge('Beute eingegangen', deliveryId ? `Lieferung ${deliveryId}` : '', 'loot')\n  }\n  return null",
+      "replace": "  if (type === 'delivery.created') {\n    const deliveryId = clip(payload.deliveryId, 40)\n    return badge('Beute eingegangen', deliveryId ? `Lieferung ${deliveryId}` : '', 'loot')\n  }\n  return badge('Unbekannt', '', 'neutral')",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.mood_running_wrong",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  running: 'am Werk',",
+      "replace": "  running: 'bereit',",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.mood_unknown_raw",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  return MOOD_LABELS[key] || 'unbekannt'",
+      "replace": "  return MOOD_LABELS[key] || key",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.job_state_failed_wrong",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  if (state === 'failed') return badge('Quest gescheitert', `Job ${id}`, 'bad')",
+      "replace": "  if (state === 'failed') return badge('Quest gescheitert', `Job ${id}`, 'good')",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.job_state_running_invented",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  if (state === 'blocked') return badge('Quest blockiert', `Job ${id}`, 'warn')\n  return null",
+      "replace": "  if (state === 'blocked') return badge('Quest blockiert', `Job ${id}`, 'warn')\n  return badge('Quest laeuft', `Job ${id}`, 'neutral')",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.secret_leak",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  if (type === 'job.completed') return badge('Quest abgeschlossen', jobId ? `Job ${jobId}` : '', 'good')",
+      "replace": "  if (type === 'job.completed') return badge('Quest abgeschlossen', `${jobId ? `Job ${jobId}` : ''} ${clean(payload.apiKey)}`, 'good')",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.batch_drops_events",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "    if (event.seq > maxSeq) maxSeq = event.seq\n    const next = stageEventBadge(event)",
+      "replace": "    if (event.seq > maxSeq) maxSeq = event.seq\n    const next = event.seq === list[list.length - 1].seq ? stageEventBadge(event) : null",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.batch_order_reversed",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "    .sort((a, b) => a.seq - b.seq)",
+      "replace": "    .sort((a, b) => b.seq - a.seq)",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.batch_job_key_wrong",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "    const key = clean(event.type).startsWith('job.') && jobId ? `job-${jobId}` : `event-${event.seq}`",
+      "replace": "    const key = `event-${event.seq}`",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.batch_max_seq_stuck",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  return { badges, maxSeq }",
+      "replace": "  return { badges, maxSeq: start }",
+      "scope": "ui/game-feel.test.mjs"
+    },
+    {
+      "id": "ui.game_feel.warning_state_hidden",
+      "file": "factory/app/client/game-feel.mjs",
+      "find": "  if (state === 'complete_with_warnings') return badge('Quest abgeschlossen mit Hinweis', `Job ${id}`, 'warn')",
+      "replace": "  if (state === 'complete_with_warnings') return badge('Quest abgeschlossen', `Job ${id}`, 'good')",
+      "scope": "ui/game-feel.test.mjs"
+    }
+  ]
+}

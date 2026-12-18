@@ -1,0 +1,53 @@
+{
+  "mutants": [
+    {
+      "id": "ui.stage_detail.forward_wrap_broken",
+      "file": "factory/app/client/overlay.mjs",
+      "find": "  return current >= count - 1 ? 0 : current + 1",
+      "replace": "  return current >= count - 1 ? count - 1 : current + 1",
+      "scope": "ui/stage-detail.test.mjs"
+    },
+    {
+      "id": "ui.stage_detail.backward_wrap_broken",
+      "file": "factory/app/client/overlay.mjs",
+      "find": "  if (backwards) return current <= 0 ? count - 1 : current - 1",
+      "replace": "  if (backwards) return current <= 0 ? 0 : current - 1",
+      "scope": "ui/stage-detail.test.mjs"
+    },
+    {
+      "id": "ui.stage_detail.invalid_count_zero",
+      "file": "factory/app/client/overlay.mjs",
+      "find": "  if (!Number.isInteger(count) || count <= 0) return -1",
+      "replace": "  if (!Number.isInteger(count) || count <= 0) return 0",
+      "scope": "ui/stage-detail.test.mjs"
+    },
+    {
+      "id": "ui.stage_detail.escape_ignored",
+      "file": "factory/app/client/overlay.mjs",
+      "find": "  if (key === 'Escape') return { type: 'close' }",
+      "replace": "  if (key === 'Escape') return null",
+      "scope": "ui/stage-detail.test.mjs"
+    },
+    {
+      "id": "ui.stage_detail.shift_tab_ignored",
+      "file": "factory/app/client/overlay.mjs",
+      "find": "  if (key === 'Tab') return { type: 'focus', index: nextFocusIndex(activeIndex, count, Boolean(shiftKey)) }",
+      "replace": "  if (key === 'Tab') return { type: 'focus', index: nextFocusIndex(activeIndex, count, false) }",
+      "scope": "ui/stage-detail.test.mjs"
+    },
+    {
+      "id": "ui.stage_detail.disabled_focusable",
+      "file": "factory/app/client/overlay.mjs",
+      "find": "    el && el.disabled !== true && el.hidden !== true && el.getAttribute?.('aria-hidden') !== 'true'",
+      "replace": "    el && el.hidden !== true && el.getAttribute?.('aria-hidden') !== 'true'",
+      "scope": "ui/stage-detail.test.mjs"
+    },
+    {
+      "id": "ui.stage_detail.invalid_index_not_normalized",
+      "file": "factory/app/client/overlay.mjs",
+      "find": "  const current = valid ? currentIndex : (backwards ? 0 : -1)",
+      "replace": "  const current = currentIndex",
+      "scope": "ui/stage-detail.test.mjs"
+    }
+  ]
+}

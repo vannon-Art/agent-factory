@@ -71,17 +71,24 @@
       "scope": "ui/graph.test.mjs"
     },
     {
-      "id": "ui.graph.nodes_filter_ignored",
+      "id": "ui.graph.edge_types_extra_mission_role",
       "file": "factory/app/client/graph.mjs",
-      "find": "  return view.nodes.filter((node) => node.type === wanted)",
-      "replace": "  return view.nodes.slice()",
+      "find": "export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable'])",
+      "replace": "export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable', 'mission_role'])",
       "scope": "ui/graph.test.mjs"
     },
     {
-      "id": "ui.graph.edges_filter_ignored",
+      "id": "ui.graph.dead_mission_role_label",
       "file": "factory/app/client/graph.mjs",
-      "find": "  return view.edges.filter((edge) => edge.type === wanted)",
-      "replace": "  return view.edges.slice()",
+      "find": "  return key === 'relation' ? 'Beziehung' : (key || 'unbekannt')",
+      "replace": "  return key === 'mission_role' ? 'Mission → Rolle' : (key === 'relation' ? 'Beziehung' : (key || 'unbekannt'))",
+      "scope": "ui/graph.test.mjs"
+    },
+    {
+      "id": "ui.graph.unknown_edge_label_hidden",
+      "file": "factory/app/client/graph.mjs",
+      "find": "  return key === 'relation' ? 'Beziehung' : (key || 'unbekannt')",
+      "replace": "  return key === 'relation' ? 'Beziehung' : 'unbekannt'",
       "scope": "ui/graph.test.mjs"
     },
     {

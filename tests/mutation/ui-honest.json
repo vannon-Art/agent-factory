@@ -1,0 +1,74 @@
+{
+  "mutants": [
+    {
+      "id": "ui.honest.empty_progress_invents_level",
+      "file": "factory/app/client/honest.mjs",
+      "find": "  if (!source) return { hasProgress: false, level: null, xp: null, skills: [], note: HONEST_PROGRESS_NOTE }",
+      "replace": "  if (!source) return { hasProgress: true, level: 1, xp: 0, skills: [], note: HONEST_PROGRESS_NOTE }",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.negative_xp_accepted",
+      "file": "factory/app/client/honest.mjs",
+      "find": "  const xp = Number.isInteger(source.xp) && source.xp >= 0 ? source.xp : null",
+      "replace": "  const xp = Number.isInteger(source.xp) ? source.xp : null",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.invalid_skill_kept",
+      "file": "factory/app/client/honest.mjs",
+      "find": "    .filter(([id, skill]) => cleanText(id) && skill && typeof skill === 'object' && !Array.isArray(skill))",
+      "replace": "    .filter(() => true)",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.quest_fallback_loading",
+      "file": "factory/app/client/honest.mjs",
+      "find": "  return text || 'Ohne Auftrag'",
+      "replace": "  return text || 'Auftrag wird geladen …'",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.unknown_event_shows_raw_type",
+      "file": "factory/app/client/honest.mjs",
+      "find": "    label: known ? label : (type ? 'Unbekanntes Ereignis' : 'unbekannt'),",
+      "replace": "    label: known ? label : (type || 'unbekannt'),",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.known_detection_always_true",
+      "file": "factory/app/client/honest.mjs",
+      "find": "  const known = Boolean(type && label !== type)",
+      "replace": "  const known = Boolean(type)",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.unknown_event_detail_drops_type",
+      "file": "factory/app/client/honest.mjs",
+      "find": "    detail: known ? detail : [detail, type ? `Typ ${type}` : ''].filter(Boolean).join(' · '),",
+      "replace": "    detail: known ? detail : detail,",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.progress_note_loses_effect_disclaimer",
+      "file": "factory/app/client/honest.mjs",
+      "find": "  'Spuren aus echten Events. Sie zeigen Fortschritt an und steuern noch keine Ausfuehrung.'",
+      "replace": "  'Spuren aus echten Events.'",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.extra_roles_include_empty",
+      "file": "factory/app/client/honest.mjs",
+      "find": "    return id && !known.has(id) && figureProgressView(source[role]).hasProgress",
+      "replace": "    return id && !known.has(id)",
+      "scope": "ui/honest-data.test.mjs"
+    },
+    {
+      "id": "ui.honest.extra_roles_ignore_known",
+      "file": "factory/app/client/honest.mjs",
+      "find": "    return id && !known.has(id) && figureProgressView(source[role]).hasProgress",
+      "replace": "    return id && figureProgressView(source[role]).hasProgress",
+      "scope": "ui/honest-data.test.mjs"
+    }
+  ]
+}

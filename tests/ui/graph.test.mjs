@@ -1,11 +1,9 @@
 // Pflichtfaelle fuer die Graph-UI-Helfer: ehrliche Normalisierung, Zaehlung,
-// Selektoren, Labels und deterministisches Layout ohne erfundene Knoten.
+// Typzahlen, Labels und deterministisches Layout ohne erfundene Knoten.
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 import {
   normalizeGraph,
-  graphCounts,
-  graphNodes,
-  graphEdges,
+  GRAPH_EDGE_TYPES,
   graphTypeCounts,
   graphSummary,
   nodeDetail,
@@ -18,7 +16,8 @@ export const required = [
   'ui.graph.normalize_empty_and_invalid',
   'ui.graph.normalize_nodes_and_edges',
   'ui.graph.counts_and_summary',
-  'ui.graph.selectors_by_type',
+  'ui.graph.type_counts',
+  'ui.graph.edge_types_match_core',
   'ui.graph.labels_and_details',
   'ui.graph.layout_deterministic',
   'ui.graph.no_invented_data',
@@ -96,8 +95,7 @@ test('ui.graph.normalize_nodes_and_edges', () => {
 test('ui.graph.counts_and_summary', () => {
   const view = normalizeGraph(GRAPH)
   eq(view.counts, { nodes: 7, edges: 5 })
-  eq(graphCounts(GRAPH), { nodes: 7, edges: 5 })
-  eq(graphCounts(null), { nodes: 0, edges: 0 })
+  eq(normalizeGraph(null).counts, { nodes: 0, edges: 0 })
   eq(graphSummary(null), 'Noch keine Graph-Daten.')
   eq(graphSummary({ nodes: [], edges: [] }), 'Noch keine Graph-Daten.')
   eq(graphSummary({ nodes: [{ id: 'j1', type: 'job' }] }), '1 Knoten · 0 Kanten')
@@ -110,19 +108,7 @@ test('ui.graph.counts_and_summary', () => {
   eq(graphSummary(view), '7 Knoten · 5 Kanten')
 })
 
-test('ui.graph.selectors_by_type', () => {
-  eq(graphNodes(GRAPH).length, 7)
-  eq(graphNodes(GRAPH, 'job').map((node) => node.id), ['j1', 'j2', 'j3'])
-  eq(graphNodes(GRAPH, 'JOB').length, 3)
-  eq(graphNodes(GRAPH, 'mission').length, 1)
-  eq(graphNodes(GRAPH, 'planet'), [])
-  eq(graphNodes(null), [])
-  eq(graphEdges(GRAPH).length, 5)
-  eq(graphEdges(GRAPH, 'mission_job').map((edge) => edge.id), ['e1'])
-  eq(graphEdges(GRAPH, 'JOB_ROLE').map((edge) => edge.id), ['job_role:j1->r1'])
-  eq(graphEdges(GRAPH, 'fehlt'), [])
-  eq(graphEdges(null), [])
-  eq(graphNodes(null).length, 0, 'null liefert keine erfundenen Knoten')
+test('ui.graph.type_counts', () => {
   eq(graphTypeCounts(GRAPH), [
     { type: 'mission', label: 'Mission', count: 1 },
     { type: 'job', label: 'Job', count: 3 },
@@ -131,6 +117,12 @@ test('ui.graph.selectors_by_type', () => {
     { type: 'deliverable', label: 'Lieferung', count: 1 },
   ])
   eq(graphTypeCounts(null), [])
+  eq(graphTypeCounts({ nodes: [{ id: 'j1', type: 'job' }] }), [{ type: 'job', label: 'Job', count: 1 }])
+})
+
+test('ui.graph.edge_types_match_core', () => {
+  eq(GRAPH_EDGE_TYPES, ['mission_job', 'job_role', 'thread_job', 'job_deliverable'])
+  notOk(GRAPH_EDGE_TYPES.includes('mission_role'), 'toter Kantentyp darf nicht im UI-Katalog stehen')
 })
 
 test('ui.graph.labels_and_details', () => {
@@ -141,6 +133,7 @@ test('ui.graph.labels_and_details', () => {
   eq(edgeTypeLabel('job_role'), 'Job → Rolle')
   eq(edgeTypeLabel('relation'), 'Beziehung')
   eq(edgeTypeLabel('custom'), 'custom')
+  eq(edgeTypeLabel('mission_role'), 'mission_role', 'toter Typ bleibt ehrlich roh statt erfundenes Label')
   eq(edgeTypeLabel(''), 'unbekannt')
   eq(nodeDetail({ state: 'failed', role: 'editor', missionId: 'm1', jobId: 'j1', threadId: 't1' }),
     'failed · Rolle editor · Mission m1 · Job j1 · Thread t1')
