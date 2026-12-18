@@ -2,11 +2,10 @@ name: gate
 
 # Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap, Mutations-Gate
 # und UI-Build. Kein stiller Skip und keine Fortsetzung trotz Fehler: jeder
-# Schritt bricht den Lauf bei Rot ab. Der Arbeitsbranch mobile-rebuild-clean
-# laeuft mit.
+# Schritt bricht den Lauf bei Rot ab. Der Arbeitsbranch sammel laeuft mit.
 on:
   push:
-    branches: [main, sammel, mobile-rebuild-clean]
+    branches: [main, sammel]
   pull_request:
   workflow_dispatch:
 
@@ -34,6 +33,8 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Tests mit Pflichtfaellen
         run: npm test
+      - name: Migrationsregister
+        run: npm run gate:migration
       - name: LOC-Cap
         run: npm run gate:loc
       - name: Mutations-Gate

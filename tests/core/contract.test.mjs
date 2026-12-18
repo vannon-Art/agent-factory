@@ -1,7 +1,13 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk } from '../helpers/harness.mjs'
 import {
-  ALLOWED_STATUS, BOARD_STATES, VERDICTS, validateContract,
+  ALLOWED_STATUS, BOARD_STATES, VERDICTS, FINDING_ROLES, validateContract,
 } from '../../factory/core/contract.mjs'
+import { REVIEW_ROLES } from '../../factory/runtime/routing.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 export const required = [
   'core.contract.valid_minimal',
@@ -16,6 +22,10 @@ export const required = [
   'core.contract.review_findings',
   'core.contract.plan_dependency',
   'core.contract.plan_cycle',
+  'core.contract.output_catalog_no_legacy_refs',
+  'core.contract.output_catalog_runtime_refs_exist',
+  'core.contract.template_evidence_exists',
+  'core.contract.review_roles_drift',
 ]
 
 const base = () => ({
@@ -174,4 +184,65 @@ test('core.contract.catalog_constants', () => {
   eq(VERDICTS.length, 3)
   notOk(validateContract(null).ok)
   ok(validateContract(null).errors.some((entry) => entry.code === 'contract_missing'))
+})
+
+function stringsOf(value, out = []) {
+  if (typeof value === 'string') out.push(value)
+  else if (Array.isArray(value)) for (const entry of value) stringsOf(entry, out)
+  else if (value && typeof value === 'object') for (const entry of Object.values(value)) stringsOf(entry, out)
+  return out
+}
+
+const outputCatalog = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'factory/contracts/output.json'), 'utf8'))
+
+test('core.contract.output_catalog_no_legacy_refs', () => {
+  const strings = stringsOf(outputCatalog())
+  notOk(strings.some((text) => text.includes('factory/lib/')), 'output.json zeigt auf tote factory/lib-Pfade')
+  notOk(strings.some((text) => text.includes('review-independence.mjs')), 'output.json zeigt auf review-independence.mjs')
+  notOk(strings.some((text) => text.includes('role-truth.mjs')), 'output.json zeigt auf role-truth.mjs')
+  notOk(strings.some((text) => text.includes('domain/contract.mjs')), 'output.json zeigt auf domain/contract.mjs')
+  notOk(strings.some((text) => text.includes('planProblem')), 'output.json zeigt auf planProblem')
+})
+
+test('core.contract.output_catalog_runtime_refs_exist', () => {
+  const catalog = outputCatalog()
+  const notes = [
+    catalog.reviewIndependence?.note || '',
+    catalog.rolesWithFindingsNote || '',
+    catalog.findingRequiredNote || '',
+    catalog.plan?.stepNote || '',
+  ].join('\n')
+  ok(notes.includes('factory/core/contract.mjs'), 'Contract-Wahrheit factory/core/contract.mjs fehlt in den Notizen')
+  ok(notes.includes('factory/runtime/routing.mjs'), 'Pruefrollen-Wahrheit factory/runtime/routing.mjs fehlt in den Notizen')
+  const contractFile = path.join(ROOT, 'factory/core/contract.mjs')
+  const routingFile = path.join(ROOT, 'factory/runtime/routing.mjs')
+  ok(fs.existsSync(contractFile), 'factory/core/contract.mjs fehlt')
+  ok(fs.existsSync(routingFile), 'factory/runtime/routing.mjs fehlt')
+  const contractText = fs.readFileSync(contractFile, 'utf8')
+  const routingText = fs.readFileSync(routingFile, 'utf8')
+  ok(contractText.includes('export function validateContract'), 'validateContract fehlt')
+  ok(contractText.includes('FINDING_ROLES'), 'FINDING_ROLES fehlt')
+  ok(routingText.includes('REVIEW_ROLES'), 'REVIEW_ROLES fehlt')
+  ok(Array.isArray(catalog.reviewIndependence?.roles), 'reviewIndependence.roles muss ein Array sein')
+})
+
+test('core.contract.template_evidence_exists', () => {
+  const catalog = outputCatalog()
+  const templates = Object.values(catalog.requiredByRole || {}).map((entry) => entry?.template).filter(Boolean)
+  ok(templates.length >= 5, 'Rollen-Templates fehlen')
+  for (const template of templates) {
+    for (const item of template.evidence || []) {
+      const rel = String(item).split(':')[0]
+      ok(fs.existsSync(path.join(ROOT, rel)), `Template-Beleg ${rel} fehlt im Baum`)
+    }
+  }
+})
+
+test('core.contract.review_roles_drift', () => {
+  const catalog = outputCatalog()
+  eq(catalog.reviewIndependence.roles, [], 'Rollenliste bleibt leer; Wahrheit ist routing.mjs')
+  eq(catalog.rolesWithFindings, [...FINDING_ROLES], 'rolesWithFindings muss FINDING_ROLES entsprechen')
+  for (const role of catalog.rolesWithFindings) {
+    ok(REVIEW_ROLES.includes(role), `${role} fehlt in REVIEW_ROLES`)
+  }
 })

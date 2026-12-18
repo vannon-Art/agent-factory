@@ -1,0 +1,8292 @@
+{
+  "schema": "factory.migration-register.v1",
+  "source": {
+    "repo": "https://github.com/vannon091118/agent-factory",
+    "commit": "2cdf4b7da472019b6804302ae0b18883143a3b12"
+  },
+  "sourcePathCount": 1035,
+  "sourcePathsHash": "a37bfb28494bb04dca967506676e7db3e35b489e1b4fcdd03e2597e3cf011fb3",
+  "entries": [
+    {
+      "path": ".gitattributes",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": ".githooks/pre-commit",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": ".githooks/pre-push",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": ".gitignore",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": ".mailmap",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": ".npmrc",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "0-REVIEW-VECTOR-MATRIX.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "AGENTS.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "CHANGELOG.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "CLAUDE.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "LICENSE",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "RTK.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "THIRD-PARTY.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/index.html",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/job-lauf8.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/job-lauf8.log",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/journal-auswertung.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/mission-lauf7.log",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/protokoll-mission-mxkrkuj0-356398.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/protokoll-mission-mxks7wtg-5dd976.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/protokoll-mission-mxku8rkr-f8756c.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/shots.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/spiel-desktop-1440.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/dice-mission/spiel-mobil-390.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/harness-bench/r1-after-clean.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/harness-bench/r1-after.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/harness-bench/r1-before.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/live-e2e-2026-12-10.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/live-e2e-2026-12-10.log",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/llm-call-audit.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/llm-call-audit.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/01-dialog-bubble.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/02-dialog-letter.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/03-dialog-reduced-jump.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/live-01-speaker-editor.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/live-02-speaker-crosscheck.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/live-03-letter.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/live-04-short.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/stage-dialog/live-06-long.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/symbolklick/01-vorher-vor-klick.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/symbolklick/02-vorher-nach-erstem-klick.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/symbolklick/03-nachher-vor-klick.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/symbolklick/04-nachher-nach-erstem-klick.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/symbolklick/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-bedienfehler/01-klick-vorher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-bedienfehler/02-klick-nachher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-bedienfehler/03-auswahl-vorher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-bedienfehler/04-auswahl-nachher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-bedienfehler/05-pfad-weg-nachher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-bedienfehler/06-session-nachher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-bedienfehler/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/02-akte-vorgang.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/03-rueckmeldung.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/04-kapitel.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/05-telefon.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/daemon-1440.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/daemon-390.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/klone-1440.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/mobil-390-lang.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/mobil-390.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/nachher-1440.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/nachher-390.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/p0-nachher-1440.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/p0-nachher-390.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/p0-vorher-1440.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-klick/p0-vorher-390.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/31-prod-room.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/31-room-morning-final.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/32-prod-room-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/33-prod-room-fallback.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/34-prod-room-fallback-full.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/40-rework-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/42-rework-desktop.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/54-plates-fixed.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/56-focus-text.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/71-desktop-before-halle.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/76-halle-v5.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/80-skill-fx.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/83-halle-1440.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/85-stage-final.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "artifacts/ui-review/belege.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/ARCHITEKTUR.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/DEFINITIONEN.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/DOKU.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/SYSTEMBESCHREIBUNG.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/CAST.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/build-jenova.py",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/build.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/cutout.py",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/lab.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/lab.html",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/lab.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/manifest.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/quantize-jenova.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/raw/jenova-banner-base.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/raw/jenova-faces.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/raw/jenova-portrait.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/raw/jenova-reference-male.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/scene-build.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/sheets/jenova-anim.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/sheets/lhytaria-anim.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/sheets/lillith-anim.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/sheets/shinon-anim.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/sheets/vannon-anim.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/stage-rooms.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/jenova-active.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/jenova-done.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/jenova-failed.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/jenova-idle.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/jenova-review.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/jenova-waiting.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lhytaria-active.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lhytaria-done.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lhytaria-failed.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lhytaria-idle.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lhytaria-review.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lhytaria-waiting.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lillith-active.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lillith-done.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lillith-failed.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lillith-idle.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lillith-review.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/lillith-waiting.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/shinon-active.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/shinon-done.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/shinon-failed.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/shinon-idle.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/shinon-review.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/shinon-waiting.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/vannon-active.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/vannon-done.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/vannon-failed.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/vannon-idle.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/vannon-review.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/agent-assets/states/vannon-waiting.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/audits/testkette/merge-verify.log",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/audits/testkette/merge-verify.time",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/audits/testkette/metrics.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/audits/testkette/runner-final.log",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/audits/testkette/runner-final.time",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/audits/testkette/runner-messung.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/05-start.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/07-grenzen.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/08-orientierung.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/beweis.jpg",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/build.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/characters/jenova.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/characters/lhytaria.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/characters/lillith.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/characters/shinon.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/characters/vannon.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/faq.jpg",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/banners/hero.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/changelog/ARCHIV.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/entscheidungen/decay-r7.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/evidence/e2e-live/2026-12-13-live.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/metrics/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/metrics/factory-metrics.csv",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/metrics/testrun-2026-12-10.log",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/metrics/testrun-2026-12-10.time",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/metrics/testrun-2026-12-13.log",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/metrics/testrun-2026-12-13.time",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.12/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.12/02-vorgaenge.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.12/03-akte.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.12/04-routing.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.12/05-strom.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.13/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.14/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.15/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.16/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.17/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.18/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.19/01-leitstand.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.19/02-telefon-navigation.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/screenshots/v0.0.19/03-palette-moor.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/story/agent-factory-city.webp",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/story/roadmap.svg",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "docs/weights.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/.env.docker.example",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/.env.example",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/MEMORY.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmark-live.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmark-prompt.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmark-stages.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmark-weights.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/base-attempts.jsonl",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/base.jsonl",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/new.jsonl",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/prompt-team-lead.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/stats.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/ui-event-proof.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/ui-live-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/benchmarks/live-2026-12-08-final/ui-stage-proof.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/config.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/output.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/stage-1-plan.contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/stage-2-plan-review.contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/stage-3-implement.contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/stage-4-adversarial-review.contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/stage-5-harden.contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/stage-6-final-gate.contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/contracts/stage-7-push.contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/experiments/rpm-baseline.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/hooks/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/hooks/freebuff-hooks.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/hooks/freebuff-hooks.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/identities.csv",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/art-director.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/atomizer.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/basher.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/code-researcher.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/code-searcher.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/compress.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/crosscheck.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/department-manager.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/distill.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/editor.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/evil-twin.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/export-mapper.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/file-picker.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/function-mapper.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/gate.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/git-conflict-thinker.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/git-integrator.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/git-rebaser.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/git-scout.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/harden.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/harvest.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/kontext.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/main.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/orchestrator.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/post-commit.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/preflight.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/publish.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/reason.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/red-team.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/runner.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/static-analyst.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/synthesize.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/team-lead.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/test-agent.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/jobs/thinker.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/agent-repo.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/agent-state.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/analytics/context-gamma.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/analytics/cost-risk.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/analytics/cusum.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/analytics/cvar-sample.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/analytics/gamma-calibration.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/analytics/risk.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/atomizer.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/atomizer/config.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/atomizer/mechanical.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/board-context.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/board-repo.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/capability-cache.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/capability-store.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/chat/decisions.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/chat/intent.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/compression/levels.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/compression/messages.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/compression/report.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/compression/store.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/config-view.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/context-compression.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/context-recovery.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/connection.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/ddl/core.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/ddl/events.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/ddl/github.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/ddl/guild.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/ddl/health.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/ddl/mission.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/ddl/skills.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrate.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/agents-and-models.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/columns-and-backfill.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/control-plane.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/github-and-grants.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/guild-tables.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/jobs-and-sessions.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/missions-and-inbox.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/migrations/telemetry-rebuild.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/schema.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/db/stores.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/dispatch.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/contract.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/errors.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/escalation.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/hierarchy.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/inbox.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/job-input.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/project-contract.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/release.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/domain/transitions.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/env.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/escalations.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/events/bus.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/events/dispatcher.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/events/emit.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/events/handlers.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/factory-tool.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/forum/scribe.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/forum/voice.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/api.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/gh.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/git.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/integration.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/oauth.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/push.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/service.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/github/store.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/base.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/cast.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/lines.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/metrics.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/outjob.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/pool.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/ranking.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/selection.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/snapshot.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/guild/turn.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/hooks.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/http.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/identities.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/inbox.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake/catalog-store.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake/classify.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake/digest.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake/git-verbs.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake/prefilter.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake/question-catalog.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/intake/runtime-probe.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/job-exit.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/job-ledger.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/job-queue.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/keycheck.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/keys.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/last-run.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/attempts.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/compression-hooks.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/errors.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/http-error.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/key-wait.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/keys.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/outcomes.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/prompt.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/request.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/result.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/setup.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/status.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/tool-calls.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/llm/tool-guard.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/loop.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/metrics.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/advance.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/artifact.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/baseline-note.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/baseline.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/battle-capacity.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/battle-store.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/battle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/falsification.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/gate.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/lock.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/markers.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/plan-candidate.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/plan.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/preflight-rules.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/preflight.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/report.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/rights.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/schedule.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/stage-retry.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/stages.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/mission/tool-rights.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/model-capabilities.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/model-catalog.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/model-policy.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/model-router.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/api.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/api/agents.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/api/board.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/api/jobs.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/api/release.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/api/roles.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/api/state.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/heartbeat-steps.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/heartbeat.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/init.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/lifecycle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager/activity.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager/board-wakes.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager/children.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager/handoff.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager/hooks.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager/inbox.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/manager/wake.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/pool.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/prompt.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/queue-guard.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/recovery.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/restart.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/role-mode.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/scheduler.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/state.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/status.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/tick.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/budget.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/context.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/exchange.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/finish.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/meeting.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/outjob.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/route.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/run.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/settle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/setup.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/orchestrator/turn/step-hook.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/patcher.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/patcher/apply.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/patcher/bundle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/patcher/journal.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/patcher/paths.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/patcher/plan.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/patcher/text.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/paths.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/progression.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/progression/ledger.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/progression/rules.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/progression/snapshot.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/provider-catalog.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/provider-keys.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/provider-model.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/provider-settings.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/providers.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/reasoning.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/records.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/relation.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/relation/base.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/relation/evidence.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/relation/focus.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/relation/rivalry.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/relation/turn.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/release-service.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/release/advance.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/release/background.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/release/common.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/release/git.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/release/markers.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/release/store.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/report-substance.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/review-independence.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/role-truth.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/roles.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/router.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/routing-policy.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/routing/keystore.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/routing/metrics.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/routing/model-health.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/routing/window.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/run-summary.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/scoring/ledger.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/scoring/weights.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/self-repair.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/self-repair/test-exec.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/session-repo.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/session/digest.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/session/lifecycle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/session/messages.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/session/model.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/session/notes.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/session/store-resolve.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skill-quality.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skill-telemetry.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/activations.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/catalog.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/classify.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/consolidation.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/fusion.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/impulse.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/match.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/outjob-apply.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/outjob-context.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/sanitize.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/shared.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/skills/specializations.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/store.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/swarm-service.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/tools.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/tools/defs.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/tools/job-phase.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/trace.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/weighting.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/workspaces-tree.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/workspaces.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/lib/write-guard.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/mcp.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/metrics/sync.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/patch.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/patches/001-cozy-runtime.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/patches/002-routing-gewichte.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/patches/003-routing-hotpath.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/providers/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/providers/index.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/report-weights.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/art-director.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/atomizer.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/basher.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/code-researcher.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/code-searcher.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/compress.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/crosscheck.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/department-manager.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/distill.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/editor.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/evil-twin.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/export-mapper.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/file-picker.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/function-mapper.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/gate.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/git-conflict-thinker.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/git-integrator.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/git-rebaser.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/git-scout.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/harden.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/harvest.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/kontext.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/legacy-jenova.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/legacy-lhytaria.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/legacy-lillith.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/legacy-shinon.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/legacy-vannon.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/main.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/orchestrator.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/post-commit.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/preflight.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/publish.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/reason.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/red-team.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/runner.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/static-analyst.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/synthesize.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/team-lead.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/test-agent.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/roles/thinker.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/server.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/server/routes/agents.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/server/routes/flow.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/server/routes/github.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/server/routes/system.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/server/shared.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/server/static.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/shared/domain.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/shared/ereignis-sprache.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/shared/guild-icons.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/shared/runtime-mode.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/agnes-flash.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/analytics-cusum.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/analytics-risk.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/analytics-tail.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/auth-read-default.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/auth-routes.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/autonomy.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/battle-path.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/browser-pin.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/browser-pin.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/browser.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/budgets.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/cancel-ledger.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/capabilities.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/cast-consistency.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/catalog-drift.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/catch-hygiene.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/catch-logs.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/checks.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/context-compression.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/context-gamma-guard.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/context-gamma.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/context-lifecycle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/context-recovery.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/contract-advance.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/contract-fields.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/contract-gate.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/contract-plan.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/contract-schema-strict.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/control-plane-e2e.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/daemon-fixture.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/daemon-identity.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/delegation-loop.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/demo.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/dice-mission.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/dice-shots.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/docs-architektur.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/docs-kanon.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/docs-metrics.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/domain.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/e2e-live.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/e2e.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/edit-approval.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/edit-required.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ereignis-sprache.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/escalation-close.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/events-pipeline.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/evidence-s1.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/exit-codes.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/external-roles.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-a/contracts/project.contract.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-a/contracts/schemas/project.v1.schema.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-b/contracts/project.contract.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-b/contracts/schemas/project.v2.schema.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-invalid/contracts/project.contract.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-invalid/contracts/schemas/project.v1.schema.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-missing-schema/contracts/project.contract.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/contracts/project-unknown-version/contracts/project.contract.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/pipeline-repo/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/pipeline-repo/package.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/pipeline-repo/src/calc.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/fixtures/pipeline-repo/test/calc.test.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/foreign-repo-order.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/forum-posts.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/gamma-calibration.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/gaps-mutation.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/gaps-orchestrator.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/gate-budget-scope.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/gate-probe.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/github-connector.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/graph.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/guild.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/harness-e2e.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/harness.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/hierarchy.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/hooks.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/identities.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/idle-channel.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/inbox.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/intake.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/job-contract.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/job-input.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/job-ledger.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/key-pool.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/keystore-corrupt.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/l4-selectors.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/last-run.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ledger-orphans.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/legacy-team.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/lib/daemon-identity.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/lib/tmp-cleanup.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/llm-auth-error.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/llm-budget.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/loc-baseline.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/loc-limit.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/loop-characterization.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/loop-decide.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/mcp-schemas.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/metrics-sync.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/mission-artifact.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/mission-markers.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/mission-orphan-stage.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/mission.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/model-health.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/model-pool.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/orchestrator-module.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/outbox.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/panel-logic.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/patch-api.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/patch-crash.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/patches.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/paths-guard.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/performance.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/plan-lifecycle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/pool-ui.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/portraits.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/preflight-compare.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/preflight.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/probes.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/progression.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/projection.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/prompt-baseline.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/prompt-plan.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/pump-guard.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ranking-cost-risk.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ranking-quality-risk.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/reasoning.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/recovery.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/relation-guild.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/release-api.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/release-approve.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/release-local.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/release-lock.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/releases.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/responsive-ui.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/restart-resume.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/review-independence.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/rights-guard.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/rotation-429.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/rotation-state.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/rotation.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/route-provenance.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-cooldown.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-db.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-exhausted.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-fallback.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-keyless.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-live.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-matrix.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-metrics.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/routing-policy.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/rpm-clock.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/rpm-wave.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/rpm-window.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/run-all-self.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/run-all.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/run-load.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/run-summary.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/runner-gate.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/runtime-mode.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/safe-env.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/scheduler.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/schema-freeze.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/scope.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/screenshot-manifest.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/session-api.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/session-lifecycle.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/sessions.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/skill-quality.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/skills-fusion.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/skills-specialization.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/skills.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/smart-router-metrics.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/stage-dialog.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/stage-runtime.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/status-table.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/stub.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/suites.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/tool-calls.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/tools.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/transitions.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-app-loader.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-bundle-fresh.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-klick-shots.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-klick.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-modules.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-polish-audit.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-polish-seed.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/ui-scheduler.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/verify.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/weights-decay.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/weights.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/test/workspace-registry.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/blocker-ledger.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/bootstrap.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/browser-libs.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/browser-pin.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/cast-csv.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/checks-record.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/cvar-sample-size.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/daemon-restart.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/gamma-calibration.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/gh-bin.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/harness-bench.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/install-hooks.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/latency-audit.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/ledger-orphans.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/llm-call-audit.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/metrics-record.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/prompt-baseline.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/prove-red.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/reset-factory.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/test-inventory.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/theme-contrast.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/tools/theme-shots.mjs",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui-dist/l4-app.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/DESIGN.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-atomizer-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-atomizer.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-basher-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-basher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-code-researcher-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-code-researcher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-code-searcher-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-code-searcher.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-compress-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-compress.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-department-manager-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-department-manager.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-distill-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-distill.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-export-mapper-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-export-mapper.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-file-picker-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-file-picker.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-function-mapper-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-function-mapper.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-gate-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-gate.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-harden-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-harden.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-harvest-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-harvest.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-jenova-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-jenova.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-kontext-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-kontext.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-lhytaria-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-lhytaria.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-lillith-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-lillith.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-post-commit-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-post-commit.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-preflight-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-preflight.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-publish-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-publish.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-reason-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-reason.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-red-team-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-red-team.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-runner-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-runner.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-shinon-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-shinon.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-static-analyst-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-static-analyst.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-synthesize-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-synthesize.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-team-lead-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-team-lead.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-test-agent-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-test-agent.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-thinker-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-thinker.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-vannon-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/agent-vannon.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/analysis/contracts.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/analysis/cozy-feed.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/analysis/fix-gemini.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/analysis/living-agent.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/analysis/warm-studio-1.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/analysis/warm-studio.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/cast.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/characters.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/cinzel.OFL.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/cinzel.woff2",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/config.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/core.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/events-client.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/focus-mode.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/fonts.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/format.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/github-common.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/github.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/graph-geometry.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-hall.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-jenova-a.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-jenova-b.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-jenova-photo.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-lhytaria-a.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-lhytaria-b.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-lhytaria-photo.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-lillith-a.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-lillith-b.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-lillith-photo.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-shinon-a.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-shinon-b.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-shinon-photo.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-vannon-a.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-vannon-b.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/guild-vannon-photo.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/idle-dialog.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/jetbrains-mono.OFL.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/jetbrains-mono.woff2",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/job-report.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4-boot.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4-performance.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4-phases.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4-projection.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4-scene.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4-selectors.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4-team.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/l4.html",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/phases.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/plus-jakarta-sans.OFL.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/plus-jakarta-sans.woff2",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/progression.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/prop-fern.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/prop-lamp.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/prop-mug.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/prop-papers.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/prop-pendant.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/prop-toolbox.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-deepnight-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-deepnight.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-dusk-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-dusk.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-midday-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-midday.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-morning-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-morning.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-night-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-night.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-storm-stage.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/room-storm.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/scheduler.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/skill-fx.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/smart-router-scene.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/stage-room.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-jenova-active-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-jenova-done-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-jenova-failed-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-jenova-idle-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-jenova-review-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-jenova-waiting-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lhytaria-active-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lhytaria-done-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lhytaria-failed-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lhytaria-idle-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lhytaria-review-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lhytaria-waiting-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lillith-active-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lillith-done-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lillith-failed-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lillith-idle-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lillith-review-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-lillith-waiting-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-shinon-active-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-shinon-done-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-shinon-failed-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-shinon-idle-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-shinon-review-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-shinon-waiting-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-vannon-active-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-vannon-done-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-vannon-failed-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-vannon-idle-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-vannon-review-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/state-vannon-waiting-cut.png",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/store-board.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/store-mode.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/store-selectors-map.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/store-selectors.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/store.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/swarm-health.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/theme-base.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/theme-l4.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/theme-variants-extra.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/theme-variants.css",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/ui/ui-state.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/App.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ApprovalsPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/Avatar.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/BoardPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/BuehnenText.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ChatComposer.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/DeleteDialog.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/DrawerHost.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/GithubPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/GuildHall.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/GuildLevelPopup.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/GuildPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/JobReportPopup.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/LedgerPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/Letters.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/LevelPopup.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/MissionPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/OrchestratorChatPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ReleaseModal.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ReportShelf.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/RoutesPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/SessionsPanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/SmartRouterGraph.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/StageIsland.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/TeamGrowth.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/Topbar.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/TracePanel.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/VirtualList.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/WorkspaceAdd.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/WorkspaceSidebar.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/main.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/panel-logic.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ui/assets.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ui/panels.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ui/registry.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ui/stage/RoomStage.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ui/stage/SkillFx.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/ui/stage/SwarmStage.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/usePendingDelete.jsx",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/web/useStoreSelector.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/workspaces/W/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/workspaces/W/WORKSPACE_MARKER.txt",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "factory/workspaces/edit/.gitkeep",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "index.html",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "package-lock.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "package.json",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/README.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/acceptance-contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/adversarial-review.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/context-compression.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/context-map.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/cross-source-synthesis.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/evidence-report.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/execution-evidence.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/export-inventory.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/factory-daemon/SKILL.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/function-graph.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/git-branch-inventory.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/git-conflict-resolution.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/git-integration-order.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/git-rebase-safety.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/output-contract.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/paths-only.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/search-hits.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/task-dossier.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "skill/unified-diff.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "todo.md",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    },
+    {
+      "path": "vite.config.js",
+      "status": "open",
+      "owner": "",
+      "reason": "",
+      "target": "",
+      "wave": null
+    }
+  ],
+  "additions": []
+}

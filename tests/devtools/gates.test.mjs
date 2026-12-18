@@ -19,6 +19,7 @@ export const required = [
   'devtools.secret.normal_allowed',
   'devtools.secret.hits_listed',
   'devtools.ci.branch_present',
+  'devtools.ci.stale_branch_absent',
   'devtools.ci.no_bypass',
   'devtools.ci.full_steps',
   'devtools.hooks.devtools_paths',
@@ -67,10 +68,15 @@ test('devtools.secret.hits_listed', () => {
 
 test('devtools.ci.branch_present', () => {
   const ci = read('.github/workflows/ci.yml')
-  ok(/push:[\s\S]*?branches:\s*\[[^\]]*mobile-rebuild-clean[^\]]*\]/.test(ci), 'mobile-rebuild-clean fehlt in push.branches')
-  ok(/branches:\s*\[[^\]]*sammel/.test(ci), 'sammel fehlt')
-  ok(/branches:\s*\[[^\]]*main/.test(ci), 'main fehlt')
+  ok(/push:[\s\S]*?branches:\s*\[[^\]]*sammel[^\]]*\]/.test(ci), 'sammel fehlt')
+  ok(/branches:\s*\[[^\]]*main[^\]]*\]/.test(ci), 'main fehlt')
   ok(/pull_request:/.test(ci), 'pull_request fehlt')
+  ok(/workflow_dispatch:/.test(ci), 'workflow_dispatch fehlt')
+})
+
+test('devtools.ci.stale_branch_absent', () => {
+  const ci = read('.github/workflows/ci.yml')
+  notOk(ci.includes('mobile-rebuild-clean'), 'mobile-rebuild-clean ist Altlast und darf nicht im CI stehen')
 })
 
 test('devtools.ci.no_bypass', () => {
@@ -82,7 +88,7 @@ test('devtools.ci.no_bypass', () => {
 
 test('devtools.ci.full_steps', () => {
   const ci = read('.github/workflows/ci.yml')
-  for (const step of ['npm ci', 'npm test', 'npm run gate:loc', 'npm run gate:mutation', 'npm run build:ui']) {
+  for (const step of ['npm ci', 'npm test', 'npm run gate:migration', 'npm run gate:loc', 'npm run gate:mutation', 'npm run build:ui']) {
     includes(ci, step)
   }
 })

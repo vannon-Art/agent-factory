@@ -7,7 +7,7 @@
     "roles": [],
     "proofField": "independence",
     "requiredFields": ["reviewerModel", "reviewerProvider", "submitterModel", "submitterProvider"],
-    "note": "Pflichtnachweis der Fremdpruefung. Die Runtime schreibt das Feld (factory/lib/review-independence.mjs); ohne es ist der Contract ungueltig. Die Rollenliste steht in factory/lib/role-truth.mjs und ist hier absichtlich leer: eine zweite Fassung waere ein zweiter Stand."
+    "note": "Pflichtnachweis der Fremdpruefung. Die Durchsetzung im Contract-Validator folgt in M3 (Review-Independence); aktuell ist das Feld nur deklariert und nicht erzwungen. Laufzeitwahrheit der Pruefrollen: factory/runtime/routing.mjs (REVIEW_ROLES); findings-Pflichtrollen: factory/core/contract.mjs (FINDING_ROLES). Die Rollenliste ist hier absichtlich leer: eine zweite Fassung waere ein zweiter Stand."
   },
   "allowedStatus": [
     "complete",
@@ -22,7 +22,7 @@
     "crosscheck",
     "evil-twin"
   ],
-  "rolesWithFindingsNote": "Teilmenge der Pruefrollen aus factory/lib/role-truth.mjs; der Drift-Test prueft die Teilmengen-Beziehung.",
+  "rolesWithFindingsNote": "Teilmenge der Pruefrollen; Laufzeitwahrheit: factory/runtime/routing.mjs (REVIEW_ROLES) und factory/core/contract.mjs (FINDING_ROLES). Der Drift-Test prueft die Teilmengen-Beziehung.",
   "verdicts": [
     "pass",
     "pass_with_notes",
@@ -35,7 +35,7 @@
     "required_correction"
   ],
   "findingRequired": ["problem"],
-  "findingRequiredNote": "`findingFields` ist das Vokabular, `findingRequired` die Pflicht. Geprueft in factory/lib/domain/contract.mjs (validateContract), nicht in einer zweiten Liste.",
+  "findingRequiredNote": "`findingFields` ist das Vokabular, `findingRequired` die Pflicht. Geprueft in factory/core/contract.mjs (validateContract), nicht in einer zweiten Liste.",
   "planStages": [
     "plan",
     "plan-review",
@@ -84,7 +84,7 @@
   ],
   "plan": {
     "required": ["steps"],
-    "stepNote": "Jeder Schluessel unter `step` ist Pflicht; planProblem (factory/lib/domain/contract.mjs) liest die Liste hier und prueft sie, statt eine eigene zu fuehren.",
+    "stepNote": "Jeder Schluessel unter `step` ist Pflicht; validateContract (factory/core/contract.mjs) prueft plan.steps, statt eine eigene Liste zu fuehren.",
     "step": {
       "id": "string mit optionalem Stufen-Praefix (implement:api)",
       "title": "string",
@@ -118,7 +118,7 @@
         "summary": "Mission geplant und an die Abteilung delegiert.",
         "scope": "Ziel, Grenzen und Abnahmekriterien der Mission.",
         "acceptance": "Jede Stufe hat einen delegierten Job-Baum mit Evidenz; offene Grenzen sind benannt.",
-        "evidence": ["factory/README.md:1"],
+        "evidence": ["README.md:1"],
         "board": {
           "state": "working",
           "summary": "Stufen laufen",
@@ -136,7 +136,7 @@
         "summary": "Abteilung geplant und Teamleads beauftragt.",
         "scope": "Teilziel der Stufe, betroffene Dateien und Schnittstellen.",
         "acceptance": "Team-Jobs sind terminal, Tests laufen, kein offener Blocker ohne Grund.",
-        "evidence": ["factory/README.md:1"],
+        "evidence": ["README.md:1"],
         "board": {
           "state": "working",
           "summary": "Teamleads arbeiten",
@@ -154,7 +154,7 @@
         "summary": "Arbeitspaket umgesetzt und geprüft.",
         "scope": "Arbeitspaket mit Dateien, Tests und betroffenen Rollen.",
         "acceptance": "Akzeptanztest grün, Diff geprüft, Grenzen notiert.",
-        "evidence": ["factory/README.md:1"],
+        "evidence": ["README.md:1"],
         "board": {
           "state": "working",
           "summary": "Umsetzung läuft",
@@ -172,7 +172,7 @@
         "summary": "Lösungsweg abgewogen und entschieden.",
         "scope": "Frage, Annahmen und verworfene Wege.",
         "acceptance": "Entscheidung mit Begründung, Risiko und Prüfpunkt.",
-        "evidence": ["factory/README.md:1"],
+        "evidence": ["README.md:1"],
         "board": {
           "state": "working",
           "summary": "Analyse läuft",
@@ -190,7 +190,7 @@
         "summary": "Ziel in prüfbare Arbeitspakete zerlegt.",
         "scope": "Zerlegung des Ziels in Schritte mit Abhängigkeiten.",
         "acceptance": "Jeder Schritt hat Abnahme und Abhängigkeit; ein Zyklus ist ausgeschlossen.",
-        "evidence": ["factory/README.md:1"],
+        "evidence": ["README.md:1"],
         "board": {
           "state": "working",
           "summary": "Zerlegung läuft",

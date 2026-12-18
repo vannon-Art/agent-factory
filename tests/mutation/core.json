@@ -146,6 +146,20 @@
       "find": "if (input.threadId !== undefined) envelope.threadId = input.threadId",
       "replace": "if (false) envelope.threadId = input.threadId",
       "scope": "core/events.test.mjs"
+    },
+    {
+      "id": "m0.contract.output_catalog_legacy_ref_reintroduced",
+      "file": "factory/contracts/output.json",
+      "find": "\"note\": \"Pflichtnachweis der Fremdpruefung.",
+      "replace": "\"note\": \"Pflichtnachweis der Fremdpruefung (factory/lib/review-independence.mjs).",
+      "scope": "core"
+    },
+    {
+      "id": "m0.contract.finding_roles_drift",
+      "file": "factory/core/contract.mjs",
+      "find": "export const FINDING_ROLES = Object.freeze(['red-team', 'crosscheck', 'evil-twin'])",
+      "replace": "export const FINDING_ROLES = Object.freeze(['red-team', 'crosscheck'])",
+      "scope": "core"
     }
   ]
 }
