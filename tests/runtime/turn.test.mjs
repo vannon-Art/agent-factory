@@ -30,6 +30,12 @@ export const required = [
   'runtime.turn.max_three_skills',
   'runtime.turn.write_only_editor',
   'runtime.turn.xp_level_up_events',
+  'runtime.turn.contract_role_case_normalized',
+  'runtime.turn.contract_null_handoff_normalized',
+  'runtime.turn.contract_boolean_checked_normalized',
+  'runtime.turn.contract_string_checked_normalized',
+  'runtime.turn.contract_braces_in_prose',
+  'runtime.turn.contract_stage_name_role_normalized',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -306,6 +312,65 @@ test('runtime.turn.write_only_editor', async () => {
   notOk(typesOf(h).includes('delivery.created'))
   eq(job.result.provider, { providerId: 'testprov', model: 'test-model', keyName: 'TEST_KEY' })
   eq(job.result.attempts, [])
+  h.cleanup()
+})
+
+test('runtime.turn.contract_role_case_normalized', async () => {
+  const reply = contract({ role: ' Editor ', tests: [], changeReasons: {} })
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
+  const outcome = await h.run()
+  eq(outcome.state, 'complete')
+  eq(outcome.exit, 0)
+  eq(h.store.getJob('j1').result.contract.role, 'editor')
+  h.cleanup()
+})
+test('runtime.turn.contract_null_handoff_normalized', async () => {
+  const reply = contract({ tests: [], changeReasons: {} })
+  reply.board.handoff = null
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
+  const outcome = await h.run()
+  eq(outcome.state, 'complete')
+  eq(outcome.exit, 0)
+  eq(h.store.getJob('j1').result.contract.board.handoff, '')
+  h.cleanup()
+})
+test('runtime.turn.contract_boolean_checked_normalized', async () => {
+  const reply = contract({ tests: [], changeReasons: {} })
+  reply.board.checked = true
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
+  const outcome = await h.run()
+  eq(outcome.state, 'complete')
+  eq(outcome.exit, 0)
+  eq(h.store.getJob('j1').result.contract.board.checked, ['checked'])
+  h.cleanup()
+})
+test('runtime.turn.contract_string_checked_normalized', async () => {
+  const reply = contract({ tests: [], changeReasons: {} })
+  reply.board.checked = '  Datei gelesen.  '
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
+  const outcome = await h.run()
+  eq(outcome.state, 'complete')
+  eq(outcome.exit, 0)
+  eq(h.store.getJob('j1').result.contract.board.checked, ['Datei gelesen.'])
+  h.cleanup()
+})
+test('runtime.turn.contract_braces_in_prose', async () => {
+  const reply = contract({ tests: [], changeReasons: {} })
+  const content = `Hinweis {kein JSON} und Beispiel {"role":"editor","status":"complete"} vorab.\n${JSON.stringify(reply)}\nEnde.`
+  const h = setup({ replies: [{ content }] })
+  const outcome = await h.run()
+  eq(outcome.state, 'complete')
+  eq(outcome.exit, 0)
+  eq(h.store.getJob('j1').result.contract.role, 'editor')
+  h.cleanup()
+})
+test('runtime.turn.contract_stage_name_role_normalized', async () => {
+  const reply = contract({ role: 'final-gate', tests: [], changeReasons: {} })
+  const h = setup({ role: 'gate', replies: [{ content: JSON.stringify(reply) }] })
+  const outcome = await h.run()
+  eq(outcome.state, 'complete')
+  eq(outcome.exit, 0)
+  eq(h.store.getJob('j1').result.contract.role, 'gate')
   h.cleanup()
 })
 

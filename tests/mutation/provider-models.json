@@ -36,6 +36,13 @@
       "scope": "runtime/provider-models.test.mjs"
     },
     {
+      "id": "provider-models.openrouter_default_downgraded",
+      "file": "factory/providers/index.json",
+      "find": "\"defaultModel\": \"nvidia/nemotron-3.5-super-vl:free\",",
+      "replace": "\"defaultModel\": \"nvidia/nemotron-3.5-lightning:free\",",
+      "scope": "runtime/provider-models.test.mjs"
+    },
+    {
       "id": "provider-models.agnes30_context_shrunk",
       "file": "factory/providers/index.json",
       "find": "        \"id\": \"agnes-3.0-flash\",\n        \"contextWindow\": 524288,",

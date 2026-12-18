@@ -125,6 +125,20 @@
       "find": "    listMissions: db.prepare('SELECT * FROM missions ORDER BY created_at ASC, rowid ASC'),",
       "replace": "    listMissions: db.prepare('SELECT * FROM missions ORDER BY created_at DESC, rowid DESC'),",
       "scope": "runtime/store.test.mjs"
+    },
+    {
+      "id": "missions.advance.verdict_block_ignored",
+      "file": "factory/runtime/missions.mjs",
+      "find": "  if (outcome?.verdict === 'block') return { ...mission, state: 'blocked' }",
+      "replace": "  if (false) return { ...mission, state: 'blocked' }",
+      "scope": "runtime/missions.test.mjs"
+    },
+    {
+      "id": "missions.stage_goal_context_dropped",
+      "file": "factory/runtime/missions.mjs",
+      "find": "  return [base, instruction, context ? `Bisherige Stufen:\\n${context}` : ''].filter(Boolean).join('\\n\\n')",
+      "replace": "  return base",
+      "scope": "runtime/missions.test.mjs"
     }
   ]
 }

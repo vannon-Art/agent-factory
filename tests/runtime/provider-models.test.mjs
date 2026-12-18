@@ -22,6 +22,7 @@ export const required = [
   'runtime.models.evolution_selects_all_four',
   'runtime.models.agnes_flash_only',
   'runtime.models.pool_uses_catalog_defaults',
+  'runtime.models.openrouter_default_super',
 ]
 
 function makeService(providers) {
@@ -81,6 +82,16 @@ test('runtime.models.evolution_selects_all_four', () => {
     throws(() => h.service.setModel({ providerId: 'agnes', model: 'agnes-3.0-pro' }), /Modell/i)
     throws(() => h.service.setModel({ providerId: 'nvidia', model: 'nvidia/nemotron-3.5-super-vl' }), /Modell/i)
   } finally { h.store.close() }
+})
+
+test('runtime.models.openrouter_default_super', () => {
+  const openrouter = loadProviders().find((entry) => entry.id === 'openrouter')
+  ok(openrouter, 'openrouter muss im Katalog stehen')
+  eq(openrouter.defaultModel, 'nvidia/nemotron-3.5-super-vl:free')
+  eq(openrouter.models[0].id, 'nvidia/nemotron-3.5-super-vl:free')
+  eq(openrouter.models[0].contextWindow, 1000000)
+  eq(openrouter.contextWindow, 1000000)
+  includes(openrouter.models.map((model) => model.id), 'nvidia/nemotron-3.5-lightning:free')
 })
 
 test('runtime.models.pool_uses_catalog_defaults', () => {

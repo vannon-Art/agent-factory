@@ -157,8 +157,8 @@
     {
       "id": "runtime.service.mission_wrong_stage_role",
       "file": "factory/runtime/service.mjs",
-      "find": "      id: nextJobId(), role: stageRole(stage), goal: mission.goal,",
-      "replace": "      id: nextJobId(), role: stageRole('implement'), goal: mission.goal,",
+      "find": "      id: nextJobId(), role: stageRole(stage), goal: stageGoal(mission, stage, history),",
+      "replace": "      id: nextJobId(), role: stageRole('implement'), goal: stageGoal(mission, stage, history),",
       "scope": "runtime"
     },
     {
@@ -167,6 +167,20 @@
       "find": "    advanceForMission(job, outcome, ctx)",
       "replace": "    if (false) advanceForMission(job, outcome, ctx)",
       "scope": "runtime"
+    },
+    {
+      "id": "runtime.service.mission_stage_context_dropped",
+      "file": "factory/runtime/service.mjs",
+      "find": "      id: nextJobId(), role: stageRole(stage), goal: stageGoal(mission, stage, history),",
+      "replace": "      id: nextJobId(), role: stageRole(stage), goal: mission.goal,",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
+      "id": "runtime.service.mission_verdict_block_ignored",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const verdict = isReviewRole(job.role) ? contract?.verdict : undefined",
+      "replace": "    const verdict = undefined",
+      "scope": "runtime/service-workspaces.test.mjs"
     },
     {
       "id": "runtime.turn.placeholders_not_stripped",
@@ -251,6 +265,48 @@
       "file": "factory/runtime/routing.mjs",
       "find": "          code: error?.code || 'runtime_error',",
       "replace": "          code: 'runtime_error',"
+    },
+    {
+      "id": "runtime.turn.contract_role_case_not_normalized",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  if (!match || match === contract.role) return contract\n  return { ...contract, role: match }",
+      "replace": "  return contract"
+    },
+    {
+      "id": "runtime.turn.contract_null_handoff_not_normalized",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  if (board.handoff === null) patch.handoff = ''",
+      "replace": "  if (false) patch.handoff = ''"
+    },
+    {
+      "id": "runtime.turn.contract_boolean_checked_not_normalized",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  if (typeof board.checked === 'boolean') patch.checked = board.checked ? ['checked'] : []",
+      "replace": "  if (false) patch.checked = []"
+    },
+    {
+      "id": "runtime.turn.contract_string_checked_not_normalized",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  if (typeof board.checked === 'string') patch.checked = board.checked.trim() ? [board.checked.trim()] : []",
+      "replace": "  if (false) patch.checked = []"
+    },
+    {
+      "id": "runtime.turn.contract_stage_role_not_normalized",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "    || (STAGE_ROLES[lower] === role ? role : null)",
+      "replace": "    || null"
+    },
+    {
+      "id": "runtime.turn.contract_braces_fallback_dropped",
+      "scope": "runtime",
+      "file": "factory/runtime/turn.mjs",
+      "find": "    for (let i = candidate.indexOf('{'); i >= 0; i = candidate.indexOf('{', i + 1)) {",
+      "replace": "    for (let i = candidate.indexOf('{'); i >= 0; i = -1) {"
     },
     {
       "id": "runtime.store.applied_guard_disabled",

@@ -131,18 +131,18 @@
     "id": "openrouter",
     "name": "OpenRouter (free)",
     "baseUrl": "https://openrouter.ai/api/v1",
-    "defaultModel": "nvidia/nemotron-3.5-lightning:free",
+    "defaultModel": "nvidia/nemotron-3.5-super-vl:free",
     "models": [
-      {
-        "id": "nvidia/nemotron-3.5-lightning:free",
-        "contextWindow": 262144
-      },
       {
         "id": "nvidia/nemotron-3.5-super-vl:free",
         "contextWindow": 1000000
+      },
+      {
+        "id": "nvidia/nemotron-3.5-lightning:free",
+        "contextWindow": 262144
       }
     ],
-    "contextWindow": 262144,
+    "contextWindow": 1000000,
     "rpmLimit": 20,
     "keyEnv": [
       "OPENROUTER_API_KEY",

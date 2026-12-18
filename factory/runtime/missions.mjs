@@ -20,6 +20,46 @@ export const STAGE_ROLES = Object.freeze({
 const CONTINUE = new Set(['complete', 'complete_with_warnings'])
 const HALT = new Set(['blocked', 'partial'])
 
+const STAGE_INSTRUCTIONS = Object.freeze({
+  plan: 'Stufe plan: Zerlege den Auftrag in pruefbare Schritte und lege Scope sowie Abnahme fest.',
+  'plan-review': 'Stufe plan-review: Pruefe den vorherigen Plan (nicht die Umsetzung) auf Vollstaendigkeit, Widersprueche und pruefbare Abnahme. Die Umsetzung folgt erst danach.',
+  implement: 'Stufe implement: Setze den Plan um. Aendere nur die noetigen Dateien und belege die Aenderung.',
+  'adversarial-review': 'Stufe adversarial-review: Greife die Umsetzung und ihre Annahmen an. Pruefe die tatsaechlich geaenderten Dateien.',
+  harden: 'Stufe harden: Pruefe Tests und Belege auf Deckung und Luecken; repariere nichts.',
+  'final-gate': 'Stufe final-gate: Endabnahme anhand der vorhandenen Belege; keine Reparatur.',
+  push: 'Stufe push: Stelle das Deliverable-Dossier aus den vorhandenen Belegen zusammen; kein Git-Push.',
+})
+
+function historyContext(history) {
+  const lines = []
+  for (const job of Array.isArray(history) ? history : []) {
+    const contract = job?.result?.contract
+    if (!contract) continue
+    const parts = [`${job.stage || job.role} (${job.role}): ${contract.summary || ''}`]
+    if (contract.scope) parts.push(`Scope: ${contract.scope}`)
+    if (contract.acceptance) parts.push(`Abnahme: ${contract.acceptance}`)
+    if (Array.isArray(contract.findings) && contract.findings.length > 0) {
+      const findings = contract.findings.map((entry) => [entry?.severity, entry?.problem, entry?.required_correction && `Korrektur: ${entry.required_correction}`].filter(Boolean).join(' - '))
+      parts.push(`Findings: ${findings.filter(Boolean).join('; ')}`)
+    }
+    if (Array.isArray(contract.evidence) && contract.evidence.length > 0) {
+      const evidence = contract.evidence.slice(0, 2).map((entry) => (typeof entry === 'string' ? entry : JSON.stringify(entry)))
+      parts.push(`Belege: ${evidence.join('; ')}`)
+    }
+    lines.push(parts.join(' | ').slice(0, 500))
+  }
+  return lines.join('\n')
+}
+
+// Jede Stufe bekommt Auftrag, Stufenauftrag und die Ergebnisse der frueheren
+// Stufen. So prueft plan-review den Plan und nicht eine noch fehlende Umsetzung.
+export function stageGoal(mission, stage, history = []) {
+  const base = String(mission?.goal || '').trim()
+  const instruction = STAGE_INSTRUCTIONS[stage] || ''
+  const context = historyContext(history)
+  return [base, instruction, context ? `Bisherige Stufen:\n${context}` : ''].filter(Boolean).join('\n\n')
+}
+
 export function isMissionStage(stage) {
   return MISSION_STAGES.includes(String(stage))
 }
@@ -43,6 +83,8 @@ export function advanceMission(mission, outcome = {}) {
     throw new RuntimeError('unknown_stage', `Unbekannte Mission-Stufe: ${String(mission?.stage)}`)
   }
   const state = String(outcome?.state ?? '')
+  if (state === 'failed') return { ...mission, state: 'failed' }
+  if (outcome?.verdict === 'block') return { ...mission, state: 'blocked' }
   if (CONTINUE.has(state)) {
     const nextIndex = mission.stageIndex + 1
     if (nextIndex >= MISSION_STAGES.length) {
@@ -51,6 +93,5 @@ export function advanceMission(mission, outcome = {}) {
     return { ...mission, stageIndex: nextIndex, stage: MISSION_STAGES[nextIndex], state: 'active' }
   }
   if (HALT.has(state)) return { ...mission, state: 'blocked' }
-  if (state === 'failed') return { ...mission, state: 'failed' }
   return { ...mission }
 }

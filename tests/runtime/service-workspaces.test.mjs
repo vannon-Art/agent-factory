@@ -25,6 +25,7 @@ export const required = [
   'runtime.service_ws.apply_deliverable_in_workspace',
   'runtime.service_ws.scan_does_not_open_unused_workspaces',
   'runtime.service_ws.single_store_mode_compat',
+  'runtime.service_ws.mission_stage_context_and_verdict_block',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -365,5 +366,29 @@ test('runtime.service_ws.single_store_mode_compat', async () => {
   } finally {
     store.close()
     fs.rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('runtime.service_ws.mission_stage_context_and_verdict_block', async () => {
+  const h = makeEnv({ replies: [
+    { content: JSON.stringify(contract({ role: 'orchestrator', scope: 'Mission', acceptance: 'Alle Stufen gruen.', tests: [], changeReasons: {} })) },
+    { content: JSON.stringify(contract({ role: 'crosscheck', verdict: 'block', findings: [{ problem: 'Plan blockiert.' }], tests: [], changeReasons: {} })) },
+  ] })
+  try {
+    const started = h.runtime.submitMission({ goal: 'Mission mit blockiertem Plan.', workspace: 'beta' })
+    const outcomes = await h.runtime.tick({ max: 2, workspace: 'beta' })
+    eq(outcomes.length, 2)
+    const jobs = h.store('beta').listJobs()
+    eq(jobs.length, 2)
+    eq(jobs.map((job) => job.stage), ['plan', 'plan-review'])
+    ok(jobs[1].goal.includes('Stufe plan-review'), 'Stufenauftrag fehlt im Folgejob')
+    ok(jobs[1].goal.includes('Scope: Mission'), 'Plan-Scope fehlt im Folgejob')
+    ok(jobs[1].goal.includes('Abnahme: Alle Stufen gruen.'), 'Plan-Abnahme fehlt im Folgejob')
+    const mission = h.store('beta').getMission(started.mission.id)
+    eq(mission.state, 'blocked')
+    eq(mission.stageIndex, 1)
+    eq(h.store('beta').listJobs().length, 2)
+  } finally {
+    h.cleanup()
   }
 })

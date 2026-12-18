@@ -1,7 +1,4 @@
-// Der Turn: Rolle -> Skills -> Anbieter/Key -> Werkzeugschleife -> Vertrag ->
-// Skill-Befunde -> Lieferung -> Fortschritt -> Abschluss. Jeder Ausgang endet
-// in einem benannten Zustand, einem Exit-Code und einem Ereignis; nichts
-// wartet auf eine Freigabe.
+// Der Turn: Rolle -> Skills -> Anbieter/Key -> Werkzeuge -> Vertrag -> Lieferung -> Fortschritt -> Abschluss.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +11,7 @@ import { RuntimeError } from './errors.mjs'
 import { resolveProviderPool } from './providers.mjs'
 import { chooseRoute, routeHistory, routeOrder, runWithRoutes } from './routing.mjs'
 import { createToolRunner } from './tools.mjs'
+import { STAGE_ROLES } from './missions.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const ROLE_RE = /^[a-z0-9][a-z0-9-]*$/
@@ -79,24 +77,71 @@ export function buildMessages({ rolePrompt, goal, selected, history = [] }) {
   if (skills && !system.includes(skills)) messages.push({ role: 'user', content: `Ausgewaehlte Skills:\n\n${skills}` })
   return messages
 }
-
 function extractContract(text) {
   const raw = String(text ?? '').trim()
   const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i)
   const candidates = [fenced?.[1], raw].filter((entry) => typeof entry === 'string' && entry.trim())
   for (const candidate of candidates) {
-    const start = candidate.indexOf('{')
-    const end = candidate.lastIndexOf('}')
-    if (start < 0 || end <= start) continue
-    let parsed = null
-    try {
-      parsed = JSON.parse(candidate.slice(start, end + 1))
-    } catch (error) {
-      parsed = null
+    const found = []
+    for (let i = candidate.indexOf('{'); i >= 0; i = candidate.indexOf('{', i + 1)) {
+      let depth = 0, inString = false, escape = false
+      for (let j = i; j < candidate.length; j += 1) {
+        const ch = candidate[j]
+        if (inString) {
+          if (escape) escape = false
+          else if (ch === '\\') escape = true
+          else if (ch === '"') inString = false
+          continue
+        }
+        if (ch === '"') inString = true
+        else if (ch === '{') depth += 1
+        else if (ch === '}' && --depth === 0) {
+          try {
+            const parsed = JSON.parse(candidate.slice(i, j + 1))
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              found.push(parsed)
+              i = j
+            }
+          } catch (error) { /* naechste Klammer */ }
+          break
+        }
+      }
     }
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed
+    const contract = found.filter((entry) => typeof entry.role === 'string' || typeof entry.status === 'string').at(-1)
+    if (contract) return contract
+    if (found.length > 0) return found.at(-1)
   }
   return null
+}
+// Modelle schreiben die Rolle im Vertrag gern gross ("Editor") oder mit
+// Leerraum. Die Runtime normalisiert nur auf eine bekannte Rolle; fremde
+// Rollen bleiben unveraendert und fallen weiter ehrlich durch die Pruefung.
+function normalizeContractRole(contract, { role, knownRoles = [] } = {}) {
+  if (!contract || typeof contract !== 'object' || Array.isArray(contract)) return contract
+  const raw = typeof contract.role === 'string' ? contract.role.trim() : ''
+  if (!raw) return contract
+  const lower = raw.toLowerCase()
+  const known = Array.isArray(knownRoles) ? knownRoles : []
+  const match = known.find((entry) => typeof entry === 'string' && entry.toLowerCase() === lower)
+    || (STAGE_ROLES[lower] === role ? role : null)
+    || (typeof role === 'string' && role.toLowerCase() === lower ? role : null)
+  if (!match || match === contract.role) return contract
+  return { ...contract, role: match }
+}
+// Manche Modelle setzen board.handoff auf null, wenn es nichts zu uebergeben
+// gibt. Die Runtime macht daraus den leeren String; ein fehlendes Feld bleibt
+// ein echter Vertragsfehler.
+function normalizeContract(contract, options) {
+  const normalized = normalizeContractRole(contract, options)
+  if (!normalized || typeof normalized !== 'object' || Array.isArray(normalized)) return normalized
+  const board = normalized.board
+  if (!board || typeof board !== 'object' || Array.isArray(board)) return normalized
+  const patch = {}
+  if (board.handoff === null) patch.handoff = ''
+  if (typeof board.checked === 'boolean') patch.checked = board.checked ? ['checked'] : []
+  if (typeof board.checked === 'string') patch.checked = board.checked.trim() ? [board.checked.trim()] : []
+  if (Object.keys(patch).length === 0) return normalized
+  return { ...normalized, board: { ...board, ...patch } }
 }
 
 function changedFiles(before, after) {
@@ -241,6 +286,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     return fail(ctx, exitFor(error), code, error?.message || String(error))
   }
   const knownRoles = Array.isArray(settings.knownRoles) ? settings.knownRoles : listRoles(resolvedRoles)
+  contract = normalizeContract(contract, { role: job.role, knownRoles })
   const check = validateContract(contract, { role: job.role, knownRoles })
   if (!check.ok) {
     return finish(ctx, {

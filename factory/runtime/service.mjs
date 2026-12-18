@@ -12,7 +12,7 @@ import { createLlmClient } from './llm-client.mjs'
 import { loadProviders } from './providers.mjs'
 import { createStore } from './store.mjs'
 import { createWorkspace } from './workspace.mjs'
-import { MISSION_STAGES, advanceMission, initialMission, stageRole } from './missions.mjs'
+import { MISSION_STAGES, advanceMission, initialMission, stageGoal, stageRole } from './missions.mjs'
 import { loadRolePrompt, listRoles, runTurn } from './turn.mjs'
 import { createRunControl } from './run-control.mjs'
 import { RuntimeError } from './errors.mjs'
@@ -21,6 +21,7 @@ import { createWorkspaceGateway } from './service-workspaces.mjs'
 import { createChatService } from './chat-service.mjs'
 import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
 import { createKeyPool } from './key-pool.mjs'
+import { isReviewRole } from './routing.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const CONTINUABLE_EXITS = new Set([95, 96])
@@ -120,9 +121,9 @@ export function createRuntime({
     return job
   }
 
-  function enqueueStageJob(mission, stage, ctx) {
+  function enqueueStageJob(mission, stage, ctx, history = []) {
     const job = ctx.store.createJob({
-      id: nextJobId(), role: stageRole(stage), goal: mission.goal,
+      id: nextJobId(), role: stageRole(stage), goal: stageGoal(mission, stage, history),
       missionId: mission.id, stage, now: clock(),
     })
     ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
@@ -155,12 +156,15 @@ export function createRuntime({
     if (!stored) return null
     const mission = { ...stored, stage: MISSION_STAGES[stored.stageIndex] }
     if (job.stage && job.stage !== mission.stage) return null
-    const next = advanceMission(mission, outcome)
+    const contract = ctx.store.getJob(job.id)?.result?.contract
+    const verdict = isReviewRole(job.role) ? contract?.verdict : undefined
+    const next = advanceMission(mission, { ...outcome, verdict })
     const updated = ctx.store.updateMission(mission.id, {
       stageIndex: next.stageIndex, state: next.state, now: clock(),
     })
     if (next.state !== 'active') return null
-    return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx)
+    const history = ctx.store.listJobs().filter((entry) => entry.missionId === mission.id)
+    return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx, history)
   }
 
   function enqueueContinuation(job, ctx) {

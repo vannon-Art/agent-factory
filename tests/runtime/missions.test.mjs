@@ -5,7 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, throws } from '../helpers/harness.mjs'
 import {
-  MISSION_STAGES, STAGE_ROLES, advanceMission, initialMission, isMissionStage, stageRole,
+  MISSION_STAGES, STAGE_ROLES, advanceMission, initialMission, isMissionStage, stageGoal, stageRole,
 } from '../../factory/runtime/missions.mjs'
 
 export const required = [
@@ -20,6 +20,8 @@ export const required = [
   'runtime.missions.blocked_and_partial_halt',
   'runtime.missions.failed_halts',
   'runtime.missions.unknown_outcome_noop',
+  'runtime.missions.verdict_block_halts',
+  'runtime.missions.stage_goal_context',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -97,4 +99,30 @@ test('runtime.missions.unknown_outcome_noop', () => {
   const mission = { id: 'm1', goal: 'bauen', stageIndex: 1, stage: 'plan-review', state: 'active' }
   eq(advanceMission(mission, { state: 'running' }), mission)
   eq(advanceMission(mission, {}), mission)
+})
+
+test('runtime.missions.verdict_block_halts', () => {
+  const mission = { id: 'm1', goal: 'bauen', stageIndex: 1, stage: 'plan-review', state: 'active' }
+  eq(advanceMission(mission, { state: 'complete', verdict: 'block' }), { ...mission, state: 'blocked' })
+  eq(advanceMission(mission, { state: 'complete', verdict: 'pass' }).stage, 'implement')
+})
+
+test('runtime.missions.stage_goal_context', () => {
+  const mission = { id: 'm1', goal: 'Feature bauen.' }
+  const history = [{
+    stage: 'plan', role: 'orchestrator',
+    result: { contract: {
+      summary: 'Plan steht.', scope: 'Nur src/a.mjs.', acceptance: 'Tests gruen.',
+      evidence: ['src/a.mjs:1', { file: 'tests/a.test.mjs', line: 2 }],
+      findings: [{ severity: 'wichtig', problem: 'Fehlerklasse fehlt.', required_correction: 'Error festlegen.' }],
+    } },
+  }]
+  const review = stageGoal(mission, 'plan-review', history)
+  ok(review.includes('Stufe plan-review'))
+  ok(review.includes('Scope: Nur src/a.mjs.'))
+  ok(review.includes('Abnahme: Tests gruen.'))
+  ok(review.includes('Belege: src/a.mjs:1; {"file":"tests/a.test.mjs","line":2}'))
+  ok(review.includes('Korrektur: Error festlegen.'))
+  ok(stageGoal(mission, 'implement', history).includes('Stufe implement'))
+  eq(stageGoal(mission, 'plan'), 'Feature bauen.\n\nStufe plan: Zerlege den Auftrag in pruefbare Schritte und lege Scope sowie Abnahme fest.')
 })
