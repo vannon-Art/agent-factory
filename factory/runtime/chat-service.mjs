@@ -24,7 +24,7 @@ function failJob(ctx, jobId, message, now) {
 }
 
 export function createChatService({
-  writeContext, settings, skills, client, roles, clock, nextJobId,
+  writeContext, settings, skills, client, roles, clock, nextJobId, evolutionFor = null, keyPool = null,
 } = {}) {
   function createThread({ title, role, workspace } = {}) {
     loadRolePrompt(role, roles)
@@ -66,6 +66,7 @@ export function createChatService({
     })
     ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
     const claimed = ctx.store.claimJob(job.id)
+    const evolution = typeof evolutionFor === 'function' ? evolutionFor(ctx) : null
     if (!claimed) {
       failJob(ctx, job.id, `Chat-Job nicht beanspruchbar: ${job.id}`, clock)
     } else {
@@ -81,6 +82,8 @@ export function createChatService({
           rolesDir: roles,
           now: clock,
           history,
+          evolution,
+          keyPool,
         })
       } catch (error) {
         const stored = ctx.store.getJob(job.id)
@@ -102,6 +105,9 @@ export function createChatService({
       status: reply.status,
       now: clock(),
     })
+    if (typeof evolutionFor === 'function' && finished?.id) {
+      evolutionFor(ctx)?.afterTurn(finished, { jobId: finished.id, state: finished.state })
+    }
     return {
       thread: ctx.store.getThread(thread.id),
       userMessage,

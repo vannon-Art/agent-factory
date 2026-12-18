@@ -16,6 +16,7 @@ export const required = [
   'core.events.thread_events_valid',
   'core.events.thread_envelope_invalid',
   'core.events.create_event_frozen',
+  'core.events.evolution_payloads',
 ]
 
 const envelope = (type, payload, extra = {}) => ({
@@ -37,7 +38,13 @@ test('core.events.catalog_real_only', () => {
   ok(EVENT_TYPES.includes('delivery.applied'))
   ok(EVENT_TYPES.includes('thread.created'))
   ok(EVENT_TYPES.includes('thread.message'))
-  eq(EVENT_TYPES.length, 15)
+  ok(EVENT_TYPES.includes('evolution.routine.queued'))
+  ok(EVENT_TYPES.includes('evolution.routine.completed'))
+  ok(EVENT_TYPES.includes('evolution.routine.failed'))
+  ok(EVENT_TYPES.includes('evolution.block.generated'))
+  ok(EVENT_TYPES.includes('evolution.intent.updated'))
+  ok(EVENT_TYPES.includes('evolution.model.changed'))
+  eq(EVENT_TYPES.length, 21)
   notOk(EVENT_TYPES.includes('relation.confirmed'))
   notOk(EVENT_TYPES.includes('ambient.decor'))
   notOk(EVENT_TYPES.includes('release.gate'))
@@ -147,6 +154,25 @@ test('core.events.thread_envelope_invalid', () => {
   }, { id: 'fix-thread', at: 42 })
   eq(event.threadId, 't-1')
   ok(Object.isFrozen(event))
+})
+
+test('core.events.evolution_payloads', () => {
+  const cases = [
+    ['evolution.routine.queued', { runId: 'run-1', triggerJobId: 'job-1' }],
+    ['evolution.routine.completed', { runId: 'run-1', status: 'complete' }],
+    ['evolution.routine.failed', { runId: 'run-1', code: 'routine_invalid_phase2' }],
+    ['evolution.block.generated', { runId: 'run-1', kind: 'skill', blockId: 'sb-1' }],
+    ['evolution.intent.updated', { intentId: 'intent-1', title: 'Belege' }],
+    ['evolution.model.changed', { providerId: 'evoprov', model: 'test-model' }],
+  ]
+  for (const [type, payload] of cases) {
+    const event = envelope(type, payload)
+    delete event.jobId
+    ok(validateEvent(event).ok, `${type}: ${JSON.stringify(validateEvent(event).errors)}`)
+    const missing = envelope(type, {})
+    delete missing.jobId
+    ok(codes(validateEvent(missing)).includes('payload_field_missing'), type)
+  }
 })
 
 test('core.events.create_event_frozen', () => {

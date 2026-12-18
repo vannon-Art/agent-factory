@@ -1,0 +1,74 @@
+{
+  "mutants": [
+    {
+      "id": "evolution.store.weight_upper_bound_ignored",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "if (!isInt(weight) || weight < 1 || weight > 100) bad('weight muss eine ganze Zahl von 1 bis 100 sein')",
+      "replace": "if (!isInt(weight) || weight < 1 || weight > 1000) bad('weight muss eine ganze Zahl von 1 bis 100 sein')",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.prompt_duplicate_allowed",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "if (sql.getPrompt.get(blockId)) throw new RuntimeError('block_exists', `Prompt-Block existiert bereits: ${blockId}`)",
+      "replace": "if (false) throw new RuntimeError('block_exists', `Prompt-Block existiert bereits: ${blockId}`)",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.prompt_order_reversed",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "'SELECT * FROM prompt_blocks WHERE status = ? ORDER BY weight DESC, created_at ASC, id ASC'",
+      "replace": "'SELECT * FROM prompt_blocks WHERE status = ? ORDER BY weight ASC, created_at ASC, id ASC'",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.run_status_unchecked",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "const status = patch.status === undefined ? current.status : checkStatus(patch.status, RUN_STATUSES, current.status)",
+      "replace": "const status = patch.status === undefined ? current.status : patch.status",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.run_missing_check_removed",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "if (!current) throw new RuntimeError('routine_run_missing', `Routine-Lauf fehlt: ${runId}`)",
+      "replace": "if (false) throw new RuntimeError('routine_run_missing', `Routine-Lauf fehlt: ${runId}`)",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.notes_order_not_reversed",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "return rows.map(toNote).reverse()",
+      "replace": "return rows.map(toNote)",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.intents_order_reversed",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "'SELECT * FROM routine_intents WHERE status = ? ORDER BY weight DESC, id ASC'",
+      "replace": "'SELECT * FROM routine_intents WHERE status = ? ORDER BY weight ASC, id ASC'",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.settings_upsert_ignored",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+      "replace": "ON CONFLICT(key) DO NOTHING",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.list_lowercase_removed",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "const clean = entry.trim().toLowerCase()",
+      "replace": "const clean = entry.trim()",
+      "scope": "runtime/evolution-store.test.mjs"
+    },
+    {
+      "id": "evolution.store.missing_setting_returns_empty",
+      "file": "factory/runtime/evolution-store.mjs",
+      "find": "return row ? row.value : null",
+      "replace": "return row ? row.value : ''",
+      "scope": "runtime/evolution-store.test.mjs"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "mutants": [
+    {
+      "id": "provider-models.agnes30_renamed",
+      "file": "factory/providers/index.json",
+      "find": "\"id\": \"agnes-3.0-flash\",",
+      "replace": "\"id\": \"agnes-3.0-pro\",",
+      "scope": "runtime/provider-models.test.mjs"
+    },
+    {
+      "id": "provider-models.agnes25_renamed",
+      "file": "factory/providers/index.json",
+      "find": "\"id\": \"agnes-2.5-flash\",",
+      "replace": "\"id\": \"agnes-2.5-pro\",",
+      "scope": "runtime/provider-models.test.mjs"
+    },
+    {
+      "id": "provider-models.agnes_default_downgraded",
+      "file": "factory/providers/index.json",
+      "find": "\"defaultModel\": \"agnes-3.0-flash\",",
+      "replace": "\"defaultModel\": \"agnes-2.0-flash\",",
+      "scope": "runtime/provider-models.test.mjs"
+    },
+    {
+      "id": "provider-models.nvidia_lightning_renamed",
+      "file": "factory/providers/index.json",
+      "find": "\"id\": \"nvidia/nemotron-3.5-lightning-30b-a3b\",",
+      "replace": "\"id\": \"nvidia/nemotron-3.5-lightning-30b\",",
+      "scope": "runtime/provider-models.test.mjs"
+    },
+    {
+      "id": "provider-models.nvidia_default_swapped",
+      "file": "factory/providers/index.json",
+      "find": "\"defaultModel\": \"nvidia/nemotron-3.5-super-vl-120b-a12b\",",
+      "replace": "\"defaultModel\": \"nvidia/nemotron-3.5-lightning-30b-a3b\",",
+      "scope": "runtime/provider-models.test.mjs"
+    },
+    {
+      "id": "provider-models.agnes30_context_shrunk",
+      "file": "factory/providers/index.json",
+      "find": "        \"id\": \"agnes-3.0-flash\",\n        \"contextWindow\": 524288,",
+      "replace": "        \"id\": \"agnes-3.0-flash\",\n        \"contextWindow\": 131072,",
+      "scope": "runtime/provider-models.test.mjs"
+    },
+    {
+      "id": "provider-models.agnes30_output_shrunk",
+      "file": "factory/providers/index.json",
+      "find": "        \"id\": \"agnes-3.0-flash\",\n        \"contextWindow\": 524288,\n        \"capabilities\": {\n          \"maxOutputTokens\": 65536,",
+      "replace": "        \"id\": \"agnes-3.0-flash\",\n        \"contextWindow\": 524288,\n        \"capabilities\": {\n          \"maxOutputTokens\": 8192,",
+      "scope": "runtime/provider-models.test.mjs"
+    }
+  ]
+}

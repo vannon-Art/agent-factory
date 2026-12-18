@@ -1,9 +1,9 @@
 // Schema und PRAGMAs der Runtime-Stores. Jede Datei traegt denselben Anker
-// (user_version), damit eine Alt-DB kontrolliert auf Version 2 wandert und
+// (user_version), damit eine Alt-DB kontrolliert auf Version 3 wandert und
 // eine Zukunftsversion laut scheitert, bevor irgendein Schema angelegt wird.
 import { RuntimeError } from './errors.mjs'
 
-export const STORE_SCHEMA_VERSION = 2
+export const STORE_SCHEMA_VERSION = 3
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS jobs (
@@ -56,6 +56,74 @@ CREATE TABLE IF NOT EXISTS thread_messages (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS thread_messages_thread_idx ON thread_messages (thread_id, created_at);
+CREATE TABLE IF NOT EXISTS prompt_blocks (
+  id TEXT PRIMARY KEY,
+  role TEXT NOT NULL,
+  part TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  weight INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'active',
+  source TEXT NOT NULL DEFAULT 'routine',
+  evidence TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS prompt_blocks_role_idx ON prompt_blocks (role, status);
+CREATE TABLE IF NOT EXISTS skill_blocks (
+  id TEXT PRIMARY KEY,
+  skill_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  roles TEXT NOT NULL DEFAULT '',
+  stages TEXT NOT NULL DEFAULT '',
+  weight INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'active',
+  source TEXT NOT NULL DEFAULT 'routine',
+  evidence TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS skill_blocks_skill_idx ON skill_blocks (skill_id, status);
+CREATE TABLE IF NOT EXISTS routine_runs (
+  id TEXT PRIMARY KEY,
+  status TEXT NOT NULL,
+  trigger_job_id TEXT,
+  phase1 TEXT,
+  phase2 TEXT,
+  task TEXT,
+  provider_id TEXT,
+  model TEXT,
+  error TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS routine_notes (
+  id TEXT PRIMARY KEY,
+  run_id TEXT,
+  kind TEXT NOT NULL,
+  content TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS routine_intents (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT '',
+  stage TEXT NOT NULL DEFAULT '',
+  skill_id TEXT NOT NULL DEFAULT '',
+  part TEXT NOT NULL DEFAULT '',
+  weight INTEGER NOT NULL DEFAULT 1,
+  rationale TEXT NOT NULL DEFAULT '',
+  source_run_id TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS runtime_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
 `
 
 function readVersion(db) {
@@ -64,8 +132,8 @@ function readVersion(db) {
 }
 
 // Setzt PRAGMAs, prueft den Anker und legt das Schema idempotent an.
-// Version 0/1 sind frische oder alte Staende; beide werden auf Version 2
-// gehoben, ohne bestehende Daten anzutasten.
+// Version 0/1/2 sind frische oder alte Staende; alle wandern auf Version 3,
+// ohne bestehende Daten anzutasten.
 export function applyStoreSchema(db) {
   if (!db || typeof db.exec !== 'function' || typeof db.prepare !== 'function') {
     throw new RuntimeError('store_invalid', 'Store-Verbindung fehlt')

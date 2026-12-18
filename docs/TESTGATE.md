@@ -1,6 +1,6 @@
 # Testgate — Runner, Pflichtfälle, Mutationen, LOC-Cap, Nachrichten, CI
 
-Stand: 18.12.2026, Branch `sammel` (Basis `origin/sammel` = `44365ba`), M0 Bezug/Register plus F2 Chat/Threads + Leitstand-Spielbühne. Die M0-Ergebnisse stehen in Abschnitt 8; F2-, F1- und Batch-3/4-Läufe sind dort ausdrücklich als Historie geführt. Ein Push oder CI-Lauf für M0 oder F2 ist hier nicht behauptet.
+Stand: 18.12.2026, Branch `sammel` (Basis `origin/sammel` = `961f275`), Phase E1 Evolution-Grundlage plus M0 Bezug/Register und F2 Chat/Threads + Leitstand-Spielbühne. Die E1-Ergebnisse stehen in Abschnitt 8; M0-, F2-, F1- und Batch-3/4-Läufe sind dort ausdrücklich als Historie geführt. Ein Push oder CI-Lauf für E1, M0 oder F2 ist hier nicht behauptet.
 
 ## 1. Test-Runner: `npm test` = `node tests/run.mjs`
 
@@ -48,6 +48,15 @@ Scope-Tabelle aus dem letzten F1-Vollauf (Historie; F2 ergänzt u. a. `runtime/{
 | ui | 6 | 63 |
 
 
+**E1 Evolution-Grundlage — Pflichtfallgruppen (neu):**
+- `tests/runtime/evolution-store.test.mjs` (13 Fälle): Prompt-/Skill-Blöcke getrennt, Validierung, Gewicht 1–100, Sortierung, Duplikat-IDs, Routine-Läufe (Status, Update, neueste zuerst, Limit), Notizen (letzte N chronologisch), Intents (Upsert, Sortierung), Settings (Upsert, Persistenz), Reopen.
+- `tests/runtime/store-schema.test.mjs` (erweitert): Schema v3 mit sechs neuen Tabellen/Indizes, v2→v3-Migration mit Daten, Zukunftsversion.
+- `tests/evolution/prompts.test.mjs`: `splitBasePrompt` (identity/directive/skills/refs), Assembly-Reihenfolge, Budget verwirft niedrig gewichtete Blöcke, Rollen-Wildcard, strukturierte Intents (gleicher Plan bei anderem Goal-Text), kein `{{"Skillinhalt"}}`-Rest, `plan.skillIds`, Validierungsfehler.
+- `tests/skills/learned-blocks.test.mjs`: `composeLearnedSkills` (Gruppierung, Gewicht, Rollen/Stufen), Duplikat-ID `skill_duplicate`, `engine.select` wählt gelernte Skills, Reload, One-Engine-Wächter bleibt grün.
+- `tests/runtime/evolution.test.mjs` (12 Fälle): `afterTurn` queued, `tick` führt Phase 1 + Phase 2 mit getrenntem Kontext aus (Phase 2 ohne Dossier), getrennte Speicherung + Events, gelernter Skill im nächsten Turn, Skill-Block-Pflicht, Phase-1-Fehler sichtbar `failed`, Modellwahl persistiert/validiert/Event, Betrieb ohne Evolution unverändert, Dossier/Anomalien deterministisch, FIFO + Chat-Turn mit Evolution, Phase-2-Fehler schreibt nichts, Dossier enthält Block-Inhalte/Skill-IDs/Provider.
+- `tests/api/evolution.test.mjs`: `GET /api/evolution`, `PUT /api/evolution/model` mit Persistenz/Event, Validierung/Methoden/404, Auth-Wand, deaktivierte Runtime 409, Workspace-Scope, keine Keys in Antworten.
+- `tests/core/events.test.mjs`: 21 Event-Typen inklusive sechs `evolution.*` mit Payload-Validierung.
+
 **F1 Workspace-Fundament — neue und erweiterte Pflichtfallgruppen:**
 - `tests/runtime/workspaces.test.mjs`: Registry (Default, Env `FACTORY_WORKSPACES`, DB-Persistenz, ID-Regex, Pfadschutz, Duplikat/Verschachtelung, readOnly + `confirmWritable`, Limit 24, öffentliche Sicht ohne Host-Pfade, Remove-Schutz), Store-Router (getrennte `runtime.db` + `events.jsonl`, Isolation, unbekannter Kontext, Busy-Guard + Store-Aufräumen, Close/Reopen) und `migrateLegacyData` (einmalig, ohne Überschreiben).
 - `tests/runtime/workspaces-hardening.test.mjs`: Env/DB-Kollisionen (ID, Pfad, Verschachtelung) scheitern laut mit `workspace_env_invalid`; `hasStore(id)` legt keine Verzeichnisse/Dateien an und wird erst nach `context()` true.
@@ -79,7 +88,7 @@ Scope-Tabelle aus dem letzten F1-Vollauf (Historie; F2 ergänzt u. a. `runtime/{
 
 ## 3. Mutations-Gate: `npm run gate:mutation` = `node devtools/gates/mutation-gate.mjs`
 
-- **Manifeste** in `tests/mutation/*.json`: **24 Manifeste, 472 Mutanten** (Stand M0; F1: 20/307; F2 ergänzt `threads.json` mit 20, `ui-threads.json` mit 60, `ui-assets.json` mit 24 und erweitert `core.json` +5, `runtime.json` +41; M0 ergänzt `migration-register.json` mit 13 und `core.json` +2 = 472). F2- und M0-Manifeste:
+- **Manifeste** in `tests/mutation/*.json`: **29 Manifeste, 523 Mutanten** (Stand E1; M0-Historie: 24/472; E1 ergänzt `evolution-store.json` mit 10, `evolution-prompts.json` mit 12, `evolution-routine.json` mit 11, `key-pool.json` mit 11, `provider-models.json` mit 7 = 523; `runtime.json` Versionskonstante auf 3 gehärtet). E1-Mutanten:
 
 | Manifest | Schwerpunkt F2 |
 |---|---|
@@ -140,7 +149,23 @@ Arbeitsbranch ist **`sammel`** (Basis `origin/sammel` = `44365ba`; F2 und M0 auf
 
 ## 8. Beobachtete Ergebnisse
 
-### M0-Ergebnisse (18.12.2026, Basis `44365ba`, M0-Änderungen)
+### E1-Ergebnisse (18.12.2026, Basis `961f275`, E1-Änderungen)
+
+| Befehl | Exit | Ergebnis |
+|---|---|---|
+| `node tests/run.mjs --json` | 0 | **71 Dateien, 781 Fälle, 781 bestanden, 0 gescheitert** (`.freebuff/context/e1-provider-tests.json`) |
+| `node devtools/gates/migration-register-gate.mjs` | 0 | `GATE gruen` — 1035 Pfade, Anker unverändert |
+| `node devtools/gates/loc-cap.mjs` | 0 | `85 Produktdateien, 110 Werkzeug-/Testdateien, 0 Legacy` |
+| `npm run build:ui` | 0 | grün (Bundle 282,56 kB JS, gzip 86,45 kB) |
+| `mutation-gate --only evolution.store` | 0 | **10/10 getötet**, 0 überlebt/ungültig/Fehler (Report `.freebuff/context/mutation-e1-a.json`) |
+| `mutation-gate --only evolution-prompts` | 0 | **12/12 getötet** (Report `.freebuff/context/mutation-e1-b.json`) |
+| `mutation-gate --only evolution-routine` | 0 | **11/11 getötet** (Report `.freebuff/context/mutation-e1-c.json`) |
+| `mutation-gate --only key-pool.` / `provider-models.` | 0 | 5/5 bzw. 7/7 getötet; Routing-/Service-/Routine-Mutanten einzeln 6/6 getötet (Teilbelege) |
+| voller Mutationslauf nach E1 | `node devtools/gates/mutation-gate.mjs --report .freebuff/context/mutation-e1-full.json` | **523/523 getötet**, 0 überlebt/ungültig/Fehler, Exit 0 (Report `.freebuff/context/mutation-e1-full.json`) |
+
+**E1 Rot→Grün→Prüfung (ehrlich).** Die drei Bau-Scopes liefen zuerst rot (fehlende Module/Tabellen/Version 2 statt 3: `.freebuff/context/e1-a-red.json`, `e1-b-red.json`, `e1-c-red.json`) und danach grün (`.freebuff/context/e1-a-green.json`, `e1-b-green.json`, `e1-c-green.json`, `e1-tests-full.json`). Der Lead schloss danach zwei Lücken: Dossier trägt Block-Inhalte, Skill-IDs und Provider; Chat-Turns nutzen bei aktiver Evolution denselben Prompt-Assembler und gelernte Skills. Neue Pflichtfälle decken FIFO, Chat-Einreihung, atomaren Phase-2-Fehlerpfad und Dossier-Inhalte ab. Die Doku ist Teil desselben Commits (kein eigener Doku-Commit).
+
+### M0-Ergebnisse (18.12.2026, Basis `44365ba`, M0-Änderungen; Historie)
 
 | Befehl | Exit | Ergebnis |
 |---|---|---|
@@ -187,4 +212,4 @@ Arbeitsbranch ist **`sammel`** (Basis `origin/sammel` = `44365ba`; F2 und M0 auf
 
 - 42 Dateien/477 Fälle; `loc-cap` 47/70; 12 Manifeste/195 Mutanten, 195/195 getötet (Report `mutation-20261216T221308Z.json`); Build 21 Module; historischer echter Provider-Lauf über `factory/cli/mission.mjs` (Mission `done`, 7 Stufen, Provider `nvidia`, ein Deliverable, angewendet in getrenntes Ziel; secret-freie Summary; kein aktueller F1-Beleg).
 
-**Nicht nachgewiesen (bewusst offen für M0/F2):** ein CI-Lauf für M0 oder F2; die Durchsetzung des Feldes `independence` im Contract-Validator (M3); `0 open` im Migrationsregister (M8); ein echter Provider-/Modellaufruf (die Keys-Datei für echte End-to-End-Abnahmen steht aus; der Real-Mission-E2E nutzt ein deterministisches Fake-LLM nur als Modellersatz); Browser-/Produktionsbetrieb außerhalb des Headless-Chromium-/Preview-Laufs; Graph (F3), Git-Werkzeuge (F4), Issue-Pipeline (F5), Branch-Management (F6); Workspace-Verwaltung in der UI; Router mit RPM-/Budget-/Parallelitätssteuerung (Modell-Diversität für Reviews ist als Pool-Rollentrennung vorhanden); Nemotron/Agnes für Tests; vollständige ARTSTYLE-Doku; Owner-/Mandantentrennung; Worker-Parallelität; `?token=`-Entfernung; Altlasten wie `flow:*`, ungenutztes `sharp` und fehlendes `prepare` (`mobile-rebuild-clean` ist entfernt). Die Entfernung des externen Original-Repos `vannon091118/agent-factory` ist ein offener Post-Rebuild-Schritt, sobald das Rebuild feature-complete ist.
+**Nicht nachgewiesen (bewusst offen für M0/F2):** ein CI-Lauf für M0 oder F2; die Durchsetzung des Feldes `independence` im Contract-Validator (M3); `0 open` im Migrationsregister (M8); ein echter Provider-/Modellaufruf (die Keys-Datei für echte End-to-End-Abnahmen steht aus; der Real-Mission-E2E nutzt ein deterministisches Fake-LLM nur als Modellersatz); Browser-/Produktionsbetrieb außerhalb des Headless-Chromium-/Preview-Laufs; Graph (F3), Git-Werkzeuge (F4), Issue-Pipeline (F5), Branch-Management (F6); Workspace-Verwaltung in der UI; Router mit RPM-/Budgetsteuerung (Modell-Diversität für Reviews als Pool-Rollentrennung und Worker-Parallelität mit getrennten Key-Leases über `key-pool.mjs`/`config.workers` sind vorhanden); echte Provider-Läufe mit Nemotron 120VL/Lightning und Agnes 3.0/2.5 Flash (Katalog und Fake-LLM-Tests vorhanden, Keys-Datei steht aus); vollständige ARTSTYLE-Doku; Owner-/Mandantentrennung; `?token=`-Entfernung; Altlasten wie `flow:*`, ungenutztes `sharp` und fehlendes `prepare` (`mobile-rebuild-clean` ist entfernt). Die Entfernung des externen Original-Repos `vannon091118/agent-factory` ist ein offener Post-Rebuild-Schritt, sobald das Rebuild feature-complete ist.

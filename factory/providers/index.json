@@ -10,7 +10,11 @@
         "contextWindow": 131072,
         "capabilities": {
           "supportsThinking": true,
-          "reasoningEfforts": ["none", "low", "high"]
+          "reasoningEfforts": [
+            "none",
+            "low",
+            "high"
+          ]
         }
       },
       {
@@ -35,7 +39,7 @@
     "free": true,
     "docs": "https://build.nvidia.com",
     "keyUrl": "https://build.nvidia.com/explore/discover",
-    "notes": "Free Endpoint, ca. 40 RPM. /models kann oeffentlich antworten; der Chat-Call entscheidet.",
+    "notes": "Free Endpoint, ca. 40 RPM. Empfohlene Modelle: nvidia/nemotron-3.5-super-vl-120b-a12b (120VL, 131K Kontext) und nvidia/nemotron-3.5-lightning-30b-a3b (Lightning, 1M Kontext). /models kann oeffentlich antworten; der Chat-Call entscheidet.",
     "capabilities": {
       "profileVersion": 1,
       "updatedAt": "2026-12-05T00:00:00.000Z",
@@ -65,34 +69,23 @@
     "id": "agnes",
     "name": "Agnes AI",
     "baseUrl": "https://apihub.agnes-ai.com/v1",
-    "defaultModel": "agnes-2.5-flash",
+    "defaultModel": "agnes-3.0-flash",
     "models": [
+      {
+        "id": "agnes-3.0-flash",
+        "contextWindow": 524288,
+        "capabilities": {
+          "maxOutputTokens": 65536,
+          "outputReservation": 65536,
+          "supportsThinking": true
+        }
+      },
       {
         "id": "agnes-2.5-flash",
         "contextWindow": 524288,
         "capabilities": {
           "maxOutputTokens": 65536,
           "outputReservation": 65536
-        }
-      },
-      {
-        "id": "agnes-2.0-flash",
-        "contextWindow": 262144,
-        "capabilities": {
-          "maxOutputTokens": 8192,
-          "outputReservation": 8192,
-          "trust": "unknown",
-          "source": "conservative-model-fallback"
-        }
-      },
-      {
-        "id": "agnes-1.5-flash",
-        "contextWindow": 262144,
-        "capabilities": {
-          "maxOutputTokens": 8192,
-          "outputReservation": 8192,
-          "trust": "unknown",
-          "source": "conservative-model-fallback"
         }
       }
     ],
@@ -108,7 +101,7 @@
     "free": true,
     "docs": "https://wiki.agnes-ai.com/en/docs/faqs",
     "keyUrl": "https://platform.agnes-ai.com",
-    "notes": "Free/default: dynamisches RPM-Limit (public 30, real ~20), 512K Kontext und 65.5K Output bei agnes-2.5-flash. Flash-only: nur IDs im Muster agnes-<version>-flash sind Katalog-, Pool- und Battle-Pin-faehig; Pro-/Non-Flash-IDs werden abgelehnt. Bis zu zehn Keys pro Provider, kommagetrennt in AGNES_API_KEY (fuenf passen in einen Slot); AGNES_API_KEY_2 ist ein zweiter Slot fuer denselben Pool.",
+    "notes": "Free/default: agnes-3.0-flash (512K Kontext, 65.536 Output, Tool-Calls, Thinking) und agnes-2.5-flash (512K Kontext, 65.536 Output). Flash-only: nur IDs im Muster agnes-<version>-flash sind Katalog-, Pool- und Battle-Pin-faehig; Pro-/Non-Flash-IDs werden abgelehnt. Bis zu zehn Keys pro Provider, kommagetrennt in AGNES_API_KEY (fuenf passen in einen Slot); AGNES_API_KEY_2 ist ein zweiter Slot fuer denselben Pool.",
     "capabilities": {
       "profileVersion": 1,
       "updatedAt": "2026-12-05T00:00:00.000Z",

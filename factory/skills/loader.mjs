@@ -127,7 +127,7 @@ export function resolveSkill(registry, ref) {
  * Baut die Registry: alle Markdown-Skills + Rollen-Trigger + Builtins.
  * Doppelte IDs und Rollen-Referenzen auf fehlende Skills sind Fehler.
  */
-export function loadLibrary({ libraryDir = 'factory/skill', rolesDir = 'factory/roles', builtins = [] } = {}) {
+export function loadLibrary({ libraryDir = 'factory/skill', rolesDir = 'factory/roles', builtins = [], learned = [] } = {}) {
   if (!Array.isArray(builtins)) throw new SkillError('builtins muss ein Array sein', 'builtins_invalid')
   const files = walkMarkdown(libraryDir)
   const roleInfo = parseRoleRefs(rolesDir)
@@ -156,6 +156,19 @@ export function loadLibrary({ libraryDir = 'factory/skill', rolesDir = 'factory/
     }
     byId.set(skill.id, skill)
     origin.set(skill.id, 'builtin')
+  }
+
+  if (!Array.isArray(learned)) throw new SkillError('learned muss ein Array sein', 'skill_list_invalid')
+  for (const entry of learned) {
+    const skill = normalizeSkill(entry)
+    if (skill.source !== 'learned') {
+      throw new SkillError(`Gelernter Skill ${skill.id}: Quelle muss learned sein`, 'skill_source_invalid')
+    }
+    if (byId.has(skill.id)) {
+      throw new SkillError(`Skill doppelt definiert: ${skill.id} (${origin.get(skill.id)} und learned)`, 'skill_duplicate')
+    }
+    byId.set(skill.id, skill)
+    origin.set(skill.id, 'learned')
   }
 
   if (!roleInfo.unavailable) {

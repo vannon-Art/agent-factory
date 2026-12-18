@@ -19,6 +19,8 @@ import { RuntimeError } from './errors.mjs'
 import { applyTargetStatus, assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
 import { createWorkspaceGateway } from './service-workspaces.mjs'
 import { createChatService } from './chat-service.mjs'
+import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
+import { createKeyPool } from './key-pool.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const MAX_GENERATIONS = 3
@@ -41,6 +43,7 @@ export function createRuntime({
   provider,
   model,
   applyDir,
+  evolution = null,
 } = {}) {
   const roles = rolesDir || DEFAULT_ROLES_DIR
   const clock = typeof now === 'function' ? now : () => now
@@ -70,6 +73,11 @@ export function createRuntime({
     timeoutMs: budgets.requestTimeoutMs ?? config.requestTimeoutMs ?? 120000,
     knownRoles: listRoles(roles),
   }
+  const keyPool = createKeyPool()
+  const evolutionHub = evolution ? createEvolutionHub({
+    config: evolution === true ? {} : evolution, skillEngine: skills, llm: client, settings,
+    providers: providerList, env, root: rootDir, getValues, now: clock, readContext, writeContext, keyPool,
+  }) : null
   let sequence = 0
   const nextJobId = () => {
     sequence += 1
@@ -95,7 +103,6 @@ export function createRuntime({
     if (!cleanGoal) throw new RuntimeError('bad_request', message)
     return cleanGoal
   }
-
   function submitJob({ role, goal, missionId = null, stage = null, workspace: workspaceId } = {}) {
     const cleanGoal = checkGoal(goal, 'Auftrag braucht ein nicht-leeres Ziel')
     try {
@@ -121,7 +128,6 @@ export function createRuntime({
     ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
     return job
   }
-
   function storeMission(ctx, cleanGoal) {
     const draft = initialMission({ id: `mission-${clock().toString(36)}-${randomUUID().slice(0, 6)}`, goal: cleanGoal })
     const stored = ctx.store.createMission({ id: draft.id, goal: draft.goal, now: clock() })
@@ -187,16 +193,10 @@ export function createRuntime({
     let ctx = null
     let job = null
     if (multi) {
-      const candidates = workspaceId === undefined || workspaceId === null
-        ? gateway.all()
-        : [gateway.resolve(workspaceId)]
+      const candidates = workspaceId === undefined || workspaceId === null ? gateway.all() : [gateway.resolve(workspaceId)]
       for (const candidate of candidates) {
         const next = candidate.store.claimNextJob({ now: clock() })
-        if (next) {
-          ctx = candidate
-          job = next
-          break
-        }
+        if (next) { ctx = candidate; job = next; break }
       }
     } else {
       ctx = readContext(workspaceId)
@@ -206,21 +206,34 @@ export function createRuntime({
     const outcome = await runTurn({
       job, settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace,
       skillEngine: skills, llm: client, rolesDir: roles, now: clock,
+      evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool,
     })
     const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS
     const loopStopped = continuable && stopRepeatedLoop(job, ctx)
     advanceForMission(job, outcome, ctx)
     const missionFailed = Boolean(job.missionId) && ctx.store.getMission(job.missionId)?.state === 'failed'
     if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)
+    if (evolutionHub) evolutionHub.get(ctx).afterTurn(job, outcome)
     return outcome
   }
 
-  async function tick({ max = 50, workspace: workspaceId } = {}) {
+  async function tick({ max = 50, workspace: workspaceId, concurrency } = {}) {
     const outcomes = []
-    for (let index = 0; index < max; index += 1) {
-      const outcome = await runNext({ workspace: workspaceId })
-      if (!outcome) break
-      outcomes.push(outcome)
+    const configured = Number.isInteger(config.workers) && config.workers > 1 ? Math.min(config.workers, 16) : 1
+    const limit = Number.isInteger(concurrency) && concurrency > 0 ? Math.min(concurrency, 16) : configured
+    let started = 0
+    const worker = async () => {
+      while (started < max) {
+        started += 1
+        const outcome = await runNext({ workspace: workspaceId })
+        if (!outcome) { started -= 1; break }
+        outcomes.push(outcome)
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(limit, max) }, () => worker()))
+    if (evolutionHub) {
+      const contexts = multi && workspaceId !== undefined && workspaceId !== null ? [gateway.resolve(workspaceId)] : (multi ? gateway.all() : [readContext(workspaceId)])
+      await evolutionHub.drain(contexts)
     }
     return outcomes
   }
@@ -229,7 +242,6 @@ export function createRuntime({
     if (!ctx) return null
     return ctx.store.listJobs().find((entry) => entry.deliverable && entry.deliverable.id === id) || null
   }
-
   function applyDeliverable(id, { workspace: workspaceId } = {}) {
     let ctx
     let job
@@ -261,7 +273,10 @@ export function createRuntime({
     return { ready: applyTargetStatus(ctx.targetDir).ready }
   }
 
-  const chat = createChatService({ writeContext, settings, skills, client, roles, clock, nextJobId })
+  const chat = createChatService({
+    writeContext, settings, skills, client, roles, clock, nextJobId,
+    evolutionFor: evolutionHub ? (ctx) => evolutionHub.get(ctx) : null, keyPool,
+  })
 
   return {
     store: st,
@@ -277,6 +292,7 @@ export function createRuntime({
     tick,
     applyDeliverable,
     applyStatus,
+    ...evolutionApi(evolutionHub),
     createThread: chat.createThread,
     postMessage: chat.postMessage,
   }

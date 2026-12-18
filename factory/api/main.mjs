@@ -50,6 +50,7 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
     root,
     applyDir,
     rolesDir: path.join(root, 'factory', 'roles'),
+    evolution: true,
   })
   const auth = createAuthWall({ token: env.FACTORY_AUTH_TOKEN, host: config.host })
   const api = createApiServer({ runtime, auth, staticDir: path.join(root, 'factory', 'ui-dist') })

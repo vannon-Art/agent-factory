@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { RuntimeError } from './errors.mjs'
 import { applyStoreSchema } from './store-schema.mjs'
 import { createThreadStore } from './thread-store.mjs'
+import { createEvolutionStore } from './evolution-store.mjs'
 
 const isInt = (value) => typeof value === 'number' && Number.isInteger(value)
 const isText = (value) => typeof value === 'string' && value.trim().length > 0
@@ -64,6 +65,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
   applyStoreSchema(db)
   const clock = (value) => (isInt(value) ? value : now())
   const threads = createThreadStore({ db, clock })
+  const evolution = createEvolutionStore({ db, clock })
   const sql = {
     getJob: db.prepare('SELECT * FROM jobs WHERE id = ?'),
     insertJob: db.prepare(`INSERT INTO jobs (id, state, role, goal, mission_id, stage, exit, result, deliverable,
@@ -189,6 +191,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     createMission, getMission, listMissions, updateMission,
     setSkillProgress, listSkillProgress,
     ...threads,
+    ...evolution,
     close: () => db.close(),
   }
 }

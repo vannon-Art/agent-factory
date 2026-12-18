@@ -15,6 +15,7 @@ export const required = [
   'runtime.store_schema.future_version_rejected',
   'runtime.store_schema.legacy_migrated',
   'runtime.store_schema.v1_migrated',
+  'runtime.store_schema.v2_migrated',
 ]
 
 const LEGACY_SCHEMA = `
@@ -42,7 +43,7 @@ function tempFile(label) {
 }
 
 test('runtime.store_schema.pragmas_and_version', () => {
-  eq(STORE_SCHEMA_VERSION, 2)
+  eq(STORE_SCHEMA_VERSION, 3)
   const { dir, file } = tempFile('pragmas')
   const db = new DatabaseSync(file)
   try {
@@ -53,15 +54,21 @@ test('runtime.store_schema.pragmas_and_version', () => {
     eq(pragma(db, 'foreign_keys').foreign_keys, 1)
     eq(pragma(db, 'busy_timeout').timeout, 5000)
     eq(pragma(db, 'wal_autocheckpoint').wal_autocheckpoint, 512)
-    eq(pragma(db, 'user_version').user_version, 2)
+    eq(pragma(db, 'user_version').user_version, 3)
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map((row) => row.name)
-    for (const name of ['jobs', 'missions', 'skill_progress', 'threads', 'thread_messages']) {
+    for (const name of [
+      'jobs', 'missions', 'skill_progress', 'threads', 'thread_messages',
+      'prompt_blocks', 'skill_blocks', 'routine_runs', 'routine_notes', 'routine_intents', 'runtime_settings',
+    ]) {
       ok(tables.includes(name), `Tabelle ${name} fehlt`)
     }
     const index = db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='jobs_state_idx'").get()
     ok(index, 'Index jobs_state_idx fehlt')
     const threadIndex = db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name='thread_messages_thread_idx'").get()
     ok(threadIndex, 'Index thread_messages_thread_idx fehlt')
+    for (const name of ['prompt_blocks_role_idx', 'skill_blocks_skill_idx']) {
+      ok(db.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name=?").get(name), `Index ${name} fehlt`)
+    }
   } finally {
     db.close()
     fs.rmSync(dir, { recursive: true, force: true })
@@ -121,7 +128,7 @@ test('runtime.store_schema.future_version_rejected', () => {
     try {
       eq(pragma(check, 'user_version').user_version, 99)
       const tables = check.prepare(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('jobs','missions','skill_progress','threads','thread_messages')",
+        "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('jobs','missions','skill_progress','threads','thread_messages','prompt_blocks','skill_blocks','routine_runs','routine_notes','routine_intents','runtime_settings')",
       ).all()
       eq(tables.length, 0)
     } finally {
@@ -165,9 +172,9 @@ test('runtime.store_schema.legacy_migrated', () => {
     }
     const raw = new DatabaseSync(file)
     try {
-      eq(pragma(raw, 'user_version').user_version, 2)
-      const tables = raw.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('threads','thread_messages')").all()
-      eq(tables.length, 2)
+      eq(pragma(raw, 'user_version').user_version, 3)
+      const tables = raw.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('threads','thread_messages','prompt_blocks','skill_blocks','routine_runs','routine_notes','routine_intents','runtime_settings')").all()
+      eq(tables.length, 8)
     } finally {
       raw.close()
     }
@@ -198,7 +205,52 @@ test('runtime.store_schema.v1_migrated', () => {
     }
     const raw = new DatabaseSync(file)
     try {
-      eq(pragma(raw, 'user_version').user_version, 2)
+      eq(pragma(raw, 'user_version').user_version, 3)
+    } finally {
+      raw.close()
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('runtime.store_schema.v2_migrated', () => {
+  const { dir, file } = tempFile('v2')
+  try {
+    const legacy = new DatabaseSync(file)
+    legacy.exec(LEGACY_SCHEMA)
+    legacy.exec(`
+      CREATE TABLE threads (id TEXT PRIMARY KEY, title TEXT NOT NULL, role TEXT NOT NULL,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+      CREATE TABLE thread_messages (id TEXT PRIMARY KEY, thread_id TEXT NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+        author TEXT NOT NULL, role TEXT NOT NULL, text TEXT NOT NULL, job_id TEXT, status TEXT NOT NULL DEFAULT 'ok',
+        created_at INTEGER NOT NULL);
+      CREATE INDEX thread_messages_thread_idx ON thread_messages (thread_id, created_at);
+      PRAGMA user_version = 2;
+      INSERT INTO jobs (id, state, role, goal, mission_id, stage, exit, result, deliverable,
+        replaces_job_id, generation, created_at, updated_at)
+      VALUES ('v2-job', 'complete', 'editor', 'V2-Job', NULL, NULL, 0, '{"ok":true}', NULL, NULL, 1, 1000, 1100);
+      INSERT INTO skill_progress (role, skill_id, xp, level, updated_at)
+      VALUES ('editor', 'diff-guard', 40, 2, 1100);
+      INSERT INTO threads (id, title, role, created_at, updated_at) VALUES ('t-v2', 'Altthread', 'editor', 1000, 1100);
+      INSERT INTO thread_messages (id, thread_id, author, role, text, job_id, status, created_at)
+      VALUES ('m-v2', 't-v2', 'user', 'user', 'Hallo', NULL, 'ok', 1100);`)
+    legacy.close()
+    const store = createStore({ file, now: () => 7000 })
+    try {
+      eq(store.getJob('v2-job').goal, 'V2-Job')
+      eq(store.getJob('v2-job').result, { ok: true })
+      eq(store.listSkillProgress('editor'), [{ role: 'editor', skillId: 'diff-guard', xp: 40, level: 2 }])
+      eq(store.listThreads().map((entry) => entry.id), ['t-v2'])
+      eq(store.listMessages('t-v2').map((entry) => entry.text), ['Hallo'])
+      const block = store.createPromptBlock({ role: 'editor', part: 'guidance', title: 'Neu', body: 'Nach Migration' })
+      eq(store.listPromptBlocks().map((entry) => entry.id), [block.id])
+    } finally {
+      store.close()
+    }
+    const raw = new DatabaseSync(file)
+    try {
+      eq(pragma(raw, 'user_version').user_version, 3)
     } finally {
       raw.close()
     }

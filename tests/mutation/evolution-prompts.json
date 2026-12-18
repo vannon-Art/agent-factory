@@ -1,0 +1,88 @@
+{
+  "mutants": [
+    {
+      "id": "evolution-prompts.prompt_block_role_filter_ignored",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "    if (blockRole !== '*' && blockRole !== role) continue",
+      "replace": "    if (false) continue",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.intent_role_mismatch_ignored",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "    if (iRole && iRole !== role) continue",
+      "replace": "    if (false) continue",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.block_budget_ignored",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "    if (chosenBlocks.length === 0 || used + 2 + blockText.length <= budgetChars) {",
+      "replace": "    if (true) {",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.refs_key_misclassified",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "    if (body.startsWith('SKILLS:')) key = 'refs'",
+      "replace": "    if (body.startsWith('SKILLS:')) key = 'identity'",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.intent_skill_score_dropped",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "      1 + (iRole && iRole === role ? 2 : 0) + (iStage && iStage === stage ? 2 : 0) + (iSkill && selectedIds.has(iSkill) ? 3 : 0)",
+      "replace": "      1 + (iRole && iRole === role ? 2 : 0) + (iStage && iStage === stage ? 2 : 0)",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.retired_block_not_filtered",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "    const status = block.status ?? 'active'\n    if (status !== 'active') continue",
+      "replace": "    const status = block.status ?? 'active'\n    if (false) continue",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.draft_weight_range_ignored",
+      "file": "factory/evolution/blocks.mjs",
+      "find": "  if (!Number.isInteger(weight) || weight < 1 || weight > 10) {",
+      "replace": "  if (false) {",
+      "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.learned_retired_not_filtered",
+      "file": "factory/skills/blocks.mjs",
+      "find": "  if (status === 'retired') return null",
+      "replace": "  if (false) return null",
+      "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.learned_weight_order_reversed",
+      "file": "factory/skills/blocks.mjs",
+      "find": "    const ordered = groups.get(skillId).slice().sort((a, b) => b.weight - a.weight || compareId(a.id, b.id))",
+      "replace": "    const ordered = groups.get(skillId).slice().sort((a, b) => a.weight - b.weight || compareId(a.id, b.id))",
+      "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.loader_learned_duplicate_ignored",
+      "file": "factory/skills/loader.mjs",
+      "find": "    if (byId.has(skill.id)) {\n      throw new SkillError(`Skill doppelt definiert: ${skill.id} (${origin.get(skill.id)} und learned)`, 'skill_duplicate')\n    }",
+      "replace": "    if (false) {\n      throw new SkillError(`Skill doppelt definiert: ${skill.id} (${origin.get(skill.id)} und learned)`, 'skill_duplicate')\n    }",
+      "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.select_learned_duplicate_ignored",
+      "file": "factory/skills/select.mjs",
+      "find": "    if (known.has(skill.id)) throw new SkillError(`Skill doppelt definiert: ${skill.id}`, 'skill_duplicate')",
+      "replace": "    if (false) throw new SkillError(`Skill doppelt definiert: ${skill.id}`, 'skill_duplicate')",
+      "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.engine_learned_provider_ignored",
+      "file": "factory/skills/index.mjs",
+      "find": "    get learned() {\n      return resolveLearned()\n    },",
+      "replace": "    get learned() {\n      return []\n    },",
+      "scope": "skills/learned-blocks.test.mjs"
+    }
+  ]
+}

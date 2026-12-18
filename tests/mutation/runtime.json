@@ -416,7 +416,7 @@
     {
       "id": "f2.backend.schema.version_constant",
       "file": "factory/runtime/store-schema.mjs",
-      "find": "export const STORE_SCHEMA_VERSION = 2",
+      "find": "export const STORE_SCHEMA_VERSION = 3",
       "replace": "export const STORE_SCHEMA_VERSION = 1",
       "scope": "runtime/store-schema.test.mjs"
     },
@@ -682,8 +682,8 @@
     {
       "id": "f2.backend.turn.history_not_passed",
       "file": "factory/runtime/turn.mjs",
-      "find": "const messages = buildMessages({ rolePrompt, goal: job.goal, selected, history })",
-      "replace": "const messages = buildMessages({ rolePrompt, goal: job.goal, selected })",
+      "find": "const messages = buildMessages({ rolePrompt: promptText, goal: job.goal, selected: promptPlan ? [] : selected, history })",
+      "replace": "const messages = buildMessages({ rolePrompt: promptText, goal: job.goal, selected: promptPlan ? [] : selected })",
       "scope": "runtime/chat.test.mjs"
     },
     {

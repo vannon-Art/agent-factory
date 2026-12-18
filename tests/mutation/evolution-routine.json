@@ -1,0 +1,81 @@
+{
+  "mutants": [
+    {
+      "id": "evolution-routine.skill_block_requirement_ignored",
+      "file": "factory/evolution/routine.mjs",
+      "find": "  if (rawSkill.length < 1) throw routineError('routine_invalid_phase2', 'Phase 2: mindestens ein skillBlock ist Pflicht.')",
+      "replace": "  if (false) throw routineError('routine_invalid_phase2', 'Phase 2: mindestens ein skillBlock ist Pflicht.')",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.phase2_leaks_dossier",
+      "file": "factory/evolution/routine.mjs",
+      "find": "      { role: 'user', content: JSON.stringify({ mode: 'phase2', task: phase1.task, inventory: inventoryOf(store, evolution) }) },",
+      "replace": "      { role: 'user', content: JSON.stringify({ mode: 'phase2', task: phase1.task, inventory: inventoryOf(store, evolution), dossier }) },",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.loop_guard_anomaly_ignored",
+      "file": "factory/evolution/evidence.mjs",
+      "find": "    if (job.loopGuard) add('loop_guard', 'high', subject, 'Loop-Guard hat die Kette gestoppt.')",
+      "replace": "    if (false) add('loop_guard', 'high', subject, 'Loop-Guard hat die Kette gestoppt.')",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.missing_evidence_anomaly_ignored",
+      "file": "factory/evolution/evidence.mjs",
+      "find": "      if (contract.evidenceCount === 0) add('missing_evidence', 'medium', subject, 'Abschluss ohne Beleg.')",
+      "replace": "      if (false) add('missing_evidence', 'medium', subject, 'Abschluss ohne Beleg.')",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.model_validation_ignored",
+      "file": "factory/evolution/service.mjs",
+      "find": "    if (!modelIds(provider).includes(wantedModel)) {",
+      "replace": "    if (false) {",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.config_source_always_auto",
+      "file": "factory/evolution/service.mjs",
+      "find": "    const source = sProvider || sModel ? 'settings' : (eProvider || eModel ? 'env' : 'auto')",
+      "replace": "    const source = 'auto'",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.after_turn_not_queued",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (evolutionHub) evolutionHub.get(ctx).afterTurn(job, outcome)",
+      "replace": "    if (false) evolutionHub.get(ctx).afterTurn(job, outcome)",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.learned_skills_not_selected",
+      "file": "factory/runtime/turn.mjs",
+      "find": "    evolution ? { learned: evolution.learnedSkills() } : undefined,",
+      "replace": "    undefined,",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.disabled_guard_removed",
+      "file": "factory/evolution/service.mjs",
+      "find": "      if (!hub) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')",
+      "replace": "      if (false) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')",
+      "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.api_disabled_snapshot_leaks",
+      "file": "factory/api/evolution.mjs",
+      "find": "    if (!snapshot) throw new HttpError(409, 'Evolution-Routine ist nicht aktiv', 'evolution_disabled')",
+      "replace": "    if (false) throw new HttpError(409, 'Evolution-Routine ist nicht aktiv', 'evolution_disabled')",
+      "scope": "api/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.event_type_removed",
+      "file": "factory/core/events.mjs",
+      "find": "  'evolution.model.changed': { job: false, fields: ['providerId', 'model'] },\n",
+      "replace": "",
+      "scope": "core/events.test.mjs"
+    }
+  ]
+}

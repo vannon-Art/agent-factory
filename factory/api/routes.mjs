@@ -7,6 +7,7 @@ import { missionErrorToHttp, missionView, missionsView, parseMissionInput } from
 import { handleThreads, threadsView } from './threads.mjs'
 import { agentsOf, decodeSegment, deliverablesOf, jobInput, runtimeErrorToHttp, withApplied } from './route-helpers.mjs'
 import { handleWorkspaces, hasWorkspaceRouter, parseBodyWorkspace, resolveWorkspaceContext, tagWorkspace, workspaceParam } from './workspaces.mjs'
+import { handleEvolution } from './evolution.mjs'
 
 export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
@@ -203,6 +204,10 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       const ctx = ctxFor(workspaceParam(url))
       const after = parseAfter(url.searchParams.get('after'))
       openSse({ req, res, eventLog: ctx.eventLog, after })
+      return
+    }
+    if (resource === 'evolution' && parts.length >= 2 && parts.length <= 4) {
+      await handleEvolution({ req, res, url, runtime, ctxFor, id, sub })
       return
     }
     if (extra !== undefined && resource !== undefined) throw new HttpError(404, 'nicht gefunden', 'not_found')

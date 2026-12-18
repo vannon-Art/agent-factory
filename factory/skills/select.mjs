@@ -1,7 +1,7 @@
 // EIN Matcher: waehlt aus der Registry deterministisch hoechstens drei Skills
 // fuer einen Auftrag. Rollentreffer wiegen schwerer als Stufentreffer, jeder
 // passende Stichworttreffer zaehlt einmal; Gleichstand entscheidet die ID.
-import { SkillError } from './model.mjs'
+import { SkillError, normalizeSkill } from './model.mjs'
 
 export const MAX_SELECTED_SKILLS = 3
 
@@ -27,8 +27,21 @@ export function selectSkills(registry, context = {}, options = {}) {
     throw new SkillError(`max muss eine ganze Zahl >= 1 sein: ${requestedMax}`, 'select_max_invalid')
   }
   const limit = Math.min(max, MAX_SELECTED_SKILLS)
+  const learned = options?.learned ?? []
+  if (!Array.isArray(learned)) throw new SkillError('learned muss ein Array sein', 'skill_list_invalid')
+  const all = registry.list().slice()
+  const known = new Set(all.map((skill) => skill.id))
+  for (const entry of learned) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+      throw new SkillError('Gelernter Skill ist kein Objekt', 'skill_invalid')
+    }
+    const skill = normalizeSkill(entry)
+    if (known.has(skill.id)) throw new SkillError(`Skill doppelt definiert: ${skill.id}`, 'skill_duplicate')
+    known.add(skill.id)
+    all.push(skill)
+  }
   const picked = []
-  for (const skill of registry.list()) {
+  for (const skill of all) {
     let score = 0
     const reasons = []
     if (role && skill.triggers.roles.includes(role)) {

@@ -111,7 +111,7 @@ async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, t
 // Fuehrt die Werkzeugschleife ueber Route, Keys und Pool-Failover. Jede
 // versuchte Route erzeugt genau ein provider.resolved mit ihren Key-Slots;
 // attempts sammelt nur Slot-Name, Code und Status, niemals Key-Werte.
-export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, timeoutMs, jobId, eventLog, ctx }) {
+export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, timeoutMs, jobId, eventLog, ctx, keyPool = null }) {
   for (let routeIndex = 0; routeIndex < routes.length; routeIndex += 1) {
     const route = routes[routeIndex]
     const candidates = candidatesOf(route)
@@ -122,6 +122,44 @@ export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, ti
         keyName: keyLabel(candidates[0]), keyNames: candidates.map(keyLabel),
       },
     })
+    if (keyPool) {
+      const keyed = Array.isArray(route.keys) && route.keys.length > 0
+      if (!keyed) {
+        const candidate = candidates[0]
+        ctx.provider = providerMeta(route, candidate)
+        try {
+          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs })
+        } catch (error) {
+          ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
+          if (!isRetryableProviderError(error)) { throw error }
+          if (routeIndex === routes.length - 1) throw error
+          continue
+        }
+      }
+      const tried = []
+      for (let attemptIndex = 0; attemptIndex < candidates.length; attemptIndex += 1) {
+        let lease
+        try {
+          lease = await keyPool.acquire({ providerId: route.provider.id, keys: candidates, exclude: tried })
+        } catch (error) {
+          if (error?.code === 'no_key') break
+          throw error
+        }
+        const candidate = { apiKey: lease.apiKey, keyName: lease.keyName }
+        ctx.provider = providerMeta(route, candidate)
+        try {
+          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs })
+        } catch (error) {
+          ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
+          if (!isRetryableProviderError(error)) { throw error }
+          tried.push(candidate.apiKey)
+          if (attemptIndex === candidates.length - 1 && routeIndex === routes.length - 1) throw error
+        } finally {
+          lease.release()
+        }
+      }
+      continue
+    }
     for (let keyIndex = 0; keyIndex < candidates.length; keyIndex += 1) {
       const candidate = candidates[keyIndex]
       ctx.provider = providerMeta(route, candidate)

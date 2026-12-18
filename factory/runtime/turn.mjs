@@ -179,11 +179,11 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   const state = outcomeState(effectiveStatus)
   return finish(ctx, {
     state, exit: exitCodeForStatus(effectiveStatus),
-    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [] }, deliverable,
+    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [], ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}) }, deliverable,
   })
 }
 
-export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [] } = {}) {
+export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [], evolution = null, keyPool = null } = {}) {
   if (!job || !store || !eventLog || !workspace || !skillEngine || !llm) {
     throw new RuntimeError('runtime_error', 'runTurn: Pflichtteile fehlen')
   }
@@ -197,9 +197,20 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   } catch (error) {
     return fail(ctx, EXIT.unknownRole, 'unknown_role', error?.message || 'Rolle unbekannt')
   }
-  const selected = skillEngine.select({ role: job.role, text: job.goal, stage: job.stage || 'implement' })
+  const selected = skillEngine.select(
+    { role: job.role, text: job.goal, stage: job.stage || 'implement' },
+    evolution ? { learned: evolution.learnedSkills() } : undefined,
+  )
   for (const skill of selected) {
     eventLog.append({ type: 'skill.activated', payload: { skillId: skill.id, role: job.role } })
+  }
+  let promptPlan = null
+  let promptText = rolePrompt
+  if (evolution && typeof evolution.assemblePrompt === 'function') {
+    const composed = evolution.assemblePrompt({ rolePrompt, job, selected })
+    promptText = composed.text
+    promptPlan = composed.plan
+    ctx.promptPlan = promptPlan
   }
   let pool
   try {
@@ -212,7 +223,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   }
   const baseline = workspace.readTree()
   const tools = createToolRunner({ workspace, role: job.role })
-  const messages = buildMessages({ rolePrompt, goal: job.goal, selected, history })
+  const messages = buildMessages({ rolePrompt: promptText, goal: job.goal, selected: promptPlan ? [] : selected, history })
   const routes = routeOrder(pool, chooseRoute(pool, { role: job.role, history: routeHistory(store, job) }))
   const attempts = []
   ctx.attempts = attempts
@@ -220,7 +231,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   try {
     const content = await runWithRoutes({
       llm, routes, tools, messages, maxSteps: settings.maxSteps ?? 6,
-      timeoutMs: settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx,
+      timeoutMs: settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx, keyPool,
     })
     contract = extractContract(content)
     if (!contract) throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
@@ -233,7 +244,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   if (!check.ok) {
     return finish(ctx, {
       state: 'failed', exit: EXIT.contractInvalid,
-      result: { contract, errors: check.errors, skillFindings: [], provider: ctx.provider, attempts: ctx.attempts || [] },
+      result: { contract, errors: check.errors, skillFindings: [], provider: ctx.provider, attempts: ctx.attempts || [], ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}) },
     })
   }
   return finishWithContract(ctx, { contract, selected, baseline, workspace })
