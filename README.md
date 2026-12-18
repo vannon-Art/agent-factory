@@ -1,368 +1,227 @@
-# The Factory: Ein illustrierter Vorfallbericht
+# FACTORY
 
-**Agent Factory · Pre-Release `0.0.1-alpha` · Neuaufbau auf `sammel` (Basis `961f275`) + Phase E1 Evolution-Grundlage, M0 Bezug/Register und F2 Chat/Threads und Leitstand-Spielbühne**<br>
-*Eine Novelle über eine Agentenwerkstatt, die gelernt hat, dass zwei Werkstätten nicht in dieselbe Schublade gehören und dass ein Chat keine zweite Wahrheit sein darf: Jeder Workspace behält seine eigene SQLite-Datei, sein eigenes Event-Log und seine eigene Tür im Leitstand; F2 legt Threads und Nachrichten als echte Zeilen und echte Runtime-Events daneben und hebt die Bühne aus Zuständen, Räumen, Requisiten und Figuren auf die dunkle Warm-Studio-Bretterwand.*
+<p align="center"><img src="docs/banners/hero.webp" alt="Agent Factory: Roboter arbeiten in einer warm beleuchteten Werkstatt zwischen Servern, Pflanzen und Hologrammen" width="100%"></p>
 
-> **Redaktioneller Hinweis.** Erzähler, Dialoge und Kapitelrahmen sind erfundene Rahmung. Namen, Rollen und Akzente der fünf Kernfiguren stammen aus `factory/app/cast.mjs`; die Sätze sind Literatur, keine Zitate. Jede technische Aussage ist Stand **18.12.2026** auf dem Branch `sammel` (Basis `961f275`; E1, M0 und F2 auf `sammel`) und im Baum belegbar; Zahlen stehen nur dort, wo ein Lauf sie ausgegeben hat. Die Oberfläche wurde in Headless-Chromium (Playwright, Chromium 156.0.8078.4) gegen einen echten lokalen HTTP-Server auf Port 0 gerendert und geklickt; der F1-Workspace-Beweis nutzt Datei-Stores, `autoTick:false`, keine Provider und kein Fake-LLM, die F2-Chat- und Bestands-E2E-Skripte nutzen ein geskriptetes Fake-LLM als deterministischen Modellersatz (API, Runtime, Tools, Store und Dateien bleiben real). Der F2-Preview-Beweis entstand im Preview-Browser auf Port 3000: leerer Default als Vorher-Bild (`.freebuff/context/preview-f2-before.png`) und ein echter Thread mit Nachricht und Ticker-Event als Nachher-Bild (`.freebuff/context/preview-f2-after.png`, Chat-Ansicht `.freebuff/context/preview-f2-after-chat.png`, gitignored). Der neue Real-Mission-E2E (`devtools/e2e/mission-real-browser.mjs`, `npm run e2e:mission`) führt drei echte Missionen mit echten HTTP-API-Aufrufen, Runtime-Funktionen, Tool-Aufrufen und Dateiänderungen aus; das Fake-LLM ersetzt nur den Modelltext, und der Trace unter `.freebuff/context/f2-real-mission-trace.json` macht jeden Schritt, beide Tool-Aufrufe und die Fehlerisolation nachvollziehbar. Ein echter Provider-Lauf mit Keys-Datei bleibt offen und wird hier nicht behauptet.
+<p align="center">
+  <strong>Ein Auftrag rein. Belege raus. Dazwischen: sieben Auftritte.</strong><br>
+  <sub>Eine lokale Agenten-Runtime mit einer Skill-Engine, dauerhafter Historie, Modell-Routing und einem Leitstand, der den laufenden Betrieb ehrlich zeigt.</sub>
+</p>
 
-**Inhalt:** [Bevor die Vorstellung beginnt](#bevor-die-vorstellung-beginnt) · [Besetzung](#besetzung) · [01 Das Baufeld](#kapitel-01--das-baufeld) · [02 Die Werkbank](#kapitel-02--die-werkbank) · [03 Die eine Skill-Engine und die Beute](#kapitel-03--die-eine-skill-engine-und-die-beute) · [04 Ereignisse, API und die Tür](#kapitel-04--ereignisse-api-und-die-tür) · [05 Die Prüfung](#kapitel-05--die-prüfung) · [06 Die Erkenntnis](#kapitel-06--die-erkenntnis) · [Anhänge](#anhang-a--befehle)
+<p align="center">
+  <img src="docs/stickers/vannon.png" alt="Vannon, der Betreiber" width="120">
+  <img src="docs/stickers/shinon.png" alt="Shinon, die Orchestratorin" width="120">
+  <img src="docs/stickers/lhytaria.png" alt="Lhytaria, die Edit-Expertin" width="120">
+  <img src="docs/stickers/lillith.png" alt="Lillith, der Einwand" width="120">
+  <img src="docs/stickers/jenova.png" alt="Jenova, die Gegenprobe" width="120">
+</p>
 
-## Bevor die Vorstellung beginnt
+<details>
+<summary><strong>Kapitel 00 · Ein ganz normaler Morgen in der Stadt</strong></summary>
 
-**Voraussetzungen:** Node.js `>= 24.15.0` und npm. Zur Laufzeit tragen React 19 und React DOM die Oberfläche; Vite 8 und das React-Plugin bauen sie. Alles andere ist in Node eingebaut (`node:sqlite`, `node:http`, `fetch`).
+<p align="center"><img src="docs/story/agent-factory-city.webp" alt="Cozy Anime-Stadt bei Sonnenuntergang mit einer kleinen FACTORY-Werkstatt im lebendigen Stadtviertel" width="78%"></p>
 
-```sh
+> Über den Dächern läuft die nächste große Zukunftsvision. Ein freundlicher Roboter verspricht, dass bald alles von selbst funktioniert.
+>
+> Zwei Straßen weiter ist die FACTORY-Werkstatt schon geöffnet.
+>
+> „Die KI macht jetzt alles?“
+>
+> „Bestimmt. Was genau soll sie machen?“
+>
+> Der Orchestrator klappt den Auftrag auf. Die Katze bleibt liegen. Der Arbeitstag beginnt.
+
+</details>
+
+> [!IMPORTANT]
+> **FACTORY ist eine lokale Laufzeit für koordinierte Agentenarbeit.** Ein Auftrag wird angenommen, ausgeführt, gegen einen Vertrag geprüft und mit Deliverable, Events und Lernspuren belegt. Werkzeugrechte, Job-Zustände, Contracts, Nachrichten und Evidenz gehören der Runtime, nicht dem Prompt.
+>
+> Standardadresse: `http://127.0.0.1:7717` · Persistenz: SQLite (Schema v3) + Event-Log · Bedienung: Web-Leitstand und HTTP-API.
+>
+> **Dieses README ist die Bühne, nicht das Handbuch.** Der geprüfte Ist-Stand, die Lücken und die Backlog-Reihenfolge stehen in der [Discovery-Baseline](docs/discovery/PHASE1_BERICHT.md), die Mechanik in der [Architektur](docs/ARCHITEKTUR.md), die Gates im [Testgate](docs/TESTGATE.md). Einstieg für alle Agenten: [AGENTS.md](AGENTS.md).
+
+## Die Bühne
+
+Bilder aus dem laufenden Leitstand der Baseline `5e6951a`, aufgenommen am 18.12.2026 in 1440×900 und 390×844 gegen die lokale Preview-URL. Keine Retusche, keine erfundenen Zahlen: Die Datenbank ist die des Discovery-Laufs (lokaler Preview-Seed des Default-Workspace: 3 Jobs, 1 Mission, 1 Thread, 19 Events, 2 Prompt-/2 Skill-Blöcke — echte Zeilen aus SQLite und `events.jsonl`, keine Mock-Daten; Hinweis zum WIP-Seed-Feld in [docs/screenshots/discovery/README.md](docs/screenshots/discovery/README.md)).
+
+![Leitstand 1440: TopBar-KPIs, fünf Tabs, Bühne mit fünf Figuren und Ereignisstrom](docs/screenshots/discovery/01-leitstand-1440.png)
+*Der Leitstand: KPIs, fünf Tabs, die Bühne mit fünf Figuren und der Ereignisstrom mit echten Jobs und Events.*
+
+![Chat 1440: Thread geöffnet, zwei echte Nachrichten, Lhytaria spricht](docs/screenshots/discovery/02-chat-1440.png)
+*Der Chat: zwei echte Nachrichten, die Bühnenblase spricht mit Lhytaria. Der Job-Bezug jeder Nachricht ist an dieser Stelle noch nicht sichtbar — ein P0-Backlog-Punkt.*
+
+![Figur-Akte 1440: StageDetail mit Job, Provider, Key-Slot-Name, letzter Nachricht und Skill](docs/screenshots/discovery/03-figur-akte-1440.png)
+*Die Akte einer Figur: Job, Provider, Key-Slot-Name (nie der Key), letzte Nachricht, Skill-Level und XP.*
+
+![Missionen 1440: eine Mission auf Stufe 3/7 mit echten Job-Chips](docs/screenshots/discovery/04-missionen-1440.png)
+*Die Missionen: Stufe 3/7, echte Job-Chips. Der Fortschritt kommt aus der Runtime, nicht aus einem Fortschrittsbalken-Deko-Skript.*
+
+![Figuren 1440: fünf Figuren-Karten mit ehrlichen XP-Werten](docs/screenshots/discovery/05-figuren-1440.png)
+*Die Figuren: Lhytaria hat 30 XP und Skill-Level 2. Die anderen stehen ehrlich bei 0 XP.*
+
+<p align="center">
+  <img src="docs/screenshots/discovery/06-mobil-390.png" alt="Mobil 390: KPI-Labels überlappen, Tab-Navigation liegt unterhalb des ersten Viewports" width="42%">
+  <img src="docs/screenshots/discovery/07-mobil-chat-390.png" alt="Mobil 390: Chat nach Scroll mit zwei Nachrichten und Composer" width="42%">
+</p>
+
+*Mobil 390×844: Der Chat funktioniert, aber KPI-Leiste, Tab-Navigation und StageDetail sind noch nicht alltagstauglich. Genau deshalb steht die UI-Note in der Discovery unter 8,00 und die Korrektur im Backlog.*
+
+## Sieben Auftritte
+
+*Die Mission hat sieben Stufen. Keine wird übersprungen — und die letzte ist heute noch ein Versprechen.*
+
+**Auftritt eins — die Planung.** Der Orchestrator klappt den Auftrag auf: Ziel, Umfang, Abnahmekriterien.
+
+**Auftritt zwei — der Einwand.** Eine zweite Rolle liest mit und sucht Annahmen, Abhängigkeiten und Lücken, bevor Code entsteht.
+
+**Auftritt drei — die Werkbank.** Nur die Rolle `editor` bekommt `write_file`. Wer nur lesen darf, bekommt die Schreibberechtigung nicht einmal angeboten.
+
+**Auftritt vier — die Gegenprobe.** Prüfrollen laufen über ein anderes Pool-Modell als der Ersteller, solange eines verfügbar ist. Behauptungen werden gegen Ergebnisse geprüft.
+
+**Auftritt fünf — die Härtung.** Findings werden bearbeitet und erneut geprüft. Ein Skill-Befund kann `complete` ehrlich auf `complete_with_warnings` herunterstufen.
+
+**Auftritt sechs — die Endabnahme.** Der Vertrag und der Job-Status entscheiden über den Missionszustand. Kein stilles Grün.
+
+**Auftritt sieben — die Übergabe.** Die Stufe `push` nennt sich so, ist aber heute nur die Rolle `publish` mit einem Prompt: **kein Git-Werkzeug, kein Release-Service**. Der letzte Schritt bleibt beim Menschen — und bis dahin ist diese Stufe ehrlich als Lücke markiert.
+
+## Hausordnung in drei Sätzen
+
+*Drei Regeln, die nicht auf einem Plakat stehen, sondern im Code.*
+
+- **Lesen und Schreiben sind getrennte Rechte.** Das Modell fragt. Die Runtime antwortet mit dem Werkzeugkasten: `list_files`, `read_file` — und `write_file` nur für `editor`.
+- **Ein Contract ist eine prüfbare Abschlussbedingung.** „Fertig“ ist ein Wort. Status, Felder, Evidenz und Rollenpflichten werden geprüft, bevor ein Job als erledigt gilt.
+- **Fehler bleiben Teil der Geschichte.** Eine Fortsetzung ergänzt die Akte über eine neue Generation; der Loop-Guard stoppt, wenn sich derselbe Fehler wiederholt.
+
+Was noch fehlt — Delegation als Job-Baum, Leases, Heartbeat, Checkpoints, Crash-Recovery — steht im [Backlog](docs/discovery/BACKLOG.md).
+
+## Die Besetzung
+
+Fünf Figuren tragen die Fläche, 35 Rollen tragen die Arbeit. Die Figuren sind redaktionelle Perspektiven, keine Runtime-IDs: Was jemand darf, entscheiden Rolle, Werkzeuge und Pfadwächter.
+
+<table>
+<tr>
+<td align="center" width="20%"><img src="docs/stickers/vannon.png" alt="Vannon, der Betreiber" width="130"></td>
+<td align="center" width="20%"><img src="docs/stickers/shinon.png" alt="Shinon, die Orchestratorin" width="130"></td>
+<td align="center" width="20%"><img src="docs/stickers/lhytaria.png" alt="Lhytaria, die Edit-Expertin" width="130"></td>
+<td align="center" width="20%"><img src="docs/stickers/lillith.png" alt="Lillith, der Einwand" width="130"></td>
+<td align="center" width="20%"><img src="docs/stickers/jenova.png" alt="Jenova, die Gegenprobe" width="130"></td>
+</tr>
+<tr>
+<td valign="top"><strong>Vannon</strong> — der Betreiber. Prüft jede Ausnahme, statt sie zu übersehen. <em>„Ein Vertrag ist erst fertig, wenn er ohne Ausrede gilt.“</em></td>
+<td valign="top"><strong>Shinon</strong> — die Orchestratorin. Hält die Lage und den nächsten Zug. <em>„Ranglisten sind keine Meinungen. Zeig mir die Messwerte.“</em></td>
+<td valign="top"><strong>Lhytaria</strong> — die Edit-Expertin. Schneidet präzise und liest nach, was der Patch wirklich ändert. <em>„Offene Jobs bekommen ein Budget und einen Besitzer.“</em></td>
+<td valign="top"><strong>Lillith</strong> — der Einwand. Legt den Widerspruch auf den Tisch und misst, was übrig bleibt. <em>„Sag den Satz. Ich drehe ihn gegen seine eigene Metrik.“</em></td>
+<td valign="top"><strong>Jenova</strong> — die Gegenprobe. Glaubt dem Lauf, nicht der plausibleren Spur. <em>„Zwei Aussagen sind noch kein Beweis. Zeig mir den Lauf.“</em></td>
+</tr>
+</table>
+
+Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen im Chat reichen von `orchestrator` bis `git-integrator` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge.
+
+## Was die Routine lernt
+
+Nach jedem Projekt- und Chat-Turn wird die zweiphasige Evolutionsroutine eingereiht. **Phase 1** liest ein kompaktes Dossier aus Jobs, Missionen, Threads, Events, Blöcken und Notizen — keine Keys — und formuliert einen Auftrag. **Phase 2** bekommt einen neuen Kontext mit nur diesem Auftrag und dem Inventar, nicht das Dossier, und liefert getrennte Prompt- und Skill-Blöcke sowie Intents. Erst nach vollständiger Validierung wird geschrieben; ein Fehler endet sichtbar als `failed`-Lauf mit Event.
+
+Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blöcke, zwei Skill-Blöcke, einen Intent und eine Notiz. Die Modellwahl ist persistent (`runtime_settings` schlägt Env, dann Auto-Pool). Was noch fehlt: eine Evolution-Ansicht im Leitstand, Gewichts-Historie, Rollback und ein Ledger, das XP idempotent macht. Die sechs `evolution.*`-Events stehen heute roh im Ereignisstrom.
+
+## Graph, Chat und der Ereignisstrom
+
+Der Nutzerauftrag ist klar: **alles, was passiert, muss in Chat und Graph nachvollziehbar sein.** Der ehrliche Stand:
+
+- **Chat:** Threads und Nachrichten sind echt persistiert, die Bühne spricht aus denselben Daten, der Composer führt einen echten Turn aus. Die Kette Nachricht → Job → Event → Ergebnis ist aber noch nicht sichtbar; eine fehlgeschlagene Figur zeigt nur `failed`/Exit-Code, keinen Fehlertext und keinen Loop-Guard-Grund.
+- **SSE:** Der Strom verbindet sich, liefert Replay und Resync bei Sequenzlücken. Beim Laden löst das Replay derzeit sechs Snapshot-Requests aus; `evolution.*` landet im Store als `skipped`.
+- **Graph:** Es gibt keinen. `GET /api/graph` antwortet 404, es gibt keinen Tab und keine Delegationskanten. Der Graph ist P0 im Backlog: Projektion aus Jobs, Missionen, Rollen und Kanten, danach `snapshot.graph` und ein Graph-Tab.
+
+Die Details mit Dateizeilen und Messwerten stehen in der [Funktionslandkarte](docs/discovery/FUNKTIONSKARTE.md) und im [Backlog](docs/discovery/BACKLOG.md).
+
+## FAQ
+
+<p align="center"><img src="docs/banners/faq.jpg" alt="Ein Roboter erklärt an einer Tafel voller Fragezeichen die FACTORY-Grundlagen; eine Katze schläft daneben" width="100%"></p>
+
+### Warum nicht einfach ein Chat oder ein Tool?
+
+Weil ein Chat mit Rollenbeschreibung noch keine Runtime ist. Er vergisst, welche Werkzeuge erlaubt waren, sobald die Unterhaltung lang wird, und er kann „fertig“ sagen, ohne dass irgendwo ein Beleg liegt. FACTORY führt Zustände: Rechte, Contracts, Jobs, Nachrichten, Events und Lernspuren. Wenn du eine Unterhaltung willst, ist ein Chat die bessere Wahl. Wenn du Arbeit mit Zustand, Abnahmebedingung und einer Historie willst, die einen Neustart überlebt, brauchst du diese Runtime.
+
+### Und woher weiß ich, dass das stimmt?
+
+Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe und Dateien: Der [Discovery-Bericht](docs/discovery/PHASE1_BERICHT.md) nennt Windows-Testzahlen, Timeouts und den ungültigen Windows-Mutationslauf beim Namen; die [Architektur](docs/ARCHITEKTUR.md) und das [Testgate](docs/TESTGATE.md) halten Pfade und Kommandos fest. Der Migrationsanker über 1035 Originalpfade ist grün. Was offen ist, steht als P0/P1/P2 im [Backlog](docs/discovery/BACKLOG.md). „Fertig“ bleibt ein Status, der Beweis ist eine andere Datei.
+
+<p align="center"><img src="docs/banners/beweis.jpg" alt="Ein Roboter-Inspektor prüft gestempelte Papiere mit der Lupe; Beleg statt Behauptung" width="100%"></p>
+
+### Beim Starten kommt ein Fehler — was mache ich falsch?
+
+Meistens eine der drei langweiligen Sachen: Node ist älter als 24.15, die Abhängigkeiten fehlen, oder Port 7717 ist belegt. Prüfe `node --version`, installiere mit `npm ci`, baue die Oberfläche mit `npm run build:ui` und starte dann `npm start`. Der Daemon liefert `/` erst nach dem UI-Build; vorher antwortet er dort mit 404, die API bleibt erreichbar. Fehlt ein Provider-Key, startet die Runtime trotzdem — sie kann dann nur nichts routen. Die Startbefehle und Grenzen stehen in der [Architektur](docs/ARCHITEKTUR.md); wenn es danach noch klemmt, lies den [Discovery-Bericht](docs/discovery/PHASE1_BERICHT.md).
+
+### Warum gibt es keinen CI-Lauf?
+
+Es gibt einen Workflow (`.github/workflows/ci.yml`: Tests, Migrationsregister, LOC-Cap, Mutationen, UI-Build), aber für diesen Stand ist kein CI-Lauf beobachtet. Ein grüner Haken auf fremden Servern wäre auch nur ein Status; der lokale Lauf ist der Nachweis. Auf diesem Windows-Rechner ist der Testlauf nicht grün: 751 von 754 gezählten Fällen bestanden, drei Pfad-/Temp-Fehler und drei Timeout-Dateien. Das ist eine Plattformlücke im Backlog, kein stiller grüner Haken.
+
+### Kann ich das im Team betreiben?
+
+Nicht als geteilten Dienst. SQLite und Daemon sind für einen lokalen Betreiber ausgelegt, nicht als Mehrbenutzer-Datenbank. Anmeldung, Mehrbenutzerbetrieb und Hosting liegen ausdrücklich außerhalb des Scopes. Bis dahin gilt: ein Rechner, ein Betreiber, ein Leitstand — Loopback `127.0.0.1`.
+
+## Starten
+
+Voraussetzung ist **Node.js 24.15 oder neuer** (eingebaute `node:sqlite`-API).
+
+```bash
+node --version
 npm ci
-npm run build:ui    # baut factory/ui-dist (gitignored)
-npm start           # Daemon auf http://127.0.0.1:7717 (Port/Host aus factory/config.json)
-npm test            # Test-Runner mit Pflicht-IDs (E1: 71 Dateien, 781 Fälle)
-npm run gate:migration # Migrationsregister: 1035 Originalpfade, gepinnter Anker, 0 offene Streichungen
-npm run gate        # Tests + Migrationsregister + LOC-Cap + Mutations-Gate
-npm run e2e:workspaces # Headless-Chromium: zwei getrennte Workspaces, Datei-Stores, kein Fake-LLM
-npm run e2e:chat    # Headless-Chromium: Chat/Threads über echte Runtime-Events und Fake-LLM
-npm run e2e:mission # echte Mission über API/Runtime/Tools/Dateien; Fake-LLM nur als Modellersatz
-npm run e2e:browser # Headless-Chromium: Missionen, Fehlerpfade, Beute/Apply, Workspaces, Chat, Real-Mission-E2E
-npm run mission -- --goal "<Ziel>" [--apply] [--target <dir>] [--json]
+npm run build:ui
+npm start
 ```
 
-**Keys-Datei.** Es gibt genau eine Logik für alle Anbieter. Gesucht wird in dieser Reihenfolge: `FACTORY_KEYS_FILE` (Override, relativ zum Projektroot oder absolut), `factory/keys.env`, `factory/.env`, `.env` im Projektroot, sonst wieder `factory/keys.env` (fehlt sie, gibt es keine Keys). Prozess-Umgebungsvariablen schlagen die Datei, jede Abfrage liest frisch. Nach außen gehen nur Metadaten (Name, Quelle, Anzahl) und bei Läufen Provider-ID, Modell, Key-Slot-Namen, Versuche und Status — niemals Werte. Vorlage: `factory/keys.example`; die alte Legacy-Vorlage `factory/.env.example` ist gelöscht. `.env`, `factory/.env` und `factory/keys.env` sind gitignored und nicht im Index; `.gitignore` und das Commit-Gate decken alle drei ab. Für die UI und die API gibt es einen getrennten Zugang: `FACTORY_AUTH_TOKEN` ist kein Provider-Key, sondern das Schloss vor der API.
+Der Leitstand läuft dann unter **http://127.0.0.1:7717**. Für die Entwicklung mit heißem Reload:
 
-**Das tatsächliche Format der vorhandenen `factory/.env`.** Eine rein strukturelle Prüfung (ohne Werte zu lesen oder auszugeben) ergab: 7266 Bytes, 134 Zeilen, 76 Kommentarzeilen, 30 Leerzeilen und 27 schlichte `NAME=wert`-Zeilen mit 27 eindeutigen Namen — kein `export`, keine Anführungszeichen, keine Komma-Listen, keine Leerzeichen in Werten, keine Fortsetzungen, keine Duplikate, kein BOM, kein CRLF. Der Parser liest diese Datei bereits vollständig (27 Einträge, 0 Fehler); die frühere Abweichung war der fehlende Lookup-Pfad `factory/.env`, nicht das Format. Für verwandte `.env`-Formen wurde der Parser in Batch 3 generisch gehärtet: BOM am Dateianfang, CRLF, `export NAME=wert`, Leerzeichen um Name/`=`, unquoted Komma-Listen, doppelte Namen, Zeilenfortsetzung mit `\` am Zeilenende (Kommentarzeilen werden nicht fortgesetzt, Fehler nennen die Startzeile), Inline-Kommentare bei unquoted nur bei Leerzeichen vor `#` (`a#b` bleibt Wert) und Quotes mit Trailing-Leerzeichen/`#`-Kommentar (sonst Fehler). Unbekannte Feldnamen bleiben erhalten und werden von `keyMeta()` als Metadaten gelistet. `KEY: wert` ist kein Zuweisungsformat: der strenge Parser wirft, das tolerante Lesen behandelt es als Freitext für bekannte Präfixe.
-
-**Notiz-Dateien als Keys-Quelle.** `readKeysFile` liest tolerant: Zeilen mit `=` werden streng geparst (ungültige Namen oder offene Anführungszeichen werfen weiter, ohne Inhalte zu wiederholen), Zeilen ohne `=` gelten als Freitext und werden nur auf bekannte Schlüssel-Präfixe durchsucht. Ein Treffer wird zu einem Pool je Anbieter gebündelt (mindestens 12 Zeichen, höchstens 10 pro Pool, keine Duplikate); explizite Zeilen behalten Vorrang, Freitext ohne bekannten Präfix bleibt folgenlos — auch ein einzelner Name wie `OPENROUTER_API_KEY` ohne `=`. Der strenge Parser `parseKeys(text)` bleibt der Default und verlangt in jeder Zeile `NAME=wert`.
-
-**Providerwahl und Rotation.** `factory/providers/index.json` nennt 14 Anbieter in Reihenfolge, je mit `baseUrl`, `defaultModel`, `keyEnv` und `maxTokens`. Für Einzelauflösungen (`resolveProvider`) gewinnt der erste Kandidat mit hinterlegtem Key; für Missionen löst `resolveProviderPool` alle nutzbaren Anbieter mit Key in Listenreihenfolge als Pool auf. `FACTORY_PROVIDER_POOL` (kommagetrennt, z. B. `agnes,nvidia`) begrenzt und ordnet den Pool; `FACTORY_PROVIDER` schlägt den Pool. Stufen wechseln zwischen den Pool-Routen, Prüfrollen (`crosscheck`, `evil-twin`, `test-agent`, `gate`, `red-team`) laufen nie auf dem Modell eines früheren Erstellers derselben Mission, solange ein anderes Pool-Modell verfügbar ist; sind alle Pool-Modelle gleich, fällt die Prüfung ehrlich auf das einzige Modell zurück. Der Katalog führt bei `nvidia` `nvidia/nemotron-3.5-super-vl-120b-a12b` (120VL) und `nvidia/nemotron-3.5-lightning-30b-a3b` (Lightning), bei `agnes` `agnes-3.0-flash` (Default) und `agnes-2.5-flash` (nur Flash-IDs). Parallele Agenten desselben Anbieters bekommen über `factory/runtime/key-pool.mjs` getrennte Key-Leases; ist kein Slot frei, wartet der Lauf, statt denselben Key zu teilen, und `config.workers` (Daemon 3) betreibt mehrere `tick`-Worker. Bei erschöpften Keys wechselt der Turn bei wiederholbaren Fehlern auf die nächste Pool-Route; `nvidia` führt `maxTokens: 24576`. Belegt durch `tests/runtime/provider-pool.test.mjs` (12 Fälle `runtime.pool.*`), `tests/runtime/key-pool.test.mjs` (8 Fälle `runtime.keypool.*`) und `tests/runtime/provider-models.test.mjs` (4 Fälle `runtime.models.*`) sowie die neuen Mutationsmanifeste `key-pool.json` und `provider-models.json`. Leere oder reine Leerzeichen-Werte werden ignoriert, gültige Werte getrimmt und dedupliziert. Anbieter mit leerer `keyEnv` (lokale Läufe wie `ollama`, `lmstudio`, `custom`) dürfen ohne Key antreten. `FACTORY_MODEL` überschreibt das Modell. Der Client spricht OpenAI-kompatibel `POST {baseUrl}/chat/completions`; 401/403 liefern `key_rejected` (Exit 91) ohne Upstream-Body, 429/5xx `provider_unavailable` (Exit 90) mit auf 200 Zeichen gekürztem, um den gesendeten Key redigiertem Body, Netz/Timeout/JSON-Fehler ohne HTTP-Status. Für Pools und Fallback-Slots stehen in `keyEnv` u. a. `NVIDIA_API_KEY`, `NVIDIA_API_KEY_2`, `CCR_NVIDIA_API_KEY`, `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_2`, `AGNES_API_KEY`, `AGNES_API_KEY_2`. `resolveProvider` liefert alle nicht-leeren Werte aller Slots als geordnete Kandidaten (`keys: [{apiKey, keyName}]`); `apiKey`/`keyName` bleiben der erste Kandidat. Der Turn rotiert auf den nächsten Key-Kandidaten nur bei `key_rejected` (401/403) oder `provider_unavailable` mit HTTP-Status 429 oder ≥ 500 — nicht bei Netzfehlern, Timeouts, anderen 4xx oder Vertragsfehlern; nach dem letzten Key einer Route versucht er die nächste Pool-Route. Sichtbar sind `provider.resolved` (`providerId`, `model`, `keyName`, `keyNames`) und `result.provider`/`result.attempts` (`keyName`, `code`, `status`), niemals Key-Werte. Die tolerante Lesung erkennt Freitext-Präfixe über `DUMP_PREFIXES` (`sk-or-`/`sk-pro-` → `OPENROUTER_API_KEY`, `nvapi-` → `NVIDIA_API_KEY`, `sk-lnv` → `AGNES_API_KEY`, `sk-ccr-` → `CCR_KEY_LOCAL_GATEWAY`, `ccr-profile-` → `CCR_KEY_PROFILE_CLAUDE_CODE_2`, `sk-6b` → `NINEROUTER_GATEWAY_KEY`, `zlai-` → `ZEROLIMIT_API_KEY`, `sk_` → `ELEVENLABS_API_KEY`). Anbieter mit `retired: true` werden zentral in `usable` übersprungen; ein explizit angeforderter retired Anbieter endet als `no_pool_model`, `retired: false` oder fehlendes Feld bleibt wählbar.
-
-**Der Stand in einem Satz.** Die Batches 2–4 (historisch: 47 Testdateien, 538 Fälle, 256 Mutanten in 15 Manifesten, 51 Produkt-/79 Werkzeugdateien) brachten Missions-HTTP, Missions-UI, Browser-Abnahme mit Fake-LLM, Loop-Guard und Gate-Wahrheit; **F1 Workspace-Fundament** (Code `4b2d246`, Doku `f85e139`) brachte Registry, getrennte `stores/<id>/runtime.db` und `events.jsonl`, Schema-Anker, `/api/workspaces` samt `?workspace=`-Scoping und die Workspace-Auswahl in der UI. **F2 Chat/Threads + Leitstand-Spielbühne** (F2-Slice auf `f85e139`) ergänzt den Ereigniskatalog um `thread.created` und `thread.message` (15 Typen), Schema v2 mit `threads` und `thread_messages`, den Thread-Store, die Chat-Runtime (Thread anlegen, Nachricht persistieren, Job beanspruchen, echter Turn mit Verlauf, ehrliche Fehlerantwort), `/api/threads` samt Snapshot-`threads` und SSE, den dunklen Warm-Studio-Leitstand (TopBar-KPIs, SideRail, Bühne mit Raum/Requisiten/Figuren/Zuständen, Chat, Ereignisstrom, StageDetail) sowie 81 PNG- und 3 WOFF2-Assets mit Lizenzen. F2-Teilgates: Mutationen `f2.backend.` 66/66 und `f2.ui.` 84/84 getötet; Manifestbestand 23 Manifeste mit 457 Mutanten; Chat-Browser-E2E 60 Checks grün; voller Testlauf 63 Dateien/689 Fälle, LOC 76/98, voller Mutationslauf 457/457 getötet (Belege unter `.freebuff/context/f2-*` und `mutation-f2-*.json`). **M0 Bezug und Register** (18.12.2026) legt das Migrationsregister über alle 1035 Pfade aus `vannon091118/agent-factory` `main` `2cdf4b7` an (Status `open` als Zwischenstatus, gepinnter Anker im Code, Generator über `git ls-tree`, Gate `npm run gate:migration` in Tests und CI), entfernt die Geisterpfade aus `factory/contracts/output.json`, schärft den One-Engine-Wächter auf Dateinamen und entfernt `mobile-rebuild-clean` aus dem CI; M0-Zahlen: 64 Testdateien/719 Fälle, LOC 76/103, 24 Manifeste/472 Mutanten, Teil-Mutationen `devtools.migration.` 13/13 und `m0.contract.` 2/2 getötet. **Phase E1 Evolution-Grundlage** (18.12.2026) hebt das Schema auf v3 (getrennte `prompt_blocks`/`skill_blocks`, `routine_runs`, `routine_notes`, `routine_intents`, `runtime_settings`), zerlegt Rollen-Prompts in Bausteine und verbindet sie nach strukturierten Signalen (Rolle, Stufe, Skill-ID, Part, Gewicht, Budget 6000 Zeichen — kein Regex-Intent auf dem Auftragstext), kombiniert gelernte Skill-Bausteine in der einen Skill-Engine, führt nach jedem Projekt- und Chat-Turn eine sichtbare Zwei-Phasen-Routine aus (Phase 1: Dossier + Anomalien → Auftrag; Phase 2: neuer Kontext nur mit Auftrag + Inventar → mindestens ein Prompt-Block, ein Skill-Block und Intents; Schreiben erst nach vollständiger Validierung), erweitert den Ereigniskatalog auf 21 Typen und bietet `GET /api/evolution` sowie `PUT /api/evolution/model` (Modellwahl in `runtime_settings` vor Env vor Auto-Pool, keine Keys in Antworten). E1-Zahlen: 71 Testdateien/781 Fälle, LOC 85/110, 29 Manifeste/523 Mutanten, Teilgates `evolution.store.` 10/10, `evolution-prompts.` 12/12, `evolution-routine.` 11/11, `key-pool`/`provider-models` 18/18, voller Lauf 523/523 getötet (Belege `.freebuff/context/e1-*`, `mutation-e1-*`). Die Evolution-UI folgt in Phase 2. M1–M8 (Runtime-Kern, Delegation/Kontext/Recovery, Contract/Evidenz, Lernen/RPG, Routing/MCP/Vision, Release/Git, UI/Graph, Production-Readiness) und die Entfernung des externen Referenz-Repos bleiben offen.
-
-## Besetzung
-
-Fünf Kernfiguren, fünf Zuständigkeiten, kein gemeinsames Interesse. Namen, Rollen und Akzente stehen in `factory/app/cast.mjs`; die Stimmen sind redaktionelle Rahmung.
-
-| Figur | Rolle · Akzent | Stimme |
-|---|---|---|
-| **SHINON** | Orchestrierung · `orchestrator` · Mint `#6ef7c8` | „Ich verteile keine Arbeit. Ich verteile Verantwortung.“ |
-| **VANNON** | Betreiber · `main` · Pfirsich `#ffae82` | „Ein Beleg ist kein Papier. Ein Beleg ist etwas, das noch steht.“ |
-| **LHYTARIA** | Präzise Änderungen · `editor` · Lavendel `#c29bff` | „Hübsch ist kein Kriterium.“ |
-| **LILLITH** | Adversariales Review · `evil-twin` · Pink `#ff5cae` | „Wer alles prüft, prüft am Ende nichts.“ — sie findet trotzdem den Fehler. |
-| **JENOVA** | Unabhängiger Belegabgleich · `crosscheck` · Himmelblau `#78c8ff` | „Zwei Blicke, ein Befund. Ein Blick ist eine Meinung.“ |
-
-Die Zeichen der Redaktion sind geblieben: `▸` Mission, `⇢` Delegation, `│` Schnitt, `!` Review, `≡` Evidenz, `↯` Eskalation.
-
-## Kapitel 01 · Das Baufeld
-
-**ERZÄHLER**
-
-In Batch 1 war das Baufeld geräumt worden, aber die alte Werkstatt stand noch da: `factory/lib`, `factory/server`, `factory/web`, `factory/ui`, `factory/shared`, `factory/hooks`, `factory/jobs`, `factory/patches`, ein halbes Dutzend alte Startskripte, 40 Rollen samt `legacy-*`-Altlasten und eine 65 Dateien lange Legacy-Liste über dem LOC-Cap.
-
-> **⇢ SHINON · ORCHESTRIERUNG**
->
-> „Ein Altbau, in dem noch das Licht brennt, ist kein Bestand. Er ist eine Baustelle mit Publikum.“
-
-**! LILLITH · REVIEW**
-
-„Und die halbe Oberfläche war ein Türklingel-Client: ein SSE-Signal, das nur ,neu laden' rief, während neun Endpunkte nach dem selben Zustand fragten.“
-
-**ERZÄHLER**
-
-Batch 2 hat deshalb nicht überklebt, sondern abgerissen. In diesem Batch fallen **662 getrackte Dateien** aus dem Baum: 658 aus dem Abriss der alten Runtime, Server- und Werkzeugskripte, Web- und UI-Schicht, alten Hooks, Jobs und Patch-Ablagen, `identities.csv`, `release.json`, alten Stufenverträge und `legacy-*`-Rollen — dazu die alte Legacy-Vorlage `factory/.env.example`, die der neuen Vorlage `factory/keys.example` widersprach, und drei alte Workspace-Marker (`factory/workspaces/W/README.md`, `factory/workspaces/W/WORKSPACE_MARKER.txt`, `factory/workspaces/edit/.gitkeep`). `factory/workspaces/` ist jetzt reine Laufzeitablage und gitignored. Was bleibt, ist Bestand mit Wert: die Skill-Bibliothek `factory/skill/` mit 22 Markdown-Skills, 35 Rollen in `factory/roles/`, der Vertrag `factory/contracts/output.json`, 14 Providerprofile in `factory/providers/index.json`, `factory/config.json`, `factory/keys.example` und das Fundament aus Batch 1.
-
-**≡ JENOVA · CROSSCHECKING**
-
-„Auch die Außenwelt war nicht still. Während wir bauten, wanderte `origin/sammel` von `1439e4d` über neun Commits bis `4a5f784`: `f9f8ac1`, `b5fbd37`, `e756a0a`, `824c045`, `c7b2876`, den Merge `f79c8e4`, `84dfd12`, `ae1e012` und den Merge `4a5f784`. Sie betreffen ausschließlich Legacy-Dateien, die alte README, `INVENTAR.csv` und einen alten Phasen-Audit (`docs/PHASE-AUDIT.md`, `docs/audits/*`, `factory/lib/domain/audit.mjs`, `factory/tools/phase-audit.mjs`). Kein Cherry-Pick: Sie hätten nur den Abriss rückgängig gemacht oder Alt-Doku zurückgebracht. Zwei Ideen daraus waren brauchbar und sind in neuer Form eingebaut: Notiz-Keys ohne Gleichheitszeichen und der Keys-Fundort im Arbeitsbaum. `sammel` und `main` bleiben unberührt.“
-
-**≡ JENOVA · CROSSCHECKING (Batch 3)**
-
-„Auch vor dieser Runde stand die Außenwelt nicht still: `origin/sammel` ging von `4a5f784` auf `d1f1517` — `b4b60d4` (‚Schleifen brechen jetzt von selbst …‘) plus Merge `d1f1517`. Wieder nur Legacy-Pfade (`factory/lib/**`, `factory/test/**`, `factory/ui-dist/l4-app.js`, `docs/audits/*`, `INVENTAR.csv`), wieder kein Cherry-Pick; die Schleifen-Idee lag danach als offener Punkt im Kontext. `origin/main` blieb `332b5d9`, und die Batch-3-Commits bewegen nur `mobile-rebuild-clean`.“
-
-**≡ JENOVA · CROSSCHECKING (Batch 4 P0-3/Hausputz)**
-
-„Kurz vor dieser Runde stand die Außenwelt wieder nicht still: `origin/sammel` (`d1f1517`) und `mobile-rebuild-clean` (`acc33ea`) sind seit der gemeinsamen Basis `1439e4d` **11 zu 11 Commits** auseinandergelaufen (ohne Merges 11 zu 8), keine Seite ist Vorfahre der anderen. Ein Merge-Test endet mit Exit 1 und **31 Konflikten** (30 `modify/delete`, 1 `directory rename split`), alle auf Altpfaden, die der Neubau bewusst gelöscht hat. Der Drei-Punkt-Diff umfasst 38 Dateien in der alten Welt von `factory/lib/**`, `factory/web/neu/**`, `factory/test/**` und `factory/ui-dist/l4-app.js`; kein Neubau-Pfad ist berührt. Deshalb kein Merge und kein Cherry-Pick: Die acht Non-Merge-Commits wurden auf Ideen geprüft. Übernommen ist die Schleifen-Erkennung aus `b4b60d4` als eigenes `factory/runtime/loop-guard.mjs`; Key-Dump-Pools (`824c045`) waren bereits vorhanden; die JSON-Reparatur abgeschnittener Verträge (`c7b2876`) bleibt offener Kandidat; Multi-Store/Scheduler (`f9f8ac1`), Legacy-Worktree-Projektpfad (`e756a0a`), Legacy-Phasen-Audit (`84dfd12`, `ae1e012`) und Legacy-Doku (`b5fbd37`) sind verworfen. `origin/main` bleibt `332b5d9`, `origin/sammel` bleibt `d1f1517`; der lokale Ref `sammel` zeigt auf den alten Mobile-Commit `c2eab42` und wird nicht benutzt.“
-
-## Kapitel 02 · Die Werkbank
-
-**ERZÄHLER**
-
-Die neue Runtime wohnt in `factory/runtime/` und ist von der Annahme eines Auftrags bis zur Lieferung ein durchgehender Pfad — ohne Freigabeschleuse, ohne Warteschleife auf einen Menschen.
-
-> **│ LHYTARIA · EDITOR**
->
-> „Eine Datei, eine Zuständigkeit. Wenn ich scrollen muss, um die Aufgabe zu finden, ist es keine Datei, sondern ein Zimmer.“
-
-**1. Eingang und Queue** — `factory/runtime/service.mjs`, `factory/runtime/store.mjs`
-- `createRuntime().submitJob({ role, goal, stage?, missionId? })` prüft Rolle und Ziel, legt den Job in SQLite (`node:sqlite`, WAL an, `synchronous=FULL`, `foreign_keys=ON`, `busy_timeout=5000`, `wal_autocheckpoint=512`) an und emittiert `job.assigned`. `claimNextJob()` nimmt den ältesten wartenden Job atomar, `tick()` arbeitet die Queue ab, bis sie leer ist. Mit `config.workers > 1` (Daemon 3) laufen mehrere Worker parallel und teilen sich getrennte Key-Leases (`key-pool.mjs`); ohne `workers` bleibt es bei einem Lauf nach dem anderen.
-- Ein Job endet in genau einem Zustand: `complete`, `complete_with_warnings`, `partial`, `blocked` oder `failed`. Offene oder vertragsgescheiterte Läufe (Exit `95` oder `96`) bekommen bis Generation 3 einen Folgejob mit `replacesJobId`; danach ist Schluss. `factory/runtime/loop-guard.mjs` stoppt die Kette vorher, wenn zwei Generationen dieselbe normalisierte Fehlerliste (`result.errors`) oder dieselbe sortierte `board.openTasks` melden: Dann entsteht keine weitere Generation, und die Markierung `result.loopGuard` liegt im bestehenden Ergebnis-JSON (kein neues Event, kein Schema). Eine auf `failed` gesetzte Mission hinterlässt keine queued Waisen-Fortsetzung mehr; unterschiedliche Fehler oder OpenTasks laufen weiter, `partial` behält den Deckel 3.
-
-**2. Der Turn** — `factory/runtime/turn.mjs`
-- Rolle laden (`factory/roles/<role>.txt`) → Skill-Engine wählen (max. 3) → Provider und Key-Kandidaten auflösen (`provider.resolved`) → Werkzeugschleife (höchstens `maxSteps` Runden) → Ergebnisvertrag als JSON aus der Antwort schneiden → `validateContract` aus `factory/core/contract.mjs` → Skill-Validatoren → Deliverable bauen → XP/Level fortschreiben → Job abschließen und Ereignis schreiben.
-- **Werkzeugrechte je Rolle:** `WRITE_ROLES = ['editor']` in `factory/runtime/tools.mjs`; nur `editor` bekommt `write_file` angeboten und darf schreiben, alle anderen Rollen sehen nur `list_files` und `read_file`. Ein verbotener Aufruf endet als `tool_forbidden`, ohne Dateiänderung. Die Werkzeuge schreiben nur im Root des jeweiligen Workspace (Default: `FACTORY_WORKSPACE` bzw. `factory/workspaces/default`) und nutzen den Pfadwächter aus `factory/core/paths.mjs`; `.git`, `.githooks`, `.env*`, `keys.env` und `factory/secrets` sind schreibgeschützt. Pfadfehler gehen als Fehlertext an das Modell zurück, statt den Turn abzustürzen.
-- `CONTRACT_RULES` und `buildMessages` sind für Tests exportiert. Die Regeln nennen die drei echten Werkzeuge, die rollenspezifischen Pflichtfelder (`scope`/`acceptance` für `orchestrator`, `verdict`/`findings` für `crosscheck` und `evil-twin`), die Status-Werte, die Evidence-Warnung und die prüfbare Berichtsregel: `summary` braucht mindestens drei Wörter und ein Satzzeichen am Ende, bei Dateiänderungen mindestens ein Test mit `status: "passed"` und Beleg, `changeReasons` genau für die geänderten Pfade; `complete` ohne bestandenen Test wird zu `partial`. `buildMessages` ersetzt `{{auftrag}}` und `{{"Skillinhalt"}}` und entfernt danach übrig gebliebene `{{...}}`-Platzhalter, sodass kein rohes Token im Systemprompt stehen bleibt.
-- Jeder Ausgang hat einen benannten Exit-Code: `0` gültig, `3` kein Key, `90` Anbieter nicht erreichbar, `91` Key abgelehnt, `95` Vertrag fehlt oder ungültig, `96` offen, `97` Rolle unbekannt, `99` Laufzeitfehler. Skill-Befunde bei Status `complete` stufen den Lauf auf `complete_with_warnings` herunter, statt sie zu verschlucken. Ergebnisse tragen `provider` (`providerId`, `model`, `keyName`) und `attempts` (`keyName`, `code`, `status`) ohne Key-Werte.
-- **Key-Rotation im Turn:** Bei `key_rejected` (401/403) oder `provider_unavailable` mit HTTP-Status 429 oder ≥ 500 probiert der Turn den nächsten Kandidaten aus `route.keys` mit frischer Message-Kopie; Netzfehler, Timeouts, andere 4xx und Vertragsfehler rotieren nicht. Der HTTP-Client setzt bei HTTP-Fehlern `error.status`; 401/403 geben keinen Body wieder, 429/5xx redigieren den Body um den gesendeten Key, bevor er auf 200 Zeichen gekürzt wird. Die Routenwahl und der Anbieter-Failover liegen in `factory/runtime/routing.mjs` (`REVIEW_ROLES`, `routeHistory`, `chooseRoute`, `routeOrder`, `runWithRoutes`); Prüfrollen (`crosscheck`, `evil-twin`, `test-agent`, `gate`, `red-team`) überspringen Ersteller-Modelle derselben Mission, solange eine andere Pool-Route übrig bleibt, und fallen nur bei einem einzigen Pool-Modell ehrlich darauf zurück.
-
-**3. Missionen in sieben Stufen** — `factory/runtime/missions.mjs`, `factory/runtime/service.mjs`
-- `submitMission({ goal })` legt eine Mission in Stufe `plan` an und reiht den passenden Rollen-Job ein. Nach jedem Turn entscheidet `advanceForMission` anhand des Ergebnisses, ob die nächste Stufe startet. Die Stufen und Rollen sind fest:
-
-| Stufe | Rolle |
-|---|---|
-| `plan` | `orchestrator` |
-| `plan-review` | `crosscheck` |
-| `implement` | `editor` |
-| `adversarial-review` | `evil-twin` |
-| `harden` | `test-agent` |
-| `final-gate` | `gate` |
-| `push` | `publish` |
-
-- `complete` und `complete_with_warnings` gehen eine Stufe weiter; nach `push` steht die Mission auf `done`. `partial` und `blocked` setzen sie auf `blocked`, `failed` auf `failed`. Fortsetzungen desselben Laufs laufen über den Generationsdeckel weiter. Missionen sind über `runtime.submitMission`, die CLI (`npm run mission -- --goal "..."`, `factory/cli/mission.mjs`) und den HTTP-Endpunkt (`GET/POST /api/missions`, `GET /api/missions/:id`) startbar und lesbar; die API kennt zusätzlich `POST /api/jobs` mit optionalem `missionId` und `stage`. Die UI hat einen Tab Missionen mit Missionsliste aus `snapshot.missions`, Startknopf über `POST /api/missions` und ehrlichen Fehlermeldungen; die Browser-Abnahme ist in Headless-Chromium mit Fake-LLM real belegt (Testdaten, nur bis Stufe 2/7 gespielt; siehe Kapitel 05 und „Was wir nicht behaupten“).
-- Die sieben Stufen-Prompts in `factory/roles/` sind auf den JSON-Ergebnisvertrag und ehrliche Rollenpflichten gezogen: `findings: []` ist für Reviews ausdrücklich gültig, `block` braucht ein konkretes Problem, `test-agent` und `gate` erfinden keine Testläufe, nur `editor` schreibt Dateien, `publish` liefert den Abschlussbericht; `gate` verlangt ausdrücklich ein JSON-Objekt. Die SKILLS-Zeilen sind erhalten, damit die Skill-Engine weiterlädt. Neun weitere Rollen-Prompts (`basher`, `main`, `preflight`, `department-manager`, `team-lead`, `kontext`, `code-searcher`, `code-researcher`, `file-picker`) enthalten noch Legacy-Werkzeug- und Pfadnamen (siehe „Was wir nicht behaupten“).
-
-**4. Provider und Keys** — `factory/runtime/providers.mjs`, `factory/runtime/llm-client.mjs`
-- `resolveProvider` geht die Kandidaten aus `factory/providers/index.json` durch und überspringt `retired: true` zentral in `usable` (ein explizit angeforderter retired Anbieter endet als `no_pool_model`); sonst nimmt er den ersten mit Key (oder mit leerer `keyEnv`). Leere oder Whitespace-Werte gelten nicht als Key; gültige Werte werden getrimmt und dedupliziert. Das Ergebnis enthält `keys: [{apiKey, keyName}]` über alle `keyEnv`-Slots in Reihenfolge (keyless: `keys: []`); `apiKey`/`keyName` bleiben der erste Kandidat. Unbekannter oder schlüsselloser `FACTORY_PROVIDER` endet als `no_key` (Exit 3). Der HTTP-Client hat ein injizierbares `fetch`, wirft bei `401`/`403` `key_rejected` (91) und bei `429`, `5xx`, Netzfehler, Timeout oder unlesbarer Antwort `provider_unavailable` (90) und bricht per `AbortController` ab; HTTP-Fehler tragen `error.status`. Bei 401/403 wird kein Antworttext übernommen; bei 429/5xx wird der Antworttext vor dem Kürzen auf 200 Zeichen um den gesendeten Key redigiert (`[redigiert]`). Tests sprechen mit einem geskripteten Fake-LLM, nie mit dem Netz; der echte Provider-Lauf ist in Kapitel 05 belegt.
-
-## Kapitel 03 · Die eine Skill-Engine und die Beute
-
-**ERZÄHLER**
-
-Es gibt genau eine Skill-Engine, eine Skill-Bibliothek und einen Weg, wie aus einem Lauf Beute wird.
-
-**1. Genau eine Engine** — `factory/skills/`
-- `loader.mjs` liest `factory/skill/**/*.md` (22 Dateien) und leitet Rollen-Trigger aus den `SKILLS:`-Zeilen der 35 Rollen ab; dazu kommen drei Builtins (`output-guard`, `evidence-guard`, `diff-guard`). Die Engine listet damit 25 Einträge.
-- `select.mjs` wählt deterministisch höchstens drei Skills: Rollentreffer wiegen 3, Stufentreffer 2, jeder Stichworttreffer 1; Gleichstand entscheidet die ID. `run.mjs` prüft Validatoren und liefert Befunde als Liste statt als stilles Log.
-- `progression.mjs` vergibt XP an derselben Skill-ID: `complete` 10, `complete_with_warnings` 6, `partial` 2, sonst 0. Skill-Level folgen den Schwellen `[0, 30, 80, 150, 250, 400]`, das Rollen-Level ist `1 + floor(Gesamt-XP / 100)`. Der Turn schreibt Fortschritt in den Store und emittiert `skill.learned`, `skill.upgraded` und bei Rollen-Aufstieg `progression.level_up`.
-- `tests/skills/one-engine.test.mjs` bewacht den Zustand: alte Skill-Pfade existieren nicht mehr, `createSkillEngine` wird im ganzen Produktbaum genau einmal definiert, und es gibt nur die Skill-Orte `factory/skill` (Bibliothek) und `factory/skills` (Engine).
-- In Batch 2 wurden `factory-ui.md`, `game-projection.md` und `factory-daemon/SKILL.md` auf die neue Runtime gezogen; Batch 3 bereinigte die übrigen Legacy-Ausgabeformate (`CONTRACT:`-Block, Markdown-Ergebnisse, JSON-Beispiele ohne `role`/`summary`/`evidence`/`board`) in den Skill-Markdowns auf den JSON-Ergebnisvertrag und aktualisierte `factory-ui.md`/`game-projection.md` auf getrenntes Ziel und persistiertes `applied`. `tests/skills/contract-consistency.test.mjs` bewacht das. Die Auswahl bleibt rollengebunden; vier von 22 Markdown-Skills sind an keine Rolle gebunden und nicht automatisch wählbar (siehe Grenzen).
-
-**2. Lieferung: Patch, Bericht, Paket** — `factory/delivery/`
-- `udiff.mjs` erzeugt Unified Diffs, `apply.mjs` wendet sie strikt an (Kontext Zeichen für Zeichen, Hunk-Zähler, relative Pfade).
-- `report.mjs` ergänzt `buildReport(contract, files)`: Kurzfassung aus dem Vertrag, je Datei ein Grund aus `changeReasons` oder der Standardgrund, Tests nur aus dem Vertrag, nie erfunden.
-- `deliverable.mjs` schnürt `{ id, createdAt, status, patch, report, files }`; der Patch muss auf der Basis anwendbar sein und das Ergebnis exakt reproduzieren. `fs-apply.mjs` prüft zuerst das Paket, löst jeden Pfad sicher innerhalb des Zielbaums auf (kein `..`, kein absoluter Pfad, kein Symlink-Ausbruch), rechnet den Patch komplett durch, bevor sie schreibt, und rollt bei einem Schreibfehler zurück. Statusregel im Turn: `complete` mit bestandenem Test ergibt Lieferstatus `complete`, `blocked` bleibt `blocked`, alles andere `partial`; ohne Dateiänderung entsteht kein Deliverable.
-- **Getrenntes Anwendungsziel und persistiertes `applied`:** `service.applyDeliverable(id)` schreibt nie in den Agenten-Workspace, sondern in das getrennte Ziel aus `FACTORY_APPLY_DIR` (relativ zu root oder absolut, Default `factory/targets/default`, gitignored). `apply-target.mjs` verweigert gleiche, verschachtelte oder über Symlinks verbundene Ziele (`apply_target_invalid`); ein fehlendes Ziel ergibt `apply_target_missing`, ein bereits angewendetes Deliverable `already_applied` (beide vor jedem Schreibversuch). Nach erfolgreichem Schreiben wird `{ applied: true, appliedAt, appliedTo }` im Job-Deliverable persistiert (JSON, keine Schema-Migration), Event `delivery.applied` mit `{ deliveryId, appliedAt, target }` emittiert und `{ applied, removed, target, appliedAt }` zurückgegeben. Fehler aus `fs-apply` (Kontext/Schreiben) speichern nichts.
-
-> **▸ VANNON · BETREIBER**
->
-> „Endlich etwas, das ich anfassen kann: ein Diff, ein Bericht, ein Paket. Kein ,lief durch'.“
-
-**3. Die Bühne: Live-RPG aus echten Daten** — `factory/app/`
-- Fünf Tabs im Leitstand: **Chat** (Thread-Liste, neuer Thread mit Rolle aus allen 35 Rollen, Nachrichtenverlauf, Composer, ehrliche Fehler- und Erfolgsmeldungen; Figuren-Zustände und Sprechblase kommen aus echten Jobs und Nachrichten), **Quests** (Job anlegen mit Rolle und Ziel, Liste mit Zustand und Exit), **Missionen** (Liste aus `snapshot.missions` mit Ziel, Zustands-Badge, `Stufe X/7`, Fortschrittsbalken und echten Job-Chips; unbekannte Jobs bleiben `unbekannt`; keine erfundenen XP, Prozente oder Zeitstempel; Startformular „Neue Mission“ mit Label „Missionsziel“, Zeichenzähler und Knopf „Mission starten“), **Figuren** (Level, XP und Skills aus Snapshot und Events), **Beute** (Deliverables mit Status, Dateien, Bericht mit Kurzfassung, Belegen/Tests, Risiken und nächsten Schritten, Patch-Vorschau und Knopf „Anwenden“). Der Beute-Knopf ist bei bereits angewendeter Beute (`applied`) oder fehlendem Ziel (`applyReady === false`, Hinweis „Ziel fehlt“) deaktiviert und zeigt sonst Ziel und Zeit der Anwendung; nach Erfolg lädt `App.jsx` den Snapshot neu und nennt das Ziel im Feedback. Die Missions-UI liegt in `factory/app/MissionsView.jsx` und den reinen Helfern `factory/app/client/missions.mjs`; sie ist in Node-Tests, im Build und in Headless-Chromium mit Fake-LLM/Testdaten real gerendert und geklickt (41 Missions-Checks, 3 Fehlerflüsse, 20 Beute-Checks, 0 `pageerror`, 0 unerwartete `console.error`, 7 Screenshots gitignored unter `.freebuff/context/browser-*.png`; echte Provider-Keys und Produktionsbetrieb bleiben offen).
-- Die fünf Kernfiguren kommen aus `cast.mjs`, alle 35 Rollen aus `factory/roles` stehen in `ROLE_OPTIONS` (Kernfiguren, benannte Nebenrollen, übrige Rollen mit ehrlichem Rollennamen); Akzente und Rollen sind echt, es gibt keine erfundenen Agenten, Jobs, XP oder Drops. Leere Listen zeigen einen ehrlichen Leertext.
-- **F2 Spielbühne und Leitstand** (`factory/app/GameStage.jsx`, `TopBar.jsx`, `SideRail.jsx`, `StageDetail.jsx`, `EventStream.jsx`, `ChatView.jsx`, `theme.css`, `chat.css`, `assetMap.mjs`): Der Leitstand zeigt Topbar-KPIs aus echten Zählungen, eine SideRail mit echten Thread-/Missionszahlen, eine globale Bühne mit Raumfassung nach Uhrzeit und echtem Fehlschlag der letzten 90 Sekunden (`situationFor`), Requisiten, fünf Kernfiguren plus aktiver Rolle, State-Cuts/Porträts aus `assetMap.mjs`, Sprechblase aus der letzten echten Nachricht des aktiven Threads und Event-Ticker/FX aus `lastEvent`. Der `EventStream` zeigt die letzten 40 echten Ereignisse (neueste zuerst), die `StageDetail`-Akte zeigt nur echte Job-/Provider-/Deliverable-/Skill-/Nachrichtenwerte einer Rolle und fällt nicht auf einen fremden aktiven Thread zurück. Animationen entstehen nur aus echten Zuständen/Events; `prefers-reduced-motion` schaltet sie ab. 81 PNG-Assets (30 State-Cuts, 30 Rollenporträts, 12 Raumfassungen, 5 Requisiten, 4 FX) und 3 WOFF2-Schriften liegen unter `factory/app/public/assets` samt Herkunft, CC BY 4.0/OFL-Texten; `assetMap.mjs` ist die einzige Pfadwahrheit, Vite kopiert sie als Public-Assets.
-- Der Live-Strom ist ein `fetch`-SSE-Stream auf `/api/events/stream?after=<lastSeq>`, damit der Token-Header mitgeht. Der reine Reducer `client/store.mjs` ignoriert Duplikate (`seq <= lastSeq`), erkennt Lücken (`seq > lastSeq + 1`) und fordert dann einen neuen Snapshot an; unbekannte Ereignisse werden gezählt, nicht geworfen. Job-Zustände kommen aus `payload.state` (`complete`, `complete_with_warnings`, `partial`, `blocked`, `failed`), der Event-Typ ist nur Rückfall. Für Ereignisse, deren Details nur der Snapshot trägt (`delivery.created`, `delivery.applied`, `job.completed`, `job.waiting`, `job.blocked`, `job.failed`) sowie für `job.assigned` (in der separaten Konstante `MISSION_REFRESH_EVENTS`; die bestehende Zeile `SNAPSHOT_REFRESH_EVENTS` bleibt unverändert), stößt `needsSnapshotRefresh` einen einmaligen Snapshot-Abgleich an — kein Polling, kein Timer. `applySnapshot` übernimmt persistiertes `applied`, `appliedAt`, `appliedTo` sowie `applyReady` aus `snapshot.apply.ready` (Default true) und ersetzt `missions` vollständig durch die normalisierte, deduplizierte Liste aus `snapshot.missions`; `listMissions(state)` liefert eine Kopie. Das Event `delivery.applied` setzt `applied: true` und übernimmt Zeit und Ziel (`payload.appliedTo` oder `payload.target`). Der Parser `client/sse.mjs`, der API-Client `client/api.mjs` (inklusive `createMission`) und die Missionslogik `client/missions.mjs` laufen in Node-Tests ohne DOM; die JSX-Verdrahtung in `App.jsx`/`MissionsView.jsx` wird gebaut und in Headless-Chromium mit Fake-LLM real gerendert und geklickt (P0-3), nicht aber mit echtem Provider oder Produktionsdaten.
-- Gebaut wird mit `npm run build:ui` nach `factory/ui-dist/` (gitignored). Im Dev-Betrieb proxyt `npm run dev:ui` `/api` auf `FACTORY_DEV_API` (Default `http://127.0.0.1:7717`).
-
-## Kapitel 04 · Ereignisse, API und die Tür
-
-**≡ JENOVA · CROSSCHECKING**
-
-„Ein Ereignis ohne Nummer ist eine Behauptung. Mit Nummer ist es eine Kette.“
-
-**ERZÄHLER**
-
-- **Event-Log** (`factory/events/log.mjs`): `append` validiert gegen den Katalog in `factory/core/events.mjs` (**21 Typen**: `provider.resolved`, `job.assigned`, `job.started`, `job.waiting`, `job.blocked`, `job.completed`, `job.failed`, `skill.learned`, `skill.upgraded`, `skill.activated`, `progression.level_up`, `delivery.created`, `delivery.applied`, `thread.created`, `thread.message` sowie seit E1 `evolution.routine.queued`, `evolution.routine.completed`, `evolution.routine.failed`, `evolution.block.generated`, `evolution.intent.updated`, `evolution.model.changed`; darunter `provider.resolved` mit `providerId`, `model`, `keyName`, optional `keyNames`). Seit F2 tragen `thread.created` (`threadId`, `title`, `role`) und `thread.message` (`threadId`, `messageId`, `author`, `role`, `text`, `status`, optional `jobId`) ein optionales `threadId`-Envelope-Feld; `thread.message.status` ist nur `ok` oder `error`, ein ungültiges `threadId` endet als `thread_id_invalid`. vergibt eine streng monotone `seq` ab 1 und hängt JSONL an (`<dataDir>/stores/<id>/events.jsonl`, je Workspace ein eigenes Log; alte `factory/data/runtime-events.jsonl` wird einmalig nach `stores/default/events.jsonl` verschoben). `delivery.applied` trägt `deliveryId`, `appliedAt` und `target`. Eine kaputte, doppelte oder rückwärts laufende Zeile in einer vorhandenen Datei ist ein benannter Fehler, kein stilles Überspringen. Die drei toten Typen `message.delivered`, `message.answered` und `skill.fused` sind entfernt und werden als `event_type_unknown` abgelehnt. `list({ after, limit })`, `lastSeq()` und `subscribe(fn)` speisen API und SSE.
-- **API** (`factory/api/`): Jede Antwort ist JSON, jeder Fehler hat die Form `{ error, code }`. Unbekannte Route 404, falsche Methode 405, kaputtes JSON 400, Body über 1 MB 413, unbekannte Rolle `unknown_role` 400 und unbekannte Mission-Stufe `unknown_stage` 400. `POST /api/jobs` antwortet sofort mit 201 und stößt den Tick im Hintergrund an (`autoTick`). Jobs, Missionen, Threads, Deliverables, Agents, Snapshot, Events und SSE nehmen optional `?workspace=<id>` (ohne Angabe `default`); im Router-Modus tragen Jobs, Missionen, Threads und Snapshot zusätzlich `workspace`. `factory/api/threads.mjs` validiert Thread-/Nachrichten-Bodies streng (nur `title`, `role`, `workspace` bzw. nur `text`, `workspace`), mappt `thread_missing` 404, `thread_exists`/`message_exists` 409, `thread_invalid`/`message_invalid` 422 und unerwartete Fehler 500 `internal_error`; `POST /api/threads/:id/messages` persistiert Nutzernachricht, führt den echten Turn aus und liefert Thread, Nutzer-/Assistentennachricht und Job.
-
-| Methode und Pfad | Zweck |
-|---|---|
-| `GET /api/health` | Lebenszeichen `{ ok, at }`, immer frei |
-| `GET /api/snapshot` | `{ lastSeq, jobs, missions, deliverables, progression, apply: { ready }, workspace? }` (im Router-Modus mit `workspace`; alle Listen sind auf den gewählten Workspace gefiltert); `missions` = MissionView[] `{ id, goal, stageIndex, stage, state, jobIds, createdAt, updatedAt }` (die Missions-UI nutzt dieses Feld für ihre Liste); Deliverables tragen `applied`, `appliedAt`, `appliedTo` |
-| `GET /api/jobs`, `POST /api/jobs` | Jobs lesen / anlegen (`role`, `goal`, optional `missionId`, `stage`, `workspace`; GET mit optionalem `?workspace=`) |
-| `GET /api/missions`, `POST /api/missions` | Missionen lesen / starten; POST Body `{ goal, workspace? }` (`goal` String, getrimmt, 1–4000 Zeichen; andere Fremdfelder 400), 201 `{ mission }`; nicht blockierend (Tick als Mikrotask bei `autoTick`); ungültige Eingabe 400 `bad_request` ohne Speichern, Body > 1 MB 413 `payload_too_large` |
-| `GET /api/missions/:id` | MissionView; unbekannte/fremde ID 404 `mission_missing`; falsche Methode 405 `method_not_allowed` mit `Allow` |
-| `GET /api/threads`, `POST /api/threads` | Threads lesen / anlegen (`role` Pflicht, `title` optional 1–120 Zeichen, `workspace?`); POST 201 `{ thread }`, ungültige Eingabe 422 `thread_invalid`/400 `bad_request` |
-| `GET /api/threads/:id` | Thread mit Nachrichten `{ thread }`; unbekannt 404 `thread_missing`; falsche Methode 405 |
-| `GET /api/threads/:id/messages` | Nachrichten eines Threads `{ messages }`; unbekannt 404 `thread_missing` |
-| `POST /api/threads/:id/messages` | Nachricht senden (`text` 1–4000 Zeichen, `workspace?`); 201 `{ thread, userMessage, assistantMessage, job }`, ungültig 422 `message_invalid`, unbekannt 404 `thread_missing`, unerwarteter Fehler 500 `internal_error`; 401 ohne Token |
-| `GET /api/jobs/:id` | ein Job |
-| `GET /api/jobs/:id/deliverable` | Deliverable eines Jobs, einheitlich mit `applied`, `appliedAt`, `appliedTo` |
-| `GET /api/deliverables` | alle Deliverables, je mit `jobId` und den Applied-Feldern |
-| `POST /api/deliverables/:id/apply` | Deliverable in das getrennte Ziel (`FACTORY_APPLY_DIR`) anwenden; 200 `{ applied, removed, target, appliedAt }`; 404 `deliverable_missing`; 409 `already_applied`, `apply_target_missing`, `apply_target_invalid` oder `apply_failed` |
-| `GET /api/skills` | Skill-Liste der Engine |
-| `GET /api/agents` | Figuren aus dem Skill-Fortschritt: `{ role, level, xp, skills }` |
-| `GET /api/events?after=N` | Ereignisse ab Sequenz `N` plus `lastSeq` (ein `after` über `lastSeq` liefert die leere Liste, verlustfrei) |
-| `GET /api/events/stream?after=N` | SSE: Replay, dann live, Ping alle 15 s; `after > lastSeq` wird vor dem Öffnen mit 400 `bad_request` abgelehnt statt einen tauben Strom zu öffnen |
-| `GET /` und weitere Nicht-API-Pfade | gebaute UI aus `factory/ui-dist`, ohne Verzeichnislisting und ohne Pfadausbruch |
-
-
-### Getrennte Werkstätten: Workspaces und SQLite
-
-- **Eine Registry, viele Werkstätten.** `factory/runtime/workspaces.mjs` hält Default-, Env- (`FACTORY_WORKSPACES`, `id=pfad`, readOnly) und registrierte Workspaces in `<dataDir>/registry.db` (max. 24 inkl. Default). Öffentliche Listen zeigen nur `{id,label,readOnly,available,source}`, niemals Host-Pfade. Neue Workspaces brauchen einen absoluten existierenden Verzeichnispfad, dürfen nicht geschützt, doppelt oder verschachtelt sein; schreibbar nur mit `readOnly:false` **und** `confirmWritable:true`.
-- **Eine SQLite je Workspace.** `factory/runtime/store-router.mjs` legt je Workspace `<dataDir>/stores/<id>/runtime.db` und `<dataDir>/stores/<id>/events.jsonl` an. Der Default (`default`) bleibt erhalten; alte `<dataDir>/runtime.db` (+ WAL/SHM) und `runtime-events.jsonl` werden beim ersten Start einmalig nach `stores/default/` verschoben, ohne existierende Ziele zu überschreiben. Jede Datei bekommt WAL, `synchronous=FULL`, `foreign_keys=ON`, `busy_timeout=5000`, `wal_autocheckpoint=512` und `PRAGMA user_version` (`factory/runtime/store-schema.mjs`; F2 hebt das Schema auf Version 2 mit den Tabellen `threads` und `thread_messages` plus Index `thread_messages_thread_idx`); eine höhere Version wirft `store_schema_too_new`.
-- **Entfernen ist scharf.** `DELETE /api/workspaces/:id` blockiert mit 409 `workspace_busy`, solange queued/running Jobs existieren, schützt Default/Env (`workspace_protected`) und löscht nach Freigabe den Registry-Eintrag samt `<dataDir>/stores/<id>` (inklusive Jobs/Missionen/Events dieses Workspace). Das ist bewusst so dokumentiert und kein Papierkorb.
-- **API:** `GET /api/workspaces` → `{workspaces}`; `POST /api/workspaces` Body `{name,path,readOnly?,confirmWritable?}` → 201 `{workspace}`; `DELETE /api/workspaces/:id` → 200 `{removed:true,id}`; `GET /api/workspaces/:id` → 405. Jobs, Missionen, Deliverables, Agents, Snapshot, Events und SSE nehmen `?workspace=<id>` (Jobs/Missionen auch `workspace` im Body); ohne Angabe gilt `default`. Unbekannt → 400 `unknown_workspace`, leer/falscher Typ → 400 `bad_request`, readOnly → 409 `workspace_read_only`, fehlender Root → 409 `workspace_unavailable`. Im Router-Modus tragen Jobs/Missionen/Snapshot zusätzlich `workspace`; Alt-Antworten ohne Router bleiben unverändert.
-- **UI:** `WorkspaceSelect.jsx` (`#workspace-select`) sitzt in der Kopfzeile. Ein Wechsel setzt den UI-Zustand zurück, lädt Snapshot und SSE für den gewählten Workspace; ein Latest-Guard verwirft verspätete Antworten des alten Workspace. Die UI kann Workspaces nur auswählen, nicht anlegen oder löschen (dafür gilt die API).
-- **CLI:** `factory/cli/mission.mjs` nutzt dieselbe Registry und denselben Router; `--workspace <dir>` bleibt der Default-Workspace-Root, `--data-dir` enthält `registry.db` und `stores/default/...`. `--apply` schreibt weiter nur ins getrennte Ziel.
-- **Ehrliche Grenzen:** keine Owner-/Mandantentrennung, keine Workspace-Verwaltung in der UI, Env-Workspaces sind readOnly, `DELETE` löscht Workspace-Daten; Chat/Threads sind seit F2 da, Graph/Git/Issue/Branch bleiben offen.
-- **Auth-Wand** (`factory/api/auth.mjs`): Auf Loopback (`127.x`, `localhost`, `::1`) ist die API ohne Token frei, solange `FACTORY_AUTH_TOKEN` nicht gesetzt ist. Ist ein Token gesetzt oder bindet der Host nicht auf Loopback, gilt die Wand für jede `/api`-Route außer `/api/health` — auch für den SSE-Strom und für fehlerhafte Anfragen; die Wand läuft vor den Routen. Ein exponierter Host ohne Token startet gar nicht erst. Akzeptiert werden `Authorization: Bearer <token>` oder `x-factory-token`, verglichen timing-safe; ein Query-Token wird nie akzeptiert, weil es in Logs landen würde. Die UI liest das Token aus `?token=` oder `localStorage` und schickt es als Header; die URL wird dabei nicht bereinigt. Die Wand gilt automatisch für `/api/missions*`: ohne Token 401, mit Token und unbekannter/fremder ID 404 `mission_missing`; eine Owner-/Mandantentrennung gibt es nicht.
-- Der Daemon (`npm start` → `factory/api/main.mjs`) öffnet die globale Registry `factory/data/registry.db` und je Workspace `factory/data/stores/<id>/runtime.db` + `events.jsonl`; alte `factory/data/runtime.db`/`runtime-events.jsonl` werden einmalig in den Default-Workspace verschoben. Die alte `factory/data/factory.db` hat ein anderes Schema und bleibt außen vor. Das Apply-Ziel kommt aus `FACTORY_APPLY_DIR` (relativ zu root oder absolut), sonst Default `factory/targets/default`; nur das Default-Ziel wird beim Start angelegt, ein explizit gesetztes Ziel muss der Betreiber mit Basisstand vorbereiten. Geloggt wird nur die Adresse, nie ein Schlüssel.
-- **Missions-CLI und HTTP-Missionsroute:** `factory/cli/mission.mjs` (`npm run mission -- --goal "..."`) startet eine Mission ohne Server, arbeitet alle sieben Stufen sequenziell ab und gibt mit `--apply` alle noch nicht angewendeten Deliverables in Job-Reihenfolge ins getrennte Ziel frei. Optionen: `--workspace`, `--target`, `--data-dir`, `--provider`, `--model`, `--apply`, `--json`, `--max-ticks`, `--help`; Exit 0 nur bei `ok`, 1 bei Fehler/nicht ok, 2 bei Argumentfehlern. Die Ausgabe ist eine Whitelist-Metadata-Summary ohne Keys, Header, Bodies oder rohe Verträge. Zusätzlich startet `POST /api/missions` eine Mission über die HTTP-API (nicht blockierend, Antwort 201 `{ mission }` vor dem Hintergrund-Tick); `GET /api/missions`, `GET /api/missions/:id` und `snapshot.missions` lesen denselben Store. Missionen erzeugen keine eigenen `mission.*`-Events; der erste Stufen-Job loggt `job.assigned`, Folgestufen laufen über Job-/Delivery-Events. Die Missions-UI nutzt `snapshot.missions`, startet über `POST /api/missions` mit `{ goal }` (getrimmt, 1–4000 Zeichen), zeigt Fehler wie 400 `bad_request`, 401 `unauthorized`, 409 `mission_exists`, 413 `payload_too_large`, 500 oder Netzwerkfehler ehrlich als `role="alert"` mit Code und/oder Status an (kein Erfolgstext bei Fehler; `invalid_response` nennt nur den Code) und lädt nach einem erfolgreichen POST sowie bei `job.assigned` einmal den Snapshot; kein Polling. Die Browser-Abnahme ist in Headless-Chromium mit Fake-LLM/Testdaten real belegt: Start, `job.assigned`-Refresh ohne Reload, Reload-Persistenz, ungültige Eingabe/401/409 als `role="alert"` und Beute/Anwenden; der 409-Fall wurde per Runtime-Fehlerinjektion im Testaufbau ausgelöst (ein doppeltes Ziel erzeugt produktiv eine zweite Mission), 401 per falschem Token, und der Browser-Lauf ging nur bis Stufe 2/7.
-
-### F2 Chat/Threads und die Bühne aus echten Runtime-Events
-
-- **Thread-Modell und Schema v2.** `factory/runtime/thread-store.mjs` ergänzt den Store um `threads` (`id`, `title`, `role`, `created_at`, `updated_at`) und `thread_messages` (`id`, `thread_id` mit `ON DELETE CASCADE`, `author`, `role`, `text`, `job_id`, `status`, `created_at`); IDs folgen `thread-<ts36>-<uuid6>` bzw. `msg-<ts36>-<uuid6>`, Listen sortieren stabil, Duplikate und ungültige Autoren/Status werfen benannte Fehler. `store.mjs` bietet `claimJob(id)` (`queued` → `running`, sonst `null`, fehlender Job `job_missing`). Die Migration hebt v0/v1 ohne Datenverlust auf v2; `tests/runtime/threads.test.mjs` und `tests/runtime/store-schema.test.mjs` prüfen das.
-- **Chat-Runtime.** `factory/runtime/chat.mjs` normalisiert Titel (Default `Thread mit <role>`, max. 120) und Text (1–4000), persistiert/emittiert `thread.created`/`thread.message` und liefert `historyForThread` (letzte 20 Nachrichten als `user`/`assistant`) und `assistantReplyFor` (Summary bei `ok`, sonst ehrlicher Fehlertext). `factory/runtime/chat-service.mjs` legt Threads an, persistiert die Nutzernachricht, legt den Chat-Job an, beansprucht ihn, führt `runTurn` mit Verlauf aus und führt die Assistentenantwort als Nachricht zurück; ein nicht beanspruchbarer Job oder ein unerwarteter Turn-Fehler endet als `failed`/Exit 99 mit `job.failed` und ehrlicher Fehlermeldung, nie als hängender `running`-Job. `turn.mjs` reicht bereinigte `history` zwischen Systemprompt und aktueller Nutzernachricht durch.
-- **API, Snapshot und SSE.** `/api/threads` (GET/POST), `/api/threads/:id` (GET), `/api/threads/:id/messages` (GET/POST) sind in `routes.mjs` verdrahtet; der Snapshot trägt `threads` mit Nachrichten. Auth-Wand, Workspace-Scoping (`?workspace=`/Body), Größenlimits und Fehler-Mapping (400/401/404/405/409/422/500) gelten auch hier. Threads erzeugen keine neue Parallelwahrheit: jede Änderung ist eine Zeile im Workspace-Store plus ein Event im Workspace-Log, das SSE und Snapshots speisen.
-- **UI-Store und Views.** `client/threads.mjs` normalisiert Threads/Nachrichten und wendet `thread.created`/`thread.message` an (Duplikate ignorieren, fehlender Thread → `needsResync`, ungültige Payload → `skipped`); `client/store.mjs` hält `threads` und `events` (letzte 40) und setzt `lastEvent`; `client/leitstand.mjs` liefert KPIs, Event-Labels/-Details/-Zeiten, `latestJobForRole` und `seedEvents` (setzt `lastEvent` aus dem jüngsten echten Event, wenn es leer ist). `client/chat.mjs` validiert Eingaben (120/4000), formuliert ehrliche Fehlermeldungen und leitet `figureStateForRole` ab. `App.jsx` lädt nach Snapshot die Event-Historie nur bis `seq <= lastSeq` (kein Rennen mit bereits live empfangenen Events) und verdrahtet Chat-, Missions-, Quest- und Beute-Handler; `ChatView`, `GameStage`, `StageDetail`, `EventStream`, `SideRail`, `TopBar` rendern ausschließlich echte Zustände.
-- **Assets und Lizenzen.** 30 State-Cuts der fünf Kernfiguren, 30 Rollenporträts, 12 Raumfassungen, 5 Requisiten, 4 FX und 3 Webfonts (Cinzel, Plus Jakarta Sans, JetBrains Mono) liegen unter `factory/app/public/assets` (81 PNG, 3 WOFF2); Herkunft und Lizenztexte stehen in `factory/app/public/assets/README.md`, `LICENSES/CC-BY-4.0.txt` und `fonts/*.OFL.txt`.
-- **F2-Browserbeweis.** `devtools/e2e/chat-browser.mjs` (60 Checks) startet einen echten Server mit Token-Wand, Temp-Registry/-Stores auf Platte und gebautem UI-Bundle, nutzt Chromium und ein geskriptetes Fake-LLM (kein Netz, keine Keys) und prüft leeren Default, Thread-Anlage, Nachricht, `thread.created`/`thread.message` im EventStream/SSE, Bühnenzustand, Reload-Persistenz, 401/422/500 sichtbar, 0 `pageerror`/unerwartete `console.error`; Beleg `.freebuff/context/f2-e2e-chat.log`, Screenshot `.freebuff/context/browser-chat.png`.
-- **E2E-Definition „echte Mission“.** `npm run e2e:mission` (`devtools/e2e/mission-real-browser.mjs`, Fixtures in `mission-real-fixtures.mjs`) ist keine UI-Kulisse: Das Skript startet den echten Server/Runtime-Pfad, legt drei Missionen über echte HTTP-API-Aufrufe an und lässt die echten Runtime-Funktionen und die sieben Missionsstufen arbeiten. Angeboten werden `list_files`, `read_file` und `write_file`; tatsächlich aufgerufen wird nur `write_file` (zwei echte Tool-Aufrufe: `src/calculator.mjs` und `src/mid.mjs`). Die Erweiterungs-Mission schreibt `src/calculator.mjs` real, erzeugt einen echten Unified Diff, wendet ihn ins getrennte Ziel an und weist ein zweites Apply mit 409 `already_applied` ab. Zwei Fehlerfälle werden isoliert: eine Mission scheitert in Stufe `plan` (Exit 90, `provider_unavailable`), eine zweite erst in der Mitte auf Stufe `adversarial-review` nach erfolgreichem `implement` samt Lieferung; beide bleiben `failed`, die Erweiterungs-Mission bleibt `done`, Ziel und Rechner-Datei bleiben unverändert, die Mittendatei bleibt im Workspace und wird nicht ins Ziel angewendet, kein `running`-Job bleibt hängen. Belegter Lauf: 79 Checks grün, 23 echte HTTP-Aufrufe plus ein SSE-Strom (24 Trace-Einträge), 12 Jobs, 112 Events, 14 Fake-LLM-Aufrufe (davon 2 absichtliche Fehler), 2 echte `write_file`-Toolaufrufe. Das Fake-LLM ist ausschließlich deterministischer Modellersatz (Antworttext/Tool-Call-Skript), niemals Ersatz für API, Runtime, Store, Tools oder Dateien. Der Trace unter `.freebuff/context/f2-real-mission-trace.json` enthält Mission-/Job-IDs, alle API-Aufrufe, Events/SSE, explizite `toolCalls` mit Pfad und Werkzeugantwort, Deliverable/Apply und beide Fehlerfälle; Log `.freebuff/context/f2-real-mission.log`.
-- **Preview-Browser-Belege (Port 3000).** Vorher: leerer Default mit Bühne, Raum und fünf Figuren, 0 Threads ([preview-f2-before.png](.freebuff/context/preview-f2-before.png)); Nachher: real über die UI angelegter Thread mit Nachricht, Assistentenantwort, `done`-Figur, Ticker mit jüngstem echten Event und KPI-Zählern ([preview-f2-after.png](.freebuff/context/preview-f2-after.png), Chat-Ansicht [preview-f2-after-chat.png](.freebuff/context/preview-f2-after-chat.png)). Die Bilder liegen gitignored unter `.freebuff/context/`.
-
-## Kapitel 05 · Die Prüfung
-
-**≡ JENOVA · CROSSCHECKING**
-
-„Ich glaube dir. Aber ich prüfe es.“
-
-**ERZÄHLER**
-
-Entwicklerwerkzeuge wohnen physisch getrennt von der Fabrik: `factory/` ist Produkt, `devtools/` und `tests/` sind Werkzeug und Prüfung, und `factory/` importiert nichts daraus. `devtools/legacy-loc.json` ist leer — es gibt keine Ausnahme mehr vom LOC-Cap.
-
-- **Test-Runner** (`tests/run.mjs`): Jede Testdatei läuft in einem eigenen Kindprozess mit Timeout und exportiert `export const required = [...]`. Fehlt `required`, ist sie leer, fehlt eine Pflicht-ID, gibt es 0 Fälle, doppelte IDs, einen Importfehler, einen Timeout oder 0 Testdateien, ist der Lauf rot. Jeder angefragte `--scope` muss einzeln mindestens eine Testdatei treffen; doppelte Fall-IDs über Dateigrenzen sind rot; nach dem Start von `__runAll()` ist keine späte Testregistrierung mehr möglich. Einen Skip-Mechanismus gibt es nicht. Die 23 Metatests in `tests/meta/runner.test.mjs` beweisen diese roten Ausgänge mit Fixtures, ebenso den `--json`-Fehlerpfad und ungültige `required`-Einträge; `--timeout <ms>` und `--timeout=<ms>` validieren endlich > 0 (sonst Exit 2 mit `--timeout ungueltig`), leere `--scope=`-/`--tests-dir=`-Werte sind Argumentfehler.
-- **Mutations-Gate** (`devtools/gates/mutation-gate.mjs`): **24 Manifeste mit 472 Mutanten** (`tests/mutation/*.json`). M0 ergänzt `migration-register.json` (13 Mutanten für Register, Anker, Gate-CLI und Generator) und `core.json` (+2 für Contract-Referenzen und Rollen-Drift); F2-Historie: `threads.json` (20), `core.json` (+5), `runtime.json` (+41), `ui-threads.json` (60), `ui-assets.json` (24), F1-Workspace-Manifeste bleiben. Die M0-Teilgates sind belegt: `--only devtools.migration.` 13/13 getötet (Report `.freebuff/context/mutation-m0-register.json`) und `--only m0.contract.` 2/2 getötet (Report `.freebuff/context/mutation-m0-contract.json`), jeweils 0 überlebt/ungültig/Fehler; der volle Lauf nach M0 tötete **472/472 Mutanten** (0 überlebt/ungültig/Fehler, Report `.freebuff/context/mutation-m0-final.json`). Der Gate kopiert den Baum in ein Temp-Verzeichnis, prüft die unmutierte Baseline jedes Scopes und tötet nur echte Testfehler; `--report <datei>` schreibt ein persistentes JSON (`factory.mutation-report.v1`). F2-Historie: `f2.backend.` 66/66, `f2.ui.` 84/84, voller Lauf 457/457 getötet (`.freebuff/context/mutation-f2-final.json`); F1- und Batch-4-Läufe (307/307, 256/256, 239/239, 213/213, 195/195) sind nicht der aktuelle Stand.
-- **LOC-Cap** (`devtools/gates/loc-cap.mjs`): Produktdateien unter `factory/` höchstens 300 Zeilen, `devtools/` und `tests/` höchstens 400; `workspaces`, `targets`, `data`, `state`, `secrets`, `ui-dist` und `.freebuff` werden nicht mitgezählt. `--write` verweigert jeden Zuwachs. Stand M0: 76 Produktdateien, 103 Werkzeug-/Testdateien, 0 Legacy (LOC-Gate grün; F2-Historie: 76/99). Die Regel „Funktionen höchstens 60 Zeilen“ ist Konvention, kein Gate.
-- **Nachrichten- und Commit-Gate**: `message-gate.mjs` verlangt einen Satz als Kopf (höchstens 72 Zeichen, Satzzeichen, mindestens drei Wörter), eine Leerzeile, mindestens 100 Wörter Rumpf, Zeilen unter 100 Zeichen, vollständige Sätze, Bildsprache und verbietet Trailer wie `Generated with` oder `Co-Authored-By`. `commit-gate.mjs` blockt Geheimnisse im Index (`.env`, `.env.*` außer `.env.example`, `keys.env`, `factory/secrets/**`; damit auch `factory/.env`). Die exportierten Regeln sind durch **18 Pflichtfälle** in `tests/devtools/message-gate.test.mjs` (test-only, kein Produktrot) und **6 Mutanten** `devtools.message.*` in `devtools.json` abgesichert; ein `--self-test`-Flag gibt es nicht, die CLI-Modi (`--file`, `--message`, `--stdin`, `--pr`, `--range`, `--diary`) bleiben ungetestet. Die Hooks unter `.githooks/` rufen beide auf; aktiviert werden sie mit `npm run hooks:install`.
-- **CI** (`.github/workflows/ci.yml`): Trigger für Push auf `main` und `sammel`, Pull Requests und manuell (`workflow_dispatch`); `mobile-rebuild-clean` ist seit M0 entfernt (`devtools.ci.stale_branch_absent`). Schritte `npm ci`, `npm test`, `npm run gate:migration`, `npm run gate:loc`, `npm run gate:mutation`, `npm run build:ui`; kein `|| true`, kein `continue-on-error`, kein Browser-E2E. Beobachtet ist nur der historische Lauf `49939296121` zu `acc33ea` auf `mobile-rebuild-clean` (success, 5m12 s). Für M0- oder F1-Commits auf `sammel` ist kein CI-Lauf beobachtet; das wird nicht behauptet.
-
-### ≡ Was wir in M0 (und historisch in F2/F1/Batch 3/4) nachweisen können
-
-Alle aktuellen Angaben sind auf Branch `sammel` (Basis `44365ba`, M0 + F2) ausgeführt; der vollständige M0-Test-, LOC-, Gate- und Teil-Mutationslauf ist belegt. Die alten F2-, F1- und Batch-3/4-Zahlen stehen als Historie darunter.
-
-| Befehl / Beleg | Beobachtetes Ergebnis |
-|---|---|
-| M0-Tests | `node tests/run.mjs --json` — **64 Dateien, 719 Fälle, 719 bestanden, 0 gescheitert** (`.freebuff/context/m0-tests-full.json`) |
-| M0-Register-Gate | `node devtools/gates/migration-register-gate.mjs` — Exit 0, `GATE gruen` (1035 Pfade, gepinnter Anker `a37bfb28…fb3`) |
-| M0-LOC-Gate | Exit 0 — 76 Produktdateien, 103 Werkzeug-/Testdateien, 0 Legacy |
-| M0-Mutationen | `devtools.migration.` 13/13 getötet (`.freebuff/context/mutation-m0-register.json`), `m0.contract.` 2/2 getötet (`.freebuff/context/mutation-m0-contract.json`); voller Lauf nach M0: **472/472 getötet** (Report `.freebuff/context/mutation-m0-final.json`) |
-| M0-UI-Build | `npm run build:ui` grün, Bundle 282,56 kB JS (gzip 86,45 kB), CSS 30,88 kB (gzip 7,24 kB); Log `.freebuff/context/m0-build-ui.log` |
-| M0-Rot-Belege | `.freebuff/context/m0-red-wiring.json` (60/61, Verdrahtungsfall rot), `.freebuff/context/m0-audit-red.json` (232/237, fünf Lücken rot), danach `.freebuff/context/m0-audit-green.json` (237/237) und `.freebuff/context/m0-green-devtools.json` (69/69) |
-| F2-Mutationen | `f2.backend.` 66/66 getötet (`.freebuff/context/mutation-f2-backend.json`), `f2.ui.` 84/84 getötet (`.freebuff/context/mutation-f2-ui.json`); voller Lauf 23 Manifeste/457 Mutanten **457/457 getötet**, 0 überlebt/ungültig/Fehler (`.freebuff/context/mutation-f2-final.json`) |
-| F2-Tests | `node tests/run.mjs --json` — **63 Dateien, 689 Fälle, 689 bestanden, 0 gescheitert** (`.freebuff/context/f2-tests-final.json`); darunter `runtime/chat-hardening` 9/9, `api/threads-hardening` 7/7, `ui/assets` 9/9, `ui/cast` 4/4 |
-| F2-LOC-Gate | Exit 0 — 76 Produktdateien, 99 Werkzeug-/Testdateien, 0 Legacy |
-| F2-UI-Build | `npm run build:ui` grün, 37 Module, Bundle 282,56 kB JS (gzip 86,45 kB), CSS 30,88 kB (gzip 7,24 kB); Log `.freebuff/context/f2-ui-build.log` |
-| F2-Chat-E2E | `npm run e2e:chat` — 60 Checks grün, echter Server/Chromium/Fake-LLM, Thread + Nachricht + `thread.created`/`thread.message` + Reload-Persistenz + 35-Rollen-Auswahl + StageDetail ohne fremden Thread + Ticker nach Reload + Reduced Motion + 401/422/500 sichtbar, 0 `pageerror`/unerwartete `console.error`; Log `.freebuff/context/f2-e2e-chat.log`, Screenshot `.freebuff/context/browser-chat.png` |
-| F2-E2E gesamt | `npm run e2e:browser` grün (6 Skripte: `missions-browser` 42, `missions-errors-browser` 3/3, `beute-browser` 20, `workspaces-browser` 60, `chat-browser` 60, `mission-real-browser` 79 Checks); Logs `.freebuff/context/f2-e2e-all.log`, `f2-real-mission.log` |
-| F2-Real-Mission-E2E | `npm run e2e:mission` (`devtools/e2e/mission-real-browser.mjs`) — **79 Checks grün**, Exit 0: drei echte Missionen über 23 HTTP-Aufrufe plus SSE (24 Trace-Einträge), 12 Jobs, 112 Events, 2 echte `write_file`-Toolaufrufe (`src/calculator.mjs` erweitert und ins getrennte Ziel angewendet, `src/mid.mjs` im Workspace geschrieben, nicht angewendet); Erweiterungs-Mission `done`, Fehler-Mission in `plan` und Mitte-Fehler in `adversarial-review` jeweils `failed`/Exit 90 (`provider_unavailable`) isoliert; Fake-LLM nur als Modellersatz (14 Aufrufe, davon 2 Fehler); Log `.freebuff/context/f2-real-mission.log`, Trace `.freebuff/context/f2-real-mission-trace.json` |
-| F2-Preview-Browser | Port 3000: `.freebuff/context/preview-f2-before.png` (leerer Default, 0 Threads), `preview-f2-after.png` (Thread, Nachricht, `done`-Figur, Ticker mit echtem Event) und `preview-f2-after-chat.png` (gitignored) |
-| F1-Nachweis (Historie) | 54 Dateien/604 Fälle grün, LOC 60/87, Mutation 307/307, Build 25 Module, `workspaces-browser` 60 Checks; Belege `.freebuff/context/mutation-f1-final.json` und `f1-*` |
-| F1-Rot-Belege | `.freebuff/context/f1-red-{runtime-workspaces,store-schema,service-workspaces,api-workspaces,ui-workspaces}.log`: Exit 1 mit Importfehlern (TDD-Start-Rot, kein Verhaltens-Rot); Verhaltensnachweis über Pflichtfälle + Mutanten |
-| Browser-Voraussetzungen | Chromium/Playwright liegen außerhalb des Repos (`npx playwright install chromium`, Systemlibs); ohne Browser enden die Skripte ehrlich mit Exit 1; kein CI-Browserlauf |
-| Engine-Bestand | 22 Bibliotheks-Skills plus 3 Builtins = 25 Einträge; 35 Rollen; 14 Providerprofile |
-
-**Historie (nicht aktueller Stand):** Batch 4 P0-3 (Code-Commit `4673551`) meldete 47 Testdateien/538 Fälle, 51 Produkt-/79 Werkzeugdateien und 256/256 getötete Mutanten in 15 Manifesten; P0-2 239/239 in 14, P0-1 213/213 in 13, Gate-Wahrheit 195/195 in 12. Der echte Provider-Lauf über `nvidia` und die alten P0-3-Screenshots bleiben historische Belege, keine F1-Abnahme.
-
-**F1 Rot zuerst (ehrlich):** Die fünf neuen Suiten liefen vor der Implementierung mit Exit 1 und Importfehlern (fehlende Module), gespeichert unter `.freebuff/context/f1-red-{runtime-workspaces,store-schema,service-workspaces,api-workspaces,ui-workspaces}.log`. Das ist TDD-Start-Rot, kein Verhaltens-Rot; der Verhaltensnachweis läuft über die Pflichtfälle und die neuen Mutationsmanifeste. Die drei Bestands-E2E-Skripte waren Regression; `missions-errors-browser.mjs` wurde nach der Workspace-Fehlerformatierung rot (Auth-Hinweis) und durch die Korrektur in `App.jsx` wieder grün. Die Alt-Manifeste hatten nach den Refactorings 24 ungültige `find`-Strings; sie wurden auf die neuen Codezeilen gehärtet, kein Mutant entfernt.
-
-**Historie der früheren Rot-Belege (nicht F1):**
-**Rot zuerst belegt** sind in Batch 3 nur die im Kontext dokumentierten Fälle: die drei Parser-Fälle `core.keys.parse_continuation`, `parse_inline_comment_unquoted` und `parse_quoted_comment` (zuerst 21/24 grün), 5 von 6 `keyfail`-Fällen (zuerst 1/6 grün), 4 neue Provider-Kandidatenfälle (`route.keys` fehlte; im Worklog `batch3-doku-drift.md` notiert), die Store-Fälle um `markDeliverableApplied` (`is not a function`), 4 von 6 `applyflow`-Fällen (fehlende explizite `applied:false`-Felder; danach 6/6) und die Store-/Service-Fälle A1/A2. Im Slice Gate-Wahrheit kamen sechs neue `report`-Pflichtfälle hinzu (`devtools.mutation.report_killed`, `report_survivor`, `report_fatal`, `report_write`, `report_write_error`, `report_arg_error`): Sie waren vor der Implementierung rot (Importfehler, weil `buildReport`, `writeReport` und `parseReportArg` fehlten; 15 Fälle grün, Gate rot), danach 28/28 im Scope `devtools` grün. **Nur Regression, schon vorher grün** waren das 27-Namen-Format-Muster, `export` und unbekannte Namen (`core.keys.parse_bom_and_crlf`, `parse_export_and_spaces`, `parse_unknown_names_kept`, `factory_format_pattern`); sie sind ehrlich als Regressionstests geführt, kein künstlicher Rot-Fall. **Kein roter Erstlauf protokolliert** ist für die HTTP-Statusmetadaten (3 neue LLM-Fälle), die Rollen- und Skill-Konsistenzprüfungen, die CLI-Tests und die UI-Store-Fälle; sie gelten als grün abgenommen, nicht als Rot→Grün-Beleg. Der Write-Guard entstand aus einem echten E2E-Fund: Vor `WRITE_ROLES = ['editor']` in `factory/runtime/tools.mjs` schrieben `crosscheck` und `test-agent` Dateien und erzeugten zwei Deliverables; die Tests in `tests/runtime/tools.test.mjs` und `tests/runtime/turn.test.mjs` sind kein protokollierter roter Erstlauf, der saubere Rerun danach ist belegt. Kein Mutant wurde entfernt, um ein Gate grün zu bekommen; ein nicht beobachtbarer BOM-Mutant wurde begründet weggelassen. Die Worklogs liegen lokal in `.freebuff/context/batch3-*.md` und `.freebuff/context/gate-truth-*.md`; der Mutationslauf liegt unter `.freebuff/context/mutation-20261216T221308Z.json` (gitignored, nicht Teil des Commits). Die Batch-2-Nachweise (Notiz-Keys, Fundort `factory/.env`, `unknown_stage`, SSE-after, Mutations-Gate-Härtung, Stufen-Rollen) stehen in `.freebuff/context/batch2-*.md`.
-
-**Batch 4 P0-1 (Missions-HTTP)** sind neun API-Pflichtfälle in `tests/api/missions.test.mjs` (`api.missions.create_and_snapshot`, `validation_bad_goal`, `body_errors_and_limits`, `method_and_not_found`, `auth_wall`, `non_blocking_tick`, `events_and_sse`, `real_runtime_flow`, `error_mapping`) und der Store-Fall `runtime.store.missions_listed` zuerst rot gelaufen: API 9/9 rot mit Exit 1 (404 statt 201/400/409, `missions` fehlte im Snapshot, `mission_missing` fehlte), Store 14/15 mit `runtime.store.missions_listed — s.listMissions is not a function` (Exit 1). Danach waren sie grün (damals 43/487). Die globale Auth-Wand selbst ist bestehende Regression und war vorher grün; der neue Auth-Integrationstest war rot, weil der gültige POST 201 erwartete und 404 bekam. Die bestehenden 477 Fälle und 195 Mutanten sind Regression, kein künstlicher Rot-Fall. Das Manifest `tests/mutation/missions.json` trägt 18 Mutanten (16 API, 2 Store); der Teillauf tötete 20/20 einschließlich zweier bestehender `runtime.missions.*`, der volle Lauf damals 213/213 in 13 Manifesten. Logs `.freebuff/context/batch4-missions-red-api.log`, `batch4-missions-red-store.log`, `batch4-missions-manifest-run.log`, `mutation-20261216T225324Z.log`; Worklogs `batch4-missions-*.md` (alle gitignored).
-
-**Batch 4 P0-2 (Missions-UI)** sind die neuen Pflichtfälle zuerst rot gelaufen: `tests/ui/missions.test.mjs` mit 13 Fällen war 13/13 rot (Exit 1, `files[0].errors: []`, keine Top-Level-Importkatastrophe; Ursachen: `missions` im Zustand fehlte, `listMissions` fehlte, `job.assigned` löste keinen Refresh aus, das neue Modul `client/missions.mjs` fehlte pro Fall). `tests/ui/api.test.mjs` hatte 13 Fälle: die zehn Altfälle blieben grün, die drei neuen `ui.api.create_mission_*` waren rot mit `api.createMission is not a function` (Exit 1). Danach waren 44 Dateien mit 503 Fällen grün (UI-Scope 4/50, historischer P0-2-Stand). Die bestehenden 487 Fälle und 213 Mutanten sind Regression, kein künstlicher Rot-Fall; die Server-Auth-Wand bestand vorher, die neue UI-Auth-Fehleranzeige war rot. Das neue Manifest `tests/mutation/ui-missions.json` trägt 26 Mutanten (10 Store, 5 API-Client, 11 Missions-Logik); der Teillauf `--only ui.missions.` tötete 26/26, der volle Lauf 239/239 in 14 Manifesten (P0-2-Historie). Logs `.freebuff/context/batch4-ui-red-missions.{json,log}`, `batch4-ui-red-api.{json,log,exit}`, `batch4-ui-manifest-run.log`, `mutation-20261216T235530Z.log`; Worklogs `batch4-ui-*.md` und `batch4-timeout-*.md` (alle gitignored).
-
-**Batch 4 P0-3/Hausputz/Sammel-Vergleich (Code-Commit `4673551`)** sind die neuen Pflichtfälle zuerst rot gelaufen: Runner-Timeout-Validierung 3 von 23 Meta-Fällen rot (20 grün; `--timeout=abc` lief in Exit 1 statt 2), danach 23/23 grün; `retired`-Provider-Filter 3 von 21 Provider-Fällen rot (18 grün), danach 21/21; Events/UI-Hausputz 4 von 142 Fällen in `core`/`events`/`ui` rot (tote Event-Typen und totes `completed`-Label), danach 18 Dateien/194 Fälle grün; Config-Fall 1 von 11 rot (Altfelder in `factory/config.json`), danach 11/11; Loop-Guard 5 von 7 Fällen rot mit Stub-Modul (0 Dateifehler; identische Fehler, OpenTasks, Kettenzyklus, Waisen-Fortsetzung), danach 7/7 und Runtime-Scope 11/133. Message-Gate-Unit-Tests (18 Fälle, 6 Mutanten) und Browser-E2E sind test-only/Abnahme ohne Produkt-Rot; die Browser-Skripte waren im echten Chromium-Lauf grün (41/3/20 Checks, 0 unerwartete Fehler). Der bestehende Integrationstest `api.integration.invalid_contract_fails_95_with_chain` wurde auf drei unterschiedliche Fehlersignaturen umgestellt, damit er weiter den Generationen-Deckel 3 prüft, während der Loop-Stopp separat in `tests/runtime/loops.test.mjs` belegt ist. Alte Zahlen (44/503, 50/72/0, 14/239) sind Historie, kein aktueller Beleg.
-
-### ≡ Was wir nicht behaupten
-
-- **E1 ist die Evolution-Grundlage, kein vollständiges M1–M8.** Schema v3, Prompt-/Skill-Bausteine, Zwei-Phasen-Routine, Modellwahl und API sind gebaut und mit Fake-LLM belegt; ein echter Provider-Lauf der Routine mit Keys-Datei steht aus. Die Evolution-UI folgt in Phase 2. M1–M8 (Kommando-Bus, Policy/Whitelist/Write-Guard, Job-Baum/Lease/Recovery, Contract-Versionierung/Preflight, Lern-Ledger/RPG, RPM/Budget/MCP/Vision, Release/Git, neue Spiel-UI/Graph, Production-Readiness) bleiben offen. Das Register steht bei 1035/1035 Einträgen auf `open`; `0 open` erzwingt erst M8. `reviewIndependence.independence` ist im Katalog deklariert, aber noch nicht im Validator erzwungen (M3).
-- **F2 ist kein Graph-/Git-Slice.** Chat/Threads, Schema v2, `/api/threads`, Leitstand-Bühne und Assets sind gebaut; Graph (F3), Git-Werkzeuge (F4), Issue- (F5) und Branch-Pipeline (F6) sowie Router-Ausbau (F7a) folgen als eigene Slices. F3 ist ausdrücklich nicht behauptet.
-- **Der F1-Browserbeweis ist datei- und UI-real, aber ohne Modell.** `workspaces-browser.mjs` nutzt echte Registry/Store-Dateien, echten HTTP-Server, Token-Wand und Chromium, aber `autoTick:false`, keine Provider und kein Fake-LLM; Missionen bleiben `queued`. Die drei Bestands-E2E-Skripte nutzen weiter Fake-LLM/Testdaten. Ein echter Provider-Lauf und die echte Keys-Datei stehen aus.
-- **Löschen ist endgültig.** `DELETE /api/workspaces/:id` entfernt nach Job-Guard den Store des Workspace; es gibt keinen Papierkorb und keine UI zum Anlegen/Löschen. Env-Workspaces sind unveränderlich readOnly.
-- **Keine Owner-/Mandantentrennung.** Die globale Auth-Wand schützt alle `/api`-Routen; Workspaces trennen Daten, nicht Benutzer. Unbekannte Workspace-IDs enden als 400 `unknown_workspace`.
-- **Grenzen des Fundaments.** `store-router`/`service` öffnen keine unbenutzten Workspace-Stores mehr (`hasStore`), aber `tick` läuft mit `config.workers > 1` (Daemon 3) parallel über den Key-Pool (`key-pool.mjs`: getrennte Leases je Anbieter-Key, Warten statt Teilen), ohne `workers` bleibt es sequenziell; RPM-/Budget-Steuerung fehlt weiter. Die Modell-Diversität für Reviews ist als Pool-Rollentrennung vorhanden (`routing.mjs`: Review-Modell ≠ Ersteller-Modell, solange ein anderes Pool-Modell verfügbar ist), aber noch ohne RPM-Fenster. `?token=` bleibt in der URL, Chromium/Systemlibs liegen außerhalb des Repos und CI führt keinen Browserlauf aus.
-- **Assets und ARTSTYLE.** F2 nutzt 81 PNG-Dateien (30 State-Cuts, 30 Rollenporträts, 12 Raumfassungen, 5 Requisiten, 4 FX) und 3 WOFF2-Schriften aus dem Referenz-Repo `vannon091118/agent-factory` (`main` `2cdf4b7`, `factory/ui/`) und dem Asset-Store `vannon-Art/factory-assets` (`main` `497a76c`, `fx/`), mit Attribution „Vannon (vannon-Art)“, CC BY 4.0 für Bilder und SIL OFL 1.1 für Schriften; Details in `THIRD-PARTY.md` und `factory/app/public/assets/README.md`. Eine getrennte Datei namens `ARTSTYLE` bleibt in den Hauptbäumen nicht gefunden; faktische Stilquellen sind `locks/style.json`, `docs/PROMPTS.md`, `AGENTS.md`, `docs/AI-NOTICE.md` und `factory/ui/DESIGN.md` im Referenz-Repo. Alte UI-JS/CSS-Dateien wurden nicht übernommen, neue Bilder nicht generiert.
-- **Offene Pflicht-Slices.** Die Spielbühne aus echten Runtime-Events ist für Chat/Leitstand in F2 gebaut; **Graph** (F3, reine Projektion + `GET /api/graph` + animierte `GraphView`) ist noch nicht gebaut und wird hier nicht behauptet. Nach M0 sind M1–M8 offen: Kommando-Bus, Delegation/Kontext/Recovery, Contract/Evidenz, Lernen/RPG, Routing/Kapazität/MCP/Vision, Release/Git, neue Spiel-UI/Graph und Production-Readiness. Dazu gehören Git-Werkzeuge/Issue-/Branch-Pipeline (F4–F6), RPM-Fenster und Budget (F7a; Pool-Rollentrennung für Reviews in `routing.mjs` und parallele Agenten mit getrennten Key-Leases in `key-pool.mjs` sind vorhanden), ein echter Provider-/Keys-Lauf (Keys-Datei steht aus; Nemotron 120VL/Lightning und Agnes 3.0/2.5 Flash sind im Katalog und mit Fake-LLM getestet) und die Entfernung des externen Original-Repos `vannon091118/agent-factory` als Post-Rebuild-Schritt, sobald das Rebuild feature-complete ist. Browser- und UI-Arbeit läuft im Preview-Browser mit Vorher-/Nachher-Screenshots (gitignored unter `.freebuff/context/`).
-- **Branch und Push.** Arbeitsbranch ist `sammel` (Basis `origin/sammel` = `961f275`); `main` bleibt auf `332b5d9` unberührt. Seit E1 ist die Doku Teil desselben Commits (nie ein eigener Doku-Commit); gepusht wird nur `sammel` nach grünem Gate und Commit-Gate. Ein CI-Lauf für E1, M0 oder F2 ist erst nach dem Push beobachtbar und wird hier nicht behauptet. `mobile-rebuild-clean` ist aus CI und Trigger entfernt; Erwähnungen in der Historie sind historisch.
-
-## Kapitel 06 · Die Erkenntnis
-
-**ERZÄHLER**
-
-Vier Nächte Arbeit, und zum ersten Mal gibt es eine Werkstatt, die einen Auftrag annimmt, ihn abarbeitet, ein Paket schnürt und darüber eine Geschichte mit nummerierten Ereignissen erzählt, die die Bühne lesen kann.
-
-> **! LILLITH · REVIEW**
->
-> „Vierhundert Zeilen weniger Lüge wären mir lieber als sieben Stufen, von denen der Browser erst zwei gesehen hat.“
->
-> **⇢ SHINON · ORCHESTRIERUNG**
->
-> „Immerhin zwei echte. Die anderen fünf kommen, sobald die Tür zum echten Provider weit genug offen ist.“
-
-Erledigt in **Batch 3**: getrenntes Anwendungsziel (`FACTORY_APPLY_DIR`) mit persistiertem `applied`, Key-Kandidaten und Rotation über Pools, `provider.resolved`/secret-freie Fehlermetadaten, Format-Härtung des Keys-Parsers, technisches Schreibrecht nur für `editor`, Bereinigung der Skill-Markdowns auf den JSON-Vertrag und die Missions-CLI samt echtem Provider-Lauf bis zum angewendeten Patch. Der Slice **Gate-Wahrheit** ergänzt den persistenten Mutations-Report (`--report`) und die ehrliche Trennung von Rot→Grün-Belegen und Regressionen in der Doku.
-
-Erledigt in **Batch 4 P0-1**: der Missions-HTTP-Endpunkt (`GET/POST /api/missions`, `GET /api/missions/:id`) mit ehrlicher Validierung, bestehender Auth-Wand, nicht blockierendem Tick und `missions` im Snapshot; neun API-Pflichtfälle und der Store-Fall waren zuerst rot, 18 neue Mutanten im Manifest `missions.json` sind Teil des vollen Laufs mit 213/213 getöteten Mutanten (historischer P0-1-Lauf).
-
-Erledigt in **Batch 4 P0-2** (Code-Commit `ec2c2fd`, Doku `acc33ea`): die Missions-UI mit Tab Missionen, `MissionsView.jsx` und `client/missions.mjs`; Liste aus `snapshot.missions` mit Zustand, Stufe und echten Job-Referenzen, Start über `POST /api/missions` mit ehrlichen Fehler-/Auth-Meldungen, `job.assigned` in separater `MISSION_REFRESH_EVENTS`-Konstante und Snapshot-Refresh über den bestehenden SSE-Pfad (kein Polling, keine `mission.*`-Events). 13 Missions-UI-Pflichtfälle und 3 neue API-Client-Fälle waren zuerst rot; das Manifest `ui-missions.json` trägt 26 Mutanten, der volle Lauf tötete 239/239 in 14 Manifesten (P0-2-Historie). Die Timeout-Härtung in `tests/cli/mission.test.mjs` nutzt `/dev/shm` mit Fallback `os.tmpdir()`, ohne Timeout-Anhebung oder Skip.
-
-Erledigt in **Batch 4 P0-3, Hausputz und Sammel-Vergleich** (Code-Commit `4673551`): Die Browser-Abnahme klickt die echte UI in Headless-Chromium mit Fake-LLM/Testdaten durch — Missions-UI (41 Checks inklusive `job.assigned`-Refresh ohne Reload und Reload-Persistenz, nur bis `Stufe 2/7`), Fehlerpfade (3/3: ungültige Eingabe, echter 401, 409 per Runtime-Fehlerinjektion) und Beute/Anwenden (20 Checks inklusive Zieldatei und Reload), mit 7 echten Screenshots und 0 unerwarteten Konsolen-/Page-Fehlern. Dazu kommen der Loop-Guard gegen identische Fehlersignaturen und Waisen-Fortsetzungen, die Runner-Timeout-Validierung, der zentrale `retired`-Provider-Filter, 13 Event-Typen, der Config-Hausputz auf 9 Zeilen, 18 Message-Gate-Pflichtfälle und der beobachtete CI-Lauf `49939296121` zu `acc33ea` (success, 5m12 s). Damals liefen 47 Testdateien mit 538 Fällen grün, der LOC-Cap meldete 51 Produktdateien, 79 Werkzeugdateien und 0 Legacy, der UI-Build baute 23 Module in 184 ms, und der volle Mutationslauf über 15 Manifeste und 256 Mutanten tötete 256/256 (0 überlebt/ungültig/Fehler, Exit 0, Validator PASS). Der Vergleich mit `origin/sammel` ergab 11:11 Commits seit `1439e4d` und 31 Konflikte nur auf gelöschten Legacy-Pfaden; es gab keinen Merge und keinen Cherry-Pick, nur den portierten Loop-Guard und offene JSON-Reparatur.
-
-Erledigt in **F1 Workspace-Fundament** (Code-Commit `4b2d246`, Doku-Commit direkt danach): Registry + Store-Router + Schema-Anker, getrennte `stores/<id>/runtime.db` und `events.jsonl`, Default-Migration, API-Routen und `?workspace=`-Scoping, Workspace-Auswahl in der UI mit Latest-Guard, CLI über Registry/Router, fünf neue Test-Suiten, fünf neue Mutationsmanifeste, `workspaces-browser` mit 60 Checks. Ergebnis: 54 Dateien, 604 Fälle, 604 bestanden, LOC 60 Produktdateien, 87 Werkzeug-/Testdateien, 0 Legacy, Mutationen 307/307 getötet, 0 überlebt/ungültig/Fehler, Exit 0, Build 25 Module, 147 ms Vite, Bundle 0,45/7,08/247,60 kB (gzip 0,28/2,10/77,43 kB). Offen: Chat/Graph (Hauptfokus, Spielumgebung aus Runtime-Events), Git/Issue/Branch (Pflicht), Router (RPM-Fenster, Budget, parallele Agenten; Modell-Diversität für Reviews ist als Pool-Rollentrennung vorhanden), Nemotron/Agnes für Tests, Asset-Integration/ARTSTYLE-Klärung, echte Keys-Abnahme.
-
-Erledigt in **F2 Chat/Threads + Leitstand-Spielbühne** (auf `f85e139`): Ereigniskatalog 15 Typen (`thread.created`, `thread.message`), Schema v2 mit `threads`/`thread_messages`, Thread-Store und `claimJob`, Chat-Runtime mit echtem Turn und Verlauf, API `/api/threads` samt Snapshot und SSE, UI-Leitstand (TopBar-KPIs, SideRail, Bühne mit Raum/Requisiten/Figuren/Zuständen, ChatView, EventStream, StageDetail), 35-Rollen-Auswahl, `assetMap.mjs` mit 81 PNG-/3 WOFF2-Assets samt Lizenzen, 66/66 Backend- und 84/84 UI-Mutanten getötet, voller Lauf 457/457, `chat-browser` 60 Checks grün, Preview-Belege `preview-f2-before.png`/`preview-f2-after.png` und der Real-Mission-E2E `npm run e2e:mission` (79 Checks, drei Missionen, zwei isolierte Fehlerfälle, explizite Tool-Aufrufe im Trace). Der F2-Review hatte zwei P1-Punkte (StageDetail-Fallback auf fremden Thread, Chat-Rollenwahl nur fünf Rollen), die behoben und getestet sind.
-
-Erledigt in **M0 Bezug und Register** (18.12.2026, Basis `44365ba`): Migrationsregister mit allen 1035 Pfaden aus `vannon091118/agent-factory` `main` `2cdf4b7`, gepinnter Anker im Code, `git ls-tree`-Generator mit `--check`, Gate `npm run gate:migration` in Tests und CI, Geisterpfade aus `factory/contracts/output.json` entfernt, One-Engine-Wächter auf Dateinamen geschärft, `mobile-rebuild-clean` aus dem CI entfernt. Belege: 22 Register-Pflichtfälle, 64 Dateien/719 Fälle grün, LOC 76/103, 24 Manifeste/472 Mutanten, Teilgates 13/13 und 2/2 getötet; die Prüfwelle fand fünf Lücken (232/237 rot), die als Pflichtfälle geschlossen und mit 237/237 grün belegt wurden. Das Feld `independence` wird erst in M3 erzwungen; 1035 Einträge stehen auf `open`, M8 erzwingt `0 open`.
-
-Die nächsten Bausteine (M1–M8): **Graph** (F3: reine Projektion aus Jobs/Missionen, `GET /api/graph` + `snapshot.graph`, animierte `GraphView`), danach die Pflichtspur **Git-Werkzeuge → Issue-Pipeline → Branch-Management-Pipeline**, außerdem der Router mit RPM-/Budgetsteuerung (die Pool-Rollentrennung für Reviews und der Key-Pool für parallele Agenten sind vorhanden; Nemotron 120VL/Lightning und Agnes 3.0/2.5 Flash sind im Katalog und mit Fake-LLM getestet), die Spielumgebung aus echten Runtime-Events, Assets/ARTSTYLE (Asset-Store `vannon-Art/factory-assets` ist per GitHub erreichbar; ARTSTYLE-Doku noch zu lokalisieren), echte Provider-/Keys-Abnahme, das Aufräumen der neun übrigen Legacy-Rollen-Prompts, Skill-Trigger und Beschreibungen für die Bibliothek, eine Entscheidung zu `diff-guard`s `patch`-Pflicht, das Entfernen von `sharp` und das Prüfen von `prepare` für die Hooks, das Crash-Fenster beim Anwenden, SSE-Ping-/Trennungstests, die Bereinigung von `?token=` in der URL, `pre-push`-Randpfade, CI-Läufe für künftige Commits und Playwright-Systemlibs in frischen Umgebungen. Details stehen im lokalen, gitignorierten Kontext unter `.freebuff/context/`.
-
-## Anhang A · Befehle
-
-| Befehl | Zweck |
-|---|---|
-| `npm ci` | Abhängigkeiten aus dem Lockfile |
-| `npm run build:ui` | UI nach `factory/ui-dist` bauen |
-| `npm start` / `npm run daemon` | Daemon starten (`node factory/api/main.mjs`) |
-| `npm run dev:ui` | Vite-Dev-Server, proxyt `/api` auf `FACTORY_DEV_API` |
-| `npm test` | Test-Runner mit Pflichtfällen (`node tests/run.mjs`) |
-| `npm run gate` | Tests + Migrationsregister + LOC-Cap + Mutations-Gate |
-| `npm run gate:migration` | Migrationsregister (1035 Pfade, gepinnter Anker, 0 offene Streichungen) |
-| `npm run gate:loc` | LOC-Cap (300/400, Legacy-Liste leer) |
-| `npm run mission -- --goal "<Ziel>" [--apply] [--json]` | Mission über die CLI starten (`factory/cli/mission.mjs`) |
-| `node devtools/e2e/prepare-run.mjs --name e2e-run` | getrenntes E2E-Set (Ziel-Repo, Workspace, Daten) vorbereiten |
-| `npm run e2e:workspaces` | Headless-Chromium-Live-Beweis: zwei getrennte Workspaces, Datei-Stores, `autoTick:false`, keine Provider/Fake-LLM, 60 Checks, Screenshot `.freebuff/context/browser-workspaces.png` (gitignored) |
-| `npm run e2e:chat` | Headless-Chromium: Chat/Threads über echte Runtime-Events, Fake-LLM (kein Netz/keine Keys), 60 Checks, Log `.freebuff/context/f2-e2e-chat.log` |
-| `npm run e2e:mission` | echte Mission über API, Runtime-Funktionen, Tools und Dateien; Fake-LLM nur als deterministischer Modellersatz; Trace `.freebuff/context/f2-real-mission-trace.json` |
-| `npm run e2e:browser` | Headless-Chromium-Abnahme (6 Skripte): Missionen-UI, Fehlerpfade, Beute/Anwenden, Workspaces, Chat, Real-Mission-E2E; benötigt Chromium/Systemlibs (`npx playwright install chromium` bzw. `FACTORY_CHROMIUM_DEPS`), endet sonst ehrlich mit Exit 1 |
-| `npm run gate:mutation` · `npm run gate:mutation -- --report <datei>` | Mutations-Gate (24 Manifeste, 472 Mutanten; M0-Teilgates 13/13 + 2/2, voller Lauf nach M0 als Report `.freebuff/context/mutation-m0-final.json`; F2-Historie 66/66 + 84/84, 457/457); mit `--report` zusätzlich persistentes JSON-Artefakt (gitignored) |
-| `npm run gate:message -- --file <datei>` | Nachrichten-Gate prüfen |
-| `npm run gate:commit` | Geheimnis-Gate gegen den Index prüfen |
-| `npm run hooks:install` | lokale Git-Hooks aktivieren |
-| `npm run flow:*` | Altlast aus Batch 1 (sammel-Fluss); nicht der Arbeitsablauf auf `sammel` |
-
-## Anhang B · Struktur
-
-```
-factory/              Produkt
-  core/               Fundament: status, contract, events, paths, keys, config
-  runtime/            Queue, Turn, Routing, Missionen, Provider, LLM-Client, Store, Store-Router, Workspaces, Schema (v2), Thread-Store, Chat/Chat-Service, Werkzeuge, apply-target, loop-guard
-  cli/                mission.mjs (Missionslauf ohne HTTP, secret-freie Summary)
-  skills/             die eine Skill-Engine: model, loader, builtins, select, run, progression
-  delivery/           udiff, apply, report, deliverable, fs-apply
-  events/             Event-Log mit monotoner Sequenz
-  api/                auth, http, missions, threads, routes, workspaces, route-helpers, sse, static, server, main
-  app/                React-Leitstand (Chat, Quests, Missionen, Figuren, Beute, Buehne, Ereignisstrom, StageDetail), TopBar/SideRail/GameStage/ChatView/EventStream/StageDetail, assetMap/cast, theme/style/chat.css, client/{store,api,sse,missions,workspaces,threads,chat,leitstand}, public/assets/**
-  roles/              35 Rollenprofile (7 Stufen-Rollen JSON-konsistent, Schreibrecht nur editor)
-  skill/              22 Skill-Bibliotheken (*.md, auf JSON-Vertrag bereinigt)
-  contracts/          output.json
-  providers/          index.json (14 Anbieter, inkl. Fallback-Slots)
-  config.json         Konfiguration (9 Zeilen; u. a. Port 7717, Host 127.0.0.1, autonomy 2, maxSteps, requestTimeoutMs; workers steuert die parallelen tick-Worker, heartbeatMs ist noch ungenutzt)
-  keys.example        Vorlage für die eine Keys-Datei (Format, Lookup, Rotation)
-  data/ state/ workspaces/ targets/ ui-dist/   Laufzeit (data/registry.db + data/stores/<id>/runtime.db + events.jsonl), Ziele und Build (gitignored)
-devtools/             Entwicklerwerkzeuge (nie von factory/ importiert)
-  gates/              message-gate, commit-gate, loc-cap, mutation-gate, migration-register-gate
-  migration/          register.json (1035 Pfade), register.mjs, build-register.mjs (M0)
-  e2e/                prepare-run.mjs + Browser-Skripte missions-browser, missions-errors-browser, beute-browser, workspaces-browser, chat-browser, mission-real-browser, chromium-env
-  flow/               git-flow (Altlast aus Batch 1)
-  legacy-loc.json     leer
-tests/                Tests (nie von factory/ importiert)
-  run.mjs, helpers/   Runner und Harness
-  cli/ core/ runtime/ skills/ delivery/ ui/ events/ api/ devtools/ meta/
-  mutation/           24 Mutations-Manifeste (472 Mutanten; M0: migration-register; F2: threads, ui-threads, ui-assets)
-.github/workflows/    ci.yml (main, sammel, PR, workflow_dispatch; M0: gate:migration, kein mobile-rebuild-clean)
-.githooks/            pre-commit, commit-msg, pre-push
-docs/                 ARCHITEKTUR.md, TESTGATE.md
+```bash
+npm run dev:ui -- --port 3000   # Vite auf http://127.0.0.1:3000, proxyt /api an den Daemon
 ```
 
-## Anhang C · Redaktionsregeln dieser README
+Ohne `--port 3000` startet Vite auf seinem Standardport 5173; der Daemon bleibt unter 7717.
 
-- Jede Zahl braucht einen Lauf aus dieser Runde; keine geschätzten Zähler, keine alten Momentaufnahmen.
-- Was nicht geprüft ist, steht unter „Was wir nicht behaupten“ — auch wenn es unangenehm ist.
-- Die Doku wird vor jedem Push von einem Auditor sequenziell nachgezogen; der Stil dieser README bleibt die Vorlage, der Inhalt der aktuelle Baum.
-- Keine kaputten Bildlinks, keine erfundenen Screenshots, keine erfundenen Agenten, Jobs, XP oder Drops.
+Die API schützt alles außer `/api/health` mit `FACTORY_AUTH_TOKEN` (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht). Provider-Keys gehören in `factory/keys.env` oder `.env` — nie in Git. Vorlage: `factory/keys.example`. Alle Test- und Gate-Kommandos stehen im [Testgate](docs/TESTGATE.md).
+
+<p align="center"><img src="docs/banners/05-start.webp" alt="Kapitel 05: Start und Käfig — Vannon sitzt mit Kopfhörern neben der geöffneten Serverluke, warmes Amberlicht, Kabel, Pflanzen und ein schlafender Kater" width="100%"></p>
+
+## Was FACTORY nicht kann
+
+FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie kann nicht jede inhaltliche Behauptung eines Modells automatisch verifizieren — und manches, was das Zielbild verspricht, ist heute noch nicht gebaut.
+
+- **Einzelplatz, Loopback:** kein Mehrbenutzerbetrieb, keine öffentliche Freigabe ohne eigene Härtung.
+- **Keine inhaltliche Wahrheit:** ein valider Contract bestätigt Struktur, nicht die Wahrheit jeder Aussage.
+- **Keine Provider-Garantie:** Keys, Quoten und Modellverfügbarkeit ändern sich außerhalb der Runtime; ein Live-Provider-Lauf mit echten Keys steht aus.
+- **Keine Crash-Atomizität:** lokales Apply rollt gewöhnliche Fehler zurück, nicht jeden Dateisystemzustand; Job und Event sind nicht atomar, und ein Absturz kann einen Job in `running` zurücklassen.
+- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, Graph, Evolution-UI, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, GitHub-Connector, Release-Service, Gacha/Fusion/Gilden/Beziehungen/Battle. Diese Punkte sind Backlog, keine Behauptungen.
+- **`push` ist kein Push:** Die siebte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
+
+Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md).
+
+<p align="center"><img src="docs/banners/07-grenzen.webp" alt="Kapitel 07: Grenzen — Lillith steht im Regen hinter einer rot glühenden Grenzlinie vor dem verschlossenen Tor, magentafarbenes Gegenlicht" width="100%"></p>
+
+## Lizenz
+
+Der Code steht unter der **GNU Affero General Public License v3.0 oder später** (`AGPL-3.0-or-later`), Copyright 2026 Vannon091118; der volle Text liegt in [LICENSE](LICENSE). Zusätzliche Bedingungen nach Abschnitt 7: Urheberangaben bleiben erhalten. Nur **Namen und Logos** (Vannon, Shinon, Lillith, Lhytaria, Jenova, das FACTORY-Logo) sind nicht Teil der Lizenz — kein Markenversprechen, nur diese Ausnahme.
+
+Bilder und Figuren — `docs/banners/`, `docs/stickers/`, `docs/screenshots/`, `docs/story/` sowie `factory/app/public/assets/` — stehen unter **CC BY 4.0**: auch kommerziell nutzbar, solange die Quelle genannt wird. Die Banner und Story-Bilder stammen aus `vannon091118/agent-factory` (`2cdf4b7`), die PNG-Sticker und Screenshots aus diesem Repository. Fremde Bestandteile im Bundle — React und drei Schriften — haben eigene Lizenzen, Text und Zuordnung in [THIRD-PARTY.md](THIRD-PARTY.md).
+
+Dieses Repository wurde mit KI erzeugt. Das steht hier als Transparenz, nicht als Pflicht: laut Leitlinien der EU-Kommission nimmt Art. 50 Abs. 2 des AI Act Quellcode ausdrücklich aus.
+
+## Wo liegt was
+
+- [Discovery-Bericht](docs/discovery/PHASE1_BERICHT.md) — Ergebnis, Subagents, Gates, Widerspruchs-Entscheidungen, Reviewer/Auditor.
+- [Funktionslandkarte](docs/discovery/FUNKTIONSKARTE.md) — Flusskanten, Domänenstatus, UI/Graph/SSE-Befunde, Lesebelege.
+- [Paritätsmatrix](docs/discovery/PARITAETSMATRIX.md) — sammel ↔ main ↔ Original, M0-Register, gute Portier-Slices.
+- [DB-Analyse](docs/discovery/DB-ANALYSE.md) — Schema v3, Reduktionen, Lernen/Replay/Idempotenz.
+- [Backlog](docs/discovery/BACKLOG.md) — P0/P1/P2 mit Beleg, Zielphase und Abnahme; UI-Noten und Korrekturziele.
+- [Screenshots](docs/screenshots/discovery/README.md) — Herkunft und Aufnahmeregeln der Discovery-Bilder.
+- [AGENTS.md](AGENTS.md) — Arbeitsregeln, Gates, Nachrichten-/Commit-Regeln.
+- [Architektur](docs/ARCHITEKTUR.md) — Ist-Struktur und Funktionslandkarte mit Code-Ankern (Milestone-Historie F1/F2/M0/E1).
+- [Testgate](docs/TESTGATE.md) — Testkommandos, Pflichtfälle, Mutations- und Gate-Historie.
+- [Lizenz](LICENSE) und [Drittanbieter](THIRD-PARTY.md).
+
+<p align="center"><img src="docs/banners/08-orientierung.webp" alt="Kapitel 08: Orientierung — Shinon zeigt auf einen Stadtplan an der Werkstattwand, teal-farbene Routenlinien, Ordner, Kaffeetasse und ein Kater" width="100%"></p>
+
+---
+
+<p align="center">
+  <strong>FACTORY</strong><br>
+  <sub>Der Agent sagt „fertig“. FACTORY fragt nach dem Zustand, dem Ergebnis und dem Beleg — und legt die Antwort dorthin, wo sie den nächsten Lauf übersteht.</sub>
+</p>
