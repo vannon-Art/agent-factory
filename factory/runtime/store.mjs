@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { RuntimeError } from './errors.mjs'
 import { applyStoreSchema } from './store-schema.mjs'
+import { createThreadStore } from './thread-store.mjs'
 
 const isInt = (value) => typeof value === 'number' && Number.isInteger(value)
 const isText = (value) => typeof value === 'string' && value.trim().length > 0
@@ -62,6 +63,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
   const db = new DatabaseSync(file)
   applyStoreSchema(db)
   const clock = (value) => (isInt(value) ? value : now())
+  const threads = createThreadStore({ db, clock })
   const sql = {
     getJob: db.prepare('SELECT * FROM jobs WHERE id = ?'),
     insertJob: db.prepare(`INSERT INTO jobs (id, state, role, goal, mission_id, stage, exit, result, deliverable,
@@ -103,6 +105,13 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     const changed = sql.claimJob.run(clock(at), next.id)
     if (!changed || Number(changed.changes) === 0) return null
     return getJob(next.id)
+  }
+
+  function claimJob(id) {
+    if (!isText(id)) throw new RuntimeError('bad_request', 'Job-ID fehlt')
+    if (!getJob(id)) throw new RuntimeError('job_missing', `Job fehlt: ${id}`)
+    const changed = sql.claimJob.run(clock(), String(id))
+    return changed && Number(changed.changes) > 0 ? getJob(id) : null
   }
 
   function finishJob(id, { state, exit = null, result = null, deliverable = null, now: at } = {}) {
@@ -176,9 +185,10 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
   }
 
   return {
-    createJob, claimNextJob, finishJob, getJob, listJobs, markDeliverableApplied,
+    createJob, claimNextJob, claimJob, finishJob, getJob, listJobs, markDeliverableApplied,
     createMission, getMission, listMissions, updateMission,
     setSkillProgress, listSkillProgress,
+    ...threads,
     close: () => db.close(),
   }
 }

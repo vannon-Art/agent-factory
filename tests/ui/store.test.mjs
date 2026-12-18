@@ -7,6 +7,8 @@ import {
   applyEvent,
   setConnected,
   needsSnapshotRefresh,
+  listThreads,
+  listThreadMessages,
 } from '../../factory/app/client/store.mjs'
 
 export const required = [
@@ -27,6 +29,9 @@ export const required = [
   'ui.store.snapshot_applies_persisted_state',
   'ui.store.delivery_applied_event_fields',
   'ui.store.delivery_applied_refreshes_and_persists',
+  'ui.store.snapshot_threads_normalized',
+  'ui.store.thread_created_event',
+  'ui.store.thread_message_event',
 ]
 
 function idle(seq = 0) {
@@ -43,6 +48,8 @@ test('ui.store.initial_state', () => {
   eq(state.order, [])
   eq(state.loot, {})
   eq(state.figures, {})
+  eq(state.threads, [])
+  eq(state.lastEvent, null)
 })
 
 test('ui.store.snapshot_builds_state', () => {
@@ -335,4 +342,45 @@ test('ui.store.connected_flag', () => {
   eq(on.connected, true)
   eq(state.connected, false, 'Zustand bleibt unveraenderlich')
   eq(setConnected(on, false).connected, false)
+})
+
+test('ui.store.snapshot_threads_normalized', () => {
+  const raw = { lastSeq: 4, jobs: [], deliverables: [], progression: [], threads: [
+    { id: ' t1 ', title: ' Plan ', role: ' editor ', createdAt: 10, updatedAt: 20, messages: [
+      { id: ' m1 ', threadId: ' t1 ', author: 'user', role: 'user', text: ' Hallo ', status: 'ok', createdAt: 11 },
+      { id: 'm1', threadId: 't1', author: 'user', text: 'Duplikat' },
+      { id: 'm2', author: 'assistant', role: 'editor', text: 'Antwort', status: 'error', jobId: ' j1 ', createdAt: 12 },
+      { id: 'm3', author: 'system', text: 'ungueltig' }, null,
+    ] },
+    { id: 't1', title: 'Duplikat' }, { id: '  ', title: 'ohne ID' }, null,
+  ] }
+  const before = JSON.stringify(raw)
+  const state = applySnapshot(idle(0), raw)
+  eq(JSON.stringify(raw), before, 'Snapshot darf nicht mutiert werden')
+  eq(listThreads(state), [{ id: 't1', title: 'Plan', role: 'editor', createdAt: 10, updatedAt: 20, messages: [
+    { id: 'm1', threadId: 't1', author: 'user', role: 'user', text: 'Hallo', jobId: null, status: 'ok', createdAt: 11 },
+    { id: 'm2', threadId: 't1', author: 'assistant', role: 'editor', text: 'Antwort', jobId: 'j1', status: 'error', createdAt: 12 },
+  ] }])
+  eq(applySnapshot(idle(0), { lastSeq: 1, jobs: [], deliverables: [], progression: [] }).threads, [])
+})
+
+test('ui.store.thread_created_event', () => {
+  let state = applyEvent(idle(1), { seq: 2, type: 'thread.created', threadId: 't1', at: 100, payload: { threadId: 't1', title: 'Plan', role: 'editor' } })
+  eq(state.lastEvent, { seq: 2, type: 'thread.created', payload: { threadId: 't1', title: 'Plan', role: 'editor' }, at: 100 })
+  eq(listThreads(state), [{ id: 't1', title: 'Plan', role: 'editor', createdAt: 100, updatedAt: 100, messages: [] }])
+  state = applyEvent(state, { seq: 3, type: 'thread.created', payload: { threadId: 't1', title: 'Neu', role: 'main' } })
+  eq(listThreads(state), [{ id: 't1', title: 'Neu', role: 'main', createdAt: 100, updatedAt: 100, messages: [] }])
+})
+
+test('ui.store.thread_message_event', () => {
+  let state = applyEvent(idle(1), { seq: 2, type: 'thread.created', at: 10, payload: { threadId: 't1', title: 'Plan', role: 'editor' } })
+  state = applyEvent(state, { seq: 3, type: 'thread.message', at: 11, payload: { threadId: 't1', messageId: 'm1', author: 'user', role: 'user', text: 'Hallo', status: 'ok' } })
+  state = applyEvent(state, { seq: 4, type: 'thread.message', at: 12, payload: { threadId: 't1', messageId: 'm2', author: 'assistant', role: 'editor', text: 'Antwort', status: 'error', jobId: 'j1' } })
+  eq(listThreadMessages(state, 't1'), [
+    { id: 'm1', threadId: 't1', author: 'user', role: 'user', text: 'Hallo', jobId: null, status: 'ok', createdAt: 11 },
+    { id: 'm2', threadId: 't1', author: 'assistant', role: 'editor', text: 'Antwort', jobId: 'j1', status: 'error', createdAt: 12 },
+  ])
+  eq(listThreads(state)[0].updatedAt, 12)
+  eq(state.lastEvent.type, 'thread.message')
+  eq(listThreadMessages(state, 'fehlt'), [])
 })

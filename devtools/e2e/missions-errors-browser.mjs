@@ -112,7 +112,7 @@ async function openApp(browser, url, token) {
   await page.goto(`${url}/?token=${encodeURIComponent(token)}`, { waitUntil: 'domcontentloaded' })
   const snapshot = await snapshotPromise
   await page.getByRole('heading', { name: 'Factory', exact: true }).waitFor({ timeout: 5000 })
-  await page.getByRole('button', { name: 'Missionen', exact: true }).click()
+  await page.getByRole('tab', { name: 'Missionen', exact: true }).click()
   await page.getByRole('heading', { name: 'Neue Mission', exact: true }).waitFor({ timeout: 5000 })
   return { context, page, consoleErrors, pageErrors, posts, snapshotStatus: snapshot.status() }
 }
@@ -273,7 +273,7 @@ async function flowConflict(browser, url, report) {
     )
     await page.reload({ waitUntil: 'domcontentloaded' })
     await reloadSnapshot
-    await page.getByRole('button', { name: 'Missionen', exact: true }).click()
+    await page.getByRole('tab', { name: 'Missionen', exact: true }).click()
     await page.getByRole('heading', { name: 'Neue Mission', exact: true }).waitFor({ timeout: 5000 })
     check(await page.locator('[data-mission-id]').count() === 0, 'Reload: Konflikt-Mission darf nicht existieren')
     includesText(await page.locator('.missions .empty').textContent(), 'Noch keine Mission', 'Reload: Leerhinweis')

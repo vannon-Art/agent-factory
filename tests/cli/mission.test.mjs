@@ -265,7 +265,7 @@ test('cli.mission.legacy_runtime_db_migrated', async () => {
   const version = migrated.prepare('PRAGMA user_version').get()
   migrated.close()
   eq(row.id, 'job-legacy')
-  eq(Number(version.user_version), 1)
+  eq(Number(version.user_version), 2)
   ok(summary.events.count > 1)
   dirs.cleanup()
 })

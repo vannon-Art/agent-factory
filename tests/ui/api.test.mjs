@@ -16,6 +16,11 @@ export const required = [
   'ui.api.create_mission_body',
   'ui.api.create_mission_errors',
   'ui.api.create_mission_invalid_response',
+  'ui.api.list_threads_url',
+  'ui.api.get_thread_encodes_id',
+  'ui.api.create_thread_body',
+  'ui.api.post_message_body',
+  'ui.api.thread_errors',
   'ui.cast.core_figures',
 ]
 
@@ -174,6 +179,94 @@ test('ui.api.create_mission_invalid_response', async () => {
   const network = createApiClient({ fetchImpl: fakeFetch(() => Promise.reject(new Error('fetch failed'))).fetchImpl })
   const offline = await rejects(network.createMission('Ziel'), /fetch failed/)
   eq(offline.code, undefined)
+})
+
+test('ui.api.list_threads_url', async () => {
+  const { calls, fetchImpl } = fakeFetch(() => json(200, { threads: [{ id: 't1' }] }))
+  const api = createApiClient({ fetchImpl, token: 't' })
+  const out = await api.listThreads(' default ')
+  eq(out.threads, [{ id: 't1' }])
+  eq(calls[0].url, '/api/threads?workspace=default')
+  eq(calls[0].init.method, 'GET')
+  eq(calls[0].init.headers.authorization, 'Bearer t')
+  await api.listThreads()
+  eq(calls[1].url, '/api/threads')
+  for (const payload of [{}, { threads: null }, { threads: 'x' }]) {
+    const bad = createApiClient({ fetchImpl: fakeFetch(() => json(200, payload)).fetchImpl })
+    const error = await rejects(bad.listThreads(), /Thread-Liste/)
+    eq(error.code, 'invalid_response')
+    eq(error.status, 200)
+  }
+})
+
+test('ui.api.get_thread_encodes_id', async () => {
+  const { calls, fetchImpl } = fakeFetch(() => json(200, { thread: { id: 't/1' } }))
+  const api = createApiClient({ fetchImpl })
+  const out = await api.getThread('t/1', 'w')
+  eq(out.thread.id, 't/1')
+  eq(calls[0].url, '/api/threads/t%2F1?workspace=w')
+  eq(calls[0].init.method, 'GET')
+  for (const payload of [{}, { thread: {} }, { thread: { id: '  ' } }]) {
+    const bad = createApiClient({ fetchImpl: fakeFetch(() => json(200, payload)).fetchImpl })
+    const error = await rejects(bad.getThread('t1'), /Thread-ID/)
+    eq(error.code, 'invalid_response')
+    eq(error.status, 200)
+  }
+})
+
+test('ui.api.create_thread_body', async () => {
+  const { calls, fetchImpl } = fakeFetch(() => json(201, { thread: { id: 't1' } }))
+  const api = createApiClient({ fetchImpl, token: 't' })
+  const out = await api.createThread({ title: '  Plan  ', role: 'editor', workspace: ' default ' })
+  eq(out.thread.id, 't1')
+  eq(calls[0].url, '/api/threads')
+  eq(calls[0].init.method, 'POST')
+  eq(calls[0].init.headers.authorization, 'Bearer t')
+  eq(JSON.parse(calls[0].init.body), { role: 'editor', title: 'Plan', workspace: 'default' })
+  await api.createThread({ title: '   ', role: 'main' })
+  eq(JSON.parse(calls[1].init.body), { role: 'main' })
+  for (const payload of [{}, { thread: {} }, { thread: { id: '  ' } }]) {
+    const bad = createApiClient({ fetchImpl: fakeFetch(() => json(201, payload)).fetchImpl })
+    const error = await rejects(bad.createThread({ role: 'main' }), /Thread-ID/)
+    eq(error.code, 'invalid_response')
+    eq(error.status, 201)
+  }
+})
+
+test('ui.api.post_message_body', async () => {
+  const { calls, fetchImpl } = fakeFetch(() => json(201, { thread: { id: 't/1' }, assistantMessage: { id: 'm2' } }))
+  const api = createApiClient({ fetchImpl, token: 't' })
+  const out = await api.postMessage('t/1', { text: 'Hallo', workspace: 'w' })
+  eq(out.assistantMessage.id, 'm2')
+  eq(calls[0].url, '/api/threads/t%2F1/messages')
+  eq(calls[0].init.method, 'POST')
+  eq(calls[0].init.headers.authorization, 'Bearer t')
+  eq(JSON.parse(calls[0].init.body), { text: 'Hallo', workspace: 'w' })
+  await api.postMessage('t1', { text: 'Zweite' })
+  eq(JSON.parse(calls[1].init.body), { text: 'Zweite' })
+  for (const payload of [{}, { thread: {} }, { thread: { id: '  ' } }]) {
+    const bad = createApiClient({ fetchImpl: fakeFetch(() => json(201, payload)).fetchImpl })
+    const error = await rejects(bad.postMessage('t1', { text: 'Hallo' }), /Thread-ID/)
+    eq(error.code, 'invalid_response')
+    eq(error.status, 201)
+  }
+})
+
+test('ui.api.thread_errors', async () => {
+  const cases = [
+    [401, { error: 'nicht autorisiert', code: 'unauthorized' }, 401, 'unauthorized'],
+    [422, { error: 'Text fehlt', code: 'message_invalid' }, 422, 'message_invalid'],
+    [404, { error: 'Thread fehlt', code: 'thread_missing' }, 404, 'thread_missing'],
+    [409, { error: 'Thread existiert', code: 'thread_exists' }, 409, 'thread_exists'],
+    [500, { error: 'Boom', code: 'internal_error' }, 500, 'internal_error'],
+  ]
+  for (const [status, body, wantStatus, wantCode] of cases) {
+    const api = createApiClient({ fetchImpl: fakeFetch(() => json(status, body)).fetchImpl })
+    const error = await rejects(api.postMessage('t1', { text: 'Hallo' }), new RegExp(body.error))
+    eq(error.status, wantStatus)
+    eq(error.code, wantCode)
+    eq(error.message, body.error)
+  }
 })
 
 test('ui.cast.core_figures', () => {

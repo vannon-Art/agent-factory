@@ -18,6 +18,7 @@ import { chainJobs, detectRepeatedFailure } from './loop-guard.mjs'
 import { RuntimeError } from './errors.mjs'
 import { applyTargetStatus, assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
 import { createWorkspaceGateway } from './service-workspaces.mjs'
+import { createChatService } from './chat-service.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const MAX_GENERATIONS = 3
@@ -260,6 +261,8 @@ export function createRuntime({
     return { ready: applyTargetStatus(ctx.targetDir).ready }
   }
 
+  const chat = createChatService({ writeContext, settings, skills, client, roles, clock, nextJobId })
+
   return {
     store: st,
     eventLog: events,
@@ -274,5 +277,7 @@ export function createRuntime({
     tick,
     applyDeliverable,
     applyStatus,
+    createThread: chat.createThread,
+    postMessage: chat.postMessage,
   }
 }

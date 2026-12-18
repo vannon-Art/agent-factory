@@ -1,0 +1,424 @@
+{
+  "mutants": [
+    {
+      "id": "f2.ui.threads.normalize_message_status_error_dropped",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  const status = cleanText(raw.status) === 'error' ? 'error' : 'ok'",
+      "replace": "  const status = 'ok'",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.normalize_message_author_guard",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  if (!id || !text || (author !== 'user' && author !== 'assistant')) return null",
+      "replace": "  if (!id || !text) return null",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.normalize_message_dedupe",
+      "file": "factory/app/client/threads.mjs",
+      "find": "    if (!message || seen.has(message.id)) continue",
+      "replace": "    if (!message) continue",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.normalize_thread_dedupe",
+      "file": "factory/app/client/threads.mjs",
+      "find": "    if (!id || seen.has(id)) continue",
+      "replace": "    if (!id) continue",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.normalize_thread_messages_dropped",
+      "file": "factory/app/client/threads.mjs",
+      "find": "      messages: normalizeMessages(raw.messages, id),",
+      "replace": "      messages: [],",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.created_invalid_not_skipped",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  if (!threadId || !title || !role) return skipped(state)",
+      "replace": "  if (false) return skipped(state)",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.created_update_keeps_title",
+      "file": "factory/app/client/threads.mjs",
+      "find": "    const nextThread = { ...existing, title, role, updatedAt: at ?? existing.updatedAt }",
+      "replace": "    const nextThread = { ...existing, role, updatedAt: at ?? existing.updatedAt }",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.created_at_dropped",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  const thread = { id: threadId, title, role, createdAt: at, updatedAt: at, messages: [] }",
+      "replace": "  const thread = { id: threadId, title, role, createdAt: null, updatedAt: at, messages: [] }",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.message_status_guard",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  if (!threadId || !messageId || !text || !role || (author !== 'user' && author !== 'assistant') || (status !== 'ok' && status !== 'error')) {",
+      "replace": "  if (!threadId || !messageId || !text || !role || (author !== 'user' && author !== 'assistant')) {",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.message_missing_thread_no_resync",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  if (index < 0) return { ...state, needsResync: true }",
+      "replace": "  if (index < 0) return state",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.message_duplicate_not_ignored",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  if (thread.messages.some((message) => message.id === messageId)) return state",
+      "replace": "  if (false) return state",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.message_job_id_dropped",
+      "file": "factory/app/client/threads.mjs",
+      "find": "    jobId: cleanText(payload.jobId) || null,",
+      "replace": "    jobId: null,",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.message_updated_at_untouched",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  const nextThread = { ...thread, updatedAt: at ?? thread.updatedAt, messages: [...thread.messages, message] }",
+      "replace": "  const nextThread = { ...thread, messages: [...thread.messages, message] }",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.foreign_event_returned_as_state",
+      "file": "factory/app/client/threads.mjs",
+      "find": "  if (type === 'thread.message') return applyMessage(state, event, payload || {})\n  return null",
+      "replace": "  if (type === 'thread.message') return applyMessage(state, event, payload || {})\n  return state",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.threads.list_threads_message_copy_dropped",
+      "file": "factory/app/client/threads.mjs",
+      "find": "    messages: Array.isArray(thread.messages) ? thread.messages.map((message) => ({ ...message })) : [],",
+      "replace": "    messages: Array.isArray(thread.messages) ? thread.messages : [],",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.chat.validate_message_empty_allowed",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  const text = raw.trim()\n  if (!text) {",
+      "replace": "  const text = raw.trim()\n  if (false) {",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.validate_message_too_long_allowed",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (text.length > MESSAGE_TEXT_MAX) {",
+      "replace": "  if (text.length >= MESSAGE_TEXT_MAX + 999) {",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.validate_thread_role_missing_allowed",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (!cleanRole) {\n    return { ok: false, code: 'thread_invalid', error: 'Rolle fehlt: Bitte eine Rolle waehlen.' }",
+      "replace": "  if (false) {\n    return { ok: false, code: 'thread_invalid', error: 'Rolle fehlt: Bitte eine Rolle waehlen.' }",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.validate_thread_default_title_dropped",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  return { ok: true, title: rawTitle || `Thread mit ${cleanRole}`, role: cleanRole }",
+      "replace": "  return { ok: true, title: rawTitle, role: cleanRole }",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.validate_thread_title_too_long_allowed",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (rawTitle.length > THREAD_TITLE_MAX) {",
+      "replace": "  if (false) {",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.error_401_mislabeled",
+      "file": "factory/app/client/chat.mjs",
+      "find": "    return 'Nicht autorisiert (401 unauthorized): Token fehlt oder ist ungueltig.'",
+      "replace": "    return 'Fehler: Token fehlt.'",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.error_422_message_invalid_hidden",
+      "file": "factory/app/client/chat.mjs",
+      "find": "    return `Ungueltige Nachricht (422 message_invalid)${detail ? `: ${detail}` : '.'}`",
+      "replace": "    return 'Ungueltige Nachricht.'",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.error_500_hidden",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (status >= 500 || code === 'internal_error' || code.startsWith('http_5')) {",
+      "replace": "  if (false) {",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.error_network_hidden",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (!code && status === null) {",
+      "replace": "  if (false) {",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.start_thread_workspace_dropped",
+      "file": "factory/app/client/chat.mjs",
+      "find": "    out = await api.createThread(ws ? { title: check.title, role: check.role, workspace: ws } : { title: check.title, role: check.role })",
+      "replace": "    out = await api.createThread({ title: check.title, role: check.role })",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.start_thread_invalid_response_ok",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (!id) return failure({ code: 'invalid_response', status: 201 })",
+      "replace": "  if (!id) return { ok: true, thread: out.thread, message: 'Thread eroeffnet.' }",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.send_message_empty_thread_allowed",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (!id) return { ok: false, code: 'thread_missing', error: 'Thread fehlt: Bitte zuerst einen Thread waehlen.' }",
+      "replace": "  if (false) return { ok: false, code: 'thread_missing', error: 'Thread fehlt: Bitte zuerst einen Thread waehlen.' }",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.send_message_workspace_dropped",
+      "file": "factory/app/client/chat.mjs",
+      "find": "    out = await api.postMessage(id, ws ? { text: check.text, workspace: ws } : { text: check.text })",
+      "replace": "    out = await api.postMessage(id, { text: check.text })",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.send_message_invalid_response_ok",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (!cleanText(thread?.id)) return failure({ code: 'invalid_response', status: 201 })",
+      "replace": "  if (false) return failure({ code: 'invalid_response', status: 201 })",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.figure_state_first_job_wins",
+      "file": "factory/app/client/chat.mjs",
+      "find": "    if (job && typeof job === 'object' && cleanText(job.role) === wanted) latest = job",
+      "replace": "    if (job && typeof job === 'object' && cleanText(job.role) === wanted && !latest) latest = job",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.figure_state_running_wrong",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  running: 'active',",
+      "replace": "  running: 'waiting',",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.author_label_assistant_fallback",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  if (author === 'assistant') return cleanText(roleName) || 'Assistent'",
+      "replace": "  if (author === 'assistant') return cleanText(roleName)",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.thread_preview_first_not_last",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  const last = messages.length > 0 ? messages[messages.length - 1] : null",
+      "replace": "  const last = messages.length > 0 ? messages[0] : null",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.chat.thread_preview_truncation_dropped",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  return text.length > 80 ? `${text.slice(0, 77)}...` : text",
+      "replace": "  return text",
+      "scope": "ui/chat.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.kpi_blocked_excludes_partial",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "    else if (state === 'blocked' || state === 'partial') counts.blocked += 1",
+      "replace": "    else if (state === 'blocked') counts.blocked += 1",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.kpi_done_excludes_warnings",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "    else if (state === 'complete' || state === 'complete_with_warnings') counts.done += 1",
+      "replace": "    else if (state === 'complete') counts.done += 1",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.kpi_missions_all_counted",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "    if (cleanText(mission?.state) === 'active') counts.missionsActive += 1",
+      "replace": "    counts.missionsActive += 1",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.kpi_threads_empty_counted",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  counts.threads = (Array.isArray(threads) ? threads : []).filter((thread) => isRecord(thread) && cleanText(thread.id)).length",
+      "replace": "  counts.threads = (Array.isArray(threads) ? threads : []).length",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.normalize_events_dedupe_latest_wins",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "    if (!event || bySeq.has(event.seq)) continue",
+      "replace": "    if (!event) continue\n    if (bySeq.has(event.seq)) { bySeq.set(event.seq, event); continue }",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.normalize_events_sorted_desc",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  return [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(-max)",
+      "replace": "  return [...bySeq.values()].sort((a, b) => b.seq - a.seq).slice(-max)",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.normalize_events_limit_keeps_oldest",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  return [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(-max)",
+      "replace": "  return [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(0, max)",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.seed_events_ticker_not_filled",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  if (!lastEvent && normalized.length > 0) {",
+      "replace": "  if (false) {",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.seed_events_cursor_overwritten",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  return { ...state, events: normalized, lastEvent }",
+      "replace": "  return { ...state, lastSeq: normalized.length, events: normalized, lastEvent }",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.append_history_duplicate_allowed",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  if (current.some((item) => item.seq === entry.seq)) {",
+      "replace": "  if (false) {",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.append_history_limit_ignored",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  return merged.slice(-Math.max(1, limit || EVENT_HISTORY_LIMIT))",
+      "replace": "  return merged",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.event_label_unknown_wrong",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  return EVENT_LABELS[key] || key",
+      "replace": "  return EVENT_LABELS[key] || 'unbekannt'",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.event_detail_drops_text",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  const text = clip(payload.text)\n  if (text) parts.push(text)",
+      "replace": "  const text = clip(payload.text)\n  if (text) parts.push('')",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.event_time_pad_hours_dropped",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`",
+      "replace": "  return `${date.getHours()}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.latest_job_first_not_last",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "    if (isRecord(job) && cleanText(job.role) === wanted) latest = job",
+      "replace": "    if (isRecord(job) && cleanText(job.role) === wanted && !latest) latest = job",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.leitstand.list_events_copy_missing",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "    return { ...event, payload: typeof structuredClone === 'function' ? structuredClone(payload) : JSON.parse(JSON.stringify(payload)) }",
+      "replace": "    return { ...event, payload }",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.store.event_history_not_appended",
+      "file": "factory/app/client/store.mjs",
+      "find": "  const next = { ...state, lastSeq: event.seq, lastEvent, events: appendEventHistory(state.events, event) }",
+      "replace": "  const next = { ...state, lastSeq: event.seq, lastEvent, events: state.events }",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.store.snapshot_events_kept",
+      "file": "factory/app/client/store.mjs",
+      "find": "    lastEvent: null,\n    events: [],\n    loot,",
+      "replace": "    lastEvent: null,\n    events: state?.events ?? [],\n    loot,",
+      "scope": "ui/leitstand.test.mjs"
+    },
+    {
+      "id": "f2.ui.store.snapshot_threads_dropped",
+      "file": "factory/app/client/store.mjs",
+      "find": "    threads: normalizeThreads(snapshot.threads),",
+      "replace": "    threads: [],",
+      "scope": "ui"
+    },
+    {
+      "id": "f2.ui.api.list_threads_invalid_array_allowed",
+      "file": "factory/app/client/api.mjs",
+      "find": "      if (!Array.isArray(out?.threads)) invalidResponse('Antwort ohne Thread-Liste', 200)",
+      "replace": "      if (false) invalidResponse('Antwort ohne Thread-Liste', 200)",
+      "scope": "ui/api.test.mjs"
+    },
+    {
+      "id": "f2.ui.api.get_thread_id_not_encoded",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const out = await request(withWorkspaceQuery(`/api/threads/${encodeURIComponent(id)}`, workspace))",
+      "replace": "      const out = await request(withWorkspaceQuery(`/api/threads/${id}`, workspace))",
+      "scope": "ui/api.test.mjs"
+    },
+    {
+      "id": "f2.ui.api.create_thread_title_not_trimmed",
+      "file": "factory/app/client/api.mjs",
+      "find": "      if (cleanTitle) body.title = cleanTitle",
+      "replace": "      if (cleanTitle) body.title = title",
+      "scope": "ui/api.test.mjs"
+    },
+    {
+      "id": "f2.ui.api.create_thread_workspace_dropped",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const out = await request('/api/threads', { method: 'POST', body })",
+      "replace": "      const out = await request('/api/threads', { method: 'POST', body: { role: body.role, title: body.title } })",
+      "scope": "ui/api.test.mjs"
+    },
+    {
+      "id": "f2.ui.api.post_message_id_not_encoded",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const out = await request(`/api/threads/${encodeURIComponent(threadId)}/messages`, { method: 'POST', body })",
+      "replace": "      const out = await request(`/api/threads/${threadId}/messages`, { method: 'POST', body })",
+      "scope": "ui/api.test.mjs"
+    },
+    {
+      "id": "f2.ui.api.post_message_text_dropped",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const body = { text }",
+      "replace": "      const body = {}",
+      "scope": "ui/api.test.mjs"
+    },
+    {
+      "id": "f2.ui.api.require_thread_id_empty_allowed",
+      "file": "factory/app/client/api.mjs",
+      "find": "    if (!id) invalidResponse('Antwort ohne Thread-ID', status)",
+      "replace": "    if (false) invalidResponse('Antwort ohne Thread-ID', status)",
+      "scope": "ui/api.test.mjs"
+    }
+  ]
+}

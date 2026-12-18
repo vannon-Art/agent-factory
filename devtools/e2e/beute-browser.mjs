@@ -147,6 +147,7 @@ async function run() {
     const tokenStored = await page.evaluate(() => window.localStorage.getItem('factory.token'))
     assert(checks, 'ui.token_aus_url_gespeichert', tokenStored === TOKEN)
 
+    await page.getByRole('tab', { name: 'Quests', exact: true }).click()
     await page.getByPlaceholder('Was soll die Figur im Workspace tun?').fill(GOAL)
     await page.getByRole('button', { name: 'Quest ausrufen' }).click()
     // refreshSnapshot leert die Notice wieder; der echte Beleg ist die Quest-Karte.
@@ -161,7 +162,7 @@ async function run() {
       `state=${outcomes[0]?.state} exit=${outcomes[0]?.exit}`)
     assert(checks, 'runtime.zwei_llm_aufrufe', h.llm.requests.length === 2, `calls=${h.llm.requests.length}`)
 
-    await page.getByRole('button', { name: 'Beute', exact: true }).click()
+    await page.getByRole('tab', { name: 'Beute', exact: true }).click()
     const lootCard = page.locator('.loot-card').first()
     await lootCard.waitFor({ timeout: 10000 })
     const lootBefore = await lootCard.innerText()
@@ -173,7 +174,7 @@ async function run() {
     fs.mkdirSync(CONTEXT_DIR, { recursive: true })
     await page.screenshot({ path: path.join(CONTEXT_DIR, 'browser-beute-vor-apply.png'), fullPage: true })
 
-    await page.getByRole('button', { name: 'Figuren', exact: true }).click()
+    await page.getByRole('tab', { name: 'Figuren', exact: true }).click()
     await page.locator('.figure-card').first().waitFor({ timeout: 10000 })
     const figureCount = await page.locator('.figure-card').count()
     const figureTexts = await page.locator('.figure-card').allInnerTexts()
@@ -183,7 +184,7 @@ async function run() {
     assert(checks, 'ui.figuren_gamification_sichtbar', figureCount === 5 && editorXp > 0,
       `figuren=${figureCount} editorXp=${editorXp}`)
 
-    await page.getByRole('button', { name: 'Beute', exact: true }).click()
+    await page.getByRole('tab', { name: 'Beute', exact: true }).click()
     await applyButton.waitFor({ timeout: 10000 })
     await applyButton.click()
     await page.getByRole('button', { name: 'Angewendet', exact: true }).waitFor({ timeout: 10000 })
@@ -204,7 +205,7 @@ async function run() {
 
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.locator('.live-dot.is-live').waitFor({ timeout: 10000 })
-    await page.getByRole('button', { name: 'Beute', exact: true }).click()
+    await page.getByRole('tab', { name: 'Beute', exact: true }).click()
     const reloaded = page.locator('.loot-card').first()
     await reloaded.waitFor({ timeout: 10000 })
     const lootAfter = await reloaded.innerText()

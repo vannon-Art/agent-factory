@@ -51,7 +51,18 @@ function skillText(selected) {
     .join('\n\n')
 }
 
-export function buildMessages({ rolePrompt, goal, selected }) {
+const HISTORY_LIMIT = 20
+
+function historyMessages(history) {
+  if (!Array.isArray(history)) return []
+  return history
+    .filter((entry) => entry && (entry.role === 'user' || entry.role === 'assistant')
+      && typeof entry.content === 'string' && entry.content.trim().length > 0)
+    .slice(-HISTORY_LIMIT)
+    .map((entry) => ({ role: entry.role, content: entry.content.trim() }))
+}
+
+export function buildMessages({ rolePrompt, goal, selected, history = [] }) {
   const skills = skillText(selected)
   const target = String(goal ?? '')
   let system = String(rolePrompt ?? '').replaceAll('{{auftrag}}', target)
@@ -62,6 +73,7 @@ export function buildMessages({ rolePrompt, goal, selected }) {
   system = system.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
   const messages = [
     { role: 'system', content: `${CONTRACT_RULES}\n\n${system}` },
+    ...historyMessages(history),
     { role: 'user', content: target },
   ]
   if (skills && !system.includes(skills)) messages.push({ role: 'user', content: `Ausgewaehlte Skills:\n\n${skills}` })
@@ -171,7 +183,7 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   })
 }
 
-export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now } = {}) {
+export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [] } = {}) {
   if (!job || !store || !eventLog || !workspace || !skillEngine || !llm) {
     throw new RuntimeError('runtime_error', 'runTurn: Pflichtteile fehlen')
   }
@@ -200,7 +212,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   }
   const baseline = workspace.readTree()
   const tools = createToolRunner({ workspace, role: job.role })
-  const messages = buildMessages({ rolePrompt, goal: job.goal, selected })
+  const messages = buildMessages({ rolePrompt, goal: job.goal, selected, history })
   const routes = routeOrder(pool, chooseRoute(pool, { role: job.role, history: routeHistory(store, job) }))
   const attempts = []
   ctx.attempts = attempts

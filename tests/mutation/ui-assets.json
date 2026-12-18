@@ -1,0 +1,172 @@
+{
+  "mutants": [
+    {
+      "id": "f2.ui.assets.core_state_agents_missing_jenova",
+      "file": "factory/app/assetMap.mjs",
+      "find": "export const CORE_STATE_AGENTS = Object.freeze(['shinon', 'vannon', 'lhytaria', 'lillith', 'jenova'])",
+      "replace": "export const CORE_STATE_AGENTS = Object.freeze(['shinon', 'vannon', 'lhytaria', 'lillith'])",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.role_map_wrong_core",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  editor: 'lhytaria',",
+      "replace": "  editor: 'lillith',",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.portrait_only_core",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  const id = core || (includes(PORTRAIT_ROLES, raw) ? raw : null)",
+      "replace": "  const id = core || null",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.portrait_unknown_borrows_shinon",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  return id ? `${ASSET_ROOT}/agents/agent-${id}-cut.png` : null",
+      "replace": "  return `${ASSET_ROOT}/agents/agent-${id || 'shinon'}-cut.png`",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.state_cut_noncore_gets_portrait",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (!core) return null",
+      "replace": "  if (!core) return portraitForRole(role)",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.visual_running_review_roles_plain",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (raw === 'running') return includes(REVIEW_ROLES, cleanText(role)) ? 'review' : 'active'",
+      "replace": "  if (raw === 'running') return includes(REVIEW_ROLES, cleanText(role)) ? 'active' : 'active'",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.visual_blocked_becomes_idle",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (raw === 'blocked' || raw === 'partial') return 'failed'",
+      "replace": "  if (raw === 'blocked' || raw === 'partial') return 'idle'",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.visual_complete_not_done",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (raw === 'complete' || raw === 'complete_with_warnings') return 'done'",
+      "replace": "  if (raw === 'complete' || raw === 'complete_with_warnings') return 'active'",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.visual_unknown_not_idle",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  return 'idle'\n}\n\nexport function portraitForRole",
+      "replace": "  return 'failed'\n}\n\nexport function portraitForRole",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.situation_storm_ignored",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (list.some((job) => jobIsRecentFailure(job, at))) return 'storm'",
+      "replace": "  if (false) return 'storm'",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.situation_window_boundary_inclusive",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (delta < 0 || delta >= 90000) return false",
+      "replace": "  if (delta < 0 || delta > 90000) return false",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.situation_future_failure_storm",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (delta < 0 || delta >= 90000) return false",
+      "replace": "  if (delta >= 90000) return false",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.situation_exit_zero_storm",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (job.exit !== undefined && job.exit !== null) return Number(job.exit) !== 0",
+      "replace": "  if (job.exit !== undefined && job.exit !== null) return true",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.situation_deepnight_wrong",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (hour < 5) return 'deepnight'\n  if (hour < 10) return 'morning'",
+      "replace": "  if (hour < 5) return 'night'\n  if (hour < 10) return 'morning'",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.room_unknown_not_normalized",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  return includes(ROOMS, raw) ? raw : 'morning'",
+      "replace": "  return raw",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.room_full_uses_stage_file",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  return `${ASSET_ROOT}/rooms/room-${normalizeSituation(id)}.png`",
+      "replace": "  return `${ASSET_ROOT}/rooms/room-${normalizeSituation(id)}-stage.png`",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.fx_unknown_returns_sparks",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  if (Object.prototype.hasOwnProperty.call(FX_BY_EVENT, raw)) return `${ASSET_ROOT}/fx/${FX_BY_EVENT[raw]}.png`\n  return null",
+      "replace": "  if (Object.prototype.hasOwnProperty.call(FX_BY_EVENT, raw)) return `${ASSET_ROOT}/fx/${FX_BY_EVENT[raw]}.png`\n  return `${ASSET_ROOT}/fx/fx-sparks.png`",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.fx_failed_wrong_file",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  'job.failed': 'rain-heavy',",
+      "replace": "  'job.failed': 'fx-sparks',",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.prop_unknown_path_invented",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  return includes(PROP_IDS, raw) ? `${ASSET_ROOT}/props/prop-${raw}.png` : null",
+      "replace": "  return `${ASSET_ROOT}/props/prop-${raw}.png`",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.asset_paths_fonts_dropped",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  for (const file of FONT_FILES) urls.add(`${ASSET_ROOT}/fonts/${file}`)",
+      "replace": "  // fonts entfernt",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.asset_paths_fx_dropped",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  for (const file of FX_FILES) urls.add(`${ASSET_ROOT}/fx/${file}.png`)",
+      "replace": "  // fx entfernt",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.asset_relative_returns_urls",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  return assetPaths().map((url) => (url.startsWith(`${ASSET_ROOT}/`) ? `assets/${url.slice(ASSET_ROOT.length + 1)}` : url))",
+      "replace": "  return assetPaths()",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.stage_props_missing_toolbox",
+      "file": "factory/app/assetMap.mjs",
+      "find": "  Object.freeze({ id: 'toolbox', className: 'is-toolbox', height: '13%' }),",
+      "replace": "",
+      "scope": "ui/assets.test.mjs"
+    },
+    {
+      "id": "f2.ui.assets.fx_files_missing_scanlines",
+      "file": "factory/app/assetMap.mjs",
+      "find": "const FX_FILES = Object.freeze(['fx-sparks', 'rain-heavy', 'fog-vignette', 'scanlines'])",
+      "replace": "const FX_FILES = Object.freeze(['fx-sparks', 'rain-heavy', 'fog-vignette'])",
+      "scope": "ui/assets.test.mjs"
+    }
+  ]
+}

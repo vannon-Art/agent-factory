@@ -1,32 +1,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, listMissions, needsSnapshotRefresh } from './client/store.mjs'
+import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, listMissions, listThreads, needsSnapshotRefresh, seedEvents } from './client/store.mjs'
+import { kpiCounts } from './client/leitstand.mjs'
 import { createApiClient } from './client/api.mjs'
 import { createSseParser } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
+import { startThread, sendMessage } from './client/chat.mjs'
 import { parseWorkspaces, normalizeWorkspaceSelection, withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
 import { QuestsView, FiguresView, LootView } from './views.jsx'
 import { MissionsView } from './MissionsView.jsx'
-import { WorkspaceSelect } from './WorkspaceSelect.jsx'
+import { ChatView } from './ChatView.jsx'
+import { TopBar } from './TopBar.jsx'
+import { SideRail } from './SideRail.jsx'
+import { GameStage } from './GameStage.jsx'
+import { EventStream } from './EventStream.jsx'
+import { StageDetail } from './StageDetail.jsx'
+import './chat.css'
 
 const TOKEN_KEY = 'factory.token'
-const TABS = [
-  { id: 'quests', label: 'Quests' },
-  { id: 'missions', label: 'Missionen' },
-  { id: 'figures', label: 'Figuren' },
-  { id: 'beute', label: 'Beute' },
-]
 
 function readToken() {
   try {
     const fromUrl = new URLSearchParams(window.location.search).get('token')
-    if (fromUrl) {
-      window.localStorage.setItem(TOKEN_KEY, fromUrl)
-      return fromUrl
-    }
+    if (fromUrl) { window.localStorage.setItem(TOKEN_KEY, fromUrl); return fromUrl }
     return window.localStorage.getItem(TOKEN_KEY) || ''
-  } catch {
-    return ''
-  }
+  } catch { return '' }
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -35,23 +32,24 @@ export default function App() {
   const [token] = useState(readToken)
   const api = useMemo(() => createApiClient({ token }), [token])
   const [state, setState] = useState(createUiState)
-  const [tab, setTab] = useState('quests')
+  const [tab, setTab] = useState('chat')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [applying, setApplying] = useState('')
   const [feedback, setFeedback] = useState({})
   const [missionBusy, setMissionBusy] = useState(false)
   const [missionFeedback, setMissionFeedback] = useState(null)
+  const [chatBusy, setChatBusy] = useState(false)
+  const [chatFeedback, setChatFeedback] = useState(null)
+  const [activeThreadId, setActiveThreadId] = useState('')
+  const [selectedRole, setSelectedRole] = useState('')
   const [workspaces, setWorkspaces] = useState([])
   const [workspaceId, setWorkspaceId] = useState('default')
   const stateRef = useRef(state)
   const snapshotGuard = useRef(null)
   if (!snapshotGuard.current) snapshotGuard.current = createLatestGuard()
 
-  const commit = useCallback((next) => {
-    stateRef.current = next
-    setState(next)
-  }, [])
+  const commit = useCallback((next) => { stateRef.current = next; setState(next) }, [])
 
   const refreshSnapshot = useCallback(async () => {
     const requestId = snapshotGuard.current.begin()
@@ -60,36 +58,45 @@ export default function App() {
       if (!snapshotGuard.current.isCurrent(requestId)) return false
       commit(applySnapshot(stateRef.current, snapshot))
       setNotice('')
-      return true
     } catch (error) {
       if (!snapshotGuard.current.isCurrent(requestId)) return false
       setNotice(`Snapshot nicht ladbar: ${error.message}`)
       return false
     }
+    // Der Ereignisstrom zeigt die echte Historie; Fehler bleiben sichtbar,
+    // ohne den schon geladenen Snapshot zu verwerfen.
+    try {
+      const cursor = stateRef.current.lastSeq || 0
+      const after = Math.max(0, cursor - 40)
+      const history = await api.getEvents(after, workspaceId)
+      if (!snapshotGuard.current.isCurrent(requestId)) return true
+      const listed = (Array.isArray(history?.events) ? history.events : [])
+        .filter((event) => Number.isInteger(event?.seq) && event.seq <= stateRef.current.lastSeq)
+      const merged = [...listed, ...(stateRef.current.events || [])]
+      commit(seedEvents(stateRef.current, merged))
+    } catch (error) {
+      if (snapshotGuard.current.isCurrent(requestId)) setNotice(`Ereignisstrom nicht ladbar: ${error.message}`)
+    }
+    return true
   }, [api, commit, workspaceId])
 
   useEffect(() => {
     let ignore = false
-    api.listWorkspaces()
-      .then((out) => {
-        if (ignore) return
-        const parsed = parseWorkspaces(out)
-        setWorkspaces(parsed)
-        setWorkspaceId((current) => normalizeWorkspaceSelection(parsed, current))
-      })
-      .catch((error) => {
-        if (!ignore && error?.status !== 401) setNotice(`Workspaces nicht ladbar: ${error.message}`)
-      })
+    api.listWorkspaces().then((out) => {
+      if (ignore) return
+      const parsed = parseWorkspaces(out)
+      setWorkspaces(parsed)
+      setWorkspaceId((current) => normalizeWorkspaceSelection(parsed, current))
+    }).catch((error) => {
+      if (!ignore && error?.status !== 401) setNotice(`Workspaces nicht ladbar: ${error.message}`)
+    })
     return () => { ignore = true }
   }, [api])
 
-  useEffect(() => {
-    refreshSnapshot()
-  }, [refreshSnapshot])
+  useEffect(() => { refreshSnapshot() }, [refreshSnapshot])
 
-  // Der Strom laeuft ueber fetch statt EventSource, damit der Token-Header
-  // mitgeht. Eine Sequenzluecke beendet den Strom, laedt den Snapshot neu und
-  // verbindet ab der neuen letzten Sequenz — geraten wird nie.
+  // SSE ueber fetch (Token-Header). Sequenzluecke -> Strom abbrechen, Snapshot
+  // laden, ab neuer Sequenz verbinden; geraten wird nie.
   useEffect(() => {
     let closed = false
     let controller = null
@@ -101,10 +108,7 @@ export default function App() {
           const headers = { accept: 'text/event-stream' }
           if (token) headers.authorization = `Bearer ${token}`
           const streamPath = withWorkspaceQuery(`/api/events/stream?after=${stateRef.current.lastSeq}`, workspaceId)
-          const response = await fetch(streamPath, {
-            headers,
-            signal: controller.signal,
-          })
+          const response = await fetch(streamPath, { headers, signal: controller.signal })
           if (!response.ok || !response.body) throw new Error(`SSE HTTP ${response.status}`)
           commit(setConnected(stateRef.current, true))
           const parser = createSseParser((frame) => {
@@ -113,14 +117,8 @@ export default function App() {
             const seq = Number.isInteger(payload.seq) ? payload.seq : frame.seq
             const event = { ...payload, seq }
             const next = applyEvent(stateRef.current, event)
-            if (next.needsResync) {
-              resync = true
-              controller.abort()
-              return
-            }
+            if (next.needsResync) { resync = true; controller.abort(); return }
             commit(next)
-            // Beute traegt Bericht und Belege nur im Snapshot: einmal frisch
-            // laden, statt bis zum Seitenreload eine Huelle zu zeigen.
             if (needsSnapshotRefresh(event)) refreshSnapshot()
           })
           const reader = response.body.getReader()
@@ -132,64 +130,44 @@ export default function App() {
           }
         } catch {
           if (closed) return
-          if (!resync) {
-            commit(setConnected(stateRef.current, false))
-            await sleep(1500)
-            continue
-          }
+          if (!resync) { commit(setConnected(stateRef.current, false)); await sleep(1500); continue }
         }
         if (closed) return
-        if (resync) {
-          // Die Luecke wird durch einen frischen Snapshot geschlossen; danach
-          // startet der Strom mit der Sequenz des Snapshots neu.
-          await refreshSnapshot()
-          continue
-        }
+        if (resync) { await refreshSnapshot(); continue }
         commit(setConnected(stateRef.current, false))
         await sleep(1500)
       }
     }
     run()
-    return () => {
-      closed = true
-      if (controller) controller.abort()
-    }
+    return () => { closed = true; if (controller) controller.abort() }
   }, [token, commit, refreshSnapshot])
 
   function handleWorkspaceChange(nextId) {
     if (!nextId || nextId === workspaceId) return
     snapshotGuard.current.begin()
-    setNotice('')
-    setFeedback({})
-    setMissionFeedback(null)
+    setNotice(''); setFeedback({}); setMissionFeedback(null); setChatFeedback(null)
+    setActiveThreadId(''); setSelectedRole('')
     commit(createUiState())
     setWorkspaceId(nextId)
   }
 
   async function handleCreate({ role, goal }) {
-    setBusy(true)
-    setNotice('')
+    setBusy(true); setNotice('')
     try {
       const out = await api.createJob({ role, goal, workspace: workspaceId })
       setNotice(`Quest ${out?.job?.id ?? ''} eingereiht.`)
       await refreshSnapshot()
     } catch (error) {
       setNotice(`Quest nicht angelegt: ${workspaceErrorMessage(error)}`)
-    } finally {
-      setBusy(false)
-    }
+    } finally { setBusy(false) }
   }
 
   async function handleStartMission(rawGoal) {
     if (missionBusy) return { ok: false, code: 'busy', error: 'Ein Missionsstart laeuft bereits.' }
-    setMissionBusy(true)
-    setMissionFeedback(null)
+    setMissionBusy(true); setMissionFeedback(null)
     try {
       const result = await startMission(api, rawGoal, { workspace: workspaceId })
-      if (!result.ok) {
-        setMissionFeedback({ kind: 'error', text: result.error })
-        return result
-      }
+      if (!result.ok) { setMissionFeedback({ kind: 'error', text: result.error }); return result }
       const refreshed = await refreshSnapshot()
       if (!refreshed) {
         const text = `Mission ${result.mission.id} gestartet, aber Anzeige nicht aktualisiert: Snapshot nicht ladbar.`
@@ -202,10 +180,38 @@ export default function App() {
       const error = 'Mission konnte nicht angelegt werden: unerwarteter Fehler.'
       setMissionFeedback({ kind: 'error', text: error })
       return { ok: false, code: 'unexpected_error', error }
-    } finally {
-      setMissionBusy(false)
-    }
+    } finally { setMissionBusy(false) }
   }
+
+  async function runChat(kind, threadId, payload) {
+    if (chatBusy) return { ok: false, code: 'busy', error: 'Ein Chat-Vorgang laeuft bereits.' }
+    setChatBusy(true); setChatFeedback(null)
+    try {
+      const result = kind === 'thread'
+        ? await startThread(api, { ...payload, workspace: workspaceId })
+        : await sendMessage(api, threadId, payload, { workspace: workspaceId })
+      if (!result.ok) { setChatFeedback({ kind: 'error', text: result.error }); return result }
+      const refreshed = await refreshSnapshot()
+      if (!refreshed) {
+        const text = kind === 'thread'
+          ? `Thread ${result.thread.id} erstellt, aber Anzeige nicht aktualisiert: Snapshot nicht ladbar.`
+          : 'Nachricht gesendet, aber Anzeige nicht aktualisiert: Snapshot nicht ladbar.'
+        setChatFeedback({ kind: 'error', text })
+        return { ...result, message: text, refreshed: false }
+      }
+      setActiveThreadId(kind === 'thread' ? result.thread.id : threadId)
+      setChatFeedback({ kind: 'success', text: result.message })
+      return result
+    } catch {
+      const error = kind === 'thread'
+        ? 'Thread konnte nicht eroeffnet werden: unerwarteter Fehler.'
+        : 'Nachricht konnte nicht gesendet werden: unerwarteter Fehler.'
+      setChatFeedback({ kind: 'error', text: error })
+      return { ok: false, code: 'unexpected_error', error }
+    } finally { setChatBusy(false) }
+  }
+  const handleCreateThread = (input) => runChat('thread', '', input)
+  const handleSendMessage = (threadId, rawText) => runChat('message', threadId, rawText)
 
   async function handleApply(id) {
     setApplying(id)
@@ -217,62 +223,52 @@ export default function App() {
       await refreshSnapshot()
     } catch (error) {
       setFeedback((prev) => ({ ...prev, [id]: `Nicht angewendet: ${error.message}` }))
-    } finally {
-      setApplying('')
-    }
+    } finally { setApplying('') }
   }
 
+  const jobs = listJobs(state)
+  const missions = listMissions(state)
+  const threads = listThreads(state)
+  const counts = kpiCounts(jobs, missions, threads)
+  const importBusy = busy || missionBusy || chatBusy
+
   return (
-    <div className="app">
-      <header className="top">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">▸</span>
-          <div>
-            <h1>Factory</h1>
-            <p>Agenten-Werkstatt · Quests, Figuren, Beute</p>
-          </div>
-        </div>
-        <div className="top-status">
-          <WorkspaceSelect workspaces={workspaces} value={workspaceId} onChange={handleWorkspaceChange} busy={busy || missionBusy} />
-          <span className={`live-dot ${state.connected ? 'is-live' : 'is-offline'}`} aria-hidden="true" />
-          <span>{state.connected ? 'Strom verbunden' : 'Strom getrennt'}</span>
-          <span className="seq">Sequenz {state.lastSeq}</span>
-        </div>
-      </header>
-
-      <nav className="tabs" aria-label="Ansichten">
-        {TABS.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            className={tab === entry.id ? 'tab is-active' : 'tab'}
-            onClick={() => setTab(entry.id)}
-          >
-            {entry.label}
-          </button>
-        ))}
-      </nav>
-
+    <div className="app leitstand" data-view={tab}>
+      <TopBar counts={counts} connected={state.connected} lastSeq={state.lastSeq}
+        workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange} busy={importBusy} />
       {notice ? <p className="notice" role="status">{notice}</p> : null}
-
-      <main>
-        {tab === 'quests' ? (
-          <QuestsView jobs={listJobs(state)} onCreate={handleCreate} busy={busy} />
-        ) : null}
-        {tab === 'missions' ? (
-          <MissionsView
-            missions={listMissions(state)}
-            jobs={listJobs(state)}
-            onStart={handleStartMission}
-            busy={missionBusy}
-            feedback={missionFeedback}
-          />
-        ) : null}
-        {tab === 'figures' ? <FiguresView figures={state.figures} /> : null}
-        {tab === 'beute' ? (
-          <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback} applyReady={state.applyReady} />
-        ) : null}
-      </main>
+      <div className="leitstand-grid">
+        <SideRail tab={tab} onTab={setTab} threads={threads} missions={missions} jobs={jobs}
+          activeThreadId={activeThreadId} onSelectThread={setActiveThreadId} />
+        <main className="stage-column">
+          <GameStage jobs={jobs} threads={threads} activeThreadId={activeThreadId}
+            lastEvent={state.lastEvent} onSelectRole={setSelectedRole} />
+          <section className="workspace-pane" data-pane={tab}>
+            {tab === 'chat' ? (
+              <ChatView threads={threads} activeThreadId={activeThreadId}
+                onSelectThread={setActiveThreadId} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
+                busy={chatBusy} feedback={chatFeedback} />
+            ) : null}
+            {tab === 'quests' ? <QuestsView jobs={jobs} onCreate={handleCreate} busy={busy} /> : null}
+            {tab === 'missions' ? (
+              <MissionsView missions={missions} jobs={jobs} onStart={handleStartMission}
+                busy={missionBusy} feedback={missionFeedback} />
+            ) : null}
+            {tab === 'figures' ? <FiguresView figures={state.figures} /> : null}
+            {tab === 'beute' ? (
+              <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
+                applyReady={state.applyReady} />
+            ) : null}
+          </section>
+        </main>
+        <aside className="monitor-rail" aria-label="Monitor">
+          {selectedRole ? (
+            <StageDetail role={selectedRole} jobs={jobs} threads={threads} figures={state.figures}
+              activeThreadId={activeThreadId} onClose={() => setSelectedRole('')} />
+          ) : null}
+          <EventStream events={state.events} lastSeq={state.lastSeq} />
+        </aside>
+      </div>
     </div>
   )
 }

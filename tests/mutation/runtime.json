@@ -412,6 +412,293 @@
       "file": "factory/runtime/routing.mjs",
       "find": "  let allowed = ordered.filter((route) => !producerModels.has(route.model))",
       "replace": "  let allowed = ordered.slice()"
+    },
+    {
+      "id": "f2.backend.schema.version_constant",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "export const STORE_SCHEMA_VERSION = 2",
+      "replace": "export const STORE_SCHEMA_VERSION = 1",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "f2.backend.schema.foreign_keys_off",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "db.exec('PRAGMA foreign_keys = ON')",
+      "replace": "db.exec('PRAGMA foreign_keys = OFF')",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "f2.backend.schema.threads_table_missing",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "CREATE TABLE IF NOT EXISTS threads (",
+      "replace": "CREATE TABLE IF NOT EXISTS threads_disabled (",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "f2.backend.schema.thread_messages_table_missing",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "CREATE TABLE IF NOT EXISTS thread_messages (",
+      "replace": "CREATE TABLE IF NOT EXISTS thread_messages_disabled (",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "f2.backend.schema.thread_index_missing",
+      "file": "factory/runtime/store-schema.mjs",
+      "find": "CREATE INDEX IF NOT EXISTS thread_messages_thread_idx",
+      "replace": "CREATE INDEX IF NOT EXISTS thread_messages_thread_idx_alt",
+      "scope": "runtime/store-schema.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.list_order_desc",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "SELECT * FROM threads ORDER BY created_at ASC, rowid ASC",
+      "replace": "SELECT * FROM threads ORDER BY created_at DESC, rowid DESC",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.create_validation_skipped",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "if (!isText(title) || !isText(role)) {",
+      "replace": "if (false) {",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.create_duplicate_allowed",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "if (getThread(threadId)) throw new RuntimeError('thread_exists',",
+      "replace": "if (false) throw new RuntimeError('thread_exists',",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.message_author_unchecked",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "if (!AUTHORS.has(author)) throw new RuntimeError('bad_request',",
+      "replace": "if (false) throw new RuntimeError('bad_request',",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.message_status_unchecked",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "if (!isText(role) || !isText(text) || !STATUSES.has(status)) {",
+      "replace": "if (!isText(role) || !isText(text)) {",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.message_jobid_dropped",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "jobId: row.job_id ?? null,",
+      "replace": "jobId: null,",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.message_order_desc",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "SELECT * FROM thread_messages WHERE thread_id = ? ORDER BY created_at ASC, rowid ASC",
+      "replace": "SELECT * FROM thread_messages WHERE thread_id = ? ORDER BY created_at DESC, rowid DESC",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.message_duplicate_allowed",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "if (getMessage(messageId)) throw new RuntimeError('message_exists',",
+      "replace": "if (false) throw new RuntimeError('message_exists',",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.threads.message_touch_skipped",
+      "file": "factory/runtime/thread-store.mjs",
+      "find": "sql.touchThread.run(ts, String(threadId))",
+      "replace": "if (false) sql.touchThread.run(ts, String(threadId))",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.store.claim_missing_unchecked",
+      "file": "factory/runtime/store.mjs",
+      "find": "    if (!isText(id)) throw new RuntimeError('bad_request', 'Job-ID fehlt')\n    if (!getJob(id)) throw new RuntimeError('job_missing', `Job fehlt: ${id}`)",
+      "replace": "    if (!isText(id)) throw new RuntimeError('bad_request', 'Job-ID fehlt')\n    if (false) throw new RuntimeError('job_missing', `Job fehlt: ${id}`)",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.store.claim_state_guard_disabled",
+      "file": "factory/runtime/store.mjs",
+      "find": "UPDATE jobs SET state = 'running', updated_at = ? WHERE id = ? AND state = 'queued'",
+      "replace": "UPDATE jobs SET state = 'running', updated_at = ? WHERE id = ?",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.store.claim_state_wrong",
+      "file": "factory/runtime/store.mjs",
+      "find": "UPDATE jobs SET state = 'running', updated_at = ? WHERE id = ? AND state = 'queued'",
+      "replace": "UPDATE jobs SET state = 'queued', updated_at = ? WHERE id = ? AND state = 'queued'",
+      "scope": "runtime/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.title_fallback_wrong",
+      "file": "factory/runtime/chat.mjs",
+      "find": "const fallback = `Thread mit ${String(role ?? '').trim() || 'Rolle'}`",
+      "replace": "const fallback = 'Thread'",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.title_max_unchecked",
+      "file": "factory/runtime/chat.mjs",
+      "find": "if (clean.length > THREAD_TITLE_MAX) {",
+      "replace": "if (false) {",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.text_empty_allowed",
+      "file": "factory/runtime/chat.mjs",
+      "find": "if (!clean) throw new RuntimeError('message_invalid', 'Nachricht darf nicht leer sein')",
+      "replace": "if (false) throw new RuntimeError('message_invalid', 'Nachricht darf nicht leer sein')",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.text_max_unchecked",
+      "file": "factory/runtime/chat.mjs",
+      "find": "if (clean.length > MESSAGE_TEXT_MAX) {",
+      "replace": "if (false) {",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.thread_event_payload_wrong",
+      "file": "factory/runtime/chat.mjs",
+      "find": "payload: { threadId: thread.id, title: thread.title, role: thread.role },",
+      "replace": "payload: { threadId: thread.id, title: thread.title, role: 'falsch' },",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.message_event_jobid_dropped",
+      "file": "factory/runtime/chat.mjs",
+      "find": "if (message.jobId) payload.jobId = message.jobId",
+      "replace": "if (false) payload.jobId = message.jobId",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.history_limit_ignored",
+      "file": "factory/runtime/chat.mjs",
+      "find": ".slice(-max)",
+      "replace": ".slice(0)",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.history_role_swapped",
+      "file": "factory/runtime/chat.mjs",
+      "find": "role: message.author === 'user' ? 'user' : 'assistant',",
+      "replace": "role: message.author === 'user' ? 'assistant' : 'user',",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.assistant_warnings_not_ok",
+      "file": "factory/runtime/chat.mjs",
+      "find": "const ok = state === 'complete' || state === 'complete_with_warnings'",
+      "replace": "const ok = state === 'complete'",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat.assistant_error_text_dropped",
+      "file": "factory/runtime/chat.mjs",
+      "find": "if (!text && error) text = code ? `Fehler (${code}): ${error}` : `Fehler: ${error}`",
+      "replace": "if (false && error) text = code ? `Fehler (${code}): ${error}` : `Fehler: ${error}`",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.role_validation_skipped",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "loadRolePrompt(role, roles)",
+      "replace": "if (false) loadRolePrompt(role, roles)",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.threadid_validation_skipped",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "if (typeof threadId !== 'string' || !threadId.trim()) {",
+      "replace": "if (false) {",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.history_empty",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "const history = historyForThread(ctx.store, thread.id, { limit: HISTORY_LIMIT })",
+      "replace": "const history = []",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.job_assigned_missing",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })",
+      "replace": "if (false) ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.error_state_wrong",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "state: 'failed',",
+      "replace": "state: 'blocked',",
+      "scope": "runtime/chat-hardening.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.error_event_missing",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "ctx.eventLog.append({ type: 'job.failed', jobId, payload: { state: 'failed' } })",
+      "replace": "if (false) ctx.eventLog.append({ type: 'job.failed', jobId, payload: { state: 'failed' } })",
+      "scope": "runtime/chat-hardening.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.assistant_role_wrong",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "author: 'assistant',\n      role: thread.role,",
+      "replace": "author: 'assistant',\n      role: 'user',",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.reply_status_always_ok",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "status: reply.status,",
+      "replace": "status: 'ok',",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.chat_service.user_author_wrong",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "author: 'user',\n      role: 'user',",
+      "replace": "author: 'assistant',\n      role: 'user',",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.turn.history_ignored",
+      "file": "factory/runtime/turn.mjs",
+      "find": "...historyMessages(history),",
+      "replace": "...[],",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.turn.history_role_unfiltered",
+      "file": "factory/runtime/turn.mjs",
+      "find": ".filter((entry) => entry && (entry.role === 'user' || entry.role === 'assistant')",
+      "replace": ".filter((entry) => entry && (true)",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.turn.history_not_passed",
+      "file": "factory/runtime/turn.mjs",
+      "find": "const messages = buildMessages({ rolePrompt, goal: job.goal, selected, history })",
+      "replace": "const messages = buildMessages({ rolePrompt, goal: job.goal, selected })",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.service.create_thread_not_wired",
+      "file": "factory/runtime/service.mjs",
+      "find": "createThread: chat.createThread,",
+      "replace": "createThread: chat.postMessage,",
+      "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "f2.backend.service.post_message_not_wired",
+      "file": "factory/runtime/service.mjs",
+      "find": "postMessage: chat.postMessage,",
+      "replace": "postMessage: chat.createThread,",
+      "scope": "runtime/chat.test.mjs"
     }
   ]
 }

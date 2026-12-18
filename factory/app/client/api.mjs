@@ -42,6 +42,17 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
   }
 
   const cleanWorkspace = (workspace) => (typeof workspace === 'string' ? workspace.trim() : '')
+  const invalidResponse = (message, status) => {
+    const error = new Error(message)
+    error.code = 'invalid_response'
+    error.status = status
+    throw error
+  }
+  const requireThread = (out, status) => {
+    const id = typeof out?.thread?.id === 'string' ? out.thread.id.trim() : ''
+    if (!id) invalidResponse('Antwort ohne Thread-ID', status)
+    return out
+  }
 
   return {
     getSnapshot: (workspace) => request(withWorkspaceQuery('/api/snapshot', workspace)),
@@ -69,6 +80,31 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
         throw error
       }
       return out
+    },
+    listThreads: async (workspace) => {
+      const out = await request(withWorkspaceQuery('/api/threads', workspace))
+      if (!Array.isArray(out?.threads)) invalidResponse('Antwort ohne Thread-Liste', 200)
+      return out
+    },
+    getThread: async (id, workspace) => {
+      const out = await request(withWorkspaceQuery(`/api/threads/${encodeURIComponent(id)}`, workspace))
+      return requireThread(out, 200)
+    },
+    createThread: async ({ title, role, workspace } = {}) => {
+      const body = { role }
+      const cleanTitle = typeof title === 'string' ? title.trim() : ''
+      if (cleanTitle) body.title = cleanTitle
+      const ws = cleanWorkspace(workspace)
+      if (ws) body.workspace = ws
+      const out = await request('/api/threads', { method: 'POST', body })
+      return requireThread(out, 201)
+    },
+    postMessage: async (threadId, { text, workspace } = {}) => {
+      const body = { text }
+      const ws = cleanWorkspace(workspace)
+      if (ws) body.workspace = ws
+      const out = await request(`/api/threads/${encodeURIComponent(threadId)}/messages`, { method: 'POST', body })
+      return requireThread(out, 201)
     },
   }
 }

@@ -114,15 +114,15 @@ async function main() {
     await page.locator('.live-dot.is-live').waitFor({ timeout: 10000 })
     check(await page.getByText('Strom verbunden', { exact: true }).isVisible(), 'SSE-Strom ist verbunden')
 
-    for (const name of ['Quests', 'Missionen', 'Figuren', 'Beute']) {
-      check(await page.getByRole('button', { name, exact: true }).isVisible(), `Tab ${name} sichtbar`)
+    for (const name of ['Chat', 'Quests', 'Missionen', 'Figuren', 'Beute']) {
+      check(await page.getByRole('tab', { name, exact: true }).isVisible(), `Tab ${name} sichtbar`)
     }
-    await page.getByRole('button', { name: 'Missionen', exact: true }).click()
+    await page.getByRole('tab', { name: 'Missionen', exact: true }).click()
     await page.getByRole('heading', { name: 'Neue Mission', exact: true }).waitFor({ timeout: 5000 })
     check(await page.getByText('Noch keine Mission. Gib ein Ziel ein und starte die erste.').isVisible(), 'Leere Missionsliste ehrlich sichtbar')
     check(await page.locator('.mission-form textarea').isVisible(), 'Missionsziel-Eingabe sichtbar')
     check(await page.getByRole('button', { name: 'Mission starten', exact: true }).isVisible(), 'Startknopf sichtbar')
-    check((await page.locator('.list-head .count').textContent()).trim() === '0', 'Missionszaehler startet bei 0')
+    check((await page.locator('.missions .list-head .count').textContent()).trim() === '0', 'Missionszaehler startet bei 0')
 
     await page.evaluate(() => { window.__e2eNoReloadMarker = 'marker-vor-start' })
     await page.locator('.mission-form textarea').fill(GOAL)
@@ -139,6 +139,7 @@ async function main() {
     check(posts.length === 1 && posts[0]?.goal === GOAL, 'Genau ein POST mit getrimmtem goal')
     const card = page.locator(`.mission-card[data-mission-id="${missionId}"]`)
     await card.waitFor({ timeout: 10000 })
+    await page.locator('.mission-feedback.is-success').waitFor({ timeout: 10000 })
     check(await page.locator('.mission-feedback.is-success').isVisible(), 'Erfolgsmeldung sichtbar')
     check((await page.locator('.mission-feedback.is-success').textContent()).trim() === `Mission ${missionId} gestartet.`, 'Erfolgstext nennt echte Mission-ID')
     check((await page.evaluate(() => window.__e2eNoReloadMarker)) === 'marker-vor-start', 'Mission erscheint ohne Seitenreload')
@@ -149,7 +150,7 @@ async function main() {
     const stage1Chips = await card.locator('.job-chip').allTextContents()
     check(stage1Chips.length === 1, 'Erster Stufen-Job als Chip sichtbar')
     check(stage1Chips[0].includes('orchestrator') && stage1Chips[0].includes('queued'), 'Job-Chip nennt Rolle und Zustand', stage1Chips[0])
-    check((await page.locator('.list-head .count').textContent()).trim() === '1', 'Missionszaehler steht auf 1')
+    check((await page.locator('.missions .list-head .count').textContent()).trim() === '1', 'Missionszaehler steht auf 1')
 
     // Eine echte Runtime-Stufe laufen lassen: job.assigned der Folge-Stufe muss
     // die Anzeige ueber den bestehenden SSE-Pfad ohne Reload aktualisieren.
@@ -181,7 +182,7 @@ async function main() {
     ), { timeout: 10000 })
     await page.reload({ waitUntil: 'domcontentloaded' })
     check((await reloadSnapshot).status() === 200, 'Reload laedt Snapshot frisch')
-    await page.getByRole('button', { name: 'Missionen', exact: true }).click()
+    await page.getByRole('tab', { name: 'Missionen', exact: true }).click()
     const reloadedCard = page.locator(`.mission-card[data-mission-id="${missionId}"]`)
     await reloadedCard.waitFor({ timeout: 10000 })
     check((await reloadedCard.locator('.mission-goal').textContent()).trim() === GOAL, 'Mission bleibt nach Reload sichtbar')

@@ -12,7 +12,7 @@ const DEV_API = String(process.env.FACTORY_DEV_API || 'http://127.0.0.1:7717').r
 export default defineConfig({
   root: APP_ROOT,
   plugins: [react()],
-  publicDir: false,
+  publicDir: 'public',
   server: {
     proxy: {
       '/api': { target: DEV_API, changeOrigin: false },

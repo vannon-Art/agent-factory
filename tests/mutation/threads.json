@@ -1,0 +1,144 @@
+{
+  "mutants": [
+    {
+      "id": "f2.backend.api.parse_thread_unknown_field",
+      "file": "factory/api/threads.mjs",
+      "find": "if (!allowed.has(key)) throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')",
+      "replace": "if (false) throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.parse_thread_role_missing",
+      "file": "factory/api/threads.mjs",
+      "find": "if (typeof body.role !== 'string' || !body.role.trim()) {",
+      "replace": "if (false) {",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.parse_thread_title_empty",
+      "file": "factory/api/threads.mjs",
+      "find": "if (!title || title.length > THREAD_TITLE_MAX) {",
+      "replace": "if (title.length > THREAD_TITLE_MAX) {",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.parse_thread_title_type",
+      "file": "factory/api/threads.mjs",
+      "find": "if (typeof body.title !== 'string') {",
+      "replace": "if (false) {",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.parse_thread_title_trim",
+      "file": "factory/api/threads.mjs",
+      "find": "const title = body.title.trim()",
+      "replace": "const title = body.title",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.parse_message_type",
+      "file": "factory/api/threads.mjs",
+      "find": "if (typeof body.text !== 'string') {",
+      "replace": "if (false) {",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.parse_message_bounds",
+      "file": "factory/api/threads.mjs",
+      "find": "if (!text || text.length > MESSAGE_TEXT_MAX) {",
+      "replace": "if (false) {",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.parse_message_unknown_field",
+      "file": "factory/api/threads.mjs",
+      "find": "rejectUnknown(body, MESSAGE_FIELDS)",
+      "replace": "// rejectUnknown(body, MESSAGE_FIELDS)",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.message_view_jobid_dropped",
+      "file": "factory/api/threads.mjs",
+      "find": "jobId: message.jobId ?? null,",
+      "replace": "jobId: null,",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.thread_view_messages_dropped",
+      "file": "factory/api/threads.mjs",
+      "find": "messages: list.map(messageView).filter(Boolean),",
+      "replace": "messages: [],",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.threads_view_empty",
+      "file": "factory/api/threads.mjs",
+      "find": "return list.map((thread) => threadView(thread, load(thread.id))).filter(Boolean)",
+      "replace": "return []",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.error_message_exists_status",
+      "file": "factory/api/threads.mjs",
+      "find": "if (code === 'message_exists') return new HttpError(409,",
+      "replace": "if (code === 'message_exists') return new HttpError(422,",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.error_thread_invalid_status",
+      "file": "factory/api/threads.mjs",
+      "find": "if (code === 'thread_invalid') return new HttpError(422,",
+      "replace": "if (code === 'thread_invalid') return new HttpError(400,",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.error_thread_missing_status",
+      "file": "factory/api/threads.mjs",
+      "find": "if (code === 'thread_missing') return new HttpError(404,",
+      "replace": "if (code === 'thread_missing') return new HttpError(409,",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.thread_missing_guard",
+      "file": "factory/api/threads.mjs",
+      "find": "if (!thread) throw new HttpError(404, 'Thread nicht gefunden', 'thread_missing')",
+      "replace": "if (false) throw new HttpError(404, 'Thread nicht gefunden', 'thread_missing')",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.unknown_subpath_guard",
+      "file": "factory/api/threads.mjs",
+      "find": "if (sub !== 'messages') throw new HttpError(404, 'nicht gefunden', 'not_found')",
+      "replace": "if (false) throw new HttpError(404, 'nicht gefunden', 'not_found')",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.list_threads_empty",
+      "file": "factory/api/threads.mjs",
+      "find": "sendJson(res, 200, { threads: tag(threads, ctx.id) })",
+      "replace": "sendJson(res, 200, { threads: [] })",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.assistant_message_dropped",
+      "file": "factory/api/threads.mjs",
+      "find": "assistantMessage: messageView(result?.assistantMessage),",
+      "replace": "assistantMessage: null,",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.snapshot_threads_dropped",
+      "file": "factory/api/routes.mjs",
+      "find": "threads: tag(threads, ctx.id),",
+      "replace": "threads: [],",
+      "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "f2.backend.api.threads_dispatch_missing",
+      "file": "factory/api/routes.mjs",
+      "find": "if (resource === 'threads' && parts.length >= 2 && parts.length <= 4) {",
+      "replace": "if (false && resource === 'threads' && parts.length >= 2 && parts.length <= 4) {",
+      "scope": "api/threads.test.mjs"
+    }
+  ]
+}

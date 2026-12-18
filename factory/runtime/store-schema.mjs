@@ -1,9 +1,9 @@
 // Schema und PRAGMAs der Runtime-Stores. Jede Datei traegt denselben Anker
-// (user_version), damit eine Alt-DB kontrolliert auf Version 1 wandert und
+// (user_version), damit eine Alt-DB kontrolliert auf Version 2 wandert und
 // eine Zukunftsversion laut scheitert, bevor irgendein Schema angelegt wird.
 import { RuntimeError } from './errors.mjs'
 
-export const STORE_SCHEMA_VERSION = 1
+export const STORE_SCHEMA_VERSION = 2
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS jobs (
@@ -38,6 +38,24 @@ CREATE TABLE IF NOT EXISTS skill_progress (
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (role, skill_id)
 );
+CREATE TABLE IF NOT EXISTS threads (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  role TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS thread_messages (
+  id TEXT PRIMARY KEY,
+  thread_id TEXT NOT NULL REFERENCES threads(id) ON DELETE CASCADE,
+  author TEXT NOT NULL,
+  role TEXT NOT NULL,
+  text TEXT NOT NULL,
+  job_id TEXT,
+  status TEXT NOT NULL DEFAULT 'ok',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS thread_messages_thread_idx ON thread_messages (thread_id, created_at);
 `
 
 function readVersion(db) {
@@ -46,8 +64,8 @@ function readVersion(db) {
 }
 
 // Setzt PRAGMAs, prueft den Anker und legt das Schema idempotent an.
-// Version 0 ist entweder eine frische Datei oder eine Alt-DB ohne Anker;
-// beide werden auf Version 1 gehoben, ohne bestehende Daten anzutasten.
+// Version 0/1 sind frische oder alte Staende; beide werden auf Version 2
+// gehoben, ohne bestehende Daten anzutasten.
 export function applyStoreSchema(db) {
   if (!db || typeof db.exec !== 'function' || typeof db.prepare !== 'function') {
     throw new RuntimeError('store_invalid', 'Store-Verbindung fehlt')
@@ -55,7 +73,7 @@ export function applyStoreSchema(db) {
   const version = readVersion(db)
   if (version > STORE_SCHEMA_VERSION) {
     throw new RuntimeError(
-      'store_schema',
+      'store_schema_too_new',
       `Store-Schema zu neu: ${version} > ${STORE_SCHEMA_VERSION}`,
     )
   }

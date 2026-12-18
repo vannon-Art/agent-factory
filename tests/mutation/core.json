@@ -111,6 +111,41 @@
       "find": "if (rawPath.includes('\\0'))",
       "replace": "if (false && rawPath.includes('\\0'))",
       "scope": "core"
+    },
+    {
+      "id": "f2.backend.core.thread_created_fields_empty",
+      "file": "factory/core/events.mjs",
+      "find": "'thread.created': { job: false, fields: ['threadId', 'title', 'role'] },",
+      "replace": "'thread.created': { job: false, fields: [] },",
+      "scope": "core/events.test.mjs"
+    },
+    {
+      "id": "f2.backend.core.thread_message_status_optional",
+      "file": "factory/core/events.mjs",
+      "find": "'thread.message': { job: false, fields: ['threadId', 'messageId', 'author', 'role', 'text', 'status'] },",
+      "replace": "'thread.message': { job: false, fields: ['threadId', 'messageId', 'author', 'role', 'text'] },",
+      "scope": "core/events.test.mjs"
+    },
+    {
+      "id": "f2.backend.core.thread_message_status_unchecked",
+      "file": "factory/core/events.mjs",
+      "find": "? value === 'ok' || value === 'error'",
+      "replace": "? true",
+      "scope": "core/events.test.mjs"
+    },
+    {
+      "id": "f2.backend.core.thread_id_envelope_unchecked",
+      "file": "factory/core/events.mjs",
+      "find": "if (event.threadId !== undefined && !isText(event.threadId)) {",
+      "replace": "if (false) {",
+      "scope": "core/events.test.mjs"
+    },
+    {
+      "id": "f2.backend.core.create_event_threadid_dropped",
+      "file": "factory/core/events.mjs",
+      "find": "if (input.threadId !== undefined) envelope.threadId = input.threadId",
+      "replace": "if (false) envelope.threadId = input.threadId",
+      "scope": "core/events.test.mjs"
     }
   ]
 }

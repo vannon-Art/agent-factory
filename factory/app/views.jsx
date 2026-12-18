@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { CAST, figureForRole } from './cast.mjs'
+import { CAST, figureForRole, roleName } from './cast.mjs'
+import { figureImageFor, portraitForRole } from './assetMap.mjs'
 
 const STATE_LABEL = {
   queued: 'wartet',
@@ -12,9 +13,8 @@ const STATE_LABEL = {
   partial: 'teilweise',
 }
 
-export function figureName(role) {
-  const figure = figureForRole(role)
-  return figure ? figure.name : role || 'unbekannt'
+function figureImage(role) {
+  return portraitForRole(role) || figureImageFor(role, 'idle')
 }
 
 function StateBadge({ state }) {
@@ -75,12 +75,15 @@ export function QuestsView({ jobs, onCreate, busy }) {
           {jobs.map((job) => {
             const figure = figureForRole(job.role)
             const accent = figure ? figure.accent : '#8b93a7'
+            const image = figureImage(job.role)
             return (
               <li key={job.id} className="card quest-card" style={{ '--accent': accent }}>
                 <div className="quest-head">
                   <span className="figure-chip" style={{ '--accent': accent }}>
-                    <span className="orb" aria-hidden="true" />
-                    {figureName(job.role)}
+                    {image
+                      ? <img className="orb figure-avatar" src={image} alt="" loading="lazy" style={{ width: 24, height: 24, objectFit: 'cover' }} />
+                      : <span className="orb" aria-hidden="true" />}
+                    {roleName(job.role)}
                     <small>{job.role}</small>
                   </span>
                   <StateBadge state={job.state} />
@@ -110,10 +113,13 @@ export function FiguresView({ figures }) {
         {CAST.map((figure) => {
           const progress = figures?.[figure.role]
           const skills = progress ? Object.entries(progress.skills || {}) : []
+          const image = figureImage(figure.role)
           return (
             <article key={figure.id} className="card figure-card" style={{ '--accent': figure.accent }}>
               <div className="figure-top">
-                <span className="orb big" aria-hidden="true" />
+                {image
+                  ? <img className="orb big figure-avatar" src={image} alt="" loading="lazy" style={{ objectFit: 'cover' }} />
+                  : <span className="orb big" aria-hidden="true" />}
                 <div>
                   <h3>{figure.name}</h3>
                   <p className="role">{figure.role} · {figure.perspective}</p>

@@ -4,6 +4,7 @@
 import { HttpError, sendJson, readJsonBody, requireMethod, requestUrl } from './http.mjs'
 import { openSse, parseAfter } from './sse.mjs'
 import { missionErrorToHttp, missionView, missionsView, parseMissionInput } from './missions.mjs'
+import { handleThreads, threadsView } from './threads.mjs'
 import { agentsOf, decodeSegment, deliverablesOf, jobInput, runtimeErrorToHttp, withApplied } from './route-helpers.mjs'
 import { handleWorkspaces, hasWorkspaceRouter, parseBodyWorkspace, resolveWorkspaceContext, tagWorkspace, workspaceParam } from './workspaces.mjs'
 
@@ -121,10 +122,13 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       const ctx = ctxFor(workspaceParam(url))
       const rawJobs = ctx.store.listJobs()
       const jobs = tag(rawJobs, ctx.id)
+      const rawThreads = typeof ctx.store.listThreads === 'function' ? ctx.store.listThreads() : []
+      const threads = threadsView(rawThreads, (threadId) => ctx.store.listMessages(threadId))
       const body = {
         lastSeq: ctx.eventLog.lastSeq(),
         jobs,
         missions: tag(missionsView(ctx.store.listMissions(), rawJobs), ctx.id),
+        threads: tag(threads, ctx.id),
         deliverables: deliverablesOf(jobs),
         progression: ctx.store.listSkillProgress(),
         apply: { ready: Boolean(runtime.applyStatus?.({ workspace: ctx.id })?.ready) },
@@ -140,6 +144,15 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     if (resource === 'missions' && parts.length >= 2) {
       if (parts.length > 3) throw new HttpError(404, 'nicht gefunden', 'not_found')
       await handleMissions(req, res, url, id)
+      return
+    }
+    if (resource === 'threads' && parts.length >= 2 && parts.length <= 4) {
+      await handleThreads(req, res, {
+        runtime, url,
+        id: parts.length >= 3 ? id : undefined,
+        sub: parts.length === 4 ? sub : undefined,
+        ctxFor, tag,
+      })
       return
     }
     if (resource === 'deliverables' && parts.length === 2) {

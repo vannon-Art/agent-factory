@@ -1,6 +1,8 @@
 // Reiner UI-Zustand: Der Snapshot liefert die Basis, danach zaehlt nur noch
 // das Event-Log. Jedes Ereignis muss die naechste Sequenznummer tragen;
 // Duplikate aendern nichts, Luecken erzwingen einen Resync statt zu raten.
+import { applyThreadEvent, normalizeThreads, listThreads as copyThreads, listThreadMessages as copyThreadMessages } from './threads.mjs'
+import { appendEventHistory, seedEvents, listEvents } from './leitstand.mjs'
 
 const JOB_STATE_BY_EVENT = Object.freeze({
   'job.assigned': 'queued',
@@ -51,6 +53,9 @@ export function createUiState() {
     loot: {},
     figures: {},
     skipped: 0,
+    threads: [],
+    lastEvent: null,
+    events: [],
   }
 }
 
@@ -148,6 +153,9 @@ export function applySnapshot(state, snapshot) {
     jobs,
     order,
     missions: buildMissions(snapshot.missions),
+    threads: normalizeThreads(snapshot.threads),
+    lastEvent: null,
+    events: [],
     loot,
     figures: buildFigures(snapshot.progression),
     skipped: 0,
@@ -201,9 +209,15 @@ export function applyEvent(state, event) {
   }
   if (event.seq <= state.lastSeq) return state
   if (event.seq > state.lastSeq + 1) return { ...state, needsResync: true }
-  const next = { ...state, lastSeq: event.seq }
   const type = typeof event.type === 'string' ? event.type : ''
   const payload = event.payload && typeof event.payload === 'object' ? event.payload : {}
+  const lastEvent = { seq: event.seq, type, payload }
+  if (Number.isInteger(event.at)) lastEvent.at = event.at
+  const next = { ...state, lastSeq: event.seq, lastEvent, events: appendEventHistory(state.events, event) }
+  if (type === 'thread.created' || type === 'thread.message') {
+    const result = applyThreadEvent(next, event, payload)
+    if (result) return result
+  }
   if (Object.prototype.hasOwnProperty.call(JOB_STATE_BY_EVENT, type)) {
     // Das Payload traegt den echten Zustand (complete_with_warnings, partial);
     // der Event-Typ ist nur der Rueckfall, wenn er fehlt.
@@ -253,3 +267,13 @@ export function listLoot(state) {
 export function listMissions(state) {
   return Array.isArray(state?.missions) ? state.missions.slice() : []
 }
+
+export function listThreads(state) {
+  return copyThreads(state)
+}
+
+export function listThreadMessages(state, threadId) {
+  return copyThreadMessages(state, threadId)
+}
+
+export { seedEvents, listEvents }

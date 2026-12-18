@@ -17,6 +17,8 @@ const SPECS = Object.freeze({
   'progression.level_up': { job: false, fields: ['role', 'level'] },
   'delivery.created': { job: false, fields: ['deliveryId', 'status'] },
   'delivery.applied': { job: false, fields: ['deliveryId'] },
+  'thread.created': { job: false, fields: ['threadId', 'title', 'role'] },
+  'thread.message': { job: false, fields: ['threadId', 'messageId', 'author', 'role', 'text', 'status'] },
 })
 
 export const EVENT_TYPES = Object.freeze(Object.keys(SPECS))
@@ -42,7 +44,11 @@ function checkPayload(type, payload, errors) {
       push(errors, 'payload_field_missing', `payload.${field}`, `payload.${field} fehlt`)
       continue
     }
-    const valid = field === 'level' ? Number.isInteger(value) && value >= 1 : isText(value)
+    const valid = field === 'level'
+      ? Number.isInteger(value) && value >= 1
+      : type === 'thread.message' && field === 'status'
+        ? value === 'ok' || value === 'error'
+        : isText(value)
     if (!valid) push(errors, 'payload_field_invalid', `payload.${field}`, `payload.${field} ungueltig`)
   }
 }
@@ -62,6 +68,9 @@ export function validateEvent(event) {
   if (event.sessionId !== undefined && !isText(event.sessionId)) {
     push(errors, 'session_id_invalid', 'sessionId', 'sessionId muss ein String sein')
   }
+  if (event.threadId !== undefined && !isText(event.threadId)) {
+    push(errors, 'thread_id_invalid', 'threadId', 'threadId muss ein String sein')
+  }
   if (spec) checkPayload(event.type, event.payload, errors)
   return { ok: errors.length === 0, errors }
 }
@@ -72,6 +81,7 @@ export function createEvent(input = {}, { id = randomUUID(), at = Date.now() } =
   const envelope = { id, type: input.type, at, payload: isObject(input.payload) ? { ...input.payload } : input.payload }
   if (input.jobId !== undefined) envelope.jobId = input.jobId
   if (input.sessionId !== undefined) envelope.sessionId = input.sessionId
+  if (input.threadId !== undefined) envelope.threadId = input.threadId
   const result = validateEvent(envelope)
   if (!result.ok) {
     const text = result.errors.map((entry) => `${entry.code} (${entry.message})`).join('; ')

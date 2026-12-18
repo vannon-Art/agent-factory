@@ -1,0 +1,41 @@
+import { eventLabel, eventDetail, eventTime } from './client/leitstand.mjs'
+
+// Ereignisstrom: zeigt ausschliesslich echte Runtime-Events aus dem
+// UI-Store (SSE + Snapshot-Historie). Neueste zuerst, keine erfundenen Zeilen.
+export function EventStream({ events = [], lastSeq = 0 }) {
+  const list = Array.isArray(events) ? events : []
+  const ordered = [...list].sort((a, b) => (b.seq || 0) - (a.seq || 0))
+  const latestSeq = ordered.length > 0 ? ordered[0].seq : null
+  return (
+    <section className="card event-stream" aria-label="Ereignisstrom">
+      <div className="stream-head">
+        <h2>Ereignisstrom</h2>
+        <span className="count">{list.length}</span>
+      </div>
+      <p className="stream-sequence rail-meta">Sequenz {Number.isInteger(lastSeq) ? lastSeq : 0}</p>
+      {ordered.length === 0 ? (
+        <p className="empty small">Noch kein Ereignis empfangen. Der Strom startet mit der naechsten echten Aktion.</p>
+      ) : (
+        <ol className="stream-list" role="log" aria-live="polite" aria-label="Ereignisse">
+          {ordered.map((event) => {
+            const time = eventTime(event.at)
+            const detail = eventDetail(event)
+            return (
+              <li
+                key={event.seq}
+                className={`stream-item${event.seq === latestSeq ? ' is-fresh' : ''}`}
+                data-event-type={event.type}
+                data-seq={event.seq}
+              >
+                <span className="stream-seq">#{event.seq}</span>
+                <strong className="stream-type">{eventLabel(event.type)}</strong>
+                {time ? <time className="stream-time">{time}</time> : null}
+                {detail ? <p className="stream-detail">{detail}</p> : null}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+    </section>
+  )
+}

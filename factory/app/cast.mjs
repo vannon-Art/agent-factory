@@ -1,3 +1,5 @@
+import { PORTRAIT_ROLES } from './assetMap.mjs'
+
 // Besetzung der Buehne: fuenf Kernfiguren mit echten Rollen aus factory/roles.
 // Die Rollen sind die Wahrheit fuer Jobs; die Figur gibt der Rolle ein Gesicht.
 export const CAST = Object.freeze([
@@ -10,4 +12,31 @@ export const CAST = Object.freeze([
 
 export function figureForRole(role) {
   return CAST.find((figure) => figure.role === role) || null
+}
+
+// Alle Rollen aus factory/roles: Kernfiguren, benannte Nebenrollen und die
+// uebrigen Rollen. Unbenannte Rollen tragen ehrlich ihren Rollennamen.
+const ROLE_NAMES = Object.freeze({
+  'department-manager': 'Aoi',
+  'team-lead': 'Ren',
+  thinker: 'Sora',
+  atomizer: 'Mio',
+  'static-analyst': 'Hana',
+  'test-agent': 'Rin',
+  'art-director': 'Mira',
+  runner: 'Fenn',
+})
+const EXTRA_ROLES = Object.freeze(['art-director', 'git-conflict-thinker', 'git-integrator', 'git-rebaser', 'git-scout'])
+
+export const ROLE_OPTIONS = Object.freeze([
+  ...CAST.map((figure) => Object.freeze({ role: figure.role, name: figure.name })),
+  ...PORTRAIT_ROLES.map((role) => Object.freeze({ role, name: ROLE_NAMES[role] || role })),
+  ...EXTRA_ROLES.map((role) => Object.freeze({ role, name: ROLE_NAMES[role] || role })),
+])
+
+export function roleName(role) {
+  const figure = figureForRole(role)
+  if (figure) return figure.name
+  const option = ROLE_OPTIONS.find((entry) => entry.role === role)
+  return option ? option.name : (role || 'unbekannt')
 }

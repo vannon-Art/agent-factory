@@ -13,6 +13,8 @@ export const required = [
   'core.events.skill_payload',
   'core.events.level_up_payload',
   'core.events.delivery_payload',
+  'core.events.thread_events_valid',
+  'core.events.thread_envelope_invalid',
   'core.events.create_event_frozen',
 ]
 
@@ -33,6 +35,9 @@ test('core.events.catalog_real_only', () => {
   ok(EVENT_TYPES.includes('progression.level_up'))
   ok(EVENT_TYPES.includes('delivery.created'))
   ok(EVENT_TYPES.includes('delivery.applied'))
+  ok(EVENT_TYPES.includes('thread.created'))
+  ok(EVENT_TYPES.includes('thread.message'))
+  eq(EVENT_TYPES.length, 15)
   notOk(EVENT_TYPES.includes('relation.confirmed'))
   notOk(EVENT_TYPES.includes('ambient.decor'))
   notOk(EVENT_TYPES.includes('release.gate'))
@@ -112,6 +117,36 @@ test('core.events.delivery_payload', () => {
   const result = validateEvent(envelope('delivery.applied', {}))
   notOk(result.ok)
   ok(codes(result).includes('payload_field_missing'))
+})
+
+test('core.events.thread_events_valid', () => {
+  const created = envelope('thread.created', { threadId: 't-1', title: 'Neuer Thread', role: 'editor' }, { threadId: 't-1' })
+  delete created.jobId
+  ok(validateEvent(created).ok, JSON.stringify(validateEvent(created).errors))
+  const message = envelope('thread.message', {
+    threadId: 't-1', messageId: 'm-1', author: 'user', role: 'user', text: 'Hallo', status: 'ok',
+  }, { threadId: 't-1' })
+  delete message.jobId
+  ok(validateEvent(message).ok, JSON.stringify(validateEvent(message).errors))
+  const badStatus = envelope('thread.message', {
+    threadId: 't-1', messageId: 'm-1', author: 'assistant', role: 'editor', text: 'Antwort', status: 'erfunden',
+  }, { threadId: 't-1' })
+  delete badStatus.jobId
+  ok(codes(validateEvent(badStatus)).includes('payload_field_invalid'))
+  const missing = envelope('thread.created', { threadId: 't-1', title: 'Titel' }, { threadId: 't-1' })
+  delete missing.jobId
+  ok(codes(validateEvent(missing)).includes('payload_field_missing'))
+})
+
+test('core.events.thread_envelope_invalid', () => {
+  const bad = envelope('thread.created', { threadId: 't-1', title: 'Titel', role: 'editor' }, { threadId: '   ' })
+  delete bad.jobId
+  ok(codes(validateEvent(bad)).includes('thread_id_invalid'))
+  const event = createEvent({
+    type: 'thread.created', threadId: 't-1', payload: { threadId: 't-1', title: 'Titel', role: 'editor' },
+  }, { id: 'fix-thread', at: 42 })
+  eq(event.threadId, 't-1')
+  ok(Object.isFrozen(event))
 })
 
 test('core.events.create_event_frozen', () => {
