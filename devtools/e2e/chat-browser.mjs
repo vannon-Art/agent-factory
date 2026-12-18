@@ -31,8 +31,9 @@ const PROVIDER = {
 }
 
 const CONTRACT = {
-  role: 'editor', status: 'complete', summary: SUMMARY,
-  evidence: ['chat: browser'], tests: [], changeReasons: {},
+  role: 'orchestrator', status: 'complete', summary: SUMMARY,
+  evidence: ['chat: browser'], scope: 'Browser-Chat beantworten', acceptance: 'Antwort im Thread sichtbar',
+  tests: [], changeReasons: {},
   board: { state: 'done', summary: 'Browser-Chat beantwortet.', openTasks: [], knownIssues: [], checked: ['chat'], handoff: '' },
 }
 
@@ -145,19 +146,21 @@ async function main() {
     check(await page.getByText('Noch kein Thread. Eroeffne einen Thread und sprich mit einer Figur.').isVisible(), 'Leerer Default ehrlich sichtbar')
     check(await page.getByText('Noch kein Ereignis empfangen. Der Strom startet mit der naechsten echten Aktion.').isVisible(), 'Ereignisstrom-Leerzustand ehrlich sichtbar')
 
-    const roleValues = await page.locator('.thread-form select option').evaluateAll((nodes) => nodes.map((n) => n.value))
-    check(roleValues.length === 35 && new Set(roleValues).size === 35 && roleValues.includes('art-director') && roleValues.includes('git-scout'), 'Rollenwahl enthaelt alle 35 Rollen', `count=${roleValues.length}`)
-    await page.locator('.thread-form select').selectOption('art-director')
-    await page.locator('.thread-form input[type="text"]').fill('Regie-Notiz')
-    const [sideRes] = await Promise.all([
-      page.waitForResponse((res) => new URL(res.url()).pathname === '/api/threads' && res.request().method() === 'POST', { timeout: 10000 }),
-      page.getByRole('button', { name: 'Thread eroeffnen', exact: true }).click(),
-    ])
-    const sideBody = await sideRes.json()
-    check(sideRes.status() === 201 && sideBody?.thread?.role === 'art-director', 'Nicht-Kernrolle art-director legt Thread an')
+    check(await page.locator('.thread-form select').count() === 0, 'Keine Figurenauswahl im Thread-Formular')
+    check(await page.locator('.thread-form input[type="text"]').count() === 1 && await page.locator('.thread-form button[type="submit"]').count() === 1, 'Neuer Thread nur Titel plus Knopf')
+    check(await page.locator('[data-testid="effort-panel"]').isVisible(), 'Laufdauer kompakt im Chat sichtbar')
+    check(await page.locator('[data-testid="effort-panel"] .effort-mode').count() === 4, 'Alle vier Laufdauer-Modi im Chat')
+    const layout = await page.evaluate(() => {
+      const stage = document.querySelector('.stage-column')?.getBoundingClientRect()
+      const chat = document.querySelector('.chat-rail')?.getBoundingClientRect()
+      return { stage: stage?.width || 0, chat: chat?.width || 0 }
+    })
+    check(layout.stage > 0 && layout.chat > 0 && layout.stage / layout.chat > 2.4 && layout.stage / layout.chat < 3.8, 'Arbeitsflaeche: Graph 3/4 links, Chat 1/4 rechts', JSON.stringify(layout))
+    const sideRes = await callJson(started.url, '/api/threads', { method: 'POST', body: { role: 'art-director', title: 'Regie-Notiz' } })
+    const sideBody = sideRes.json
+    check(sideRes.status === 201 && sideBody?.thread?.role === 'art-director', 'Nicht-Kernrolle art-director legt Thread per API an')
     await page.locator(`.thread-card[data-thread-id="${sideBody?.thread?.id}"]`).waitFor({ timeout: 10000 })
 
-    await page.locator('.thread-form select').selectOption('editor')
     await page.locator('.thread-form input[type="text"]').fill(TITLE)
     const [threadRes] = await Promise.all([
       page.waitForResponse((res) => new URL(res.url()).pathname === '/api/threads' && res.request().method() === 'POST', { timeout: 10000 }),
@@ -166,7 +169,7 @@ async function main() {
     const threadBody = await threadRes.json()
     const threadId = threadBody?.thread?.id
     check(threadRes.status() === 201 && typeof threadId === 'string', 'POST /api/threads antwortet 201 mit ID')
-    check(threadBody?.thread?.role === 'editor' && threadBody?.thread?.title === TITLE, 'Thread-Antwort traegt Rolle und Titel')
+    check(threadBody?.thread?.role === 'orchestrator' && threadBody?.thread?.title === TITLE, 'Thread-Antwort traegt Rolle orchestrator und Titel')
     const card = page.locator(`.thread-card[data-thread-id="${threadId}"]`)
     await card.waitFor({ timeout: 10000 })
     check((await card.textContent()).includes(TITLE), 'Thread-Karte zeigt Titel')
@@ -184,8 +187,8 @@ async function main() {
     check(msgRes.status() === 201, 'POST /api/threads/:id/messages antwortet 201')
     check(msgBody?.userMessage?.text === QUESTION && msgBody?.userMessage?.author === 'user', 'Nutzernachricht in Antwort')
     check(msgBody?.assistantMessage?.text === SUMMARY && msgBody?.assistantMessage?.author === 'assistant', 'Assistentenantwort aus echtem Turn')
-    check(msgBody?.assistantMessage?.role === 'editor' && msgBody?.assistantMessage?.status === 'ok', 'Assistentenantwort traegt Rolle und Status')
-    check(msgBody?.job?.state === 'complete', 'Chat-Job endet complete')
+    check(msgBody?.assistantMessage?.role === 'orchestrator' && msgBody?.assistantMessage?.status === 'ok', 'Assistentenantwort traegt Rolle und Status')
+    check(msgBody?.job?.state === 'complete', 'Chat-Job endet complete', JSON.stringify({ state: msgBody?.job?.state, result: msgBody?.job?.result }))
     check(llmCalls.length === 1, 'Genau ein Fake-LLM-Aufruf')
     const llmMessages = llmCalls[0]?.messages ?? []
     check(llmMessages.some((m) => m.role === 'user' && String(m.content).includes(QUESTION)), 'LLM-Aufruf enthaelt die Nutzernachricht')
@@ -193,13 +196,23 @@ async function main() {
     await page.locator('.message.is-user').waitFor({ timeout: 10000 })
     await page.locator('.message.is-assistant', { hasText: SUMMARY }).waitFor({ timeout: 10000 })
     check((await page.locator('.message').count()) === 2, 'Genau zwei Nachrichten sichtbar')
+    const outcome = page.locator('[data-testid="chat-outcome"]')
+    await outcome.waitFor({ timeout: 10000 })
+    check(await outcome.getAttribute('data-outcome') === 'done' && (await outcome.textContent()).includes('Fertig'), 'Beendeter Job klar als fertig signalisiert', await outcome.textContent())
+    const followups = page.locator('[data-followup]')
+    check(await followups.count() === 3, 'Follow-up-Vorschlaege sichtbar')
+    await followups.first().click()
+    const prefilled = await page.locator('.chat-composer textarea').inputValue()
+    check(prefilled.length > 10 && llmCalls.length === 1, 'Follow-up fuellt den Composer ohne Auto-Send')
+    check((await page.locator(`.thread-card[data-thread-id="${threadId}"]`).textContent()).includes('Fertig'), 'Thread-Karte signalisiert beendeten Job')
+    await page.locator('.chat-composer textarea').fill('')
     check((await page.locator('.stage-bubble').textContent()).includes(SUMMARY), 'Buehnen-Sprechblase zeigt echte Antwort')
     await page.waitForFunction(() => {
-      const node = document.querySelector('.stage-figure[data-role="editor"]')
+      const node = document.querySelector('.stage-figure[data-role="orchestrator"]')
       return node && node.dataset.state === 'done' && node.dataset.active === 'true'
     }, null, { timeout: 10000 })
-    check(await page.locator('.stage-figure[data-role="editor"]').getAttribute('data-active') === 'true', 'Aktive Figur ist die Thread-Rolle')
-    check(await page.locator('.stage-figure[data-role="editor"]').getAttribute('data-state') === 'done', 'Figur zeigt echten Job-Zustand done')
+    check(await page.locator('.stage-figure[data-role="orchestrator"]').getAttribute('data-active') === 'true', 'Aktive Figur ist die Thread-Rolle')
+    check(await page.locator('.stage-figure[data-role="orchestrator"]').getAttribute('data-state') === 'done', 'Figur zeigt echten Job-Zustand done')
     await page.locator('.event-stream [data-event-type="thread.message"]').first().waitFor({ timeout: 10000 })
     const streamTypes = await page.locator('.event-stream [data-event-type]').evaluateAll((nodes) => nodes.map((n) => n.dataset.eventType))
     check(streamTypes.includes('thread.created') && streamTypes.includes('thread.message'), 'thread.created und thread.message im Strom', streamTypes.join(','))
@@ -269,8 +282,8 @@ async function main() {
     const reloadTicker = (await page.locator('.event-ticker').textContent()).trim()
     check(/Sequenz \d+ ·/.test(reloadTicker) && !reloadTicker.includes('Noch kein Event empfangen'), 'Ticker zeigt nach Reload das echte neueste Event', reloadTicker)
 
-    await page.locator('.stage-figure[data-role="orchestrator"]').click()
-    await page.locator('.stage-detail[data-role="orchestrator"]').waitFor({ timeout: 10000 })
+    await page.locator('.stage-figure[data-role="editor"]').click()
+    await page.locator('.stage-detail[data-role="editor"]').waitFor({ timeout: 10000 })
     const foreignDetail = await page.locator('.stage-detail').textContent()
     check(foreignDetail.includes('Keine Nachricht.') && !foreignDetail.includes(SUMMARY), 'StageDetail ohne eigenen Thread zeigt keine fremde Nachricht', foreignDetail.slice(-90))
     await page.locator('.stage-detail-close').click()
@@ -282,7 +295,7 @@ async function main() {
         const style = getComputedStyle(el)
         return { animationName: style.animationName, transitionDuration: style.transitionDuration }
       }
-      return { ticker: read('.event-ticker'), bubble: read('.stage-bubble'), halo: read('.stage-figure[data-role="editor"] img') }
+      return { ticker: read('.event-ticker'), bubble: read('.stage-bubble'), halo: read('.stage-figure[data-role="orchestrator"] img') }
     })
     const motion = await readMotion()
     check(motion.ticker?.animationName === 'ticker-slide' && motion.bubble?.animationName === 'bubble-pop' && motion.halo?.animationName === 'done-halo', 'Normale Bewegung: Ticker/Bubble/Halo animieren', JSON.stringify(motion))

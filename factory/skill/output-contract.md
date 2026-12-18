@@ -48,6 +48,11 @@ JSON in Fliesstext und keine Markdown-Ueberschriften als Pflichtformat.
   nicht-leere Strings; `crosscheck`, `evil-twin`, `red-team` brauchen `verdict`
   (`pass`, `pass_with_notes`, `block`) und `findings` als Array, wobei jedes
   Finding ein nicht-leeres `problem` hat.
+- Der `orchestrator` darf optional `delegation` als Liste `{role, goal}`
+  liefern (hoechstens 8 Eintraege, keine Delegation an `orchestrator`, nur
+  bekannte Rollen, nicht-leere Ziele). `baseContractId` nennt einen vorhandenen
+  Contract-Snapshot, der angepasst wiederverwendet wird; der Contract selbst
+  bleibt die Wahrheit fuer die nachfolgenden Rollen.
 - Bei Dateiaenderungen: `tests` als Liste `{name, status, evidence}` mit Status
   `passed`, `failed` oder `not_run`, und `changeReasons` als Objekt
   `{ "<pfad>": "<begruendung>" }` fuer jede geaenderte Datei.

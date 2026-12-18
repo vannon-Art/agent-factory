@@ -1,8 +1,12 @@
 // Chat-Ablauf der Runtime: Thread anlegen, Nachricht persistieren, Job
 // beanspruchen, Turn mit Historie ausfuehren und die Antwort als Nachricht
 // zurueckfuehren. Jeder Schritt nutzt den echten Store und das Event-Log.
+// Antwortet der Orchestrator mit einer Delegation, laufen die echten Kinder
+// nacheinander und erscheinen mit ihrem eigenen Job-Status im Thread.
 import { RuntimeError } from './errors.mjs'
-import { loadRolePrompt, runTurn } from './turn.mjs'
+import { listRoles, loadRolePrompt, runTurn } from './turn.mjs'
+import { saveContractSnapshot } from './contract-snapshots.mjs'
+import { decorateDelegationGoal, jobDigest, planDelegation } from './orchestrator.mjs'
 import {
   HISTORY_LIMIT,
   appendThreadMessage,
@@ -40,6 +44,26 @@ export function createChatService({
     })
   }
 
+  async function turnFor(ctx, job, extra = {}) {
+    const evolution = typeof evolutionFor === 'function' ? evolutionFor(ctx) : null
+    const effort = typeof effortFor === 'function' ? effortFor({ store: ctx.store, job }) : null
+    return runTurn({
+      job,
+      settings,
+      store: ctx.store,
+      eventLog: ctx.eventLog,
+      workspace: ctx.workspace,
+      skillEngine: skills,
+      llm: client,
+      rolesDir: roles,
+      now: clock,
+      evolution,
+      keyPool,
+      effort,
+      ...extra,
+    })
+  }
+
   async function postMessage({ threadId, text, workspace } = {}) {
     if (typeof threadId !== 'string' || !threadId.trim()) {
       throw new RuntimeError('bad_request', 'threadId fehlt')
@@ -66,27 +90,11 @@ export function createChatService({
     })
     ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
     const claimed = ctx.store.claimJob(job.id)
-    const evolution = typeof evolutionFor === 'function' ? evolutionFor(ctx) : null
     if (!claimed) {
       failJob(ctx, job.id, `Chat-Job nicht beanspruchbar: ${job.id}`, clock)
     } else {
       try {
-        const effort = typeof effortFor === 'function' ? effortFor({ store: ctx.store, job: claimed }) : null
-        await runTurn({
-          job: claimed,
-          settings,
-          store: ctx.store,
-          eventLog: ctx.eventLog,
-          workspace: ctx.workspace,
-          skillEngine: skills,
-          llm: client,
-          rolesDir: roles,
-          now: clock,
-          history,
-          evolution,
-          keyPool,
-          effort,
-        })
+        await turnFor(ctx, claimed, { history })
       } catch (error) {
         const stored = ctx.store.getJob(job.id)
         if (stored && stored.state === 'running') {
@@ -107,6 +115,7 @@ export function createChatService({
       status: reply.status,
       now: clock(),
     })
+    const delegatedJobs = await runDelegation(ctx, thread, finished)
     if (typeof evolutionFor === 'function' && finished?.id) {
       evolutionFor(ctx)?.afterTurn(finished, { jobId: finished.id, state: finished.state })
     }
@@ -115,7 +124,80 @@ export function createChatService({
       userMessage,
       assistantMessage,
       job: finished,
+      delegatedJobs,
     }
+  }
+
+  // Orchestrator-Delegation im Thread: Contract-Snapshot sichern, Kinder als
+  // echte Jobs anlegen, beanspruchen und nacheinander ausfuehren. Jedes Kind
+  // bekommt eine eigene Thread-Nachricht mit Job-ID, Status und Ergebnistext.
+  async function runDelegation(ctx, thread, parent) {
+    const done = []
+    const contract = parent?.result?.contract
+    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object') return done
+    if (Array.isArray(parent.result?.errors) && parent.result.errors.length) return done
+    let snapshot = null
+    try {
+      snapshot = saveContractSnapshot({
+        workspaceRoot: ctx.workspace?.root,
+        job: parent,
+        contract,
+        source: { kind: 'thread', threadId: thread.id },
+        now: clock(),
+      })
+    } catch {
+      snapshot = null
+    }
+    const workspaceFiles = ctx.workspace && typeof ctx.workspace.readTree === 'function'
+      ? Object.keys(ctx.workspace.readTree())
+      : []
+    const knownRoles = Array.isArray(settings?.knownRoles) && settings.knownRoles.length
+      ? settings.knownRoles
+      : listRoles(roles)
+    const planned = planDelegation({
+      contract,
+      workspaceEmpty: workspaceFiles.length === 0,
+      knownRoles,
+      snapshotPath: snapshot?.path || '',
+    })
+    let prior = ''
+    for (const child of planned) {
+      const goal = decorateDelegationGoal({ child, parentJob: parent, snapshotPath: snapshot?.path || '', prior })
+      const created = ctx.store.createJob({ id: nextJobId(), role: child.role, goal, now: clock() })
+      ctx.eventLog.append({
+        type: 'job.assigned',
+        jobId: created.id,
+        payload: { state: 'queued', delegatedBy: parent.id },
+      })
+      const claimed = ctx.store.claimJob(created.id)
+      if (!claimed) {
+        failJob(ctx, created.id, `Delegierter Job nicht beanspruchbar: ${created.id}`, clock)
+      } else {
+        try {
+          await turnFor(ctx, claimed, { history: [] })
+        } catch (error) {
+          const stored = ctx.store.getJob(created.id)
+          if (stored && stored.state === 'running') failJob(ctx, created.id, error?.message || String(error), clock)
+        }
+      }
+      const finishedChild = ctx.store.getJob(created.id)
+      if (!finishedChild) continue
+      done.push(finishedChild)
+      const childReply = assistantReplyFor(finishedChild)
+      appendThreadMessage({
+        store: ctx.store,
+        eventLog: ctx.eventLog,
+        threadId: thread.id,
+        author: 'assistant',
+        role: finishedChild.role,
+        text: childReply.text,
+        jobId: finishedChild.id,
+        status: childReply.status,
+        now: clock(),
+      })
+      prior = `${prior}${jobDigest(finishedChild)}\n`.slice(-1800)
+    }
+    return done
   }
 
   return { createThread, postMessage }

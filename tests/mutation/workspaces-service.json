@@ -30,7 +30,7 @@
     },
     {
       "id": "runtime.service_ws.apply_target_default_root",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "const result = applyDeliverableToDirectory(job.deliverable, ctx.targetDir)",
       "replace": "const result = applyDeliverableToDirectory(job.deliverable, targetDir)",
       "scope": "runtime/service-workspaces.test.mjs"

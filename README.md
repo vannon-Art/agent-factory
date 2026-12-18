@@ -114,7 +114,7 @@ Fünf Figuren tragen die Fläche, 35 Rollen tragen die Arbeit. Die Figuren sind 
 </tr>
 </table>
 
-Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen im Chat reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge.
+Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge. Neue Chat-Threads starten seit dem 18.12. fest bei Shinon (`orchestrator`) und kommen ohne Figurenauswahl aus; bestehende Rollen-Threads bleiben lesbar.
 
 ## Was die Routine lernt
 
@@ -126,7 +126,7 @@ Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blö
 
 Der Nutzerauftrag ist klar: **alles, was passiert, muss in Chat und Graph nachvollziehbar sein.** Der ehrliche Stand:
 
-- **Chat:** Threads und Nachrichten sind echt persistiert, die Bühne spricht aus denselben Daten, der Composer führt einen echten Turn aus. Die Kette Nachricht → Job → Event → Ergebnis ist aber noch nicht sichtbar; eine fehlgeschlagene Figur zeigt nur `failed`/Exit-Code, keinen Fehlertext und keinen Loop-Guard-Grund.
+- **Chat:** Der Chat sitzt rechts (1/4), Graph und Bühne links (3/4). Neue Threads starten bei Shinon ohne Figurenauswahl; die Laufdauer liegt kompakt im Chat. Jede Nachricht trägt ihren Job-Bezug; beendete Jobs zeigen ein klares Signal (fertig, blockiert, unvollständig, gescheitert) und Follow-up-Vorschläge, die nur den Composer füllen. Der Orchestrator liest nur die von der Runtime gebaute Lage (Hierarchie, Struktur, frühere Blocker, Contract-Snapshots), plant Delegationen und legt Contracts als wiederverwendbare Snapshots unter `.factory/contracts/` ab; Prüfrollen lesen den Snapshot zuerst statisch, dann die Codebasis. Was weiter fehlt: eine durchgehende Job-/Loop-Guard-Anzeige in der Figuren-StageDetail für alle Fehlerfälle.
 - **SSE:** Der Strom verbindet sich, liefert Replay und Resync bei Sequenzlücken. Beim Laden löst das Replay derzeit sechs Snapshot-Requests aus; `evolution.*` landet im Store als `skipped`.
 - **Graph = Bühne:** Die Bühne ist der Graph. Es gibt keinen getrennten Graph-Tab mehr; `GET /api/graph` und `snapshot.graph` liefern die echte Projektion aus Jobs, Missionen, Threads, Rollen und Lieferungen direkt an die Bühne. Rollen erscheinen als Porträts mit weichem Einblenden, neue Kanten wachsen als physische Linien (dunkles Kabel, farbiger Kern, wandernde Energie) statt aufzupoppen, und jede Linie trägt ihre Information sichtbar mit: Kantenart, Zustand und Knotendetails. Die Linien zeichnet eine WebGL-Schicht als leuchtende Bänder mit Lauflinien, pulsierender Skalierung und Wachsen vom Absender zum Empfänger; ohne WebGL übernimmt die SVG/CSS-Animation. Jede Kante trägt den technischen Fracht-Tag und eine bewegte Botschaft in der Universumssprache („Auftrag → Lhytaria: übergibt das Werkstueck“). In Leerlaufphasen ohne laufende Jobs erzählt das sichtbar markierte **Pausenlager** kurze Geschichten der Figuren (Wache am Fadenfeuer, Bug-Jagd im Keller, Sturm über der Bühne) und animiert die Porträts wie in einem einfachen RPG — reine Unterhaltung, keine erfundenen Events, XP oder Drops. Erfunden werden weder Knoten noch Delegationskanten.
 

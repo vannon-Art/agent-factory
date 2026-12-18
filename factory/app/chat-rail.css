@@ -1,0 +1,138 @@
+/* Arbeitsflaeche: Graph 3/4 links, Chat-Spalte 1/4 rechts. Kompakte
+   Laufdauer-Zeile, Thread-Liste, klare Job-Signale und Follow-ups im Chat.
+   Reduced Motion schaltet jede Bewegung ab. */
+.workbench {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr);
+  gap: 14px; align-items: start; min-width: 0;
+}
+.chat-rail {
+  position: sticky; top: 68px; min-width: 0; max-height: calc(100vh - 82px);
+  overflow-y: auto; padding-right: 2px;
+}
+.stage-column .monitor-rail { position: static; }
+.chat-view { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.chat-tools { display: grid; gap: 7px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Kompakte Laufdauer statt separatem Panel */
+.chat-effort {
+  display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--hair);
+  border-radius: var(--r-card); background: linear-gradient(180deg, rgba(34, 22, 14, 0.88), rgba(18, 12, 8, 0.9));
+}
+.chat-effort.is-unavailable { display: flex; align-items: center; justify-content: space-between; gap: 8px; opacity: 0.8; }
+.chat-effort-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chat-effort-title {
+  color: var(--dim); font: 600 9.5px/1.2 var(--mono);
+  letter-spacing: 0.12em; text-transform: uppercase;
+}
+.chat-effort-current {
+  padding: 2px 7px; border: 1px solid rgba(220, 255, 74, 0.32); border-radius: 999px;
+  color: var(--signal); font: 500 9.5px/1.3 var(--mono); background: rgba(220, 255, 74, 0.05);
+}
+.chat-effort .effort-modes { gap: 4px; }
+.chat-effort .effort-mode { padding: 4px 8px; border-radius: 8px; font-size: 10.5px; }
+.chat-effort-hint { color: var(--faint); font: 500 10px/1.35 var(--mono); overflow-wrap: anywhere; }
+.chat-effort .effort-feedback { padding: 5px 8px; font-size: 10.5px; }
+
+/* Neuer Thread ohne Figurenauswahl: Titel plus Knopf in einer Zeile */
+.thread-form { display: block; }
+.thread-form .thread-form-row {
+  display: flex; flex-direction: row; align-items: center; gap: 6px;
+}
+.thread-form .thread-form-row input { flex: 1 1 auto; min-width: 0; padding: 7px 9px; font-size: 12px; }
+.thread-form .thread-form-row button.primary { flex: none; padding: 7px 10px; font-size: 11px; white-space: nowrap; }
+.chat-list-head { margin: 2px 0 4px; }
+.chat-list-head h2 { margin: 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.chat-thread-list { max-height: 112px; overflow: auto; gap: 6px; padding-right: 2px; }
+.chat-thread-list .thread-card {
+  grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px;
+  padding: 6px 8px; border-radius: 10px;
+}
+.chat-thread-list .thread-card .thread-avatar { grid-row: auto; width: 30px; height: 30px; }
+.chat-thread-list .thread-title { font-size: 12px; }
+.chat-thread-list .thread-meta { font-size: 9px; }
+.chat-thread-list .thread-preview { font-size: 10.5px; }
+.chat-thread-badge {
+  align-self: start; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--hair-strong);
+  font: 700 8.5px/1.3 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap;
+}
+.chat-thread-badge.is-done { color: var(--signal); border-color: rgba(220, 255, 74, 0.42); }
+.chat-thread-badge.is-blocked, .chat-thread-badge.is-failed { color: var(--bad); border-color: rgba(255, 105, 97, 0.5); }
+.chat-thread-badge.is-warn { color: var(--warn); border-color: rgba(255, 190, 85, 0.5); }
+
+/* Chatverlauf und Composer in der schmalen Spalte */
+.chat-panel { display: grid; gap: 9px; padding: 11px; min-height: 300px; }
+.chat-panel .chat-head-main { gap: 8px; }
+.chat-panel .chat-head h2 { margin: 0; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere; }
+.chat-panel .chat-head-main .chat-avatar { width: 38px; height: 38px; }
+.chat-panel .message-log { max-height: 30vh; min-height: 90px; }
+.message-job { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; font: 500 9.5px/1.35 var(--mono); color: var(--faint); }
+.message-job-link {
+  max-width: 100%; padding: 2px 6px; border: 1px solid var(--hair-strong); border-radius: 6px;
+  background: rgba(246, 232, 210, 0.05); color: var(--dim); font: inherit; cursor: pointer;
+  text-align: left; overflow-wrap: anywhere; transition: border-color 160ms ease, color 160ms ease;
+}
+.message-job-link:hover { border-color: var(--signal); color: var(--signal); }
+.message-job-meta { color: var(--faint); }
+.message-job.is-empty { font-style: italic; }
+.chat-panel .message { padding: 8px 9px; gap: 4px; border-radius: 11px; }
+.chat-panel .message-text { font-size: 12.5px; }
+.chat-panel .chat-composer { gap: 6px; padding-top: 9px; }
+.chat-panel .chat-composer textarea { min-height: 68px; font-size: 12.5px; }
+.chat-panel .composer-foot .primary { padding: 7px 12px; }
+.chat-panel .message.is-user { border-color: rgba(121, 204, 255, 0.32); background: rgba(121, 204, 255, 0.055); }
+.chat-panel .message.is-assistant { border-color: rgba(220, 255, 74, 0.28); background: rgba(220, 255, 74, 0.045); }
+.chat-panel .message.is-error { border-color: rgba(255, 105, 97, 0.5); background: rgba(255, 105, 97, 0.07); }
+.chat-panel .message.has-outcome.is-blocked, .chat-panel .message.has-outcome.is-failed { border-color: rgba(255, 105, 97, 0.62); }
+.chat-panel .message.has-outcome.is-done, .chat-panel .message.has-outcome.is-done_warn { border-color: rgba(220, 255, 74, 0.5); }
+.chat-panel .message.has-outcome.is-partial { border-color: rgba(255, 190, 85, 0.55); }
+
+/* Klare Signale fuer beendete Jobs und Follow-up-Knoepfe */
+.chat-outcome {
+  display: grid; gap: 6px; margin-top: 3px; padding: 7px 8px; border-radius: 10px;
+  border: 1px solid var(--hair); background: rgba(14, 9, 6, 0.55);
+}
+.chat-outcome.is-done, .chat-outcome.is-done_warn { border-color: rgba(220, 255, 74, 0.45); background: rgba(220, 255, 74, 0.06); }
+.chat-outcome.is-blocked, .chat-outcome.is-failed { border-color: rgba(255, 105, 97, 0.55); background: rgba(255, 105, 97, 0.08); }
+.chat-outcome.is-warn { border-color: rgba(255, 190, 85, 0.5); background: rgba(255, 190, 85, 0.07); }
+.chat-outcome-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chat-outcome-badge {
+  padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px;
+  font: 700 9.5px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.chat-outcome.is-done .chat-outcome-badge, .chat-outcome.is-done_warn .chat-outcome-badge { color: var(--signal); }
+.chat-outcome.is-blocked .chat-outcome-badge, .chat-outcome.is-failed .chat-outcome-badge { color: var(--bad); }
+.chat-outcome.is-warn .chat-outcome-badge { color: var(--warn); }
+.chat-outcome-detail { color: var(--paper); font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.chat-followups { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.chat-followups-label {
+  width: 100%; color: var(--faint); font: 600 8.5px/1.2 var(--mono);
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+.chat-followup {
+  padding: 4px 8px; border-radius: 999px; border: 1px solid var(--hair-strong);
+  background: rgba(246, 232, 210, 0.06); color: var(--paper);
+  font: 600 10.5px/1.25 var(--sans); cursor: pointer; text-align: left;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+.chat-followup:hover { border-color: var(--signal); color: var(--signal); background: rgba(220, 255, 74, 0.08); }
+
+@media (max-width: 1180px) {
+  .workbench { grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); }
+}
+@media (max-width: 900px) {
+  .workbench { grid-template-columns: 1fr; }
+  .chat-rail { position: static; }
+  .chat-panel .message-log { max-height: 52vh; }
+  .chat-thread-list { max-height: 190px; }
+}
+@media (max-width: 760px) {
+  .thread-form .thread-form-row { flex-wrap: wrap; }
+  .thread-form .thread-form-row button.primary { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-followup, .thread-card { transition: none !important; animation: none !important; }
+}

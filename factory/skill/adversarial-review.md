@@ -5,7 +5,11 @@ Versuche, einen Plan, eine Analyse, einen Auftrag oder ein technisches Ergebnis 
 
 ## Vorgehen
 1. Bestimme Review-Ziel, Scope und Abnahmekriterien.
-2. Prüfe die wichtigsten Annahmen, Belege, Abhängigkeiten und relevanten Randfälle.
+2. Liegt ein Contract-Snapshot vor, lies ihn ZUERST statisch vollstaendig und
+   pruefe ihn auf Wasserdichtigkeit: Scope, Abnahme, Belege, Delegation, Blocker.
+   Erst danach liest du die Codebasis und pruefst die Umsetzung gegen genau
+   diesen Contract; fehlt der Snapshot, ist das ein Finding.
+3. Prüfe die wichtigsten Annahmen, Belege, Abhängigkeiten und relevanten Randfälle.
 3. Suche gezielt nach Widersprüchen zu Quellcode, Verträgen, Tests und bereits getroffenen Entscheidungen.
 4. Bewerte jeden Fund nach Auswirkung und Belegstärke.
 5. Formuliere bei bestätigten Findings die kleinste konkrete Korrektur und einen gezielten Nachweis.

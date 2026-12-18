@@ -19,6 +19,7 @@ const ROLE_FIELDS = Object.freeze({
 })
 
 const PLAN_STEP_FIELDS = ['id', 'title', 'purpose', 'expected_result', 'acceptance']
+export const DELEGATION_LIMIT = 8
 const findingRoles = new Set(FINDING_ROLES)
 const allowedStatus = new Set(ALLOWED_STATUS)
 const boardStates = new Set(BOARD_STATES)
@@ -154,6 +155,33 @@ function checkPlan(plan, errors) {
   if (hasCycle(plan.steps)) push(errors, 'plan_cycle', 'plan.steps', 'Plan enthaelt einen Abhaengigkeitszyklus')
 }
 
+// Delegation ist optional und nur fuer den Orchestrator gedacht: echte Rollen,
+// echte Auftraege, keine Selbstdelegation, harte Obergrenze gegen Wildwuchs.
+function checkDelegation(contract, options, errors) {
+  if (contract.delegation === undefined) return
+  if (!Array.isArray(contract.delegation)) {
+    push(errors, 'delegation_invalid', 'delegation', 'delegation muss ein Array sein')
+    return
+  }
+  if (contract.delegation.length > DELEGATION_LIMIT) {
+    push(errors, 'delegation_too_large', 'delegation', `hoechstens ${DELEGATION_LIMIT} Delegationen`)
+  }
+  const known = Array.isArray(options.knownRoles) ? options.knownRoles : null
+  contract.delegation.forEach((entry, index) => {
+    if (!isObject(entry)) {
+      push(errors, 'delegation_invalid', `delegation[${index}]`, 'Delegation ist kein Objekt')
+      return
+    }
+    const role = isText(entry.role) ? entry.role.trim() : ''
+    if (!role) push(errors, 'delegation_role_missing', `delegation[${index}].role`, 'role fehlt')
+    else {
+      if (role === 'orchestrator') push(errors, 'delegation_self', `delegation[${index}].role`, 'Orchestrator delegiert nicht an sich selbst')
+      if (known && !known.includes(role)) push(errors, 'delegation_role_unknown', `delegation[${index}].role`, `Rolle unbekannt: ${role}`)
+    }
+    if (!isText(entry.goal)) push(errors, 'delegation_goal_missing', `delegation[${index}].goal`, 'goal fehlt')
+  })
+}
+
 // Oeffentliche Pruefung: sammelt alle Fehler statt beim ersten abzubrechen.
 export function validateContract(contract, options = {}) {
   const errors = []
@@ -166,5 +194,6 @@ export function validateContract(contract, options = {}) {
   checkStatusDetails(contract, errors)
   checkRoleFields(contract, errors)
   if (contract.plan !== undefined) checkPlan(contract.plan, errors)
+  checkDelegation(contract, options, errors)
   return { ok: errors.length === 0, errors }
 }

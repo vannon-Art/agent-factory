@@ -7,7 +7,6 @@ import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { createEventLog } from '../events/log.mjs'
-import { applyDeliverableToDirectory } from '../delivery/fs-apply.mjs'
 import { createSkillEngine } from '../skills/index.mjs'
 import { createLlmClient } from './llm-client.mjs'
 import { loadProviders } from './providers.mjs'
@@ -17,17 +16,20 @@ import { MISSION_STAGES, advanceMission, initialMission, stageGoal, stageRole } 
 import { loadRolePrompt, listRoles, runTurn } from './turn.mjs'
 import { createRunControl } from './run-control.mjs'
 import { RuntimeError } from './errors.mjs'
-import { applyTargetStatus, assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
+import { assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
+import { createApplyHelpers } from './service-apply.mjs'
+import {
+  adaptContractSnapshot, getContractSnapshot, latestSnapshotForMission, listContractSnapshots, saveContractSnapshot,
+} from './contract-snapshots.mjs'
+import { decorateDelegationGoal, planDelegation } from './orchestrator.mjs'
 import { createWorkspaceGateway } from './service-workspaces.mjs'
 import { createChatService } from './chat-service.mjs'
 import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
 import { createKeyPool } from './key-pool.mjs'
 import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
-
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const CONTINUABLE_EXITS = new Set([95, 96])
-
 export function createRuntime({
   store,
   eventLog,
@@ -86,9 +88,7 @@ export function createRuntime({
     sequence += 1
     return `job-${clock().toString(36)}-${sequence.toString(36)}-${randomUUID().slice(0, 6)}`
   }
-
   const singleCtx = () => ({ id: 'default', store: st, eventLog: events, workspace: ws, targetDir, targetName })
-
   function readContext(workspaceId) {
     if (multi) return gateway.resolve(workspaceId)
     if (workspaceId !== undefined && workspaceId !== null && workspaceId !== 'default') {
@@ -96,11 +96,9 @@ export function createRuntime({
     }
     return singleCtx()
   }
-
   function writeContext(workspaceId) {
     return multi ? gateway.requireWritable(workspaceId) : readContext(workspaceId)
   }
-
   function checkGoal(goal, message) {
     const cleanGoal = typeof goal === 'string' ? goal.trim() : ''
     if (!cleanGoal) throw new RuntimeError('bad_request', message)
@@ -123,9 +121,13 @@ export function createRuntime({
     return job
   }
 
-  function enqueueStageJob(mission, stage, ctx, history = []) {
+  function enqueueStageJob(mission, stage, ctx, history = [], snapshot = null) {
+    let goal = stageGoal(mission, stage, history)
+    if (snapshot?.path && ['plan-review', 'adversarial-review'].includes(stage)) {
+      goal += `\n\nKontrakt-Snapshot: ${snapshot.path}\nLies diesen Contract-Snapshot ZUERST statisch vollstaendig (read_file) und pruefe ihn auf Wasserdichtigkeit; lies danach die Codebasis.`
+    }
     const job = ctx.store.createJob({
-      id: nextJobId(), role: stageRole(stage), goal: stageGoal(mission, stage, history),
+      id: nextJobId(), role: stageRole(stage), goal,
       missionId: mission.id, stage, now: clock(),
     })
     ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
@@ -136,12 +138,10 @@ export function createRuntime({
     const stored = ctx.store.createMission({ id: draft.id, goal: draft.goal, now: clock() })
     return { ...stored, stage: MISSION_STAGES[stored.stageIndex] }
   }
-
   function createMission({ goal, workspace: workspaceId } = {}) {
     const cleanGoal = checkGoal(goal, 'Mission braucht ein nicht-leeres Ziel')
     return storeMission(writeContext(workspaceId), cleanGoal)
   }
-
   // Eine Mission startet auf der ersten Stufe; jede weitere Stufe entsteht
   // erst aus dem Ergebnis der laufenden. Keine Freigabe dazwischen.
   function submitMission({ goal, workspace: workspaceId } = {}) {
@@ -166,9 +166,33 @@ export function createRuntime({
     })
     if (next.state !== 'active') return null
     const history = ctx.store.listJobs().filter((entry) => entry.missionId === mission.id)
-    return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx, history)
+    let snapshot = null
+    if (['plan-review', 'adversarial-review'].includes(next.stage)) {
+      snapshot = latestSnapshotForMission({ workspaceRoot: ctx.workspace?.root, missionId: mission.id })
+    }
+    return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx, history, snapshot)
   }
 
+  // Orchestrator-Delegation ausserhalb von Chats: Contract-Snapshot sichern,
+  // geplante Kinder als echte Jobs einreihen; der Tick arbeitet sie ab.
+  function enqueueDelegation(job, ctx) {
+    const parent = ctx.store.getJob(job.id)
+    const contract = parent?.result?.contract
+    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object') return []
+    if (Array.isArray(parent.result?.errors) && parent.result.errors.length) return []
+    let snapshot = null
+    try { snapshot = saveContractSnapshot({ workspaceRoot: ctx.workspace?.root, job: parent, contract, now: clock() }) } catch { snapshot = null }
+    const files = ctx.workspace && typeof ctx.workspace.readTree === 'function' ? Object.keys(ctx.workspace.readTree()) : []
+    const planned = planDelegation({ contract, workspaceEmpty: files.length === 0, knownRoles: settings.knownRoles, snapshotPath: snapshot?.path || '' })
+    return planned.map((child) => {
+      const created = ctx.store.createJob({
+        id: nextJobId(), role: child.role,
+        goal: decorateDelegationGoal({ child, parentJob: parent, snapshotPath: snapshot?.path || '' }), now: clock(),
+      })
+      ctx.eventLog.append({ type: 'job.assigned', jobId: created.id, payload: { state: 'queued', delegatedBy: parent.id } })
+      return created
+    })
+  }
   function enqueueContinuation(job, ctx, retry = null) {
     const next = ctx.store.createJob({
       id: nextJobId(), role: job.role, goal: job.goal, missionId: job.missionId, stage: job.stage,
@@ -198,6 +222,7 @@ export function createRuntime({
       skillEngine: skills, llm: client, rolesDir: roles, now: clock,
       evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool, effort,
     })
+    enqueueDelegation(job, ctx)
     const mission = job.missionId ? ctx.store.getMission(job.missionId) : null
     const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result })
     const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
@@ -231,40 +256,8 @@ export function createRuntime({
     return outcomes
   }
 
-  function findJobForDeliverable(ctx, id) {
-    if (!ctx) return null
-    return ctx.store.listJobs().find((entry) => entry.deliverable && entry.deliverable.id === id) || null
-  }
-  function applyDeliverable(id, { workspace: workspaceId } = {}) {
-    let ctx
-    let job
-    if (multi && (workspaceId === undefined || workspaceId === null)) {
-      const found = gateway.findDeliverable(id)
-      ctx = found?.ctx || null
-      job = found?.job || null
-    } else {
-      ctx = readContext(workspaceId)
-      job = findJobForDeliverable(ctx, id)
-    }
-    if (!job) throw new RuntimeError('deliverable_missing', `Deliverable fehlt: ${id}`)
-    if (job.deliverable.applied) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)
-    if (!applyTargetStatus(ctx.targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')
-    // Erst schreiben, dann persistieren: ein Kontextfehler laesst Ziel und
-    // Store unberuehrt; eine erfolgreiche Anwendung bleibt ueber Neustarts da.
-    const result = applyDeliverableToDirectory(job.deliverable, ctx.targetDir)
-    const appliedAt = new Date(clock()).toISOString()
-    ctx.store.markDeliverableApplied(job.id, { target: ctx.targetName, appliedAt, now: clock() })
-    ctx.eventLog.append({
-      type: 'delivery.applied', jobId: job.id,
-      payload: { deliveryId: id, appliedAt, target: ctx.targetName },
-    })
-    return { applied: result.applied, removed: result.removed, target: ctx.targetName, appliedAt }
-  }
-
-  function applyStatus({ workspace: workspaceId } = {}) {
-    const ctx = multi ? gateway.resolve(workspaceId) : readContext(workspaceId)
-    return { ready: applyTargetStatus(ctx.targetDir).ready }
-  }
+  const apply = createApplyHelpers({ multi, gateway, readContext, clock })
+  const { applyDeliverable, applyStatus } = apply
 
   const chat = createChatService({
     writeContext, settings, skills, client, roles, clock, nextJobId,
@@ -294,5 +287,11 @@ export function createRuntime({
     ...evolutionApi(evolutionHub),
     createThread: chat.createThread,
     postMessage: chat.postMessage,
+    listContractSnapshots: (input = {}) => listContractSnapshots({ workspaceRoot: readContext(input?.workspace).workspace.root }),
+    getContractSnapshot: (input = {}) => getContractSnapshot({ workspaceRoot: readContext(input?.workspace).workspace.root, id: input?.id }),
+    adaptContractSnapshot: (input = {}) => adaptContractSnapshot({
+      workspaceRoot: writeContext(input?.workspace).workspace.root, id: input?.id, patch: input?.patch,
+      knownRoles: settings.knownRoles, now: clock(),
+    }),
   }
 }

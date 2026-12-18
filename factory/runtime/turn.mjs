@@ -12,7 +12,7 @@ import { resolveProviderPool } from './providers.mjs'
 import { chooseRoute, routeHistory, routeOrder, runWithRoutes } from './routing.mjs'
 import { createToolRunner } from './tools.mjs'
 import { STAGE_ROLES } from './missions.mjs'
-
+import { buildOrchestratorBrief } from './orchestrator.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const ROLE_RE = /^[a-z0-9][a-z0-9-]*$/
 const CONTINUE_STATUS = new Set(['complete', 'complete_with_warnings'])
@@ -143,17 +143,14 @@ function normalizeContract(contract, options) {
   if (Object.keys(patch).length === 0) return normalized
   return { ...normalized, board: { ...board, ...patch } }
 }
-
 function changedFiles(before, after) {
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
   return keys.filter((file) => (before[file] ?? null) !== (after[file] ?? null))
 }
-
 function exitFor(error) {
   if (typeof error?.exit === 'number') return error.exit
   return exitCodeForReason(error?.code || 'runtime_error')
 }
-
 function finish(ctx, { state, exit, result = null, deliverable = null }) {
   ctx.store.finishJob(ctx.job.id, { state, exit, result, deliverable, now: ctx.now() })
   const type = state === 'complete' || state === 'complete_with_warnings'
@@ -162,7 +159,6 @@ function finish(ctx, { state, exit, result = null, deliverable = null }) {
   ctx.eventLog.append({ type, jobId: ctx.job.id, payload: { state } })
   return { jobId: ctx.job.id, state, exit, deliverableId: deliverable?.id ?? null }
 }
-
 function fail(ctx, exit, code, message, responseKind = null) {
   const result = { error: message, code, steps: ctx.steps || 0, ...(responseKind ? { responseKind } : {}) }
   if (ctx.provider) {
@@ -172,14 +168,12 @@ function fail(ctx, exit, code, message, responseKind = null) {
   if (ctx.effort) result.effort = ctx.effort
   return finish(ctx, { state: 'failed', exit, result })
 }
-
 function outcomeState(status) {
   if (status === 'complete' || status === 'complete_with_warnings') return status
   if (status === 'partial') return 'partial'
   if (status === 'blocked') return 'blocked'
   return 'failed'
 }
-
 function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   const { store, job, eventLog, skillEngine, now } = ctx
   const skillResult = skillEngine.run(selected, contract)
@@ -228,7 +222,6 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
     result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}) }, deliverable,
   })
 }
-
 export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [], evolution = null, keyPool = null, effort = null } = {}) {
   if (!job || !store || !eventLog || !workspace || !skillEngine || !llm) {
     throw new RuntimeError('runtime_error', 'runTurn: Pflichtteile fehlen')
@@ -244,7 +237,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     return fail(ctx, EXIT.unknownRole, 'unknown_role', error?.message || 'Rolle unbekannt')
   }
   const selected = skillEngine.select(
-    { role: job.role, text: job.goal, stage: job.stage || 'implement' },
+    { role: job.role, text: job.goal, stage: job.stage || (job.role === 'orchestrator' ? 'plan' : 'implement') },
     evolution ? { learned: evolution.learnedSkills() } : undefined,
   )
   for (const skill of selected) {
@@ -269,7 +262,11 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   }
   const baseline = workspace.readTree()
   const tools = createToolRunner({ workspace, role: job.role })
+  const brief = job.role === 'orchestrator'
+    ? buildOrchestratorBrief({ store, job, workspaceFiles: Object.keys(baseline), roles: listRoles(resolvedRoles), workspaceRoot: workspace.root })
+    : ''
   const messages = buildMessages({ rolePrompt: promptText, goal: job.goal, selected: promptPlan ? [] : selected, history })
+  if (brief) messages[0].content += `\n\n${brief}`
   const routes = routeOrder(pool, chooseRoute(pool, { role: job.role, history: routeHistory(store, job) }))
   const attempts = []
   ctx.attempts = attempts

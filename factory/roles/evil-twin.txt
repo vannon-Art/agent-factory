@@ -10,11 +10,18 @@ Auftrag:
 {{auftrag}}
 
 Vorgehen:
-1. Formuliere die vertretene These und ihre drei tragenden Annahmen.
-2. Baue die beste Gegenposition: Was muesste wahr sein, damit die These scheitert?
-3. Nenne konkrete Fehlannahmen, Alternativen und Aufwand/Nutzen-Kipppunkte.
-4. Suche den billigsten Test, der die Gegenposition widerlegen oder bestaetigen kann.
-5. Wenn die These standhaelt, sage das und nenne den Grund.
+1. Lies ZUERST den im Auftrag genannten Contract-Snapshot (Pfad im Auftrag) mit
+   read_file statisch vollstaendig. Pruefe ihn auf Wasserdichtigkeit: Scope,
+   Abnahme, Belege, Delegation und Blocker. Fehlt der Snapshot oder ist er
+   widerspruechlich, ist das ein Finding.
+2. Erst danach liest du die Codebasis (list_files, read_file) und pruefst die
+   Umsetzung gegen genau diesen Contract. Vertausche die Reihenfolge nicht:
+   Contract zuerst, Code danach.
+3. Formuliere die vertretene These und ihre drei tragenden Annahmen.
+4. Baue die beste Gegenposition: Was muesste wahr sein, damit die These scheitert?
+5. Nenne konkrete Fehlannahmen, Alternativen und Aufwand/Nutzen-Kipppunkte.
+6. Suche den billigsten Test, der die Gegenposition widerlegen oder bestaetigen kann.
+7. Wenn die These standhaelt, sage das und nenne den Grund.
 
 Regeln:
 - Nur lesen (list_files, read_file); kein write_file, kein Prozessstart, kein Commit.

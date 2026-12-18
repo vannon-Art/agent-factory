@@ -9,6 +9,7 @@ import { agentsOf, decodeSegment, deliverablesOf, jobInput, runtimeErrorToHttp, 
 import { handleWorkspaces, hasWorkspaceRouter, parseBodyWorkspace, resolveWorkspaceContext, tagWorkspace, workspaceParam } from './workspaces.mjs'
 import { handleEvolution } from './evolution.mjs'
 import { handleEffort } from './effort.mjs'
+import { handleContracts } from './contracts.mjs'
 import { buildGraph } from '../core/graph.mjs'
 
 export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) {
@@ -237,6 +238,10 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     }
     if (resource === 'effort' && parts.length >= 2 && parts.length <= 4) {
       await handleEffort({ req, res, url, runtime, ctxFor, id, sub })
+      return
+    }
+    if (resource === 'contracts' && parts.length >= 2 && parts.length <= 3) {
+      await handleContracts({ req, res, url, runtime, ctxFor, rawId: parts.length === 3 ? id : undefined })
       return
     }
     if (extra !== undefined && resource !== undefined) throw new HttpError(404, 'nicht gefunden', 'not_found')

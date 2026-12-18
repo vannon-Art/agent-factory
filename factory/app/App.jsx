@@ -15,7 +15,6 @@ import { SideRail } from './SideRail.jsx'
 import { GameStage } from './GameStage.jsx'
 import { EventStream } from './EventStream.jsx'
 import { StageDetail } from './StageDetail.jsx'
-import { EffortPanel } from './EffortPanel.jsx'
 import { EvolutionView } from './EvolutionView.jsx'
 import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
@@ -255,37 +254,42 @@ export default function App() {
       <div className="leitstand-grid">
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs}
           activeThreadId={activeThreadId} onSelectThread={selectThread} />
-        <main className="stage-column">
-          <GameStage jobs={jobs} threads={threads} graph={state.graph} activeThreadId={activeThreadId}
-            lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} onSelectRole={selectRole} />
-          <EffortPanel effort={state.effort} busy={effortBusy} feedback={effortFeedback} onChange={handleEffortChange} />
-          <section className="workspace-pane" data-pane={tab}>
-            {tab === 'chat' ? (
-              <ChatView threads={threads} activeThreadId={activeThreadId}
-                jobs={jobs} onSelectRole={selectRole}
-                onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
-                busy={chatBusy} feedback={chatFeedback} />
+        <main className="workbench">
+          <div className="stage-column">
+            <GameStage jobs={jobs} threads={threads} graph={state.graph} activeThreadId={activeThreadId}
+              lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} onSelectRole={selectRole} />
+            {tab !== 'chat' ? (
+              <section className="workspace-pane" data-pane={tab}>
+                {tab === 'quests' ? <QuestsView jobs={jobs} onCreate={handleCreate} busy={busy} /> : null}
+                {tab === 'missions' ? (
+                  <MissionsView missions={missions} jobs={jobs} onStart={handleStartMission}
+                    busy={missionBusy} feedback={missionFeedback} />
+                ) : null}
+                {tab === 'figures' ? <FiguresView figures={state.figures} /> : null}
+                {tab === 'beute' ? (
+                  <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
+                    applyReady={state.applyReady} />
+                ) : null}
+                {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
+              </section>
             ) : null}
-            {tab === 'quests' ? <QuestsView jobs={jobs} onCreate={handleCreate} busy={busy} /> : null}
-            {tab === 'missions' ? (
-              <MissionsView missions={missions} jobs={jobs} onStart={handleStartMission}
-                busy={missionBusy} feedback={missionFeedback} />
-            ) : null}
-            {tab === 'figures' ? <FiguresView figures={state.figures} /> : null}
-            {tab === 'beute' ? (
-              <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
-                applyReady={state.applyReady} />
-            ) : null}
-            {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
-          </section>
+            <aside className="monitor-rail" aria-label="Monitor">
+              {selectedRole ? (
+                <StageDetail role={selectedRole} jobId={selectedJobId} jobs={jobs} threads={threads} figures={state.figures}
+                  activeThreadId={activeThreadId} onClose={() => { setSelectedRole(''); setSelectedJobId('') }} />
+              ) : null}
+              <EventStream events={state.events} lastSeq={state.lastSeq} jobs={jobs} missions={missions} retryHistory={state.retryHistory} />
+            </aside>
+          </div>
+          <aside className="chat-rail" aria-label="Chat">
+            <ChatView threads={threads} activeThreadId={activeThreadId}
+              jobs={jobs} onSelectRole={selectRole}
+              effort={state.effort} effortBusy={effortBusy} effortFeedback={effortFeedback}
+              onEffortChange={handleEffortChange}
+              onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
+              busy={chatBusy} feedback={chatFeedback} />
+          </aside>
         </main>
-        <aside className="monitor-rail" aria-label="Monitor">
-          {selectedRole ? (
-            <StageDetail role={selectedRole} jobId={selectedJobId} jobs={jobs} threads={threads} figures={state.figures}
-              activeThreadId={activeThreadId} onClose={() => { setSelectedRole(''); setSelectedJobId('') }} />
-          ) : null}
-          <EventStream events={state.events} lastSeq={state.lastSeq} jobs={jobs} missions={missions} retryHistory={state.retryHistory} />
-        </aside>
       </div>
     </div>
   )

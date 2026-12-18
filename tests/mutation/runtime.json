@@ -142,7 +142,7 @@
     },
     {
       "id": "runtime.service.apply_missing_silent",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "    if (!job) throw new RuntimeError('deliverable_missing', `Deliverable fehlt: ${id}`)",
       "replace": "    if (!job) return { applied: [], removed: [] }",
       "scope": "runtime"
@@ -157,8 +157,8 @@
     {
       "id": "runtime.service.mission_wrong_stage_role",
       "file": "factory/runtime/service.mjs",
-      "find": "      id: nextJobId(), role: stageRole(stage), goal: stageGoal(mission, stage, history),",
-      "replace": "      id: nextJobId(), role: stageRole('implement'), goal: stageGoal(mission, stage, history),",
+      "find": "      id: nextJobId(), role: stageRole(stage), goal,",
+      "replace": "      id: nextJobId(), role: stageRole('implement'), goal,",
       "scope": "runtime"
     },
     {
@@ -171,7 +171,7 @@
     {
       "id": "runtime.service.mission_stage_context_dropped",
       "file": "factory/runtime/service.mjs",
-      "find": "      id: nextJobId(), role: stageRole(stage), goal: stageGoal(mission, stage, history),",
+      "find": "      id: nextJobId(), role: stageRole(stage), goal,",
       "replace": "      id: nextJobId(), role: stageRole(stage), goal: mission.goal,",
       "scope": "runtime/service-workspaces.test.mjs"
     },
@@ -346,42 +346,42 @@
     {
       "id": "runtime.service.double_apply_allowed",
       "scope": "runtime",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "    if (job.deliverable.applied) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)",
       "replace": "    if (false) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)"
     },
     {
       "id": "runtime.service.apply_target_missing_ignored",
       "scope": "runtime",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "    if (!applyTargetStatus(ctx.targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')",
       "replace": "    if (false) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')"
     },
     {
       "id": "runtime.service.apply_wrong_target",
       "scope": "runtime",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "    const result = applyDeliverableToDirectory(job.deliverable, ctx.targetDir)",
       "replace": "    const result = applyDeliverableToDirectory(job.deliverable, ctx.workspace.root)"
     },
     {
       "id": "runtime.service.applied_not_persisted",
       "scope": "runtime",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "    ctx.store.markDeliverableApplied(job.id, { target: ctx.targetName, appliedAt, now: clock() })",
       "replace": "    if (false) ctx.store.markDeliverableApplied(job.id, { target: ctx.targetName, appliedAt, now: clock() })"
     },
     {
       "id": "runtime.service.apply_event_payload_incomplete",
       "scope": "runtime",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "      payload: { deliveryId: id, appliedAt, target: ctx.targetName },",
       "replace": "      payload: { deliveryId: id },"
     },
     {
       "id": "runtime.service.apply_status_always_ready",
       "scope": "runtime",
-      "file": "factory/runtime/service.mjs",
+      "file": "factory/runtime/service-apply.mjs",
       "find": "    return { ready: applyTargetStatus(ctx.targetDir).ready }",
       "replace": "    return { ready: true }"
     },
