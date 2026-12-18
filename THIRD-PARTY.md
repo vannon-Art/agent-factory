@@ -1,6 +1,6 @@
 # Fremde Bestandteile
 
-Das gebaute Bundle (`factory/ui-dist/assets/index-*.js`, Vite-Build) enthält React 19 (MIT). Der Rest des Repos steht unter `AGPL-3.0-or-later` (siehe [LICENSE](LICENSE)). Derzeit liegen keine Schrift- oder Bilddateien im Baum; frühere Verweise auf `factory/ui/*.woff2` und `factory/ui-dist/l4-app.js` waren tote Pfade und sind entfernt.
+Das gebaute Bundle (`factory/ui-dist/assets/index-*.js`, Vite-Build) enthält React 19 (MIT). Der Rest des Repos steht unter `AGPL-3.0-or-later` (siehe [LICENSE](LICENSE)).
 
 ## React 19 — MIT
 
@@ -30,10 +30,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Schriften — derzeit keine im Baum
+## F2-Bühnen-Assets — CC BY 4.0 und SIL OFL 1.1
 
-Es sind keine WOFF2-Dateien und keine OFL-Texte im Repository. Der Asset-Store `vannon-Art/factory-assets` ist öffentlich per GitHub erreichbar (Bilder/Paletten CC BY 4.0, Schriften SIL OFL 1.1); eine separate ARTSTYLE-Doku wurde in den Hauptbäumen nicht gefunden. Die Übernahme von Bildern oder Schriften erfolgt erst nach Stil- und Lizenzprüfung; dann werden die Lizenztexte mitgeliefert. Keine erfundenen Pfade oder Lizenzbehauptungen.
+Seit F2 liegen 81 PNG-Dateien und 3 WOFF2-Schriften unter `factory/app/public/assets/`.
+Die vollständige Herkunfts- und Änderungsliste steht in
+[`factory/app/public/assets/README.md`](factory/app/public/assets/README.md).
+
+| Bestand | Umfang | Herkunft | Lizenz / Urheber |
+|---|---|---|---|
+| Zustandsbilder der Kernfiguren | 30 (`state-<id>-<state>-cut.png`, 5 Figuren × 6 Zustände) | `https://github.com/vannon091118/agent-factory`, `main` `2cdf4b7`, `factory/ui/` | CC BY 4.0, Vannon (vannon-Art) |
+| Rollenporträts | 30 (`agent-<id>-cut.png`, inkl. 5 Kernrollen) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
+| Raumfassungen | 12 (`room-<situation>-stage.png` und `room-<situation>.png`, 6 Situationen) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
+| Requisiten | 5 (`prop-{pendant,fern,papers,mug,toolbox}.png`) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
+| FX-Overlays | 4 (`fx-sparks`, `rain-heavy`, `fog-vignette`, `scanlines`) | `https://github.com/vannon-Art/factory-assets`, `main` `497a76c`, `fx/` | CC BY 4.0, Vannon (vannon-Art) |
+| Schriften | 3 WOFF2 (`cinzel`, `plus-jakarta-sans`, `jetbrains-mono`) | `vannon091118/agent-factory`, `factory/ui/` | SIL Open Font License 1.1 |
+
+- **CC BY 4.0:** Lizenztext in
+  [`factory/app/public/assets/LICENSES/CC-BY-4.0.txt`](factory/app/public/assets/LICENSES/CC-BY-4.0.txt),
+  Lizenz-URL <https://creativecommons.org/licenses/by/4.0/>. Änderungen: Auswahl,
+  Umbenennung der Unterordner und Ablage als Vite-Public-Assets; die Bildinhalte
+  selbst sind unverändert.
+- **SIL OFL 1.1:** Lizenztexte liegen neben den Schriften unter
+  `factory/app/public/assets/fonts/*.OFL.txt` (Cinzel, JetBrains Mono,
+  Plus Jakarta Sans).
+- **Verwendung:** `factory/app/assetMap.mjs` ist die einzige Pfadwahrheit; die
+  Zuordnung Zustand/Rolle → Datei ist in Kapitel 04 der README und in
+  `docs/ARCHITEKTUR.md` beschrieben. Es gibt keine erfundenen Bilder oder
+  Zustände und keine alten UI-JS/CSS-Dateien aus dem Referenz-Repo.
 
 ## Was hier nicht steht
 
-Alles andere im Repo — Code, Dokumente, Tests, Skripte — steht unter der AGPL, nicht unter diesen Lizenzen. Es sind keine Bilder oder Figuren im Baum; frühere CC-BY-4.0-Verweise auf `factory/ui/*` sind entfernt, bis Assets tatsächlich mit Attribution vorliegen. Dev-Werkzeuge (Vite, `@vitejs/plugin-react`, Playwright) sind nicht Teil des ausgelieferten Bundles; ihre Lizenzen stehen in den jeweiligen npm-Paketen.
+Alles andere im Repo — Code, Dokumente, Tests, Skripte — steht unter der AGPL, nicht unter diesen Lizenzen. Bilder, Figuren und Schriften sind ausschließlich die oben genannten Dateien unter `factory/app/public/assets/`; es gibt keine weiteren Asset-Pfade. Dev-Werkzeuge (Vite, `@vitejs/plugin-react`, Playwright) sind nicht Teil des ausgelieferten Bundles; ihre Lizenzen stehen in den jeweiligen npm-Paketen.
