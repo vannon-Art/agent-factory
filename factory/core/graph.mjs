@@ -70,10 +70,11 @@ export function buildGraph({ jobs = [], missions = [], threads = [], deliverable
   for (const job of jobList) {
     const rawId = clean(job.id)
     jobIds.add(rawId)
+    const attempt = Number.isInteger(job.generation) && job.generation > 1 ? `Versuch ${job.generation} · ` : ''
     addNode(makeNode({
       id: `job:${rawId}`,
       type: 'job',
-      label: clean(job.goal) || `Job ${rawId}`,
+      label: `${attempt}${clean(job.goal) || `Job ${rawId}`}`,
       state: job.state,
       role: job.role,
       missionId: job.missionId,

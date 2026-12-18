@@ -1,7 +1,8 @@
 // Die Runtime als Ganzes: Auftraege annehmen, autonom abarbeiten, offene oder
-// vertragsgescheiterte Laeufe genau dreimal fortsetzen und Deliverables
-// anwenden. Mit Router laufen getrennte Workspace-Kontexte im selben Kern;
-// ohne Router bleibt der bisherige Einzel-Store-Modus unveraendert.
+// vertragsgescheiterte Laeufe fortsetzen, Missionsstufen bei leerer oder
+// unparsebarer Provider-Antwort begrenzt wiederholen und Deliverables anwenden.
+// Mit Router laufen getrennte Workspace-Kontexte im selben Kern; ohne Router
+// bleibt der bisherige Einzel-Store-Modus unveraendert.
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -22,6 +23,7 @@ import { createChatService } from './chat-service.mjs'
 import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
 import { createKeyPool } from './key-pool.mjs'
 import { isReviewRole } from './routing.mjs'
+import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const CONTINUABLE_EXITS = new Set([95, 96])
@@ -167,12 +169,12 @@ export function createRuntime({
     return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx, history)
   }
 
-  function enqueueContinuation(job, ctx) {
+  function enqueueContinuation(job, ctx, retry = null) {
     const next = ctx.store.createJob({
       id: nextJobId(), role: job.role, goal: job.goal, missionId: job.missionId, stage: job.stage,
       replacesJobId: job.id, generation: job.generation + 1, now: clock(),
     })
-    ctx.eventLog.append({ type: 'job.assigned', jobId: next.id, payload: { state: 'queued' } })
+    ctx.eventLog.append({ type: 'job.assigned', jobId: next.id, payload: retryEventPayload(job, retry) })
     return next
   }
 
@@ -196,11 +198,14 @@ export function createRuntime({
       skillEngine: skills, llm: client, rolesDir: roles, now: clock,
       evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool, effort,
     })
+    const mission = job.missionId ? ctx.store.getMission(job.missionId) : null
+    const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result })
     const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
-    const loopStopped = continuable && control.stopLoop({ store: ctx.store, job, effort })
-    advanceForMission(job, outcome, ctx)
+    const loopStopped = continuable && !retry && control.stopLoop({ store: ctx.store, job, effort })
+    if (!retry) advanceForMission(job, outcome, ctx)
     const missionFailed = Boolean(job.missionId) && ctx.store.getMission(job.missionId)?.state === 'failed'
-    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)
+    if (retry) enqueueContinuation(job, ctx, retry)
+    else if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)
     if (evolutionHub) evolutionHub.get(ctx).afterTurn(job, outcome)
     return outcome
   }

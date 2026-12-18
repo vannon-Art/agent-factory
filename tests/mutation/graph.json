@@ -59,7 +59,7 @@
     {
       "id": "graph.job_label_uses_id",
       "file": "factory/core/graph.mjs",
-      "find": "      label: clean(job.goal) || `Job ${rawId}`,",
+      "find": "      label: `${attempt}${clean(job.goal) || `Job ${rawId}`}`,",
       "replace": "      label: `Job ${rawId}`,",
       "scope": "core/graph.test.mjs"
     },

@@ -42,8 +42,8 @@ function statusError(status, text, apiKey) {
   return new RuntimeError('provider_unavailable', `Anbieter nicht verfuegbar (HTTP ${status})${tail}`, { exit: 90, status })
 }
 
-function unavailable(message) {
-  return new RuntimeError('provider_unavailable', message, { exit: 90 })
+function unavailable(message, responseKind = null) {
+  return new RuntimeError('provider_unavailable', message, { exit: 90, responseKind })
 }
 
 export function createLlmClient({ fetchImpl = globalThis.fetch } = {}) {
@@ -80,13 +80,13 @@ export function createLlmClient({ fetchImpl = globalThis.fetch } = {}) {
       try {
         data = JSON.parse(text)
       } catch (error) {
-        throw unavailable('Antwort ist kein gueltiges JSON')
+        throw unavailable('Antwort ist kein gueltiges JSON', 'invalid_json')
       }
       const message = data?.choices?.[0]?.message
-      if (!message || typeof message !== 'object') throw unavailable('Antwort enthaelt keine Nachricht')
+      if (!message || typeof message !== 'object') throw unavailable('Antwort enthaelt keine Nachricht', 'empty')
       const toolCalls = normalizeToolCalls(message)
       const content = normalizeContent(message.content)
-      if (!content.trim() && toolCalls.length === 0) throw unavailable('Antwort ist leer')
+      if (!content.trim() && toolCalls.length === 0) throw unavailable('Antwort ist leer', 'empty')
       return { content, toolCalls }
     },
   }

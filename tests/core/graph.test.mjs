@@ -10,6 +10,7 @@ export const required = [
   'core.graph.real_data_only',
   'core.graph.deliverable_from_jobs',
   'core.graph.label_clip',
+  'core.graph.retry_attempt_visible',
 ]
 
 const FIXTURE = Object.freeze({
@@ -142,6 +143,21 @@ test('core.graph.deliverable_from_jobs', () => {
   })
   ok(explicit.nodes.some((node) => node.id === 'deliverable:d-explicit'))
   notOk(explicit.nodes.some((node) => node.id === 'deliverable:d-from-job'))
+})
+
+test('core.graph.retry_attempt_visible', () => {
+  const graph = buildGraph({
+    missions: [{ id: 'm1', goal: 'Mission', state: 'active' }],
+    jobs: [
+      { id: 'j1', role: 'orchestrator', goal: 'Stufe plan', missionId: 'm1', stage: 'plan', state: 'failed', generation: 1 },
+      { id: 'j2', role: 'orchestrator', goal: 'Stufe plan', missionId: 'm1', stage: 'plan', state: 'queued', generation: 2, replacesJobId: 'j1' },
+    ],
+  })
+  const first = graph.nodes.find((node) => node.id === 'job:j1')
+  const retry = graph.nodes.find((node) => node.id === 'job:j2')
+  eq(first.label, 'Stufe plan')
+  eq(retry.label, 'Versuch 2 · Stufe plan')
+  ok(graph.edges.some((edge) => edge.id === 'mission_job:mission:m1->job:j2'))
 })
 
 test('core.graph.label_clip', () => {

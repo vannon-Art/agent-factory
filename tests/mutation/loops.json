@@ -31,15 +31,15 @@
     {
       "id": "runtime.loops.service_ignores_stop",
       "file": "factory/runtime/service.mjs",
-      "find": "    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)",
-      "replace": "    if (continuable && !missionFailed) enqueueContinuation(job, ctx)",
+      "find": "    else if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)",
+      "replace": "    else if (continuable && !missionFailed) enqueueContinuation(job, ctx)",
       "scope": "runtime/loops.test.mjs"
     },
     {
       "id": "runtime.loops.service_orphan_continuation",
       "file": "factory/runtime/service.mjs",
-      "find": "    if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)",
-      "replace": "    if (continuable && !loopStopped) enqueueContinuation(job, ctx)",
+      "find": "    else if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)",
+      "replace": "    else if (continuable && !loopStopped) enqueueContinuation(job, ctx)",
       "scope": "runtime/loops.test.mjs"
     }
   ]

@@ -141,6 +141,15 @@ export function eventDetail(event) {
   if (role) parts.push(role)
   const state = cleanText(payload.state)
   if (state) parts.push(state)
+  if (payload.retry === true) {
+    const attempt = Number.isInteger(payload.attempt) ? payload.attempt : null
+    const maxAttempts = Number.isInteger(payload.maxAttempts) ? payload.maxAttempts : null
+    if (attempt) parts.push(maxAttempts ? `Wiederholung ${attempt}/${maxAttempts}` : `Wiederholung ${attempt}`)
+    const reason = cleanText(payload.reason)
+    if (reason) parts.push(`Grund ${reason}`)
+    const replacesJobId = cleanText(payload.replacesJobId)
+    if (replacesJobId) parts.push(`ersetzt ${replacesJobId}`)
+  }
   const title = clip(payload.title)
   if (title) parts.push(title)
   const text = clip(payload.text)

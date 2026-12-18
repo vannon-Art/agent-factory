@@ -1,0 +1,102 @@
+{
+  "mutants": [
+    {
+      "id": "mission_retry.empty_response_unmapped",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  if (result?.responseKind === 'empty') return 'empty_response'",
+      "replace": "  if (false && result?.responseKind === 'empty') return 'empty_response'",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.invalid_json_unmapped",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  if (result?.responseKind === 'invalid_json') return 'invalid_response'",
+      "replace": "  if (false && result?.responseKind === 'invalid_json') return 'invalid_response'",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.exit_95_unmapped",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  if (outcome?.exit === 95) return 'contract_invalid'",
+      "replace": "  if (false && outcome?.exit === 95) return 'contract_invalid'",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.provider_exit_not_retried",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  if (outcome?.exit !== 90) return null",
+      "replace": "  if (outcome?.exit !== 90 || true) return null",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.limit_off_by_one",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  if (generation >= MISSION_RETRY_LIMIT) return null",
+      "replace": "  if (generation > MISSION_RETRY_LIMIT) return null",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.quick_effort_blocks",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  if (generation >= MISSION_RETRY_LIMIT) return null",
+      "replace": "  if (generation >= MISSION_RETRY_LIMIT || result?.effort?.maxGenerations === 1) return null",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.context_dropped",
+      "file": "factory/runtime/service.mjs",
+      "find": "      id: nextJobId(), role: job.role, goal: job.goal, missionId: job.missionId, stage: job.stage,",
+      "replace": "      id: nextJobId(), role: job.role, goal: 'Retry ohne Kontext', missionId: job.missionId, stage: job.stage,",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.event_payload_missing",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  return {\n    state: 'queued',\n    retry: true,\n    attempt: decision.attempt,\n    maxAttempts: decision.maxAttempts,\n    replacesJobId: job.id,\n    reason: decision.reason,\n  }",
+      "replace": "  return { state: 'queued' }",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.advances_mission_while_retrying",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (!retry) advanceForMission(job, outcome, ctx)",
+      "replace": "    if (true) advanceForMission(job, outcome, ctx)",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.turn_response_kind_dropped",
+      "file": "factory/runtime/turn.mjs",
+      "find": "    return fail(ctx, exitFor(error), code, error?.message || String(error), error?.responseKind || null)",
+      "replace": "    return fail(ctx, exitFor(error), code, error?.message || String(error), null)",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.llm_response_kind_dropped",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "  return new RuntimeError('provider_unavailable', message, { exit: 90, responseKind })",
+      "replace": "  return new RuntimeError('provider_unavailable', message, { exit: 90 })",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.error_response_kind_dropped",
+      "file": "factory/runtime/errors.mjs",
+      "find": "    if (responseKind) this.responseKind = responseKind",
+      "replace": "    if (false && responseKind) this.responseKind = responseKind",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.graph_label_hidden",
+      "file": "factory/core/graph.mjs",
+      "find": "    const attempt = Number.isInteger(job.generation) && job.generation > 1 ? `Versuch ${job.generation} · ` : ''",
+      "replace": "    const attempt = ''",
+      "scope": "core/graph.test.mjs"
+    },
+    {
+      "id": "mission_retry.ui_detail_hidden",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  if (payload.retry === true) {",
+      "replace": "  if (false && payload.retry === true) {",
+      "scope": "ui/leitstand.test.mjs"
+    }
+  ]
+}

@@ -108,7 +108,7 @@
     {
       "id": "effort.service_loop_guard_bypassed",
       "file": "factory/runtime/service.mjs",
-      "find": "    const loopStopped = continuable && control.stopLoop({ store: ctx.store, job, effort })",
+      "find": "    const loopStopped = continuable && !retry && control.stopLoop({ store: ctx.store, job, effort })",
       "replace": "    const loopStopped = false",
       "scope": "runtime/effort.test.mjs"
     },

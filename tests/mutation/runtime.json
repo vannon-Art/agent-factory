@@ -164,7 +164,7 @@
     {
       "id": "runtime.service.mission_advance_ignored",
       "file": "factory/runtime/service.mjs",
-      "find": "    advanceForMission(job, outcome, ctx)",
+      "find": "    if (!retry) advanceForMission(job, outcome, ctx)",
       "replace": "    if (false) advanceForMission(job, outcome, ctx)",
       "scope": "runtime"
     },

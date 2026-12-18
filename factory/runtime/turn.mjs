@@ -163,8 +163,8 @@ function finish(ctx, { state, exit, result = null, deliverable = null }) {
   return { jobId: ctx.job.id, state, exit, deliverableId: deliverable?.id ?? null }
 }
 
-function fail(ctx, exit, code, message) {
-  const result = { error: message, code, steps: ctx.steps || 0 }
+function fail(ctx, exit, code, message, responseKind = null) {
+  const result = { error: message, code, steps: ctx.steps || 0, ...(responseKind ? { responseKind } : {}) }
   if (ctx.provider) {
     result.provider = ctx.provider
     result.attempts = ctx.attempts || []
@@ -283,7 +283,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     if (!contract) throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
   } catch (error) {
     const code = error instanceof RuntimeError ? error.code : 'runtime_error'
-    return fail(ctx, exitFor(error), code, error?.message || String(error))
+    return fail(ctx, exitFor(error), code, error?.message || String(error), error?.responseKind || null)
   }
   const knownRoles = Array.isArray(settings.knownRoles) ? settings.knownRoles : listRoles(resolvedRoles)
   contract = normalizeContract(contract, { role: job.role, knownRoles })

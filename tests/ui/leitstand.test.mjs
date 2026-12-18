@@ -21,6 +21,7 @@ export const required = [
   'ui.leitstand.seed_events_keeps_cursor',
   'ui.leitstand.append_history_rejects_invalid',
   'ui.leitstand.labels_and_details',
+  'ui.leitstand.retry_event_detail',
   'ui.leitstand.event_time',
   'ui.leitstand.latest_job_for_role',
   'ui.leitstand.list_events_copy',
@@ -118,6 +119,15 @@ test('ui.leitstand.labels_and_details', () => {
   eq(eventDetail({ type: 'delivery.created', payload: { deliveryId: 'd1' } }), 'd1')
   eq(eventDetail({ type: 'skill.learned', payload: { role: 'editor', skillId: 'diff-guard', xp: 10, level: 2 } }), 'editor · diff-guard · Level 2 · 10 XP')
   eq(eventDetail(null), '')
+})
+
+test('ui.leitstand.retry_event_detail', () => {
+  const detail = eventDetail({
+    type: 'job.assigned', jobId: 'job-2',
+    payload: { state: 'queued', retry: true, attempt: 2, maxAttempts: 3, replacesJobId: 'job-1', reason: 'contract_invalid' },
+  })
+  eq(detail, 'queued · Wiederholung 2/3 · Grund contract_invalid · ersetzt job-1 · Job job-2')
+  eq(eventDetail({ type: 'job.assigned', jobId: 'job-1', payload: { state: 'queued' } }), 'queued · Job job-1')
 })
 
 test('ui.leitstand.event_time', () => {
