@@ -210,7 +210,7 @@ E1-Test-, LOC-, Gate- und Mutationsläufe sind als Linux-Doku-Beleg historisch b
 | UI-Build | `factory/ui-dist/` | `npm run build:ui` grün (E1: Bundle 282,56 kB JS, gzip 86,45 kB); Log `.freebuff/context/e1-build-ui.log` (M0-Historie: `m0-build-ui.log`) |
 | Browser-/E2E-Abnahme (F2-Historie) | entfernt | Die früheren Skripte in `devtools/e2e/` und die `e2e:*`-Befehle in `package.json` sind am 18.12.2026 entfernt; manuell in eigenen Umgebungsmöglichkeiten ohne vordefinierte Skripte, Scope auf die aktuelle Arbeit |
 | Preview-Browser (F2-Historie) | Port 3000 | [preview-f2-before.png](../.freebuff/context/preview-f2-before.png) (leerer Default, 0 Threads), [preview-f2-after.png](../.freebuff/context/preview-f2-after.png) (Thread + Nachricht + `done`-Figur + Ticker-Event), [preview-f2-after-chat.png](../.freebuff/context/preview-f2-after-chat.png) (gitignored) |
-| F1 (Historie) | `factory/**` | 54 Dateien/604 Fälle, LOC 60/87, Mutation 307/307, Build 25 Module, `workspaces-browser` 60 Checks; Belege `mutation-f1-final.json`, `f1-*` |
+| F1 (Historie) | `factory/**` | 54 Dateien/604 Fälle, LOC 60/87, Mutation 307/307, Build 25 Module; Belege `mutation-f1-final.json`, `f1-*` |
 
 ## 8. Ehrliche Grenzen (nach E1)
 

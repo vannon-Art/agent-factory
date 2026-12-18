@@ -107,6 +107,7 @@ test('devtools.ci.catalog_and_parity', () => {
   const pkg = JSON.parse(read('package.json'))
   notOk(Object.keys(pkg.scripts).some((key) => key.startsWith('e2e')), 'keine e2e-Skripte in package.json')
   notOk(Boolean(pkg.devDependencies?.['@playwright/test']), 'Playwright-Abhaengigkeit entfernt')
+  notOk(fs.existsSync(path.join(ROOT, 'devtools', 'e2e')), 'devtools/e2e darf nicht zurueckkehren')
 })
 
 test('devtools.ci.watcher_issues', () => {
