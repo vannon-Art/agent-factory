@@ -360,8 +360,8 @@
     {
       "id": "f2.ui.store.snapshot_events_kept",
       "file": "factory/app/client/store.mjs",
-      "find": "    lastEvent: null,\n    lastRoutineEvent: null,\n    events: [],\n    loot,",
-      "replace": "    lastEvent: null,\n    lastRoutineEvent: null,\n    events: state?.events ?? [],\n    loot,",
+      "find": "    lastEvent: null,\n    lastRoutineEvent: null,\n    events: [],\n    retryHistory: normalizeRetryEvents(snapshot.retryEvents),\n    loot,",
+      "replace": "    lastEvent: null,\n    lastRoutineEvent: null,\n    events: state?.events ?? [],\n    retryHistory: normalizeRetryEvents(snapshot.retryEvents),\n    loot,",
       "scope": "ui/leitstand.test.mjs"
     },
     {

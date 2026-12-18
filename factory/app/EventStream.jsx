@@ -1,15 +1,18 @@
 import { eventTime } from './client/leitstand.mjs'
 import { eventDisplay } from './client/honest.mjs'
 import { eventCorrelation } from './client/trace.mjs'
+import { MissionHistory } from './MissionHistory.jsx'
 
 // Ereignisstrom: zeigt ausschliesslich echte Runtime-Events aus dem
 // UI-Store (SSE + Snapshot-Historie). Neueste zuerst, keine erfundenen Zeilen.
-export function EventStream({ events = [], lastSeq = 0 }) {
+export function EventStream({ events = [], lastSeq = 0, jobs = [], missions = [], retryHistory = [] }) {
   const list = Array.isArray(events) ? events : []
   const ordered = [...list].sort((a, b) => (b.seq || 0) - (a.seq || 0))
   const latestSeq = ordered.length > 0 ? ordered[0].seq : null
   return (
-    <section className="card event-stream" aria-label="Ereignisstrom">
+    <>
+      <MissionHistory history={retryHistory} jobs={jobs} missions={missions} />
+      <section className="card event-stream" aria-label="Ereignisstrom">
       <div className="stream-head">
         <h2>Ereignisstrom</h2>
         <span className="count">{list.length}</span>
@@ -48,6 +51,7 @@ export function EventStream({ events = [], lastSeq = 0 }) {
           })}
         </ol>
       )}
-    </section>
+      </section>
+    </>
   )
 }

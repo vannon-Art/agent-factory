@@ -1,0 +1,67 @@
+{
+  "mutants": [
+    {
+      "id": "ui.history.retry_event_type_filter_dropped",
+      "file": "factory/app/client/history.mjs",
+      "find": "  return isRecord(event) && event.type === 'job.assigned' && isRecord(event.payload) && event.payload.retry === true",
+      "replace": "  return isRecord(event) && isRecord(event.payload) && event.payload.retry === true",
+      "scope": "ui/history.test.mjs"
+    },
+    {
+      "id": "ui.history.retry_reason_dropped",
+      "file": "factory/app/client/history.mjs",
+      "find": "  if (!reason || !replacesJobId) return null",
+      "replace": "  if (false && (!reason || !replacesJobId)) return null",
+      "scope": "ui/history.test.mjs"
+    },
+    {
+      "id": "ui.history.retry_history_capped_at_40",
+      "file": "factory/app/client/history.mjs",
+      "find": "  return [...bySeq.values()].sort((a, b) => a.seq - b.seq)",
+      "replace": "  return [...bySeq.values()].sort((a, b) => a.seq - b.seq).slice(-40)",
+      "scope": "ui/history.test.mjs"
+    },
+    {
+      "id": "ui.history.mission_view_drops_retry_context",
+      "file": "factory/app/client/history.mjs",
+      "find": "    const retry = retryByJob.get(jobId) || null",
+      "replace": "    const retry = null",
+      "scope": "ui/history.test.mjs"
+    },
+    {
+      "id": "ui.history.orphan_retry_event_dropped",
+      "file": "factory/app/client/history.mjs",
+      "find": "    if (seenRetry.has(event.jobId)) continue",
+      "replace": "    if (true) continue",
+      "scope": "ui/history.test.mjs"
+    },
+    {
+      "id": "ui.history.snapshot_retry_events_ignored",
+      "file": "factory/app/client/store.mjs",
+      "find": "    retryHistory: normalizeRetryEvents(snapshot.retryEvents),",
+      "replace": "    retryHistory: [],",
+      "scope": "ui/history.test.mjs"
+    },
+    {
+      "id": "ui.history.sse_retry_event_not_recorded",
+      "file": "factory/app/client/store.mjs",
+      "find": "  if (isRetryEvent(event)) next.retryHistory = mergeRetryHistory(state.retryHistory, [event])",
+      "replace": "  if (false && isRetryEvent(event)) next.retryHistory = mergeRetryHistory(state.retryHistory, [event])",
+      "scope": "ui/history.test.mjs"
+    },
+    {
+      "id": "api.snapshot_retry_events_missing",
+      "file": "factory/api/routes.mjs",
+      "find": "        retryEvents: ctx.eventLog.list({ after: 0 }).filter((event) => event.type === 'job.assigned' && event.payload?.retry === true),",
+      "replace": "        retryEvents: [],",
+      "scope": "api/snapshot-retry.test.mjs"
+    },
+    {
+      "id": "api.snapshot_retry_filter_too_wide",
+      "file": "factory/api/routes.mjs",
+      "find": "event.type === 'job.assigned' && event.payload?.retry === true",
+      "replace": "event.type === 'job.assigned'",
+      "scope": "api/snapshot-retry.test.mjs"
+    }
+  ]
+}

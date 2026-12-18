@@ -292,7 +292,7 @@ export default function App() {
             <StageDetail role={selectedRole} jobId={selectedJobId} jobs={jobs} threads={threads} figures={state.figures}
               activeThreadId={activeThreadId} onClose={() => { setSelectedRole(''); setSelectedJobId('') }} />
           ) : null}
-          <EventStream events={state.events} lastSeq={state.lastSeq} />
+          <EventStream events={state.events} lastSeq={state.lastSeq} jobs={jobs} missions={missions} retryHistory={state.retryHistory} />
         </aside>
       </div>
     </div>

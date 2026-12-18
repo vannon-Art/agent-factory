@@ -1,0 +1,19 @@
+/* Dauerhafter Missionsverlauf im Monitor: echte Versuche aus Persistenz/SSE. */
+.mission-history { display: grid; gap: 8px; }
+.mission-history .stream-head h2 { margin: 0; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+.mission-history-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; max-height: 250px; overflow: auto; }
+.mission-history-item {
+  display: grid; gap: 2px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--hair2);
+  background: rgba(14, 9, 6, 0.4); font-size: 11.5px;
+}
+.mission-history-item.is-retry { border-color: rgba(255, 190, 85, 0.45); background: rgba(255, 190, 85, 0.06); }
+.mission-history-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mission-history-head strong { color: var(--paper); }
+.mission-history-badge {
+  padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(255, 190, 85, 0.5);
+  color: var(--warn); font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.mission-history-state { margin-left: auto; }
+.mission-history-goal { margin: 0; color: var(--paper); font-size: 11.5px; overflow-wrap: anywhere; }
+.mission-history-meta { margin: 0; color: var(--dim); font-family: var(--mono); font-size: 9.5px; overflow-wrap: anywhere; }
+.mission-history-retry { margin: 0; color: var(--warn); font-size: 11px; overflow-wrap: anywhere; }

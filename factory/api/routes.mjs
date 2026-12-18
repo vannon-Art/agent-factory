@@ -150,6 +150,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
         progression: ctx.store.listSkillProgress(),
         effort: typeof runtime.effortConfig === 'function' ? runtime.effortConfig({ workspace: ctx.id }) : null,
         apply: { ready: Boolean(runtime.applyStatus?.({ workspace: ctx.id })?.ready) },
+        retryEvents: ctx.eventLog.list({ after: 0 }).filter((event) => event.type === 'job.assigned' && event.payload?.retry === true),
       }
       if (multi) body.workspace = ctx.id
       sendJson(res, 200, body)

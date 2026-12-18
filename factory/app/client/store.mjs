@@ -3,6 +3,7 @@
 // Duplikate aendern nichts, Luecken erzwingen einen Resync statt zu raten.
 import { applyThreadEvent, normalizeThreads, listThreads as copyThreads, listThreadMessages as copyThreadMessages } from './threads.mjs'
 import { appendEventHistory, seedEvents, listEvents } from './leitstand.mjs'
+import { isRetryEvent, mergeRetryHistory, normalizeRetryEvents } from './history.mjs'
 import { normalizeEffort } from './effort.mjs'
 
 const JOB_STATE_BY_EVENT = Object.freeze({
@@ -60,6 +61,7 @@ export function createUiState() {
     lastEvent: null,
     lastRoutineEvent: null,
     events: [],
+    retryHistory: [],
   }
 }
 
@@ -163,6 +165,7 @@ export function applySnapshot(state, snapshot) {
     lastEvent: null,
     lastRoutineEvent: null,
     events: [],
+    retryHistory: normalizeRetryEvents(snapshot.retryEvents),
     loot,
     figures: buildFigures(snapshot.progression),
     skipped: 0,
@@ -221,6 +224,7 @@ export function applyEvent(state, event) {
   const lastEvent = { seq: event.seq, type, payload }
   if (Number.isInteger(event.at)) lastEvent.at = event.at
   const next = { ...state, lastSeq: event.seq, lastEvent, events: appendEventHistory(state.events, event) }
+  if (isRetryEvent(event)) next.retryHistory = mergeRetryHistory(state.retryHistory, [event])
   if (type.startsWith('evolution.')) return { ...next, lastRoutineEvent: lastEvent }
   if (type === 'provider.resolved' || type === 'skill.activated') return next
   if (type === 'thread.created' || type === 'thread.message') {
