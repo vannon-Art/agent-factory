@@ -20,15 +20,20 @@ export function EventStream({ events = [], lastSeq = 0 }) {
           {ordered.map((event) => {
             const time = eventTime(event.at)
             const detail = eventDetail(event)
+            const isEvolution = typeof event.type === 'string' && event.type.startsWith('evolution.')
             return (
               <li
                 key={event.seq}
-                className={`stream-item${event.seq === latestSeq ? ' is-fresh' : ''}`}
+                className={`stream-item${event.seq === latestSeq ? ' is-fresh' : ''}${isEvolution ? ' is-evolution' : ''}`}
                 data-event-type={event.type}
                 data-seq={event.seq}
+                data-routine={isEvolution ? 'true' : undefined}
               >
                 <span className="stream-seq">#{event.seq}</span>
-                <strong className="stream-type">{eventLabel(event.type)}</strong>
+                <strong className="stream-type">
+                  {eventLabel(event.type)}
+                  {isEvolution ? <span className="stream-badge">Routine</span> : null}
+                </strong>
                 {time ? <time className="stream-time">{time}</time> : null}
                 {detail ? <p className="stream-detail">{detail}</p> : null}
               </li>

@@ -34,6 +34,8 @@ export function autonomyPolicy(value) {
   return AUTONOMY_LEVELS[level]
 }
 
+const RUN_EFFORT_VALUES = new Set(['auto', 'quick', 'balanced', 'thorough'])
+
 export const CONFIG_DEFAULTS = Object.freeze({
   port: 7717,
   host: '127.0.0.1',
@@ -41,6 +43,7 @@ export const CONFIG_DEFAULTS = Object.freeze({
   maxSteps: 6,
   heartbeatMs: 30000,
   autonomy: 2,
+  runEffort: 'balanced',
   budgets: Object.freeze({ turnTokens: 0, requestTimeoutMs: 120000 }),
 })
 
@@ -74,6 +77,14 @@ function validateAutonomy(raw, context) {
   return autonomy
 }
 
+function validateRunEffort(raw, context) {
+  const value = raw.runEffort ?? CONFIG_DEFAULTS.runEffort
+  if (typeof value !== 'string' || !RUN_EFFORT_VALUES.has(value.trim().toLowerCase())) {
+    throw configFail('Feld runEffort muss auto, quick, balanced oder thorough sein', { ...context, field: 'runEffort' })
+  }
+  return value.trim().toLowerCase()
+}
+
 function validateBudgets(raw, context) {
   const budgets = raw.budgets ?? {}
   if (typeof budgets !== 'object' || budgets === null || Array.isArray(budgets)) {
@@ -104,6 +115,7 @@ export function validateConfig(raw = {}, { file = null } = {}) {
     maxSteps: pickInt(raw, 'maxSteps', { min: 1, max: 100, fallback: CONFIG_DEFAULTS.maxSteps }, context),
     heartbeatMs: pickInt(raw, 'heartbeatMs', { min: 1000, max: 3600000, fallback: CONFIG_DEFAULTS.heartbeatMs }, context),
     autonomy: validateAutonomy(raw, context),
+    runEffort: validateRunEffort(raw, context),
     budgets: validateBudgets(raw, context),
   }
 }

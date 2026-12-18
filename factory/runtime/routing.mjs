@@ -75,9 +75,10 @@ function isRetryableProviderError(error) {
   return Number.isInteger(error?.status) && (error.status === 429 || error.status >= 500)
 }
 
-async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs }) {
+async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx = null }) {
   const working = messages.slice()
   for (let step = 0; step < maxSteps; step += 1) {
+    if (ctx) ctx.steps = (ctx.steps || 0) + 1
     const reply = await llm.chat({
       baseUrl: route.provider.baseUrl,
       apiKey: candidate?.apiKey ?? null,
@@ -128,7 +129,7 @@ export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, ti
         const candidate = candidates[0]
         ctx.provider = providerMeta(route, candidate)
         try {
-          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs })
+          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx })
         } catch (error) {
           ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
           if (!isRetryableProviderError(error)) { throw error }
@@ -148,7 +149,7 @@ export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, ti
         const candidate = { apiKey: lease.apiKey, keyName: lease.keyName }
         ctx.provider = providerMeta(route, candidate)
         try {
-          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs })
+          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx })
         } catch (error) {
           ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
           if (!isRetryableProviderError(error)) { throw error }
@@ -164,7 +165,7 @@ export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, ti
       const candidate = candidates[keyIndex]
       ctx.provider = providerMeta(route, candidate)
       try {
-        return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs })
+        return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx })
       } catch (error) {
         ctx.attempts.push({
           keyName: keyLabel(candidate),

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { figureForRole, roleName } from './cast.mjs'
 import { figureStateForRole } from './client/chat.mjs'
-import { latestJobForRole } from './client/leitstand.mjs'
+import { jobEffort, latestJobForRole, loopGuardSummary } from './client/leitstand.mjs'
 import { figureImageFor, visualStateForRoleState } from './assetMap.mjs'
 
 // Detailakte einer Figur: zeigt ausschliesslich echte Snapshot-/Thread-Werte.
@@ -95,6 +95,8 @@ export function StageDetail({
   const visual = visualStateForRoleState(rawState || runtimeState, role)
   const image = figureImageFor(role, visual) || figureImageFor(role, 'idle')
   const provider = providerFields(job)
+  const runEffort = jobEffort(job)
+  const guard = loopGuardSummary(job)
   const deliverable = job?.deliverable && typeof job.deliverable === 'object' ? job.deliverable : null
   const deliverableFiles = Array.isArray(deliverable?.files) ? deliverable.files.filter((file) => clean(file)) : []
   const thread = lastThreadForRole(threads, role, activeThreadId)
@@ -156,6 +158,32 @@ export function StageDetail({
           </div>
         )}
       </Section>
+
+      <Section title="Laufdauer">
+        {!runEffort ? (
+          <p className="detail-empty">Keine Laufdauer-Daten.</p>
+        ) : (
+          <div className="detail-grid" data-testid="stage-detail-effort">
+            <Row label="Profil" value={runEffort.label} />
+            <Row label="Modus" value={runEffort.mode} />
+            <Row label="Groesse" value={runEffort.size} />
+            <Row label="Schritte" value={runEffort.steps !== null ? `${runEffort.steps}${runEffort.maxSteps !== null ? ` / ${runEffort.maxSteps}` : ''}` : null} />
+            <Row label="Generationen" value={runEffort.maxGenerations} />
+            <Row label="Kettenbudget" value={runEffort.chainSteps} />
+            <Row label="Geerbt von" value={runEffort.inheritedFrom} />
+          </div>
+        )}
+      </Section>
+
+      {guard ? (
+        <Section title="Loop-Guard">
+          <div className="detail-grid" data-testid="stage-detail-loop-guard">
+            <Row label="Grund" value={guard.label} />
+            <Row label="Schritte" value={guard.usedSteps !== null && guard.budget !== null ? `${guard.usedSteps} / ${guard.budget}` : guard.usedSteps} />
+            <Row label="Belege" value={guard.evidence.length > 0 ? guard.evidence.join(', ') : null} />
+          </div>
+        </Section>
+      ) : null}
 
       <Section title="Lieferung">
         {!deliverable ? (

@@ -22,6 +22,7 @@ export const required = [
   'core.config.invalid_port_rejected',
   'core.config.invalid_workers_rejected',
   'core.config.invalid_autonomy_rejected',
+  'core.config.run_effort_validated',
   'core.config.budget_validated',
   'core.config.path_override',
   'core.config.repo_config_active_keys_only',
@@ -47,7 +48,9 @@ test('core.config.defaults_without_file', () => {
   eq(config.maxSteps, 6)
   eq(config.heartbeatMs, 30000)
   eq(config.budgets, { turnTokens: 0, requestTimeoutMs: 120000 })
+  eq(config.runEffort, 'balanced')
   eq(CONFIG_DEFAULTS.autonomy, 2)
+  eq(CONFIG_DEFAULTS.runEffort, 'balanced')
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
@@ -60,6 +63,7 @@ test('core.config.reads_file', () => {
     maxSteps: 9,
     heartbeatMs: 5000,
     autonomy: 3,
+    runEffort: 'thorough',
     budgets: { turnTokens: 9000, requestTimeoutMs: 60000 },
     unbekannt: 'wird ignoriert',
   })
@@ -69,6 +73,7 @@ test('core.config.reads_file', () => {
   eq(config.maxSteps, 9)
   eq(config.heartbeatMs, 5000)
   eq(config.autonomy, 3)
+  eq(config.runEffort, 'thorough')
   eq(config.budgets, { turnTokens: 9000, requestTimeoutMs: 60000 })
   eq(config.unbekannt, undefined)
   fs.rmSync(dir, { recursive: true, force: true })
@@ -122,6 +127,17 @@ test('core.config.invalid_autonomy_rejected', () => {
   eq(validateConfig({ autonomy: 1 }).autonomy, 1)
 })
 
+test('core.config.run_effort_validated', () => {
+  eq(CONFIG_DEFAULTS.runEffort, 'balanced')
+  eq(validateConfig({}).runEffort, 'balanced')
+  eq(validateConfig({ runEffort: ' AUTO ' }).runEffort, 'auto')
+  eq(validateConfig({ runEffort: 'quick' }).runEffort, 'quick')
+  eq(validateConfig({ runEffort: 'thorough' }).runEffort, 'thorough')
+  throws(() => validateConfig({ runEffort: 'turbo' }), /runEffort/)
+  throws(() => validateConfig({ runEffort: 3 }), /runEffort/)
+  throws(() => validateConfig({ runEffort: '' }), /runEffort/)
+})
+
 test('core.config.budget_validated', () => {
   throws(() => validateConfig({ budgets: { turnTokens: -1 } }), /turnTokens/)
   throws(() => validateConfig({ budgets: { requestTimeoutMs: 10 } }), /requestTimeoutMs/)
@@ -149,6 +165,7 @@ test('core.config.repo_config_active_keys_only', () => {
     'maxSteps',
     'port',
     'requestTimeoutMs',
+    'runEffort',
     'workers',
   ])
   ok(!('optimization' in raw))
@@ -161,6 +178,7 @@ test('core.config.repo_config_active_keys_only', () => {
     maxSteps: 6,
     heartbeatMs: 30000,
     autonomy: 2,
+    runEffort: 'auto',
     budgets: { turnTokens: 0, requestTimeoutMs: 120000 },
   })
 })

@@ -14,7 +14,7 @@ import { createStore } from './store.mjs'
 import { createWorkspace } from './workspace.mjs'
 import { MISSION_STAGES, advanceMission, initialMission, stageRole } from './missions.mjs'
 import { loadRolePrompt, listRoles, runTurn } from './turn.mjs'
-import { chainJobs, detectRepeatedFailure } from './loop-guard.mjs'
+import { createRunControl } from './run-control.mjs'
 import { RuntimeError } from './errors.mjs'
 import { applyTargetStatus, assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-target.mjs'
 import { createWorkspaceGateway } from './service-workspaces.mjs'
@@ -23,7 +23,6 @@ import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
 import { createKeyPool } from './key-pool.mjs'
 
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
-const MAX_GENERATIONS = 3
 const CONTINUABLE_EXITS = new Set([95, 96])
 
 export function createRuntime({
@@ -74,6 +73,7 @@ export function createRuntime({
     knownRoles: listRoles(roles),
   }
   const keyPool = createKeyPool()
+  const control = createRunControl({ config, env, clock, base: { maxSteps: settings.maxSteps, timeoutMs: settings.timeoutMs } })
   const evolutionHub = evolution ? createEvolutionHub({
     config: evolution === true ? {} : evolution, skillEngine: skills, llm: client, settings,
     providers: providerList, env, root: rootDir, getValues, now: clock, readContext, writeContext, keyPool,
@@ -172,23 +172,6 @@ export function createRuntime({
     return next
   }
 
-  // Gleiche Fehlersignatur in zwei Generationen beendet die Kette sichtbar;
-  // die Markierung liegt im bestehenden Ergebnis-JSON, kein neues Schema.
-  function stopRepeatedLoop(job, ctx) {
-    const stored = ctx.store.getJob(job.id)
-    if (!stored) return false
-    const detection = detectRepeatedFailure(chainJobs(ctx.store.listJobs(), job.id))
-    if (!detection.repeated) return false
-    const result = {
-      ...(stored.result && typeof stored.result === 'object' ? stored.result : {}),
-      loopGuard: { stopped: true, reason: detection.reason, evidence: detection.evidence },
-    }
-    ctx.store.finishJob(job.id, {
-      state: stored.state, exit: stored.exit, result, deliverable: stored.deliverable, now: clock(),
-    })
-    return true
-  }
-
   async function runNext({ workspace: workspaceId } = {}) {
     let ctx = null
     let job = null
@@ -203,13 +186,14 @@ export function createRuntime({
       job = ctx.store.claimNextJob({ now: clock() })
     }
     if (!job) return null
+    const effort = control.forJob({ store: ctx.store, job })
     const outcome = await runTurn({
       job, settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace,
       skillEngine: skills, llm: client, rolesDir: roles, now: clock,
-      evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool,
+      evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool, effort,
     })
-    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS
-    const loopStopped = continuable && stopRepeatedLoop(job, ctx)
+    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
+    const loopStopped = continuable && control.stopLoop({ store: ctx.store, job, effort })
     advanceForMission(job, outcome, ctx)
     const missionFailed = Boolean(job.missionId) && ctx.store.getMission(job.missionId)?.state === 'failed'
     if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)
@@ -276,6 +260,7 @@ export function createRuntime({
   const chat = createChatService({
     writeContext, settings, skills, client, roles, clock, nextJobId,
     evolutionFor: evolutionHub ? (ctx) => evolutionHub.get(ctx) : null, keyPool,
+    effortFor: ({ store, job }) => control.forJob({ store, job }),
   })
 
   return {
@@ -292,6 +277,11 @@ export function createRuntime({
     tick,
     applyDeliverable,
     applyStatus,
+    effortConfig: (input = {}) => control.config({ store: readContext(input?.workspace).store }),
+    setEffortMode: (input = {}) => {
+      const ctx = writeContext(input?.workspace)
+      return control.setMode({ store: ctx.store, mode: input?.mode, now: clock() })
+    },
     ...evolutionApi(evolutionHub),
     createThread: chat.createThread,
     postMessage: chat.postMessage,

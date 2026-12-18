@@ -3,6 +3,7 @@
   "host": "127.0.0.1",
   "workers": 3,
   "maxSteps": 6,
+  "runEffort": "auto",
   "heartbeatMs": 30000,
   "autonomy": 2,
   "requestTimeoutMs": 120000

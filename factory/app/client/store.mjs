@@ -3,6 +3,7 @@
 // Duplikate aendern nichts, Luecken erzwingen einen Resync statt zu raten.
 import { applyThreadEvent, normalizeThreads, listThreads as copyThreads, listThreadMessages as copyThreadMessages } from './threads.mjs'
 import { appendEventHistory, seedEvents, listEvents } from './leitstand.mjs'
+import { normalizeEffort } from './effort.mjs'
 
 const JOB_STATE_BY_EVENT = Object.freeze({
   'job.assigned': 'queued',
@@ -47,6 +48,7 @@ export function createUiState() {
     connected: false,
     needsResync: false,
     applyReady: true,
+    effort: null,
     jobs: {},
     order: [],
     missions: [],
@@ -150,6 +152,7 @@ export function applySnapshot(state, snapshot) {
     connected: Boolean(state?.connected),
     needsResync: false,
     applyReady,
+    effort: normalizeEffort(snapshot.effort),
     jobs,
     order,
     missions: buildMissions(snapshot.missions),

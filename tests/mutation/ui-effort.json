@@ -1,0 +1,88 @@
+{
+  "mutants": [
+    {
+      "id": "ui.effort.normalize_valid_returns_null",
+      "file": "factory/app/client/effort.mjs",
+      "find": "  if (!mode) return null",
+      "replace": "  if (mode) return null",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.source_label_swapped",
+      "file": "factory/app/client/effort.mjs",
+      "find": "  settings: 'Eigene Einstellung', env: 'Umgebung', config: 'Konfiguration', default: 'Standard',",
+      "replace": "  settings: 'Standard', env: 'Umgebung', config: 'Konfiguration', default: 'Standard',",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.timeout_format_wrong",
+      "file": "factory/app/client/effort.mjs",
+      "find": "  if (ms % 60000 === 0) return `${ms / 60000} min`",
+      "replace": "  if (ms % 60000 === 0) return `${ms / 1000} s`",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.validate_accepts_unknown",
+      "file": "factory/app/client/effort.mjs",
+      "find": "  if (!allowed.includes(id)) return `Modus unbekannt: ${id}`",
+      "replace": "  if (false) return `Modus unbekannt: ${id}`",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.save_ignores_error",
+      "file": "factory/app/client/effort.mjs",
+      "find": "  } catch (error) {\n    return { ok: false, error: effortErrorMessage(error) }\n  }",
+      "replace": "  } catch (error) {\n    return { ok: true, effort: null, message: 'ok' }\n  }",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.api_set_effort_drops_workspace",
+      "file": "factory/app/client/api.mjs",
+      "find": "      const body = { mode }\n      const ws = cleanWorkspace(workspace)\n      if (ws) body.workspace = ws\n      return request('/api/effort', { method: 'PUT', body })",
+      "replace": "      const body = { mode }\n      return request('/api/effort', { method: 'PUT', body })",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.api_get_evolution_wrong_path",
+      "file": "factory/app/client/api.mjs",
+      "find": "    getEvolution: (workspace) => request(withWorkspaceQuery('/api/evolution', workspace)),",
+      "replace": "    getEvolution: (workspace) => request(withWorkspaceQuery('/api/evolutions', workspace)),",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.store_snapshot_drops_effort",
+      "file": "factory/app/client/store.mjs",
+      "find": "    effort: normalizeEffort(snapshot.effort),",
+      "replace": "    effort: null,",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.leitstand_event_label_wrong",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  'evolution.routine.failed': 'Routine gescheitert',",
+      "replace": "  'evolution.routine.failed': 'Routine fehler',",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.leitstand_job_effort_steps_dropped",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "    steps: Number.isInteger(job?.result?.steps) ? job.result.steps : null,",
+      "replace": "    steps: null,",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.leitstand_loop_guard_reason_wrong",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  const reason = cleanText(guard.reason) || 'unbekannt'",
+      "replace": "  const reason = 'errors_repeat'",
+      "scope": "ui/effort.test.mjs"
+    },
+    {
+      "id": "ui.effort.leitstand_event_detail_drops_run",
+      "file": "factory/app/client/leitstand.mjs",
+      "find": "  const runId = cleanText(payload.runId)\n  if (runId) parts.push(runId)",
+      "replace": "  const runId = cleanText(payload.runId)\n  if (false) parts.push(runId)",
+      "scope": "ui/effort.test.mjs"
+    }
+  ]
+}

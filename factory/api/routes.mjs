@@ -8,6 +8,7 @@ import { handleThreads, threadsView } from './threads.mjs'
 import { agentsOf, decodeSegment, deliverablesOf, jobInput, runtimeErrorToHttp, withApplied } from './route-helpers.mjs'
 import { handleWorkspaces, hasWorkspaceRouter, parseBodyWorkspace, resolveWorkspaceContext, tagWorkspace, workspaceParam } from './workspaces.mjs'
 import { handleEvolution } from './evolution.mjs'
+import { handleEffort } from './effort.mjs'
 
 export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
@@ -132,6 +133,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
         threads: tag(threads, ctx.id),
         deliverables: deliverablesOf(jobs),
         progression: ctx.store.listSkillProgress(),
+        effort: typeof runtime.effortConfig === 'function' ? runtime.effortConfig({ workspace: ctx.id }) : null,
         apply: { ready: Boolean(runtime.applyStatus?.({ workspace: ctx.id })?.ready) },
       }
       if (multi) body.workspace = ctx.id
@@ -208,6 +210,10 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     }
     if (resource === 'evolution' && parts.length >= 2 && parts.length <= 4) {
       await handleEvolution({ req, res, url, runtime, ctxFor, id, sub })
+      return
+    }
+    if (resource === 'effort' && parts.length >= 2 && parts.length <= 4) {
+      await handleEffort({ req, res, url, runtime, ctxFor, id, sub })
       return
     }
     if (extra !== undefined && resource !== undefined) throw new HttpError(404, 'nicht gefunden', 'not_found')

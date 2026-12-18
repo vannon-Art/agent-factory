@@ -1,0 +1,95 @@
+{
+  "mutants": [
+    {
+      "id": "ui.evolution.default_model_not_added",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  if (defaultModel && !models.includes(defaultModel)) models.unshift(defaultModel)",
+      "replace": "  if (false) models.unshift(defaultModel)",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.model_options_empty",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  const provider = providerOptions(config).find((entry) => entry.id === clean(providerId))\n  return provider ? provider.models.slice() : []",
+      "replace": "  const provider = providerOptions(config).find((entry) => entry.id === clean(providerId))\n  return []",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.initial_selection_ignores_current",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  const wanted = clean(config?.providerId)",
+      "replace": "  const wanted = ''",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.validate_unknown_model_allowed",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  if (!provider.models.includes(cleanModel)) {",
+      "replace": "  if (false) {",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.status_failed_wrong",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  if (key === 'failed') return 'Gescheitert'",
+      "replace": "  if (key === 'failed') return 'Fertig'",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.source_settings_wrong",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  if (key === 'settings') return 'Gespeichert'",
+      "replace": "  if (key === 'settings') return 'Standard'",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.timestamp_negative_not_empty",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  if (!Number.isInteger(value) || value < 0) return ''",
+      "replace": "  if (!Number.isInteger(value)) return ''",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.error_disabled_generic",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  if (code === 'evolution_disabled') return 'Die Evolution-Routine ist in dieser Runtime nicht aktiv.'",
+      "replace": "  if (false) return 'Die Evolution-Routine ist in dieser Runtime nicht aktiv.'",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.normalize_keeps_raw_config",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "    config: cleanConfig(source.config),",
+      "replace": "    config: { ...cleanConfig(source.config), raw: source.config },",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.phase_summary_drops_anomalies",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  if (Array.isArray(run.phase1?.anomalies) && run.phase1.anomalies.length > 0) {",
+      "replace": "  if (false) {",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.provider_badges_always_free",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "  const badges = [provider.free ? 'frei' : 'kostenpflichtig']",
+      "replace": "  const badges = ['frei']",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.note_summary_raw_json",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "      if (parts.length) return parts.join(' · ')",
+      "replace": "      if (false) return parts.join(' · ')",
+      "scope": "ui/evolution.test.mjs"
+    },
+    {
+      "id": "ui.evolution.counts_ignore_notes",
+      "file": "factory/app/client/evolution.mjs",
+      "find": "    notes: asArray(source.notes).length,",
+      "replace": "    notes: 0,",
+      "scope": "ui/evolution.test.mjs"
+    }
+  ]
+}

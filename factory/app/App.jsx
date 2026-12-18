@@ -14,6 +14,9 @@ import { SideRail } from './SideRail.jsx'
 import { GameStage } from './GameStage.jsx'
 import { EventStream } from './EventStream.jsx'
 import { StageDetail } from './StageDetail.jsx'
+import { EffortPanel } from './EffortPanel.jsx'
+import { EvolutionView } from './EvolutionView.jsx'
+import { saveEffort } from './client/effort.mjs'
 import './chat.css'
 
 const TOKEN_KEY = 'factory.token'
@@ -41,6 +44,8 @@ export default function App() {
   const [missionFeedback, setMissionFeedback] = useState(null)
   const [chatBusy, setChatBusy] = useState(false)
   const [chatFeedback, setChatFeedback] = useState(null)
+  const [effortBusy, setEffortBusy] = useState(false)
+  const [effortFeedback, setEffortFeedback] = useState(null)
   const [activeThreadId, setActiveThreadId] = useState('')
   const [selectedRole, setSelectedRole] = useState('')
   const [workspaces, setWorkspaces] = useState([])
@@ -145,7 +150,7 @@ export default function App() {
   function handleWorkspaceChange(nextId) {
     if (!nextId || nextId === workspaceId) return
     snapshotGuard.current.begin()
-    setNotice(''); setFeedback({}); setMissionFeedback(null); setChatFeedback(null)
+    setNotice(''); setFeedback({}); setMissionFeedback(null); setChatFeedback(null); setEffortFeedback(null)
     setActiveThreadId(''); setSelectedRole('')
     commit(createUiState())
     setWorkspaceId(nextId)
@@ -213,6 +218,18 @@ export default function App() {
   const handleCreateThread = (input) => runChat('thread', '', input)
   const handleSendMessage = (threadId, rawText) => runChat('message', threadId, rawText)
 
+  async function handleEffortChange(mode) {
+    if (effortBusy) return
+    setEffortBusy(true); setEffortFeedback(null)
+    try {
+      const result = await saveEffort(api, { mode, workspace: workspaceId })
+      if (!result.ok) { setEffortFeedback({ kind: 'error', text: result.error }); return result }
+      commit({ ...stateRef.current, effort: result.effort })
+      setEffortFeedback({ kind: 'success', text: result.message })
+      return result
+    } finally { setEffortBusy(false) }
+  }
+
   async function handleApply(id) {
     setApplying(id)
     try {
@@ -243,6 +260,7 @@ export default function App() {
         <main className="stage-column">
           <GameStage jobs={jobs} threads={threads} activeThreadId={activeThreadId}
             lastEvent={state.lastEvent} onSelectRole={setSelectedRole} />
+          <EffortPanel effort={state.effort} busy={effortBusy} feedback={effortFeedback} onChange={handleEffortChange} />
           <section className="workspace-pane" data-pane={tab}>
             {tab === 'chat' ? (
               <ChatView threads={threads} activeThreadId={activeThreadId}
@@ -259,6 +277,7 @@ export default function App() {
               <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
                 applyReady={state.applyReady} />
             ) : null}
+            {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
           </section>
         </main>
         <aside className="monitor-rail" aria-label="Monitor">

@@ -23,6 +23,12 @@ const EVENT_LABELS = Object.freeze({
   'delivery.applied': 'Lieferung angewendet',
   'thread.created': 'Thread eroeffnet',
   'thread.message': 'Nachricht',
+  'evolution.routine.queued': 'Routine eingereiht',
+  'evolution.routine.completed': 'Routine abgeschlossen',
+  'evolution.routine.failed': 'Routine gescheitert',
+  'evolution.block.generated': 'Baustein erzeugt',
+  'evolution.intent.updated': 'Intent aktualisiert',
+  'evolution.model.changed': 'Routine-Modell geaendert',
 })
 
 function toEvent(raw) {
@@ -150,6 +156,20 @@ export function eventDetail(event) {
   if (skillId) parts.push(skillId)
   if (Number.isInteger(payload.level)) parts.push(`Level ${payload.level}`)
   if (Number.isInteger(payload.xp)) parts.push(`${payload.xp} XP`)
+  const runId = cleanText(payload.runId)
+  if (runId) parts.push(runId)
+  const triggerJobId = cleanText(payload.triggerJobId)
+  if (triggerJobId) parts.push(`Job ${triggerJobId}`)
+  const status = cleanText(payload.status)
+  if (status) parts.push(status)
+  const code = cleanText(payload.code)
+  if (code) parts.push(code)
+  const kind = cleanText(payload.kind)
+  if (kind) parts.push(kind)
+  const blockId = cleanText(payload.blockId)
+  if (blockId) parts.push(blockId)
+  const intentId = cleanText(payload.intentId)
+  if (intentId) parts.push(intentId)
   return parts.join(' · ')
 }
 
@@ -169,4 +189,58 @@ export function latestJobForRole(jobs, role) {
     if (isRecord(job) && cleanText(job.role) === wanted) latest = job
   }
   return latest
+}
+
+const LOOP_GUARD_LABELS = Object.freeze({
+  errors_repeat: 'Wiederholte Fehler',
+  open_tasks_repeat: 'Wiederholte offene Aufgaben',
+  too_many_steps: 'Zu viele Schritte',
+  step_budget_exceeded: 'Schrittbudget erschoepft',
+})
+
+// Laufdauer-Daten eines Jobs: nur echte Werte aus job.result.effort/steps.
+export function jobEffort(job) {
+  const effort = isRecord(job?.result?.effort) ? job.result.effort : null
+  if (!effort) return null
+  const profile = cleanText(effort.profile)
+  const mode = cleanText(effort.mode)
+  if (!profile && !mode) return null
+  return {
+    mode: mode || null,
+    profile: profile || null,
+    label: cleanText(effort.label) || profile || mode || 'unbekannt',
+    size: cleanText(effort.size) || null,
+    score: Number.isInteger(effort.score) ? effort.score : null,
+    maxSteps: Number.isInteger(effort.maxSteps) ? effort.maxSteps : null,
+    maxGenerations: Number.isInteger(effort.maxGenerations) ? effort.maxGenerations : null,
+    chainSteps: Number.isInteger(effort.chainSteps) ? effort.chainSteps : null,
+    timeoutMs: Number.isInteger(effort.timeoutMs) ? effort.timeoutMs : null,
+    inheritedFrom: cleanText(effort.inheritedFrom) || null,
+    steps: Number.isInteger(job?.result?.steps) ? job.result.steps : null,
+  }
+}
+
+export function effortSummary(job) {
+  const effort = jobEffort(job)
+  if (!effort) return ''
+  const parts = [effort.label]
+  if (effort.mode === 'auto' && effort.size) parts.push(`Auto/${effort.size}`)
+  if (effort.maxSteps !== null) parts.push(`${effort.maxSteps} Schritte`)
+  if (effort.maxGenerations !== null) parts.push(`${effort.maxGenerations} Gen.`)
+  if (effort.steps !== null) parts.push(`${effort.steps} genutzt`)
+  return parts.join(' · ')
+}
+
+export function loopGuardSummary(job) {
+  const guard = isRecord(job?.result?.loopGuard) ? job.result.loopGuard : null
+  if (!guard || guard.stopped !== true) return null
+  const reason = cleanText(guard.reason) || 'unbekannt'
+  return {
+    stopped: true,
+    reason,
+    label: LOOP_GUARD_LABELS[reason] || reason,
+    evidence: Array.isArray(guard.evidence) ? guard.evidence.map(cleanText).filter(Boolean) : [],
+    usedSteps: Number.isInteger(guard.usedSteps) ? guard.usedSteps : null,
+    budget: Number.isInteger(guard.budget) ? guard.budget : null,
+  }
 }

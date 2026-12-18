@@ -1,0 +1,137 @@
+{
+  "mutants": [
+    {
+      "id": "effort.quick_steps_not_halved",
+      "file": "factory/runtime/effort.mjs",
+      "find": "    const maxSteps = Math.max(1, Math.ceil(baseSteps * 0.5))",
+      "replace": "    const maxSteps = baseSteps",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.quick_chain_generations",
+      "file": "factory/runtime/effort.mjs",
+      "find": "      profile, maxSteps, maxGenerations: 1,",
+      "replace": "      profile, maxSteps, maxGenerations: 3,",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.auto_always_thorough",
+      "file": "factory/runtime/effort.mjs",
+      "find": "  const profile = size === 'small' ? 'quick' : (size === 'medium' ? 'balanced' : 'thorough')",
+      "replace": "  const profile = 'thorough'",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.auto_small_threshold_off",
+      "file": "factory/runtime/effort.mjs",
+      "find": "const SMALL_MAX = 3",
+      "replace": "const SMALL_MAX = 100",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.role_weight_ignored",
+      "file": "factory/runtime/effort.mjs",
+      "find": "  const roleWeight = ROLE_WEIGHTS[cleanText(role).toLowerCase()] ?? 0",
+      "replace": "  const roleWeight = 0",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.path_refs_ignored",
+      "file": "factory/runtime/effort.mjs",
+      "find": "    + Math.min(4, pathRefs)",
+      "replace": "    + 0",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.manual_source_wrong",
+      "file": "factory/runtime/effort.mjs",
+      "find": "    source: 'manual',",
+      "replace": "    source: 'auto',",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.unknown_mode_accepted",
+      "file": "factory/runtime/effort.mjs",
+      "find": "  if (!raw || !EFFORT_MODES.includes(raw)) {",
+      "replace": "  if (!raw) {",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.inheritance_skipped",
+      "file": "factory/runtime/run-control.mjs",
+      "find": "      if (inherited) return inherited",
+      "replace": "      if (false) return inherited",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.step_budget_disabled",
+      "file": "factory/runtime/run-control.mjs",
+      "find": "      if (usedSteps >= effort.chainSteps) {",
+      "replace": "      if (false) {",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.settings_ignored",
+      "file": "factory/runtime/run-control.mjs",
+      "find": "    if (clean(stored)) return { mode: normalizeEffortMode(stored, { fallback: null }), source: 'settings' }",
+      "replace": "    if (false) return { mode: normalizeEffortMode(stored, { fallback: null }), source: 'settings' }",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.env_precedence_lost",
+      "file": "factory/runtime/run-control.mjs",
+      "find": "  const fallbackMode = envMode || configMode || 'balanced'",
+      "replace": "  const fallbackMode = configMode || envMode || 'balanced'",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.loop_stop_reports_false",
+      "file": "factory/runtime/run-control.mjs",
+      "find": "    return true\n  }\n\n  return { config: configFor, setMode, forJob, stopLoop }",
+      "replace": "    return false\n  }\n\n  return { config: configFor, setMode, forJob, stopLoop }",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.too_many_steps_reason_lost",
+      "file": "factory/runtime/loop-guard.mjs",
+      "find": "  const found = repeatedEntry(byStepLimit, 'too_many_steps')",
+      "replace": "  const found = repeatedEntry(byErrors, 'errors_repeat')",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.service_generation_cap_ignored",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations",
+      "replace": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < 10",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.service_loop_guard_bypassed",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const loopStopped = continuable && control.stopLoop({ store: ctx.store, job, effort })",
+      "replace": "    const loopStopped = false",
+      "scope": "runtime/effort.test.mjs"
+    },
+    {
+      "id": "effort.api_snapshot_missing",
+      "file": "factory/api/routes.mjs",
+      "find": "        effort: typeof runtime.effortConfig === 'function' ? runtime.effortConfig({ workspace: ctx.id }) : null,",
+      "replace": "        effort: null,",
+      "scope": "api/effort.test.mjs"
+    },
+    {
+      "id": "effort.api_subpath_not_rejected",
+      "file": "factory/api/effort.mjs",
+      "find": "  if (id !== undefined || sub !== undefined) {\n    throw new HttpError(404, 'nicht gefunden', 'not_found')\n  }",
+      "replace": "  if (false) {\n    throw new HttpError(404, 'nicht gefunden', 'not_found')\n  }",
+      "scope": "api/effort.test.mjs"
+    },
+    {
+      "id": "effort.api_get_ignores_workspace",
+      "file": "factory/api/effort.mjs",
+      "find": "    const ctx = ctxFor(workspaceParam(url))",
+      "replace": "    const ctx = ctxFor(undefined)",
+      "scope": "api/effort.test.mjs"
+    }
+  ]
+}

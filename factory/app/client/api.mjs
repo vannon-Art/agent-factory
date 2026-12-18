@@ -65,6 +65,20 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
     },
     applyDeliverable: (id) => request(`/api/deliverables/${encodeURIComponent(id)}/apply`, { method: 'POST' }),
     getEvents: (after = 0, workspace) => request(withWorkspaceQuery(`/api/events?after=${encodeURIComponent(after)}`, workspace)),
+    getEvolution: (workspace) => request(withWorkspaceQuery('/api/evolution', workspace)),
+    setEvolutionModel: ({ providerId, model, workspace } = {}) => {
+      const body = { providerId, model }
+      const ws = cleanWorkspace(workspace)
+      if (ws) body.workspace = ws
+      return request('/api/evolution/model', { method: 'PUT', body })
+    },
+    getEffort: (workspace) => request(withWorkspaceQuery('/api/effort', workspace)),
+    setEffort: ({ mode, workspace } = {}) => {
+      const body = { mode }
+      const ws = cleanWorkspace(workspace)
+      if (ws) body.workspace = ws
+      return request('/api/effort', { method: 'PUT', body })
+    },
     listWorkspaces: () => request('/api/workspaces'),
     createMission: async (input) => {
       const goal = typeof input === 'string' ? input : input?.goal

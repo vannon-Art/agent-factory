@@ -24,7 +24,7 @@ function failJob(ctx, jobId, message, now) {
 }
 
 export function createChatService({
-  writeContext, settings, skills, client, roles, clock, nextJobId, evolutionFor = null, keyPool = null,
+  writeContext, settings, skills, client, roles, clock, nextJobId, evolutionFor = null, keyPool = null, effortFor = null,
 } = {}) {
   function createThread({ title, role, workspace } = {}) {
     loadRolePrompt(role, roles)
@@ -71,6 +71,7 @@ export function createChatService({
       failJob(ctx, job.id, `Chat-Job nicht beanspruchbar: ${job.id}`, clock)
     } else {
       try {
+        const effort = typeof effortFor === 'function' ? effortFor({ store: ctx.store, job: claimed }) : null
         await runTurn({
           job: claimed,
           settings,
@@ -84,6 +85,7 @@ export function createChatService({
           history,
           evolution,
           keyPool,
+          effort,
         })
       } catch (error) {
         const stored = ctx.store.getJob(job.id)

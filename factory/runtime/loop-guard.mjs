@@ -29,6 +29,14 @@ function normalizeError(result) {
   return `${String(result?.code ?? '').trim()}|${message}`
 }
 
+// Zwei Generationen, die beide am Schrittlimit scheitern, sind kein neuer
+// Fehler, sondern eine Schleife, die zu viele Schritte braucht.
+function normalizeStepLimit(result) {
+  if (!result || result.code !== 'contract_invalid') return null
+  const message = String(result.error ?? '').trim()
+  return /^Kein Ergebnisvertrag nach \d+ Schritten/.test(message) ? message : null
+}
+
 export function failureSignature(job) {
   const result = job?.result
   if (!result || typeof result !== 'object') return null
@@ -80,13 +88,16 @@ export function detectRepeatedFailure(jobs = []) {
   const byErrors = new Map()
   const byTasks = new Map()
   const byError = new Map()
+  const byStepLimit = new Map()
   for (const job of list) {
     if (!job || !job.result || typeof job.result !== 'object') continue
     collect(byErrors, (entry) => normalizeErrors(entry.result), job)
     collect(byTasks, (entry) => normalizeOpenTasks(entry.result), job)
     collect(byError, (entry) => normalizeError(entry.result), job)
+    collect(byStepLimit, (entry) => normalizeStepLimit(entry.result), job)
   }
-  const found = repeatedEntry(byErrors, 'errors_repeat')
+  const found = repeatedEntry(byStepLimit, 'too_many_steps')
+    ?? repeatedEntry(byErrors, 'errors_repeat')
     ?? repeatedEntry(byTasks, 'open_tasks_repeat')
     ?? repeatedEntry(byError, 'errors_repeat')
   return found ?? { repeated: false, reason: null, signature: null, evidence: [] }

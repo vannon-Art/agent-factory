@@ -119,11 +119,12 @@ function finish(ctx, { state, exit, result = null, deliverable = null }) {
 }
 
 function fail(ctx, exit, code, message) {
-  const result = { error: message, code }
+  const result = { error: message, code, steps: ctx.steps || 0 }
   if (ctx.provider) {
     result.provider = ctx.provider
     result.attempts = ctx.attempts || []
   }
+  if (ctx.effort) result.effort = ctx.effort
   return finish(ctx, { state: 'failed', exit, result })
 }
 
@@ -155,7 +156,7 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
     } catch (error) {
       return finish(ctx, {
         state: 'failed', exit: EXIT.runtimeError,
-        result: { contract, skillFindings, error: error?.message || String(error), code: 'delivery_failed', provider: ctx.provider, attempts: ctx.attempts || [] },
+        result: { contract, skillFindings, error: error?.message || String(error), code: 'delivery_failed', provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.effort ? { effort: ctx.effort } : {}) },
       })
     }
     eventLog.append({ type: 'delivery.created', jobId: job.id, payload: { deliveryId: deliverable.id, status: deliverable.status } })
@@ -179,16 +180,16 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   const state = outcomeState(effectiveStatus)
   return finish(ctx, {
     state, exit: exitCodeForStatus(effectiveStatus),
-    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [], ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}) }, deliverable,
+    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}) }, deliverable,
   })
 }
 
-export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [], evolution = null, keyPool = null } = {}) {
+export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [], evolution = null, keyPool = null, effort = null } = {}) {
   if (!job || !store || !eventLog || !workspace || !skillEngine || !llm) {
     throw new RuntimeError('runtime_error', 'runTurn: Pflichtteile fehlen')
   }
   const clock = typeof now === 'function' ? now : () => now
-  const ctx = { store, eventLog, job, skillEngine, now: clock }
+  const ctx = { store, eventLog, job, skillEngine, now: clock, steps: 0, effort }
   eventLog.append({ type: 'job.started', jobId: job.id, payload: { state: 'running' } })
   const resolvedRoles = rolesDir || DEFAULT_ROLES_DIR
   let rolePrompt
@@ -230,8 +231,8 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   let contract
   try {
     const content = await runWithRoutes({
-      llm, routes, tools, messages, maxSteps: settings.maxSteps ?? 6,
-      timeoutMs: settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx, keyPool,
+      llm, routes, tools, messages, maxSteps: effort?.maxSteps ?? settings.maxSteps ?? 6,
+      timeoutMs: effort?.timeoutMs ?? settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx, keyPool,
     })
     contract = extractContract(content)
     if (!contract) throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
@@ -244,7 +245,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   if (!check.ok) {
     return finish(ctx, {
       state: 'failed', exit: EXIT.contractInvalid,
-      result: { contract, errors: check.errors, skillFindings: [], provider: ctx.provider, attempts: ctx.attempts || [], ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}) },
+      result: { contract, errors: check.errors, skillFindings: [], provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}) },
     })
   }
   return finishWithContract(ctx, { contract, selected, baseline, workspace })

@@ -129,8 +129,8 @@
     {
       "id": "runtime.service.continuation_one_too_many",
       "file": "factory/runtime/service.mjs",
-      "find": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < MAX_GENERATIONS",
-      "replace": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= MAX_GENERATIONS",
+      "find": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations",
+      "replace": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= effort.maxGenerations",
       "scope": "runtime"
     },
     {
