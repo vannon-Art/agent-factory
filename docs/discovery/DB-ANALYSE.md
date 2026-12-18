@@ -78,6 +78,6 @@ Klassifikation je Zeile genau eine der vier Pflichtklassen: **migriert** = Daten
 2. **P1 Atomarität/Idempotenz:** Job-Insert + Event-Append nicht transaktional, Event-Log ohne Outbox/Dedupe; doppelte Wirkung bei Retry/Fortsetzung; XP ohne `source_key`.
 3. **P1 Schema-Zukunft:** `applyStoreSchema` nicht transaktional, keine ALTER-Migration; Schema v4 braucht echte Migration + v0–v3-Tests.
 4. **P1 DB-Reduktion:** über 60 Tabellen aus main/Original fehlen; kein Importpfad.
-5. **P2 Testplattform:** Windows-Lauf des Schema-Tests: `runtime.store_schema.future_version_rejected` scheitert an `EPERM` beim Temp-Cleanup (kein Schemafehler, aber roter Test); Linux-Doku 781/781 ist hier nicht neu verifiziert.
+5. **P2 Testplattform:** Windows-Lauf des Schema-Tests: `runtime.store_schema.future_version_rejected` scheitert an `EPERM` beim Temp-Cleanup (kein Schemafehler, aber roter Test); der saubere Windows-Lauf ergibt 71 Dateien/781 Fälle: 778 grün, 3 rot, 0 Timeouts, der Windows-Mutationslauf ist ungültig (Baseline `core`/`runtime` rot, 0 Mutanten); die historische Linux-Doku 781/781 grün ist auf Windows nicht bestätigt.
 
 **Entscheidung:** Keine Tabelle/Spalte wird in Phase 1 verändert. Schema v4 mit Lease/Recovery/Outbox/Ledger/Grants ist der erste Bau-Slice nach Freigabe von Phase 2; UI-Zähler ohne Wirkung werden im Backlog als „fehlt“ geführt.

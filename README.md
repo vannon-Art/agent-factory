@@ -41,7 +41,7 @@
 
 ## Die Bühne
 
-Bilder aus dem laufenden Leitstand der Baseline `5e6951a`, aufgenommen am 18.12.2026 in 1440×900 und 390×844 gegen die lokale Preview-URL. Keine Retusche, keine erfundenen Zahlen: Die Datenbank ist die des Discovery-Laufs (lokaler Preview-Seed des Default-Workspace: 3 Jobs, 1 Mission, 1 Thread, 19 Events, 2 Prompt-/2 Skill-Blöcke — echte Zeilen aus SQLite und `events.jsonl`, keine Mock-Daten; Hinweis zum WIP-Seed-Feld in [docs/screenshots/discovery/README.md](docs/screenshots/discovery/README.md)).
+Bilder aus dem laufenden Leitstand der Code-Baseline `5e6951a`, aufgenommen am 18.12.2026 in 1440×900 und 390×844 gegen die lokale Preview-URL. Keine Retusche: Die Werte kommen aus dem lokalen Preview-Seed des Default-Workspace (3 Jobs, 1 Mission, 1 Thread, 19 Events, 2 Prompt-/2 Skill-Blöcke — echte Zeilen aus SQLite und `events.jsonl`, nicht in der UI hartkodiert; Seed-Hinweis in [docs/screenshots/discovery/README.md](docs/screenshots/discovery/README.md)).
 
 ![Leitstand 1440: TopBar-KPIs, fünf Tabs, Bühne mit fünf Figuren und Ereignisstrom](docs/screenshots/discovery/01-leitstand-1440.png)
 *Der Leitstand: KPIs, fünf Tabs, die Bühne mit fünf Figuren und der Ereignisstrom mit echten Jobs und Events.*
@@ -114,13 +114,13 @@ Fünf Figuren tragen die Fläche, 35 Rollen tragen die Arbeit. Die Figuren sind 
 </tr>
 </table>
 
-Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen im Chat reichen von `orchestrator` bis `git-integrator` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge.
+Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen im Chat reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge.
 
 ## Was die Routine lernt
 
 Nach jedem Projekt- und Chat-Turn wird die zweiphasige Evolutionsroutine eingereiht. **Phase 1** liest ein kompaktes Dossier aus Jobs, Missionen, Threads, Events, Blöcken und Notizen — keine Keys — und formuliert einen Auftrag. **Phase 2** bekommt einen neuen Kontext mit nur diesem Auftrag und dem Inventar, nicht das Dossier, und liefert getrennte Prompt- und Skill-Blöcke sowie Intents. Erst nach vollständiger Validierung wird geschrieben; ein Fehler endet sichtbar als `failed`-Lauf mit Event.
 
-Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blöcke, zwei Skill-Blöcke, einen Intent und eine Notiz. Die Modellwahl ist persistent (`runtime_settings` schlägt Env, dann Auto-Pool). Was noch fehlt: eine Evolution-Ansicht im Leitstand, Gewichts-Historie, Rollback und ein Ledger, das XP idempotent macht. Die sechs `evolution.*`-Events stehen heute roh im Ereignisstrom.
+Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blöcke, zwei Skill-Blöcke, einen Intent und eine Notiz. Die Modellwahl liegt in `runtime_settings` (schlägt Env, dann Auto-Pool). Was noch fehlt: eine Evolution-Ansicht im Leitstand, Gewichts-Historie, Rollback und ein Ledger, das XP idempotent macht. Die sechs `evolution.*`-Events stehen heute roh im Ereignisstrom.
 
 ## Graph, Chat und der Ereignisstrom
 
@@ -142,7 +142,7 @@ Weil ein Chat mit Rollenbeschreibung noch keine Runtime ist. Er vergisst, welche
 
 ### Und woher weiß ich, dass das stimmt?
 
-Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe und Dateien: Der [Discovery-Bericht](docs/discovery/PHASE1_BERICHT.md) nennt Windows-Testzahlen, Timeouts und den ungültigen Windows-Mutationslauf beim Namen; die [Architektur](docs/ARCHITEKTUR.md) und das [Testgate](docs/TESTGATE.md) halten Pfade und Kommandos fest. Der Migrationsanker über 1035 Originalpfade ist grün. Was offen ist, steht als P0/P1/P2 im [Backlog](docs/discovery/BACKLOG.md). „Fertig“ bleibt ein Status, der Beweis ist eine andere Datei.
+Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe und Dateien: Der [Discovery-Bericht](docs/discovery/PHASE1_BERICHT.md) nennt Windows-Testzahlen (71 Dateien, 781 Fälle: 778 grün, 3 rot) und den ungültigen Windows-Mutationslauf beim Namen; die [Architektur](docs/ARCHITEKTUR.md) und das [Testgate](docs/TESTGATE.md) halten Pfade und Kommandos fest. Der Migrationsanker über 1035 Originalpfade ist grün. Was offen ist, steht als P0/P1/P2 im [Backlog](docs/discovery/BACKLOG.md). „Fertig“ bleibt ein Status, der Beweis ist eine andere Datei.
 
 <p align="center"><img src="docs/banners/beweis.jpg" alt="Ein Roboter-Inspektor prüft gestempelte Papiere mit der Lupe; Beleg statt Behauptung" width="100%"></p>
 
@@ -152,7 +152,7 @@ Meistens eine der drei langweiligen Sachen: Node ist älter als 24.15, die Abhä
 
 ### Warum gibt es keinen CI-Lauf?
 
-Es gibt einen Workflow (`.github/workflows/ci.yml`: Tests, Migrationsregister, LOC-Cap, Mutationen, UI-Build), aber für diesen Stand ist kein CI-Lauf beobachtet. Ein grüner Haken auf fremden Servern wäre auch nur ein Status; der lokale Lauf ist der Nachweis. Auf diesem Windows-Rechner ist der Testlauf nicht grün: 751 von 754 gezählten Fällen bestanden, drei Pfad-/Temp-Fehler und drei Timeout-Dateien. Das ist eine Plattformlücke im Backlog, kein stiller grüner Haken.
+Es gibt einen Workflow (`.github/workflows/ci.yml`: Tests, Migrationsregister, LOC-Cap, Mutationen, UI-Build), aber für diesen Stand ist kein CI-Lauf beobachtet. Ein grüner Haken auf fremden Servern wäre auch nur ein Status; der lokale Lauf ist der Nachweis. Auf diesem Windows-Rechner ist der Testlauf nicht grün: 778 von 781 Fällen bestanden, drei Pfad-/Temp-Fehler, keine Timeouts. Das ist eine Plattformlücke im Backlog, kein stiller grüner Haken.
 
 ### Kann ich das im Team betreiben?
 
