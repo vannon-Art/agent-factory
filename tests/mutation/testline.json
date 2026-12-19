@@ -85,6 +85,13 @@
       "scope": "devtools/gates.test.mjs"
     },
     {
+      "id": "testline.ci.cache_hidden_files_skipped",
+      "file": ".github/workflows/ci.yml",
+      "find": "          include-hidden-files: true",
+      "replace": "          include-hidden-files: false",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
       "id": "testline.gate.local_not_changed",
       "file": "package.json",
       "find": "    \"gate\": \"npm run test:changed && npm run gate:migration",

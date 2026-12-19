@@ -129,6 +129,7 @@ test('devtools.ci.cache_after_full_green', () => {
   includes(ci, "needs.aggregate.result == 'success'")
   includes(ci, 'node devtools/gates/message-gate.mjs --file /tmp/cache-message.txt')
   includes(ci, 'FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json')
+  includes(ci, 'include-hidden-files: true')
   includes(ci, "github.event_name == 'push' && github.ref == 'refs/heads/sammel'")
   ok(/\n  mutation:\n[\s\S]*?\n    needs: quick\n/.test(ci), 'Mutation muss auf die schnelle Linie warten')
   const pkg = JSON.parse(read('package.json'))

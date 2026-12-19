@@ -49,6 +49,7 @@ jobs:
           name: test-cache-${{ matrix.os }}
           path: tests/.cache
           if-no-files-found: ignore
+          include-hidden-files: true
       - name: Migrationsregister
         run: npm run gate:migration
       - name: LOC-Cap

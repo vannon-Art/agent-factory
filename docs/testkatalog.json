@@ -5,12 +5,12 @@
     "cases": 1051,
     "required": 1027,
     "manifests": 48,
-    "mutants": 773,
+    "mutants": 774,
     "scopes": 73,
     "productFiles": 138,
     "productLines": 18816,
     "toolFiles": 145,
-    "toolLines": 26640,
+    "toolLines": 26641,
     "legacyFiles": 0,
     "reachable": 100,
     "exempt": 38
@@ -3481,7 +3481,7 @@
     },
     {
       "manifest": "testline.json",
-      "mutants": 24,
+      "mutants": 25,
       "scopes": [
         "devtools/affected-tests.test.mjs",
         "devtools/failure-index.test.mjs",
