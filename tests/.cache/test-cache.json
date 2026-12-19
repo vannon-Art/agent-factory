@@ -1007,7 +1007,7 @@
       }
     },
     "linux-x64-24:tests/core/paths.test.mjs": {
-      "fingerprint": "ce03e9b1620b8b7caa2e780092a6f4e100a993749e5656d63332d5c73ab9725e",
+      "fingerprint": "0d59185ca7dde35464961281b519c919c88cd4ee7a5161dc07d5469e69baa58f",
       "result": {
         "file": "core/paths.test.mjs",
         "displayFile": "tests/core/paths.test.mjs",
@@ -1396,7 +1396,7 @@
       }
     },
     "linux-x64-24:tests/devtools/affected-tests.test.mjs": {
-      "fingerprint": "139c7feee5fb96c179de6b2e297e1dc344949a3229b6cd72112853fb71c52e2d",
+      "fingerprint": "271d6751dd8042c295e154573ab67f735f9401a8d62d6b56fdb0ad894c81ade3",
       "result": {
         "file": "devtools/affected-tests.test.mjs",
         "displayFile": "tests/devtools/affected-tests.test.mjs",
@@ -1739,7 +1739,7 @@
       }
     },
     "linux-x64-24:tests/devtools/mutation-gate.test.mjs": {
-      "fingerprint": "799d5c6acb6c1997fd41c22b7d80c813bb9403d3c224fd815bd278d3fd571cfa",
+      "fingerprint": "e79fab0f038e80fb5eedfdc1841c5b245c13b806c28770be09ad91a324fcb112",
       "result": {
         "file": "devtools/mutation-gate.test.mjs",
         "displayFile": "tests/devtools/mutation-gate.test.mjs",
@@ -1881,7 +1881,7 @@
       }
     },
     "linux-x64-24:tests/devtools/test-cache.test.mjs": {
-      "fingerprint": "65aeb19f9ec9f75832e67e703c902833b19f682cd810e1922229211f1e7acef7",
+      "fingerprint": "e41286fcf955678bc1931203b334d9a8d8c5f51ebcbd724c31f04f6984639c96",
       "result": {
         "file": "devtools/test-cache.test.mjs",
         "displayFile": "tests/devtools/test-cache.test.mjs",
@@ -2069,7 +2069,7 @@
       }
     },
     "linux-x64-24:tests/devtools/test-catalog.test.mjs": {
-      "fingerprint": "9a1c78d57cbaba4599c7b80040363f91b047698210c4f58355e53ff862969c41",
+      "fingerprint": "c5a998df82f6ceec991e912fff584e05f9c0a4f06e7ad66e0f5aa4ff9c5c2441",
       "result": {
         "file": "devtools/test-catalog.test.mjs",
         "displayFile": "tests/devtools/test-catalog.test.mjs",
@@ -4253,7 +4253,7 @@
       }
     },
     "linux-x64-24:tests/ui/assets.test.mjs": {
-      "fingerprint": "224fecc14cee718c33ee4a8b7fe86f9445ef0aa26964f492a55132fac54cfc51",
+      "fingerprint": "193de3ddd2e9a19796a9f049e29239bae3f9820303390e0267fc7336f8ef646a",
       "result": {
         "file": "ui/assets.test.mjs",
         "displayFile": "tests/ui/assets.test.mjs",
@@ -5438,6 +5438,4340 @@
           },
           {
             "id": "ui.workspaces.api_manage_workspaces",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/auth.test.mjs": {
+      "fingerprint": "46630da028a7382c0857d6cf827026e886aff704cc9dab86754d99a180b816d9",
+      "result": {
+        "file": "api/auth.test.mjs",
+        "displayFile": "tests/api/auth.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.auth.loopback_cases",
+            "ok": true
+          },
+          {
+            "id": "api.auth.exposed_without_token_throws",
+            "ok": true
+          },
+          {
+            "id": "api.auth.loopback_open_without_token",
+            "ok": true
+          },
+          {
+            "id": "api.auth.health_always_free",
+            "ok": true
+          },
+          {
+            "id": "api.auth.token_required_when_configured",
+            "ok": true
+          },
+          {
+            "id": "api.auth.x_factory_token_header",
+            "ok": true
+          },
+          {
+            "id": "api.auth.wrong_token_rejected",
+            "ok": true
+          },
+          {
+            "id": "api.auth.query_token_not_accepted",
+            "ok": true
+          },
+          {
+            "id": "api.auth.non_api_path_allowed",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/effort.test.mjs": {
+      "fingerprint": "3e8f1108dba045b0d04270c2638ca44ee7c4f19fe6f369e8810c72aa3ade97f9",
+      "result": {
+        "file": "api/effort.test.mjs",
+        "displayFile": "tests/api/effort.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.effort.get_and_snapshot",
+            "ok": true
+          },
+          {
+            "id": "api.effort.put_persists",
+            "ok": true
+          },
+          {
+            "id": "api.effort.validation_and_methods",
+            "ok": true
+          },
+          {
+            "id": "api.effort.auth_wall",
+            "ok": true
+          },
+          {
+            "id": "api.effort.workspace_scope",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/contracts.test.mjs": {
+      "fingerprint": "17b6453417ec180300ccd1904eea7c6934e3e63b9f2d9f95d9976086716d54a0",
+      "result": {
+        "file": "api/contracts.test.mjs",
+        "displayFile": "tests/api/contracts.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.contracts.list_detail_adapt_revision",
+            "ok": true
+          },
+          {
+            "id": "api.contracts.validation_errors",
+            "ok": true
+          },
+          {
+            "id": "api.contracts.not_found_and_methods",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/evolution.test.mjs": {
+      "fingerprint": "04b79f454fd2c2cf5aa4280c6d3ad766077ad831b6679676d377c8fefbc3bab4",
+      "result": {
+        "file": "api/evolution.test.mjs",
+        "displayFile": "tests/api/evolution.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.evolution.get_snapshot",
+            "ok": true
+          },
+          {
+            "id": "api.evolution.put_model_persists",
+            "ok": true
+          },
+          {
+            "id": "api.evolution.validation_and_methods",
+            "ok": true
+          },
+          {
+            "id": "api.evolution.auth_wall",
+            "ok": true
+          },
+          {
+            "id": "api.evolution.disabled_runtime",
+            "ok": true
+          },
+          {
+            "id": "api.evolution.workspace_query",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/graph.test.mjs": {
+      "fingerprint": "7347719b0d642179965d6dcbbfc7eeb3eb33f2b22469e19e5e01115ceda590c6",
+      "result": {
+        "file": "api/graph.test.mjs",
+        "displayFile": "tests/api/graph.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.graph.empty_graph",
+            "ok": true
+          },
+          {
+            "id": "api.graph.filled_snapshot_and_route",
+            "ok": true
+          },
+          {
+            "id": "api.graph.method_and_subpath",
+            "ok": true
+          },
+          {
+            "id": "api.graph.auth_wall",
+            "ok": true
+          },
+          {
+            "id": "api.graph.workspace_scope",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/api.test.mjs": {
+      "fingerprint": "736ec062fd0f8dd4d7841bd79ee80b5a0da60764150c497644605cda79f8d959",
+      "result": {
+        "file": "api/api.test.mjs",
+        "displayFile": "tests/api/api.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.routes.health_snapshot",
+            "ok": true
+          },
+          {
+            "id": "api.routes.job_create_and_list",
+            "ok": true
+          },
+          {
+            "id": "api.routes.job_validation",
+            "ok": true
+          },
+          {
+            "id": "api.routes.job_unknown_role",
+            "ok": true
+          },
+          {
+            "id": "api.routes.job_unknown_stage",
+            "ok": true
+          },
+          {
+            "id": "api.routes.payload_too_large",
+            "ok": true
+          },
+          {
+            "id": "api.routes.deliverable_endpoints",
+            "ok": true
+          },
+          {
+            "id": "api.routes.apply_error_codes",
+            "ok": true
+          },
+          {
+            "id": "api.routes.skills_agents",
+            "ok": true
+          },
+          {
+            "id": "api.routes.events_after_and_invalid",
+            "ok": true
+          },
+          {
+            "id": "api.routes.not_found_and_method",
+            "ok": true
+          },
+          {
+            "id": "api.routes.static_and_traversal",
+            "ok": true
+          },
+          {
+            "id": "api.routes.auth_wall",
+            "ok": true
+          },
+          {
+            "id": "api.routes.auto_tick",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/snapshot-retry.test.mjs": {
+      "fingerprint": "bb10fa40fb664d4e01867668c8a657dffe355a7cee2389048270ac9e9402edd0",
+      "result": {
+        "file": "api/snapshot-retry.test.mjs",
+        "displayFile": "tests/api/snapshot-retry.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.routes.snapshot_retry_events",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/hub.test.mjs": {
+      "fingerprint": "e12429a9f55a6fa338891ebc2bcc78601b801f7c48bd0f8a9df35cf3da9320b5",
+      "result": {
+        "file": "api/hub.test.mjs",
+        "displayFile": "tests/api/hub.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.hub.get_snapshot",
+            "ok": true
+          },
+          {
+            "id": "api.hub.unlock_requires_progress_and_validates",
+            "ok": true
+          },
+          {
+            "id": "api.hub.unlock_persists_and_is_idempotent",
+            "ok": true
+          },
+          {
+            "id": "api.hub.disabled_and_auth",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/config.test.mjs": {
+      "fingerprint": "49b4d0a4b5c87810b9faa3e213568208852961db4973698130f8b35340a5b0bc",
+      "result": {
+        "file": "core/config.test.mjs",
+        "displayFile": "tests/core/config.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.config.defaults_without_file",
+            "ok": true
+          },
+          {
+            "id": "core.config.reads_file",
+            "ok": true
+          },
+          {
+            "id": "core.config.autonomy_default_two",
+            "ok": true
+          },
+          {
+            "id": "core.config.autonomy_policy",
+            "ok": true
+          },
+          {
+            "id": "core.config.broken_json_named",
+            "ok": true
+          },
+          {
+            "id": "core.config.invalid_port_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.config.invalid_workers_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.config.invalid_autonomy_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.config.run_effort_validated",
+            "ok": true
+          },
+          {
+            "id": "core.config.budget_validated",
+            "ok": true
+          },
+          {
+            "id": "core.config.path_override",
+            "ok": true
+          },
+          {
+            "id": "core.config.repo_config_active_keys_only",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/contract-delegation.test.mjs": {
+      "fingerprint": "70a022bc71c506085f2dde034e1d18450c0c7ce7495410747b430f620bfdd79e",
+      "result": {
+        "file": "core/contract-delegation.test.mjs",
+        "displayFile": "tests/core/contract-delegation.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.contract.delegation_valid",
+            "ok": true
+          },
+          {
+            "id": "core.contract.delegation_limit",
+            "ok": true
+          },
+          {
+            "id": "core.contract.delegation_invalid_role",
+            "ok": true
+          },
+          {
+            "id": "core.contract.delegation_self_and_fields",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/contract.test.mjs": {
+      "fingerprint": "612012610299ebdd017be1f45036756113996afaa03b7a87bda04486793426cb",
+      "result": {
+        "file": "core/contract.test.mjs",
+        "displayFile": "tests/core/contract.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.contract.valid_minimal",
+            "ok": true
+          },
+          {
+            "id": "core.contract.summary_missing",
+            "ok": true
+          },
+          {
+            "id": "core.contract.status_invalid",
+            "ok": true
+          },
+          {
+            "id": "core.contract.role_mismatch",
+            "ok": true
+          },
+          {
+            "id": "core.contract.role_unknown",
+            "ok": true
+          },
+          {
+            "id": "core.contract.board_invalid",
+            "ok": true
+          },
+          {
+            "id": "core.contract.partial_needs_input",
+            "ok": true
+          },
+          {
+            "id": "core.contract.blocked_needs_reason",
+            "ok": true
+          },
+          {
+            "id": "core.contract.role_scope_required",
+            "ok": true
+          },
+          {
+            "id": "core.contract.review_findings",
+            "ok": true
+          },
+          {
+            "id": "core.contract.plan_dependency",
+            "ok": true
+          },
+          {
+            "id": "core.contract.plan_cycle",
+            "ok": true
+          },
+          {
+            "id": "core.contract.plan_valid",
+            "ok": true
+          },
+          {
+            "id": "core.contract.catalog_constants",
+            "ok": true
+          },
+          {
+            "id": "core.contract.output_catalog_no_legacy_refs",
+            "ok": true
+          },
+          {
+            "id": "core.contract.output_catalog_runtime_refs_exist",
+            "ok": true
+          },
+          {
+            "id": "core.contract.template_evidence_exists",
+            "ok": true
+          },
+          {
+            "id": "core.contract.review_roles_drift",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/events.test.mjs": {
+      "fingerprint": "b57ae679d8a571ba7137324c1b55d00ee3e6f68a1b6c74bf6280dfef57cb9e3a",
+      "result": {
+        "file": "core/events.test.mjs",
+        "displayFile": "tests/core/events.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.events.catalog_real_only",
+            "ok": true
+          },
+          {
+            "id": "core.events.job_valid",
+            "ok": true
+          },
+          {
+            "id": "core.events.unknown_type_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.events.envelope_fields",
+            "ok": true
+          },
+          {
+            "id": "core.events.job_requires_job_id",
+            "ok": true
+          },
+          {
+            "id": "core.events.dead_types_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.events.skill_payload",
+            "ok": true
+          },
+          {
+            "id": "core.events.level_up_payload",
+            "ok": true
+          },
+          {
+            "id": "core.events.delivery_payload",
+            "ok": true
+          },
+          {
+            "id": "core.events.thread_events_valid",
+            "ok": true
+          },
+          {
+            "id": "core.events.thread_envelope_invalid",
+            "ok": true
+          },
+          {
+            "id": "core.events.evolution_payloads",
+            "ok": true
+          },
+          {
+            "id": "core.events.create_event_frozen",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/apply-target.test.mjs": {
+      "fingerprint": "eb66d4e5815eb3eea799a4d60a51b57a90786576d7e281846ad8b6e0efcdbcac",
+      "result": {
+        "file": "api/apply-target.test.mjs",
+        "displayFile": "tests/api/apply-target.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.applyflow.separate_target_and_workspace_untouched",
+            "ok": true
+          },
+          {
+            "id": "api.applyflow.persisted_applied_after_reopen",
+            "ok": true
+          },
+          {
+            "id": "api.applyflow.api_snapshot_and_apply",
+            "ok": true
+          },
+          {
+            "id": "api.applyflow.missing_target_code",
+            "ok": true
+          },
+          {
+            "id": "api.applyflow.target_inside_workspace_rejected",
+            "ok": true
+          },
+          {
+            "id": "api.applyflow.conflict_not_marked",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/graph.test.mjs": {
+      "fingerprint": "510511c42573a31859f473ad124e81d29b20eff4beffae72e8f358bee220ecdc",
+      "result": {
+        "file": "core/graph.test.mjs",
+        "displayFile": "tests/core/graph.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.graph.empty",
+            "ok": true
+          },
+          {
+            "id": "core.graph.filled_projection",
+            "ok": true
+          },
+          {
+            "id": "core.graph.deterministic_and_dedup",
+            "ok": true
+          },
+          {
+            "id": "core.graph.real_data_only",
+            "ok": true
+          },
+          {
+            "id": "core.graph.deliverable_from_jobs",
+            "ok": true
+          },
+          {
+            "id": "core.graph.retry_attempt_visible",
+            "ok": true
+          },
+          {
+            "id": "core.graph.label_clip",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/factory-home.test.mjs": {
+      "fingerprint": "01f77085d455d0e7a0209e13148839f8b71b90349144eaa01f59a6808e2f767c",
+      "result": {
+        "file": "core/factory-home.test.mjs",
+        "displayFile": "tests/core/factory-home.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.factory_home.resolve_default",
+            "ok": true
+          },
+          {
+            "id": "core.factory_home.env_override",
+            "ok": true
+          },
+          {
+            "id": "core.factory_home.ensure_creates_layout",
+            "ok": true
+          },
+          {
+            "id": "core.factory_home.ensure_reuses_layout",
+            "ok": true
+          },
+          {
+            "id": "core.factory_home.legacy_copy_once",
+            "ok": true
+          },
+          {
+            "id": "core.factory_home.keys_lookup_order",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/api/sse.test.mjs": {
+      "fingerprint": "afa98782799009281b2cea72d95dd9acf6c9ed23b965fbfe1ace9beaf2f37920",
+      "result": {
+        "file": "api/sse.test.mjs",
+        "displayFile": "tests/api/sse.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "api.sse.parse_after",
+            "ok": true
+          },
+          {
+            "id": "api.sse.replay_after",
+            "ok": true
+          },
+          {
+            "id": "api.sse.live_after_replay",
+            "ok": true
+          },
+          {
+            "id": "api.sse.auth_required",
+            "ok": true
+          },
+          {
+            "id": "api.sse.invalid_after",
+            "ok": true
+          },
+          {
+            "id": "api.sse.after_beyond_last_seq",
+            "ok": true
+          },
+          {
+            "id": "api.sse.empty_log_connect",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/paths.test.mjs": {
+      "fingerprint": "6d6f320e8652d6d8293d8bbd5680961f661edc1dd63176a7ab86fb86b5df573b",
+      "result": {
+        "file": "core/paths.test.mjs",
+        "displayFile": "tests/core/paths.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.paths.resolve_plain",
+            "ok": true
+          },
+          {
+            "id": "core.paths.resolve_nested_normalized",
+            "ok": true
+          },
+          {
+            "id": "core.paths.escape_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.paths.absolute_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.paths.windows_escape_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.paths.null_byte_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.paths.empty_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.paths.protected_write_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.paths.protected_read_allowed",
+            "ok": true
+          },
+          {
+            "id": "core.paths.protected_detection",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/keys.test.mjs": {
+      "fingerprint": "2d9b5ea4e150fef65fe9a12404028d70eb96d47de62a2c488c46611c4893fd88",
+      "result": {
+        "file": "core/keys.test.mjs",
+        "displayFile": "tests/core/keys.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.keys.default_path",
+            "ok": true
+          },
+          {
+            "id": "core.keys.override_path",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_basic",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_malformed_line",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_bad_name",
+            "ok": true
+          },
+          {
+            "id": "core.keys.missing_file",
+            "ok": true
+          },
+          {
+            "id": "core.keys.hot_reload",
+            "ok": true
+          },
+          {
+            "id": "core.keys.env_wins",
+            "ok": true
+          },
+          {
+            "id": "core.keys.meta_no_values",
+            "ok": true
+          },
+          {
+            "id": "core.keys.invalid_name_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.keys.root_env_fallback",
+            "ok": true
+          },
+          {
+            "id": "core.keys.dump_freetext_prefixes",
+            "ok": true
+          },
+          {
+            "id": "core.keys.dump_explicit_wins",
+            "ok": true
+          },
+          {
+            "id": "core.keys.dump_bounds_and_meta",
+            "ok": true
+          },
+          {
+            "id": "core.keys.factory_env_lookup",
+            "ok": true
+          },
+          {
+            "id": "core.keys.factory_env_assignment_format",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_bom_and_crlf",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_continuation",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_inline_comment_unquoted",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_quoted_comment",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_export_and_spaces",
+            "ok": true
+          },
+          {
+            "id": "core.keys.parse_unknown_names_kept",
+            "ok": true
+          },
+          {
+            "id": "core.keys.factory_format_pattern",
+            "ok": true
+          },
+          {
+            "id": "core.keys.factory_home_override",
+            "ok": true
+          },
+          {
+            "id": "core.keys.deleted_file_empty",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/core/status.test.mjs": {
+      "fingerprint": "b7ab22b4cf0e2aa728239d94283fe5e798cd71204616f419116a837ccafe572e",
+      "result": {
+        "file": "core/status.test.mjs",
+        "displayFile": "tests/core/status.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "core.status.exit_complete",
+            "ok": true
+          },
+          {
+            "id": "core.status.exit_open",
+            "ok": true
+          },
+          {
+            "id": "core.status.unknown_status_rejected",
+            "ok": true
+          },
+          {
+            "id": "core.status.exit_reason_capacity",
+            "ok": true
+          },
+          {
+            "id": "core.status.exit_reason_unknown",
+            "ok": true
+          },
+          {
+            "id": "core.status.open_partial_not_failed",
+            "ok": true
+          },
+          {
+            "id": "core.status.open_blocked_is_failed",
+            "ok": true
+          },
+          {
+            "id": "core.status.cancelled_is_failed",
+            "ok": true
+          },
+          {
+            "id": "core.status.terminal_states",
+            "ok": true
+          },
+          {
+            "id": "core.status.exit_table",
+            "ok": true
+          },
+          {
+            "id": "core.status.complete_is_not_failed",
+            "ok": true
+          },
+          {
+            "id": "core.status.unknown_exit_is_failed",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/delivery/apply.test.mjs": {
+      "fingerprint": "b4a27e02304efa2b63863e2c1a503db666902df80ce231bd2d22c896cdac991d",
+      "result": {
+        "file": "delivery/apply.test.mjs",
+        "displayFile": "tests/delivery/apply.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "delivery.apply.roundtrip_modify",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.roundtrip_new_and_delete",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.no_newline_roundtrip",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.empty_new_file_roundtrip",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.context_mismatch_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.hunk_count_mismatch_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.path_traversal_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.malformed_patch_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.new_file_existing_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.delete_missing_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.atomic_on_second_file_error",
+            "ok": true
+          },
+          {
+            "id": "delivery.apply.tampered_added_line_detected_by_compare",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/delivery/deliverable.test.mjs": {
+      "fingerprint": "efee957bfa638ebf42693a289fd8fefc93013f6060bb32ef0f3ff298d90546c2",
+      "result": {
+        "file": "delivery/deliverable.test.mjs",
+        "displayFile": "tests/delivery/deliverable.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "delivery.deliverable.create_roundtrip",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.id_is_deterministic",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.empty_patch_complete_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.empty_patch_partial_allowed",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.report_missing_change_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.complete_requires_passing_test",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.patch_must_reproduce_result",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.validate_detects_tampered_patch",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.validate_detects_bad_shape",
+            "ok": true
+          },
+          {
+            "id": "delivery.deliverable.unchanged_files_ignored",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/delivery/report.test.mjs": {
+      "fingerprint": "221a14e9ac3acb7f9ea9ec0f00386bf887e3831292aa8a9e898ae2a5196aea01",
+      "result": {
+        "file": "delivery/report.test.mjs",
+        "displayFile": "tests/delivery/report.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "delivery.report.status_sets_named",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.valid_accepted",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.missing_file_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.unknown_file_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.duplicate_file_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.empty_reason_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.bad_test_status_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.empty_summary_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.complete_requires_passed_test",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.bad_status_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.normalize_trims_and_defaults",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.build_from_contract",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.build_default_reason",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.build_missing_contract_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.build_invalid_files_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.report.empty_risk_entries_rejected",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/delivery/fs-apply.test.mjs": {
+      "fingerprint": "251503fafc5015d2754ce2c388cbcbf72823bf638778f419cbbf7d356dff1ba4",
+      "result": {
+        "file": "delivery/fs-apply.test.mjs",
+        "displayFile": "tests/delivery/fs-apply.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "delivery.fsapply.applies_modify_and_new",
+            "ok": true
+          },
+          {
+            "id": "delivery.fsapply.context_mismatch_changes_nothing",
+            "ok": true
+          },
+          {
+            "id": "delivery.fsapply.path_escape_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.fsapply.deletes_file",
+            "ok": true
+          },
+          {
+            "id": "delivery.fsapply.invalid_deliverable_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.fsapply.symlink_escape_rejected",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/delivery/udiff.test.mjs": {
+      "fingerprint": "b806fb0d29a82a0c891c945f82dcc4ba69af3aca94bd63c0ca66cb168b5ad358",
+      "result": {
+        "file": "delivery/udiff.test.mjs",
+        "displayFile": "tests/delivery/udiff.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "delivery.udiff.identical_empty",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.modify_hunk",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.new_file",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.deleted_file",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.no_trailing_newline",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.multiple_hunks",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.insert_only",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.binary_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.path_traversal_rejected",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.patch_combines_and_rejects_duplicates",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.header_only_new_empty_file",
+            "ok": true
+          },
+          {
+            "id": "delivery.udiff.no_nonsense_changes",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/devtools/gates.test.mjs": {
+      "fingerprint": "2a8455daca0957efaf3debf642b29c37e40efb3457b969d81179fe36483cf22b",
+      "result": {
+        "file": "devtools/gates.test.mjs",
+        "displayFile": "tests/devtools/gates.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "devtools.secret.env_blocked",
+            "ok": true
+          },
+          {
+            "id": "devtools.secret.env_local_blocked",
+            "ok": true
+          },
+          {
+            "id": "devtools.secret.keys_blocked",
+            "ok": true
+          },
+          {
+            "id": "devtools.secret.factory_env_blocked",
+            "ok": true
+          },
+          {
+            "id": "devtools.secret.secrets_dir_blocked",
+            "ok": true
+          },
+          {
+            "id": "devtools.secret.example_allowed",
+            "ok": true
+          },
+          {
+            "id": "devtools.secret.normal_allowed",
+            "ok": true
+          },
+          {
+            "id": "devtools.secret.hits_listed",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.branch_present",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.stale_branch_absent",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.no_bypass",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.full_steps",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.catalog_and_parity",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.cache_after_full_green",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.cache_upload_guarded",
+            "ok": true
+          },
+          {
+            "id": "devtools.ci.watcher_issues",
+            "ok": true
+          },
+          {
+            "id": "devtools.hooks.devtools_paths",
+            "ok": true
+          },
+          {
+            "id": "devtools.hooks.no_legacy_paths",
+            "ok": true
+          },
+          {
+            "id": "devtools.loc.legacy_empty",
+            "ok": true
+          },
+          {
+            "id": "devtools.legacy.removed",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/devtools/message-gate.test.mjs": {
+      "fingerprint": "ff8f96c3c4bd0d5abd6b2c41115ce366ec35588d1f676cc0443c2752b197b1c0",
+      "result": {
+        "file": "devtools/message-gate.test.mjs",
+        "displayFile": "tests/devtools/message-gate.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "devtools.message.good_passes",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.empty_message",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.header_rules",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.header_prefix_and_merge",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.header_trailer",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.body_trailer_and_comment",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.body_structure_and_blanks",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.word_count_boundaries",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.body_line_rules",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.sentence_rules",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.bildsprache_rules",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.collection_rules",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.diary_rules",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.comment_lines_ignored",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.message_body_failures",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.merge_message_requires_collection",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.diary_entry_missing_parts",
+            "ok": true
+          },
+          {
+            "id": "devtools.message.canonical_diary_header",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/events/log.test.mjs": {
+      "fingerprint": "7d508088babb0b6411b0348f02226b94e523c8d6bc1581e95698e2a11ba21a51",
+      "result": {
+        "file": "events/log.test.mjs",
+        "displayFile": "tests/events/log.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "events.log.seq_monotonic",
+            "ok": true
+          },
+          {
+            "id": "events.log.after_filter",
+            "ok": true
+          },
+          {
+            "id": "events.log.invalid_no_seq_consumed",
+            "ok": true
+          },
+          {
+            "id": "events.log.subscribe_and_unsubscribe",
+            "ok": true
+          },
+          {
+            "id": "events.log.persist_reload",
+            "ok": true
+          },
+          {
+            "id": "events.log.corrupt_file_rejected",
+            "ok": true
+          },
+          {
+            "id": "events.log.nonmonotonic_file_rejected",
+            "ok": true
+          },
+          {
+            "id": "events.log.limit_and_invalid_args",
+            "ok": true
+          },
+          {
+            "id": "events.log.job_event_requires_job",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/devtools/affected-tests.test.mjs": {
+      "fingerprint": "dbd7a3746ccddaaf55216f302be2853db6b725346b264d6ffee7375c3e229fa0",
+      "result": {
+        "file": "devtools/affected-tests.test.mjs",
+        "displayFile": "tests/devtools/affected-tests.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "devtools.affected.graph",
+            "ok": true
+          },
+          {
+            "id": "devtools.affected.docs_skip",
+            "ok": true
+          },
+          {
+            "id": "devtools.affected.fallbacks",
+            "ok": true
+          },
+          {
+            "id": "devtools.affected.direct_test",
+            "ok": true
+          },
+          {
+            "id": "devtools.affected.manifest_scopes",
+            "ok": true
+          },
+          {
+            "id": "devtools.affected.runner_args",
+            "ok": true
+          },
+          {
+            "id": "devtools.affected.usage_exit2",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/devtools/failure-index.test.mjs": {
+      "fingerprint": "55b4cf46271f439887d4128b0321ad7c72d8a320dc1600ee2b159fbdbe3db220",
+      "result": {
+        "file": "devtools/failure-index.test.mjs",
+        "displayFile": "tests/devtools/failure-index.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "devtools.failure.format_line",
+            "ok": true
+          },
+          {
+            "id": "devtools.failure.unknown_code_red",
+            "ok": true
+          },
+          {
+            "id": "devtools.failure.unused_code_red",
+            "ok": true
+          },
+          {
+            "id": "devtools.failure.current_index_green",
+            "ok": true
+          },
+          {
+            "id": "devtools.failure.usage_exit2",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/evolution/prompt-budget.test.mjs": {
+      "fingerprint": "5ee711564cb0e79a3426f25bb4884f6b7f4cac0ec1ebfe3272921f7ea849b490",
+      "result": {
+        "file": "evolution/prompt-budget.test.mjs",
+        "displayFile": "tests/evolution/prompt-budget.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "evolution.prompt_budget.open_until_min_rounds",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.bounds_from_real_samples",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.hub_bonus_percent",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.service_uses_learned_budget",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/evolution/prompts.test.mjs": {
+      "fingerprint": "92fe5f0407144defd5de3f020225994b17697f2864d92119e3cfa99b00e56e73",
+      "result": {
+        "file": "evolution/prompts.test.mjs",
+        "displayFile": "tests/evolution/prompts.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "evolution.prompts.split_base_parts",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.assemble_identity_skills_order",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.intent_structured_match",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.goal_text_does_not_change_plan",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.budget_drops_low_blocks",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.role_wildcard_and_inactive_filter",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.no_placeholder_left",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.invalid_inputs",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.schema_never_dropped",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.skills_cut_and_dropped_parts",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.plan_shape",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/apply-target.test.mjs": {
+      "fingerprint": "145d9f68b8388d27346d310bce35821f95fd1a7ca6d291d5c38ec9196a907104",
+      "result": {
+        "file": "runtime/apply-target.test.mjs",
+        "displayFile": "tests/runtime/apply-target.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.apply_target.resolve_precedence",
+            "ok": true
+          },
+          {
+            "id": "runtime.apply_target.follows_factory_home",
+            "ok": true
+          },
+          {
+            "id": "runtime.apply_target.separate_guard",
+            "ok": true
+          },
+          {
+            "id": "runtime.apply_target.status_and_label",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/chat.test.mjs": {
+      "fingerprint": "d6dcef5cf0823766c1d74cb61031cd6e0d17d64db859fee20a30ddd67e0b8e13",
+      "result": {
+        "file": "runtime/chat.test.mjs",
+        "displayFile": "tests/runtime/chat.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.chat.thread_created_event_and_persist",
+            "ok": true
+          },
+          {
+            "id": "runtime.chat.message_roundtrip_events_history",
+            "ok": true
+          },
+          {
+            "id": "runtime.chat.error_reply_is_honest",
+            "ok": true
+          },
+          {
+            "id": "runtime.chat.validation_errors",
+            "ok": true
+          },
+          {
+            "id": "runtime.chat.history_limit_and_sanitize",
+            "ok": true
+          },
+          {
+            "id": "runtime.chat.assistant_reply_for_states",
+            "ok": true
+          },
+          {
+            "id": "runtime.chat.empty_default",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/effort.test.mjs": {
+      "fingerprint": "b709b2f30a631f5b5f8d172c052992356610670da290c303e08066a3eed0d6bd",
+      "result": {
+        "file": "runtime/effort.test.mjs",
+        "displayFile": "tests/runtime/effort.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.effort.profiles_monotonic",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.normalize_and_validate",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.estimate_structural",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.auto_not_generous",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.runtime_quick_fast_no_chain",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.runtime_quick_step_cap",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.runtime_thorough_more_room",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.auto_short_vs_complex",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.continuation_inherits_profile",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.loop_guard_stops_thorough",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.too_many_steps_detected",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.step_budget_stops_chain",
+            "ok": true
+          },
+          {
+            "id": "runtime.effort.setting_persists",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/evolution.test.mjs": {
+      "fingerprint": "85f59d3b8e1a5afed8277bb4e2ae30cef79bb6c6d94878e8d62324aa47ea355c",
+      "result": {
+        "file": "runtime/evolution.test.mjs",
+        "displayFile": "tests/runtime/evolution.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.evolution.after_turn_queues_run",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.tick_runs_two_phases_separate_context",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.blocks_stored_separately_and_events",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.learned_skill_selected_next_turn",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.phase2_requires_skill_block",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.phase1_invalid_marks_failed",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.model_selection_persists_and_validates",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.disabled_keeps_behavior",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.fifo_order_and_chat_turn",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.phase2_invalid_draft_writes_nothing",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.dossier_includes_prompt_content",
+            "ok": true
+          },
+          {
+            "id": "runtime.evolution.dossier_and_anomalies_real",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/hub.test.mjs": {
+      "fingerprint": "dd6f20fb5c2a330cc8ccbf25c4390f3614b18a4de06c51c8042a20cdf2720931",
+      "result": {
+        "file": "runtime/hub.test.mjs",
+        "displayFile": "tests/runtime/hub.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.hub.level_and_xp_from_real_data",
+            "ok": true
+          },
+          {
+            "id": "runtime.hub.upgrades_require_real_progress",
+            "ok": true
+          },
+          {
+            "id": "runtime.hub.unlock_prompt_changes_next_turn",
+            "ok": true
+          },
+          {
+            "id": "runtime.hub.unlock_skill_changes_next_turn",
+            "ok": true
+          },
+          {
+            "id": "runtime.hub.unlock_config_raises_prompt_budget",
+            "ok": true
+          },
+          {
+            "id": "runtime.hub.disabled_runtime_stays_off",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/key-failover.test.mjs": {
+      "fingerprint": "507d7b4f7afdda6f8b101d4e251b09f971bf63dce981bde6dbe40629a56b968f",
+      "result": {
+        "file": "runtime/key-failover.test.mjs",
+        "displayFile": "tests/runtime/key-failover.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.keyfail.format_pattern_candidates",
+            "ok": true
+          },
+          {
+            "id": "runtime.keyfail.401_switches_to_second_slot",
+            "ok": true
+          },
+          {
+            "id": "runtime.keyfail.429_rotates_to_third_slot",
+            "ok": true
+          },
+          {
+            "id": "runtime.keyfail.exhausted_secret_free",
+            "ok": true
+          },
+          {
+            "id": "runtime.keyfail.non_retryable_stops_immediately",
+            "ok": true
+          },
+          {
+            "id": "runtime.keyfail.network_error_switches_slot",
+            "ok": true
+          },
+          {
+            "id": "runtime.keyfail.keyless_provider_metadata",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/llm-client.test.mjs": {
+      "fingerprint": "d040a5e7dda2b5025efe8de8ab36d8b00305daf446ff31e46fc0dd93fed1a266",
+      "result": {
+        "file": "runtime/llm-client.test.mjs",
+        "displayFile": "tests/runtime/llm-client.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.llm.request_shape",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.no_auth_header",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.tool_calls",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.content_parts",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.http_401",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.http_403",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.http_429",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.http_500",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.error_body_redacts_key",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.http_429_redacts_key",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.http_status_meta",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.non_http_no_status",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.network_error",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.invalid_json",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.no_choices",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.empty_message",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.timeout",
+            "ok": true
+          },
+          {
+            "id": "runtime.llm.missing_base",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/loops.test.mjs": {
+      "fingerprint": "0a56c1b50341340118a848fd137595e59be8e834de3809795a0e4af5c411d524",
+      "result": {
+        "file": "runtime/loops.test.mjs",
+        "displayFile": "tests/runtime/loops.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.loops.errors_repeat_stops",
+            "ok": true
+          },
+          {
+            "id": "runtime.loops.open_tasks_repeat_stops",
+            "ok": true
+          },
+          {
+            "id": "runtime.loops.different_errors_continue",
+            "ok": true
+          },
+          {
+            "id": "runtime.loops.different_open_tasks_continue",
+            "ok": true
+          },
+          {
+            "id": "runtime.loops.chain_cycle_and_cap",
+            "ok": true
+          },
+          {
+            "id": "runtime.loops.single_and_empty_no_stop",
+            "ok": true
+          },
+          {
+            "id": "runtime.loops.mission_failed_no_orphan",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/missions.test.mjs": {
+      "fingerprint": "320838de553aac3d5f97df971c5325e899846759336b2a08ece76e44a9b090c7",
+      "result": {
+        "file": "runtime/missions.test.mjs",
+        "displayFile": "tests/runtime/missions.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.missions.stages_fixed",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.stage_roles_exist",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.unknown_stage",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.initial",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.initial_invalid",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.advance_full_chain",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.last_stage_done",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.warnings_advance",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.blocked_and_partial_halt",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.failed_halts",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.unknown_outcome_noop",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.verdict_block_halts",
+            "ok": true
+          },
+          {
+            "id": "runtime.missions.stage_goal_context",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/key-pool.test.mjs": {
+      "fingerprint": "696ade5de96c0ef8d9d9823e9829088dc06f20c0dc6fb3abda4763c440095f78",
+      "result": {
+        "file": "runtime/key-pool.test.mjs",
+        "displayFile": "tests/runtime/key-pool.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.keypool.distinct_keys_for_parallel_leases",
+            "ok": true
+          },
+          {
+            "id": "runtime.keypool.waits_until_release",
+            "ok": true
+          },
+          {
+            "id": "runtime.keypool.exclude_and_keyless",
+            "ok": true
+          },
+          {
+            "id": "runtime.keypool.parallel_tick_uses_distinct_keys",
+            "ok": true
+          },
+          {
+            "id": "runtime.keypool.parallel_waits_for_two_keys",
+            "ok": true
+          },
+          {
+            "id": "runtime.keypool.rotation_releases_and_switches",
+            "ok": true
+          },
+          {
+            "id": "runtime.keypool.exhausted_keys_fail_cleanly",
+            "ok": true
+          },
+          {
+            "id": "runtime.keypool.routine_leases_and_releases",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/mission-retry.test.mjs": {
+      "fingerprint": "a701c4938948f459baf4abae83224d3040e2abeab88d4e6946c6ccd480bb9a18",
+      "result": {
+        "file": "runtime/mission-retry.test.mjs",
+        "displayFile": "tests/runtime/mission-retry.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.mission_retry.unparseable_retries_with_stage_context",
+            "ok": true
+          },
+          {
+            "id": "runtime.mission_retry.empty_provider_response_retries",
+            "ok": true
+          },
+          {
+            "id": "runtime.mission_retry.invalid_provider_json_retries",
+            "ok": true
+          },
+          {
+            "id": "runtime.mission_retry.retry_attempts_bounded_and_noted",
+            "ok": true
+          },
+          {
+            "id": "runtime.mission_retry.quick_effort_still_retries",
+            "ok": true
+          },
+          {
+            "id": "runtime.mission_retry.exhausted_no_orphan",
+            "ok": true
+          },
+          {
+            "id": "runtime.mission_retry.success_continues_to_done",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/provider-models.test.mjs": {
+      "fingerprint": "c3b1d0d53de91495aa1393c2fb78eb54d2c9b51a7da12a2a311d1fd4c362504d",
+      "result": {
+        "file": "runtime/provider-models.test.mjs",
+        "displayFile": "tests/runtime/provider-models.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.models.catalog_nvidia_agnes",
+            "ok": true
+          },
+          {
+            "id": "runtime.models.agnes_flash_only",
+            "ok": true
+          },
+          {
+            "id": "runtime.models.evolution_selects_all_four",
+            "ok": true
+          },
+          {
+            "id": "runtime.models.openrouter_default_super",
+            "ok": true
+          },
+          {
+            "id": "runtime.models.pool_uses_catalog_defaults",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/orchestrator.test.mjs": {
+      "fingerprint": "7e4a0aef5ac617a94c7a35ff320747e8d70b7330096bc9bda7b32cbbf64609a5",
+      "result": {
+        "file": "runtime/orchestrator.test.mjs",
+        "displayFile": "tests/runtime/orchestrator.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.orchestrator.plan_editor_gets_context",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.plan_empty_space_direct_editor",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.plan_teamlead_gets_watch",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.plan_review_gets_snapshot_ref",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.plan_limit_and_unknown_roles",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.brief_hierarchy_structure_blockers_snapshots",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.snapshot_save_list_get_adapt",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.snapshot_invalid_rejected",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.service_enqueues_delegation_and_snapshot",
+            "ok": true
+          },
+          {
+            "id": "runtime.orchestrator.thread_delegates_children_in_order",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/providers.test.mjs": {
+      "fingerprint": "404af6b6a53bfe46c9a213a11e74a1f4632786d9b3c9fcbf4e0273fcebf28511",
+      "result": {
+        "file": "runtime/providers.test.mjs",
+        "displayFile": "tests/runtime/providers.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.providers.load_real",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.load_invalid",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.first_keyed_wins",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.requested_provider",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.requested_model",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.env_overrides",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.unknown_provider",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.missing_key_requested",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.no_key_available",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.keyless_local",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.multi_key_first",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.whitespace_key_ignored",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.keyenv_order_fallback",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.real_index_fallback_slot",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.candidates_order_trim_dedupe",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.candidates_multi_slot_order",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.candidates_keyless_empty",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.candidates_real_fixture_pattern",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.retired_default_skipped",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.retired_requested_rejected",
+            "ok": true
+          },
+          {
+            "id": "runtime.providers.retired_false_selectable",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/roles.test.mjs": {
+      "fingerprint": "596f43214a0ebebc243d3eff14b28f822e2fd3335407ab666f4ebe6b9fc5c369",
+      "result": {
+        "file": "runtime/roles.test.mjs",
+        "displayFile": "tests/runtime/roles.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.turn.contract_rules_truth",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.stage_roles_json_contract",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.no_raw_placeholders_any_role",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.build_messages_skills_once",
+            "ok": true
+          },
+          {
+            "id": "runtime.roles.findings_empty_allowed",
+            "ok": true
+          },
+          {
+            "id": "runtime.roles.write_file_only_editor",
+            "ok": true
+          },
+          {
+            "id": "runtime.roles.no_invented_tests",
+            "ok": true
+          },
+          {
+            "id": "runtime.roles.editor_report_requirements",
+            "ok": true
+          },
+          {
+            "id": "runtime.roles.json_contract_and_stage_fields",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/provider-pool.test.mjs": {
+      "fingerprint": "0d0b3897f365b49fe539e2c216fe8aea30b76562c909fc40c7fa9e68619ecee7",
+      "result": {
+        "file": "runtime/provider-pool.test.mjs",
+        "displayFile": "tests/runtime/provider-pool.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.pool.all_keyed_in_order",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.env_filter_and_order",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.forced_provider_single",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.unknown_id_rejected",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.no_key_rejected",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.keyless_only_fallback",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.choose_alternates",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.review_not_producer_model",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.review_single_model_fallback",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.mission_rotates_and_separates_reviews",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.failover_next_provider",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.network_error_failover_next_provider",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.non_retryable_no_provider_switch",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/threads.test.mjs": {
+      "fingerprint": "5ae4bd12310717f9f87342f61aa6ecd3ca2282ca2cbf4a12cce2021e75cee4f3",
+      "result": {
+        "file": "runtime/threads.test.mjs",
+        "displayFile": "tests/runtime/threads.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.threads.create_and_list_order",
+            "ok": true
+          },
+          {
+            "id": "runtime.threads.create_validation_and_duplicate",
+            "ok": true
+          },
+          {
+            "id": "runtime.threads.message_validation_and_missing_thread",
+            "ok": true
+          },
+          {
+            "id": "runtime.threads.message_order_and_touch",
+            "ok": true
+          },
+          {
+            "id": "runtime.threads.message_duplicate",
+            "ok": true
+          },
+          {
+            "id": "runtime.threads.claim_job",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/tools.test.mjs": {
+      "fingerprint": "9ec07eb9c6f8a002ed81a3313f813121febcde0929afe9e82e7908d3a2cba881",
+      "result": {
+        "file": "runtime/tools.test.mjs",
+        "displayFile": "tests/runtime/tools.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.workspace.root_required",
+            "ok": true
+          },
+          {
+            "id": "runtime.workspace.write_read_list",
+            "ok": true
+          },
+          {
+            "id": "runtime.workspace.protected_write",
+            "ok": true
+          },
+          {
+            "id": "runtime.workspace.path_escape",
+            "ok": true
+          },
+          {
+            "id": "runtime.workspace.tree_filters",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.definitions",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.write_read_list",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.path_error_feedback",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.unknown_tool",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.bad_args",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.missing_content",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.runner_requires_workspace",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.write_role_guard",
+            "ok": true
+          },
+          {
+            "id": "runtime.tools.editor_and_unknown_roles",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/contract-consistency.test.mjs": {
+      "fingerprint": "7348a334aba1c4f71d5fecdfa8521e10cb7a49765cae2e5d45cee699665b4a67",
+      "result": {
+        "file": "skills/contract-consistency.test.mjs",
+        "displayFile": "tests/skills/contract-consistency.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.consistency.output_contract_json_only",
+            "ok": true
+          },
+          {
+            "id": "skills.consistency.unified_diff_json_write_file",
+            "ok": true
+          },
+          {
+            "id": "skills.consistency.adversarial_review_full_contract",
+            "ok": true
+          },
+          {
+            "id": "skills.consistency.evidence_and_acceptance_json",
+            "ok": true
+          },
+          {
+            "id": "skills.consistency.task_dossier_json_statuses",
+            "ok": true
+          },
+          {
+            "id": "skills.consistency.legacy_markers_gone",
+            "ok": true
+          },
+          {
+            "id": "skills.consistency.specialized_skills_envelope",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/engine.test.mjs": {
+      "fingerprint": "f3e8c8f3d4c6e104ea48a8d9d87edbe6f179817c24ee3078ee8190f701e205a5",
+      "result": {
+        "file": "skills/engine.test.mjs",
+        "displayFile": "tests/skills/engine.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.engine.select_then_run_green",
+            "ok": true
+          },
+          {
+            "id": "skills.engine.select_then_run_finding",
+            "ok": true
+          },
+          {
+            "id": "skills.engine.reload_picks_up_new_skill",
+            "ok": true
+          },
+          {
+            "id": "skills.engine.unknown_ref_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.engine.real_library_role_picks_output_contract",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/learned-blocks.test.mjs": {
+      "fingerprint": "82a777a4e78613f404b12694de4e37dd6e6f9b07ee53aae15e7b6b0a613334cc",
+      "result": {
+        "file": "skills/learned-blocks.test.mjs",
+        "displayFile": "tests/skills/learned-blocks.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.learned.compose_groups_and_orders",
+            "ok": true
+          },
+          {
+            "id": "skills.learned.compose_filters_inactive",
+            "ok": true
+          },
+          {
+            "id": "skills.learned.compose_invalid_throws",
+            "ok": true
+          },
+          {
+            "id": "skills.learned.loader_merges_and_rejects_duplicate",
+            "ok": true
+          },
+          {
+            "id": "skills.learned.engine_select_learned_by_role_stage",
+            "ok": true
+          },
+          {
+            "id": "skills.learned.engine_learned_duplicate_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.learned.engine_reload_uses_provider",
+            "ok": true
+          },
+          {
+            "id": "skills.learned.draft_normalizers",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/loader.test.mjs": {
+      "fingerprint": "6536fba1f5f22ba1d3ecf45f18110130985cadc09e379206b700b0423433f7c8",
+      "result": {
+        "file": "skills/loader.test.mjs",
+        "displayFile": "tests/skills/loader.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.loader.real_library_loaded",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.real_roles_attached",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.daemon_folder_skill",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.resolve_forms",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.resolve_unknown",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.builtins_present",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.duplicate_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.frontmatter_unclosed",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.title_missing",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.role_ref_unknown",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.skill_file_missing",
+            "ok": true
+          },
+          {
+            "id": "skills.loader.reload_sees_change",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/model.test.mjs": {
+      "fingerprint": "9b32c1e783c76d74d7b2fb4ffbb9009f0460b995531df18e53a76091da468083",
+      "result": {
+        "file": "skills/model.test.mjs",
+        "displayFile": "tests/skills/model.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.model.id_from_path",
+            "ok": true
+          },
+          {
+            "id": "skills.model.id_daemon_folder",
+            "ok": true
+          },
+          {
+            "id": "skills.model.id_uppercase_slug",
+            "ok": true
+          },
+          {
+            "id": "skills.model.id_empty_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.model.id_traversal_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.model.id_garbage_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.model.error_is_skill_error",
+            "ok": true
+          },
+          {
+            "id": "skills.model.defaults",
+            "ok": true
+          },
+          {
+            "id": "skills.model.source_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.model.name_required",
+            "ok": true
+          },
+          {
+            "id": "skills.model.triggers_normalized",
+            "ok": true
+          },
+          {
+            "id": "skills.model.validators_checked",
+            "ok": true
+          },
+          {
+            "id": "skills.model.progression_checked",
+            "ok": true
+          },
+          {
+            "id": "skills.model.duplicate_free",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/runtime/turn.test.mjs": {
+      "fingerprint": "a66b8fac2bff3ebac2847518fa2c952d323da6a32f07864b24793c1f8ff7a185",
+      "result": {
+        "file": "runtime/turn.test.mjs",
+        "displayFile": "tests/runtime/turn.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "runtime.turn.complete_deliverable",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.no_change_no_deliverable",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.skill_findings_downgrade",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.no_key_exit_3",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.unknown_role_exit_97",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_unparseable_95",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_invalid_95",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.blocked_exit_96",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.partial_exit_96",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.provider_error_exit_90",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.max_steps_contract_invalid",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.tool_error_goes_to_model",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.max_three_skills",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.write_only_editor",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_role_case_normalized",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_null_handoff_normalized",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_boolean_checked_normalized",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_string_checked_normalized",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_braces_in_prose",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.contract_stage_name_role_normalized",
+            "ok": true
+          },
+          {
+            "id": "runtime.turn.xp_level_up_events",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/progression.test.mjs": {
+      "fingerprint": "1c1e940f9bb435467d5587a7803128b2d091d56ff015025bd943580cb7c16470",
+      "result": {
+        "file": "skills/progression.test.mjs",
+        "displayFile": "tests/skills/progression.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.progression.xp_complete",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.xp_per_status",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.unknown_status_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.dedupe_skill_ids",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.level_thresholds",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.level_up_values",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.role_level",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.other_roles_kept",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.existing_xp_accumulates",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.skill_id_normalized",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.invalid_input_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.total_role_xp",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.zero_xp_no_levelup",
+            "ok": true
+          },
+          {
+            "id": "skills.progression.input_not_mutated",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/run.test.mjs": {
+      "fingerprint": "d5f557602f71b13ef32f2260e7ee268f77cc21b14aba38b3ad8421d2683f90a8",
+      "result": {
+        "file": "skills/run.test.mjs",
+        "displayFile": "tests/skills/run.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.run.types_known",
+            "ok": true
+          },
+          {
+            "id": "skills.run.good_output_ok",
+            "ok": true
+          },
+          {
+            "id": "skills.run.requires_fields_missing",
+            "ok": true
+          },
+          {
+            "id": "skills.run.requires_fields_dotted",
+            "ok": true
+          },
+          {
+            "id": "skills.run.non_empty_array",
+            "ok": true
+          },
+          {
+            "id": "skills.run.one_of_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.run.custom_pass_and_fail",
+            "ok": true
+          },
+          {
+            "id": "skills.run.custom_missing",
+            "ok": true
+          },
+          {
+            "id": "skills.run.unknown_type_reported",
+            "ok": true
+          },
+          {
+            "id": "skills.run.multi_skill_aggregated",
+            "ok": true
+          },
+          {
+            "id": "skills.run.invalid_output_reported",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/select.test.mjs": {
+      "fingerprint": "b2a73812bc80f41505c9268178696919b5af8990938bb93a91b6653d7d7808f2",
+      "result": {
+        "file": "skills/select.test.mjs",
+        "displayFile": "tests/skills/select.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.select.max_constant",
+            "ok": true
+          },
+          {
+            "id": "skills.select.role_ordering",
+            "ok": true
+          },
+          {
+            "id": "skills.select.keyword_hit",
+            "ok": true
+          },
+          {
+            "id": "skills.select.stage_hit",
+            "ok": true
+          },
+          {
+            "id": "skills.select.cap_three",
+            "ok": true
+          },
+          {
+            "id": "skills.select.no_duplicates",
+            "ok": true
+          },
+          {
+            "id": "skills.select.no_match_empty",
+            "ok": true
+          },
+          {
+            "id": "skills.select.tie_break_id",
+            "ok": true
+          },
+          {
+            "id": "skills.select.invalid_max_rejected",
+            "ok": true
+          },
+          {
+            "id": "skills.select.keyword_case_insensitive",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/skills/one-engine.test.mjs": {
+      "fingerprint": "e34ab57fa497bc7d15209f5cd303d95cd9caf6f57dad7997e80f4d1f651e5c6b",
+      "result": {
+        "file": "skills/one-engine.test.mjs",
+        "displayFile": "tests/skills/one-engine.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "skills.single.legacy_paths_gone",
+            "ok": true
+          },
+          {
+            "id": "skills.single.legacy_roles_gone",
+            "ok": true
+          },
+          {
+            "id": "skills.single.one_definition_each",
+            "ok": true
+          },
+          {
+            "id": "skills.single.create_engine_only_in_factory_skills",
+            "ok": true
+          },
+          {
+            "id": "skills.single.library_and_engine_present",
+            "ok": true
+          },
+          {
+            "id": "skills.single.only_skill_dirs",
+            "ok": true
+          },
+          {
+            "id": "skills.single.non_skill_domains_allowed",
+            "ok": true
+          },
+          {
+            "id": "skills.single.skill_engine_files_forbidden",
+            "ok": true
+          },
+          {
+            "id": "skills.single.skill_engine_file_fixture_detected",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/api.test.mjs": {
+      "fingerprint": "d8cbeec8665b3cf56564253cb4a4726414b30cc60da180d8d2afe7bfe7d5404d",
+      "result": {
+        "file": "ui/api.test.mjs",
+        "displayFile": "tests/ui/api.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.api.snapshot_url",
+            "ok": true
+          },
+          {
+            "id": "ui.api.token_header",
+            "ok": true
+          },
+          {
+            "id": "ui.api.no_token_header_when_empty",
+            "ok": true
+          },
+          {
+            "id": "ui.api.error_code_from_body",
+            "ok": true
+          },
+          {
+            "id": "ui.api.non_json_error_status",
+            "ok": true
+          },
+          {
+            "id": "ui.api.create_job_body",
+            "ok": true
+          },
+          {
+            "id": "ui.api.apply_encodes_id",
+            "ok": true
+          },
+          {
+            "id": "ui.api.events_after_query",
+            "ok": true
+          },
+          {
+            "id": "ui.api.invalid_json_response_error",
+            "ok": true
+          },
+          {
+            "id": "ui.api.create_mission_body",
+            "ok": true
+          },
+          {
+            "id": "ui.api.create_mission_errors",
+            "ok": true
+          },
+          {
+            "id": "ui.api.create_mission_invalid_response",
+            "ok": true
+          },
+          {
+            "id": "ui.api.list_threads_url",
+            "ok": true
+          },
+          {
+            "id": "ui.api.get_thread_encodes_id",
+            "ok": true
+          },
+          {
+            "id": "ui.api.create_thread_body",
+            "ok": true
+          },
+          {
+            "id": "ui.api.post_message_body",
+            "ok": true
+          },
+          {
+            "id": "ui.api.thread_errors",
+            "ok": true
+          },
+          {
+            "id": "ui.cast.core_figures",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/assets.test.mjs": {
+      "fingerprint": "801bb4e93ad7ae8d9d56495e1a623472119a851af0d10fdf6c3d1a915bb9b3ae",
+      "result": {
+        "file": "ui/assets.test.mjs",
+        "displayFile": "tests/ui/assets.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.assets.core_state_files_exist",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.portrait_files_exist",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.rooms_props_fx_fonts_exist",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.licenses_and_attribution_exist",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.role_mapping_and_fallbacks",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.visual_state_mapping",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.situation_clock_and_storm",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.fx_and_props_whitelist",
+            "ok": true
+          },
+          {
+            "id": "ui.assets.asset_paths_exist_and_safe",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/cast.test.mjs": {
+      "fingerprint": "19fdad7bab4f1d64a01e198ddafb81fbd880d906a38a85d33a2e0f038c1cd9c5",
+      "result": {
+        "file": "ui/cast.test.mjs",
+        "displayFile": "tests/ui/cast.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.cast.role_options_cover_all_roles",
+            "ok": true
+          },
+          {
+            "id": "ui.cast.core_names_match_cast",
+            "ok": true
+          },
+          {
+            "id": "ui.cast.role_name_lookup_fallbacks",
+            "ok": true
+          },
+          {
+            "id": "ui.cast.portrait_resolution_no_borrowing",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/chat-followups.test.mjs": {
+      "fingerprint": "ca0eab619c7a99d49455c99cfe11bd1e1209299d049cad402de8d56428ca97df",
+      "result": {
+        "file": "ui/chat-followups.test.mjs",
+        "displayFile": "tests/ui/chat-followups.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.followups.outcome_states_and_honesty",
+            "ok": true
+          },
+          {
+            "id": "ui.followups.running_is_not_terminal",
+            "ok": true
+          },
+          {
+            "id": "ui.followups.followups_done_from_contract",
+            "ok": true
+          },
+          {
+            "id": "ui.followups.followups_blocked_and_finding",
+            "ok": true
+          },
+          {
+            "id": "ui.followups.followups_partial_and_failed",
+            "ok": true
+          },
+          {
+            "id": "ui.followups.no_followups_for_running_or_missing",
+            "ok": true
+          },
+          {
+            "id": "ui.followups.find_job_and_thread_badge",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/chat-trace.test.mjs": {
+      "fingerprint": "acdc7c6441740413ffd6d9862ecfbf899f4ab3183a49c771c7f2d89ddcac0907",
+      "result": {
+        "file": "ui/chat-trace.test.mjs",
+        "displayFile": "tests/ui/chat-trace.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.chat_trace.message_job_reference",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.message_job_reference_absent",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.message_job_reference_unknown",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.job_error_summary_error",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.job_error_summary_empty",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.job_error_summary_attempts",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.event_detail_correlation",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.stage_job_selection",
+            "ok": true
+          },
+          {
+            "id": "ui.chat_trace.event_labels_evolution",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/cleanup.test.mjs": {
+      "fingerprint": "75edcd2777014996d7d754643b44eaae70561595496681090313c99456aa04ee",
+      "result": {
+        "file": "ui/cleanup.test.mjs",
+        "displayFile": "tests/ui/cleanup.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.cleanup.dead_state_labels_removed",
+            "ok": true
+          },
+          {
+            "id": "ui.cleanup.real_state_styles_kept",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/chat.test.mjs": {
+      "fingerprint": "b2fc6eb8adb40ca3a75acc71246087ebe35ebc2c46352b5be47cd50e2030ff53",
+      "result": {
+        "file": "ui/chat.test.mjs",
+        "displayFile": "tests/ui/chat.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.chat.validate_message_text",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.validate_thread_input",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.error_messages_are_honest",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.start_thread_success",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.start_thread_rejects_invalid_without_api",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.start_thread_maps_api_error",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.start_thread_rejects_invalid_response",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.send_message_success",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.send_message_rejects_invalid_without_api",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.send_message_maps_api_error",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.send_message_rejects_invalid_response",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.figure_state_for_role",
+            "ok": true
+          },
+          {
+            "id": "ui.chat.author_label_and_preview",
+            "ok": true
+          },
+          {
+            "id": "ui.store.thread_message_missing_thread_resync",
+            "ok": true
+          },
+          {
+            "id": "ui.store.thread_event_invalid_and_duplicate",
+            "ok": true
+          },
+          {
+            "id": "ui.store.list_threads_copy_and_last_event",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/effort.test.mjs": {
+      "fingerprint": "f1df40e727849290bc40f2c5d41caa86e471c9319bdd552f9d3fdfd2ddb11b17",
+      "result": {
+        "file": "ui/effort.test.mjs",
+        "displayFile": "tests/ui/effort.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.effort.normalize_effort_snapshot",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.mode_and_source_labels",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.profile_rows_and_timeout",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.validate_mode",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.save_effort_success",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.save_effort_errors",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.api_effort_and_evolution",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.store_snapshot_effort",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.event_labels_and_details",
+            "ok": true
+          },
+          {
+            "id": "ui.effort.job_effort_and_loop_guard",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/game-feel.test.mjs": {
+      "fingerprint": "777601f68c75e4a4c73395202d5dec8cb4de8dc03b980f82a59700fd29e10c4e",
+      "result": {
+        "file": "ui/game-feel.test.mjs",
+        "displayFile": "tests/ui/game-feel.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.game_feel.stage_event_badge_level_up",
+            "ok": true
+          },
+          {
+            "id": "ui.game_feel.stage_event_badge_skill",
+            "ok": true
+          },
+          {
+            "id": "ui.game_feel.stage_event_badge_job",
+            "ok": true
+          },
+          {
+            "id": "ui.game_feel.stage_event_badge_unknown_null",
+            "ok": true
+          },
+          {
+            "id": "ui.game_feel.stage_event_badge_no_secrets",
+            "ok": true
+          },
+          {
+            "id": "ui.game_feel.job_state_badge",
+            "ok": true
+          },
+          {
+            "id": "ui.game_feel.collect_event_badges_batch",
+            "ok": true
+          },
+          {
+            "id": "ui.game_feel.figure_mood_label",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/evolution.test.mjs": {
+      "fingerprint": "4039879638a77d989841a9ee8a0555015fbc08c22b4a907b5b0b4371cfbbf4da",
+      "result": {
+        "file": "ui/evolution.test.mjs",
+        "displayFile": "tests/ui/evolution.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.evolution.normalize_snapshot",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.provider_and_model_options",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.initial_selection",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.validate_selection",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.status_and_source_labels",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.timestamps_and_errors",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.provider_badges_and_counts",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.phase_summary",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.note_summary",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.no_keys_leak",
+            "ok": true
+          },
+          {
+            "id": "ui.evolution.empty_and_invalid_inputs",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/history.test.mjs": {
+      "fingerprint": "36c87c53f878330a81d986ef0fc867c1538264f99c9388e8b2678a5460457dee",
+      "result": {
+        "file": "ui/history.test.mjs",
+        "displayFile": "tests/ui/history.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.history.normalizes_persisted_retry_events",
+            "ok": true
+          },
+          {
+            "id": "ui.history.keeps_retry_history_beyond_40_events",
+            "ok": true
+          },
+          {
+            "id": "ui.history.mission_view_includes_retry_context",
+            "ok": true
+          },
+          {
+            "id": "ui.history.mission_view_keeps_orphan_retry_event",
+            "ok": true
+          },
+          {
+            "id": "ui.history.snapshot_seeds_persisted_retry_history",
+            "ok": true
+          },
+          {
+            "id": "ui.history.sse_retry_appears_live_and_survives_40_events",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/honest-data.test.mjs": {
+      "fingerprint": "2a46fac0984136075bcebdfc60a24d8e55938af07e9c0b7e32048b0b57956d7a",
+      "result": {
+        "file": "ui/honest-data.test.mjs",
+        "displayFile": "tests/ui/honest-data.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.honest.figure_progress_empty",
+            "ok": true
+          },
+          {
+            "id": "ui.honest.figure_progress_real",
+            "ok": true
+          },
+          {
+            "id": "ui.honest.figure_progress_invalid_values",
+            "ok": true
+          },
+          {
+            "id": "ui.honest.extra_progress_roles",
+            "ok": true
+          },
+          {
+            "id": "ui.honest.quest_goal_label",
+            "ok": true
+          },
+          {
+            "id": "ui.honest.event_display_known_catalog",
+            "ok": true
+          },
+          {
+            "id": "ui.honest.event_display_unknown_honest",
+            "ok": true
+          },
+          {
+            "id": "ui.honest.event_display_no_key_values",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/graph.test.mjs": {
+      "fingerprint": "e39cca22d1e45a3800e4f6c75a0ab2355da00fb38f969957635339309acd204d",
+      "result": {
+        "file": "ui/graph.test.mjs",
+        "displayFile": "tests/ui/graph.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.graph.normalize_empty_and_invalid",
+            "ok": true
+          },
+          {
+            "id": "ui.graph.normalize_nodes_and_edges",
+            "ok": true
+          },
+          {
+            "id": "ui.graph.counts_and_summary",
+            "ok": true
+          },
+          {
+            "id": "ui.graph.type_counts",
+            "ok": true
+          },
+          {
+            "id": "ui.graph.edge_types_match_core",
+            "ok": true
+          },
+          {
+            "id": "ui.graph.labels_and_details",
+            "ok": true
+          },
+          {
+            "id": "ui.graph.layout_deterministic",
+            "ok": true
+          },
+          {
+            "id": "ui.graph.no_invented_data",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/hub.test.mjs": {
+      "fingerprint": "0db544ac5e0e5f6cbabcbac14468a7a4f6ce9eb4d139311f86f122e2412c9ff7",
+      "result": {
+        "file": "ui/hub.test.mjs",
+        "displayFile": "tests/ui/hub.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.hub.normalize_snapshot",
+            "ok": true
+          },
+          {
+            "id": "ui.hub.labels_and_progress",
+            "ok": true
+          },
+          {
+            "id": "ui.hub.error_messages",
+            "ok": true
+          },
+          {
+            "id": "ui.hub.figure_cards_merge_real_progress",
+            "ok": true
+          },
+          {
+            "id": "ui.hub.no_raw_fields_leak",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/leitstand.test.mjs": {
+      "fingerprint": "6c6925bb4656310a63acb3c487545285113f3cb596ee0826648dfce5bb8d0243",
+      "result": {
+        "file": "ui/leitstand.test.mjs",
+        "displayFile": "tests/ui/leitstand.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.leitstand.kpi_counts",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.event_history_order_dedupe_limit",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.seed_events_keeps_cursor",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.append_history_rejects_invalid",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.labels_and_details",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.retry_event_detail",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.event_time",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.latest_job_for_role",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.list_events_copy",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.store_events_and_snapshot",
+            "ok": true
+          },
+          {
+            "id": "ui.leitstand.store_unknown_event_in_history",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/missions.test.mjs": {
+      "fingerprint": "e53b34fdc639ddd2a8ff35f1cf925ee9083daa02bfa5a9e23fa94446337c0268",
+      "result": {
+        "file": "ui/missions.test.mjs",
+        "displayFile": "tests/ui/missions.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.missions.initial_and_snapshot_parse",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.snapshot_sanitizes_and_dedupes",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.snapshot_replaces_and_defaults_empty",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.list_missions_copy",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.job_assigned_requires_refresh",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.job_assigned_flow_with_snapshot",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.api_create_posts_trimmed_goal",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.goal_validation_bounds",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.start_rejects_invalid_without_api",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.start_maps_api_error",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.start_rejects_invalid_response",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.error_messages_are_honest",
+            "ok": true
+          },
+          {
+            "id": "ui.missions.labels_and_job_refs",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/sse.test.mjs": {
+      "fingerprint": "6b79ee72725a55f48045f5b3a814bf0d24723a935068da180d75bfb37c4f57bd",
+      "result": {
+        "file": "ui/sse.test.mjs",
+        "displayFile": "tests/ui/sse.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.sse.single_frame",
+            "ok": true
+          },
+          {
+            "id": "ui.sse.split_chunks",
+            "ok": true
+          },
+          {
+            "id": "ui.sse.comment_ping_ignored",
+            "ok": true
+          },
+          {
+            "id": "ui.sse.multiline_data",
+            "ok": true
+          },
+          {
+            "id": "ui.sse.non_numeric_id_null",
+            "ok": true
+          },
+          {
+            "id": "ui.sse.incomplete_frame_kept",
+            "ok": true
+          },
+          {
+            "id": "ui.sse.reset_clears_buffer",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/mobile.test.mjs": {
+      "fingerprint": "3cf8e81c6889a32a406aaffb485a2baf725c7d06de3546df05bd32ef2e02b2e5",
+      "result": {
+        "file": "ui/mobile.test.mjs",
+        "displayFile": "tests/ui/mobile.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.mobile.width_guard",
+            "ok": true
+          },
+          {
+            "id": "ui.mobile.scroll_selector",
+            "ok": true
+          },
+          {
+            "id": "ui.mobile.reduced_motion_behavior",
+            "ok": true
+          },
+          {
+            "id": "ui.mobile.scroll_target_mobile",
+            "ok": true
+          },
+          {
+            "id": "ui.mobile.scroll_target_desktop_noop",
+            "ok": true
+          },
+          {
+            "id": "ui.mobile.scroll_target_missing_safe",
+            "ok": true
+          },
+          {
+            "id": "ui.mobile.schedule_raf",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/stage-cues.test.mjs": {
+      "fingerprint": "4ae0e7f84f8fa12de6cd32150435dc7f5eb97bf878c413de6040916fdc892f9a",
+      "result": {
+        "file": "ui/stage-cues.test.mjs",
+        "displayFile": "tests/ui/stage-cues.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.stage_cues.event_specs_and_directions",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.event_for_job_state_and_key",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.initial_seen_seq_ignores_history",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.pending_waits_and_expires",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.burst_cap_and_live_window",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.cue_frame_packet_and_pulse",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.no_cue_for_unknown_event",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.feed_workspace_reset",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.feed_job_baseline_and_transition",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.feed_pending_retries_on_layout",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_cues.feed_merge_caps_and_reduced",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/stage-detail.test.mjs": {
+      "fingerprint": "c209160824db3eb868e9d661891298e11ce251fecc4f61f342ef54ebab0cc6e2",
+      "result": {
+        "file": "ui/stage-detail.test.mjs",
+        "displayFile": "tests/ui/stage-detail.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.stage_detail.focus_cycle_forward",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_detail.focus_cycle_backward",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_detail.key_actions",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_detail.focusable_filter",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_detail.selector_covers_controls",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/stage-idle.test.mjs": {
+      "fingerprint": "a43b159423e07b5aae54dd5fe4309d27e07b08f4c3fbf1dcecdf234b2e44c3a2",
+      "result": {
+        "file": "ui/stage-idle.test.mjs",
+        "displayFile": "tests/ui/stage-idle.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.stage_idle.idle_story_and_busy_gate",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.ambient_talk_bubble_between_roles",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.ambient_fight_walk_lunge_hit",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.ambient_without_edge_has_no_bug",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.source_has_no_endless_flow_or_dom_measure",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.ambient_and_idle_edge_cases",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.dom_helpers_guard_missing_and_nan",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.dom_upload_injected_time",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_idle.webgl_clears_empty_and_disposed",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/store.test.mjs": {
+      "fingerprint": "a83aef11a7a4b0274c9eb1699eca9a090a0786cb837fee7d3493f16d86e42f87",
+      "result": {
+        "file": "ui/store.test.mjs",
+        "displayFile": "tests/ui/store.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.store.initial_state",
+            "ok": true
+          },
+          {
+            "id": "ui.store.snapshot_builds_state",
+            "ok": true
+          },
+          {
+            "id": "ui.store.event_applies_in_order",
+            "ok": true
+          },
+          {
+            "id": "ui.store.duplicate_ignored",
+            "ok": true
+          },
+          {
+            "id": "ui.store.gap_requires_resync",
+            "ok": true
+          },
+          {
+            "id": "ui.store.unknown_event_counted",
+            "ok": true
+          },
+          {
+            "id": "ui.store.delivery_loot_lifecycle",
+            "ok": true
+          },
+          {
+            "id": "ui.store.skill_progress_updates_figure",
+            "ok": true
+          },
+          {
+            "id": "ui.store.resync_clears_gap",
+            "ok": true
+          },
+          {
+            "id": "ui.store.malformed_event_counted",
+            "ok": true
+          },
+          {
+            "id": "ui.store.event_state_from_payload",
+            "ok": true
+          },
+          {
+            "id": "ui.store.needs_refresh_after_delivery",
+            "ok": true
+          },
+          {
+            "id": "ui.store.snapshot_keeps_report_evidence",
+            "ok": true
+          },
+          {
+            "id": "ui.store.snapshot_applies_persisted_state",
+            "ok": true
+          },
+          {
+            "id": "ui.store.delivery_applied_event_fields",
+            "ok": true
+          },
+          {
+            "id": "ui.store.delivery_applied_refreshes_and_persists",
+            "ok": true
+          },
+          {
+            "id": "ui.store.connected_flag",
+            "ok": true
+          },
+          {
+            "id": "ui.store.snapshot_threads_normalized",
+            "ok": true
+          },
+          {
+            "id": "ui.store.thread_created_event",
+            "ok": true
+          },
+          {
+            "id": "ui.store.thread_message_event",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/stage-motion.test.mjs": {
+      "fingerprint": "5e1a04de09533b576136c79fe8ff006d61ae8cd1c3fa66e4a3a0506e913a47fb",
+      "result": {
+        "file": "ui/stage-motion.test.mjs",
+        "displayFile": "tests/ui/stage-motion.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.stage_motion.layout_slots_stable",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.layout_height_fixed",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.layout_overflow_18_inside_and_17th_slot",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.layout_overflow_grows_after_18",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.layout_overflow_role_slot_conflict",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.edge_seed_independent_of_order",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.retarget_new_node_spawns_at_parent",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.retarget_chain_spawns_at_known_ancestor",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.step_converges_without_jump",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.reshape_keeps_seed_and_moves_curve",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_labels.pill_truncation_and_width",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_labels.tags_avoid_cards_and_keep_bounds",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_labels.floating_pills_avoid_cards",
+            "ok": true
+          },
+          {
+            "id": "ui.stage_motion.webgl_state_colors",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/stream-events.test.mjs": {
+      "fingerprint": "1709adec09fb65054d925d6ced076a40b47b6b0b5feebba627bc06dadc998822",
+      "result": {
+        "file": "ui/stream-events.test.mjs",
+        "displayFile": "tests/ui/stream-events.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.stream.coalesce_single_trailing",
+            "ok": true
+          },
+          {
+            "id": "ui.stream.coalesce_many_events_one_trailing",
+            "ok": true
+          },
+          {
+            "id": "ui.stream.coalesce_error_does_not_break",
+            "ok": true
+          },
+          {
+            "id": "ui.stream.coalesce_cancel_blocks_trailing",
+            "ok": true
+          },
+          {
+            "id": "ui.stream.evolution_events_no_skip",
+            "ok": true
+          },
+          {
+            "id": "ui.stream.catalog_neutral_events_no_skip",
+            "ok": true
+          },
+          {
+            "id": "ui.stream.snapshot_graph_preserved",
+            "ok": true
+          },
+          {
+            "id": "ui.stream.api_get_graph",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/trace-polish.test.mjs": {
+      "fingerprint": "e9f339cdc510397a07174f7bc09f0f16e0319a4b6ae6e085daa2ff36f272b71e",
+      "result": {
+        "file": "ui/trace-polish.test.mjs",
+        "displayFile": "tests/ui/trace-polish.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.trace_polish.rail_threads_visibility",
+            "ok": true
+          },
+          {
+            "id": "ui.trace_polish.notice_tone_error",
+            "ok": true
+          },
+          {
+            "id": "ui.trace_polish.notice_tone_info",
+            "ok": true
+          },
+          {
+            "id": "ui.trace_polish.notice_retryable",
+            "ok": true
+          },
+          {
+            "id": "ui.trace_polish.graph_error_from_notice",
+            "ok": true
+          },
+          {
+            "id": "ui.trace_polish.event_correlation",
+            "ok": true
+          },
+          {
+            "id": "ui.trace_polish.event_correlation_missing",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/ui/workspaces.test.mjs": {
+      "fingerprint": "99fd2e87d1d9142f0cb532201add629a5fcb1a0a0e7d3c4cd3a835930abe63e3",
+      "result": {
+        "file": "ui/workspaces.test.mjs",
+        "displayFile": "tests/ui/workspaces.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "ui.workspaces.parse_list_sanitizes",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.selection_normalized",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.query_builder",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.latest_guard",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.error_messages_honest",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.api_snapshot_workspace",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.api_job_workspace",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.api_mission_workspace",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.api_events_and_list",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.start_mission_passthrough",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.start_mission_errors_honest",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.location_sanitized",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.name_validation",
+            "ok": true
+          },
+          {
+            "id": "ui.workspaces.api_manage_workspaces",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/devtools/test-cache.test.mjs": {
+      "fingerprint": "0743f00829ec841fe0db996fcabc2cfba42f11150b9ee7cd1909f7135a432275",
+      "result": {
+        "file": "devtools/test-cache.test.mjs",
+        "displayFile": "tests/devtools/test-cache.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "devtools.cache.hit_and_invalidate",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.data_touch",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.dir_content_portable",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.failure_not_cached",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.no_cache_flag",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.merge_union",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.overlay_files",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.usage_exit2",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.salt_major_only",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.code_dir_not_dependency",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.merge_tier_owner",
+            "ok": true
+          },
+          {
+            "id": "devtools.cache.merge_prunes_stale",
             "ok": true
           }
         ]
