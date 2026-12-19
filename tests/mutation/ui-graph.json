@@ -59,7 +59,7 @@
     {
       "id": "ui.graph.summary_empty_wrong",
       "file": "factory/app/client/graph.mjs",
-      "find": "  if (view.nodes.length === 0) return 'Noch keine Graph-Daten.'",
+      "find": "  if (view.nodes.length === 0) return 'Noch keine Szene.'",
       "replace": "  if (view.nodes.length === 0) return 'Graph'",
       "scope": "ui/graph.test.mjs"
     },
@@ -73,8 +73,8 @@
     {
       "id": "ui.graph.edge_types_extra_mission_role",
       "file": "factory/app/client/graph.mjs",
-      "find": "export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable'])",
-      "replace": "export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable', 'mission_role'])",
+      "find": "export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable', 'job_mob'])",
+      "replace": "export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable', 'job_mob', 'mission_role'])",
       "scope": "ui/graph.test.mjs"
     },
     {

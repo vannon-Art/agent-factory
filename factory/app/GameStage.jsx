@@ -5,7 +5,7 @@ import { collectEventBadges, jobStateBadge, stageEventBadge } from './client/gam
 import {
   ROOM_LABELS,
   STAGE_PROPS,
-  fxSrcForEvent,
+  fxSrcByName,
   propSrc,
   roomFullSrc,
   roomSrc,
@@ -14,6 +14,9 @@ import {
 import { StageGraph } from './StageGraph.jsx'
 import { StageIdleStory, useIdleStory } from './StageIdleStory.jsx'
 import { storyBeatFor } from './client/game-story.mjs'
+import { fxForEvent, fxAssetForEvent } from './client/fx-pool.mjs'
+import { activeMobs, groupMobs } from './client/mob-pool.mjs'
+import { soundForEvent, mobSoundPlan } from './client/sound-pool.mjs'
 
 // Spielbuehne: Raum, Requisiten und der Buehnen-Graph kommen aus echten Assets
 // und echten Projektionen; jeder Zustand stammt aus echten Jobs, jede
@@ -25,7 +28,7 @@ function lastMessageOf(thread) {
 }
 
 function tickerText(event, showWork = false) {
-  if (!event || typeof event !== 'object') return 'Noch kein Ereignis empfangen.'
+  if (!event || typeof event !== 'object') return 'Die Szene wartet auf den ersten Auftrag.'
   if (!showWork) {
     const beat = storyBeatFor(event)
     if (beat) return `${beat.actor} · ${beat.title}${beat.text ? ` · ${beat.text}` : ''}`
@@ -51,6 +54,7 @@ export function GameStage({
   onToggleWide,
   onSelectRole,
   showWork = false,
+  sound = null,
 }) {
   const list = Array.isArray(threads) ? threads : []
   const activeThread = list.find((thread) => thread && thread.id === activeThreadId) || null
@@ -82,7 +86,29 @@ export function GameStage({
   const roomSource = roomMissing ? null : roomFallback ? roomFullSrc(situation) : roomSrc(situation)
   const roomState = roomMissing ? 'fallback' : situation
   const roomLabel = ROOM_LABELS?.[situation] || situation
-  const fxSource = fxSrcForEvent(lastEvent?.type)
+  const fx = fxForEvent(lastEvent)
+  const fxSource = fxSrcByName(fxAssetForEvent(lastEvent))
+  const mobs = activeMobs({ jobs })
+  const mobGroups = groupMobs(mobs)
+  const mobIdsKey = mobs.map((mob) => mob.id).join('|')
+  const mobSoundRef = useRef(null)
+  const soundSeqRef = useRef(0)
+  useEffect(() => {
+    if (!sound || !lastEvent || !Number.isInteger(lastEvent.seq)) return
+    if (lastEvent.seq <= soundSeqRef.current) return
+    soundSeqRef.current = lastEvent.seq
+    const name = soundForEvent(lastEvent)
+    if (name) sound.play(name)
+  }, [lastEvent, sound])
+  useEffect(() => {
+    if (!sound) return
+    const previous = mobSoundRef.current
+    mobSoundRef.current = new Set(mobs.map((mob) => mob.id))
+    if (!previous) return
+    const plan = mobSoundPlan(previous, mobs)
+    for (const spawn of plan.spawns) sound.play(spawn.sound)
+    for (const defeat of plan.defeats) sound.play(defeat.sound)
+  }, [mobIdsKey, sound])
   const [badgeQueue, setBadgeQueue] = useState([])
   const badge = badgeQueue[0] || null
   const seenJobs = useRef(null)
@@ -145,6 +171,8 @@ export function GameStage({
       data-stage="game"
       data-room={roomState}
       data-story-kind={idleStory?.kind || ''}
+      data-fx-animation={fx?.animation || ''}
+      data-fx-tone={fx?.tone || ''}
       aria-label="Spielbuehne"
     >
       {roomSource ? (
@@ -185,6 +213,7 @@ export function GameStage({
         <img
           key={`fx-${lastEvent?.seq ?? 'none'}`}
           className="stage-fx"
+          data-fx-animation={fx?.animation || ''}
           src={fxSource}
           alt=""
           aria-hidden="true"
@@ -194,10 +223,9 @@ export function GameStage({
       <div className="stage-head">
         <div>
           <h2 className="stage-title">SPIELBUEHNE</h2>
-          <p className="stage-sub">Animiertes Spiel: Figuren, Auftraege und Linien aus echten Jobs und Threads.</p>
+          <p className="stage-sub">{roomLabel} · Echte Auftraege, Gefaehrten und Wege aus dem laufenden System.</p>
         </div>
         <div className="stage-head-actions">
-          <span className="stage-situation" data-situation={situation}>{roomLabel}</span>
           <button
             type="button"
             className={`stage-view-toggle${wide ? ' is-active' : ''}`}
@@ -209,7 +237,7 @@ export function GameStage({
             {wide ? 'Buehne normal' : 'Buehne gross'}
           </button>
         </div>
-        <div key={`ticker-${lastEvent?.seq ?? 'none'}`} className="event-ticker" data-event-type={lastEvent?.type || ''} aria-live="polite">
+        <div key={`ticker-${lastEvent?.seq ?? 'none'}`} className="event-ticker" data-event-type={lastEvent?.type || ''} aria-live="polite" title={tickerText(lastEvent, showWork)}>
           <span className="ticker-dot" aria-hidden="true" />
           <span>{tickerText(lastEvent, showWork)}</span>
         </div>
@@ -225,6 +253,27 @@ export function GameStage({
         >
           <strong>{badge.label}</strong>
           {badge.detail ? <span>{badge.detail}</span> : null}
+        </div>
+      ) : null}
+
+      {mobs.length > 0 ? (
+        <div className="stage-mobs" data-testid="stage-mobs" aria-label="Gegner aus echten Fehlern">
+          {mobGroups.map((mob) => (
+            <article
+              key={mob.id}
+              className={`stage-mob tone-${mob.tone}`}
+              data-mob-id={mob.id}
+              data-archetype={mob.archetype}
+              data-job-id={mob.jobId}
+              data-count={mob.count}
+            >
+              <span className="stage-mob-glyph" aria-hidden="true">{mob.glyph}</span>
+              <span className="stage-mob-copy">
+                <strong className="stage-mob-name">{mob.name}{mob.count > 1 ? <span className="stage-mob-count"> ×{mob.count}</span> : null}</strong>
+                <small className="stage-mob-reason">{mob.reason}</small>
+              </span>
+            </article>
+          ))}
         </div>
       ) : null}
 

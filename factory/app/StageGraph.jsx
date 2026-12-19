@@ -64,8 +64,7 @@ export function StageGraph({
         aria-label="Buehnen-Graph"
       >
         <div className="stage-graph-meta">
-          <span className="stage-graph-summary">{graphSummary(layout.view)}</span>
-          <span className="stage-graph-hint">Feste Slots, echte Cues aus Ereignissen, stille Kanten nach Zustand.</span>
+          <span className={`stage-graph-summary${layout.counts.nodes === 0 ? ' is-empty' : ''}`}>{graphSummary(layout.view)}</span>
           <span className="stage-graph-pan">Seitlich wischen fuer alle Knoten</span>
           {pinnedEdge ? (
             <button
@@ -79,7 +78,7 @@ export function StageGraph({
             </button>
           ) : null}
         </div>
-        {layout.nodes.length > 0 ? (
+        {detailNodes.length > 0 ? (
           <div className="stage-graph-toolbar" role="group" aria-label="Buehnen-Ebenen">
             <span className="stage-toolbar-label">Ebenen</span>
             {layers.map((option) => (

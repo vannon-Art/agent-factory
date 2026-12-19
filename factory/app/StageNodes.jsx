@@ -117,6 +117,7 @@ export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, 
       onBlur={() => onLeave?.(node)}
     >
       <span className="stage-graph-node-head">
+        {node.glyph ? <span className="stage-graph-glyph" aria-hidden="true">{node.glyph}</span> : null}
         <span className="stage-graph-kind">{nodeTypeLabel(node.type)}</span>
         {state ? <span className={`stage-graph-state state-${state}`}>{state}</span> : null}
       </span>

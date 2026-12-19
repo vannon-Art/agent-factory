@@ -1,0 +1,32 @@
+{
+  "mutants": [
+    {
+      "id": "ui.sound_pool.tone_mapping_wrong",
+      "file": "factory/app/client/sound-pool.mjs",
+      "find": "  info: 'tone-info',",
+      "replace": "  info: 'tone-good',",
+      "scope": "ui/sound-pool.test.mjs"
+    },
+    {
+      "id": "ui.sound_pool.mob_spawn_always",
+      "file": "factory/app/client/sound-pool.mjs",
+      "find": "  return defeated ? SOUND_MOBS.defeat : SOUND_MOBS.spawn",
+      "replace": "  return SOUND_MOBS.spawn",
+      "scope": "ui/sound-pool.test.mjs"
+    },
+    {
+      "id": "ui.sound_pool.unknown_event_gets_sound",
+      "file": "factory/app/client/sound-pool.mjs",
+      "find": "  return fx ? soundForTone(fx.tone) : null",
+      "replace": "  return fx ? soundForTone(fx.tone) : 'tone-info'",
+      "scope": "ui/sound-pool.test.mjs"
+    },
+    {
+      "id": "ui.sound_pool.player_ignores_flag",
+      "file": "factory/app/client/sound-player.mjs",
+      "find": "    if (!on) return false",
+      "replace": "    if (false) return false",
+      "scope": "ui/sound-pool.test.mjs"
+    }
+  ]
+}

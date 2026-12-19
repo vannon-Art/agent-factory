@@ -35,3 +35,23 @@ Zustaende (`idle`, `active`, `review`, `waiting`, `failed`, `done`); alle
 anderen Rollen mit Portraet zeigen ihr Rollenbild, fehlende Rollen einen
 ehrlichen Fallback ohne geliehenes Gesicht. Keine erfundenen Zustaende,
 Posen oder Bilder.
+
+## FX-Bausteine (neu, 9 Stueck)
+
+Die neun neuen FX-Overlays `fx-shards`, `fx-bolt`, `fx-bloom`, `fx-smoke`,
+`fx-rune`, `fx-crown`, `fx-ember`, `fx-frost` und `fx-ward` sind eigene, mit
+Freepi `generate_image` erzeugte Bausteine (768x768 PNG, Luminanz-Alpha,
+Hintergrund transparent). Sie sind frei weiterverarbeitbar (eigene Erzeugung,
+keine fremden Rechte) und werden ueber `factory/app/assetMap.mjs`
+(`fxSrcByName`) und den FX-Baustein-Pool (`factory/app/client/fx-pool.mjs`)
+als kombinierbare Mutatoren/Bausteine referenziert.
+
+## Sound-Bausteine (neu, 9 Stueck)
+
+Die neun WAV-Dateien `tone-info`, `tone-good`, `tone-warn`, `tone-bad`,
+`tone-loot`, `tone-level`, `tone-skill`, `mob-spawn` und `mob-defeat` sind
+prozedural erzeugte 16-Bit-Mono-WAVs (44,1 kHz, deterministische Synthese in
+Node, keine fremden Rechte). Sie werden ueber `factory/app/assetMap.mjs`
+(`audioSrcByName`), `factory/app/client/sound-pool.mjs` (Tonlage -> Datei,
+Gegner-Spawn/Defeat) und `sound-player.mjs`/`use-sound.mjs` abgespielt; der
+Schalter „Ton an/aus" in der Kopfzeile (Standard aus) steuert sie.

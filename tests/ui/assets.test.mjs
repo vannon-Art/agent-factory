@@ -13,6 +13,8 @@ import {
   CORE_STATE_AGENTS,
   PORTRAIT_ROLES,
   FONT_FILES,
+  FX_FILES,
+  AUDIO_FILES,
   portraitForRole,
   stateCutForRole,
   visualStateForRoleState,
@@ -21,6 +23,8 @@ import {
   roomFullSrc,
   situationFor,
   fxSrcForEvent,
+  fxSrcByName,
+  audioSrcByName,
   propSrc,
   assetPaths,
   assetRelativePaths,
@@ -170,6 +174,19 @@ test('ui.assets.fx_and_props_whitelist', () => {
   eq(fxSrcForEvent('thread.message'), null)
   eq(fxSrcForEvent(''), null)
   eq(fxSrcForEvent(null), null)
+  ok(FX_FILES.length === 13, 'dreizehn FX-Bausteine')
+  for (const name of ['fx-shards', 'fx-bolt', 'fx-bloom', 'fx-smoke', 'fx-rune', 'fx-crown', 'fx-ember', 'fx-frost', 'fx-ward']) {
+    eq(fxSrcByName(name), `/assets/fx/${name}.png`)
+    ok(nonEmpty(fileFor(`/assets/fx/${name}.png`)), `FX-Baustein fehlt: ${name}`)
+  }
+  eq(fxSrcByName('nicht-da'), null)
+  eq(fxSrcByName(''), null)
+  ok(AUDIO_FILES.length === 9, 'neun Sound-Bausteine')
+  for (const name of AUDIO_FILES) {
+    eq(audioSrcByName(name), `/assets/audio/${name}.wav`)
+    ok(nonEmpty(fileFor(`/assets/audio/${name}.wav`)), `Sound-Baustein fehlt: ${name}`)
+  }
+  eq(audioSrcByName('nicht-da'), null)
   eq(propSrc('pendant'), '/assets/props/prop-pendant.png')
   eq(propSrc('toolbox'), '/assets/props/prop-toolbox.png')
   eq(propSrc('../README'), null)
@@ -180,7 +197,7 @@ test('ui.assets.fx_and_props_whitelist', () => {
 test('ui.assets.asset_paths_exist_and_safe', () => {
   const urls = assetPaths()
   const rels = assetRelativePaths()
-  eq(urls.length, 84)
+  eq(urls.length, 102)
   eq(new Set(urls).size, urls.length)
   eq(rels.length, urls.length)
   for (const url of urls) {

@@ -184,6 +184,18 @@
     "factory/runtime/index.mjs": {
       "reason": "Barrel-Export; Tests importieren die Module direkt.",
       "owner": "runtime"
+    },
+    "factory/app/RootCauseCard.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/InspectorDrawer.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/inspector.css": {
+      "reason": "Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser.",
+      "owner": "ui"
     }
   }
 }

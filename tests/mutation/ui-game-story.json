@@ -34,6 +34,20 @@
       "find": "    return `Etappe ${index + 1}/7${name ? ` · ${name}` : ''}`",
       "replace": "    return `Etappe ${index}/7${name ? ` · ${name}` : ''}`",
       "scope": "ui/game-story.test.mjs"
+    },
+    {
+      "id": "ui.game_story.chronicle_group_count_wrong",
+      "file": "factory/app/client/game-story.mjs",
+      "find": "      last.count += 1",
+      "replace": "      last.count = 1",
+      "scope": "ui/game-story.test.mjs"
+    },
+    {
+      "id": "ui.game_story.chronicle_source_anchor_missing",
+      "file": "factory/app/ChronicleFeed.jsx",
+      "find": "                    <span className=\"chronicle-source\" title=\"Herkunft im System\">",
+      "replace": "                    <span className=\"chronicle-herkunft\" title=\"Herkunft im System\">",
+      "scope": "ui/game-story.test.mjs"
     }
   ]
 }

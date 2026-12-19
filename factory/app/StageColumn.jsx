@@ -1,6 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { GameStage } from './GameStage.jsx'
+import { withMobNodes } from './client/mob-pool.mjs'
 import { GameHud } from './GameHud.jsx'
+import { RootCauseCard } from './RootCauseCard.jsx'
+import { InspectorDrawer } from './InspectorDrawer.jsx'
 import { StageDetail } from './StageDetail.jsx'
 import { StageSubpanels } from './StageSubpanels.jsx'
 import './stage-deck.css'
@@ -12,11 +15,13 @@ import './stage-deck.css'
 export function StageColumn({
   jobs = [], threads = [], missions = [], graph = null, activeThreadId = '',
   lastEvent = null, events = [], lastSeq = 0, workspaceId = 'default', figures = {},
-  selectedRole = '', selectedJobId = '', retryHistory = [], showWork = false,
+  selectedRole = '', selectedJobId = '', retryHistory = [], showWork = false, sound = null,
   onSelectRole, onCloseRole, children,
 }) {
   const [selectedNodeId, setSelectedNodeId] = useState('')
   const [wide, setWide] = useState(false)
+  // Gescheiterte/blockierte Jobs bringen ihren Mob als Knoten samt job_mob-Kante mit.
+  const stageGraph = useMemo(() => withMobNodes(graph, jobs), [graph, jobs])
   function handleSelectRole(role, jobId) {
     setSelectedNodeId(role ? `role:${role}` : '')
     onSelectRole?.(role, jobId)
@@ -25,22 +30,35 @@ export function StageColumn({
     setSelectedNodeId('')
     if (selectedRole) onCloseRole?.()
   }
+  // Rollenknoten oeffnen die Detailakte; alle anderen Knoten den Inspector-Drawer.
+  const drawerNodeId = selectedNodeId && !selectedNodeId.startsWith('role:') ? selectedNodeId : ''
+  const hasPane = Boolean(children)
   return (
     <div className={`stage-column${wide ? ' is-wide' : ''}`}>
+      {/* Gewaehlte Ansicht zuerst: ein Klick auf Missionen/Gilde/etc. zeigt
+          sofort deren Inhalt, nicht erst die Buehne. Der Chat hat keine
+          eigene Ansicht und beginnt direkt mit der Buehne. */}
+      {children}
       <GameStage
-        jobs={jobs} threads={threads} graph={graph} activeThreadId={activeThreadId}
+        jobs={jobs} threads={threads} graph={stageGraph} activeThreadId={activeThreadId}
         lastEvent={lastEvent} events={events} lastSeq={lastSeq} workspaceId={workspaceId}
         selectedNodeId={selectedNodeId} onSelectNode={(node) => setSelectedNodeId(node?.id || '')}
         wide={wide} onToggleWide={() => setWide((prev) => !prev)}
-        onSelectRole={handleSelectRole} showWork={showWork}
+        onSelectRole={handleSelectRole} showWork={showWork} sound={sound}
       />
       <GameHud missions={missions} jobs={jobs} threads={threads} onSelectRole={handleSelectRole} />
-      {children}
-      <StageSubpanels
-        events={events} lastSeq={lastSeq} jobs={jobs} threads={threads} missions={missions}
-        graph={graph} retryHistory={retryHistory} activeThreadId={activeThreadId}
-        selectedNodeId={selectedNodeId} selectedRole={selectedRole} onClearNode={clearFocus}
-        showWork={showWork} onSelectRole={handleSelectRole}
+      <RootCauseCard jobs={jobs} missions={missions} />
+      {hasPane ? null : (
+        <StageSubpanels
+          events={events} lastSeq={lastSeq} jobs={jobs} threads={threads} missions={missions}
+          graph={stageGraph} retryHistory={retryHistory} activeThreadId={activeThreadId}
+          selectedNodeId={selectedNodeId} selectedRole={selectedRole} onClearNode={clearFocus}
+          showWork={showWork} onSelectRole={handleSelectRole}
+        />
+      )}
+      <InspectorDrawer
+        nodeId={drawerNodeId} graph={stageGraph} jobs={jobs} threads={threads} missions={missions}
+        onClose={() => setSelectedNodeId('')}
       />
       {selectedRole ? (
         <StageDetail

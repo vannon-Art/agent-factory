@@ -5,8 +5,8 @@ const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 const nullableText = (value) => cleanText(value) || null
 
-export const GRAPH_NODE_TYPES = Object.freeze(['mission', 'job', 'role', 'thread', 'deliverable'])
-export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable'])
+export const GRAPH_NODE_TYPES = Object.freeze(['mission', 'job', 'role', 'thread', 'deliverable', 'mob'])
+export const GRAPH_EDGE_TYPES = Object.freeze(['mission_job', 'job_role', 'thread_job', 'job_deliverable', 'job_mob'])
 
 const NODE_LABELS = Object.freeze({
   mission: 'Mission',
@@ -14,6 +14,7 @@ const NODE_LABELS = Object.freeze({
   role: 'Rolle',
   thread: 'Thread',
   deliverable: 'Lieferung',
+  mob: 'Gegner',
 })
 
 const EDGE_LABELS = Object.freeze({
@@ -21,11 +22,12 @@ const EDGE_LABELS = Object.freeze({
   job_role: 'Job → Rolle',
   thread_job: 'Thread → Job',
   job_deliverable: 'Job → Lieferung',
+  job_mob: 'Job → Gegner',
 })
 
 const NODE_ORDER = Object.freeze(Object.fromEntries(GRAPH_NODE_TYPES.map((type, index) => [type, index])))
 const EDGE_ORDER = Object.freeze(Object.fromEntries(GRAPH_EDGE_TYPES.map((type, index) => [type, index])))
-const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 2, deliverable: 2 })
+const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 2, deliverable: 2, mob: 2 })
 
 export function nodeTypeLabel(type) {
   const key = cleanText(type).toLowerCase()
@@ -69,6 +71,9 @@ export function normalizeGraph(source) {
       missionId: nullableText(entry.missionId),
       jobId: nullableText(entry.jobId),
       threadId: nullableText(entry.threadId),
+      archetype: nullableText(entry.archetype),
+      reason: nullableText(entry.reason),
+      glyph: nullableText(entry.glyph),
     })
   }
   const nodes = [...nodesById.values()].sort(compareNodes)
@@ -105,7 +110,7 @@ export function graphTypeCounts(graph) {
 
 export function graphSummary(graph) {
   const view = normalizeGraph(graph)
-  if (view.nodes.length === 0) return 'Noch keine Graph-Daten.'
+  if (view.nodes.length === 0) return 'Noch keine Szene.'
   const nodes = `${view.nodes.length} Knoten`
   const edges = view.edges.length === 1 ? '1 Kante' : `${view.edges.length} Kanten`
   return `${nodes} · ${edges}`
@@ -119,6 +124,7 @@ export function nodeDetail(node) {
   if (cleanText(node.missionId)) parts.push(`Mission ${cleanText(node.missionId)}`)
   if (cleanText(node.jobId)) parts.push(`Job ${cleanText(node.jobId)}`)
   if (cleanText(node.threadId)) parts.push(`Thread ${cleanText(node.threadId)}`)
+  if (cleanText(node.reason)) parts.push(cleanText(node.reason))
   return parts.join(' · ')
 }
 

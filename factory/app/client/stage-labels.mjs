@@ -53,6 +53,7 @@ export function edgeCargo(edge, byId) {
   if (edge.type === 'job_role') return join('Rolle', from?.state, to?.role)
   if (edge.type === 'thread_job') return join('Nachricht', to?.state)
   if (edge.type === 'job_deliverable') return join('Lieferung', from?.state)
+  if (edge.type === 'job_mob') return join('Gegner', from?.state)
   return truncatePillText(edge.label || edge.type, 20)
 }
 
@@ -80,6 +81,10 @@ export function edgeMessage(edge, byId) {
   } else if (edge.type === 'job_deliverable') {
     sender = figureName(from?.role) || 'Werkstatt'
     receiver = 'Beute'
+    phrase = stateWord(from?.state)
+  } else if (edge.type === 'job_mob') {
+    sender = figureName(from?.role) || 'Werkstatt'
+    receiver = clipText(to?.label || 'Gegner', 14)
     phrase = stateWord(from?.state)
   } else {
     sender = clipText(from?.label || 'Knoten', 14)

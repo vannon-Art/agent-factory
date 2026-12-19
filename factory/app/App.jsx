@@ -17,6 +17,7 @@ import { EvolutionView } from './EvolutionView.jsx'
 import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
+import { useSound } from './client/use-sound.mjs'
 import './chat.css'
 import './story.css'
 const TOKEN_KEY = 'factory.token'
@@ -35,6 +36,7 @@ export default function App() {
   const [hydrated, setHydrated] = useState(false)
   const [tab, setTab] = useState('chat')
   const [showWork, setShowWork] = useState(false)
+  const { soundOn, toggleSound, sound } = useSound()
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [applying, setApplying] = useState('')
@@ -249,6 +251,8 @@ export default function App() {
   return (
     <div className="app leitstand" data-view={tab} data-work={showWork ? 'on' : 'off'}>
       <TopBar counts={counts} connected={state.connected} lastSeq={state.lastSeq} showWork={showWork} onToggleWork={toggleWork}
+        soundOn={soundOn} onToggleSound={toggleSound}
+        lastEventAt={Number.isInteger(state.lastEvent?.at) ? state.lastEvent.at : null}
         workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
         workspaceAdmin={workspaceAdmin} busy={importBusy} />
       <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
@@ -263,7 +267,7 @@ export default function App() {
               onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
               busy={chatBusy} feedback={chatFeedback} showWork={showWork} />
           </aside>
-          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={state.graph} activeThreadId={activeThreadId} showWork={showWork}
+          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={state.graph} activeThreadId={activeThreadId} showWork={showWork} sound={sound}
             lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} workspaceId={workspaceId}
             figures={state.figures} selectedRole={selectedRole} selectedJobId={selectedJobId} retryHistory={state.retryHistory}
             onSelectRole={selectRole} onCloseRole={() => { setSelectedRole(''); setSelectedJobId('') }}>

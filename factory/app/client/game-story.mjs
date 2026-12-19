@@ -140,6 +140,24 @@ export function latestStoryBeat(events, context = {}) {
   return chronicleBeats(events, { ...context, limit: 1 })[0] || null
 }
 
+// Gleiche aufeinanderfolgende Momente (Typ, Figur, Titel, Text) werden zu
+// einer Zeile mit Zaehler gebuendelt; die neueste Sequenz bleibt der Anker.
+export function groupBeats(beats) {
+  if (!Array.isArray(beats)) return []
+  const out = []
+  for (const beat of beats) {
+    if (!beat || typeof beat !== 'object') continue
+    const last = out[out.length - 1]
+    if (last && last.type === beat.type && last.actor === beat.actor && last.title === beat.title && last.text === beat.text) {
+      last.count += 1
+      last.seqs.push(beat.seq)
+      continue
+    }
+    out.push({ ...beat, count: 1, seqs: [beat.seq] })
+  }
+  return out
+}
+
 export function questFocus({ missions = [], jobs = [], threads = [] } = {}) {
   const missionList = listOf(missions)
   const jobList = listOf(jobs)

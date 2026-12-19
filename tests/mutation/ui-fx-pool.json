@@ -1,0 +1,46 @@
+{
+  "mutants": [
+    {
+      "id": "ui.fx_pool.skill_signature_ignores_id",
+      "file": "factory/app/client/fx-pool.mjs",
+      "find": "  const seed = fxSeed(`skill:${id}`)",
+      "replace": "  const seed = fxSeed('skill')",
+      "scope": "ui/fx-pool.test.mjs"
+    },
+    {
+      "id": "ui.fx_pool.normalizer_keeps_unknown_blocks",
+      "file": "factory/app/client/fx-pool.mjs",
+      "find": "  const blocks = uniqueSorted(raw.blocks, FX_BLOCKS.map((block) => block.id))",
+      "replace": "  const blocks = Array.isArray(raw.blocks) ? raw.blocks : []",
+      "scope": "ui/fx-pool.test.mjs"
+    },
+    {
+      "id": "ui.fx_pool.shuffle_seed_ignored",
+      "file": "factory/app/client/fx-pool.mjs",
+      "find": "  let state = (Number.isInteger(seed) && seed >= 0 ? seed : 0) >>> 0",
+      "replace": "  let state = 0",
+      "scope": "ui/fx-pool.test.mjs"
+    },
+    {
+      "id": "ui.fx_pool.mob_classify_empty",
+      "file": "factory/app/client/mob-pool.mjs",
+      "find": "    if (archetype.signal.test(source)) found.push(archetype.id)",
+      "replace": "    if (false) found.push(archetype.id)",
+      "scope": "ui/fx-pool.test.mjs"
+    },
+    {
+      "id": "ui.fx_pool.mob_spawns_for_any_state",
+      "file": "factory/app/client/mob-pool.mjs",
+      "find": "  if (state !== 'failed' && state !== 'blocked') return null",
+      "replace": "  if (false) return null",
+      "scope": "ui/fx-pool.test.mjs"
+    },
+    {
+      "id": "ui.fx_pool.mob_graph_skips_job_node",
+      "file": "factory/app/client/mob-pool.mjs",
+      "find": "    if (!jobNode) continue",
+      "replace": "    if (jobNode) continue",
+      "scope": "ui/fx-pool.test.mjs"
+    }
+  ]
+}

@@ -115,9 +115,8 @@ export function StageSubpanels({
   useEffect(() => {
     if (!visibleTabs.some((entry) => entry.id === tab)) setTab('chronik')
   }, [showWork, tab])
-  useEffect(() => {
-    if (selectedNodeId || selectedRole) setTab('context')
-  }, [selectedNodeId, selectedRole])
+  // Knoten-Klicks oeffnen den Inspector-Drawer; das Chronik-Subpanel bleibt
+  // stehen (kein Tab-Sprung, keine doppelte Kontextanzeige).
   const eventList = Array.isArray(events) ? events : []
   const focus = stageFocusContext({ nodeId: selectedNodeId, role: selectedRole || '', graph, jobs, threads, missions })
   const overview = stageOverview({ jobs, threads, missions, activeThreadId })
@@ -143,7 +142,7 @@ export function StageSubpanels({
           ))}
         </div>
         <span className="stage-subpanels-hint">
-          {tab === 'chronik' ? 'Echte Ereignisse als Geschichte' : tab === 'context' ? (focus ? 'Knoten im Fokus' : 'Lage aus echten Daten') : tab === 'events' ? 'Neueste zuerst' : 'Echte Versuche'}
+          {tab === 'chronik' ? 'Echte Ereignisse als Geschichte, mit Herkunft im System' : tab === 'context' ? (focus ? 'Knoten im Fokus' : 'Lage aus echten Daten') : tab === 'events' ? 'Neueste zuerst' : 'Echte Versuche'}
         </span>
       </div>
       {tab === 'chronik' ? (

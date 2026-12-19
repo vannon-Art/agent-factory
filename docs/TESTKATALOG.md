@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 114
-- Faelle: 1123
-- Pflichtfaelle: 1099
-- Mutationsmanifeste: 52
-- Mutanten: 819
-- Mutations-Scopes: 81
-- Produktdateien: 153 (erreichbar: 107, ausgenommen: 46)
-- Produktzeilen: 21103; Werkzeug-/Testdateien: 160 mit 29391 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 117
+- Faelle: 1137
+- Pflichtfaelle: 1113
+- Mutationsmanifeste: 55
+- Mutanten: 834
+- Mutations-Scopes: 84
+- Produktdateien: 162 (erreichbar: 113, ausgenommen: 49)
+- Produktzeilen: 22060; Werkzeug-/Testdateien: 163 mit 29817 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -113,15 +113,18 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/deck.test.mjs | fast | 4 | 4 |
 | ui/effort.test.mjs | fast | 10 | 10 |
 | ui/evolution.test.mjs | fast | 11 | 11 |
+| ui/fx-pool.test.mjs | fast | 6 | 6 |
 | ui/game-feel.test.mjs | fast | 8 | 8 |
-| ui/game-story.test.mjs | fast | 7 | 7 |
+| ui/game-story.test.mjs | fast | 8 | 8 |
 | ui/graph.test.mjs | fast | 8 | 8 |
 | ui/history.test.mjs | fast | 6 | 6 |
 | ui/honest-data.test.mjs | fast | 8 | 8 |
 | ui/hub.test.mjs | fast | 5 | 5 |
+| ui/inspector.test.mjs | fast | 3 | 3 |
 | ui/leitstand.test.mjs | fast | 11 | 11 |
 | ui/missions.test.mjs | fast | 13 | 13 |
 | ui/mobile.test.mjs | fast | 7 | 7 |
+| ui/sound-pool.test.mjs | fast | 4 | 4 |
 | ui/sse.test.mjs | fast | 7 | 7 |
 | ui/stage-context.test.mjs | fast | 6 | 6 |
 | ui/stage-cues.test.mjs | fast | 11 | 11 |
@@ -169,13 +172,16 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-chat-trace.json | 10 | ui/chat-trace.test.mjs | factory/app/client/leitstand.mjs |
 | ui-effort.json | 12 | ui/effort.test.mjs | factory/app/client/api.mjs, factory/app/client/effort.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs |
 | ui-evolution.json | 13 | ui/evolution.test.mjs | factory/app/client/evolution.mjs |
+| ui-fx-pool.json | 6 | ui/fx-pool.test.mjs | factory/app/client/fx-pool.mjs, factory/app/client/mob-pool.mjs |
 | ui-game-feel.json | 15 | ui/game-feel.test.mjs | factory/app/client/game-feel.mjs |
-| ui-game-story.json | 5 | ui/game-story.test.mjs | factory/app/client/game-story.mjs |
+| ui-game-story.json | 7 | ui/game-story.test.mjs | factory/app/ChronicleFeed.jsx, factory/app/client/game-story.mjs |
 | ui-graph.json | 20 | ui/graph.test.mjs | factory/app/client/graph.mjs |
 | ui-history.json | 9 | api/snapshot-retry.test.mjs, ui/history.test.mjs | factory/api/routes.mjs, factory/app/client/history.mjs, factory/app/client/store.mjs |
 | ui-honest.json | 10 | ui/honest-data.test.mjs | factory/app/client/honest.mjs |
+| ui-inspector.json | 3 | ui/inspector.test.mjs | factory/app/client/root-cause.mjs |
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
+| ui-sound-pool.json | 4 | ui/sound-pool.test.mjs | factory/app/client/sound-player.mjs, factory/app/client/sound-pool.mjs |
 | ui-stage-context.json | 5 | ui/stage-context.test.mjs | factory/app/client/stage-context.mjs |
 | ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
 | ui-stage.json | 16 | ui/stage-cues.test.mjs, ui/stage-idle.test.mjs, ui/stage-motion.test.mjs | factory/app/client/idle-story.mjs, factory/app/client/stage-cues.mjs, factory/app/client/stage-feed.mjs, factory/app/client/stage-graph.mjs, factory/app/client/stage-idle.mjs, factory/app/client/stage-labels.mjs, factory/app/client/stage-motion.mjs, factory/app/client/stage-webgl.mjs |
@@ -205,9 +211,11 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/GameHud.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/GameStage.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/HubView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/InspectorDrawer.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/MissionHistory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/MissionsView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/NoticeBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/RootCauseCard.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/SideRail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageColumn.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageDetail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
@@ -227,6 +235,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/evolution.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/history.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/hub.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/inspector.css | Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser. | ui |
 | factory/app/main.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/mobile.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-deck.css | Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser. | ui |

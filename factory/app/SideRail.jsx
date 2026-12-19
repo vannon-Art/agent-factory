@@ -31,11 +31,6 @@ export function SideRail({
   jobs = [],
   showWork = false,
 }) {
-  const threadList = Array.isArray(threads) ? threads : []
-  const missionList = Array.isArray(missions) ? missions : []
-  const jobList = Array.isArray(jobs) ? jobs : []
-  const activeMissions = missionList.filter((mission) => mission?.state === 'active').length
-
   return (
     <aside className="side-rail" aria-label="Navigation">
       <nav className="tabs rail-nav" role="tablist" aria-label="Ansichten">
@@ -77,11 +72,6 @@ export function SideRail({
             )
           })}
         </div>
-      </section>
-
-      <section className="card rail-card rail-projects" aria-label="Projekte">
-        <h2>Lage</h2>
-        <p className="rail-meta">Gespraeche {threadList.length} · Missionen {missionList.length}{activeMissions > 0 ? ` (${activeMissions} unterwegs)` : ''} · Auftraege {jobList.length}</p>
       </section>
 
       <footer className="rail-credits">

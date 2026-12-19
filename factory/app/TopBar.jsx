@@ -1,16 +1,15 @@
 import { WorkspaceSelect } from './WorkspaceSelect.jsx'
 import { WorkspaceManager } from './WorkspaceManager.jsx'
+import { eventTime } from './client/leitstand.mjs'
 
-// Leitstand-Kopf: Marke, echte KPIs aus dem Snapshot und die bestehende
+// Leitstand-Kopf: Marke, vier Kern-KPIs aus dem Snapshot und die bestehende
 // Workspace-/SSE-Anzeige. Keine erfundenen Zahlen; fehlende Werte sind 0.
+// Vollbracht/Schlange/Gespraeche stehen in den Ansichten (Auftraege, Missionen).
 const KPIS = Object.freeze([
-  Object.freeze({ key: 'queued', source: 'queued', label: 'In der Schlange' }),
   Object.freeze({ key: 'running', source: 'running', label: 'Am Werk' }),
   Object.freeze({ key: 'blocked', source: 'blocked', label: 'Stockt' }),
   Object.freeze({ key: 'failed', source: 'failed', label: 'Gescheitert' }),
-  Object.freeze({ key: 'done', source: 'done', label: 'Vollbracht' }),
   Object.freeze({ key: 'missions', source: 'missionsActive', label: 'Missionen' }),
-  Object.freeze({ key: 'threads', source: 'threads', label: 'Gespraeche' }),
 ])
 
 function countValue(counts, source) {
@@ -29,8 +28,12 @@ export function TopBar({
   busy = false,
   showWork = false,
   onToggleWork,
+  soundOn = false,
+  onToggleSound,
+  lastEventAt = null,
 }) {
   const seq = Number.isInteger(lastSeq) && lastSeq >= 0 ? lastSeq : 0
+  const stamp = eventTime(lastEventAt)
   return (
     <header className="top">
       <div className="brand">
@@ -58,6 +61,9 @@ export function TopBar({
         <WorkspaceManager admin={workspaceAdmin} />
         <span className={`live-dot ${connected ? 'is-live' : 'is-offline'}`} aria-hidden="true" />
         <span>{connected ? 'Strom verbunden' : 'Strom getrennt'}</span>
+        <span className={`last-event${stamp ? '' : ' is-quiet'}`} title="Zeitpunkt des letzten echten Ereignisses">
+          {stamp ? `Letztes Ereignis ${stamp}` : 'Noch kein Ereignis'}
+        </span>
         <span className="seq">Sequenz {seq}</span>
         <button
           type="button"
@@ -68,6 +74,16 @@ export function TopBar({
           onClick={() => onToggleWork?.()}
         >
           {showWork ? 'Arbeit ausblenden' : 'Arbeit zeigen'}
+        </button>
+        <button
+          type="button"
+          className={`work-toggle${soundOn ? ' is-active' : ''}`}
+          aria-pressed={soundOn}
+          data-testid="sound-toggle"
+          title={soundOn ? 'Ereignis- und Gegner-Toene ausschalten' : 'Ereignis- und Gegner-Toene einschalten'}
+          onClick={() => onToggleSound?.()}
+        >
+          {soundOn ? 'Ton an' : 'Ton aus'}
         </button>
       </div>
     </header>

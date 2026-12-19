@@ -56,7 +56,15 @@ const FX_BY_EVENT = Object.freeze({
   'delivery.created': 'fx-sparks',
   'skill.activated': 'scanlines',
 })
-const FX_FILES = Object.freeze(['fx-sparks', 'rain-heavy', 'fog-vignette', 'scanlines'])
+export const FX_FILES = Object.freeze([
+  'fx-sparks', 'rain-heavy', 'fog-vignette', 'scanlines',
+  'fx-shards', 'fx-bolt', 'fx-bloom', 'fx-smoke', 'fx-rune', 'fx-crown',
+  'fx-ember', 'fx-frost', 'fx-ward',
+])
+export const AUDIO_FILES = Object.freeze([
+  'tone-info', 'tone-good', 'tone-warn', 'tone-bad', 'tone-loot', 'tone-level', 'tone-skill',
+  'mob-spawn', 'mob-defeat',
+])
 export const FONT_FILES = Object.freeze(['cinzel.woff2', 'jetbrains-mono.woff2', 'plus-jakarta-sans.woff2'])
 
 const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')
@@ -149,6 +157,17 @@ export function fxSrcForEvent(type) {
   return null
 }
 
+// Neue FX-Bausteine werden ueber ihren Dateinamen aufgeloest (fx-pool).
+export function fxSrcByName(name) {
+  const raw = cleanText(name)
+  return includes(FX_FILES, raw) ? `${ASSET_ROOT}/fx/${raw}.png` : null
+}
+
+export function audioSrcByName(name) {
+  const raw = cleanText(name)
+  return includes(AUDIO_FILES, raw) ? `${ASSET_ROOT}/audio/${raw}.wav` : null
+}
+
 export function propSrc(id) {
   const raw = cleanText(id)
   return includes(PROP_IDS, raw) ? `${ASSET_ROOT}/props/prop-${raw}.png` : null
@@ -167,6 +186,7 @@ export function assetPaths() {
   }
   for (const id of PROP_IDS) urls.add(propSrc(id))
   for (const file of FX_FILES) urls.add(`${ASSET_ROOT}/fx/${file}.png`)
+  for (const file of AUDIO_FILES) urls.add(`${ASSET_ROOT}/audio/${file}.wav`)
   for (const file of FONT_FILES) urls.add(`${ASSET_ROOT}/fonts/${file}`)
   return [...urls].filter(Boolean).sort()
 }

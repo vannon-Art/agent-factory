@@ -96,8 +96,8 @@ test('ui.graph.counts_and_summary', () => {
   const view = normalizeGraph(GRAPH)
   eq(view.counts, { nodes: 7, edges: 5 })
   eq(normalizeGraph(null).counts, { nodes: 0, edges: 0 })
-  eq(graphSummary(null), 'Noch keine Graph-Daten.')
-  eq(graphSummary({ nodes: [], edges: [] }), 'Noch keine Graph-Daten.')
+  eq(graphSummary(null), 'Noch keine Szene.')
+  eq(graphSummary({ nodes: [], edges: [] }), 'Noch keine Szene.')
   eq(graphSummary({ nodes: [{ id: 'j1', type: 'job' }] }), '1 Knoten · 0 Kanten')
   eq(graphSummary({ nodes: [{ id: 'j1', type: 'job' }], edges: [{ id: 'e1', from: 'j1', to: 'j1' }] }), '1 Knoten · 0 Kanten')
   const oneEdge = {
@@ -121,16 +121,18 @@ test('ui.graph.type_counts', () => {
 })
 
 test('ui.graph.edge_types_match_core', () => {
-  eq(GRAPH_EDGE_TYPES, ['mission_job', 'job_role', 'thread_job', 'job_deliverable'])
+  eq(GRAPH_EDGE_TYPES, ['mission_job', 'job_role', 'thread_job', 'job_deliverable', 'job_mob'])
   notOk(GRAPH_EDGE_TYPES.includes('mission_role'), 'toter Kantentyp darf nicht im UI-Katalog stehen')
 })
 
 test('ui.graph.labels_and_details', () => {
   eq(nodeTypeLabel('job'), 'Job')
+  eq(nodeTypeLabel('mob'), 'Gegner')
   eq(nodeTypeLabel('ROLE'), 'Rolle')
   eq(nodeTypeLabel('planet'), 'planet')
   eq(nodeTypeLabel(''), 'unbekannt')
   eq(edgeTypeLabel('job_role'), 'Job → Rolle')
+  eq(edgeTypeLabel('job_mob'), 'Job → Gegner')
   eq(edgeTypeLabel('relation'), 'Beziehung')
   eq(edgeTypeLabel('custom'), 'custom')
   eq(edgeTypeLabel('mission_role'), 'mission_role', 'toter Typ bleibt ehrlich roh statt erfundenes Label')

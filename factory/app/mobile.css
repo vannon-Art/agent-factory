@@ -6,7 +6,7 @@
   .brand { border-right: 0; border-bottom: 1px solid var(--hair2); padding: 9px 0 8px; }
   .brand h1 { font-size: 18px; }
   .kpi-strip {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
     overflow: visible; padding: 0; margin: 0;
   }
   .kpi { min-width: 0; padding: 7px 8px; border-right: 0; border-bottom: 1px solid var(--hair2); }
@@ -35,6 +35,13 @@
   }
   .monitor-rail { order: 3; grid-template-columns: 1fr; }
   .workspace-pane, .chat-panel { scroll-margin-top: 12px; }
+  textarea { resize: none; }
+  /* Single-Active-View: auf Fach-Tabs bleibt nur der gewaehlte Inhalt sichtbar,
+     statt Buehne/HUD/Chronik untereinander zu tuermen. */
+  .stage-column:has(.workspace-pane) > .game-stage,
+  .stage-column:has(.workspace-pane) > .game-hud,
+  .stage-column:has(.workspace-pane) > .root-cause,
+  .stage-column:has(.workspace-pane) > .stage-subpanels { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

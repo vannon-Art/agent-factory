@@ -1,6 +1,7 @@
 import { portraitForRole, figureImageFor } from './assetMap.mjs'
 import { roleName } from './cast.mjs'
-import { chronicleBeats } from './client/game-story.mjs'
+import { chronicleBeats, groupBeats } from './client/game-story.mjs'
+import { fxForEvent, fxGlyphFor } from './client/fx-pool.mjs'
 import { eventTime } from './client/leitstand.mjs'
 
 // Chronik: echte Events als kurze Spielmomente, neueste zuerst. Die
@@ -19,7 +20,8 @@ export function ChronicleFeed({
   events = [], jobs = [], threads = [], missions = [], showWork = false,
   onSelectRole, limit = 12,
 }) {
-  const beats = chronicleBeats(events, { jobs, threads, missions, limit })
+  const beats = groupBeats(chronicleBeats(events, { jobs, threads, missions, limit }))
+  const bySeq = new Map((Array.isArray(events) ? events : []).map((event) => [event?.seq, event]))
   return (
     <div className="game-chronicle" data-testid="game-chronicle">
       {beats.length === 0 ? (
@@ -29,8 +31,12 @@ export function ChronicleFeed({
           {beats.map((beat) => {
             const time = eventTime(beat.at)
             const image = beatImage(beat)
+            const event = bySeq.get(beat.seq)
+            const fx = event ? fxForEvent(event) : null
+            const glyph = fx && fx.blocks.length ? fxGlyphFor(fx.blocks[0]) : ''
             return (
-              <li key={beat.seq} className={`chronicle-beat tone-${beat.tone}`} data-chronicle-seq={beat.seq} data-event-type={beat.type}>
+              <li key={beat.seq} className={`chronicle-beat tone-${beat.tone}`} data-chronicle-seq={beat.seq} data-event-type={beat.type}
+                data-fx-tone={fx?.tone || beat.tone} data-fx-animation={fx?.animation || ''}>
                 <span className="chronicle-pin" aria-hidden="true" />
                 <span className="chronicle-avatar" aria-hidden="true">
                   {image ? <img src={image} alt="" loading="lazy" /> : <span>{beatInitial(beat)}</span>}
@@ -39,6 +45,11 @@ export function ChronicleFeed({
                   <span className="chronicle-head">
                     <strong>{beat.actor}</strong>
                     <span className="chronicle-title">{beat.title}</span>
+                    {glyph ? <span className="chronicle-fx" aria-hidden="true" title="Effekt-Baustein">{glyph}</span> : null}
+                    {beat.count > 1 ? <span className="chronicle-count" title={`${beat.count} gleiche Momente gebuendelt`}>×{beat.count}</span> : null}
+                    <span className="chronicle-source" title="Herkunft im System">
+                      <code>#{beat.seq}</code>{beat.type ? <span>{beat.type}</span> : null}
+                    </span>
                     {time ? <time className="chronicle-time" dateTime={new Date(beat.at).toISOString()}>{time}</time> : null}
                   </span>
                   {beat.text ? <span className="chronicle-text">{beat.text}</span> : null}

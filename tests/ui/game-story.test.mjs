@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { test, eq, ok, includes, notOk } from '../helpers/harness.mjs'
 import {
   chronicleBeats,
+  groupBeats,
   latestStoryBeat,
   partyPresence,
   questFocus,
@@ -21,6 +22,7 @@ export const required = [
   'ui.game_story.quest_focus_mission_and_job',
   'ui.game_story.party_presence_real',
   'ui.game_story.story_labels_honest',
+  'ui.game_story.chronicle_groups_repeats',
   'ui.game_story.ui_progressive_disclosure_wiring',
 ]
 
@@ -129,6 +131,25 @@ test('ui.game_story.story_labels_honest', () => {
   notOk(source.includes('Date.now'), 'keine erfundenen Zeitstempel')
 })
 
+test('ui.game_story.chronicle_groups_repeats', () => {
+  const beats = [
+    { seq: 5, type: 'job.failed', actor: 'Lhytaria', title: 'Ist gescheitert', text: 'Bau', tone: 'bad' },
+    { seq: 4, type: 'job.failed', actor: 'Lhytaria', title: 'Ist gescheitert', text: 'Bau', tone: 'bad' },
+    { seq: 3, type: 'job.completed', actor: 'Vannon', title: 'Hat abgeschlossen', text: 'Fertig', tone: 'good' },
+    { seq: 2, type: 'job.failed', actor: 'Lhytaria', title: 'Ist gescheitert', text: 'Bau', tone: 'bad' },
+  ]
+  const grouped = groupBeats(beats)
+  eq(grouped.length, 3)
+  eq(grouped[0].count, 2)
+  eq(grouped[0].seqs, [5, 4])
+  eq(grouped[0].seq, 5)
+  eq(grouped[1].count, 1)
+  eq(grouped[2].count, 1, 'nicht aufeinanderfolgende gleiche Momente bleiben getrennt')
+  eq(groupBeats(null), [])
+  eq(groupBeats([null, 'x']), [])
+  notOk(read('factory/app/client/game-story.mjs').includes('Math.random'), 'Gruppierung wuerfelt nicht')
+})
+
 test('ui.game_story.ui_progressive_disclosure_wiring', () => {
   const app = read('factory/app/App.jsx')
   includes(app, 'data-work={showWork ?')
@@ -155,6 +176,9 @@ test('ui.game_story.ui_progressive_disclosure_wiring', () => {
   includes(feed, 'chronicleBeats(events')
   includes(feed, 'showWork ?')
   includes(feed, 'data-testid="chronicle-raw"')
+  includes(feed, 'chronicle-source')
+  includes(feed, 'groupBeats(')
+  includes(feed, 'chronicle-count')
   notOk(feed.includes('Math.random'), 'Chronik erfindet nichts')
   const hud = read('factory/app/GameHud.jsx')
   includes(hud, 'questFocus(')
@@ -164,6 +188,8 @@ test('ui.game_story.ui_progressive_disclosure_wiring', () => {
   includes(css, '.app[data-work="off"]')
   includes(css, '.game-hud')
   includes(css, '.chronicle-beat')
+  includes(css, '.chronicle-source')
+  includes(css, '.chronicle-count')
   includes(css, '.work-toggle')
   includes(css, 'prefers-reduced-motion: reduce')
   const stage = read('factory/app/GameStage.jsx')

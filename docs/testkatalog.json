@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 114,
-    "cases": 1123,
-    "required": 1099,
-    "manifests": 52,
-    "mutants": 819,
-    "scopes": 81,
-    "productFiles": 153,
-    "productLines": 21103,
-    "toolFiles": 160,
-    "toolLines": 29391,
+    "testFiles": 117,
+    "cases": 1137,
+    "required": 1113,
+    "manifests": 55,
+    "mutants": 834,
+    "scopes": 84,
+    "productFiles": 162,
+    "productLines": 22060,
+    "toolFiles": 163,
+    "toolLines": 29817,
     "legacyFiles": 0,
-    "reachable": 107,
-    "exempt": 46
+    "reachable": 113,
+    "exempt": 49
   },
   "tests": [
     {
@@ -2841,6 +2841,28 @@
       "meta": null
     },
     {
+      "file": "ui/fx-pool.test.mjs",
+      "scope": "ui/fx-pool.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.fx_pool.event_fx_deterministic_and_honest",
+        "ui.fx_pool.mob_graph_attachment",
+        "ui.fx_pool.mob_spawns_from_errors",
+        "ui.fx_pool.normalizer_and_shuffler",
+        "ui.fx_pool.skills_have_distinct_fx",
+        "ui.fx_pool.ui_wiring"
+      ],
+      "cases": [
+        "ui.fx_pool.event_fx_deterministic_and_honest",
+        "ui.fx_pool.mob_graph_attachment",
+        "ui.fx_pool.mob_spawns_from_errors",
+        "ui.fx_pool.normalizer_and_shuffler",
+        "ui.fx_pool.skills_have_distinct_fx",
+        "ui.fx_pool.ui_wiring"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/game-feel.test.mjs",
       "scope": "ui/game-feel.test.mjs",
       "tier": "fast",
@@ -2872,6 +2894,7 @@
       "tier": "fast",
       "required": [
         "ui.game_story.beat_skips_internal_and_unknown",
+        "ui.game_story.chronicle_groups_repeats",
         "ui.game_story.chronicle_sorted_deduped_limited",
         "ui.game_story.party_presence_real",
         "ui.game_story.quest_focus_mission_and_job",
@@ -2881,6 +2904,7 @@
       ],
       "cases": [
         "ui.game_story.beat_skips_internal_and_unknown",
+        "ui.game_story.chronicle_groups_repeats",
         "ui.game_story.chronicle_sorted_deduped_limited",
         "ui.game_story.party_presence_real",
         "ui.game_story.quest_focus_mission_and_job",
@@ -2985,6 +3009,22 @@
       "meta": null
     },
     {
+      "file": "ui/inspector.test.mjs",
+      "scope": "ui/inspector.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.inspector.drawer_and_wiring",
+        "ui.inspector.root_cause_actions_by_code",
+        "ui.inspector.root_cause_from_real_blocker"
+      ],
+      "cases": [
+        "ui.inspector.drawer_and_wiring",
+        "ui.inspector.root_cause_actions_by_code",
+        "ui.inspector.root_cause_from_real_blocker"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/leitstand.test.mjs",
       "scope": "ui/leitstand.test.mjs",
       "tier": "fast",
@@ -3073,6 +3113,24 @@
         "ui.mobile.scroll_target_missing_safe",
         "ui.mobile.scroll_target_mobile",
         "ui.mobile.width_guard"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/sound-pool.test.mjs",
+      "scope": "ui/sound-pool.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.sound_pool.mob_sound_plan",
+        "ui.sound_pool.player_respects_flag",
+        "ui.sound_pool.tone_and_event_mapping",
+        "ui.sound_pool.ui_wiring"
+      ],
+      "cases": [
+        "ui.sound_pool.mob_sound_plan",
+        "ui.sound_pool.player_respects_flag",
+        "ui.sound_pool.tone_and_event_mapping",
+        "ui.sound_pool.ui_wiring"
       ],
       "meta": null
     },
@@ -3820,6 +3878,17 @@
       ]
     },
     {
+      "manifest": "ui-fx-pool.json",
+      "mutants": 6,
+      "scopes": [
+        "ui/fx-pool.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/fx-pool.mjs",
+        "factory/app/client/mob-pool.mjs"
+      ]
+    },
+    {
       "manifest": "ui-game-feel.json",
       "mutants": 15,
       "scopes": [
@@ -3831,11 +3900,12 @@
     },
     {
       "manifest": "ui-game-story.json",
-      "mutants": 5,
+      "mutants": 7,
       "scopes": [
         "ui/game-story.test.mjs"
       ],
       "targets": [
+        "factory/app/ChronicleFeed.jsx",
         "factory/app/client/game-story.mjs"
       ]
     },
@@ -3873,6 +3943,16 @@
       ]
     },
     {
+      "manifest": "ui-inspector.json",
+      "mutants": 3,
+      "scopes": [
+        "ui/inspector.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/root-cause.mjs"
+      ]
+    },
+    {
       "manifest": "ui-missions.json",
       "mutants": 27,
       "scopes": [
@@ -3892,6 +3972,17 @@
       ],
       "targets": [
         "factory/app/client/mobile.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-sound-pool.json",
+      "mutants": 4,
+      "scopes": [
+        "ui/sound-pool.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/sound-player.mjs",
+        "factory/app/client/sound-pool.mjs"
       ]
     },
     {
@@ -4234,6 +4325,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/InspectorDrawer.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/MissionHistory.jsx",
       "reachable": false,
       "exempt": true,
@@ -4249,6 +4347,13 @@
     },
     {
       "file": "factory/app/NoticeBar.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/RootCauseCard.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
@@ -4402,6 +4507,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/fx-pool.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/game-feel.mjs",
       "reachable": true,
       "exempt": false,
@@ -4465,6 +4577,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/mob-pool.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/mobile.mjs",
       "reachable": true,
       "exempt": false,
@@ -4473,6 +4592,27 @@
     },
     {
       "file": "factory/app/client/overlay.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/root-cause.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/sound-player.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/sound-pool.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -4570,6 +4710,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/use-sound.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/use-workspace-admin.mjs",
       "reachable": false,
       "exempt": true,
@@ -4609,6 +4756,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/inspector.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     {

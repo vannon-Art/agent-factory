@@ -1,0 +1,25 @@
+{
+  "mutants": [
+    {
+      "id": "ui.inspector.root_cause_oldest_wins",
+      "file": "factory/app/client/root-cause.mjs",
+      "find": "  const job = sorted[0]",
+      "replace": "  const job = sorted[sorted.length - 1]",
+      "scope": "ui/inspector.test.mjs"
+    },
+    {
+      "id": "ui.inspector.root_cause_action_ignores_code",
+      "file": "factory/app/client/root-cause.mjs",
+      "find": "  if (key && ROOT_CAUSE_ACTIONS[key]) return ROOT_CAUSE_ACTIONS[key]",
+      "replace": "  if (false) return ROOT_CAUSE_ACTIONS[key]",
+      "scope": "ui/inspector.test.mjs"
+    },
+    {
+      "id": "ui.inspector.root_cause_drops_steps",
+      "file": "factory/app/client/root-cause.mjs",
+      "find": "  const steps = Number.isInteger(result.steps) && result.steps > 0 ? result.steps : null",
+      "replace": "  const steps = null",
+      "scope": "ui/inspector.test.mjs"
+    }
+  ]
+}

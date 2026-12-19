@@ -15,6 +15,7 @@ export const STAGE_FILTERS = Object.freeze([
   Object.freeze({ id: 'role', label: 'Rollen' }),
   Object.freeze({ id: 'thread', label: 'Threads' }),
   Object.freeze({ id: 'deliverable', label: 'Lieferungen' }),
+  Object.freeze({ id: 'mob', label: 'Gegner' }),
 ])
 
 const OPEN_JOB_STATES = new Set(['queued', 'running', 'waiting', 'blocked', 'failed', 'review', 'partial'])
