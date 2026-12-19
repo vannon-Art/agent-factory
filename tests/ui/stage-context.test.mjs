@@ -10,6 +10,7 @@ import {
   stageNodeMatches,
   stageEdgeVisible,
   stageFilterGraph,
+  layerEntrance,
   stageFocusContext,
   relationLabel,
   stageOverview,
@@ -19,6 +20,7 @@ import {
 export const required = [
   'ui.stage_context.layers_only_present_with_counts',
   'ui.stage_context.layer_filter_hides_non_matching',
+  'ui.stage_context.layer_entrance_shuffle',
   'ui.stage_context.edge_visible_if_endpoint_matches',
   'ui.stage_context.focus_resolves_real_relations',
   'ui.stage_context.overview_lists_only_open_jobs',
@@ -80,6 +82,24 @@ test('ui.stage_context.layer_filter_hides_non_matching', () => {
   includes(source, "useState('role')")
   includes(source, 'is-dense')
   includes(read('factory/app/stage-graph.css'), '.stage-graph.is-dense')
+})
+
+test('ui.stage_context.layer_entrance_shuffle', () => {
+  const plan = layerEntrance('job', 6)
+  eq(plan.delays.length, 6)
+  eq(new Set(plan.delays).size, 6, 'jede Position bekommt einen eigenen Versatz')
+  eq(Math.max(...plan.delays), 5 * 34)
+  eq(Math.min(...plan.delays), 0)
+  eq(plan, layerEntrance('job', 6), 'deterministisch je Ebene und Anzahl')
+  notOk(JSON.stringify(plan.delays) === JSON.stringify(layerEntrance('mob', 6).delays), 'andere Ebene, andere Welle')
+  eq(layerEntrance('job', 0).delays, [])
+  ok(typeof plan.wave === 'string' && plan.wave.length > 0)
+  const graph = read('factory/app/StageGraph.jsx')
+  includes(graph, 'layerEntrance(layer, layout.nodes.length)')
+  includes(graph, 'data-enter-wave={entrance.wave}')
+  includes(graph, 'data-testid="graph-zoom-in"')
+  includes(graph, 'setZoom(1)')
+  includes(read('factory/app/stage-graph-motion.css'), 'layer-enter-wave')
 })
 
 test('ui.stage_context.edge_visible_if_endpoint_matches', () => {

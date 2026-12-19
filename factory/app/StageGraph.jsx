@@ -5,8 +5,9 @@ import { useStageDirector } from './useStageDirector.js'
 import { pillWidth, truncatePillText } from './client/stage-labels.mjs'
 import { DetailNode, RoleNode } from './StageNodes.jsx'
 import { StageTooltip } from './StageTooltip.jsx'
-import { stageEdgeVisible, stageFilterGraph, stageLayerOptions, stageNodeMatches } from './client/stage-context.mjs'
+import { layerEntrance, stageEdgeVisible, stageFilterGraph, stageLayerOptions, stageNodeMatches } from './client/stage-context.mjs'
 import './stage-graph.css'
+import './stage-graph-motion.css'
 
 // Die Buehne ist der Graph: feste Slots fuer echte Knoten, Federn fuer Bewegung,
 // kurze Cues aus echten Events und ein klar getrenntes Ambient-Skript im
@@ -44,7 +45,10 @@ export function StageGraph({
   })
   const [pinnedEdgeId, setPinnedEdgeId] = useState('')
   const [hoveredId, setHoveredId] = useState('')
+  const [zoom, setZoom] = useState(1)
   const layers = stageLayerOptions(graph)
+  const entrance = useMemo(() => layerEntrance(layer, layout.nodes.length), [layer, layout.nodes.length])
+  const zoomBy = (delta) => setZoom((prev) => Math.min(1.8, Math.max(0.7, Math.round((prev + delta) * 100) / 100)))
   const nodesById = new Map(layout.nodes.map((node) => [node.id, node]))
   const hovered = layout.nodes.find((node) => node.id === hoveredId) || null
   const roleNodes = layout.nodes.filter((node) => node.type === 'role')
@@ -64,21 +68,20 @@ export function StageGraph({
         data-story-kind={story?.kind || ''}
         data-ambient={ambientOn ? 'on' : 'off'}
         data-cues={cues.length}
+        data-enter-wave={entrance.wave}
         aria-label="Buehnen-Graph"
       >
         <div className="stage-graph-meta">
           <span className={`stage-graph-summary${layout.counts.nodes === 0 ? ' is-empty' : ''}`}>{graphSummary(graph)}</span>
-          {layer === 'role' ? (
-            <span className="stage-graph-filter-note">Nur Figuren · Ebene waehlen zeigt Auftraege, Missionen und Gegner</span>
-          ) : null}
+          {layer === 'role' ? <span className="stage-graph-filter-note">Nur Figuren · Ebene waehlen zeigt Auftraege, Missionen und Gegner</span> : null}
           <span className="stage-graph-pan">Seitlich wischen fuer alle Knoten</span>
+          <span className="stage-graph-zoom" role="group" aria-label="Graph-Zoom">
+            <button type="button" className="stage-zoom-btn" onClick={() => zoomBy(-0.15)} aria-label="Graph verkleinern" data-testid="graph-zoom-out">−</button>
+            <button type="button" className="stage-zoom-btn stage-zoom-value" onClick={() => setZoom(1)} title="Zoom zuruecksetzen" data-testid="graph-zoom-reset">{Math.round(zoom * 100)}%</button>
+            <button type="button" className="stage-zoom-btn" onClick={() => zoomBy(0.15)} aria-label="Graph vergroessern" data-testid="graph-zoom-in">+</button>
+          </span>
           {pinnedEdge ? (
-            <button
-              type="button"
-              className="stage-graph-pinned"
-              title={`${pinnedEdge.message} · Klick schliesst das Detail`}
-              onClick={() => setPinnedEdgeId('')}
-            >
+            <button type="button" className="stage-graph-pinned" title={`${pinnedEdge.message} · Klick schliesst das Detail`} onClick={() => setPinnedEdgeId('')}>
               <span className="stage-graph-pinned-kind">{edgeTypeLabel(pinnedEdge.type)}</span>
               <span className="stage-graph-pinned-text">{pinnedEdge.message}</span>
             </button>
@@ -101,7 +104,7 @@ export function StageGraph({
             ))}
           </div>
         ) : null}
-        <div className="stage-graph-canvas" style={{ aspectRatio: `${layout.width} / ${layout.height}` }}>
+        <div className="stage-graph-canvas" style={{ aspectRatio: `${layout.width} / ${layout.height}`, zoom }}>
           <canvas ref={glCanvasRef} className="stage-graph-gl" aria-hidden="true" />
           <svg
             className="stage-graph-svg"
@@ -232,7 +235,7 @@ export function StageGraph({
               })}
             </g>
           </svg>
-          {detailNodes.map((node) => {
+          {detailNodes.map((node, index) => {
             const dimmed = !stageNodeMatches(node, layer)
             return (
               <DetailNode
@@ -240,6 +243,7 @@ export function StageGraph({
                 node={node}
                 width={layout.width}
                 height={layout.height}
+                enterDelay={entrance.delays[index] || 0}
                 cueTone={nodeTone[node.id] || ''}
                 nodeRef={(el) => { if (el) dom.details.set(node.id, el); else dom.details.delete(node.id) }}
                 dimmed={dimmed}
@@ -250,7 +254,7 @@ export function StageGraph({
               />
             )
           })}
-          {roleNodes.map((node) => {
+          {roleNodes.map((node, index) => {
             const dimmed = !stageNodeMatches(node, layer)
             const selected = !dimmed && selectedNodeId === node.id
             return (
@@ -262,6 +266,7 @@ export function StageGraph({
                 style={{
                   left: `${(node.x / layout.width) * 100}%`,
                   top: `${(node.y / layout.height) * 100}%`,
+                  '--enter-delay': `${entrance.delays[index] || 0}ms`,
                 }}
               >
                 <RoleNode

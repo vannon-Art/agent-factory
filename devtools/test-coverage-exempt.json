@@ -196,6 +196,10 @@
     "factory/app/inspector.css": {
       "reason": "Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser.",
       "owner": "ui"
+    },
+    "factory/app/stage-graph-motion.css": {
+      "reason": "Stylesheet fuer Graph-Zoom und Ebenen-Eingangsanimation; visuelle Abnahme im Browser.",
+      "owner": "ui"
     }
   }
 }

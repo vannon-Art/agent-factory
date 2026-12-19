@@ -1,0 +1,37 @@
+/* Interaktiver Graph: Zoom-Steuerung, Eingangs-Welle beim Ebenenwechsel. */
+.stage-graph-zoom { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.stage-zoom-btn {
+  min-width: 26px; height: 24px; padding: 0 7px; border-radius: 8px;
+  border: 1px solid var(--hair-strong); background: rgba(10, 7, 5, 0.6);
+  color: var(--paper); font: 600 11px/1 var(--mono); cursor: pointer;
+}
+.stage-zoom-btn:hover { border-color: var(--signal); color: var(--signal); }
+.stage-zoom-value { min-width: 48px; }
+.stage-graph-detail { animation-delay: var(--enter-delay, 0ms); }
+.stage-graph-role-slot .stage-graph-role { animation-delay: var(--enter-delay, 0ms); }
+.stage-graph[data-enter-wave="slip-in"] .stage-graph-detail { animation-name: layer-enter-slide; }
+.stage-graph[data-enter-wave="wave"] .stage-graph-detail { animation-name: layer-enter-wave; }
+.stage-graph[data-enter-wave="pop"] .stage-graph-detail { animation-name: layer-enter-pop; }
+.stage-graph[data-enter-wave="dash"] .stage-graph-detail { animation-name: layer-enter-dash; }
+.stage-graph[data-enter-wave="shatter"] .stage-graph-detail { animation-name: layer-enter-shuffle; }
+@keyframes layer-enter-slide {
+  from { opacity: 0; transform: translate(calc(-50% - 18px), -50%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes layer-enter-wave {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 16px)) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes layer-enter-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.86); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes layer-enter-dash {
+  from { opacity: 0; transform: translate(calc(-50% - 26px), -50%) skewX(-6deg) scale(0.94); }
+  to { opacity: 1; transform: translate(-50%, -50%) skewX(0) scale(1); }
+}
+@keyframes layer-enter-shuffle {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-5deg) scale(0.9); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1); }
+}

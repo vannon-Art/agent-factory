@@ -39,7 +39,7 @@ export function ChronicleFeed({
                 data-fx-tone={fx?.tone || beat.tone} data-fx-animation={fx?.animation || ''}>
                 <span className="chronicle-pin" aria-hidden="true" />
                 <span className="chronicle-avatar" aria-hidden="true">
-                  {image ? <img src={image} alt="" loading="lazy" /> : <span>{beatInitial(beat)}</span>}
+                  {image ? <img src={image} alt="" width="34" height="34" loading="lazy" /> : <span>{beatInitial(beat)}</span>}
                 </span>
                 <span className="chronicle-copy">
                   <span className="chronicle-head">

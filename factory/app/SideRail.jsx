@@ -9,7 +9,7 @@ const TABS = [
   { id: 'hub', label: 'Gilde' },
   { id: 'figures', label: 'Gefaehrten' },
   { id: 'beute', label: 'Beute' },
-  { id: 'evolution', label: 'Werkstatt', workOnly: true },
+  { id: 'evolution', label: 'Werkstatt' },
 ]
 
 function latestStateFor(jobs, role) {
@@ -38,7 +38,7 @@ export function SideRail({
   return (
     <aside className="side-rail" aria-label="Navigation">
       <nav className="tabs rail-nav" role="tablist" aria-label="Ansichten">
-        {TABS.filter((entry) => showWork || !entry.workOnly).map((entry) => {
+        {TABS.map((entry) => {
           const active = tab === entry.id
           return (
             <button
@@ -71,7 +71,7 @@ export function SideRail({
                 style={{ '--accent': figure.accent }}
                 onClick={() => onTab?.('figures')}
               >
-                {image ? <img src={image} alt="" loading="lazy" /> : (figure.name || '?').slice(0, 1)}
+                {image ? <img src={image} alt="" width="30" height="30" loading="lazy" /> : (figure.name || '?').slice(0, 1)}
               </button>
             )
           })}

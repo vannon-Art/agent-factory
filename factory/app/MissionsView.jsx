@@ -124,7 +124,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
             const room = MISSION_ROOM_BY_STATE[stateValue] || 'morning'
             return (
               <article key={mission.id} className="mission-board" data-mission-id={mission.id}>
-                <img className="mission-room" src={roomSrc(room)} alt="" aria-hidden="true" loading="lazy" />
+                <img className="mission-room" src={roomSrc(room)} alt="" aria-hidden="true" width="1060" height="560" loading="lazy" />
                 <div className="mission-board-head">
                   <p className="mission-goal">{mission.goal || 'Ohne Ziel'}</p>
                   <span className={`badge mission-state state-${stateValue}`}>{missionStateLabel(stateValue)}</span>
@@ -151,7 +151,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
                       const image = ref.role ? jobImage(ref.role) : null
                       return (
                         <span className="job-pin" key={ref.id}>
-                          {image ? <img src={image} alt="" loading="lazy" /> : null}
+                          {image ? <img src={image} alt="" width="20" height="20" loading="lazy" /> : null}
                           <strong>{ref.role ? roleName(ref.role) : 'unbekannt'}</strong>
                           <code>{ref.id}</code>
                           <span>{ref.state ? storyStateLabel(ref.state) : 'unbekannt'}</span>

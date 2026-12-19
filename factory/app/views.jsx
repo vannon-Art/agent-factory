@@ -31,7 +31,7 @@ function Initial({ role }) {
 
 function Art({ role, state, className }) {
   const image = figureImage(role, state)
-  return image ? <img className={className} src={image} alt="" loading="lazy" /> : <Initial role={role} />
+  return image ? <img className={className} src={image} alt="" width="384" height="384" loading="lazy" /> : <Initial role={role} />
 }
 
 // Beute-Bild nach Inhalt: Patch/Bericht sind Papiere, reine Dateilisten die
@@ -234,7 +234,7 @@ export function LootView({ loot, onApply, applying, feedback, applyReady = true 
             return (
               <article key={item.id} className="loot-card" data-loot-id={item.id}>
                 <div className="relic-art" aria-hidden="true">
-                  {relic ? <img src={relic} alt="" loading="lazy" /> : <span className="tile-fallback">B</span>}
+                  {relic ? <img src={relic} alt="" width="512" height="512" loading="lazy" /> : <span className="tile-fallback">B</span>}
                 </div>
                 <div className="loot-head">
                   <div>

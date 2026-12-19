@@ -10,6 +10,7 @@ export const required = [
   'ui.deck.chat_is_center_stage_is_visual',
   'ui.deck.missions_use_real_stages_and_rooms',
   'ui.deck.motion_and_mobile_stage_readable',
+  'ui.deck.lazy_images_have_dimensions',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -23,6 +24,7 @@ const stage = read('factory/app/GameStage.jsx')
 const stageGraph = read('factory/app/StageGraph.jsx')
 const stageCss = read('factory/app/stage-graph.css')
 const deck = read('factory/app/deck.css')
+const APP_DIR = path.join(ROOT, 'factory', 'app')
 
 test('ui.deck.views_use_assets_and_credits', () => {
   includes(views, "from './assetMap.mjs'")
@@ -70,6 +72,21 @@ test('ui.deck.missions_use_real_stages_and_rooms', () => {
   includes(missions, 'role="progressbar"')
   notOk(missions.includes('Math.random'), 'keine erfundenen Fortschrittswerte')
   notOk(missions.includes('Date.now'), 'keine erfundenen Zeitstempel')
+})
+
+test('ui.deck.lazy_images_have_dimensions', () => {
+  const files = fs.readdirSync(APP_DIR).filter((name) => name.endsWith('.jsx'))
+  let lazy = 0
+  for (const name of files) {
+    const source = fs.readFileSync(path.join(APP_DIR, name), 'utf8')
+    const tags = source.match(/<img\b[^>]*>/g) || []
+    for (const tag of tags) {
+      if (!tag.includes('loading="lazy"')) continue
+      lazy += 1
+      ok(/\bwidth="[0-9]+"/.test(tag) && /\bheight="[0-9]+"/.test(tag), `${name}: lazy img ohne width/height: ${tag.slice(0, 80)}`)
+    }
+  }
+  ok(lazy >= 8, 'lazy-Bilder werden geprueft')
 })
 
 test('ui.deck.motion_and_mobile_stage_readable', () => {

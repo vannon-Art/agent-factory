@@ -2,18 +2,18 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 117,
-    "cases": 1139,
-    "required": 1115,
+    "cases": 1141,
+    "required": 1117,
     "manifests": 55,
-    "mutants": 836,
+    "mutants": 837,
     "scopes": 84,
-    "productFiles": 163,
-    "productLines": 22180,
+    "productFiles": 164,
+    "productLines": 22235,
     "toolFiles": 163,
-    "toolLines": 29891,
+    "toolLines": 29928,
     "legacyFiles": 0,
     "reachable": 114,
-    "exempt": 49
+    "exempt": 50
   },
   "tests": [
     {
@@ -2766,12 +2766,14 @@
       "tier": "fast",
       "required": [
         "ui.deck.chat_is_center_stage_is_visual",
+        "ui.deck.lazy_images_have_dimensions",
         "ui.deck.missions_use_real_stages_and_rooms",
         "ui.deck.motion_and_mobile_stage_readable",
         "ui.deck.views_use_assets_and_credits"
       ],
       "cases": [
         "ui.deck.chat_is_center_stage_is_visual",
+        "ui.deck.lazy_images_have_dimensions",
         "ui.deck.missions_use_real_stages_and_rooms",
         "ui.deck.motion_and_mobile_stage_readable",
         "ui.deck.views_use_assets_and_credits"
@@ -3165,6 +3167,7 @@
       "required": [
         "ui.stage_context.edge_visible_if_endpoint_matches",
         "ui.stage_context.focus_resolves_real_relations",
+        "ui.stage_context.layer_entrance_shuffle",
         "ui.stage_context.layer_filter_hides_non_matching",
         "ui.stage_context.layers_only_present_with_counts",
         "ui.stage_context.overview_lists_only_open_jobs",
@@ -3174,6 +3177,7 @@
       "cases": [
         "ui.stage_context.edge_visible_if_endpoint_matches",
         "ui.stage_context.focus_resolves_real_relations",
+        "ui.stage_context.layer_entrance_shuffle",
         "ui.stage_context.layer_filter_hides_non_matching",
         "ui.stage_context.layers_only_present_with_counts",
         "ui.stage_context.overview_lists_only_open_jobs",
@@ -3991,7 +3995,7 @@
     },
     {
       "manifest": "ui-stage-context.json",
-      "mutants": 6,
+      "mutants": 7,
       "scopes": [
         "ui/stage-context.test.mjs"
       ],
@@ -4802,6 +4806,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/stage-graph-motion.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet fuer Graph-Zoom und Ebenen-Eingangsanimation; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     {

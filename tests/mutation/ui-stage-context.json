@@ -41,6 +41,13 @@
       "find": "  const nodes = view.nodes.filter((node) => stageNodeMatches(node, active) || (active !== 'role' && node.type === 'role'))",
       "replace": "  const nodes = view.nodes.filter((node) => stageNodeMatches(node, active))",
       "scope": "ui/stage-context.test.mjs"
+    },
+    {
+      "id": "ui.stage_context.entrance_delays_flat",
+      "file": "factory/app/client/stage-context.mjs",
+      "find": "  order.forEach((index, position) => { delays[index] = position * 34 })",
+      "replace": "  order.forEach((index, position) => { delays[index] = 0 })",
+      "scope": "ui/stage-context.test.mjs"
     }
   ]
 }

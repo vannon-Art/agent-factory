@@ -4,7 +4,7 @@
    Das Pausenlager ist gestrichelt und entsaettigt und blendet bei echten
    Ereignissen in 300 ms aus. Reduced Motion friert alles ein. */
 .stage-graph-scroll {
-  position: relative; z-index: 5; overflow-x: auto; overflow-y: hidden;
+  position: relative; z-index: 5; overflow: auto; max-height: 82vh;
   border: 1px solid rgba(246, 232, 210, 0.1); border-radius: 16px;
   background:
     radial-gradient(58% 48% at 50% 46%, rgba(220, 255, 74, 0.05), transparent 72%),

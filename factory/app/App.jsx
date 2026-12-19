@@ -46,7 +46,7 @@ export default function App() {
   const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }
   const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
   const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }
-  function toggleWork() { const next = !showWork; setShowWork(next); if (!next && tab === 'evolution') setTab('chat') }
+  function toggleWork() { setShowWork((prev) => !prev) }
   const [workspaceId, setWorkspaceId] = useState('default')
   const stateRef = useRef(state)
   const snapshotGuard = useRef(null)
@@ -278,7 +278,7 @@ export default function App() {
                   <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
                     applyReady={state.applyReady} />
                 ) : null}
-                {tab === 'evolution' && showWork ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
+                {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
                 {tab === 'hub' ? <HubView api={api} workspaceId={workspaceId} figures={state.figures} loot={listLoot(state)} onOpenTab={selectTab} /> : null}
               </section>
             ) : null}

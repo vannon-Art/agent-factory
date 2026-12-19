@@ -3,6 +3,7 @@
 // Alle Werte stammen aus snapshot.graph, Jobs, Threads und Missionen; nichts
 // wird erfunden, fehlende Verweise bleiben null.
 import { graphTypeCounts, nodeDetail, nodeTypeLabel, normalizeGraph, edgeTypeLabel } from './graph.mjs'
+import { FX_ANIMATIONS, fxSeed, shuffleAnimations } from './fx-pool.mjs'
 import { missionStageLabel, missionStateLabel } from './missions.mjs'
 
 const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')
@@ -64,6 +65,17 @@ export function stageFilterGraph(graph, layer = 'all') {
   const ids = new Set(nodes.map((node) => node.id))
   const edges = view.edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to))
   return { nodes, edges }
+}
+
+// Ebenenwechsel-Animation: deterministischer Shuffle verteilt die Knoten auf
+// eine Welle (34 ms Versatz je Position), die Wellenform kommt aus dem FX-Pool.
+export function layerEntrance(layer = 'all', count = 0) {
+  const total = Number.isInteger(count) && count > 0 ? count : 0
+  const seed = fxSeed(`${cleanText(layer)}|${total}`)
+  const order = shuffleAnimations(seed, Array.from({ length: total }, (_, index) => index))
+  const delays = new Array(total).fill(0)
+  order.forEach((index, position) => { delays[index] = position * 34 })
+  return { wave: FX_ANIMATIONS[seed % FX_ANIMATIONS.length] || 'pop', delays, seed }
 }
 
 function listOf(value) {

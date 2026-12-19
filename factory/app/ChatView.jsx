@@ -151,7 +151,7 @@ export function ChatView({
                   aria-pressed={active}
                 >
                   <span className="orb thread-avatar" aria-hidden="true">
-                    {avatar ? <img src={avatar} alt="" loading="lazy" /> : initialFor(thread.role)}
+                    {avatar ? <img src={avatar} alt="" width="30" height="30" loading="lazy" /> : initialFor(thread.role)}
                   </span>
                   <span className="thread-copy">
                     <span className="thread-title">{thread.title || 'Ohne Titel'}</span>
@@ -178,7 +178,7 @@ export function ChatView({
             <div className="chat-head">
               <div className="chat-head-main">
                 <span className="orb chat-avatar" aria-hidden="true">
-                  {activeAvatar ? <img src={activeAvatar} alt="" loading="lazy" /> : initialFor(activeThread.role)}
+                  {activeAvatar ? <img src={activeAvatar} alt="" width="38" height="38" loading="lazy" /> : initialFor(activeThread.role)}
                 </span>
                 <div>
                   <h2>{activeThread.title || 'Ohne Titel'}</h2>
@@ -207,7 +207,7 @@ export function ChatView({
                       data-job-outcome={outcome?.terminal ? outcome.key : undefined}
                     >
                       <span className="message-avatar" aria-hidden="true">
-                        {messageAvatar ? <img src={messageAvatar} alt="" loading="lazy" /> : initialFor(messageRole)}
+                        {messageAvatar ? <img src={messageAvatar} alt="" width="28" height="28" loading="lazy" /> : initialFor(messageRole)}
                       </span>
                       <div className="message-body">
                         <header className="message-head">

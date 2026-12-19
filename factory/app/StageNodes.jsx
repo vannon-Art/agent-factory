@@ -86,7 +86,7 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '', d
   )
 }
 
-export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, dimmed = false, selected = false, onSelect, onHover, onLeave }) {
+export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, dimmed = false, selected = false, enterDelay = 0, onSelect, onHover, onLeave }) {
   const detail = nodeDetail(node)
   const state = typeof node.state === 'string' && node.state ? node.state : ''
   const stateText = state ? storyStateLabel(state) : ''
@@ -98,6 +98,7 @@ export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, 
       style={{
         '--node-x': `${(node.x / width) * 100}%`,
         '--node-y': `${(node.y / height) * 100}%`,
+        '--enter-delay': `${enterDelay}ms`,
       }}
       data-node-id={node.id}
       data-node-type={node.type}

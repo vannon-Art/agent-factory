@@ -165,7 +165,7 @@ export function HubView({ api, workspaceId, figures, loot = [], onOpenTab }) {
             <ul className="hub-figures">
               {cards.map((card) => (
                 <li key={card.id} className="hub-figure" data-testid={`hub-figure-${card.role}`}>
-                  <img className="hub-figure-img" src={figureImage(card.role)} alt="" loading="lazy" />
+                  <img className="hub-figure-img" src={figureImage(card.role)} alt="" width="52" height="52" loading="lazy" />
                   <div>
                     <h4>{card.name || roleName(card.role)}</h4>
                     <p className="hub-figure-role">{card.perspective || 'Weitere Rolle'} · {card.role}</p>

@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 117
-- Faelle: 1139
-- Pflichtfaelle: 1115
+- Faelle: 1141
+- Pflichtfaelle: 1117
 - Mutationsmanifeste: 55
-- Mutanten: 836
+- Mutanten: 837
 - Mutations-Scopes: 84
-- Produktdateien: 163 (erreichbar: 114, ausgenommen: 49)
-- Produktzeilen: 22180; Werkzeug-/Testdateien: 163 mit 29891 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 164 (erreichbar: 114, ausgenommen: 50)
+- Produktzeilen: 22235; Werkzeug-/Testdateien: 163 mit 29928 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -110,7 +110,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/chat-trace.test.mjs | fast | 9 | 9 |
 | ui/chat.test.mjs | fast | 16 | 16 |
 | ui/cleanup.test.mjs | fast | 2 | 2 |
-| ui/deck.test.mjs | fast | 4 | 4 |
+| ui/deck.test.mjs | fast | 5 | 5 |
 | ui/effort.test.mjs | fast | 10 | 10 |
 | ui/evolution.test.mjs | fast | 11 | 11 |
 | ui/fx-pool.test.mjs | fast | 6 | 6 |
@@ -126,7 +126,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/mobile.test.mjs | fast | 7 | 7 |
 | ui/sound-pool.test.mjs | fast | 4 | 4 |
 | ui/sse.test.mjs | fast | 7 | 7 |
-| ui/stage-context.test.mjs | fast | 7 | 7 |
+| ui/stage-context.test.mjs | fast | 8 | 8 |
 | ui/stage-cues.test.mjs | fast | 11 | 11 |
 | ui/stage-detail.test.mjs | fast | 5 | 5 |
 | ui/stage-idle.test.mjs | fast | 9 | 9 |
@@ -182,7 +182,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
 | ui-sound-pool.json | 4 | ui/sound-pool.test.mjs | factory/app/client/sound-player.mjs, factory/app/client/sound-pool.mjs |
-| ui-stage-context.json | 6 | ui/stage-context.test.mjs | factory/app/client/stage-context.mjs |
+| ui-stage-context.json | 7 | ui/stage-context.test.mjs | factory/app/client/stage-context.mjs |
 | ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
 | ui-stage.json | 16 | ui/stage-cues.test.mjs, ui/stage-idle.test.mjs, ui/stage-motion.test.mjs | factory/app/client/idle-story.mjs, factory/app/client/stage-cues.mjs, factory/app/client/stage-feed.mjs, factory/app/client/stage-graph.mjs, factory/app/client/stage-idle.mjs, factory/app/client/stage-labels.mjs, factory/app/client/stage-motion.mjs, factory/app/client/stage-webgl.mjs |
 | ui-stream.json | 7 | ui/stream-events.test.mjs | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
@@ -240,6 +240,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/mobile.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-deck.css | Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-detail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/stage-graph-motion.css | Stylesheet fuer Graph-Zoom und Ebenen-Eingangsanimation; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-graph.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/story.css | Stylesheet fuer Spiel-HUD und Arbeit-zeigen-Schranke; visuelle Abnahme im Browser. | ui |
 | factory/app/style.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

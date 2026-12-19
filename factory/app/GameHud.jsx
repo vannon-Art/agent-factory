@@ -59,7 +59,7 @@ export function GameHud({ missions = [], jobs = [], threads = [], onSelectRole }
                   onClick={() => onSelectRole?.(entry.role)}
                 >
                   <span className="hud-figure-avatar" aria-hidden="true">
-                    {image ? <img src={image} alt="" loading="lazy" /> : entry.name.slice(0, 1).toUpperCase()}
+                    {image ? <img src={image} alt="" width="22" height="22" loading="lazy" /> : entry.name.slice(0, 1).toUpperCase()}
                   </span>
                   <span className="hud-figure-name">{entry.name}</span>
                 </button>
