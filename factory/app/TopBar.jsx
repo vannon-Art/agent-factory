@@ -9,7 +9,7 @@ const KPIS = Object.freeze([
   Object.freeze({ key: 'running', source: 'running', label: 'Am Werk' }),
   Object.freeze({ key: 'blocked', source: 'blocked', label: 'Stockt' }),
   Object.freeze({ key: 'failed', source: 'failed', label: 'Gescheitert' }),
-  Object.freeze({ key: 'missions', source: 'missionsActive', label: 'Missionen' }),
+  Object.freeze({ key: 'missions', source: 'missionsActive', label: 'Missionen aktiv' }),
 ])
 
 function countValue(counts, source) {

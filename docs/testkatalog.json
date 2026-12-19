@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 117,
-    "cases": 1138,
-    "required": 1114,
+    "cases": 1139,
+    "required": 1115,
     "manifests": 55,
-    "mutants": 834,
+    "mutants": 836,
     "scopes": 84,
     "productFiles": 163,
-    "productLines": 22136,
+    "productLines": 22163,
     "toolFiles": 163,
-    "toolLines": 29855,
+    "toolLines": 29889,
     "legacyFiles": 0,
     "reachable": 114,
     "exempt": 49
@@ -3165,6 +3165,7 @@
       "required": [
         "ui.stage_context.edge_visible_if_endpoint_matches",
         "ui.stage_context.focus_resolves_real_relations",
+        "ui.stage_context.layer_filter_hides_non_matching",
         "ui.stage_context.layers_only_present_with_counts",
         "ui.stage_context.overview_lists_only_open_jobs",
         "ui.stage_context.tooltip_placement_and_sources",
@@ -3173,6 +3174,7 @@
       "cases": [
         "ui.stage_context.edge_visible_if_endpoint_matches",
         "ui.stage_context.focus_resolves_real_relations",
+        "ui.stage_context.layer_filter_hides_non_matching",
         "ui.stage_context.layers_only_present_with_counts",
         "ui.stage_context.overview_lists_only_open_jobs",
         "ui.stage_context.tooltip_placement_and_sources",
@@ -3946,7 +3948,7 @@
     },
     {
       "manifest": "ui-inspector.json",
-      "mutants": 3,
+      "mutants": 4,
       "scopes": [
         "ui/inspector.test.mjs"
       ],
@@ -3989,7 +3991,7 @@
     },
     {
       "manifest": "ui-stage-context.json",
-      "mutants": 5,
+      "mutants": 6,
       "scopes": [
         "ui/stage-context.test.mjs"
       ],

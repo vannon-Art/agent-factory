@@ -53,6 +53,19 @@ export function relationLabel(entry) {
   return `${entry.direction === 'out' ? '→' : '←'} ${label}`
 }
 
+// Ebenen-Filter, der wirklich filtert: nicht passende Knoten verschwinden
+// (Rollen bleiben als Anker, ausser die Ebene ist 'role'). Kanten bleiben nur,
+// wenn beide Enden sichtbar sind.
+export function stageFilterGraph(graph, layer = 'all') {
+  const view = normalizeGraph(graph)
+  const active = cleanText(layer).toLowerCase()
+  if (!active || active === 'all') return { nodes: view.nodes, edges: view.edges }
+  const nodes = view.nodes.filter((node) => stageNodeMatches(node, active) || (active !== 'role' && node.type === 'role'))
+  const ids = new Set(nodes.map((node) => node.id))
+  const edges = view.edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to))
+  return { nodes, edges }
+}
+
 function listOf(value) {
   if (Array.isArray(value)) return value.filter(isRecord)
   if (isRecord(value)) return Object.values(value).filter(isRecord)

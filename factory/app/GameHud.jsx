@@ -26,7 +26,7 @@ export function GameHud({ missions = [], jobs = [], threads = [], onSelectRole }
     <section className={`game-hud kind-${focus.kind} state-${focus.state}`} data-testid="game-hud" data-kind={focus.kind} data-state={focus.state} aria-label="Hauptquest">
       <div className="hud-quest">
         <span className="hud-kicker">{focus.kind === 'mission' ? 'Hauptquest' : focus.kind === 'job' ? 'Auftrag' : 'Gespraech'}</span>
-        <h3 className="hud-goal">{focus.goal}</h3>
+        <h3 className="hud-goal" title={focus.goal}>{focus.goal}</h3>
         <p className="hud-line">
           {focus.actor ? `${focus.actor} ${focus.stateLabel}` : focus.stateLabel}
           {focus.stageLabel ? ` · ${focus.stageLabel}` : ''}

@@ -9,6 +9,7 @@ import {
   stageLayerOptions,
   stageNodeMatches,
   stageEdgeVisible,
+  stageFilterGraph,
   stageFocusContext,
   relationLabel,
   stageOverview,
@@ -17,6 +18,7 @@ import {
 
 export const required = [
   'ui.stage_context.layers_only_present_with_counts',
+  'ui.stage_context.layer_filter_hides_non_matching',
   'ui.stage_context.edge_visible_if_endpoint_matches',
   'ui.stage_context.focus_resolves_real_relations',
   'ui.stage_context.overview_lists_only_open_jobs',
@@ -58,6 +60,24 @@ test('ui.stage_context.layers_only_present_with_counts', () => {
   eq(options.find((entry) => entry.id === 'job').count, 1)
   eq(stageLayerOptions({ nodes: [graph.nodes[2]], edges: [] }).map((entry) => entry.id), ['all', 'role'])
   eq(stageLayerOptions(null), [{ id: 'all', label: 'Alle', count: 0 }])
+})
+
+test('ui.stage_context.layer_filter_hides_non_matching', () => {
+  const all = stageFilterGraph(graph, 'all')
+  eq(all.nodes.length, graph.nodes.length)
+  eq(all.edges.length, graph.edges.length)
+  const jobsOnly = stageFilterGraph(graph, 'job')
+  eq(jobsOnly.nodes.map((node) => node.type).sort(), ['job', 'role'])
+  eq(jobsOnly.edges.map((edge) => edge.type).sort(), ['job_role'])
+  const rolesOnly = stageFilterGraph(graph, 'role')
+  eq(rolesOnly.nodes.every((node) => node.type === 'role'), true)
+  eq(rolesOnly.edges, [])
+  const empty = stageFilterGraph(null, 'job')
+  eq(empty.nodes, [])
+  eq(empty.edges, [])
+  const source = read('factory/app/StageGraph.jsx')
+  includes(source, 'stageFilterGraph(graph, layer)')
+  includes(source, "useState('role')")
 })
 
 test('ui.stage_context.edge_visible_if_endpoint_matches', () => {

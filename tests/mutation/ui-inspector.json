@@ -20,6 +20,13 @@
       "find": "  const steps = Number.isInteger(result.steps) && result.steps > 0 ? result.steps : null",
       "replace": "  const steps = null",
       "scope": "ui/inspector.test.mjs"
+    },
+    {
+      "id": "ui.inspector.root_cause_ignores_newer_success",
+      "file": "factory/app/client/root-cause.mjs",
+      "find": "  if (latestSuccessAt > blockerAt) return null",
+      "replace": "  if (false) return null",
+      "scope": "ui/inspector.test.mjs"
     }
   ]
 }

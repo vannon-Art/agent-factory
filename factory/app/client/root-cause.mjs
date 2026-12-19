@@ -43,6 +43,11 @@ export function rootCauseFor({ jobs = [], missions = [] } = {}) {
     return rankBlocker(a) - rankBlocker(b) || (clean(a.id) < clean(b.id) ? -1 : clean(a.id) > clean(b.id) ? 1 : 0)
   })
   const job = sorted[0]
+  const blockerAt = Number.isFinite(job.updatedAt) ? job.updatedAt : 0
+  const latestSuccessAt = list
+    .filter((entry) => (clean(entry.state) === 'complete' || clean(entry.state) === 'complete_with_warnings') && Number.isFinite(entry.updatedAt))
+    .reduce((max, entry) => Math.max(max, entry.updatedAt), -Infinity)
+  if (latestSuccessAt > blockerAt) return null
   const result = isRecord(job.result) ? job.result : {}
   const state = clean(job.state)
   const code = clean(result.code) || state

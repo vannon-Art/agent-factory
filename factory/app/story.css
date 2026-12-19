@@ -53,8 +53,10 @@
 .game-hud .hud-quest { grid-column: 1 / -1; min-width: 0; }
 .hud-goal {
   margin: 0; font-family: var(--display); font-size: 17px; line-height: 1.25;
-  color: var(--paper); overflow-wrap: break-word; hyphens: auto;
+  color: var(--paper); overflow-wrap: break-word;
 }
+/* In der schmalen Seitenspalte bleibt der Quest-Titel lesbar und kompakt. */
+.stage-column:not(:has(.workspace-pane)) .hud-goal { font-size: 14px; line-height: 1.3; }
 .game-hud .hud-track { grid-column: 1; min-width: 0; justify-content: flex-start; }
 .game-hud .hud-party { grid-column: 2; justify-self: end; align-self: center; }
 .hud-line { margin: 3px 0 0; color: var(--dim); font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -130,7 +132,7 @@
 .chronicle-source code { color: var(--dim); font: inherit; }
 .chronicle-text {
   display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4;
-  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .chronicle-raw {
   display: block; color: var(--faint); font: 500 9.5px/1.3 var(--mono);

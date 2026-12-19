@@ -34,6 +34,13 @@
       "find": "    horizontal: x > 0.66 ? 'left' : x < 0.34 ? 'right' : 'center',",
       "replace": "    horizontal: x > 0.99 ? 'left' : x < 0.34 ? 'right' : 'center',",
       "scope": "ui/stage-context.test.mjs"
+    },
+    {
+      "id": "ui.stage_context.filter_drops_role_anchors",
+      "file": "factory/app/client/stage-context.mjs",
+      "find": "  const nodes = view.nodes.filter((node) => stageNodeMatches(node, active) || (active !== 'role' && node.type === 'role'))",
+      "replace": "  const nodes = view.nodes.filter((node) => stageNodeMatches(node, active))",
+      "scope": "ui/stage-context.test.mjs"
     }
   ]
 }

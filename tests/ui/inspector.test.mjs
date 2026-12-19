@@ -39,6 +39,20 @@ test('ui.inspector.root_cause_from_real_blocker', () => {
   eq(cause.missionId, 'm1')
   eq(cause.roleLabel, 'Lhytaria')
   ok(typeof cause.glyph === 'string' && cause.glyph.length > 0)
+  const stale = rootCauseFor({
+    jobs: [
+      { id: 'old-fail', state: 'failed', updatedAt: 100, result: { error: 'kaputt' } },
+      { id: 'new-ok', state: 'complete', updatedAt: 200 },
+    ],
+  })
+  eq(stale, null, 'aelterer Blocker nach neuem Erfolg ist keine aktuelle Stoerung')
+  const fresh = rootCauseFor({
+    jobs: [
+      { id: 'old-ok', state: 'complete', updatedAt: 100 },
+      { id: 'new-fail', state: 'failed', updatedAt: 200, result: { error: 'kaputt' } },
+    ],
+  })
+  eq(fresh.jobId, 'new-fail')
   const blocked = rootCauseFor({ jobs: [jobs[0]] })
   eq(blocked.code, 'blocked')
   eq(blocked.where, 'Job j-old')

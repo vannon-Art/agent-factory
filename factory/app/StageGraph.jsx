@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { edgeTypeLabel, graphSummary } from './client/graph.mjs'
 import { setEdgePart } from './client/stage-dom.mjs'
 import { useStageDirector } from './useStageDirector.js'
 import { pillWidth, truncatePillText } from './client/stage-labels.mjs'
 import { DetailNode, RoleNode } from './StageNodes.jsx'
 import { StageTooltip } from './StageTooltip.jsx'
-import { stageEdgeVisible, stageLayerOptions, stageNodeMatches } from './client/stage-context.mjs'
+import { stageEdgeVisible, stageFilterGraph, stageLayerOptions, stageNodeMatches } from './client/stage-context.mjs'
 import './stage-graph.css'
 
 // Die Buehne ist der Graph: feste Slots fuer echte Knoten, Federn fuer Bewegung,
@@ -35,11 +35,14 @@ export function StageGraph({
   selectedNodeId = '', onSelectNode,
 }) {
   const reduced = usePrefersReducedMotion()
+  // Ruhige Standardansicht: nur Figuren + Status. Detailkarten kommen ueber
+  // die Ebenen-Chips (Jobs, Missionen, Gegner ...) dazu, nicht als Kartenwall.
+  const [layer, setLayer] = useState('role')
+  const filteredGraph = useMemo(() => stageFilterGraph(graph, layer), [graph, layer])
   const { layout, cues, glActive, glCanvasRef, dom, roleTone, nodeTone, ambientOn } = useStageDirector({
-    graph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced, workspaceId,
+    graph: filteredGraph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced, workspaceId,
   })
   const [pinnedEdgeId, setPinnedEdgeId] = useState('')
-  const [layer, setLayer] = useState('all')
   const [hoveredId, setHoveredId] = useState('')
   const layers = stageLayerOptions(graph)
   const nodesById = new Map(layout.nodes.map((node) => [node.id, node]))
@@ -64,7 +67,10 @@ export function StageGraph({
         aria-label="Buehnen-Graph"
       >
         <div className="stage-graph-meta">
-          <span className={`stage-graph-summary${layout.counts.nodes === 0 ? ' is-empty' : ''}`}>{graphSummary(layout.view)}</span>
+          <span className={`stage-graph-summary${layout.counts.nodes === 0 ? ' is-empty' : ''}`}>{graphSummary(graph)}</span>
+          {layer === 'role' ? (
+            <span className="stage-graph-filter-note">Nur Figuren · Ebene waehlen zeigt Auftraege, Missionen und Gegner</span>
+          ) : null}
           <span className="stage-graph-pan">Seitlich wischen fuer alle Knoten</span>
           {pinnedEdge ? (
             <button
@@ -78,7 +84,7 @@ export function StageGraph({
             </button>
           ) : null}
         </div>
-        {detailNodes.length > 0 ? (
+        {layers.length > 1 ? (
           <div className="stage-graph-toolbar" role="group" aria-label="Buehnen-Ebenen">
             <span className="stage-toolbar-label">Ebenen</span>
             {layers.map((option) => (
