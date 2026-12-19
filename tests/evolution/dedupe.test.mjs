@@ -11,7 +11,7 @@ import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { createRuntime } from '../../factory/runtime/service.mjs'
 import { createWorkspace } from '../../factory/runtime/workspace.mjs'
 import { runRoutine } from '../../factory/evolution/routine.mjs'
-import { dedupeEvolutionBlocks, promptBlockKey, skillBlockKey } from '../../factory/evolution/duplicates.mjs'
+import { dedupeEvolutionBlocks, promptBlockKey, skillBlockKey, MAX_ACTIVE_PER_SCOPE } from '../../factory/evolution/duplicates.mjs'
 import { TEST_PROVIDER, scriptedLlm, testKeys } from '../runtime/fake.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -24,6 +24,8 @@ export const required = [
   'evolution.dedupe.cleanup_removes_duplicates',
   'evolution.dedupe.routine_prevents_duplicates',
   'evolution.dedupe.runtime_service_cleans_existing',
+  'evolution.dedupe.variant_and_overflow_collapse',
+  'evolution.dedupe.routine_clamps_long_task',
 ]
 
 const duplicatePrompt = {
@@ -210,5 +212,90 @@ test('evolution.dedupe.runtime_service_cleans_existing', () => {
   } finally {
     store.close()
     fs.rmSync(baseDir, { recursive: true, force: true })
+  }
+})
+
+test('evolution.dedupe.variant_and_overflow_collapse', () => {
+  const store = createStore({ file: ':memory:', now: () => 6000 })
+  try {
+    for (const [index, title] of ['directive-1', 'directive-2', 'directive-3'].entries()) {
+      store.createPromptBlock({
+        id: `pb-dir-${index}`, role: 'editor', part: 'guidance', title,
+        body: `Direktive Fassung ${index}.`, weight: 5 - index, now: 100 + index,
+      })
+    }
+    for (const [index, title] of ['Belegregel learned', 'Belegregel hardened', 'Belegregel final'].entries()) {
+      store.createPromptBlock({
+        id: `pb-var-${index}`, role: 'editor', part: 'rules', title,
+        body: 'Nenne jeden Beleg mit Pfad und Zeile.', weight: 4, now: 200 + index,
+      })
+    }
+    store.createPromptBlock({
+      id: 'pb-out', role: 'editor', part: 'guidance', title: 'output',
+      body: 'Antworte nur mit dem Vertrag.', weight: 7, now: 300,
+    })
+    store.createPromptBlock({
+      id: 'pb-loop', role: 'editor', part: 'rules', title: 'loop-guard',
+      body: 'Antworte nur mit dem Vertrag.', weight: 1, now: 400,
+    })
+    const words = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta', 'Iota']
+    for (let index = 0; index < MAX_ACTIVE_PER_SCOPE + 3; index += 1) {
+      store.createPromptBlock({
+        id: `pb-flood-${index}`, role: 'student', part: 'overflow', title: `Regel ${words[index]}`,
+        body: `Eigene Regel ${words[index]}.`, weight: index + 1, now: 500 + index,
+      })
+    }
+    for (let index = 0; index < MAX_ACTIVE_PER_SCOPE + 2; index += 1) {
+      store.createSkillBlock({
+        id: `sb-flood-${index}`, skillId: 'learned-flood', title: `Griff ${words[index]}`,
+        body: `Eigener Griff ${words[index]}.`, roles: ['editor'], stages: ['implement'], weight: index + 1, now: 600 + index,
+      })
+    }
+    const result = dedupeEvolutionBlocks({ store })
+    const prompts = store.listPromptBlocks({ status: 'active' })
+    const ids = new Set(prompts.map((block) => block.id))
+    eq(ids.has('pb-dir-0'), true)
+    eq(ids.has('pb-dir-1'), false)
+    eq(ids.has('pb-dir-2'), false)
+    eq(ids.has('pb-var-0'), false)
+    eq(ids.has('pb-var-1'), false)
+    eq(ids.has('pb-var-2'), true)
+    eq(ids.has('pb-out'), true)
+    eq(ids.has('pb-loop'), false, 'inhaltsgleicher Block unter anderem Titel zieht zusammen')
+    const overflow = prompts.filter((block) => block.id.startsWith('pb-flood-'))
+    eq(overflow.length, MAX_ACTIVE_PER_SCOPE)
+    ok(overflow.every((block) => block.weight >= 4), 'die staerksten Bloecke bleiben, die schwaechsten fliegen')
+    const skills = store.listSkillBlocks({ status: 'active' }).filter((block) => block.skillId === 'learned-flood')
+    eq(skills.length, MAX_ACTIVE_PER_SCOPE)
+    ok(result.removedCount > 0)
+    eq(dedupeEvolutionBlocks({ store }).removedCount, 0)
+  } finally {
+    store.close()
+  }
+})
+
+test('evolution.dedupe.routine_clamps_long_task', async () => {
+  const store = createStore({ file: ':memory:', now: () => 7000 })
+  const eventLog = createEventLog({ now: () => 7000 })
+  const skillEngine = createSkillEngine({ libraryDir, rolesDir })
+  try {
+    const longTask = `${'Pruefe die Belege. '.repeat(220)}ENDE`
+    const llm = scriptedLlm([
+      { content: JSON.stringify({ summary: 'Langer Auftrag.', patterns: [], anomalies: [], priorities: [], task: longTask }) },
+      phase2Reply([{ role: 'editor', part: 'guidance', title: 'Kurz halten', body: 'Fasse dich kurz.', weight: 1 }], [
+        { skillId: 'learned-clip', title: 'Kurzfassung', body: 'Kuerze lange Auftraege.', roles: ['editor'], stages: ['implement'], weight: 1 },
+      ]),
+    ])
+    const job = store.createJob({ role: 'editor', goal: 'Langer Lauf.', now: 100 })
+    const run = store.createRoutineRun({ triggerJobId: job.id, now: 110 })
+    const done = await runRoutine({
+      store, eventLog, llm, evolution: { skillEngine, learnedSkills: () => [] }, run, route: ROUTE, now: () => 200,
+    })
+    eq(done.status, 'complete')
+    ok(done.task.length <= 2000, 'Phase-1-Auftrag wird auf 2000 Zeichen gekuerzt')
+    includes(done.task, '…')
+    ok(done.phase1.summary === 'Langer Auftrag.')
+  } finally {
+    store.close()
   }
 })

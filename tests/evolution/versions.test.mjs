@@ -45,8 +45,12 @@ test('evolution.versions.keys_strip_version_suffix', () => {
     promptVersionKey({ role: 'editor', part: 'guidance', title: 'Belegregel - v5' }))
   ok(promptVersionKey({ role: 'editor', part: 'guidance', title: 'Belegregel v2.1' })
     === promptVersionKey({ role: 'editor', part: 'guidance', title: 'Belegregel' }))
-  ok(promptVersionKey({ role: 'editor', part: 'guidance', title: 'Plan v2 final' })
-    !== promptVersionKey({ role: 'editor', part: 'guidance', title: 'Plan v2' }))
+  eq(promptVersionKey({ role: 'editor', part: 'guidance', title: 'Plan v2 final' }),
+    promptVersionKey({ role: 'editor', part: 'guidance', title: 'Plan v2' }))
+  eq(promptVersionKey({ role: 'editor', part: 'guidance', title: 'directive-1' }),
+    promptVersionKey({ role: 'editor', part: 'guidance', title: 'directive-3' }))
+  eq(promptVersionKey({ role: 'editor', part: 'guidance', title: 'Belegregel learned' }),
+    promptVersionKey({ role: 'editor', part: 'guidance', title: 'Belegregel hardened' }))
   eq(skillVersionKey({ skillId: 'learned-k', title: 'Handoff v2' }),
     skillVersionKey({ skillId: 'learned-k', title: 'Handoff (v5)' }))
   ok(skillVersionKey({ skillId: 'learned-k', title: 'Handoff v2' })

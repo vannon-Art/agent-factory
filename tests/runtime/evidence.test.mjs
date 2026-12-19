@@ -37,10 +37,14 @@ const libraryDir = path.join(ROOT, 'factory/skill')
 const CLI_TEST = "console.log('cli-test: 3 Pruefungen gruen')\nconsole.error('cli-test: Hinweis auf stderr')\nprocess.exit(0)\n"
 const SMOKE_TEST = "console.log('mcp-smoke: Handshake ok')\nprocess.exit(0)\n"
 const HTTP_TEST = "console.log('mcp-http: 2 Endpunkte ok')\nprocess.exit(0)\n"
+const SKELETON_JS = "console.log('skeleton-js: ok')\nprocess.exit(0)\n"
+const SKELETON_MJS = "console.log('skeleton-mjs: ok')\nprocess.exit(0)\n"
 const FIXTURE = {
   'tests/cli-test.mjs': CLI_TEST,
   'tests/mcp-smoke.mjs': SMOKE_TEST,
   'tests/mcp-http-test.mjs': HTTP_TEST,
+  'tests/skeleton.test.js': SKELETON_JS,
+  'tests/skeleton.test.mjs': SKELETON_MJS,
 }
 
 function writeTree(dir, files) {
@@ -94,7 +98,9 @@ function makeGate({ files = FIXTURE, replies = [] } = {}) {
 const gateReply = (contract) => ({ content: JSON.stringify(contract) })
 
 test('runtime.evidence.whitelist_defaults', () => {
-  eq([...DEFAULT_CHECK_WHITELIST], ['tests/cli-test.mjs', 'tests/mcp-smoke.mjs', 'tests/mcp-http-test.mjs'])
+  eq([...DEFAULT_CHECK_WHITELIST], ['tests/cli-test.mjs', 'tests/mcp-smoke.mjs', 'tests/mcp-http-test.mjs', 'tests/skeleton.test.js', 'tests/skeleton.test.mjs'])
+  eq(checkWhitelistAllows(DEFAULT_CHECK_WHITELIST, 'tests/skeleton.test.js'), 'tests/skeleton.test.js')
+  eq(normalizeCheckWhitelist(['tests/skeleton.test.js', 'tests/a.js']), ['tests/skeleton.test.js', 'tests/a.js'])
   eq(normalizeCheckWhitelist(['tests/a.mjs', '../boese.mjs', 'tests/x.mjs --flag', 'tests/a.mjs']), ['tests/a.mjs'])
   eq(normalizeCheckWhitelist([]), [...DEFAULT_CHECK_WHITELIST])
   eq(normalizeCheckWhitelist(['/tmp/absolut.mjs']), [...DEFAULT_CHECK_WHITELIST])
@@ -111,16 +117,22 @@ test('runtime.evidence.gate_captures_real_test_protocols', async () => {
     toolCall('run_check', { path: 'tests/cli-test.mjs' }, 'c1'),
     toolCall('run_check', { path: 'tests/mcp-smoke.mjs' }, 'c2'),
     toolCall('run_check', { path: 'tests/mcp-http-test.mjs' }, 'c3'),
+    toolCall('run_check', { path: 'tests/skeleton.test.js' }, 'c4'),
+    toolCall('run_check', { path: 'tests/skeleton.test.mjs' }, 'c5'),
     gateReply(gateContract({
       evidence: [
         'tests/cli-test.mjs: Exit 0, stdout cli-test, stderr Hinweis',
         'tests/mcp-smoke.mjs: Exit 0, stdout mcp-smoke',
         'tests/mcp-http-test.mjs: Exit 0, stdout mcp-http',
+        'tests/skeleton.test.js: Exit 0, stdout skeleton-js',
+        'tests/skeleton.test.mjs: Exit 0, stdout skeleton-mjs',
       ],
       tests: [
         { name: 'tests/cli-test.mjs', status: 'passed', evidence: 'run_check Exit 0' },
         { name: 'tests/mcp-smoke.mjs', status: 'passed', evidence: 'run_check Exit 0' },
         { name: 'tests/mcp-http-test.mjs', status: 'passed', evidence: 'run_check Exit 0' },
+        { name: 'tests/skeleton.test.js', status: 'passed', evidence: 'run_check Exit 0' },
+        { name: 'tests/skeleton.test.mjs', status: 'passed', evidence: 'run_check Exit 0' },
       ],
     })),
   ] })
@@ -135,14 +147,14 @@ test('runtime.evidence.gate_captures_real_test_protocols', async () => {
     eq(protocols.map((entry) => entry.path), [...DEFAULT_CHECK_WHITELIST])
     ok(protocols.every((entry) => entry.exitCode === 0 && entry.ok === true))
     ok(protocols.every((entry) => typeof entry.durationMs === 'number' && entry.truncated === false))
-    eq(protocols.map((entry) => entry.command), ['node tests/cli-test.mjs', 'node tests/mcp-smoke.mjs', 'node tests/mcp-http-test.mjs'])
+    eq(protocols.map((entry) => entry.command), ['node tests/cli-test.mjs', 'node tests/mcp-smoke.mjs', 'node tests/mcp-http-test.mjs', 'node tests/skeleton.test.js', 'node tests/skeleton.test.mjs'])
     includes(protocols[0].stdout, '3 Pruefungen gruen')
     includes(protocols[0].stderr, 'Hinweis auf stderr')
     includes(protocols[1].stdout, 'Handshake ok')
     includes(protocols[2].stdout, '2 Endpunkte ok')
     eq(stored.result.escalations, undefined)
-    const toolMessages = h.llm.calls[3].messages.filter((msg) => msg.role === 'tool')
-    eq(toolMessages.length, 3)
+    const toolMessages = h.llm.calls[5].messages.filter((msg) => msg.role === 'tool')
+    eq(toolMessages.length, 5)
     includes(toolMessages[0].content, '"exitCode":0')
     includes(toolMessages[0].content, '3 Pruefungen gruen')
     for (const protocol of protocols) {

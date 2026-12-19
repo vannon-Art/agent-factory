@@ -1,16 +1,16 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 121,
-    "cases": 1163,
-    "required": 1139,
-    "manifests": 57,
-    "mutants": 858,
-    "scopes": 90,
+    "testFiles": 122,
+    "cases": 1167,
+    "required": 1143,
+    "manifests": 58,
+    "mutants": 866,
+    "scopes": 92,
     "productFiles": 168,
-    "productLines": 22726,
-    "toolFiles": 167,
-    "toolLines": 30795,
+    "productLines": 22872,
+    "toolFiles": 168,
+    "toolLines": 30948,
     "legacyFiles": 0,
     "reachable": 117,
     "exempt": 51
@@ -1196,13 +1196,17 @@
       "tier": "fast",
       "required": [
         "evolution.dedupe.cleanup_removes_duplicates",
+        "evolution.dedupe.routine_clamps_long_task",
         "evolution.dedupe.routine_prevents_duplicates",
-        "evolution.dedupe.runtime_service_cleans_existing"
+        "evolution.dedupe.runtime_service_cleans_existing",
+        "evolution.dedupe.variant_and_overflow_collapse"
       ],
       "cases": [
         "evolution.dedupe.cleanup_removes_duplicates",
+        "evolution.dedupe.routine_clamps_long_task",
         "evolution.dedupe.routine_prevents_duplicates",
-        "evolution.dedupe.runtime_service_cleans_existing"
+        "evolution.dedupe.runtime_service_cleans_existing",
+        "evolution.dedupe.variant_and_overflow_collapse"
       ],
       "meta": null
     },
@@ -1437,6 +1441,18 @@
         "runtime.handoff.object_serialized_not_object_object",
         "runtime.roles.kontext_uses_real_tools_and_json_contract",
         "runtime.roles.orchestrator_names_npm_script_and_blocked_escalation"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/delegation-scope.test.mjs",
+      "scope": "runtime/delegation-scope.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.delegation.scope_guard_skips_done_paths"
+      ],
+      "cases": [
+        "runtime.delegation.scope_guard_skips_done_paths"
       ],
       "meta": null
     },
@@ -1869,6 +1885,7 @@
         "runtime.pool.network_error_failover_next_provider",
         "runtime.pool.no_key_rejected",
         "runtime.pool.non_retryable_no_provider_switch",
+        "runtime.pool.not_found_fails_over_next_provider",
         "runtime.pool.review_not_producer_model",
         "runtime.pool.review_single_model_fallback",
         "runtime.pool.unknown_id_rejected"
@@ -1886,6 +1903,7 @@
         "runtime.pool.network_error_failover_next_provider",
         "runtime.pool.no_key_rejected",
         "runtime.pool.non_retryable_no_provider_switch",
+        "runtime.pool.not_found_fails_over_next_provider",
         "runtime.pool.review_not_producer_model",
         "runtime.pool.review_single_model_fallback",
         "runtime.pool.unknown_id_rejected"
@@ -3626,8 +3644,18 @@
       ]
     },
     {
+      "manifest": "evidence-whitelist.json",
+      "mutants": 2,
+      "scopes": [
+        "runtime/evidence.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/evidence.mjs"
+      ]
+    },
+    {
       "manifest": "evolution-dedupe.json",
-      "mutants": 5,
+      "mutants": 9,
       "scopes": [
         "evolution/dedupe.test.mjs"
       ],
@@ -3848,14 +3876,17 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 110,
+      "mutants": 112,
       "scopes": [
         "api/apply-target.test.mjs",
         "runtime",
         "runtime/apply-target.test.mjs",
         "runtime/chat-hardening.test.mjs",
         "runtime/chat.test.mjs",
+        "runtime/delegation-scope.test.mjs",
         "runtime/key-failover.test.mjs",
+        "runtime/provider-pool.test.mjs",
+        "runtime/repair-review.test.mjs",
         "runtime/service-workspaces.test.mjs",
         "runtime/service.test.mjs",
         "runtime/store-schema.test.mjs",
@@ -3870,6 +3901,7 @@
         "factory/runtime/contract-extract.mjs",
         "factory/runtime/llm-client.mjs",
         "factory/runtime/missions.mjs",
+        "factory/runtime/orchestrator.mjs",
         "factory/runtime/providers.mjs",
         "factory/runtime/routing.mjs",
         "factory/runtime/service-apply.mjs",

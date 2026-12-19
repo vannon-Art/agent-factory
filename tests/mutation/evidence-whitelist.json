@@ -1,0 +1,18 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.evidence.skeleton_not_whitelisted",
+      "file": "factory/runtime/evidence.mjs",
+      "find": "  'tests/skeleton.test.js',",
+      "replace": "  'tests/kein-skeleton.js',",
+      "scope": "runtime/evidence.test.mjs"
+    },
+    {
+      "id": "runtime.evidence.js_path_rejected",
+      "file": "factory/runtime/evidence.mjs",
+      "find": "const SAFE_TEST_PATH = /^tests\\/[A-Za-z0-9][A-Za-z0-9._-]*\\.(?:mjs|js)$/",
+      "replace": "const SAFE_TEST_PATH = /^tests\\/[A-Za-z0-9][A-Za-z0-9._-]*\\.mjs$/",
+      "scope": "runtime/evidence.test.mjs"
+    }
+  ]
+}

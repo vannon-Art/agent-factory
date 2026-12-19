@@ -43,6 +43,7 @@
       "runtime/apply-target.test.mjs",
       "runtime/chat.test.mjs",
       "runtime/delegation-hardening.test.mjs",
+      "runtime/delegation-scope.test.mjs",
       "runtime/effort.test.mjs",
       "runtime/evidence.test.mjs",
       "runtime/evolution.test.mjs",

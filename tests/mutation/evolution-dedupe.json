@@ -34,6 +34,34 @@
       "find": "    for (const id of cleanIds(ids)) removed += Number(statement.run(id).changes || 0)",
       "replace": "    for (const id of cleanIds(ids)) removed += 0",
       "scope": "evolution/dedupe.test.mjs"
+    },
+    {
+      "id": "evolution-dedupe.variant_number_suffix_not_stripped",
+      "file": "factory/evolution/duplicates.mjs",
+      "find": "    const next = stem.replace(VERSION_SUFFIX, '').replace(NUMBER_SUFFIX, '').trim()",
+      "replace": "    const next = stem.replace(VERSION_SUFFIX, '').trim()",
+      "scope": "evolution/dedupe.test.mjs"
+    },
+    {
+      "id": "evolution-dedupe.content_duplicates_off",
+      "file": "factory/evolution/duplicates.mjs",
+      "find": "    const bodyPrompts = new Set(contentDuplicates(restPrompts.filter((block) => !oldPrompts.has(block.id)), promptContentKey))",
+      "replace": "    const bodyPrompts = new Set()",
+      "scope": "evolution/dedupe.test.mjs"
+    },
+    {
+      "id": "evolution-dedupe.overflow_cap_off",
+      "file": "factory/evolution/duplicates.mjs",
+      "find": "    if (group.length <= max) continue",
+      "replace": "    if (true) continue",
+      "scope": "evolution/dedupe.test.mjs"
+    },
+    {
+      "id": "evolution-dedupe.routine_task_not_clamped",
+      "file": "factory/evolution/routine.mjs",
+      "find": "  const task = clampTask(rawTask)",
+      "replace": "  const task = rawTask",
+      "scope": "evolution/dedupe.test.mjs"
     }
   ]
 }

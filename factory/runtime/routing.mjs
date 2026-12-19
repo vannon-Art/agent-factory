@@ -75,7 +75,7 @@ function isRetryableProviderError(error) {
   // Netz-, Timeout- und leere/ungueltige Antworten tragen keinen HTTP-Status;
   // der Router probiert trotzdem den naechsten Key bzw. Anbieter.
   if (!Number.isInteger(error?.status)) return true
-  return error.status === 429 || error.status >= 500
+  return error.status === 404 || error.status === 429 || error.status >= 500
 }
 
 async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx = null }) {

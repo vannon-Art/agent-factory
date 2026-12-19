@@ -87,16 +87,28 @@ function stringList(value) {
     .map((entry) => entry.trim().slice(0, 500))
 }
 
+export const MAX_TASK_CHARS = 2000
+
+// Ueberlanger Phase-1-Auftrag wird nicht verworfen, sondern auf das Budget
+// gekuerzt (Kopf + Ende bleiben lesbar); die Routine laeuft weiter.
+export function clampTask(value, max = MAX_TASK_CHARS) {
+  const text = typeof value === 'string' ? value.trim() : ''
+  if (text.length <= max) return text
+  const tail = Math.floor((max - 3) / 3)
+  const head = max - 3 - tail
+  return `${text.slice(0, head).trim()} … ${text.slice(-tail).trim()}`
+}
+
 export function parsePhase1(text) {
   const parsed = extractJson(text, ['task', 'summary'],
     (block) => typeof block.task === 'string' && block.task.trim().length > 0
       && typeof block.summary === 'string' && block.summary.trim().length > 0)
   if (!parsed) throw routineError('routine_invalid_phase1', 'Phase 1 lieferte kein gueltiges JSON-Objekt.')
   const summary = typeof parsed.summary === 'string' ? parsed.summary.trim() : ''
-  const task = typeof parsed.task === 'string' ? parsed.task.trim() : ''
+  const rawTask = typeof parsed.task === 'string' ? parsed.task.trim() : ''
   if (!summary) throw routineError('routine_invalid_phase1', 'Phase 1: summary fehlt.')
-  if (!task) throw routineError('routine_invalid_phase1', 'Phase 1: task fehlt.')
-  if (task.length > 2000) throw routineError('routine_invalid_phase1', 'Phase 1: task ist zu lang.')
+  if (!rawTask) throw routineError('routine_invalid_phase1', 'Phase 1: task fehlt.')
+  const task = clampTask(rawTask)
   return {
     summary: summary.slice(0, 4000),
     patterns: stringList(parsed.patterns),

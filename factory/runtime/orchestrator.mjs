@@ -139,16 +139,67 @@ export function delegationAllowed(contract) {
 // Delegation aus dem Orchestrator-Contract: strukturell bereinigen und
 // deterministisch haerten. Der Orchestrator entscheidet die Rollen; die Runtime
 // stellt sicher, dass niemand unueberwacht bleibt und dem Editor Kontext dient.
-export function planDelegation({ contract, workspaceEmpty = false, knownRoles = [], snapshotPath = '', parentGoal = '' } = {}) {
+const PATH_EXTENSIONS = ['.js', '.mjs', '.jsx', '.json', '.md', '.txt', '.css', '.html', '.ts', '.tsx']
+function pathsOf(text) {
+  const out = []
+  for (const raw of String(text ?? '').split(' ')) {
+    let part = raw
+    const junk = ".,;:)([]\"`'"
+    while (part.length > 0 && junk.includes(part[part.length - 1])) part = part.slice(0, -1)
+    if (part.startsWith('./')) part = part.slice(2)
+    if (!part || part.includes('/../')) continue
+    if (!PATH_EXTENSIONS.some((ext) => part.endsWith(ext))) continue
+    if (!out.includes(part)) out.push(part)
+  }
+  return out
+}
+
+// Liest aus dem bisherigen Delegations-Digest, welche Rolle welche Pfade schon
+// erfolgreich bearbeitet oder geprueft hat (nur complete-Zeilen, keine Fehler).
+function completedCoverage(prior) {
+  const byRoleAndPath = new Map()
+  for (const line of String(prior ?? '').split('\n')) {
+    const trimmed = line.trim()
+    if (!trimmed.startsWith('- ')) continue
+    const match = trimmed.match(/^-\s+([a-z][a-z0-9-]*)\s+\((complete|complete_with_warnings)\):/i)
+    if (!match) continue
+    const role = match[1].toLowerCase()
+    for (const token of pathsOf(trimmed)) {
+      if (!byRoleAndPath.has(token)) byRoleAndPath.set(token, new Set())
+      byRoleAndPath.get(token).add(role)
+    }
+  }
+  return byRoleAndPath
+}
+
+function coveredAlready(role, goal, coverage) {
+  const paths = pathsOf(goal)
+  if (paths.length === 0) return false
+  const reviewDone = role === 'editor' || CONTEXT_ROLES.includes(role)
+  return paths.every((token) => {
+    const roles = coverage.get(token)
+    if (!roles) return false
+    return roles.has(role) || (reviewDone && roles.has('crosscheck'))
+  })
+}
+
+export function planDelegation({ contract, workspaceEmpty = false, knownRoles = [], snapshotPath = '', parentGoal = '', prior = '' } = {}) {
   const raw = Array.isArray(contract?.delegation) ? contract.delegation : []
   const known = Array.isArray(knownRoles) ? knownRoles : []
   const planned = []
+  const seen = new Set()
+  const coverage = completedCoverage(prior)
   for (const entry of raw.slice(0, DELEGATION_LIMIT)) {
     if (!isRecord(entry)) continue
     const role = cleanText(entry.role)
     const goal = cleanText(entry.goal)
     if (!role || !goal || role === 'orchestrator') continue
     if (known.length && !known.includes(role)) continue
+    const key = `${role}|${goal.toLowerCase().replace(/\s+/g, ' ')}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    // Scope-Guard: bereits erfolgreich erledigte Pfade nicht erneut delegieren.
+    if (coveredAlready(role, goal, coverage)) continue
     planned.push({ role, goal, origin: 'orchestrator', contractRef: null })
   }
   const hasEditor = planned.some((entry) => entry.role === 'editor')
@@ -229,6 +280,12 @@ export function jobDigest(job) {
   if (findings.length) parts.push(`Findings: ${clip(findings.map((entry) => cleanText(entry.problem)).filter(Boolean).join('; '), 260)}`)
   const handoff = cleanText(contract.board?.handoff)
   if (handoff) parts.push(`Handoff: ${clip(handoff, 200)}`)
+  const paths = [...new Set([
+    ...Object.keys(isRecord(contract.changeReasons) ? contract.changeReasons : {}),
+    ...(Array.isArray(contract.board?.checked) ? contract.board.checked : []),
+    ...(Array.isArray(contract.tests) ? contract.tests.map((entry) => entry?.name) : []),
+  ].filter((entry) => typeof entry === 'string' && entry.includes('.')).map((entry) => entry.trim()))]
+  if (paths.length) parts.push(`Pfade: ${clip(paths.join(', '), 180)}`)
   const tasks = Array.isArray(contract.board?.openTasks) ? contract.board.openTasks.filter((entry) => cleanText(entry)) : []
   if (tasks.length) parts.push(`Offene Aufgaben: ${clip(tasks.join('; '), 200)}`)
   return `- ${clip(parts.join(' | '), 600)}`

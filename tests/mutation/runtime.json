@@ -180,7 +180,7 @@
       "file": "factory/runtime/service.mjs",
       "find": "    const verdict = isReviewRole(job.role) ? contract?.verdict : undefined",
       "replace": "    const verdict = undefined",
-      "scope": "runtime/service-workspaces.test.mjs"
+      "scope": "runtime/repair-review.test.mjs"
     },
     {
       "id": "runtime.turn.placeholders_not_stripped",
@@ -228,7 +228,7 @@
       "id": "runtime.turn.retry_429_5xx_disabled",
       "scope": "runtime/key-failover.test.mjs",
       "file": "factory/runtime/routing.mjs",
-      "find": "  return error.status === 429 || error.status >= 500",
+      "find": "  return error.status === 404 || error.status === 429 || error.status >= 500",
       "replace": "  return false"
     },
     {
@@ -769,6 +769,20 @@
       "file": "factory/runtime/routing.mjs",
       "find": "  if (!Number.isInteger(error?.status)) return true",
       "replace": "  if (!Number.isInteger(error?.status)) return false"
+    },
+    {
+      "id": "runtime.orchestrator.scope_guard_off",
+      "file": "factory/runtime/orchestrator.mjs",
+      "find": "    if (coveredAlready(role, goal, coverage)) continue",
+      "replace": "    if (false) continue",
+      "scope": "runtime/delegation-scope.test.mjs"
+    },
+    {
+      "id": "runtime.pool.not_found_not_retryable",
+      "file": "factory/runtime/routing.mjs",
+      "find": "  return error.status === 404 || error.status === 429 || error.status >= 500",
+      "replace": "  return error.status === 429 || error.status >= 500",
+      "scope": "runtime/provider-pool.test.mjs"
     }
   ]
 }

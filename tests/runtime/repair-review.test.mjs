@@ -113,7 +113,7 @@ test('runtime.repair.review_repair_rechecks_and_continues', async () => {
 test('runtime.repair.review_budget_stops', async () => {
   const h = makeEnv({ replies: [plan(), blockedReview(), planRepair(), blockedReview(), planRepair(), blockedReview()] })
   try {
-    h.runtime.submitMission({ goal: 'Mission mit begrenzter Reparatur.', workspace: 'default' })
+    const started = h.runtime.submitMission({ goal: 'Mission mit begrenzter Reparatur.', workspace: 'default' })
     await h.runtime.tick({ max: 6, workspace: 'default' })
     const jobs = h.store.listJobs()
     eq(jobs.length, 6)
@@ -121,6 +121,9 @@ test('runtime.repair.review_budget_stops', async () => {
     const last = jobs[5]
     eq(last.result.loopGuard.reason, 'repair_budget_exceeded')
     eq(last.result.loopGuard.rounds, REVIEW_LIMIT)
+    const mission = h.store.getMission(started.mission.id)
+    eq(mission.state, 'blocked', 'erst nach erschoepftem Budget blockiert die Mission')
+    eq(mission.stageIndex, 1)
   } finally { h.cleanup() }
 })
 

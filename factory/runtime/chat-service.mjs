@@ -182,12 +182,19 @@ export function createChatService({
     const knownRoles = Array.isArray(settings?.knownRoles) && settings.knownRoles.length
       ? settings.knownRoles
       : listRoles(roles)
+    const earlier = (Array.isArray(thread.messages) ? thread.messages : [])
+      .filter((message) => message.jobId && message.jobId !== parent.id)
+      .map((message) => ctx.store.getJob(message.jobId))
+      .filter(Boolean)
+      .map(jobDigest)
+      .join('\n')
     const planned = planDelegation({
       contract,
       workspaceEmpty: workspaceFiles.length === 0,
       knownRoles,
       snapshotPath: snapshot?.path || '',
       parentGoal: parent.goal,
+      prior: earlier,
     })
     let prior = ''
     for (const child of planned) {

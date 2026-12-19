@@ -30,6 +30,7 @@ export const required = [
   'runtime.pool.failover_next_provider',
   'runtime.pool.network_error_failover_next_provider',
   'runtime.pool.non_retryable_no_provider_switch',
+  'runtime.pool.not_found_fails_over_next_provider',
   'runtime.pool.contractless_answer_fails_over_next_provider',
   'runtime.pool.contractless_answers_exhaust_pool',
 ]
@@ -372,6 +373,21 @@ test('runtime.pool.non_retryable_no_provider_switch', async () => {
     eq(job.result.provider, { providerId: 'alpha', model: 'alpha-model', keyName: 'ALPHA_KEY' })
     eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'provider_unavailable', status: 400 }])
     eq(h.eventLog.list().filter((event) => event.type === 'provider.resolved').length, 1)
+  } finally {
+    h.cleanup()
+  }
+})
+
+test('runtime.pool.not_found_fails_over_next_provider', async () => {
+  const missing = new RuntimeError('provider_unavailable', 'Anbieter nicht verfuegbar (HTTP 404)', { exit: 90, status: 404 })
+  const h = turnHarness({ steps: [missing, editorReply] })
+  try {
+    const outcome = await h.run()
+    eq(outcome.state, 'complete')
+    eq(h.llm.calls.map((call) => call.model), ['alpha-model', 'beta-model'])
+    const job = h.store.getJob('j1')
+    eq(job.result.provider, { providerId: 'beta', model: 'beta-model', keyName: 'BETA_KEY' })
+    eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'provider_unavailable', status: 404 }])
   } finally {
     h.cleanup()
   }

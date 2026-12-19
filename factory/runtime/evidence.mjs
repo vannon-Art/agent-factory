@@ -12,9 +12,11 @@ export const DEFAULT_CHECK_WHITELIST = Object.freeze([
   'tests/cli-test.mjs',
   'tests/mcp-smoke.mjs',
   'tests/mcp-http-test.mjs',
+  'tests/skeleton.test.js',
+  'tests/skeleton.test.mjs',
 ])
 export const DEFAULT_SCRIPT_ALLOWLIST = Object.freeze(['test'])
-const SAFE_TEST_PATH = /^tests\/[A-Za-z0-9][A-Za-z0-9._-]*\.mjs$/
+const SAFE_TEST_PATH = /^tests\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:mjs|js)$/
 const SAFE_SCRIPT = /^[a-z0-9][a-z0-9:_-]{0,63}$/
 const SECRET_ENV = /(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)/i
 const DEFAULT_TIMEOUT_MS = 120000
