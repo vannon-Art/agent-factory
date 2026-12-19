@@ -783,6 +783,13 @@
       "find": "  return error.status === 404 || error.status === 429 || error.status >= 500",
       "replace": "  return error.status === 429 || error.status >= 500",
       "scope": "runtime/provider-pool.test.mjs"
+    },
+    {
+      "id": "runtime.contracts.cross_mission_base_id_reused",
+      "file": "factory/runtime/contract-snapshots.mjs",
+      "find": "    if (crossMission || crossThread) requested = ''",
+      "replace": "    if (false) requested = ''",
+      "scope": "runtime/contract-snapshots.test.mjs"
     }
   ]
 }

@@ -76,7 +76,19 @@ function writeSnapshot(workspaceRoot, record) {
 // Workspace oder ohne Contract wird nichts erfunden und nichts geschrieben.
 export function saveContractSnapshot({ workspaceRoot, job, contract, source = {}, now = Date.now } = {}) {
   if (!cleanText(workspaceRoot) || !contract || typeof contract !== 'object' || Array.isArray(contract)) return null
-  const requested = cleanId(source?.id || contract.baseContractId)
+  const explicit = cleanId(source?.id)
+  const requestedRaw = explicit || cleanId(contract.baseContractId)
+  let requested = requestedRaw
+  // Ein mitgegebenes baseContractId darf nur innerhalb derselben Mission bzw.
+  // desselben Threads fortschreiben; sonst wuerde eine neue Mission den alten
+  // Snapshot einer frueheren Mission ueberschreiben.
+  if (requestedRaw && !explicit) {
+    const prevFile = snapshotFile(workspaceRoot, requestedRaw)
+    const prev = fs.existsSync(prevFile) ? parseSnapshot(prevFile, requestedRaw) : null
+    const crossMission = Boolean(prev?.source?.missionId && job?.missionId && prev.source.missionId !== job.missionId)
+    const crossThread = Boolean(prev?.source?.threadId && source?.threadId && prev.source.threadId !== source.threadId)
+    if (crossMission || crossThread) requested = ''
+  }
   const id = requested || contractSnapshotIdForJob(job)
   const stamp = iso(now)
   const file = snapshotFile(workspaceRoot, id)

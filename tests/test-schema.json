@@ -42,6 +42,7 @@
       "evolution/versions.test.mjs",
       "runtime/apply-target.test.mjs",
       "runtime/chat.test.mjs",
+      "runtime/contract-snapshots.test.mjs",
       "runtime/delegation-hardening.test.mjs",
       "runtime/delegation-scope.test.mjs",
       "runtime/effort.test.mjs",

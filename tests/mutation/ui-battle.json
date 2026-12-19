@@ -34,6 +34,34 @@
       "find": "      <BattleHud jobs={jobs} events={events} />",
       "replace": "      {null}",
       "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.tool_archetype_removed",
+      "file": "factory/app/client/mob-pool.mjs",
+      "find": "dispatch_job|werkzeug",
+      "replace": "__niemals__|werkzeug",
+      "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.skill_fx_badge_unwired",
+      "file": "factory/app/EvolutionView.jsx",
+      "find": "                        <SkillFxBadge skillId={block.skillId} />",
+      "replace": "                        <Badge>{block.skillId}</Badge>",
+      "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.skill_fx_shader_hardcoded",
+      "file": "factory/app/SkillFxBadge.jsx",
+      "find": "      data-shader={sig.shader}",
+      "replace": "      data-shader=\"none\"",
+      "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.mission_goal_unclamped",
+      "file": "factory/app/deck.css",
+      "find": "  max-width: 78ch; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;",
+      "replace": "  max-width: 78ch; overflow-wrap: anywhere;",
+      "scope": "ui/battle.test.mjs"
     }
   ]
 }

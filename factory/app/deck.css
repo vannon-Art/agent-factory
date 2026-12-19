@@ -63,7 +63,10 @@
   background: linear-gradient(180deg, rgba(13, 8, 5, 0.58), rgba(13, 8, 5, 0.93));
 }
 .mission-board-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-.mission-board-head .mission-goal { font-family: var(--display); font-size: 15px; letter-spacing: 0.02em; max-width: 62ch; }
+.mission-board-head .mission-goal {
+  margin: 0; font-family: var(--sans); font-size: 13.5px; line-height: 1.45; letter-spacing: 0; color: var(--paper);
+  max-width: 78ch; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
 .mission-track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .mission-step { display: grid; gap: 4px; justify-items: center; text-align: center; color: var(--faint); font: 500 clamp(8px, 0.8vw, 9.5px)/1.2 var(--mono); }
 .mission-step-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--hair-strong); background: rgba(14, 9, 6, 0.7); }

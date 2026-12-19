@@ -18,13 +18,14 @@ export const MOB_ARCHETYPES = Object.freeze([
   Object.freeze({ id: 'timeout', name: 'Zeitfresser', glyph: '⏳', tone: 'warn', signal: /timeout|timed out|etimedout|deadline exceeded/i }),
   Object.freeze({ id: 'permission', name: 'Tuerwaechter', glyph: '⛒', tone: 'bad', signal: /eacces|permission denied|forbidden|\b401\b|\b403\b/i }),
   Object.freeze({ id: 'network', name: 'Nebelreiter', glyph: '☁', tone: 'warn', signal: /econn|enotfound|network|fetch failed|socket hang up/i }),
-  Object.freeze({ id: 'contract', name: 'Vertragsdrache', glyph: '⚖', tone: 'bad', signal: /contract_invalid|invalid_output|invalid_input|kein gueltiger ergebnisvertrag|vertrag/i }),
+  Object.freeze({ id: 'contract', name: 'Vertragsdrache', glyph: '⚖', tone: 'bad', signal: /contract_invalid|invalid_output|invalid_input|kein gueltiger ergebnisvertrag|vertrag|missinginput|blocked_reason_required/i }),
   Object.freeze({ id: 'loop', name: 'Kreisgeist', glyph: '➰', tone: 'warn', signal: /loop_guard|loop guard|schleife gestoppt/i }),
-  Object.freeze({ id: 'test', name: 'Pruefstein', glyph: '✷', tone: 'warn', signal: /assertion|expected .* received|test.*failed|tests? fehlgeschlagen/i }),
+  Object.freeze({ id: 'test', name: 'Pruefstein', glyph: '✷', tone: 'warn', signal: /assertion|expected .* received|test.*failed|tests? fehlgeschlagen|abbruchkriterium/i }),
   Object.freeze({ id: 'key', name: 'Schlossgeist', glyph: '⚿', tone: 'bad', signal: /no_key|key_rejected|unauthorized/i }),
   Object.freeze({ id: 'role', name: 'Namenloser', glyph: '◌', tone: 'warn', signal: /unknown_role|unbekannte rolle/i }),
   Object.freeze({ id: 'delivery', name: 'Lieferschein-Gespenst', glyph: '✉', tone: 'warn', signal: /delivery_failed|lieferung konnte nicht|apply_target_invalid|patch.*fehlgeschlagen/i }),
   Object.freeze({ id: 'budget', name: 'Sanduhr-Koloss', glyph: '⏱', tone: 'warn', signal: /budget|step_budget|repair_budget|erschoepft|limit erreicht/i }),
+  Object.freeze({ id: 'tool', name: 'Werkzeugschmied', glyph: '⚒', tone: 'warn', signal: /dispatch_job|werkzeug.*fehlt|tool_forbidden|tool.*nicht verfuegbar|tool.*nicht verf\u00fcgbar|kein tool/i }),
 ])
 
 // Fallback, wenn ein Lauf gescheitert ist, aber kein bekanntes Signal traegt.

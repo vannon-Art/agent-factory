@@ -5,7 +5,7 @@ import {
   statusLabel, validateSelection,
 } from './client/evolution.mjs'
 import './evolution.css'
-
+import SkillFxBadge from './SkillFxBadge.jsx'
 // Evolution-Routine: sichtbar getrennt von der Projektarbeit. Alle Werte
 // kommen aus GET /api/evolution; die Modellwahl schreibt per PUT und zeigt
 // Erfolg erst nach bestaetigter Antwort. Keine Keys, keine erfundenen Daten.
@@ -235,7 +235,7 @@ export function EvolutionView({ api, workspaceId }) {
                     <li key={block.id} className="evo-block">
                       <div className="evo-block-head">
                         <strong>{block.title}</strong>
-                        <Badge>{block.skillId}</Badge>
+                        <SkillFxBadge skillId={block.skillId} />
                       </div>
                       <p>{block.body}</p>
                       <div className="evo-run-meta">

@@ -126,7 +126,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
               <article key={mission.id} className="mission-board" data-mission-id={mission.id}>
                 <img className="mission-room" src={roomSrc(room)} alt="" aria-hidden="true" width="1060" height="560" loading="lazy" />
                 <div className="mission-board-head">
-                  <p className="mission-goal">{mission.goal || 'Ohne Ziel'}</p>
+                  <p className="mission-goal" title={mission.goal || 'Ohne Ziel'}>{mission.goal || 'Ohne Ziel'}</p>
                   <span className={`badge mission-state state-${stateValue}`}>{missionStateLabel(stateValue)}</span>
                 </div>
                 <MissionTrack stageIndex={mission.stageIndex} state={stateValue} />

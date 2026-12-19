@@ -28,7 +28,7 @@ export default function BattleHud({ jobs = [], events = [] } = {}) {
                 <strong>{entry.mob.name}</strong>
                 <small>
                   {entry.status === 'defeated'
-                    ? `besiegt nach ${entry.blows} Treffern durch ${entry.winner?.role || 'Job'}`
+                    ? `besiegt nach ${entry.blows} ${entry.blows === 1 ? 'Treffer' : 'Treffern'} durch ${entry.winner?.role || 'Job'}`
                     : `aktiv · ${entry.mob.reason}`}
                 </small>
               </span>

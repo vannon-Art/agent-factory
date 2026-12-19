@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 122,
-    "cases": 1167,
-    "required": 1143,
+    "testFiles": 123,
+    "cases": 1168,
+    "required": 1144,
     "manifests": 58,
-    "mutants": 866,
-    "scopes": 92,
-    "productFiles": 168,
-    "productLines": 22872,
-    "toolFiles": 168,
-    "toolLines": 30948,
+    "mutants": 871,
+    "scopes": 93,
+    "productFiles": 169,
+    "productLines": 22933,
+    "toolFiles": 169,
+    "toolLines": 31019,
     "legacyFiles": 0,
     "reachable": 117,
-    "exempt": 51
+    "exempt": 52
   },
   "tests": [
     {
@@ -1411,6 +1411,18 @@
         "runtime.chat.message_roundtrip_events_history",
         "runtime.chat.thread_created_event_and_persist",
         "runtime.chat.validation_errors"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/contract-snapshots.test.mjs",
+      "scope": "runtime/contract-snapshots.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.contracts.cross_mission_base_id_gets_fresh_snapshot"
+      ],
+      "cases": [
+        "runtime.contracts.cross_mission_base_id_gets_fresh_snapshot"
       ],
       "meta": null
     },
@@ -3876,13 +3888,14 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 112,
+      "mutants": 113,
       "scopes": [
         "api/apply-target.test.mjs",
         "runtime",
         "runtime/apply-target.test.mjs",
         "runtime/chat-hardening.test.mjs",
         "runtime/chat.test.mjs",
+        "runtime/contract-snapshots.test.mjs",
         "runtime/delegation-scope.test.mjs",
         "runtime/key-failover.test.mjs",
         "runtime/provider-pool.test.mjs",
@@ -3899,6 +3912,7 @@
         "factory/runtime/chat-service.mjs",
         "factory/runtime/chat.mjs",
         "factory/runtime/contract-extract.mjs",
+        "factory/runtime/contract-snapshots.mjs",
         "factory/runtime/llm-client.mjs",
         "factory/runtime/missions.mjs",
         "factory/runtime/orchestrator.mjs",
@@ -3989,15 +4003,18 @@
     },
     {
       "manifest": "ui-battle.json",
-      "mutants": 5,
+      "mutants": 9,
       "scopes": [
         "ui/battle.test.mjs"
       ],
       "targets": [
+        "factory/app/EvolutionView.jsx",
         "factory/app/GameStage.jsx",
+        "factory/app/SkillFxBadge.jsx",
         "factory/app/client/battle.mjs",
         "factory/app/client/fx-pool.mjs",
-        "factory/app/client/mob-pool.mjs"
+        "factory/app/client/mob-pool.mjs",
+        "factory/app/deck.css"
       ]
     },
     {
@@ -4527,6 +4544,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/SkillFxBadge.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     {
