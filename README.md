@@ -224,6 +224,7 @@ Dieses Repository wurde mit KI erzeugt. Das steht hier als Transparenz, nicht al
 - [Backlog](docs/discovery/BACKLOG.md) — P0/P1/P2 mit Beleg, Zielphase und Abnahme; UI-Noten und Korrekturziele.
 - [Screenshots](docs/screenshots/discovery/README.md) — Herkunft und Aufnahmeregeln der Discovery-Bilder.
 - [Testlinien-Audit](docs/AUDIT_TESTLINIE.md) — Sparsamkeit, Ressourcen, Abdeckung und Vertrauenswürdigkeit mit Messwerten und Mindestnote 8 (Vertrauen P0).
+- [Auswertungen](docs/auswertungen/README.md) — datierte Arbeitsauswertungen (UI-Audit, Lauf-Auswertung, RCA) mit Belegen, Screenshots und Status.
 - [AGENTS.md](AGENTS.md) — Arbeitsregeln, Gates, Nachrichten-/Commit-Regeln.
 - [Architektur](docs/ARCHITEKTUR.md) — Ist-Struktur und Funktionslandkarte mit Code-Ankern.
 - [Testgate](docs/TESTGATE.md) — Testkommandos, Cache, Pflichtfälle, Mutations- und Gate-Regeln.

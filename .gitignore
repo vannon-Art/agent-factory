@@ -1,6 +1,7 @@
 node_modules/
 .npm/
 .freebuff/
+.freepi/
 tests/.cache/test-cache.local.json
 .factory-release/
 .factory-release-tmp/
