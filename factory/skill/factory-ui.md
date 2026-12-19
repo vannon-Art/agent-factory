@@ -11,8 +11,13 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
    `missions`) und `GET /api/events/stream?after=<lastSeq>` (SSE mit Replay,
    Live-Teil und Ping alle 15 s). Weitere echte Endpunkte: `POST /api/jobs`,
    `GET /api/jobs/:id`, `GET /api/jobs/:id/deliverable`, `GET /api/deliverables`,
-   `POST /api/deliverables/:id/apply`, `GET /api/skills`, `GET /api/agents`,
-   `GET /api/missions`, `POST /api/missions`, `GET /api/missions/:id`.
+   `POST /api/deliverables/:id/apply`,    `GET /api/skills`, `GET /api/agents`, `GET /api/missions`,
+   `POST /api/missions`, `GET /api/missions/:id`, `GET /api/threads`,
+   `POST /api/threads`, `GET /api/threads/:id`, `GET/POST /api/threads/:id/messages`,
+   `GET /api/workspaces`, `POST /api/workspaces`, `DELETE /api/workspaces/:id`,
+   `GET /api/contracts`, `PUT /api/contracts/:id`, `GET /api/graph`,
+   `GET /api/evolution`, `PUT /api/evolution/model`, `GET /api/hub`,
+   `POST /api/hub/unlock`.
    Die Missionsendpunkte und `snapshot.missions` existieren; Missionen laufen
    in der Runtime (`submitMission`). Die UI hat den Tab **Missionen**
    (`factory/app/MissionsView.jsx`): Sie zeigt die Missionsliste aus
@@ -38,11 +43,15 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
    bleibt unveraendert). `api.mjs` ergaenzt `createMission(input)` (String oder
    `{ goal }`) -> `POST /api/missions`, Body `{ goal }`, 2xx ohne echte
    Mission-ID -> `invalid_response` (Status 201).
-3. Darstellung: `factory/app/App.jsx` (Tabs Quests, **Missionen**, Figuren,
-   Beute; SSE-Lebenszyklus), `MissionsView.jsx` (Missionsformular, Liste,
-   Fehler-/Erfolgsfeedback), `views.jsx` (`QuestsView`, `FiguresView`,
-   `LootView`), `cast.mjs` (fuenf Figuren auf echte Rollen), `style.css`,
-   `main.jsx`, `index.html`.
+3. Darstellung: `factory/app/App.jsx` (sieben Tabs: Chat, Quests, Missionen,
+   Hub, Figuren, Beute, **Evolution**; SSE-Lebenszyklus), `MissionsView.jsx`
+   (Missionsformular, Liste, Fehler-/Erfolgsfeedback), `views.jsx` (`QuestsView`,
+   `FiguresView`, `LootView`, `HubView`), `HubView.jsx` mit `client/hub.mjs`
+   (Gildenbrett aus echten Daten, Freischalten per `POST /api/hub/unlock`),
+   `EvolutionView.jsx` mit `client/evolution.mjs` (Routine getrennt von der
+   Projektarbeit: Modellwahl, Laeufe, Bloecke, Intents, Notizen), `ChatView.jsx`,
+   `SideRail.jsx`, `cast.mjs` (fuenf Figuren auf echte Rollen), `style.css`,
+   `hub.css`, `evolution.css`, `main.jsx`, `index.html`.
 4. Eingabe: `POST /api/jobs` fuer neue Quests, `POST /api/missions` fuer neue
    Missionen, `POST /api/deliverables/:id/apply` fuer die Anwendung einer
    Lieferung in das getrennte Zielverzeichnis. Kein optimistischer Erfolg:
@@ -78,7 +87,8 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
   `job.blocked` → `blocked`, `job.failed` → `failed`. `completed` oder
   `waiting` sind keine echten Zustandswerte der Runtime; das tote Label
   `completed` samt `.state-completed` ist entfernt. Der Ereigniskatalog
-  (`factory/core/events.mjs`) hat 13 echte Typen; tote Typen
+  (`factory/core/events.mjs`) hat 21 echte Typen (inklusive `thread.created`,
+  `thread.message` und sechs `evolution.*`-Typen); tote Typen
   (`message.delivered`, `message.answered`, `skill.fused`) sind entfernt
   (`tests/ui/cleanup.test.mjs` bewacht die UI-Reste).
 - `delivery.created` und `delivery.applied` pflegen die Beute-Huellen;
@@ -122,7 +132,8 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
 - Der Anwenden-Knopf ruft den echten Endpunkt und zeigt die echte Antwort
   oder den Fehler. Die strikte Anwendung prueft den Kontext gegen das
   getrennte Zielverzeichnis (`FACTORY_APPLY_DIR`, Default
-  `.factory/targets/default`, gitignored); der Agenten-Workspace wird beim
+  `<FACTORY_HOME>/targets/default`, ohne `FACTORY_HOME` `.factory/targets/default`,
+  gitignored); der Agenten-Workspace wird beim
   Anwenden nie veraendert. Fehlercodes: `deliverable_missing` (404),
   `already_applied`, `apply_target_missing`, `apply_target_invalid` (Ziel
   gleich/verschachtelt mit dem Workspace) und `apply_failed` (Kontext- oder
@@ -150,19 +161,18 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
 ## Beweis (ehrlich)
 
 ```bash
-node tests/run.mjs --scope ui   # 5 Dateien, 52 Faelle inkl. missions.test.mjs (13), cleanup.test.mjs (2)
-npm run build:ui                # 23 Module, Bundle-Syntax
+node tests/run.mjs --scope ui
+npm run build:ui
 ```
 
-Die Node-Tests decken Reducer, API-Client, Missionslogik, SSE-Parser und
-Cleanup-Regeln ohne DOM ab; `tests/ui/missions.test.mjs` prueft Snapshot-
-`missions`, `job.assigned`-Refresh, POST-Body/Token, Validierung 1–4000,
-Fehler-/Auth-Meldungen und ungueltige Antworten; `tests/ui/cleanup.test.mjs`
-wacht ueber entfernte tote Zustandsreste. Das Anwenden auf ein getrenntes Ziel
-ist in API- und Runtime-Tests belegt. `build:ui` allein bleibt kein DOM-Beleg.
-Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ohne
-vordefinierte Skripte und mit Scope auf die aktuelle Arbeit ausgefuehrt. Offen
-bleiben echter Provider-Lauf, `?token=`-Bereinigung und Owner-/Mandantentrennung.
+Die aktuellen Datei- und Fallzahlen stehen im Testkatalog-Marker oben und werden
+von `npm run docs:write` erzeugt. Die Node-Tests decken Reducer, API-Client,
+Missions-, Thread-, Workspace-, Evolution- und Hub-Logik, SSE-Parser und
+Cleanup-Regeln ohne DOM ab. Das Anwenden auf ein getrenntes Ziel ist in API- und
+Runtime-Tests belegt. `build:ui` allein bleibt kein DOM-Beleg. Browser- und
+E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ohne vordefinierte
+Skripte und mit Scope auf die aktuelle Arbeit ausgefuehrt. Offen bleiben echter
+Provider-Lauf, `?token=`-Bereinigung und Owner-/Mandantentrennung.
 
 ## Verbote
 

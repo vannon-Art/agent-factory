@@ -78,6 +78,13 @@
       "scope": "runtime/workspaces-hardening.test.mjs"
     },
     {
+      "id": "ws.runtime.home_env_ignored",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "  const layout = resolveFactoryHome({ root: projectRoot, env })",
+      "replace": "  const layout = resolveFactoryHome({ root: projectRoot, env: {} })",
+      "scope": "runtime/workspaces.test.mjs"
+    },
+    {
       "id": "ws.runtime.has_store_creates_context",
       "file": "factory/runtime/store-router.mjs",
       "find": "    return fs.existsSync(path.join(base, 'stores', entry.id, 'runtime.db'))",

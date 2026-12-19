@@ -400,6 +400,13 @@
       "replace": "  const configured = explicit"
     },
     {
+      "id": "runtime.apply.home_fallback_ignored",
+      "scope": "runtime/apply-target.test.mjs",
+      "file": "factory/runtime/apply-target.mjs",
+      "find": "  return resolveFactoryHome({ root: base, env }).defaultTargetDir",
+      "replace": "  return path.resolve(base, DEFAULT_APPLY_DIR)"
+    },
+    {
       "id": "runtime.apply.lexical_guard_only",
       "scope": "runtime",
       "file": "factory/runtime/apply-target.mjs",

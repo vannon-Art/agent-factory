@@ -17,6 +17,7 @@ export const required = [
   'runtime.apply_target.resolve_precedence',
   'runtime.apply_target.separate_guard',
   'runtime.apply_target.status_and_label',
+  'runtime.apply_target.follows_factory_home',
 ]
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'factory-target-'))
@@ -34,6 +35,21 @@ test('runtime.apply_target.resolve_precedence', () => {
   eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: 'aus-env' }, applyDir: '   ' }), path.join(root, 'aus-env'))
   eq(resolveApplyDir({ root, env: { FACTORY_APPLY_DIR: '   ' } }), path.join(root, '.factory', 'targets', 'default'))
   fs.rmSync(root, { recursive: true, force: true })
+})
+
+test('runtime.apply_target.follows_factory_home', () => {
+  const root = tmp()
+  try {
+    eq(DEFAULT_APPLY_DIR, '.factory/targets/default')
+    eq(resolveApplyDir({ root, env: {} }), path.join(root, '.factory', 'targets', 'default'))
+    eq(resolveApplyDir({ root, env: { FACTORY_HOME: 'eigen/heim' } }), path.join(root, 'eigen', 'heim', 'targets', 'default'))
+    const absHome = path.join(root, 'abs-home')
+    eq(resolveApplyDir({ root, env: { FACTORY_HOME: absHome } }), path.join(absHome, 'targets', 'default'))
+    eq(resolveApplyDir({ root, env: { FACTORY_HOME: absHome, FACTORY_APPLY_DIR: 'aus-env' } }), path.join(root, 'aus-env'))
+    eq(resolveApplyDir({ root, env: { FACTORY_HOME: absHome, FACTORY_APPLY_DIR: 'aus-env' }, applyDir: 'aus-param' }), path.join(root, 'aus-param'))
+    eq(resolveApplyDir({ root, env: { FACTORY_HOME: absHome }, applyDir: 'rel-param' }), path.join(root, 'rel-param'))
+    eq(resolveApplyDir({ root, env: { FACTORY_HOME: absHome }, applyDir: path.join(root, 'abs-param') }), path.join(root, 'abs-param'))
+  } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
 test('runtime.apply_target.separate_guard', () => {

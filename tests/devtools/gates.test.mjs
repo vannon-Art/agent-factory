@@ -24,6 +24,7 @@ export const required = [
   'devtools.ci.full_steps',
   'devtools.ci.catalog_and_parity',
   'devtools.ci.watcher_issues',
+  'devtools.ci.cache_after_full_green',
   'devtools.hooks.devtools_paths',
   'devtools.hooks.no_legacy_paths',
   'devtools.loc.legacy_empty',
@@ -108,7 +109,7 @@ test('devtools.ci.catalog_and_parity', () => {
   notOk(Object.keys(pkg.scripts).some((key) => key.startsWith('e2e')), 'keine e2e-Skripte in package.json')
   notOk(Boolean(pkg.devDependencies?.['@playwright/test']), 'Playwright-Abhaengigkeit entfernt')
   notOk(fs.existsSync(path.join(ROOT, 'devtools', 'e2e')), 'devtools/e2e darf nicht zurueckkehren')
-  includes(pkg.scripts.gate, 'test:fast')
+  includes(pkg.scripts.gate, 'test:changed')
   notOk(pkg.scripts.gate.includes('mutation'), 'schnelles Gate enthaelt kein Mutations-Gate')
   includes(pkg.scripts['gate:full'], 'npm test')
   includes(pkg.scripts['gate:full'], 'gate:errors')
@@ -118,6 +119,21 @@ test('devtools.ci.catalog_and_parity', () => {
   includes(ci, 'test-cache-${{ matrix.os }}')
   includes(ci, 'merge-test-cache.mjs')
   includes(ci, 'contents: write')
+})
+
+test('devtools.ci.cache_after_full_green', () => {
+  const ci = read('.github/workflows/ci.yml')
+  includes(ci, 'needs: [quick, mutation, aggregate]')
+  includes(ci, "needs.quick.result == 'success'")
+  includes(ci, "needs.mutation.result == 'success'")
+  includes(ci, "needs.aggregate.result == 'success'")
+  includes(ci, 'node devtools/gates/message-gate.mjs --file /tmp/cache-message.txt')
+  includes(ci, 'FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json')
+  includes(ci, "github.event_name == 'push' && github.ref == 'refs/heads/sammel'")
+  ok(/\n  mutation:\n[\s\S]*?\n    needs: quick\n/.test(ci), 'Mutation muss auf die schnelle Linie warten')
+  const pkg = JSON.parse(read('package.json'))
+  includes(pkg.scripts.gate, 'test:changed')
+  notOk(pkg.scripts.gate.includes('gate:mutation'), 'lokales Gate enthaelt kein Mutations-Gate')
 })
 
 test('devtools.ci.watcher_issues', () => {

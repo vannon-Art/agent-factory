@@ -35,6 +35,42 @@ function collectList(root) {
   return parsed
 }
 
+// Neue Testdateien landen beim Schreiben automatisch in fast; hard bleibt eine
+// bewusste Entscheidung und wird nie ueberschrieben. Veraltete Eintraege fliegen
+// raus, doppelte Zuordnungen loest hard deterministisch auf. So entfaellt das
+// manuelle Nachpflegen der Tier-Liste, waehrend --check weiter streng bleibt.
+export function syncTestSchema(root, list) {
+  if (!list?.ok || !Array.isArray(list.files)) return { changed: false, error: 'Sammellauf rot' }
+  const file = path.join(root, 'tests', 'test-schema.json')
+  let current = null
+  if (fs.existsSync(file)) {
+    try {
+      current = JSON.parse(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))
+    } catch (error) {
+      return { changed: false, error: `Test-Schema nicht lesbar: ${error.message}` }
+    }
+  }
+  const testFiles = new Set(list.files.map((entry) => entry.file))
+  const hardList = (Array.isArray(current?.tiers?.hard) ? current.tiers.hard : [])
+    .filter((rel) => typeof rel === 'string' && testFiles.has(rel))
+  const hardSet = new Set(hardList)
+  const fastList = [...testFiles].filter((rel) => !hardSet.has(rel)).sort()
+  const platforms = Array.isArray(current?.platforms) && current.platforms.length > 0
+    ? current.platforms
+    : ['win32', 'linux']
+  const next = {
+    schema: 'factory.test-schema.v1',
+    platforms,
+    tiers: { fast: fastList, hard: [...hardSet].sort() },
+  }
+  const text = `${JSON.stringify(next, null, 2)}\n`
+  const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : ''
+  if (before === text) return { changed: false, error: '' }
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, text, 'utf8')
+  return { changed: true, error: '' }
+}
+
 export function summarizeManifests(root) {
   const mutants = readManifests(root)
   const byManifest = new Map()
@@ -106,7 +142,22 @@ if (isMain) {
     console.error(`TESTKATALOG GATE fail — ${parsed.error}`)
     process.exit(2)
   }
-  const result = generate(ROOT)
+  let result
+  if (parsed.mode === 'write') {
+    const list = collectList(ROOT)
+    if (list.ok) {
+      const synced = syncTestSchema(ROOT, list)
+      if (synced.error) {
+        console.error(`FAIL  ${formatFailure(sourceFailure('E_CATALOG_INVALID', SELF, 'function syncTestSchema', synced.error))}`)
+        console.error(`TESTKATALOG GATE fail — ${synced.error}`)
+        process.exit(1)
+      }
+      if (synced.changed) console.log('geschrieben: tests/test-schema.json')
+    }
+    result = generate(ROOT, { list })
+  } else {
+    result = generate(ROOT)
+  }
   if (result.errors.length > 0) {
     for (const error of result.errors) {
       const code = errorCode(error, result.collectFailed)

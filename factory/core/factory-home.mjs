@@ -85,8 +85,8 @@ export function migrateLegacyFactoryHome({ root = process.cwd(), env = process.e
 }
 
 // Bootstrap: legt das Zuhause samt Unterordnern an und meldet den Stand.
-export function ensureFactoryHome({ root = process.cwd(), env = process.env } = {}) {
-  const layout = resolveFactoryHome({ root, env })
+export function ensureFactoryHome({ root = process.cwd(), env = process.env, layout = null } = {}) {
+  layout = layout || resolveFactoryHome({ root, env })
   for (const dir of [
     layout.dataDir, layout.storesDir, layout.workspacesDir,
     layout.defaultWorkspaceDir, layout.targetsDir, layout.defaultTargetDir,

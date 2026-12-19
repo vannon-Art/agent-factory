@@ -23,10 +23,9 @@ function hashFile(abs, memo) {
   if (memo.has(abs)) return memo.get(abs)
   let value = 'missing'
   try {
-    const stat = fs.statSync(abs)
-    // Grosse Binaerdateien (Assets) nur ueber Groesse und mtime, kleine
-    // Textdateien ueber den Inhalt: schnell und trotzdem touch-sicher.
-    value = stat.size <= 512 * 1024 ? sha(fs.readFileSync(abs)) : `${stat.size}:${stat.mtimeMs}`
+    // Inhalt statt mtime: committete Cache-Eintraege treffen nach jedem
+    // frischen Checkout auf Windows und Linux gleich.
+    value = sha(fs.readFileSync(abs))
   } catch {
     // fehlende Datei bleibt ein stabiler Marker; die Testdatei selbst ist Pflicht
   }
@@ -43,8 +42,7 @@ function hashDir(abs, memo) {
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) walk(full)
       else if (entry.isFile()) {
-        const stat = fs.statSync(full)
-        rows.push(`${toPosix(path.relative(abs, full))}:${stat.size}:${stat.mtimeMs}`)
+        rows.push(`${toPosix(path.relative(abs, full))}:${hashFile(full, memo)}`)
       }
     }
   }
@@ -148,6 +146,22 @@ export function fingerprintFor({ entryAbs, root, testsDir, salt, memo = new Map(
     parts.push(`${key}:${hashPath(abs, memo)}`)
   }
   return sha([salt, ...parts].join('\n'))
+}
+
+export function resolveCacheFiles({ explicitFile = null, testsDir = '', defaultTestsDir = '' } = {}) {
+  if (explicitFile) return { read: [explicitFile], write: explicitFile }
+  if (!defaultTestsDir || testsDir !== defaultTestsDir) return null
+  const dir = path.join(defaultTestsDir, '.cache')
+  return {
+    read: [path.join(dir, 'test-cache.json'), path.join(dir, 'test-cache.local.json')],
+    write: path.join(dir, 'test-cache.local.json'),
+  }
+}
+
+export function loadMergedCache(files = []) {
+  const entries = {}
+  for (const file of Array.isArray(files) ? files : []) Object.assign(entries, loadCache(file).entries)
+  return { schema: CACHE_SCHEMA, entries }
 }
 
 export function loadCache(file) {

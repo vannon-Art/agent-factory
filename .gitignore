@@ -1,6 +1,7 @@
 node_modules/
 .npm/
 .freebuff/
+tests/.cache/test-cache.local.json
 .factory-release/
 .factory-release-tmp/
 artifacts/

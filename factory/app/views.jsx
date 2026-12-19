@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CAST, figureForRole, roleName } from './cast.mjs'
 import { figureImageFor, portraitForRole } from './assetMap.mjs'
 import { extraProgressRoles, figureProgressView, HONEST_PROGRESS_NOTE, questGoalLabel } from './client/honest.mjs'
+export { HubView } from './HubView.jsx'
 
 const STATE_LABEL = {
   queued: 'wartet',

@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 import { buildCatalog, computeReachability, loadExemptions, parseImports, validateCatalog } from '../../devtools/catalog/build-catalog.mjs'
 import { MARKER_END, MARKER_START, renderMarker, replaceMarker } from '../../devtools/catalog/render.mjs'
-import { generate } from '../../devtools/catalog/catalog-gate.mjs'
+import { generate, syncTestSchema } from '../../devtools/catalog/catalog-gate.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const HARNESS = pathToFileURL(path.join(ROOT, 'tests', 'helpers', 'harness.mjs')).href
@@ -21,6 +21,7 @@ export const required = [
   'devtools.catalog.validation_errors',
   'devtools.catalog.exemption_reason_owner',
   'devtools.catalog.markers_and_drift',
+  'devtools.catalog.schema_sync',
   'devtools.catalog.gate_current_green',
 ]
 
@@ -211,6 +212,37 @@ test('devtools.catalog.markers_and_drift', () => {
     const once = replaceMarker(doc, marker)
     eq(replaceMarker(once, marker), once)
     eq(replaceMarker('ohne marker', marker), null)
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('devtools.catalog.schema_sync', () => {
+  const base = tmp()
+  try {
+    fs.mkdirSync(path.join(base, 'tests'), { recursive: true })
+    const file = path.join(base, 'tests', 'test-schema.json')
+    fs.writeFileSync(file, JSON.stringify({
+      schema: 'factory.test-schema.v1', platforms: ['win32', 'linux'],
+      tiers: { fast: ['alt.test.mjs', 'core/a.test.mjs', 'core/h.test.mjs'], hard: ['core/h.test.mjs', 'weg.test.mjs'] },
+    }))
+    const list = { ok: true, files: [
+      { file: 'core/a.test.mjs' }, { file: 'core/h.test.mjs' }, { file: 'core/neu.test.mjs' },
+    ] }
+    const first = syncTestSchema(base, list)
+    eq(first, { changed: true, error: '' })
+    const synced = JSON.parse(fs.readFileSync(file, 'utf8'))
+    eq(synced.schema, 'factory.test-schema.v1')
+    eq(synced.platforms, ['win32', 'linux'])
+    eq(synced.tiers.fast, ['core/a.test.mjs', 'core/neu.test.mjs'])
+    eq(synced.tiers.hard, ['core/h.test.mjs'])
+    const second = syncTestSchema(base, list)
+    eq(second, { changed: false, error: '' })
+    const broken = path.join(base, 'kaputt')
+    fs.mkdirSync(path.join(broken, 'tests'), { recursive: true })
+    fs.writeFileSync(path.join(broken, 'tests', 'test-schema.json'), '{kaputt')
+    includes(syncTestSchema(broken, list).error, 'nicht lesbar')
+    includes(syncTestSchema(base, { ok: false, files: [] }).error, 'Sammellauf rot')
   } finally {
     fs.rmSync(base, { recursive: true, force: true })
   }

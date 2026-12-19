@@ -64,6 +64,13 @@
       "scope": "runtime/service-workspaces.test.mjs"
     },
     {
+      "id": "runtime.service_ws.layout_override_ignored",
+      "file": "factory/runtime/service-workspaces.mjs",
+      "find": "  const resolvedLayout = layout ?? resolveFactoryHome({ root: rootDir, env })",
+      "replace": "  const resolvedLayout = resolveFactoryHome({ root: rootDir, env })",
+      "scope": "runtime/service-workspaces.test.mjs"
+    },
+    {
       "id": "runtime.service_ws.find_deliverable_default_only",
       "file": "factory/runtime/service-workspaces.mjs",
       "find": "for (const ctx of all()) {",

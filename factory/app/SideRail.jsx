@@ -7,6 +7,7 @@ const TABS = [
   { id: 'chat', label: 'Chat' },
   { id: 'quests', label: 'Quests' },
   { id: 'missions', label: 'Missionen' },
+  { id: 'hub', label: 'Hub' },
   { id: 'figures', label: 'Figuren' },
   { id: 'beute', label: 'Beute' },
   { id: 'evolution', label: 'Evolution' },

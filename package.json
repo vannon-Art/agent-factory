@@ -14,7 +14,7 @@
     "test": "node tests/run.mjs",
     "test:fast": "node tests/run.mjs --tier fast",
     "test:changed": "node devtools/tools/affected-tests.mjs",
-    "gate": "npm run test:fast && npm run gate:migration && npm run gate:loc && npm run gate:catalog && npm run gate:errors",
+    "gate": "npm run test:changed && npm run gate:migration && npm run gate:loc && npm run gate:catalog && npm run gate:errors",
     "gate:local": "npm run gate",
     "gate:full": "npm test && npm run gate:migration && npm run gate:loc && npm run gate:catalog && npm run gate:errors && npm run gate:mutation && npm run build:ui",
     "gate:loc": "node devtools/gates/loc-cap.mjs",

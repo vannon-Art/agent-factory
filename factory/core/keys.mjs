@@ -4,12 +4,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolveFactoryHome } from './factory-home.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const DEFAULT_KEYS_FILE = 'factory/keys.env'
-// Weitere uebliche Fundorte: die Notizdatei im factory-Ordner und die eine
-// Keys-Datei im Projektroot. Reihenfolge: Override, keys.env, factory/.env, .env.
-export const FACTORY_HOME_KEYS_FILE = '.factory/keys.env'
+// Weitere uebliche Fundorte: <FACTORY_HOME>/keys.env (ohne Override
+// .factory/keys.env), factory/keys.env, factory/.env und .env im Projektroot.
 export const FACTORY_ENV_FILE = 'factory/.env'
 export const ROOT_ENV_FILE = '.env'
 export const KEYS_FILE_ENV = 'FACTORY_KEYS_FILE'
@@ -35,7 +35,7 @@ export function resolveKeyName(name) {
 export function keysFilePath({ env = process.env, root = ROOT } = {}) {
   const configured = String(env[KEYS_FILE_ENV] ?? '').trim()
   if (configured) return path.isAbsolute(configured) ? path.normalize(configured) : path.resolve(root, configured)
-  const homeKeys = path.join(root, FACTORY_HOME_KEYS_FILE)
+  const homeKeys = resolveFactoryHome({ root, env }).keysFile
   if (fs.existsSync(homeKeys)) return homeKeys
   const primary = path.join(root, DEFAULT_KEYS_FILE)
   if (fs.existsSync(primary)) return primary

@@ -6,11 +6,15 @@ description: Startet und benutzt den lokalen Factory-Daemon (HTTP, SSE und gebau
 # Factory-Daemon
 
 Der Daemon ist ein einzelner Node-Prozess (`factory/api/main.mjs`). Er fuehrt
-Jobs und Missionen ueber die Runtime (`factory/runtime/`), speichert in
-`factory/data/runtime.db` und schreibt Ereignisse mit monotoner Sequenz nach
-`factory/data/runtime-events.jsonl`. Die alte `factory/data/factory.db` hat
-ein anderes Schema und wird nicht gelesen. Es gibt keinen separaten
-Tool-Server und keine Session-/Board-Endpunkte mehr.
+Jobs, Missionen, Threads, Contracts, Evolution und Hub ueber die Runtime
+(`factory/runtime/`, `factory/evolution/`), speichert im lokalen Zuhause aus
+`factory/core/factory-home.mjs`: standardmaessig `.factory/data/registry.db`,
+`.factory/data/stores/<id>/runtime.db` und `.factory/data/stores/<id>/events.jsonl`
+(Ereignisse mit monotoner Sequenz je Workspace); `FACTORY_HOME` verschiebt den
+Ort. Die alte `factory/data/factory.db` hat ein anderes Schema und wird nicht
+gelesen; Altbestaende unter `factory/data/` werden einmalig als Kopie fehlender
+Dateien uebernommen und nicht geloescht. Es gibt keinen separaten Tool-Server
+und keine Session-/Board-Endpunkte mehr.
 
 ## Start
 
@@ -21,8 +25,10 @@ npm start            # node factory/api/main.mjs, Adresse aus factory/config.jso
 
 `factory/config.json` liefert `host` (`127.0.0.1`) und `port` (7717), dazu
 `maxSteps`, `autonomy: 2` und Budgets. Geloggt wird nur die Adresse, nie ein
-Schluessel. Laufzeitdaten in `factory/data/`, Agenten-Workspace unter
-`FACTORY_WORKSPACE` (Default `factory/workspaces/default`).
+Schluessel. Laufzeitdaten liegen in `.factory/` (oder `FACTORY_HOME`),
+verwaltete Workspaces unter `.factory/workspaces/<id>`, Apply-Ziele unter
+`<FACTORY_HOME>/targets/` (ohne `FACTORY_HOME`: `.factory/targets/`),
+optionale Keys unter `<FACTORY_HOME>/keys.env`.
 
 Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit.
 
@@ -45,7 +51,12 @@ Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefu
 | Methode und Pfad | Zweck |
 |---|---|
 | `GET /api/health` | Lebenszeichen, immer frei |
-| `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt, `missions` (Mission-View-Liste, von der UI im Tab Missionen genutzt) |
+| `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt, `missions`, `threads`, `graph`, `apply` |
+| `GET/POST /api/workspaces`, `DELETE /api/workspaces/:id` | Workspaces registrieren, verwalten, entfernen (readOnly/unavailable, Pfadschutz) |
+| `GET/POST /api/threads`, `GET /api/threads/:id`, `GET/POST /api/threads/:id/messages` | Threads und Chat-Nachrichten (Titel 1–120, Text 1–4000) |
+| `GET/PUT /api/contracts`, `GET /api/contracts/:id` | Contract-Snapshots lesen und anpassen |
+| `GET /api/evolution`, `PUT /api/evolution/model` | Routine-Snapshot und Modellwahl (nur Metadaten, nie Keys; 409 `evolution_disabled` wenn aus) |
+| `GET /api/hub`, `POST /api/hub/unlock` | Gildenbrett aus echten Daten und Freischalten von Upgrades (409 `hub_disabled`/`hub_upgrade_locked`, 404 `hub_upgrade_unknown`) |
 | `GET /api/jobs`, `POST /api/jobs` | Jobs lesen / einreihen (`{role, goal, missionId?, stage?}`) |
 | `GET /api/jobs/:id`, `GET /api/jobs/:id/deliverable` | Job-Detail / Deliverable des Jobs |
 | `GET /api/missions`, `POST /api/missions` | Missionen lesen / starten (`{goal}`: String, getrimmt, 1–4000 Zeichen, nur dieses Feld; 201 `{mission}`, Tick als Mikrotask) |
@@ -85,13 +96,16 @@ Netzwerk, kein Erfolgstext bei Fehler). `job.assigned` loest ueber die
 separate Konstante `MISSION_REFRESH_EVENTS` in `needsSnapshotRefresh`
 einen Snapshot-Abgleich aus; nach erfolgreichem POST laedt die App einmal
 den Snapshot. Kein Polling, keine `mission.*`-Events. Der Ereigniskatalog
-(`factory/core/events.mjs`) hat 13 echte Typen; tote Typen sind entfernt.
+(`factory/core/events.mjs`) hat 21 echte Typen (inklusive `thread.created`,
+`thread.message` und sechs `evolution.*`-Typen); tote Typen sind entfernt.
 Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Kein echter Provider-Lauf, keine
 Owner-/Mandantentrennung; `?token=`-Bereinigung bleibt offen.
 
 ## Keys und Anbieter
 
 - Eine Lookup-Logik (`factory/core/keys.mjs`): `FACTORY_KEYS_FILE` →
+  `<FACTORY_HOME>/keys.env` (ohne `FACTORY_HOME`: `.factory/keys.env`; bei
+  gesetztem `FACTORY_HOME` wird `<root>/.factory/keys.env` nicht gelesen) →
   `factory/keys.env` → `factory/.env` → Root-`.env` → Default
   `factory/keys.env`. Prozess-Umgebungsvariablen schlagen die Datei, jede
   Abfrage liest frisch.
@@ -139,12 +153,13 @@ Owner-/Mandantentrennung; `?token=`-Bereinigung bleibt offen.
 4. **Eine Skill-Engine.** Rollen und `factory/skill/**/*.md` speisen dieselbe
    Engine (`factory/skills/`); der Matcher waehlt hoechstens drei Skills,
    XP/Level haengen an derselben Skill-ID.
-5. **Ereignisse sind Beleg.** `job.assigned`, `job.started`, `provider.resolved`,
-   `job.completed`, `job.waiting`, `job.blocked`, `job.failed`, `delivery.created`,
-   `delivery.applied`, `skill.activated`, `skill.learned`, `skill.upgraded`,
-   `progression.level_up` mit monotoner `seq`. Der Katalog umfasst genau diese
-   13 Typen; tote Typen (`message.delivered`, `message.answered`, `skill.fused`)
-   sind entfernt. Details stehen im Job oder Deliverable, nicht im Ereignis.
+5. **Ereignisse sind Beleg.** 21 Typen mit monotoner `seq`: `provider.resolved`,
+   `job.assigned/started/waiting/blocked/completed/failed`, `skill.learned/upgraded/activated`,
+   `progression.level_up`, `delivery.created/applied`, `thread.created`, `thread.message`,
+   und sechs `evolution.*`-Typen (`routine.queued/completed/failed`, `block.generated`,
+   `intent.updated`, `model.changed`). Tote Typen (`message.delivered`,
+   `message.answered`, `skill.fused`) sind entfernt. Details stehen im Job oder
+   Deliverable, nicht im Ereignis.
 6. **Keine Secrets.** Schluessel nur serverseitig im Authorization-Header
    des Anbieter-Calls; Fehlermeldungen redigieren den Key. Werte nie in
    Prompts, Events, Deliverables oder Logs schreiben.

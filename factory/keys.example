@@ -1,10 +1,10 @@
 # Agent Factory – Keys-Datei (Vorlage, keine echten Keys eintragen)
 #
-# Kopiere diese Datei nach .factory/keys.env (lokales Zuhause neben dem Code)
+# Kopiere diese Datei nach <FACTORY_HOME>/keys.env (Default .factory/keys.env)
 # und fuelle sie aus. Alternativ liest das Fundament eine bestehende Datei in
 # dieser Reihenfolge:
 #   1. FACTORY_KEYS_FILE (Override, relativ zum Projektroot oder absolut)
-#   2. .factory/keys.env (lokales Zuhause)
+#   2. <FACTORY_HOME>/keys.env (lokales Zuhause, Default .factory/keys.env)
 #   3. factory/keys.env
 #   4. factory/.env
 #   5. .env im Projektroot

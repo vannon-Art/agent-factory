@@ -1,0 +1,116 @@
+{
+  "mutants": [
+    {
+      "id": "hub.xp_applied_bonus_ignored",
+      "file": "factory/evolution/hub.mjs",
+      "find": "        jobXp += 15",
+      "replace": "        jobXp += 0",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.xp_complete_weight_ignored",
+      "file": "factory/evolution/hub.mjs",
+      "find": "      jobXp += 20",
+      "replace": "      jobXp += 0",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.level_threshold_ignored",
+      "file": "factory/evolution/hub.mjs",
+      "find": "    if (safe >= HUB_LEVEL_THRESHOLDS[index]) level = index + 1",
+      "replace": "    if (false) level = index + 1",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.requirement_guard_off",
+      "file": "factory/evolution/hub.mjs",
+      "find": "  if (current < upgrade.requirement.target) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.prompt_effect_skipped",
+      "file": "factory/evolution/hub.mjs",
+      "find": "  if (upgrade.kind === 'prompt') ensurePromptBlock(store, stamp)",
+      "replace": "  if (false) ensurePromptBlock(store, stamp)",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.skill_effect_skipped",
+      "file": "factory/evolution/hub.mjs",
+      "find": "  else if (upgrade.kind === 'skill') ensureSkillBlock(store, stamp)",
+      "replace": "  else if (false) ensureSkillBlock(store, stamp)",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.config_effect_skipped",
+      "file": "factory/evolution/hub.mjs",
+      "find": "  else if (upgrade.kind === 'config') store.setSetting(HUB_BUDGET_KEY, String(HUB_UPGRADED_BUDGET), { now: stamp })",
+      "replace": "  else if (false) store.setSetting(HUB_BUDGET_KEY, String(HUB_UPGRADED_BUDGET), { now: stamp })",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.budget_read_always_default",
+      "file": "factory/evolution/hub.mjs",
+      "find": "  const value = Number.parseInt(String(raw ?? ''), 10)",
+      "replace": "  const value = Number.NaN",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.assemble_budget_fixed",
+      "file": "factory/evolution/service.mjs",
+      "find": "      budgetChars: hubPromptBudget(store),",
+      "replace": "      budgetChars: 6000,",
+      "scope": "runtime/hub.test.mjs"
+    },
+    {
+      "id": "hub.api_missing_id_unchecked",
+      "file": "factory/api/hub.mjs",
+      "find": "    if (!upgradeId) throw new HttpError(400, 'upgradeId fehlt', 'bad_request')",
+      "replace": "    if (false) throw new HttpError(400, 'upgradeId fehlt', 'bad_request')",
+      "scope": "api/hub.test.mjs"
+    },
+    {
+      "id": "hub.api_locked_wrong_status",
+      "file": "factory/api/hub.mjs",
+      "find": "    return new HttpError(409, String(error.message || 'Voraussetzung fehlt'), 'hub_upgrade_locked')",
+      "replace": "    return new HttpError(400, String(error.message || 'Voraussetzung fehlt'), 'hub_upgrade_locked')",
+      "scope": "api/hub.test.mjs"
+    },
+    {
+      "id": "ui.hub.upgrade_progress_unclamped",
+      "file": "factory/app/client/hub.mjs",
+      "find": "  const capped = Math.min(current, target)",
+      "replace": "  const capped = current",
+      "scope": "ui/hub.test.mjs"
+    },
+    {
+      "id": "ui.hub.unknown_upgrade_kept",
+      "file": "factory/app/client/hub.mjs",
+      "find": "      if (!id) return null",
+      "replace": "      if (!id) return { id }",
+      "scope": "ui/hub.test.mjs"
+    },
+    {
+      "id": "ui.hub.normalize_leaks_raw",
+      "file": "factory/app/client/hub.mjs",
+      "find": "    figures: cleanFigures(source.figures),",
+      "replace": "    figures: cleanFigures(source.figures), raw: source,",
+      "scope": "ui/hub.test.mjs"
+    },
+    {
+      "id": "ui.hub.error_disabled_generic",
+      "file": "factory/app/client/hub.mjs",
+      "find": "  if (code === 'hub_disabled') return 'Der Hub braucht die aktive Evolution-Routine.'",
+      "replace": "  if (code === 'hub_disabled') return 'Hub kaputt.'",
+      "scope": "ui/hub.test.mjs"
+    },
+    {
+      "id": "ui.hub.figure_extras_ignored",
+      "file": "factory/app/client/hub.mjs",
+      "find": "  for (const role of extraProgressRoles(source, knownRoles)) {",
+      "replace": "  for (const role of []) {",
+      "scope": "ui/hub.test.mjs"
+    }
+  ]
+}

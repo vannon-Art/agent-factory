@@ -43,8 +43,8 @@
 
 Bilder aus dem laufenden Leitstand der Code-Baseline `5e6951a`, aufgenommen am 18.12.2026 in 1440×900 und 390×844 gegen die lokale Preview-URL. Keine Retusche: Die Werte kommen aus dem lokalen Preview-Seed des Default-Workspace (3 Jobs, 1 Mission, 1 Thread, 19 Events, 2 Prompt-/2 Skill-Blöcke — echte Zeilen aus SQLite und `events.jsonl`, nicht in der UI hartkodiert; Seed-Hinweis in [docs/screenshots/discovery/README.md](docs/screenshots/discovery/README.md)).
 
-![Leitstand 1440: TopBar-KPIs, fünf Tabs, Bühne mit fünf Figuren und Ereignisstrom](docs/screenshots/discovery/01-leitstand-1440.png)
-*Der Leitstand: KPIs, fünf Tabs, die Bühne mit fünf Figuren und der Ereignisstrom mit echten Jobs und Events.*
+![Leitstand 1440: TopBar-KPIs, fünf Tabs der damaligen Baseline, Bühne mit fünf Figuren und Ereignisstrom](docs/screenshots/discovery/01-leitstand-1440.png)
+*Der Leitstand (Aufnahme der Baseline `5e6951a`): KPIs, fünf Tabs, die Bühne mit fünf Figuren und der Ereignisstrom mit echten Jobs und Events. Heute trägt der Leitstand sieben Tabs.*
 
 ![Chat 1440: Thread geöffnet, zwei echte Nachrichten, Lhytaria spricht](docs/screenshots/discovery/02-chat-1440.png)
 *Der Chat: zwei echte Nachrichten, die Bühnenblase spricht mit Lhytaria. Der Job-Bezug jeder Nachricht ist an dieser Stelle noch nicht sichtbar — ein P0-Backlog-Punkt.*
@@ -114,20 +114,20 @@ Fünf Figuren tragen die Fläche, 35 Rollen tragen die Arbeit. Die Figuren sind 
 </tr>
 </table>
 
-Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge. Neue Chat-Threads starten seit dem 18.12. fest bei Shinon (`orchestrator`) und kommen ohne Figurenauswahl aus; bestehende Rollen-Threads bleiben lesbar.
+Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge. Neue Chat-Threads starten seit dem 18.12. fest bei Shinon (`orchestrator`) und kommen ohne Figurenauswahl aus; bestehende Rollen-Threads bleiben lesbar. Der Leitstand führt sieben Tabs: Chat, Quests, Missionen, Hub, Figuren, Beute und Evolution.
 
 ## Was die Routine lernt
 
 Nach jedem Projekt- und Chat-Turn wird die zweiphasige Evolutionsroutine eingereiht. **Phase 1** liest ein kompaktes Dossier aus Jobs, Missionen, Threads, Events, Blöcken und Notizen — keine Keys — und formuliert einen Auftrag. **Phase 2** bekommt einen neuen Kontext mit nur diesem Auftrag und dem Inventar, nicht das Dossier, und liefert getrennte Prompt- und Skill-Blöcke sowie Intents. Erst nach vollständiger Validierung wird geschrieben; ein Fehler endet sichtbar als `failed`-Lauf mit Event.
 
-Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blöcke, zwei Skill-Blöcke, einen Intent und eine Notiz. Die Modellwahl liegt in `runtime_settings` (schlägt Env, dann Auto-Pool). Was noch fehlt: eine Evolution-Ansicht im Leitstand, Gewichts-Historie, Rollback und ein Ledger, das XP idempotent macht. Die sechs `evolution.*`-Events stehen heute roh im Ereignisstrom.
+Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blöcke, zwei Skill-Blöcke, einen Intent und eine Notiz. Die Modellwahl liegt in `runtime_settings` (schlägt Env, dann Auto-Pool). Die Evolution-Ansicht im Tab „Evolution“ zeigt Routine-Modellwahl, Läufe, Prompt- und Skill-Bausteine, Intents und Notizen getrennt von der Projektarbeit; die sechs `evolution.*`-Events erscheinen mit Routine-Label im Ereignisstrom. Der Tab „Hub“ übersetzt echte Factory-Daten in ein Gildenbrett: Stufe, XP, Verbesserungen mit Voraussetzungen, Figurenfortschritt und Beute; freigeschaltet wird über `POST /api/hub/unlock`. Was noch fehlt: Gewichts-Historie, Rollback und ein Ledger, das XP idempotent macht.
 
 ## Graph, Chat und der Ereignisstrom
 
 Der Nutzerauftrag ist klar: **alles, was passiert, muss in Chat und Graph nachvollziehbar sein.** Der ehrliche Stand:
 
 - **Chat:** Der Chat sitzt rechts (1/4), Graph und Bühne links (3/4). Neue Threads starten bei Shinon ohne Figurenauswahl; die Laufdauer liegt kompakt im Chat. Jede Nachricht trägt ihren Job-Bezug; beendete Jobs zeigen ein klares Signal (fertig, blockiert, unvollständig, gescheitert) und Follow-up-Vorschläge, die nur den Composer füllen. Der Orchestrator liest nur die von der Runtime gebaute Lage (Hierarchie, Struktur, frühere Blocker, Contract-Snapshots), plant Delegationen und legt Contracts als wiederverwendbare Snapshots unter `.factory/contracts/` ab; Prüfrollen lesen den Snapshot zuerst statisch, dann die Codebasis. Was weiter fehlt: eine durchgehende Job-/Loop-Guard-Anzeige in der Figuren-StageDetail für alle Fehlerfälle.
-- **SSE:** Der Strom verbindet sich, liefert Replay und Resync bei Sequenzlücken. Beim Laden löst das Replay derzeit sechs Snapshot-Requests aus; `evolution.*` landet im Store als `skipped`.
+- **SSE:** Der Strom verbindet sich, liefert Replay und Resync bei Sequenzlücken. Beim Laden löst das Replay derzeit mehrere Snapshot-Requests aus; Routine-Ereignisse (`evolution.*`) tragen im Strom ein eigenes Label und werden getrennt von der Projektarbeit geführt.
 - **Graph = Bühne:** Die Bühne ist der Graph. Es gibt keinen getrennten Graph-Tab mehr; `GET /api/graph` und `snapshot.graph` liefern die echte Projektion aus Jobs, Missionen, Threads, Rollen und Lieferungen direkt an die Bühne. Rollen sitzen auf festen Ring-Slots, Missionen, Jobs, Threads und Lieferungen auf festen Raster-Slots; bis 18 Innenknoten bleibt die Fläche fest, solange der untere Mittelgang frei ist; sonst oder ab dem 19. Innenknoten wächst sie nach unten, und neue Knoten schieben nichts weg, sondern laufen per Feder vom Elternknoten auf ihren freien Slot. Beim Wechsel des Workspace werden Cues und Feed zurückgesetzt. Kanten zeigen im Ruhezustand nur ihren Zustand: laufend pulsiert langsam, fertig steht still, gescheitert ist dunkelrot. Echte Ereignisse werden zu kurzen Cues (0,7–1,4 s) entlang echter Kanten — ohne Endlosschleifen, ohne Cues ohne Erzeuger; Replays werden gedeckelt. Die WebGL-Schicht zeichnet die Kanten nach Zustand und wird nicht pro Snapshot neu gebaut; ohne WebGL übernimmt SVG/CSS. Fracht-Tags erscheinen am Kabel-Hover. In Leerlaufphasen ohne laufende Jobs erzählt das sichtbar markierte **Pausenlager** kurze Geschichten der Figuren und lässt ein gestricheltes, entsättigtes Ambient-Skript laufen: Ein Bug krabbelt eine echte Kante entlang, ein Porträt stößt 20 px vor, der Bug zerfällt zu Staub, Sprechblasen wandern zwischen Rollen. Beim ersten echten Event blendet das Ambient-Bild in 300 ms aus; `prefers-reduced-motion` friert alles ein. Reine Unterhaltung, keine erfundenen Events, XP oder Drops; auch keine erfundenen Knoten oder Delegationskanten.
 
 Die Details mit Dateizeilen und Messwerten stehen in der [Funktionslandkarte](docs/discovery/FUNKTIONSKARTE.md) und im [Backlog](docs/discovery/BACKLOG.md).
@@ -147,11 +147,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 102 (fast: 82, hard: 20)
-- Faelle: 1022, Pflichtfaelle: 998
-- Mutation: 47 Manifeste, 736 Mutanten, 68 Scopes
-- Produktdateien: 132, erreichbar: 96, begruendet ausgenommen: 36
-- Umfang: 132 Produktdateien mit 17680 Zeilen; 142 Werkzeug-/Testdateien mit 25692 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 105 (fast: 85, hard: 20)
+- Faelle: 1048, Pflichtfaelle: 1024
+- Mutation: 48 Manifeste, 769 Mutanten, 73 Scopes
+- Produktdateien: 137, erreichbar: 99, begruendet ausgenommen: 38
+- Umfang: 137 Produktdateien mit 18520 Zeilen; 145 Werkzeug-/Testdateien mit 26521 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -163,7 +163,7 @@ Meistens eine der drei langweiligen Sachen: Node ist älter als 24.15, die Abhä
 
 ### Was läuft lokal und was in CI?
 
-Dieselben Skripte, zwei Maschinen: `npm run test:changed` wählt aus dem Git-Diff die betroffenen Tests, `npm run test:fast` fährt die leichte Linie, `npm test` alles. In CI (`.github/workflows/ci.yml`) laufen die schnellen Schritte auf Ubuntu und Windows, das Mutations-Gate als acht Shards mit Aggregat. `.github/workflows/watch.yml` liegt auf `main` und öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue; ein späterer grüner Lauf schließt es wieder. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmöglichkeiten ausgeführt; dafür gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Der lokale Windows-Lauf war grün; die aktuellen Zahlen stehen im Katalog-Marker oben und werden von `npm run docs:write` erzeugt, nicht von Hand gezählt.
+Dieselben Skripte, zwei Umgebungen: Windows ist die lokale Arbeitsumgebung, Linux die Cloud. Lokal bist du mit `npm run gate` schnell unterwegs: `test:changed` wählt aus Git-Diff, Importgraph und Mutationsmanifesten nur betroffene Tests, dazu kommen Migration, LOC, Katalog und Fehlerindex; die harten Tests und das Mutations-Gate laufen in CI. Vor dem Push fährt `npm run gate:full` alles. Der Test-Cache liegt versioniert unter `tests/.cache/test-cache.json`; lokal schreibt der Runner nur in das gitignorierte Overlay `tests/.cache/test-cache.local.json`, CI schreibt den versionierten Stand. In CI (`.github/workflows/ci.yml`) laufen die schnellen Schritte auf Ubuntu und Windows, das Mutations-Gate als acht Shards mit Aggregat; der Cache-Job committet nur nach komplett grünem Lauf und geprüfter Nachricht. `sammel` und `main` fahren denselben Workflow: `main` bekommt nur freigegebene, grüne Stände aus `sammel` per Merge, also ist grünes `sammel` nach dem Merge auch grünes `main`. `.github/workflows/watch.yml` liegt auf `main` und öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue; ein späterer grüner Lauf schließt es wieder. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmöglichkeiten ausgeführt; dafür gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Die aktuellen Zahlen stehen im Katalog-Marker oben und werden von `npm run docs:write` erzeugt, nicht von Hand gezählt.
 
 ### Kann ich das im Team betreiben?
 
@@ -188,7 +188,7 @@ npm run dev:ui -- --port 3000   # Vite auf http://127.0.0.1:3000, proxyt /api an
 
 Ohne `--port 3000` startet Vite auf seinem Standardport 5173; der Daemon bleibt unter 7717.
 
-Die API schützt alles außer `/api/health` mit `FACTORY_AUTH_TOKEN` (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht). Provider-Keys gehören in `factory/keys.env` oder `.env` — nie in Git. Vorlage: `factory/keys.example`. Alle Test- und Gate-Kommandos stehen im [Testgate](docs/TESTGATE.md).
+Die API schützt alles außer `/api/health` mit `FACTORY_AUTH_TOKEN` (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht). Provider-Keys gehören in `factory/keys.env`, `.env` oder `<FACTORY_HOME>/keys.env` — nie in Git. Vorlage: `factory/keys.example`. Alle Test- und Gate-Kommandos stehen im [Testgate](docs/TESTGATE.md).
 
 <p align="center"><img src="docs/banners/05-start.webp" alt="Kapitel 05: Start und Käfig — Vannon sitzt mit Kopfhörern neben der geöffneten Serverluke, warmes Amberlicht, Kabel, Pflanzen und ein schlafender Kater" width="100%"></p>
 
@@ -200,7 +200,7 @@ FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie 
 - **Keine inhaltliche Wahrheit:** ein valider Contract bestätigt Struktur, nicht die Wahrheit jeder Aussage.
 - **Keine Provider-Garantie:** Keys, Quoten und Modellverfügbarkeit ändern sich außerhalb der Runtime; ein Live-Provider-Lauf mit echten Keys steht aus.
 - **Keine Crash-Atomizität:** lokales Apply rollt gewöhnliche Fehler zurück, nicht jeden Dateisystemzustand; Job und Event sind nicht atomar, und ein Absturz kann einen Job in `running` zurücklassen.
-- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, Evolution-UI, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, GitHub-Connector, Release-Service, Gacha/Fusion/Gilden/Beziehungen/Battle. Diese Punkte sind Backlog, keine Behauptungen.
+- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, GitHub-Connector, Release-Service, Gacha/Fusion/Beziehungen/Battle. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
 - **`push` ist kein Push:** Die siebte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
 
 Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md).
@@ -223,9 +223,10 @@ Dieses Repository wurde mit KI erzeugt. Das steht hier als Transparenz, nicht al
 - [DB-Analyse](docs/discovery/DB-ANALYSE.md) — Schema v3, Reduktionen, Lernen/Replay/Idempotenz.
 - [Backlog](docs/discovery/BACKLOG.md) — P0/P1/P2 mit Beleg, Zielphase und Abnahme; UI-Noten und Korrekturziele.
 - [Screenshots](docs/screenshots/discovery/README.md) — Herkunft und Aufnahmeregeln der Discovery-Bilder.
+- [Testlinien-Audit](docs/AUDIT_TESTLINIE.md) — Sparsamkeit, Ressourcen, Abdeckung und Vertrauenswürdigkeit mit Messwerten und Mindestnote 8 (Vertrauen P0).
 - [AGENTS.md](AGENTS.md) — Arbeitsregeln, Gates, Nachrichten-/Commit-Regeln.
-- [Architektur](docs/ARCHITEKTUR.md) — Ist-Struktur und Funktionslandkarte mit Code-Ankern (Milestone-Historie F1/F2/M0/E1).
-- [Testgate](docs/TESTGATE.md) — Testkommandos, Pflichtfälle, Mutations- und Gate-Historie.
+- [Architektur](docs/ARCHITEKTUR.md) — Ist-Struktur und Funktionslandkarte mit Code-Ankern.
+- [Testgate](docs/TESTGATE.md) — Testkommandos, Cache, Pflichtfälle, Mutations- und Gate-Regeln.
 - [Lizenz](LICENSE) und [Drittanbieter](THIRD-PARTY.md).
 
 <p align="center"><img src="docs/banners/08-orientierung.webp" alt="Kapitel 08: Orientierung — Shinon zeigt auf einen Stadtplan an der Werkstattwand, teal-farbene Routenlinien, Ordner, Kaffeetasse und ein Kater" width="100%"></p>

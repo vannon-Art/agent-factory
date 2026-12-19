@@ -13,36 +13,25 @@ import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { createRuntime } from '../../factory/runtime/service.mjs'
 import { createWorkspaceRegistry } from '../../factory/runtime/workspaces.mjs'
 import { createStoreRouter } from '../../factory/runtime/store-router.mjs'
+import { createWorkspaceGateway } from '../../factory/runtime/service-workspaces.mjs'
 import { TEST_PROVIDER, contract, scriptedLlm, testKeys, toolCall } from './fake.mjs'
 
 export const required = [
-  'runtime.service_ws.isolated_stores_and_logs',
-  'runtime.service_ws.unknown_workspace_rejected',
-  'runtime.service_ws.readonly_and_unavailable_rejected',
-  'runtime.service_ws.tick_runs_in_workspace_root',
-  'runtime.service_ws.continuation_stays_in_workspace',
-  'runtime.service_ws.mission_chain_stays_in_workspace',
-  'runtime.service_ws.apply_deliverable_in_workspace',
-  'runtime.service_ws.scan_does_not_open_unused_workspaces',
-  'runtime.service_ws.single_store_mode_compat',
-  'runtime.service_ws.mission_stage_context_and_verdict_block',
+  'runtime.service_ws.isolated_stores_and_logs', 'runtime.service_ws.unknown_workspace_rejected', 'runtime.service_ws.readonly_and_unavailable_rejected', 'runtime.service_ws.tick_runs_in_workspace_root',
+  'runtime.service_ws.continuation_stays_in_workspace', 'runtime.service_ws.mission_chain_stays_in_workspace', 'runtime.service_ws.apply_deliverable_in_workspace', 'runtime.service_ws.scan_does_not_open_unused_workspaces',
+  'runtime.service_ws.single_store_mode_compat', 'runtime.service_ws.mission_stage_context_and_verdict_block', 'runtime.service_ws.layout_override_used',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const rolesDir = path.join(ROOT, 'factory/roles')
-const libraryDir = path.join(ROOT, 'factory/skill')
+const rolesDir = path.join(ROOT, 'factory/roles'), libraryDir = path.join(ROOT, 'factory/skill')
 const partial = () => ({
-  content: JSON.stringify(contract({
-    status: 'partial', missingInput: 'Mehr Eingang noetig.', tests: [], changeReasons: {},
-  })),
+  content: JSON.stringify(contract({ status: 'partial', missingInput: 'Mehr Eingang noetig.', tests: [], changeReasons: {} })),
 })
 
 function makeEnv({ replies = [], seed = {} } = {}) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-service-ws-'))
-  const rootDir = path.join(base, 'project')
-  const dataDir = path.join(base, 'data')
-  const defaultRoot = path.join(base, 'ws-default')
-  const defaultApply = path.join(base, 'targets', 'default')
+  const rootDir = path.join(base, 'project'), dataDir = path.join(base, 'data')
+  const defaultRoot = path.join(base, 'ws-default'), defaultApply = path.join(base, 'targets', 'default')
   for (const dir of [rootDir, dataDir, defaultRoot, defaultApply]) fs.mkdirSync(dir, { recursive: true })
   const roots = {}
   for (const name of ['alpha', 'beta', 'ro', 'gone', 'gamma']) {
@@ -368,7 +357,20 @@ test('runtime.service_ws.single_store_mode_compat', async () => {
     fs.rmSync(base, { recursive: true, force: true })
   }
 })
-
+test('runtime.service_ws.layout_override_used', () => {
+  const h = makeEnv()
+  try {
+    const customTargets = path.join(h.base, 'custom-targets')
+    const gateway = createWorkspaceGateway({
+      router: h.router, rootDir: h.rootDir, env: {}, applyDir: h.defaultApply,
+      layout: { targetsDir: customTargets },
+    })
+    eq(gateway.resolve('alpha').targetDir, path.join(customTargets, 'workspaces', 'alpha'))
+    eq(gateway.resolve('default').targetDir, path.resolve(h.defaultApply))
+  } finally {
+    h.cleanup()
+  }
+})
 test('runtime.service_ws.mission_stage_context_and_verdict_block', async () => {
   const h = makeEnv({ replies: [
     { content: JSON.stringify(contract({ role: 'orchestrator', scope: 'Mission', acceptance: 'Alle Stufen gruen.', tests: [], changeReasons: {} })) },

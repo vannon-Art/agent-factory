@@ -7,7 +7,7 @@ import { startMission } from './client/missions.mjs'
 import { startThread, sendMessage } from './client/chat.mjs'
 import { withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
 import { useWorkspaceAdmin } from './client/use-workspace-admin.mjs'
-import { QuestsView, FiguresView, LootView } from './views.jsx'
+import { QuestsView, FiguresView, LootView, HubView } from './views.jsx'
 import { MissionsView } from './MissionsView.jsx'
 import { ChatView } from './ChatView.jsx'
 import { TopBar } from './TopBar.jsx'
@@ -271,6 +271,7 @@ export default function App() {
                     applyReady={state.applyReady} />
                 ) : null}
                 {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
+                {tab === 'hub' ? <HubView api={api} workspaceId={workspaceId} figures={state.figures} loot={listLoot(state)} onOpenTab={selectTab} /> : null}
               </section>
             ) : null}
             <aside className="monitor-rail" aria-label="Monitor">

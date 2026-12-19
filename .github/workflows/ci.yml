@@ -1,9 +1,11 @@
 name: gate
 
 # Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap, Testkatalog,
-# Mutations-Gate und UI-Build. Kein stiller Skip und keine Fortsetzung trotz
-# Fehler: jeder Schritt bricht den Lauf bei Rot ab. Ubuntu und Windows fahren
-# dieselben schnellen Schritte; die harten Mutanten laufen als Shard-Matrix.
+# Fehlerindex, Mutations-Gate und UI-Build. Kein stiller Skip und keine
+# Fortsetzung trotz Fehler. Ubuntu und Windows fahren dieselben schnellen
+# Schritte; die harten Mutanten laufen erst nach gruener schneller Linie als
+# Shard-Matrix. Der Cache-Job schreibt nur nach komplett gruenem Gesamtlauf
+# und nur auf sammel.
 on:
   push:
     branches: [main, sammel]
@@ -37,9 +39,11 @@ jobs:
       - name: Abhaengigkeiten
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Tests mit Pflichtfaellen
+        env:
+          FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json
         run: npm test
       - name: Test-Cache hochladen
-        if: always()
+        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/sammel' }}
         uses: actions/upload-artifact@v4
         with:
           name: test-cache-${{ matrix.os }}
@@ -56,42 +60,9 @@ jobs:
       - name: UI bauen
         run: npm run build:ui
 
-  cache:
-    name: Test-Cache aktualisieren
-    needs: quick
-    if: github.event_name == 'push' && github.ref == 'refs/heads/sammel'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: sammel
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.node-version'
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: test-cache-*
-          path: cache-parts
-      - name: Cache zusammenfuehren
-        run: node devtools/tools/merge-test-cache.mjs --out tests/.cache/test-cache.json cache-parts/*/test-cache.json
-      - name: Cache committen
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tests/.cache/test-cache.json
-          if git diff --cached --quiet; then
-            echo "Cache unveraendert"
-            exit 0
-          fi
-          git commit -m "Der Workflow frischt den Test-Cache fuer alle Workspaces auf." -m "[skip ci]"
-          git pull --rebase origin sammel
-          git push origin HEAD:sammel
-
   mutation:
     name: Mutation Shard ${{ matrix.shard }}/8
+    needs: quick
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -137,3 +108,66 @@ jobs:
       - name: Aggregat pruefen
         run: node devtools/gates/mutation-aggregate.mjs --dir reports --shards 8
 
+  cache:
+    name: Test-Cache aktualisieren
+    needs: [quick, mutation, aggregate]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/sammel' && needs.quick.result == 'success' && needs.mutation.result == 'success' && needs.aggregate.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: cache-sammel
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sammel
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-cache-*
+          path: cache-parts
+      - name: Cache zusammenfuehren
+        run: |
+          git fetch origin sammel
+          git checkout -B sammel origin/sammel
+          node devtools/tools/merge-test-cache.mjs --out tests/.cache/test-cache.json cache-parts/*/test-cache.json
+      - name: Nachricht schreiben und pruefen
+        run: |
+          cat > /tmp/cache-message.txt <<'MSG'
+          Der Workflow frischt den Test-Cache fuer alle Klone auf.
+
+          Der Cache ist kein Beiwerk, sondern das Gedaechtnis der Testlinie. Nach einem
+          gruenen Gesamtlauf holt der Workflow die Teile aus Ubuntu und Windows, fuehrt
+          sie plattformgetrennt zusammen und legt den Stand unter tests/.cache ab. Jede
+          Datei traegt ihren Fingerabdruck aus Inhalt, Importkette und Datendatei; nur
+          unveraenderte gruene Dateien duerfen aus dem Cache kommen. Rote Laeufe werden
+          nie gespeichert, und das Mutations-Gate umgeht den Cache immer. Der Commit
+          entsteht erst, wenn schnelle Linie, Mutation und Aggregat gruen sind, und
+          laeuft wie ein Uhrwerk durch das Nachrichten-Gate. Bildlich gesprochen ist
+          der Cache das warme Ofenrohr der Werkstatt: Er spart nur den Weg, nicht die
+          Pruefung [skip ci].
+          MSG
+          node devtools/gates/message-gate.mjs --file /tmp/cache-message.txt
+      - name: Cache committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/.cache/test-cache.json
+          if git diff --cached --quiet; then
+            echo "Cache unveraendert"
+            exit 0
+          fi
+          git commit -F /tmp/cache-message.txt
+          for attempt in 1 2 3; do
+            if git push origin HEAD:sammel; then
+              exit 0
+            fi
+            git fetch origin sammel
+            git rebase origin/sammel || { echo "Cache-Rebase-Konflikt"; exit 1; }
+          done
+          echo "Cache-Push fehlgeschlagen"
+          exit 1

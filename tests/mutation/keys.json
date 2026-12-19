@@ -134,6 +134,20 @@
       "scope": "core/keys.test.mjs"
     },
     {
+      "id": "core.keys.home_override_ignored",
+      "file": "factory/core/keys.mjs",
+      "find": "  if (fs.existsSync(homeKeys)) return homeKeys",
+      "replace": "  if (false && fs.existsSync(homeKeys)) return homeKeys",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.home_env_ignored",
+      "file": "factory/core/keys.mjs",
+      "find": "  const homeKeys = resolveFactoryHome({ root, env }).keysFile",
+      "replace": "  const homeKeys = resolveFactoryHome({ root, env: {} }).keysFile",
+      "scope": "core/keys.test.mjs"
+    },
+    {
       "id": "core.keys.comment_not_skipped",
       "file": "factory/core/keys.mjs",
       "find": "    if (!body || body.startsWith('#')) continue",

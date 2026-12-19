@@ -9,13 +9,10 @@ import { createWorkspaceRegistry, isWorkspaceId, DEFAULT_WORKSPACE_ID, MAX_WORKS
 import { createStoreRouter, migrateLegacyData } from '../../factory/runtime/store-router.mjs'
 
 export const required = [
-  'runtime.workspaces.registry_default_env', 'runtime.workspaces.registry_register_persist',
-  'runtime.workspaces.registry_validation', 'runtime.workspaces.registry_protected_paths',
-  'runtime.workspaces.registry_duplicates_nesting', 'runtime.workspaces.registry_readonly_confirm',
-  'runtime.workspaces.registry_limit', 'runtime.workspaces.registry_remove_guards',
-  'runtime.workspaces.public_view_hides_root', 'runtime.workspaces.router_isolation_files',
-  'runtime.workspaces.router_unknown', 'runtime.workspaces.router_remove_guard_cleanup',
-  'runtime.workspaces.router_close_reopen', 'runtime.workspaces.legacy_migration',
+  'runtime.workspaces.registry_default_env', 'runtime.workspaces.registry_register_persist', 'runtime.workspaces.registry_validation', 'runtime.workspaces.registry_protected_paths',
+  'runtime.workspaces.registry_duplicates_nesting', 'runtime.workspaces.registry_readonly_confirm', 'runtime.workspaces.registry_limit', 'runtime.workspaces.registry_remove_guards',
+  'runtime.workspaces.public_view_hides_root', 'runtime.workspaces.router_isolation_files', 'runtime.workspaces.router_unknown', 'runtime.workspaces.router_remove_guard_cleanup',
+  'runtime.workspaces.router_close_reopen', 'runtime.workspaces.legacy_migration', 'runtime.workspaces.home_defaults',
 ]
 
 const mkBase = (label) => fs.mkdtempSync(path.join(os.tmpdir(), `factory-${label}-`))
@@ -31,8 +28,7 @@ const expectCode = (fn, code) => {
   return error
 }
 function registryOptions(base, extra = {}) {
-  return {
-    file: ':memory:', rootDir: mkDir(base, 'project'), dataDir: mkDir(base, 'data'),
+  return { file: ':memory:', rootDir: mkDir(base, 'project'), dataDir: mkDir(base, 'data'),
     applyDir: mkDir(base, 'targets'), workspaceRoot: path.join(base, 'default-ws'),
     env: {}, now: () => 1000, ...extra,
   }
@@ -71,7 +67,39 @@ test('runtime.workspaces.registry_default_env', () => {
     expectCode(() => badEnv('bad3', `default=${alphaDir}`), 'workspace_env_invalid')
   } finally { registry?.close(); cleanup(base) }
 })
-
+test('runtime.workspaces.home_defaults', () => {
+  const base = mkBase('ws-home')
+  let registry
+  try {
+    const rootDir = mkDir(base, 'project')
+    const home = mkDir(base, 'home')
+    for (const parts of [['data'], ['targets', 'default'], ['data', 'x']]) mkDir(home, ...parts)
+    registry = createWorkspaceRegistry({ file: ':memory:', rootDir, env: { FACTORY_HOME: home } })
+    const expectedDefault = fs.realpathSync(path.join(home, 'workspaces', 'default'))
+    eq(registry.get('default').root, expectedDefault)
+    ok(fs.existsSync(path.join(home, 'workspaces', 'default')), 'Default-Workspace liegt im FACTORY_HOME')
+    expectCode(() => registry.register({ name: 'imdata', path: path.join(home, 'data', 'x'), readOnly: false, confirmWritable: true }), 'workspace_path_protected')
+    expectCode(() => registry.register({ name: 'imtarget', path: path.join(home, 'targets', 'default'), readOnly: false, confirmWritable: true }), 'workspace_path_protected')
+    registry.close()
+    registry = null
+    // Explizite Parameter schlagen FACTORY_HOME.
+    const ownData = mkDir(base, 'eigen', 'data')
+    mkDir(base, 'eigen', 'data', 'y')
+    const ownTarget = mkDir(base, 'eigen', 'target'), ownWorkspace = mkDir(base, 'eigen', 'workspace')
+    registry = createWorkspaceRegistry({
+      file: ':memory:', rootDir, env: { FACTORY_HOME: home },
+      dataDir: ownData, applyDir: ownTarget, workspaceRoot: ownWorkspace,
+    })
+    eq(registry.get('default').root, fs.realpathSync(ownWorkspace))
+    expectCode(() => registry.register({ name: 'imown', path: path.join(ownData, 'y'), readOnly: false, confirmWritable: true }), 'workspace_path_protected')
+    registry.close()
+    registry = null
+    // Ohne FACTORY_HOME bleibt das alte .factory-Layout.
+    registry = createWorkspaceRegistry({ file: ':memory:', rootDir, env: {} })
+    eq(registry.get('default').root, fs.realpathSync(path.join(rootDir, '.factory', 'workspaces', 'default')))
+    ok(fs.existsSync(path.join(rootDir, '.factory', 'workspaces', 'default')))
+  } finally { registry?.close(); cleanup(base) }
+})
 test('runtime.workspaces.registry_register_persist', () => {
   const base = mkBase('ws-persist')
   let first
@@ -92,7 +120,6 @@ test('runtime.workspaces.registry_register_persist', () => {
     eq(second.get('NurLesen').readOnly, true)
   } finally { first?.close(); second?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.registry_validation', () => {
   const base = mkBase('ws-validate')
   let registry
@@ -121,7 +148,6 @@ test('runtime.workspaces.registry_validation', () => {
     eq(registry.list().map((entry) => entry.id), ['default'])
   } finally { registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.registry_protected_paths', () => {
   const base = mkBase('ws-protect')
   let registry
@@ -141,7 +167,6 @@ test('runtime.workspaces.registry_protected_paths', () => {
     eq(registry.list().map((entry) => entry.id), ['default'])
   } finally { registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.registry_duplicates_nesting', () => {
   const base = mkBase('ws-dupe')
   let registry
@@ -164,7 +189,6 @@ test('runtime.workspaces.registry_duplicates_nesting', () => {
     expectCode(() => registry.register({ name: 'parent', path: other }), 'workspace_exists')
   } finally { registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.registry_readonly_confirm', () => {
   const base = mkBase('ws-ro')
   let registry
@@ -181,7 +205,6 @@ test('runtime.workspaces.registry_readonly_confirm', () => {
     eq(registry.register({ name: 'rw', path: mkDir(base, 'zones', 'rw'), readOnly: false, confirmWritable: true }).readOnly, false)
   } finally { registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.registry_limit', () => {
   const base = mkBase('ws-limit')
   let registry
@@ -198,7 +221,6 @@ test('runtime.workspaces.registry_limit', () => {
     eq(registry.list().length, MAX_WORKSPACES)
   } finally { registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.registry_remove_guards', () => {
   const base = mkBase('ws-remove')
   let registry
@@ -218,7 +240,6 @@ test('runtime.workspaces.registry_remove_guards', () => {
     eq(registry.list().find((entry) => entry.id === 'default').available, true)
   } finally { registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.public_view_hides_root', () => {
   const base = mkBase('ws-public')
   let registry
@@ -235,7 +256,6 @@ test('runtime.workspaces.public_view_hides_root', () => {
     includes(Object.keys(registry.get('Alpha')), 'root')
   } finally { registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.router_isolation_files', () => {
   const base = mkBase('ws-router')
   let registry
@@ -276,7 +296,6 @@ test('runtime.workspaces.router_isolation_files', () => {
     eq(router.list(), registry.list())
   } finally { router?.close(); registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.router_unknown', () => {
   const base = mkBase('ws-unknown')
   let registry
@@ -290,7 +309,6 @@ test('runtime.workspaces.router_unknown', () => {
     expectCode(() => router.remove('fehlt'), 'workspace_missing')
   } finally { router?.close(); registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.router_remove_guard_cleanup', () => {
   const base = mkBase('ws-cleanup')
   let registry
@@ -321,7 +339,6 @@ test('runtime.workspaces.router_remove_guard_cleanup', () => {
     ok(fs.existsSync(path.join(options.dataDir, 'stores', 'default', 'runtime.db')), 'Default-Store bleibt')
   } finally { router?.close(); registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.router_close_reopen', () => {
   const base = mkBase('ws-reopen')
   let registry
@@ -347,7 +364,6 @@ test('runtime.workspaces.router_close_reopen', () => {
     eq(router.context('default').store.listJobs(), [])
   } finally { router?.close(); registry?.close(); cleanup(base) }
 })
-
 test('runtime.workspaces.legacy_migration', () => {
   const base = mkBase('ws-legacy')
   try {

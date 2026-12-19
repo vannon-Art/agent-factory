@@ -18,8 +18,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 
 export async function startDaemon({ root = ROOT, env = process.env } = {}) {
   const config = loadConfig({ env, root })
-  migrateLegacyFactoryHome({ root, env })
-  const layout = ensureFactoryHome({ root, env })
+  const { layout } = migrateLegacyFactoryHome({ root, env })
+  ensureFactoryHome({ layout })
   const dataDir = layout.dataDir
   const workspaceRoot = env.FACTORY_WORKSPACE
     ? path.resolve(root, env.FACTORY_WORKSPACE)

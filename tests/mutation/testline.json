@@ -31,9 +31,79 @@
     {
       "id": "testline.affected.docs_not_skipped",
       "file": "devtools/tools/affected-tests.mjs",
-      "find": "if (changes.every((rel) => DOC.some((pattern) => pattern.test(rel)))) {",
+      "find": "if (changes.every((rel) => SKIP.some((pattern) => pattern.test(rel)))) {",
       "replace": "if (false) {",
       "scope": "devtools/affected-tests.test.mjs"
+    },
+    {
+      "id": "testline.affected.runner_prefix",
+      "file": "devtools/tools/affected-tests.mjs",
+      "find": "  const scopes = plan.tests.map((rel) => String(rel).replace(/^tests\\//, ''))",
+      "replace": "  const scopes = plan.tests.map((rel) => `tests/${String(rel)}`)",
+      "scope": "devtools/affected-tests.test.mjs"
+    },
+    {
+      "id": "testline.affected.manifest_ignored",
+      "file": "devtools/tools/affected-tests.mjs",
+      "find": "  const manifests = changes.filter((rel) => MANIFEST.test(rel))",
+      "replace": "  const manifests = []",
+      "scope": "devtools/affected-tests.test.mjs"
+    },
+    {
+      "id": "testline.cache.overlay_writes_base",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "    write: path.join(dir, 'test-cache.local.json'),",
+      "replace": "    write: path.join(dir, 'test-cache.json'),",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.overlay_base_dropped",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "    read: [path.join(dir, 'test-cache.json'), path.join(dir, 'test-cache.local.json')],",
+      "replace": "    read: [path.join(dir, 'test-cache.local.json')],",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.index.duplicate_locations",
+      "file": "devtools/gates/error-index.mjs",
+      "find": "        if (!found.get(code).includes(location)) found.get(code).push(location)",
+      "replace": "        found.get(code).push(location)",
+      "scope": "devtools/failure-index.test.mjs"
+    },
+    {
+      "id": "testline.ci.cache_needs_only_quick",
+      "file": ".github/workflows/ci.yml",
+      "find": "    needs: [quick, mutation, aggregate]",
+      "replace": "    needs: quick",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.cache_message_gate_missing",
+      "file": ".github/workflows/ci.yml",
+      "find": "          node devtools/gates/message-gate.mjs --file /tmp/cache-message.txt",
+      "replace": "          true",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.gate.local_not_changed",
+      "file": "package.json",
+      "find": "    \"gate\": \"npm run test:changed && npm run gate:migration",
+      "replace": "    \"gate\": \"npm run test:fast && npm run gate:migration",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.schema.hard_dropped",
+      "file": "devtools/catalog/catalog-gate.mjs",
+      "find": "  const hardList = (Array.isArray(current?.tiers?.hard) ? current.tiers.hard : [])\n    .filter((rel) => typeof rel === 'string' && testFiles.has(rel))",
+      "replace": "  const hardList = []",
+      "scope": "devtools/test-catalog.test.mjs"
+    },
+    {
+      "id": "testline.schema.new_not_added",
+      "file": "devtools/catalog/catalog-gate.mjs",
+      "find": "  const fastList = [...testFiles].filter((rel) => !hardSet.has(rel)).sort()",
+      "replace": "  const fastList = [...testFiles].filter((rel) => !hardSet.has(rel) && Array.isArray(current?.tiers?.fast) && current.tiers.fast.includes(rel)).sort()",
+      "scope": "devtools/test-catalog.test.mjs"
     },
     {
       "id": "testline.cache.hit_ignored",
@@ -59,8 +129,8 @@
     {
       "id": "testline.cache.no_cache_ignored",
       "file": "tests/run.mjs",
-      "find": "const useCache = options.cache && !options.list",
-      "replace": "const useCache = !options.list",
+      "find": "  const cacheFiles = options.cache && !options.list",
+      "replace": "  const cacheFiles = options.cacheFile && !options.list",
       "scope": "devtools/test-cache.test.mjs"
     },
     {
@@ -75,6 +145,13 @@
       "file": "tests/helpers/test-cache.mjs",
       "find": "if (target && !seen.has(target)) queue.push(target)",
       "replace": "if (false && target && !seen.has(target)) queue.push(target)",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.dir_mtime_unstable",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "        rows.push(`${toPosix(path.relative(abs, full))}:${hashFile(full, memo)}`)",
+      "replace": "        rows.push(`${toPosix(path.relative(abs, full))}:${fs.statSync(full).size}:${fs.statSync(full).mtimeMs}`)",
       "scope": "devtools/test-cache.test.mjs"
     },
     {

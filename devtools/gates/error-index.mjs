@@ -39,8 +39,9 @@ export function scanFailureCodes(root, { codes = FAILURE_CODES } = {}) {
       for (const match of text.matchAll(CODE_RE)) {
         const code = match[0]
         if (!found.has(code)) found.set(code, [])
-        found.get(code).push(`${rel}:${index + 1}`)
-        if (!registered.has(code)) errors.push(`${rel}:${index + 1} E_INDEX_UNKNOWN unbekannter Fehlercode ${code}`)
+        const location = `${rel}:${index + 1}`
+        if (!found.get(code).includes(location)) found.get(code).push(location)
+        if (!registered.has(code)) errors.push(`${location} E_INDEX_UNKNOWN unbekannter Fehlercode ${code}`)
       }
     })
   }

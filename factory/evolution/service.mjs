@@ -6,6 +6,7 @@ import { resolveProvider, resolveProviderPool } from '../runtime/providers.mjs'
 import { composeLearnedSkills } from '../skills/blocks.mjs'
 import { assemblePrompt } from './prompts.mjs'
 import { runRoutine } from './routine.mjs'
+import { hubPromptBudget, hubSnapshot as readHubSnapshot, unlockHubUpgrade as unlockHub } from './hub.mjs'
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
 const isUsable = (entry) => Boolean(entry && entry.retired !== true && typeof entry.id === 'string' && entry.baseUrl && entry.defaultModel)
@@ -130,6 +131,7 @@ export function createEvolutionService({
       selectedSkills: Array.isArray(selected) ? selected : [],
       blocks: store.listPromptBlocks({ status: 'active' }),
       intents: store.listIntents({ status: 'active' }),
+      budgetChars: hubPromptBudget(store),
     })
   }
 
@@ -148,7 +150,11 @@ export function createEvolutionService({
     }
   }
 
-  return { afterTurn, runNext, assemblePrompt: assemble, learnedSkills, getConfig, setModel, snapshot, skillEngine }
+  return {
+    afterTurn, runNext, assemblePrompt: assemble, learnedSkills, getConfig, setModel, snapshot, skillEngine,
+    hubSnapshot: () => readHubSnapshot(store),
+    unlockHubUpgrade: (upgradeId) => unlockHub({ store, upgradeId, now: clock() }),
+  }
 }
 
 // Ein Hub je Runtime: cacht einen Service pro Workspace-Kontext und kapselt
@@ -173,6 +179,12 @@ export function createEvolutionHub({
   function setModel({ providerId, model, workspace: workspaceId } = {}) {
     return get(writeContext(workspaceId)).setModel({ providerId, model })
   }
+  function hubSnapshot({ workspace: workspaceId } = {}) {
+    return get(readContext(workspaceId)).hubSnapshot()
+  }
+  function unlockHubUpgrade({ upgradeId, workspace: workspaceId } = {}) {
+    return get(writeContext(workspaceId)).unlockHubUpgrade(upgradeId)
+  }
   async function drain(contexts) {
     for (const ctx of contexts) {
       for (let guard = 0; guard < 50; guard += 1) {
@@ -181,7 +193,7 @@ export function createEvolutionHub({
       }
     }
   }
-  return { get, snapshot, setModel, drain }
+  return { get, snapshot, setModel, drain, hubSnapshot, unlockHubUpgrade }
 }
 
 // Oeffentliche Runtime-Fassade: ohne Hub bleibt die Routine ehrlich aus.
@@ -192,6 +204,11 @@ export function evolutionApi(hub) {
     setEvolutionModel: (input = {}) => {
       if (!hub) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')
       return hub.setModel(input)
+    },
+    hubSnapshot: (input = {}) => (hub ? hub.hubSnapshot(input) : null),
+    unlockHubUpgrade: (input = {}) => {
+      if (!hub) throw new RuntimeError('hub_disabled', 'Hub ist ohne aktive Evolution-Routine nicht aktiv')
+      return hub.unlockHubUpgrade(input)
     },
   }
 }

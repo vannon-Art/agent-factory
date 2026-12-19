@@ -44,7 +44,7 @@ test('devtools.failure.unknown_code_red', () => {
     fs.writeFileSync(path.join(base, 'devtools', 'gates', 'sample.mjs'), [
       "export const ok = 'E_TEST_ASSERT'",
       "export const fremd = 'E_BOGUS'",
-      "export const doppelt = 'E_TEST_ASSERT'",
+      "export const doppelt = 'E_TEST_ASSERT' + 'E_TEST_ASSERT'",
     ].join('\n'))
     fs.writeFileSync(path.join(base, 'tests', 'run.mjs'), "console.log('E_TEST_ASSERT')\n")
     const codes = { E_TEST_ASSERT: 'Testfall rot.', E_TEST_UNUSED: 'Nirgends benutzt.' }

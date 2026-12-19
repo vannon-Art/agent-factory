@@ -20,6 +20,7 @@ export const required = [
   'core.factory_home.ensure_creates_layout',
   'core.factory_home.legacy_copy_once',
   'core.factory_home.keys_lookup_order',
+  'core.factory_home.ensure_reuses_layout',
 ]
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'factory-home-'))
@@ -65,6 +66,23 @@ test('core.factory_home.ensure_creates_layout', () => {
     ensureFactoryHome({ root, env: {} })
     eq(fs.readFileSync(path.join(layout.defaultWorkspaceDir, 'app.txt'), 'utf8'), 'da\n')
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('core.factory_home.ensure_reuses_layout', () => {
+  const base = tmp()
+  try {
+    const root = path.join(base, 'project')
+    const custom = path.join(base, 'custom-home')
+    fs.mkdirSync(root, { recursive: true })
+    const layout = resolveFactoryHome({ root, env: { FACTORY_HOME: custom } })
+    const ensured = ensureFactoryHome({ root, env: {}, layout })
+    eq(ensured.home, custom)
+    for (const dir of [layout.dataDir, layout.storesDir, layout.workspacesDir, layout.defaultWorkspaceDir, layout.targetsDir, layout.defaultTargetDir]) {
+      ok(fs.statSync(dir).isDirectory(), `Ordner fehlt: ${dir}`)
+      ok(dir.startsWith(custom), `Ordner liegt nicht im Custom-Home: ${dir}`)
+    }
+    notOk(fs.existsSync(path.join(root, '.factory')), 'Default-.factory darf nicht entstehen')
+  } finally { fs.rmSync(base, { recursive: true, force: true }) }
 })
 
 test('core.factory_home.legacy_copy_once', () => {

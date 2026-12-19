@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 102,
-    "cases": 1022,
-    "required": 998,
-    "manifests": 47,
-    "mutants": 736,
-    "scopes": 68,
-    "productFiles": 132,
-    "productLines": 17680,
-    "toolFiles": 142,
-    "toolLines": 25692,
+    "testFiles": 105,
+    "cases": 1048,
+    "required": 1024,
+    "manifests": 48,
+    "mutants": 769,
+    "scopes": 73,
+    "productFiles": 137,
+    "productLines": 18520,
+    "toolFiles": 145,
+    "toolLines": 26521,
     "legacyFiles": 0,
-    "reachable": 96,
-    "exempt": 36
+    "reachable": 99,
+    "exempt": 38
   },
   "tests": [
     {
@@ -179,6 +179,24 @@
         "api.graph.filled_snapshot_and_route",
         "api.graph.method_and_subpath",
         "api.graph.workspace_scope"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/hub.test.mjs",
+      "scope": "api/hub.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.hub.disabled_and_auth",
+        "api.hub.get_snapshot",
+        "api.hub.unlock_persists_and_is_idempotent",
+        "api.hub.unlock_requires_progress_and_validates"
+      ],
+      "cases": [
+        "api.hub.disabled_and_auth",
+        "api.hub.get_snapshot",
+        "api.hub.unlock_persists_and_is_idempotent",
+        "api.hub.unlock_requires_progress_and_validates"
       ],
       "meta": null
     },
@@ -530,6 +548,7 @@
       "tier": "fast",
       "required": [
         "core.factory_home.ensure_creates_layout",
+        "core.factory_home.ensure_reuses_layout",
         "core.factory_home.env_override",
         "core.factory_home.keys_lookup_order",
         "core.factory_home.legacy_copy_once",
@@ -537,6 +556,7 @@
       ],
       "cases": [
         "core.factory_home.ensure_creates_layout",
+        "core.factory_home.ensure_reuses_layout",
         "core.factory_home.env_override",
         "core.factory_home.keys_lookup_order",
         "core.factory_home.legacy_copy_once",
@@ -582,6 +602,7 @@
         "core.keys.factory_env_assignment_format",
         "core.keys.factory_env_lookup",
         "core.keys.factory_format_pattern",
+        "core.keys.factory_home_override",
         "core.keys.hot_reload",
         "core.keys.invalid_name_rejected",
         "core.keys.meta_no_values",
@@ -608,6 +629,7 @@
         "core.keys.factory_env_assignment_format",
         "core.keys.factory_env_lookup",
         "core.keys.factory_format_pattern",
+        "core.keys.factory_home_override",
         "core.keys.hot_reload",
         "core.keys.invalid_name_rejected",
         "core.keys.meta_no_values",
@@ -839,6 +861,8 @@
         "devtools.affected.docs_skip",
         "devtools.affected.fallbacks",
         "devtools.affected.graph",
+        "devtools.affected.manifest_scopes",
+        "devtools.affected.runner_args",
         "devtools.affected.usage_exit2"
       ],
       "cases": [
@@ -846,6 +870,8 @@
         "devtools.affected.docs_skip",
         "devtools.affected.fallbacks",
         "devtools.affected.graph",
+        "devtools.affected.manifest_scopes",
+        "devtools.affected.runner_args",
         "devtools.affected.usage_exit2"
       ],
       "meta": null
@@ -876,6 +902,7 @@
       "tier": "fast",
       "required": [
         "devtools.ci.branch_present",
+        "devtools.ci.cache_after_full_green",
         "devtools.ci.catalog_and_parity",
         "devtools.ci.full_steps",
         "devtools.ci.no_bypass",
@@ -896,6 +923,7 @@
       ],
       "cases": [
         "devtools.ci.branch_present",
+        "devtools.ci.cache_after_full_green",
         "devtools.ci.catalog_and_parity",
         "devtools.ci.full_steps",
         "devtools.ci.no_bypass",
@@ -1068,18 +1096,22 @@
       "tier": "fast",
       "required": [
         "devtools.cache.data_touch",
+        "devtools.cache.dir_content_portable",
         "devtools.cache.failure_not_cached",
         "devtools.cache.hit_and_invalidate",
         "devtools.cache.merge_union",
         "devtools.cache.no_cache_flag",
+        "devtools.cache.overlay_files",
         "devtools.cache.usage_exit2"
       ],
       "cases": [
         "devtools.cache.data_touch",
+        "devtools.cache.dir_content_portable",
         "devtools.cache.failure_not_cached",
         "devtools.cache.hit_and_invalidate",
         "devtools.cache.merge_union",
         "devtools.cache.no_cache_flag",
+        "devtools.cache.overlay_files",
         "devtools.cache.usage_exit2"
       ],
       "meta": null
@@ -1095,6 +1127,7 @@
         "devtools.catalog.markers_and_drift",
         "devtools.catalog.runner_list_no_execution",
         "devtools.catalog.runner_tier_filter",
+        "devtools.catalog.schema_sync",
         "devtools.catalog.validation_errors"
       ],
       "cases": [
@@ -1104,6 +1137,7 @@
         "devtools.catalog.markers_and_drift",
         "devtools.catalog.runner_list_no_execution",
         "devtools.catalog.runner_tier_filter",
+        "devtools.catalog.schema_sync",
         "devtools.catalog.validation_errors"
       ],
       "meta": null
@@ -1227,11 +1261,13 @@
       "scope": "runtime/apply-target.test.mjs",
       "tier": "fast",
       "required": [
+        "runtime.apply_target.follows_factory_home",
         "runtime.apply_target.resolve_precedence",
         "runtime.apply_target.separate_guard",
         "runtime.apply_target.status_and_label"
       ],
       "cases": [
+        "runtime.apply_target.follows_factory_home",
         "runtime.apply_target.resolve_precedence",
         "runtime.apply_target.separate_guard",
         "runtime.apply_target.status_and_label"
@@ -1393,6 +1429,28 @@
         "runtime.evolution.phase2_invalid_draft_writes_nothing",
         "runtime.evolution.phase2_requires_skill_block",
         "runtime.evolution.tick_runs_two_phases_separate_context"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/hub.test.mjs",
+      "scope": "runtime/hub.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.hub.disabled_runtime_stays_off",
+        "runtime.hub.level_and_xp_from_real_data",
+        "runtime.hub.unlock_config_raises_prompt_budget",
+        "runtime.hub.unlock_prompt_changes_next_turn",
+        "runtime.hub.unlock_skill_changes_next_turn",
+        "runtime.hub.upgrades_require_real_progress"
+      ],
+      "cases": [
+        "runtime.hub.disabled_runtime_stays_off",
+        "runtime.hub.level_and_xp_from_real_data",
+        "runtime.hub.unlock_config_raises_prompt_budget",
+        "runtime.hub.unlock_prompt_changes_next_turn",
+        "runtime.hub.unlock_skill_changes_next_turn",
+        "runtime.hub.upgrades_require_real_progress"
       ],
       "meta": null
     },
@@ -1746,6 +1804,7 @@
         "runtime.service_ws.apply_deliverable_in_workspace",
         "runtime.service_ws.continuation_stays_in_workspace",
         "runtime.service_ws.isolated_stores_and_logs",
+        "runtime.service_ws.layout_override_used",
         "runtime.service_ws.mission_chain_stays_in_workspace",
         "runtime.service_ws.mission_stage_context_and_verdict_block",
         "runtime.service_ws.readonly_and_unavailable_rejected",
@@ -1758,6 +1817,7 @@
         "runtime.service_ws.apply_deliverable_in_workspace",
         "runtime.service_ws.continuation_stays_in_workspace",
         "runtime.service_ws.isolated_stores_and_logs",
+        "runtime.service_ws.layout_override_used",
         "runtime.service_ws.mission_chain_stays_in_workspace",
         "runtime.service_ws.mission_stage_context_and_verdict_block",
         "runtime.service_ws.readonly_and_unavailable_rejected",
@@ -2025,6 +2085,7 @@
       "scope": "runtime/workspaces.test.mjs",
       "tier": "hard",
       "required": [
+        "runtime.workspaces.home_defaults",
         "runtime.workspaces.legacy_migration",
         "runtime.workspaces.public_view_hides_root",
         "runtime.workspaces.registry_default_env",
@@ -2041,6 +2102,7 @@
         "runtime.workspaces.router_unknown"
       ],
       "cases": [
+        "runtime.workspaces.home_defaults",
         "runtime.workspaces.legacy_migration",
         "runtime.workspaces.public_view_hides_root",
         "runtime.workspaces.registry_default_env",
@@ -2691,6 +2753,26 @@
       "meta": null
     },
     {
+      "file": "ui/hub.test.mjs",
+      "scope": "ui/hub.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.hub.error_messages",
+        "ui.hub.figure_cards_merge_real_progress",
+        "ui.hub.labels_and_progress",
+        "ui.hub.no_raw_fields_leak",
+        "ui.hub.normalize_snapshot"
+      ],
+      "cases": [
+        "ui.hub.error_messages",
+        "ui.hub.figure_cards_merge_real_progress",
+        "ui.hub.labels_and_progress",
+        "ui.hub.no_raw_fields_leak",
+        "ui.hub.normalize_snapshot"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/leitstand.test.mjs",
       "scope": "ui/leitstand.test.mjs",
       "tier": "fast",
@@ -3206,6 +3288,21 @@
       ]
     },
     {
+      "manifest": "hub.json",
+      "mutants": 16,
+      "scopes": [
+        "api/hub.test.mjs",
+        "runtime/hub.test.mjs",
+        "ui/hub.test.mjs"
+      ],
+      "targets": [
+        "factory/api/hub.mjs",
+        "factory/app/client/hub.mjs",
+        "factory/evolution/hub.mjs",
+        "factory/evolution/service.mjs"
+      ]
+    },
+    {
       "manifest": "key-pool.json",
       "mutants": 11,
       "scopes": [
@@ -3220,7 +3317,7 @@
     },
     {
       "manifest": "keys.json",
-      "mutants": 26,
+      "mutants": 28,
       "scopes": [
         "core/config.test.mjs",
         "core/keys.test.mjs"
@@ -3317,9 +3414,10 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 108,
+      "mutants": 109,
       "scopes": [
         "runtime",
+        "runtime/apply-target.test.mjs",
         "runtime/chat-hardening.test.mjs",
         "runtime/chat.test.mjs",
         "runtime/service-workspaces.test.mjs",
@@ -3377,17 +3475,22 @@
     },
     {
       "manifest": "testline.json",
-      "mutants": 13,
+      "mutants": 24,
       "scopes": [
         "devtools/affected-tests.test.mjs",
         "devtools/failure-index.test.mjs",
-        "devtools/test-cache.test.mjs"
+        "devtools/gates.test.mjs",
+        "devtools/test-cache.test.mjs",
+        "devtools/test-catalog.test.mjs"
       ],
       "targets": [
+        ".github/workflows/ci.yml",
+        "devtools/catalog/catalog-gate.mjs",
         "devtools/gates/error-index.mjs",
         "devtools/gates/failure-format.mjs",
         "devtools/tools/affected-tests.mjs",
         "devtools/tools/merge-test-cache.mjs",
+        "package.json",
         "tests/helpers/test-cache.mjs",
         "tests/run.mjs"
       ]
@@ -3603,7 +3706,7 @@
     },
     {
       "manifest": "workspaces-managed.json",
-      "mutants": 8,
+      "mutants": 9,
       "scopes": [
         "api/workspaces-managed.test.mjs",
         "core/factory-home.test.mjs",
@@ -3618,7 +3721,7 @@
     },
     {
       "manifest": "workspaces-runtime.json",
-      "mutants": 12,
+      "mutants": 13,
       "scopes": [
         "runtime/workspaces-hardening.test.mjs",
         "runtime/workspaces.test.mjs"
@@ -3630,7 +3733,7 @@
     },
     {
       "manifest": "workspaces-service.json",
-      "mutants": 10,
+      "mutants": 11,
       "scopes": [
         "runtime/service-workspaces.test.mjs"
       ],
@@ -3694,6 +3797,13 @@
     },
     {
       "file": "factory/api/http.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/hub.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -3806,6 +3916,13 @@
     },
     {
       "file": "factory/app/GameStage.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/HubView.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
@@ -3987,6 +4104,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/hub.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/idle-story.mjs",
       "reachable": true,
       "exempt": false,
@@ -4121,6 +4245,13 @@
     },
     {
       "file": "factory/app/history.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/hub.css",
       "reachable": false,
       "exempt": true,
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
@@ -4310,6 +4441,13 @@
     },
     {
       "file": "factory/evolution/evidence.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/hub.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

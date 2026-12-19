@@ -4,40 +4,14 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test, eq, ok, notOk, throws, includes } from '../helpers/harness.mjs'
-import {
-  DEFAULT_KEYS_FILE,
-  keysFilePath,
-  parseKeys,
-  readKeysFile,
-  getKeyValues,
-  keyMeta,
-} from '../../factory/core/keys.mjs'
+import { DEFAULT_KEYS_FILE, keysFilePath, parseKeys, readKeysFile, getKeyValues, keyMeta } from '../../factory/core/keys.mjs'
 
 export const required = [
-  'core.keys.default_path',
-  'core.keys.override_path',
-  'core.keys.parse_basic',
-  'core.keys.parse_malformed_line',
-  'core.keys.parse_bad_name',
-  'core.keys.missing_file',
-  'core.keys.hot_reload',
-  'core.keys.env_wins',
-  'core.keys.meta_no_values',
-  'core.keys.invalid_name_rejected',
-  'core.keys.deleted_file_empty',
-  'core.keys.root_env_fallback',
-  'core.keys.dump_freetext_prefixes',
-  'core.keys.dump_explicit_wins',
-  'core.keys.dump_bounds_and_meta',
-  'core.keys.factory_env_lookup',
-  'core.keys.factory_env_assignment_format',
-  'core.keys.parse_bom_and_crlf',
-  'core.keys.parse_continuation',
-  'core.keys.parse_inline_comment_unquoted',
-  'core.keys.parse_quoted_comment',
-  'core.keys.parse_export_and_spaces',
-  'core.keys.parse_unknown_names_kept',
-  'core.keys.factory_format_pattern',
+  'core.keys.default_path', 'core.keys.override_path', 'core.keys.parse_basic', 'core.keys.parse_malformed_line', 'core.keys.parse_bad_name',
+  'core.keys.missing_file', 'core.keys.hot_reload', 'core.keys.env_wins', 'core.keys.meta_no_values', 'core.keys.invalid_name_rejected',
+  'core.keys.deleted_file_empty', 'core.keys.root_env_fallback', 'core.keys.dump_freetext_prefixes', 'core.keys.dump_explicit_wins', 'core.keys.dump_bounds_and_meta',
+  'core.keys.factory_env_lookup', 'core.keys.factory_env_assignment_format', 'core.keys.parse_bom_and_crlf', 'core.keys.parse_continuation', 'core.keys.parse_inline_comment_unquoted',
+  'core.keys.parse_quoted_comment', 'core.keys.parse_export_and_spaces', 'core.keys.parse_unknown_names_kept', 'core.keys.factory_format_pattern', 'core.keys.factory_home_override',
 ]
 
 function tempDir() {
@@ -81,7 +55,6 @@ test('core.keys.parse_basic', () => {
   eq(parsed.LEER, undefined)
   eq(parsed.__proto__, undefined)
 })
-
 test('core.keys.parse_malformed_line', () => {
   const error = throws(() => parseKeys('A=ok\nB=ok\nkaputtezeile_ohne_gleich', { file: '/x/keys.env' }), /Zeile 3/)
   includes(error.message, '/x/keys.env')
@@ -89,14 +62,12 @@ test('core.keys.parse_malformed_line', () => {
   throws(() => parseKeys('A="offen'), /Zeile 1/)
   throws(() => parseKeys('A=1\nB="x" extra'), /Zeile 2/)
 })
-
 test('core.keys.parse_bad_name', () => {
   const error = throws(() => parseKeys('GUT=1\n=wert'), /Zeile 2/)
   includes(error.message, 'Name')
   throws(() => parseKeys('mit leerzeichen=1'), /Zeile 1/)
   throws(() => parseKeys('1ZAHL=1'), /Zeile 1/)
 })
-
 test('core.keys.missing_file', () => {
   const dir = tempDir()
   const file = path.join(dir, 'fehlt.env')
@@ -120,7 +91,6 @@ test('core.keys.hot_reload', () => {
   eq(getKeyValues('OPENAI_API_KEY', { env, root: dir }), ['neu', 'neu2'])
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.env_wins', () => {
   const dir = tempDir()
   const file = path.join(dir, 'keys.env')
@@ -151,7 +121,6 @@ test('core.keys.meta_no_values', () => {
   notOk(dump.includes('gsk_xyz'))
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.invalid_name_rejected', () => {
   throws(() => getKeyValues('', { env: {}, root: os.tmpdir() }), /Schluesselname/)
   throws(() => getKeyValues('A;DROP', { env: {}, root: os.tmpdir() }), /Schluesselname/)
@@ -195,7 +164,6 @@ test('core.keys.dump_freetext_prefixes', () => {
   }
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.dump_explicit_wins', () => {
   const dir = tempDir(), file = path.join(dir, 'keys.env')
   fs.writeFileSync(file, [
@@ -232,7 +200,6 @@ test('core.keys.dump_bounds_and_meta', () => {
   eq(keyMeta({ env, root: dir }).names, [])
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.factory_env_lookup', () => {
   const dir = tempDir()
   fs.mkdirSync(path.join(dir, 'factory'))
@@ -286,7 +253,6 @@ test('core.keys.factory_env_assignment_format', () => {
   throws(() => readKeysFile(file), /Anfuehrungszeichen/)
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.parse_bom_and_crlf', () => {
   const strict = parseKeys('\uFEFFERSTER=wert-eins\r\nZWEITER=wert-zwei\r\n', { file: 'bom.env' })
   eq(strict.ERSTER, ['wert-eins'])
@@ -326,7 +292,6 @@ test('core.keys.parse_inline_comment_unquoted', () => {
   eq(parsed.VIER, undefined)
   eq(parsed.FUENF, ['wert-vier#ohne-leerzeichen'])
 })
-
 test('core.keys.parse_quoted_comment', () => {
   const parsed = parseKeys([
     'EINS="wert-eins" # Hinweis',
@@ -384,6 +349,38 @@ test('core.keys.factory_format_pattern', () => {
   ok(meta.names.every((entry) => entry.count === 1))
   eq(getKeyValues('CCR_KEY_LOCAL_GATEWAY', { env: {}, root: dir }), ['fixture-wert-04'])
   notOk(JSON.stringify(meta).includes('fixture-wert-')), fs.rmSync(dir, { recursive: true, force: true })
+})
+test('core.keys.factory_home_override', () => {
+  const root = tempDir()
+  const home = path.join(tempDir(), 'home')
+  try {
+    // Root-Keys duerfen bei gesetztem FACTORY_HOME nie gelesen werden.
+    fs.mkdirSync(path.join(root, '.factory'), { recursive: true })
+    fs.writeFileSync(path.join(root, '.factory', 'keys.env'), 'NVIDIA_API_KEY=STALE_ROOT\n')
+    fs.mkdirSync(home, { recursive: true })
+    fs.writeFileSync(path.join(home, 'keys.env'), 'NVIDIA_API_KEY=FROM_HOME\n')
+    const env = { FACTORY_HOME: home }
+    eq(keysFilePath({ env, root }), path.join(home, 'keys.env'))
+    eq(getKeyValues('NVIDIA_API_KEY', { env, root }), ['FROM_HOME'])
+    eq(keyMeta({ env, root }).file, path.join(home, 'keys.env'))
+    // Relatives FACTORY_HOME wird gegen den Projektroot aufgeloest.
+    const relHome = path.join(root, 'eigen', 'heim')
+    fs.mkdirSync(relHome, { recursive: true })
+    fs.writeFileSync(path.join(relHome, 'keys.env'), 'NVIDIA_API_KEY=REL_HOME\n')
+    const relEnv = { FACTORY_HOME: 'eigen/heim' }
+    eq(keysFilePath({ env: relEnv, root }), path.join(relHome, 'keys.env'))
+    eq(getKeyValues('NVIDIA_API_KEY', { env: relEnv, root }), ['REL_HOME'])
+    // Home ohne keys.env: normaler Fallback, nie die Root-.factory-Datei.
+    fs.rmSync(path.join(home, 'keys.env'))
+    eq(keysFilePath({ env, root }), path.join(root, DEFAULT_KEYS_FILE))
+    eq(getKeyValues('NVIDIA_API_KEY', { env, root }), [])
+    fs.mkdirSync(path.join(root, 'factory'), { recursive: true })
+    fs.writeFileSync(path.join(root, 'factory', 'keys.env'), 'NVIDIA_API_KEY=AUS_FACTORY\n')
+    eq(keysFilePath({ env, root }), path.join(root, 'factory', 'keys.env'))
+    eq(getKeyValues('NVIDIA_API_KEY', { env, root }), ['AUS_FACTORY'])
+    fs.rmSync(path.join(root, 'factory', 'keys.env'))
+    eq(keysFilePath({ env, root }), path.join(root, DEFAULT_KEYS_FILE))
+  } finally { fs.rmSync(root, { recursive: true, force: true }); fs.rmSync(path.dirname(home), { recursive: true, force: true }) }
 })
 
 test('core.keys.deleted_file_empty', () => {

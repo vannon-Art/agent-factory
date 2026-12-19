@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { formatFailure, locationFromStack, sourceFailure } from '../devtools/gates/failure-format.mjs'
-import { buildSalt, cacheKey, fingerprintFor, loadCache, saveCache } from './helpers/test-cache.mjs'
+import { buildSalt, cacheKey, fingerprintFor, loadMergedCache, resolveCacheFiles, saveCache } from './helpers/test-cache.mjs'
 
 const SENTINEL = '__FACTORY_TEST_RESULT__'
 const SELF = 'tests/run.mjs'
@@ -340,19 +340,22 @@ async function main() {
     process.exitCode = summary.ok ? 0 : 1
     return
   }
-  // Der Repo-Cache gilt nur fuer den echten Testbaum; Fixture-Laeufe mit
-  // --tests-dir schreiben nur, wenn sie --cache-file explizit setzen.
+  // Lokal ist der versionierte Repo-Cache nur die lesbare Basis; neue gruene
+  // Laeufe landen im gitignorierten Overlay. CI setzt --cache-file bzw.
+  // FACTORY_TEST_CACHE_FILE und schreibt damit den versionierten Stand.
   const defaultTestsDir = path.join(ROOT, 'tests')
-  const cacheFile = options.cacheFile || path.join(defaultTestsDir, '.cache', 'test-cache.json')
-  const useCache = options.cache && !options.list && (options.cacheFile !== null || options.testsDir === defaultTestsDir)
-  const cache = useCache ? loadCache(cacheFile) : { schema: '', entries: {} }
+  const cacheFiles = options.cache && !options.list
+    ? resolveCacheFiles({ explicitFile: options.cacheFile, testsDir: options.testsDir, defaultTestsDir })
+    : null
+  const useCache = Boolean(cacheFiles)
+  const cache = useCache ? loadMergedCache(cacheFiles.read) : { schema: '', entries: {} }
   const salt = useCache ? buildSalt(ROOT) : ''
   const memo = new Map()
   let cacheDirty = false
   let pending = 0
   const flush = () => {
     if (useCache && cacheDirty) {
-      saveCache(cacheFile, cache)
+      saveCache(cacheFiles.write, cache)
       cacheDirty = false
       pending = 0
     }

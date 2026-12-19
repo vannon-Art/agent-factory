@@ -8,6 +8,7 @@ import { handleThreads, threadsView } from './threads.mjs'
 import { agentsOf, decodeSegment, deliverablesOf, jobInput, runtimeErrorToHttp, withApplied } from './route-helpers.mjs'
 import { handleWorkspaces, hasWorkspaceRouter, parseBodyWorkspace, resolveWorkspaceContext, tagWorkspace, workspaceParam } from './workspaces.mjs'
 import { handleEvolution } from './evolution.mjs'
+import { handleHub } from './hub.mjs'
 import { handleEffort } from './effort.mjs'
 import { handleContracts } from './contracts.mjs'
 import { buildGraph } from '../core/graph.mjs'
@@ -234,6 +235,10 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
     }
     if (resource === 'evolution' && parts.length >= 2 && parts.length <= 4) {
       await handleEvolution({ req, res, url, runtime, ctxFor, id, sub })
+      return
+    }
+    if (resource === 'hub' && parts.length >= 2 && parts.length <= 3) {
+      await handleHub({ req, res, url, runtime, ctxFor, id: parts.length === 3 ? id : undefined })
       return
     }
     if (resource === 'effort' && parts.length >= 2 && parts.length <= 4) {

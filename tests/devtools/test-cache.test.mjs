@@ -8,6 +8,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { test, eq, ok, includes } from '../helpers/harness.mjs'
+import { loadMergedCache, resolveCacheFiles } from '../helpers/test-cache.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const RUN = path.join(ROOT, 'tests', 'run.mjs')
@@ -16,9 +17,11 @@ const HARNESS = pathToFileURL(path.join(ROOT, 'tests', 'helpers', 'harness.mjs')
 export const required = [
   'devtools.cache.hit_and_invalidate',
   'devtools.cache.data_touch',
+  'devtools.cache.dir_content_portable',
   'devtools.cache.failure_not_cached',
   'devtools.cache.no_cache_flag',
   'devtools.cache.merge_union',
+  'devtools.cache.overlay_files',
   'devtools.cache.usage_exit2',
 ]
 
@@ -116,6 +119,38 @@ test('devtools.cache.data_touch', () => {
   }
 })
 
+test('devtools.cache.dir_content_portable', () => {
+  const fx = setup()
+  try {
+    const dataDir = path.join(fx.testsDir, 'data')
+    fs.mkdirSync(dataDir)
+    const file = path.join(dataDir, 'inhalt.txt')
+    fs.writeFileSync(file, 'eins\n')
+    writeTest(fx, 'p.test.mjs', [
+      `test('cache.fall', () => {`,
+      `  fs.appendFileSync(${JSON.stringify(fx.counter)}, 'x')`,
+      `  const hint = './data'`,
+      `  const text = fs.readFileSync(new URL('./data/inhalt.txt', import.meta.url), 'utf8')`,
+      `  if (!hint || !text.trim()) throw new Error('leer')`,
+      `})`,
+    ].join('\n'))
+    eq(run(fx).status, 0)
+    const future = new Date(Date.now() + 60000)
+    fs.utimesSync(file, future, future)
+    const touched = run(fx)
+    eq(touched.status, 0, touched.out + touched.err)
+    eq(touched.parsed.cached, 1, 'mtime allein darf den Cache nicht verwerfen')
+    eq(count(fx), 1)
+    fs.writeFileSync(file, 'zwei\n')
+    const changed = run(fx)
+    eq(changed.status, 0, changed.out + changed.err)
+    eq(changed.parsed.cached, 0)
+    eq(count(fx), 2)
+  } finally {
+    fx.cleanup()
+  }
+})
+
 test('devtools.cache.failure_not_cached', () => {
   const fx = setup()
   try {
@@ -187,6 +222,32 @@ test('devtools.cache.merge_union', () => {
     const bad = spawnSync(process.execPath, [merge, '--out', out, a, path.join(fx.base, 'fehlt.json')], { cwd: ROOT, encoding: 'utf8', timeout: 30000 })
     eq(bad.status, 1)
     includes(bad.stderr, 'E_CACHE_MERGE')
+  } finally {
+    fx.cleanup()
+  }
+})
+
+test('devtools.cache.overlay_files', () => {
+  const fx = setup()
+  try {
+    const defaultTestsDir = path.join(fx.base, 'tests')
+    const files = resolveCacheFiles({ explicitFile: null, testsDir: defaultTestsDir, defaultTestsDir })
+    const local = path.join(defaultTestsDir, '.cache', 'test-cache.local.json')
+    eq(files, { read: [path.join(defaultTestsDir, '.cache', 'test-cache.json'), local], write: local })
+    eq(resolveCacheFiles({ explicitFile: fx.cacheFile, testsDir: defaultTestsDir, defaultTestsDir }), { read: [fx.cacheFile], write: fx.cacheFile })
+    eq(resolveCacheFiles({ explicitFile: null, testsDir: path.join(fx.base, 'andere'), defaultTestsDir }), null)
+    const base = path.join(fx.base, 'base.json')
+    const overlay = path.join(fx.base, 'overlay.json')
+    fs.writeFileSync(base, JSON.stringify({ schema: 'factory.test-cache.v1', entries: {
+      'linux-x64-24:a.test.mjs': { fingerprint: 'basis', result: { ok: true } },
+      'linux-x64-24:b.test.mjs': { fingerprint: 'b', result: { ok: true } },
+    } }))
+    fs.writeFileSync(overlay, JSON.stringify({ schema: 'factory.test-cache.v1', entries: {
+      'linux-x64-24:a.test.mjs': { fingerprint: 'lokal', result: { ok: true } },
+    } }))
+    const merged = loadMergedCache([base, overlay, path.join(fx.base, 'fehlt.json')])
+    eq(merged.entries['linux-x64-24:a.test.mjs'].fingerprint, 'lokal')
+    eq(merged.entries['linux-x64-24:b.test.mjs'].fingerprint, 'b')
   } finally {
     fx.cleanup()
   }

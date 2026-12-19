@@ -6,6 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { RuntimeError } from './errors.mjs'
+import { resolveFactoryHome } from '../core/factory-home.mjs'
 
 export const DEFAULT_WORKSPACE_ID = 'default'
 export const MAX_WORKSPACES = 24
@@ -74,16 +75,16 @@ export function createWorkspaceRegistry({
   if (typeof file !== 'string' || !file.trim()) fail('bad_request', 'Registry-Datei fehlt')
   if (typeof now !== 'function') fail('bad_request', 'now muss eine Funktion sein')
   const projectRoot = realOrResolved(path.resolve(rootDir))
-  const dataRoot = realOrResolved(path.resolve(dataDir || path.join(projectRoot, '.factory', 'data')))
-  const targetRoot = realOrResolved(path.resolve(applyDir || path.join(projectRoot, '.factory', 'targets', 'default')))
-  const defaultRoot = path.resolve(workspaceRoot || path.join(projectRoot, '.factory', 'workspaces', 'default'))
+  const layout = resolveFactoryHome({ root: projectRoot, env })
+  const dataRoot = realOrResolved(path.resolve(dataDir || layout.dataDir))
+  const targetRoot = realOrResolved(path.resolve(applyDir || layout.defaultTargetDir))
+  const defaultRoot = path.resolve(workspaceRoot || layout.defaultWorkspaceDir)
   fs.mkdirSync(defaultRoot, { recursive: true })
   const defaultReal = fs.realpathSync(defaultRoot)
   // Verwaltete Workspaces liegen unter diesem Ordner und werden von der
   // Factory angelegt und entfernt; ohne managedRoot bleibt nur expliziter Pfad.
   const managedPath = managedRoot ? path.resolve(managedRoot) : null
   const managedReal = managedPath ? realOrResolved(managedPath) : null
-
   const fsRoot = path.parse(projectRoot).root
   const protectedRoots = [projectRoot, dataRoot, targetRoot, realOrResolved(os.homedir()), defaultReal]
   if (managedReal) protectedRoots.push(managedReal)

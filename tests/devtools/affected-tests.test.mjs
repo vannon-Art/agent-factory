@@ -7,7 +7,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, includes } from '../helpers/harness.mjs'
-import { affectedPlan } from '../../devtools/tools/affected-tests.mjs'
+import { affectedPlan, manifestScopes, runnerArgsFor } from '../../devtools/tools/affected-tests.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const CLI = path.join(ROOT, 'devtools', 'tools', 'affected-tests.mjs')
@@ -17,6 +17,8 @@ export const required = [
   'devtools.affected.docs_skip',
   'devtools.affected.fallbacks',
   'devtools.affected.direct_test',
+  'devtools.affected.manifest_scopes',
+  'devtools.affected.runner_args',
   'devtools.affected.usage_exit2',
 ]
 
@@ -97,6 +99,40 @@ test('devtools.affected.direct_test', () => {
   } finally {
     fx.cleanup()
   }
+})
+
+test('devtools.affected.manifest_scopes', () => {
+  const fx = fixture()
+  try {
+    const dir = path.join(fx.root, 'tests', 'mutation')
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'demo.json'), JSON.stringify({ mutants: [{ id: 'm', scope: 'core/a.test.mjs' }, { id: 'n', scope: 'tests/core/other.test.mjs' }] }))
+    const parsed = manifestScopes(fx.root, ['tests/mutation/demo.json'])
+    eq(parsed.errors, [])
+    eq(parsed.scopes, ['core/a.test.mjs', 'core/other.test.mjs'])
+    const plan = affectedPlan({ root: fx.root, changed: ['tests/mutation/demo.json'] })
+    eq(plan.mode, 'tests')
+    eq(plan.tests, ['core/a.test.mjs', 'core/other.test.mjs'])
+    includes(plan.reason, 'Mutationsmanifest')
+    fs.writeFileSync(path.join(dir, 'kaputt.json'), '{kaputt')
+    const bad = affectedPlan({ root: fx.root, changed: ['tests/mutation/kaputt.json'] })
+    eq(bad.mode, 'fast-all')
+    includes(bad.reason, 'Manifest')
+    const cache = affectedPlan({ root: fx.root, changed: ['tests/.cache/test-cache.json'] })
+    eq(cache.mode, 'skip')
+  } finally {
+    fx.cleanup()
+  }
+})
+
+test('devtools.affected.runner_args', () => {
+  eq(runnerArgsFor({ mode: 'tests', tests: ['core/a.test.mjs', 'api'] }),
+    ['tests/run.mjs', '--scope', 'core/a.test.mjs', '--scope', 'api'])
+  eq(runnerArgsFor({ mode: 'tests', tests: ['tests/core/a.test.mjs'] }),
+    ['tests/run.mjs', '--scope', 'core/a.test.mjs'])
+  eq(runnerArgsFor({ mode: 'tests', tests: [] }), ['tests/run.mjs', '--tier', 'fast'])
+  eq(runnerArgsFor({ mode: 'fast-all', tests: [] }), ['tests/run.mjs', '--tier', 'fast'])
+  eq(runnerArgsFor({ mode: 'skip', tests: [] }), null)
 })
 
 test('devtools.affected.usage_exit2', () => {

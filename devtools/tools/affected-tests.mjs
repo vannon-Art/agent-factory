@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Betroffene Tests fuer die lokale Schleife: aus Git-Diff und Importgraph.
-// Doku aendert keine Tests; Infrastruktur oder nicht abbildbare Aenderungen
-// fallen konservativ auf die schnelle Linie zurueck. Die volle Linie faehrt CI.
+// Betroffene Tests fuer die lokale Schleife: aus Git-Diff, Importgraph und
+// geaenderten Mutationsmanifesten. Doku/Cache aendert keine Tests;
+// Infrastruktur oder nicht abbildbare Aenderungen fallen konservativ auf die
+// schnelle Linie zurueck. Die volle Linie faehrt CI.
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -12,11 +13,13 @@ import { FAILURE_CODES, formatFailure, sourceFailure } from '../gates/failure-fo
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SOURCE_EXT = new Set(['.mjs', '.js', '.jsx'])
 const INFRA = [
-  /^tests\/test-schema\.json$/, /^tests\/helpers\//, /^tests\/mutation\//,
+  /^tests\/test-schema\.json$/, /^tests\/helpers\//,
   /^devtools\/gates\//, /^devtools\/catalog\//, /^devtools\/tools\//,
+  /^devtools\/test-coverage-exempt\.json$/, /^devtools\/legacy-loc\.json$/,
   /^package(-lock)?\.json$/, /^\.github\//, /^\.node-version$/,
 ]
-const DOC = [/^docs\//, /^\.freebuff\//, /^LICENSE$/, /^THIRD-PARTY\.md$/, /\.md$/i, /\.txt$/i]
+const SKIP = [/^docs\//, /^\.freebuff\//, /^tests\/\.cache\//, /^LICENSE$/, /^THIRD-PARTY\.md$/, /\.md$/i, /\.txt$/i]
+const MANIFEST = /^tests\/mutation\/[^/]+\.json$/
 
 const toPosix = (value) => String(value).replace(/\\/g, '/').replace(/^\.\//, '')
 
@@ -39,14 +42,40 @@ function resolveImport(relative, spec, known) {
   return candidates.find((candidate) => known.has(candidate)) || null
 }
 
+export function manifestScopes(root, rels = []) {
+  const scopes = new Set()
+  const errors = []
+  for (const rel of rels) {
+    try {
+      const data = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'))
+      const list = Array.isArray(data?.mutants) ? data.mutants : []
+      if (list.length === 0) throw new Error('keine Mutanten')
+      for (const entry of list) {
+        const scope = typeof entry?.scope === 'string' ? entry.scope.trim().replace(/^tests\//, '') : ''
+        if (!scope) throw new Error('scope fehlt')
+        scopes.add(scope)
+      }
+    } catch (error) {
+      errors.push(`${rel}: ${error.message}`)
+    }
+  }
+  return { scopes: [...scopes].sort(), errors }
+}
+
 export function affectedPlan({ root, changed }) {
   const changes = [...new Set((changed || []).map(toPosix).filter(Boolean))].sort()
   if (changes.length === 0) return { mode: 'skip', tests: [], reason: 'keine Aenderungen' }
-  if (changes.every((rel) => DOC.some((pattern) => pattern.test(rel)))) {
-    return { mode: 'skip', tests: [], reason: 'nur Doku geaendert' }
+  if (changes.every((rel) => SKIP.some((pattern) => pattern.test(rel)))) {
+    return { mode: 'skip', tests: [], reason: 'nur Doku/Cache geaendert' }
   }
   const infra = changes.filter((rel) => INFRA.some((pattern) => pattern.test(rel)))
   if (infra.length > 0) return { mode: 'fast-all', tests: [], reason: `Infrastruktur geaendert: ${infra.join(', ')}` }
+
+  const manifests = changes.filter((rel) => MANIFEST.test(rel))
+  const manifest = manifestScopes(root, manifests)
+  if (manifest.errors.length > 0) {
+    return { mode: 'fast-all', tests: [], reason: `Manifest nicht lesbar: ${manifest.errors.join(', ')}` }
+  }
 
   const tests = walkTests(root)
   const products = productFiles(root)
@@ -67,9 +96,12 @@ export function affectedPlan({ root, changed }) {
   const unknown = []
   let productChanged = false
   for (const rel of changes) {
-    if (rel.startsWith('tests/') && !rel.includes('/fixtures/')) directTests.add(rel.slice('tests/'.length))
+    if (rel.startsWith('tests/') && rel.endsWith('.test.mjs') && !rel.includes('/fixtures/')) {
+      directTests.add(rel.slice('tests/'.length))
+    }
     if (rel.startsWith('factory/')) productChanged = true
     if (known.has(rel)) seeds.push(rel)
+    else if (MANIFEST.test(rel)) continue
     else if (rel.startsWith('factory/') || rel.startsWith('tests/')) unknown.push(rel)
   }
   const reached = new Set()
@@ -80,13 +112,15 @@ export function affectedPlan({ root, changed }) {
     reached.add(node)
     for (const next of reverse.get(node) || []) if (!reached.has(next)) queue.push(next)
   }
-  const affected = new Set(directTests)
+  const affected = new Set([...directTests, ...manifest.scopes])
   for (const node of reached) {
     if (node.startsWith('tests/') && node.endsWith('.test.mjs')) affected.add(node.slice('tests/'.length))
   }
   if (unknown.length > 0) return { mode: 'fast-all', tests: [], reason: `nicht abbildbar: ${unknown.join(', ')}` }
-  if (affected.size === 0 && productChanged) return { mode: 'fast-all', tests: [], reason: 'Produktdatei ohne Testkante' }
-  return { mode: 'tests', tests: [...affected].sort(), reason: 'Importgraph' }
+  if (affected.size === 0) {
+    return { mode: 'fast-all', tests: [], reason: productChanged ? 'Produktdatei ohne Testkante' : 'keine Testkante' }
+  }
+  return { mode: 'tests', tests: [...affected].sort(), reason: manifest.scopes.length ? 'Importgraph und Mutationsmanifest' : 'Importgraph' }
 }
 
 export function changedFiles(root, baseRef) {
@@ -113,6 +147,15 @@ function parseArgs(argv) {
   return { base, error: '' }
 }
 
+export function runnerArgsFor(plan) {
+  if (!plan || plan.mode === 'skip') return null
+  if (plan.mode === 'fast-all' || !Array.isArray(plan.tests) || plan.tests.length === 0) {
+    return ['tests/run.mjs', '--tier', 'fast']
+  }
+  const scopes = plan.tests.map((rel) => String(rel).replace(/^tests\//, ''))
+  return ['tests/run.mjs', ...scopes.flatMap((scope) => ['--scope', scope])]
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   const parsed = parseArgs(process.argv)
@@ -126,7 +169,7 @@ if (isMain) {
     process.exit(0)
   }
   console.log(`TESTAUSWAHL ${plan.mode} — ${plan.reason}`)
-  const args = plan.mode === 'fast-all' ? ['tests/run.mjs', '--tier', 'fast'] : ['tests/run.mjs', ...plan.tests.flatMap((rel) => ['--scope', `tests/${rel}`])]
+  const args = runnerArgsFor(plan)
   const run = spawnSync(process.execPath, args, { cwd: ROOT, stdio: 'inherit' })
   process.exit(run.status ?? 1)
 }

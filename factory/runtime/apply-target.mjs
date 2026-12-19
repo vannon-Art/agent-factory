@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { RuntimeError } from './errors.mjs'
+import { resolveFactoryHome } from '../core/factory-home.mjs'
 
 export const APPLY_DIR_ENV = 'FACTORY_APPLY_DIR'
 export const DEFAULT_APPLY_DIR = '.factory/targets/default'
@@ -12,9 +13,9 @@ export const DEFAULT_APPLY_DIR = '.factory/targets/default'
 export function resolveApplyDir({ root, env = process.env, applyDir } = {}) {
   const explicit = typeof applyDir === 'string' && applyDir.trim() ? applyDir.trim() : ''
   const configured = explicit || String(env?.[APPLY_DIR_ENV] ?? '').trim()
-  const raw = configured || DEFAULT_APPLY_DIR
   const base = path.resolve(root ?? process.cwd())
-  return path.isAbsolute(raw) ? path.normalize(raw) : path.resolve(base, raw)
+  if (configured) return path.isAbsolute(configured) ? path.normalize(configured) : path.resolve(base, configured)
+  return resolveFactoryHome({ root: base, env }).defaultTargetDir
 }
 
 function inside(base, target) {

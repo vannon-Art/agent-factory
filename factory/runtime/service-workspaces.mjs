@@ -7,10 +7,11 @@ import { assertSeparateTarget, resolveApplyDir, targetLabel } from './apply-targ
 import { resolveFactoryHome } from '../core/factory-home.mjs'
 import { RuntimeError } from './errors.mjs'
 
-export function createWorkspaceGateway({ router, rootDir, env = {}, applyDir } = {}) {
+export function createWorkspaceGateway({ router, rootDir, env = {}, applyDir, layout } = {}) {
   if (!router || typeof router.context !== 'function' || typeof router.list !== 'function') {
     throw new RuntimeError('bad_request', 'Workspace-Router fehlt')
   }
+  const resolvedLayout = layout ?? resolveFactoryHome({ root: rootDir, env })
   const defaultBase = router.context('default')
   const defaultTarget = assertSeparateTarget(
     resolveApplyDir({ root: rootDir, env, applyDir }),
@@ -23,7 +24,7 @@ export function createWorkspaceGateway({ router, rootDir, env = {}, applyDir } =
   function targetFor(ctx) {
     if (!targets.has(ctx.id)) {
       const dir = assertSeparateTarget(
-        path.join(resolveFactoryHome({ root: rootDir, env }).targetsDir, 'workspaces', ctx.id),
+        path.join(resolvedLayout.targetsDir, 'workspaces', ctx.id),
         ctx.root,
       )
       targets.set(ctx.id, { dir, name: targetLabel(rootDir, dir) })
