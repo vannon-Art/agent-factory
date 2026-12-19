@@ -125,21 +125,25 @@ function innerSlots(ids, prevInner) {
   return next
 }
 
-function gridPoint(slot, bottomBusy = false) {
+// Dichte Lagen (>18 Innenknoten) bekommen mehr Zeilenabstand, damit Karten
+// auf der scrollbaren Karte nicht uebereinanderliegen; bis 18 bleibt das
+// feste 1000x620-Raster unveraendert.
+function gridPoint(slot, bottomBusy = false, dense = false) {
+  const cellH = dense ? 124 : GRID.cellH
   const over = slot - GRID_SLOTS
   if (over >= 0) {
     // Slots 16/17 sitzen im Mittelgang unten; ist er belegt, rutscht der Ueberlauf darunter.
-    if (!bottomBusy && over < 2) return { x: CENTER.x, y: CENTER.y + 168 + over * 60 }
+    if (!bottomBusy && over < 2) return { x: CENTER.x, y: dense ? CENTER.y + 310 + over * 124 : CENTER.y + 168 + over * 60 }
     const extra = bottomBusy ? over : over - 2
     return {
       x: Math.round(CENTER.x + ((extra % GRID.cols) - (GRID.cols - 1) / 2) * GRID.cellW),
-      y: STAGE_VIEW.height + 40 + Math.floor(extra / GRID.cols) * 60,
+      y: STAGE_VIEW.height + 40 + Math.floor(extra / GRID.cols) * (dense ? 124 : 60),
     }
   }
   const cell = GRID_ORDER[slot]
   const col = cell % GRID.cols
   const row = Math.floor(cell / GRID.cols)
-  return { x: Math.round(CENTER.x + (col - (GRID.cols - 1) / 2) * GRID.cellW), y: Math.round(CENTER.y + (row - (GRID.rows - 1) / 2) * GRID.cellH) }
+  return { x: Math.round(CENTER.x + (col - (GRID.cols - 1) / 2) * GRID.cellW), y: Math.round(CENTER.y + (row - (GRID.rows - 1) / 2) * cellH) }
 }
 
 // Feste Slots: Rollen auf dem Ring, Innenknoten im Raster/ueberlauf; die Flaeche
@@ -149,6 +153,7 @@ export function buildStageLayout(graph, { baseRoles = [], slots = {} } = {}) {
   const width = STAGE_VIEW.width
   const roles = sortedRoles(view.nodes, Array.isArray(baseRoles) ? baseRoles : [])
   const inner = view.nodes.filter((node) => node.type !== 'role')
+  const dense = inner.length > 18
   const prevRoles = slots && typeof slots.roles === 'object' ? slots.roles : {}
   const prevInner = slots && typeof slots.inner === 'object' ? slots.inner : {}
   const { slots: roleSlots, angleOf } = roleAngles(roles, prevRoles)
@@ -167,7 +172,7 @@ export function buildStageLayout(graph, { baseRoles = [], slots = {} } = {}) {
   let maxInnerY = 0
   inner.forEach((node, index) => {
     const slot = innerMap[node.id]
-    const point = gridPoint(slot, bottomBusy)
+    const point = gridPoint(slot, bottomBusy, dense)
     maxInnerY = Math.max(maxInnerY, point.y)
     nodes.push({ ...node, x: point.x, y: point.y, ring: 'grid', index })
   })

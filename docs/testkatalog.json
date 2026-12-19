@@ -8,9 +8,9 @@
     "mutants": 836,
     "scopes": 84,
     "productFiles": 163,
-    "productLines": 22163,
+    "productLines": 22180,
     "toolFiles": 163,
-    "toolLines": 29889,
+    "toolLines": 29891,
     "legacyFiles": 0,
     "reachable": 114,
     "exempt": 49

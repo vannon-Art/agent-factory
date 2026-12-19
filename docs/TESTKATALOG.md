@@ -12,7 +12,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 - Mutanten: 836
 - Mutations-Scopes: 84
 - Produktdateien: 163 (erreichbar: 114, ausgenommen: 49)
-- Produktzeilen: 22163; Werkzeug-/Testdateien: 163 mit 29889 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 22180; Werkzeug-/Testdateien: 163 mit 29891 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 

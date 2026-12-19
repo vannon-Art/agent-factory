@@ -122,8 +122,8 @@
     {
       "id": "ui.graph.layout_role_column_wrong",
       "file": "factory/app/client/graph.mjs",
-      "find": "const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 2, deliverable: 2 })",
-      "replace": "const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 1, deliverable: 2 })",
+      "find": "const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 2, deliverable: 2, mob: 2 })",
+      "replace": "const NODE_COLUMN = Object.freeze({ mission: 0, thread: 0, job: 1, role: 1, deliverable: 2, mob: 2 })",
       "scope": "ui/graph.test.mjs"
     },
     {

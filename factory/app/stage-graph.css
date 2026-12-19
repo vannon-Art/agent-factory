@@ -283,3 +283,15 @@
 .stage-edge-job_mob { --edge-color: #ff6961; }
 .stage-graph-detail[data-node-type="mob"] { --node-color: rgba(255, 105, 97, 0.8); }
 .stage-graph-glyph { color: var(--node-color, var(--paper)); font-size: 1.05em; line-height: 1; }
+
+/* Dichte Ebenen (viele Jobs/Gegner) werden zur scrollbaren Karte: 1000 px
+   Mindestbreite statt zusammengequetschter 498 px, damit Karten und Labels
+   nicht uebereinanderliegen. Die Standardansicht (nur Figuren) bleibt ruhig. */
+@media (min-width: 901px) {
+  .stage-graph.is-dense { min-width: 1000px; }
+  .stage-graph.is-dense .stage-graph-pan {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+    border: 1px dashed rgba(220, 255, 74, 0.45); color: var(--signal);
+    font: 600 10px/1.3 var(--mono);
+  }
+}

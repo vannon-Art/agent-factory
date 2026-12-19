@@ -164,8 +164,8 @@
     {
       "id": "f2.ui.assets.fx_files_missing_scanlines",
       "file": "factory/app/assetMap.mjs",
-      "find": "const FX_FILES = Object.freeze(['fx-sparks', 'rain-heavy', 'fog-vignette', 'scanlines'])",
-      "replace": "const FX_FILES = Object.freeze(['fx-sparks', 'rain-heavy', 'fog-vignette'])",
+      "find": "  'fx-sparks', 'rain-heavy', 'fog-vignette', 'scanlines',\n  'fx-shards', 'fx-bolt', 'fx-bloom', 'fx-smoke', 'fx-rune', 'fx-crown',\n  'fx-ember', 'fx-frost', 'fx-ward',\n])",
+      "replace": "  'fx-sparks', 'rain-heavy', 'fog-vignette',\n  'fx-shards', 'fx-bolt', 'fx-bloom', 'fx-smoke', 'fx-rune', 'fx-crown',\n  'fx-ember', 'fx-frost', 'fx-ward',\n])",
       "scope": "ui/assets.test.mjs"
     }
   ]

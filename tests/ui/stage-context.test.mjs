@@ -78,6 +78,8 @@ test('ui.stage_context.layer_filter_hides_non_matching', () => {
   const source = read('factory/app/StageGraph.jsx')
   includes(source, 'stageFilterGraph(graph, layer)')
   includes(source, "useState('role')")
+  includes(source, 'is-dense')
+  includes(read('factory/app/stage-graph.css'), '.stage-graph.is-dense')
 })
 
 test('ui.stage_context.edge_visible_if_endpoint_matches', () => {

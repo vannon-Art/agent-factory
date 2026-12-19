@@ -56,7 +56,7 @@ export function StageGraph({
   return (
     <div className="stage-graph-scroll">
       <section
-        className={`stage-graph${glActive ? ' has-webgl' : ''}${ambientOn ? ' has-ambient' : ''}`}
+        className={`stage-graph${glActive ? ' has-webgl' : ''}${ambientOn ? ' has-ambient' : ''}${detailNodes.length > 6 ? ' is-dense' : ''}`}
         data-testid="stage-graph"
         data-nodes={layout.counts.nodes}
         data-edges={layout.counts.edges}
