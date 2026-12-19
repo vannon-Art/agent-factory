@@ -38,8 +38,8 @@
     {
       "id": "runtime.repair.chain_generation_reset",
       "file": "factory/runtime/repair-plan.mjs",
-      "find": "      replacesJobId: stored.id, generation: nextGeneration, now: now(),\n    })\n    ctx.eventLog.append({\n      type: 'job.assigned', jobId: created.id,\n      payload: { state: 'queued', repair: true, round: decision.round",
-      "replace": "      replacesJobId: stored.id, generation: 1, now: now(),\n    })\n    ctx.eventLog.append({\n      type: 'job.assigned', jobId: created.id,\n      payload: { state: 'queued', repair: true, round: decision.round",
+      "find": "      id: newJobId(), role: 'editor',\n      goal: repairGoalText({ gateJob: stored, failures: decision.failures, round: decision.round, limit: decision.limit }),\n      replacesJobId: stored.id, generation: nextGeneration, now: now(),",
+      "replace": "      id: newJobId(), role: 'editor',\n      goal: repairGoalText({ gateJob: stored, failures: decision.failures, round: decision.round, limit: decision.limit }),\n      replacesJobId: stored.id, generation: 1, now: now(),",
       "scope": "runtime/repair-loop.test.mjs"
     },
     {
@@ -66,7 +66,7 @@
     {
       "id": "runtime.repair.chat_loop_single_round",
       "file": "factory/runtime/chat-service.mjs",
-      "find": "      for (let round = 0; round < 6; round += 1) {",
+      "find": "      for (let round = 0; round < 12; round += 1) {",
       "replace": "      for (let round = 0; round < 1; round += 1) {",
       "scope": "runtime/repair-chat.test.mjs"
     },
@@ -90,6 +90,27 @@
       "find": "      pending = used >= 0 ? pending.slice(used + 1) : []",
       "replace": "      pending = []",
       "scope": "runtime/provider-pool.test.mjs"
+    },
+    {
+      "id": "runtime.repair.review_repair_off",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "    const block = reviewBlockOf(job)",
+      "replace": "    const block = null",
+      "scope": "runtime/repair-review.test.mjs"
+    },
+    {
+      "id": "runtime.repair.review_budget_off",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "    if (rounds >= REVIEW_LIMIT) return { action: 'stop', reason: 'repair_budget_exceeded', rounds, limit: REVIEW_LIMIT }",
+      "replace": "    if (false) return { action: 'stop', reason: 'repair_budget_exceeded', rounds, limit: REVIEW_LIMIT }",
+      "scope": "runtime/repair-review.test.mjs"
+    },
+    {
+      "id": "runtime.repair.chat_continuation_off",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "        const nextJob = repair.job || (repair.handled ? null : nextRepairStep({ ctx, job: finishedChild, newJobId: nextJobId, now: clock }))",
+      "replace": "        const nextJob = repair.job || null",
+      "scope": "runtime/repair-chat.test.mjs"
     }
   ]
 }

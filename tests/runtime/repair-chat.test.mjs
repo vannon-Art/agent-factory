@@ -17,6 +17,7 @@ import { TEST_PROVIDER, contract, scriptedLlm, testKeys, toolCall } from './fake
 export const required = [
   'runtime.repair.chat_delegation_repairs_gate',
   'runtime.repair.chat_delegation_repair_bounded',
+  'runtime.repair.chat_repair_continuation',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -159,5 +160,37 @@ test('runtime.repair.chat_delegation_repair_bounded', async () => {
     eq(messages.length, 7)
     eq(messages.slice(2).map((entry) => entry.jobId), children.map((job) => job.id))
     eq(h.runtime.store.listJobs().length, 6)
+  } finally { h.cleanup() }
+})
+
+test('runtime.repair.chat_repair_continuation', async () => {
+  const h = makeEnv({ replies: [
+    reply(orchestration()),
+    toolCall('run_check', { path: 'tests/cli-test.mjs' }, 'c1'),
+    reply(gateBlocked()),
+    { content: 'Ich habe die Datei angesehen, aber keinen Vertrag geliefert.' },
+    toolCall('write_file', { path: 'tests/cli-test.mjs', content: PASSING_TEST }, 'c2'),
+    reply(editorRepair()),
+    toolCall('run_check', { path: 'tests/cli-test.mjs' }, 'c3'),
+    reply(gatePassed()),
+  ] })
+  try {
+    const thread = h.runtime.createThread({ role: 'orchestrator', title: 'Testbelege' })
+    const result = await h.runtime.postMessage({ threadId: thread.id, text: 'Liefere die Testprotokolle.' })
+    eq(result.job.state, 'complete')
+    const children = result.delegatedJobs
+    eq(children.map((job) => job.role), ['gate', 'editor', 'editor', 'gate'])
+    eq(children.map((job) => job.state), ['blocked', 'failed', 'complete', 'complete'])
+    eq(children[1].goal, children[2].goal, 'Fortsetzung wiederholt denselben Reparaturauftrag')
+    includes(children[2].goal, REPAIR_MARKER)
+    includes(children[3].goal, RECHECK_MARKER)
+    eq(children[3].result.testProtocols[0].ok, true)
+    const retryEvent = h.eventLog.list().find((event) => event.type === 'job.assigned' && event.jobId === children[2].id)
+    eq(retryEvent.payload.retry, true)
+    eq(retryEvent.payload.replacesJobId, children[1].id)
+    const messages = h.store.listMessages(thread.id)
+    eq(messages.map((entry) => entry.role), ['user', 'orchestrator', 'gate', 'editor', 'editor', 'gate'])
+    eq(h.llm.calls.length, 8)
+    eq(fs.readFileSync(path.join(h.dir, 'tests/cli-test.mjs'), 'utf8'), PASSING_TEST)
   } finally { h.cleanup() }
 })

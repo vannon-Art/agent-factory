@@ -1,0 +1,39 @@
+{
+  "mutants": [
+    {
+      "id": "ui.battle.defeat_detection_off",
+      "file": "factory/app/client/battle.mjs",
+      "find": "      status: winner ? 'defeated' : 'active',",
+      "replace": "      status: 'active',",
+      "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.spawns_ignore_events",
+      "file": "factory/app/client/battle.mjs",
+      "find": "    if (!type.endsWith('.failed')) continue",
+      "replace": "    if (true) continue",
+      "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.fx_shader_from_event_only",
+      "file": "factory/app/client/fx-pool.mjs",
+      "find": "  const shader = skillSig?.shader || eventShader",
+      "replace": "  const shader = eventShader",
+      "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.mob_delivery_signal_removed",
+      "file": "factory/app/client/mob-pool.mjs",
+      "find": "signal: /delivery_failed|lieferung konnte nicht|apply_target_invalid|patch.*fehlgeschlagen/i",
+      "replace": "signal: /__niemals__/i",
+      "scope": "ui/battle.test.mjs"
+    },
+    {
+      "id": "ui.battle.hud_not_wired",
+      "file": "factory/app/GameStage.jsx",
+      "find": "      <BattleHud jobs={jobs} events={events} />",
+      "replace": "      {null}",
+      "scope": "ui/battle.test.mjs"
+    }
+  ]
+}

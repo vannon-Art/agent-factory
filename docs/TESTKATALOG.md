@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 119
-- Faelle: 1153
-- Pflichtfaelle: 1129
-- Mutationsmanifeste: 56
-- Mutanten: 850
-- Mutations-Scopes: 88
-- Produktdateien: 166 (erreichbar: 116, ausgenommen: 50)
-- Produktzeilen: 22404; Werkzeug-/Testdateien: 165 mit 30486 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 121
+- Faelle: 1163
+- Pflichtfaelle: 1139
+- Mutationsmanifeste: 57
+- Mutanten: 858
+- Mutations-Scopes: 90
+- Produktdateien: 168 (erreichbar: 117, ausgenommen: 51)
+- Produktzeilen: 22726; Werkzeug-/Testdateien: 167 mit 30795 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -83,8 +83,9 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/provider-models.test.mjs | fast | 5 | 5 |
 | runtime/provider-pool.test.mjs | fast | 15 | 15 |
 | runtime/providers.test.mjs | fast | 21 | 21 |
-| runtime/repair-chat.test.mjs | fast | 2 | 2 |
+| runtime/repair-chat.test.mjs | fast | 3 | 3 |
 | runtime/repair-loop.test.mjs | fast | 7 | 7 |
+| runtime/repair-review.test.mjs | fast | 4 | 4 |
 | runtime/roles.test.mjs | fast | 9 | 9 |
 | runtime/service-workspaces.test.mjs | hard | 11 | 11 |
 | runtime/service.test.mjs | hard | 14 | 14 |
@@ -107,6 +108,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | skills/select.test.mjs | fast | 10 | 10 |
 | ui/api.test.mjs | fast | 18 | 18 |
 | ui/assets.test.mjs | fast | 9 | 9 |
+| ui/battle.test.mjs | fast | 5 | 5 |
 | ui/cast.test.mjs | fast | 4 | 4 |
 | ui/chat-followups.test.mjs | fast | 7 | 7 |
 | ui/chat-trace.test.mjs | fast | 9 | 9 |
@@ -164,7 +166,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | missions.json | 20 | api/missions.test.mjs, runtime/missions.test.mjs, runtime/store.test.mjs | factory/api/missions.mjs, factory/api/routes.mjs, factory/runtime/missions.mjs, factory/runtime/store.mjs |
 | prompt-budget.json | 3 | evolution/prompt-budget.test.mjs | factory/evolution/prompt-budget.mjs |
 | provider-models.json | 8 | runtime/provider-models.test.mjs | factory/providers/index.json |
-| repair-loop.json | 13 | runtime/delegation-hardening.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-chat.test.mjs, runtime/repair-loop.test.mjs | factory/runtime/chat-service.mjs, factory/runtime/orchestrator.mjs, factory/runtime/repair-plan.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
+| repair-loop.json | 16 | runtime/delegation-hardening.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-chat.test.mjs, runtime/repair-loop.test.mjs, runtime/repair-review.test.mjs | factory/runtime/chat-service.mjs, factory/runtime/orchestrator.mjs, factory/runtime/repair-plan.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | runner.json | 7 | meta | tests/helpers/runner-options.mjs, tests/helpers/runner-pool.mjs, tests/run.mjs |
 | runtime.json | 110 | api/apply-target.test.mjs, runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat.test.mjs, runtime/key-failover.test.mjs, runtime/service-workspaces.test.mjs, runtime/service.test.mjs, runtime/store-schema.test.mjs, runtime/store.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/contract-extract.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/providers.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
 | skills.json | 24 | skills, skills/progression.test.mjs | factory/skill/adversarial-review.md, factory/skill/output-contract.md, factory/skill/unified-diff.md, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/model.mjs, factory/skills/progression.mjs, factory/skills/run.mjs, factory/skills/select.mjs |
@@ -172,6 +174,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | testline.json | 42 | devtools/affected-tests.test.mjs, devtools/failure-index.test.mjs, devtools/gates.test.mjs, devtools/test-cache.test.mjs, devtools/test-catalog.test.mjs | .github/workflows/ci.yml, devtools/catalog/catalog-gate.mjs, devtools/gates/error-index.mjs, devtools/gates/failure-format.mjs, devtools/tools/affected-tests.mjs, devtools/tools/merge-test-cache.mjs, package.json, tests/helpers/test-cache.mjs, tests/run.mjs |
 | threads.json | 20 | api/threads.test.mjs | factory/api/routes.mjs, factory/api/threads.mjs |
 | ui-assets.json | 24 | ui/assets.test.mjs | factory/app/assetMap.mjs |
+| ui-battle.json | 5 | ui/battle.test.mjs | factory/app/GameStage.jsx, factory/app/client/battle.mjs, factory/app/client/fx-pool.mjs, factory/app/client/mob-pool.mjs |
 | ui-chat-trace.json | 10 | ui/chat-trace.test.mjs | factory/app/client/leitstand.mjs |
 | ui-effort.json | 12 | ui/effort.test.mjs | factory/app/client/api.mjs, factory/app/client/effort.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs |
 | ui-evolution.json | 13 | ui/evolution.test.mjs | factory/app/client/evolution.mjs |
@@ -205,6 +208,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 |---|---|---|
 | factory/api/main.mjs | Prozess-Einstieg des Daemons; Module werden direkt getestet. | runtime |
 | factory/app/App.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/BattleHud.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatEffort.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatFollowUps.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |

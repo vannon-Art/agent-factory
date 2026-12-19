@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 119,
-    "cases": 1153,
-    "required": 1129,
-    "manifests": 56,
-    "mutants": 850,
-    "scopes": 88,
-    "productFiles": 166,
-    "productLines": 22404,
-    "toolFiles": 165,
-    "toolLines": 30486,
+    "testFiles": 121,
+    "cases": 1163,
+    "required": 1139,
+    "manifests": 57,
+    "mutants": 858,
+    "scopes": 90,
+    "productFiles": 168,
+    "productLines": 22726,
+    "toolFiles": 167,
+    "toolLines": 30795,
     "legacyFiles": 0,
-    "reachable": 116,
-    "exempt": 50
+    "reachable": 117,
+    "exempt": 51
   },
   "tests": [
     {
@@ -1950,11 +1950,13 @@
       "tier": "fast",
       "required": [
         "runtime.repair.chat_delegation_repair_bounded",
-        "runtime.repair.chat_delegation_repairs_gate"
+        "runtime.repair.chat_delegation_repairs_gate",
+        "runtime.repair.chat_repair_continuation"
       ],
       "cases": [
         "runtime.repair.chat_delegation_repair_bounded",
-        "runtime.repair.chat_delegation_repairs_gate"
+        "runtime.repair.chat_delegation_repairs_gate",
+        "runtime.repair.chat_repair_continuation"
       ],
       "meta": null
     },
@@ -1979,6 +1981,24 @@
         "runtime.repair.no_repair_without_failed_protocol",
         "runtime.repair.recheck_green_ends_chain",
         "runtime.repair.repair_budget_exhausted_stops"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/repair-review.test.mjs",
+      "scope": "runtime/repair-review.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.repair.review_block_queues_repair",
+        "runtime.repair.review_budget_stops",
+        "runtime.repair.review_repair_rechecks_and_continues",
+        "runtime.repair.review_without_findings_does_not_repair"
+      ],
+      "cases": [
+        "runtime.repair.review_block_queues_repair",
+        "runtime.repair.review_budget_stops",
+        "runtime.repair.review_repair_rechecks_and_continues",
+        "runtime.repair.review_without_findings_does_not_repair"
       ],
       "meta": null
     },
@@ -2675,6 +2695,26 @@
         "ui.assets.rooms_props_fx_fonts_exist",
         "ui.assets.situation_clock_and_storm",
         "ui.assets.visual_state_mapping"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/battle.test.mjs",
+      "scope": "ui/battle.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.battle.error_archetypes_cover_delivery_and_budget",
+        "ui.battle.fx_shader_lens_emergent",
+        "ui.battle.jobs_become_rounds_and_defeats",
+        "ui.battle.spawns_from_failed_events",
+        "ui.battle.ui_wiring"
+      ],
+      "cases": [
+        "ui.battle.error_archetypes_cover_delivery_and_budget",
+        "ui.battle.fx_shader_lens_emergent",
+        "ui.battle.jobs_become_rounds_and_defeats",
+        "ui.battle.spawns_from_failed_events",
+        "ui.battle.ui_wiring"
       ],
       "meta": null
     },
@@ -3778,12 +3818,13 @@
     },
     {
       "manifest": "repair-loop.json",
-      "mutants": 13,
+      "mutants": 16,
       "scopes": [
         "runtime/delegation-hardening.test.mjs",
         "runtime/provider-pool.test.mjs",
         "runtime/repair-chat.test.mjs",
-        "runtime/repair-loop.test.mjs"
+        "runtime/repair-loop.test.mjs",
+        "runtime/repair-review.test.mjs"
       ],
       "targets": [
         "factory/runtime/chat-service.mjs",
@@ -3912,6 +3953,19 @@
       ],
       "targets": [
         "factory/app/assetMap.mjs"
+      ]
+    },
+    {
+      "manifest": "ui-battle.json",
+      "mutants": 5,
+      "scopes": [
+        "ui/battle.test.mjs"
+      ],
+      "targets": [
+        "factory/app/GameStage.jsx",
+        "factory/app/client/battle.mjs",
+        "factory/app/client/fx-pool.mjs",
+        "factory/app/client/mob-pool.mjs"
       ]
     },
     {
@@ -4332,6 +4386,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/BattleHud.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/ChatEffort.jsx",
       "reachable": false,
       "exempt": true,
@@ -4543,6 +4604,13 @@
     },
     {
       "file": "factory/app/client/api.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/battle.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

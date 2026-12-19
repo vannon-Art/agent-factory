@@ -23,6 +23,8 @@ export const MOB_ARCHETYPES = Object.freeze([
   Object.freeze({ id: 'test', name: 'Pruefstein', glyph: '✷', tone: 'warn', signal: /assertion|expected .* received|test.*failed|tests? fehlgeschlagen/i }),
   Object.freeze({ id: 'key', name: 'Schlossgeist', glyph: '⚿', tone: 'bad', signal: /no_key|key_rejected|unauthorized/i }),
   Object.freeze({ id: 'role', name: 'Namenloser', glyph: '◌', tone: 'warn', signal: /unknown_role|unbekannte rolle/i }),
+  Object.freeze({ id: 'delivery', name: 'Lieferschein-Gespenst', glyph: '✉', tone: 'warn', signal: /delivery_failed|lieferung konnte nicht|apply_target_invalid|patch.*fehlgeschlagen/i }),
+  Object.freeze({ id: 'budget', name: 'Sanduhr-Koloss', glyph: '⏱', tone: 'warn', signal: /budget|step_budget|repair_budget|erschoepft|limit erreicht/i }),
 ])
 
 // Fallback, wenn ein Lauf gescheitert ist, aber kein bekanntes Signal traegt.

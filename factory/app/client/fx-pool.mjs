@@ -26,6 +26,13 @@ export const FX_BLOCKS = Object.freeze([
 
 export const FX_MUTATORS = Object.freeze(['shimmer', 'drift', 'pulse', 'tilt', 'flicker', 'orbit', 'crack', 'bloom'])
 export const FX_ANIMATIONS = Object.freeze(['slip-in', 'pop', 'dash', 'wave', 'shatter'])
+export const FX_SHADERS = Object.freeze(['scanline', 'chroma', 'frost', 'heat', 'noir', 'bloomline'])
+export const FX_LENSES = Object.freeze(['prism', 'vignette', 'halo', 'fisheye', 'split', 'soft'])
+const pickFrom = (allowed, seed, shift = 0) => allowed[(Math.floor((seed >>> 0) / (shift || 1))) % allowed.length ] || ''
+const cleanPick = (value, allowed) => {
+  const raw = clean(value).toLowerCase()
+  return allowed.includes(raw) ? raw : ''
+}
 
 const BLOCK_BY_ID = new Map(FX_BLOCKS.map((block) => [block.id, block]))
 
@@ -80,8 +87,10 @@ export function normalizeFx(input) {
   const blocks = uniqueSorted(raw.blocks, FX_BLOCKS.map((block) => block.id))
   const mutators = uniqueSorted(raw.mutators, FX_MUTATORS, 3)
   const animation = FX_ANIMATIONS.includes(clean(raw.animation).toLowerCase()) ? clean(raw.animation).toLowerCase() : 'pop'
-  const seed = Number.isInteger(raw.seed) && raw.seed >= 0 ? raw.seed : fxSeed(`${tone}|${blocks.join(',')}|${mutators.join(',')}`)
-  return { tone, blocks, mutators, animation, seed }
+  const shader = cleanPick(raw.shader, FX_SHADERS)
+  const lens = cleanPick(raw.lens, FX_LENSES)
+  const seed = Number.isInteger(raw.seed) && raw.seed >= 0 ? raw.seed : fxSeed(`${tone}|${blocks.join(',')}|${mutators.join(',')}|${shader}|${lens}`)
+  return { tone, blocks, mutators, animation, shader, lens, seed }
 }
 
 // Deterministischer Shuffler: gleicher Seed -> gleiche Reihenfolge.
@@ -121,9 +130,19 @@ export function composeFx({ eventType = '', skillId = '', seed = null, tone = ''
   if (skillSig?.blocks?.length) blocks.push(skillSig.blocks[0])
   const seedValue = Number.isInteger(seed) && seed >= 0 ? seed : fxSeed(`${type}|${skill}`)
   const baseTone = FX_TONES.includes(clean(tone)) ? clean(tone) : (TONE_BY_EVENT[type] || skillSig?.tone || 'info')
-  const mutators = pickMutators(fxSeed(`${seedValue}|${skill}`), skill ? 2 : 1)
+  const combo = Boolean(eventBlock && skillSig)
+  // Emergenz: Ereignis und Skill steuern unterschiedliche Schichten (Shader vom
+  // Skill, Linse vom Ereignis) und mischen ihre Mutatoren zu einem neuen Look.
+  const eventMutators = eventBlock ? pickMutators(fxSeed(`mut:${type}`), 1) : []
+  const extra = combo ? pickMutators(fxSeed(`combo:${type}|${skill}|${seedValue}`), 1) : []
+  const mutators = [...eventMutators, ...(skillSig?.mutators || []), ...extra]
+  if (mutators.length === 0) mutators.push(...pickMutators(fxSeed(`${seedValue}|${skill}`), 1))
+  const eventShader = eventBlock ? cleanPick(FX_SHADERS[fxSeed(`shader:${type}`) % FX_SHADERS.length], FX_SHADERS) : ''
+  const eventLens = eventBlock ? cleanPick(FX_LENSES[fxSeed(`lens:${type}`) % FX_LENSES.length], FX_LENSES) : ''
+  const shader = skillSig?.shader || eventShader
+  const lens = combo ? (eventLens || skillSig?.lens) : (skillSig?.lens || eventLens)
   const animation = shuffleAnimations(fxSeed(`${type}|${skill}|${seedValue}`))[0] || 'pop'
-  return normalizeFx({ tone: baseTone, blocks, mutators, animation, seed: seedValue })
+  return normalizeFx({ tone: baseTone, blocks, mutators, animation, shader, lens, seed: seedValue })
 }
 
 // FX fuer ein echtes Ereignis: nutzt Typ, Sequenz und (falls vorhanden) die
@@ -147,7 +166,9 @@ export function skillFxSignature(skillId) {
   const block = FX_BLOCKS[seed % FX_BLOCKS.length].id
   const mutators = pickMutators(seed, 2)
   const animation = shuffleAnimations(seed)[0] || 'pop'
-  return normalizeFx({ tone, blocks: [block], mutators, animation, seed })
+  const shader = pickFrom(FX_SHADERS, seed, 7)
+  const lens = pickFrom(FX_LENSES, seed, 13)
+  return normalizeFx({ tone, blocks: [block], mutators, animation, shader, lens, seed })
 }
 
 export function blockTone(blockId) {

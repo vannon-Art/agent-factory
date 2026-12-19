@@ -7,7 +7,7 @@ import { RuntimeError } from './errors.mjs'
 import { listRoles, loadRolePrompt, runTurn } from './turn.mjs'
 import { saveContractSnapshot } from './contract-snapshots.mjs'
 import { decorateDelegationGoal, delegationAllowed, jobDigest, planDelegation } from './orchestrator.mjs'
-import { applyRepair } from './repair-plan.mjs'
+import { applyRepair, nextRepairStep } from './repair-plan.mjs'
 import {
   HISTORY_LIMIT,
   appendThreadMessage,
@@ -205,10 +205,11 @@ export function createChatService({
       if (!finishedChild) continue
       done.push(finishedChild)
       prior = `${prior}${jobDigest(finishedChild)}\n`.slice(-1800)
-      for (let round = 0; round < 6; round += 1) {
+      for (let round = 0; round < 12; round += 1) {
         const repair = applyRepair({ ctx, job: finishedChild, newJobId: nextJobId, now: clock })
-        if (!repair.handled || !repair.job) break
-        const next = await runInlineChild(ctx, thread, repair.job.id)
+        const nextJob = repair.job || (repair.handled ? null : nextRepairStep({ ctx, job: finishedChild, newJobId: nextJobId, now: clock }))
+        if (!nextJob) break
+        const next = await runInlineChild(ctx, thread, nextJob.id)
         if (!next) break
         done.push(next)
         prior = `${prior}${jobDigest(next)}\n`.slice(-1800)

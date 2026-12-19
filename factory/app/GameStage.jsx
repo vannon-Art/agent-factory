@@ -17,6 +17,7 @@ import { storyBeatFor } from './client/game-story.mjs'
 import { fxForEvent, fxAssetForEvent } from './client/fx-pool.mjs'
 import { activeMobs, groupMobs } from './client/mob-pool.mjs'
 import { soundForEvent, mobSoundPlan } from './client/sound-pool.mjs'
+import BattleHud from './BattleHud.jsx'
 
 // Spielbuehne: Raum, Requisiten und der Buehnen-Graph kommen aus echten Assets
 // und echten Projektionen; jeder Zustand stammt aus echten Jobs, jede
@@ -277,6 +278,7 @@ export function GameStage({
         </div>
       ) : null}
 
+      <BattleHud jobs={jobs} events={events} />
       <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory}
         events={events} lastEvent={lastEvent} lastSeq={lastSeq} workspaceId={workspaceId}
         selectedNodeId={selectedNodeId} onSelectNode={onSelectNode} />

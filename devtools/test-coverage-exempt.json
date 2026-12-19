@@ -1,7 +1,15 @@
 {
   "schema": "factory.test-coverage-exempt.v1",
   "exempt": {
+    "factory/api/main.mjs": {
+      "reason": "Prozess-Einstieg des Daemons; Module werden direkt getestet.",
+      "owner": "runtime"
+    },
     "factory/app/App.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/BattleHud.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
@@ -29,15 +37,19 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
-    "factory/app/HubView.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
     "factory/app/GameHud.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
     "factory/app/GameStage.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/HubView.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/InspectorDrawer.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
@@ -53,7 +65,15 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/RootCauseCard.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/SideRail.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/StageColumn.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
@@ -62,18 +82,6 @@
       "owner": "ui"
     },
     "factory/app/StageDetailSpuren.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/StageColumn.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/StageSubpanels.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/StageTooltip.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
@@ -89,6 +97,14 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/StageSubpanels.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/StageTooltip.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/TopBar.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
@@ -101,22 +117,6 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
-    "factory/app/views.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/main.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/client/use-workspace-admin.mjs": {
-      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
-      "owner": "ui"
-    },
-    "factory/app/useStageDirector.js": {
-      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
-      "owner": "ui"
-    },
     "factory/app/chat-rail.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
@@ -125,23 +125,15 @@
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
+    "factory/app/client/use-workspace-admin.mjs": {
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
     "factory/app/deck.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
-    "factory/app/story.css": {
-      "reason": "Stylesheet fuer Spiel-HUD und Arbeit-zeigen-Schranke; visuelle Abnahme im Browser.",
-      "owner": "ui"
-    },
-    "factory/app/stage-deck.css": {
-      "reason": "Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser.",
-      "owner": "ui"
-    },
     "factory/app/evolution.css": {
-      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
-      "owner": "ui"
-    },
-    "factory/app/hub.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
@@ -149,16 +141,40 @@
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
+    "factory/app/hub.css": {
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/inspector.css": {
+      "reason": "Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/main.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/mobile.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/stage-deck.css": {
+      "reason": "Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     "factory/app/stage-detail.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
+    "factory/app/stage-graph-motion.css": {
+      "reason": "Stylesheet fuer Graph-Zoom und Ebenen-Eingangsanimation; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
     "factory/app/stage-graph.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/story.css": {
+      "reason": "Stylesheet fuer Spiel-HUD und Arbeit-zeigen-Schranke; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     "factory/app/style.css": {
@@ -169,13 +185,17 @@
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
+    "factory/app/useStageDirector.js": {
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
+    "factory/app/views.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/workspace-manager.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
-    },
-    "factory/api/main.mjs": {
-      "reason": "Prozess-Einstieg des Daemons; Module werden direkt getestet.",
-      "owner": "runtime"
     },
     "factory/events/index.mjs": {
       "reason": "Barrel-Export; Tests importieren die Module direkt.",
@@ -184,22 +204,6 @@
     "factory/runtime/index.mjs": {
       "reason": "Barrel-Export; Tests importieren die Module direkt.",
       "owner": "runtime"
-    },
-    "factory/app/RootCauseCard.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/InspectorDrawer.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/inspector.css": {
-      "reason": "Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser.",
-      "owner": "ui"
-    },
-    "factory/app/stage-graph-motion.css": {
-      "reason": "Stylesheet fuer Graph-Zoom und Ebenen-Eingangsanimation; visuelle Abnahme im Browser.",
-      "owner": "ui"
     }
   }
 }
