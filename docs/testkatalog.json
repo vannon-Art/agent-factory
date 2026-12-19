@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 109,
-    "cases": 1086,
-    "required": 1062,
+    "cases": 1089,
+    "required": 1065,
     "manifests": 50,
     "mutants": 809,
     "scopes": 79,
     "productFiles": 146,
-    "productLines": 20085,
+    "productLines": 20112,
     "toolFiles": 155,
-    "toolLines": 28154,
+    "toolLines": 28256,
     "legacyFiles": 0,
     "reachable": 103,
     "exempt": 43
@@ -146,6 +146,7 @@
       "tier": "fast",
       "required": [
         "api.evolution.auth_wall",
+        "api.evolution.chat_schedules_routine_drain",
         "api.evolution.disabled_runtime",
         "api.evolution.get_snapshot",
         "api.evolution.put_model_persists",
@@ -154,6 +155,7 @@
       ],
       "cases": [
         "api.evolution.auth_wall",
+        "api.evolution.chat_schedules_routine_drain",
         "api.evolution.disabled_runtime",
         "api.evolution.get_snapshot",
         "api.evolution.put_model_persists",
@@ -1414,6 +1416,7 @@
         "runtime.evidence.failing_test_protocol_captured",
         "runtime.evidence.gate_captures_real_test_protocols",
         "runtime.evidence.gate_claims_without_protocol_warned",
+        "runtime.evidence.thread_delegates_gate",
         "runtime.evidence.whitelist_defaults",
         "runtime.evidence.whitelist_denial_escalates"
       ],
@@ -1423,6 +1426,7 @@
         "runtime.evidence.failing_test_protocol_captured",
         "runtime.evidence.gate_captures_real_test_protocols",
         "runtime.evidence.gate_claims_without_protocol_warned",
+        "runtime.evidence.thread_delegates_gate",
         "runtime.evidence.whitelist_defaults",
         "runtime.evidence.whitelist_denial_escalates"
       ],
@@ -1708,6 +1712,7 @@
         "runtime.orchestrator.brief_hierarchy_structure_blockers_snapshots",
         "runtime.orchestrator.plan_editor_gets_context",
         "runtime.orchestrator.plan_empty_space_direct_editor",
+        "runtime.orchestrator.plan_evidence_gets_gate",
         "runtime.orchestrator.plan_limit_and_unknown_roles",
         "runtime.orchestrator.plan_review_gets_snapshot_ref",
         "runtime.orchestrator.plan_teamlead_gets_watch",
@@ -1720,6 +1725,7 @@
         "runtime.orchestrator.brief_hierarchy_structure_blockers_snapshots",
         "runtime.orchestrator.plan_editor_gets_context",
         "runtime.orchestrator.plan_empty_space_direct_editor",
+        "runtime.orchestrator.plan_evidence_gets_gate",
         "runtime.orchestrator.plan_limit_and_unknown_roles",
         "runtime.orchestrator.plan_review_gets_snapshot_ref",
         "runtime.orchestrator.plan_teamlead_gets_watch",

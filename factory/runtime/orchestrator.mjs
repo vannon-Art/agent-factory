@@ -12,6 +12,10 @@ export const CONTEXT_ROLES = Object.freeze([
 export const WATCH_ROLES = Object.freeze(['crosscheck', 'evil-twin', 'red-team', 'gate', 'test-agent'])
 export const REVIEW_REF_ROLES = Object.freeze(['crosscheck', 'evil-twin', 'red-team', 'gate', 'test-agent'])
 
+// Testbelege kann nur die Gate-Rolle erzeugen; solche Auftraege bekommen
+// deterministisch eine gate-Delegation, auch wenn das Modell editor waehlt.
+const EVIDENCE_REQUEST = /\bnpm\s+test\b|testprotokoll|testprotokolle|testlauf|run_check|exit-?code|stdout|stderr|tests\/(?:cli-test|mcp-smoke|mcp-http-test)\.mjs/i
+
 const ROLE_GROUPS = Object.freeze([
   { key: 'leitung', label: 'Leitung', roles: ['orchestrator', 'department-manager', 'team-lead'] },
   { key: 'kontext', label: 'Kontextsammlung', roles: ['kontext', 'harvest', 'code-researcher', 'code-searcher', 'file-picker', 'function-mapper', 'export-mapper', 'thinker', 'reason', 'distill', 'compress'] },
@@ -119,13 +123,16 @@ export function buildOrchestratorBrief({
     historyText(store, job),
     '### Contract-Snapshots (wiederverwendbar und anpassbar)',
     snapshotText(list),
+    '### Ausfuehrungsrecht',
+    '- Nur die Rolle gate darf freigegebene Testdateien (tests/cli-test.mjs, tests/mcp-smoke.mjs, tests/mcp-http-test.mjs) mit run_check ausfuehren und liefert Exit-Code, stdout und stderr.',
+    '- editor, kontext und andere Rollen haben kein Ausfuehrungsrecht; verlange von ihnen keine Testlaeufe oder Kommandos.',
   ].join('\n')
 }
 
 // Delegation aus dem Orchestrator-Contract: strukturell bereinigen und
 // deterministisch haerten. Der Orchestrator entscheidet die Rollen; die Runtime
 // stellt sicher, dass niemand unueberwacht bleibt und dem Editor Kontext dient.
-export function planDelegation({ contract, workspaceEmpty = false, knownRoles = [], snapshotPath = '' } = {}) {
+export function planDelegation({ contract, workspaceEmpty = false, knownRoles = [], snapshotPath = '', parentGoal = '' } = {}) {
   const raw = Array.isArray(contract?.delegation) ? contract.delegation : []
   const known = Array.isArray(knownRoles) ? knownRoles : []
   const planned = []
@@ -145,6 +152,19 @@ export function planDelegation({ contract, workspaceEmpty = false, knownRoles = 
       role: 'kontext',
       goal: `Sammle vor dem Editor-Auftrag den relevanten Kontext im Workspace: ${clip(editorGoals, 500)}`,
       origin: 'auto-context',
+      contractRef: null,
+    })
+  }
+  const gateKnown = known.length === 0 || known.includes('gate')
+  const hasGate = planned.some((entry) => entry.role === 'gate')
+  const evidenceText = [parentGoal, ...raw.slice(0, DELEGATION_LIMIT).map((entry) => (isRecord(entry) ? cleanText(entry.goal) : '')), ...planned.map((entry) => entry.goal)]
+    .filter((entry) => typeof entry === 'string' && entry.trim())
+    .join(' | ')
+  if (!hasGate && gateKnown && EVIDENCE_REQUEST.test(evidenceText)) {
+    planned.push({
+      role: 'gate',
+      goal: `Fuehre die freigegebenen Testdateien mit run_check aus und belege Exit-Code, stdout und stderr woertlich; behaupte nichts ohne Protokoll. Auftragskontext: ${clip(cleanText(evidenceText), 400)}`,
+      origin: 'auto-evidence',
       contractRef: null,
     })
   }

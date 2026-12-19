@@ -159,11 +159,15 @@ export function createChatService({
       workspaceEmpty: workspaceFiles.length === 0,
       knownRoles,
       snapshotPath: snapshot?.path || '',
+      parentGoal: parent.goal,
     })
     let prior = ''
     for (const child of planned) {
       const goal = decorateDelegationGoal({ child, parentJob: parent, snapshotPath: snapshot?.path || '', prior })
-      const created = ctx.store.createJob({ id: nextJobId(), role: child.role, goal, now: clock() })
+      const created = ctx.store.createJob({
+        id: nextJobId(), role: child.role, goal,
+        stage: child.role === 'gate' ? 'final-gate' : null, now: clock(),
+      })
       ctx.eventLog.append({
         type: 'job.assigned',
         jobId: created.id,

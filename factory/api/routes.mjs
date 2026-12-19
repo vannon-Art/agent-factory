@@ -179,7 +179,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
         runtime, url,
         id: parts.length >= 3 ? id : undefined,
         sub: parts.length === 4 ? sub : undefined,
-        ctxFor, tag,
+        ctxFor, tag, scheduleTick,
       })
       return
     }

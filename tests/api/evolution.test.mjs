@@ -12,7 +12,7 @@ import { createRuntime } from '../../factory/runtime/service.mjs'
 import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { createAuthWall } from '../../factory/api/auth.mjs'
 import { createApiServer } from '../../factory/api/server.mjs'
-import { TEST_PROVIDER, scriptedLlm, testKeys } from '../runtime/fake.mjs'
+import { TEST_PROVIDER, contract, scriptedLlm, testKeys } from '../runtime/fake.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const rolesDir = path.join(ROOT, 'factory/roles')
@@ -27,9 +27,10 @@ export const required = [
   'api.evolution.auth_wall',
   'api.evolution.disabled_runtime',
   'api.evolution.workspace_query',
+  'api.evolution.chat_schedules_routine_drain',
 ]
 
-async function withApi({ evolution = true, token = TOKEN } = {}, fn) {
+async function withApi({ evolution = true, token = TOKEN, autoTick = false, replies = [] } = {}, fn) {
   const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-evolution-api-'))
   const dir = path.join(baseDir, 'workspace')
   const targetDir = path.join(baseDir, 'target')
@@ -42,11 +43,11 @@ async function withApi({ evolution = true, token = TOKEN } = {}, fn) {
     store, eventLog, workspace: createWorkspace({ root: dir }), applyDir: targetDir,
     config: { maxSteps: 5, budgets: { requestTimeoutMs: 1000 } },
     skillEngine: createSkillEngine({ libraryDir, rolesDir }),
-    llm: scriptedLlm([]), providers: [EVO_PROVIDER], env: {}, getValues: testKeys(),
+    llm: scriptedLlm(replies), providers: [EVO_PROVIDER], env: {}, getValues: testKeys(),
     provider: 'evoprov', rolesDir, root: baseDir, now: () => 10000, evolution,
   })
   const auth = createAuthWall({ host: '127.0.0.1', token })
-  const api = createApiServer({ runtime, auth, staticDir, autoTick: false, now: () => 4242 })
+  const api = createApiServer({ runtime, auth, staticDir, autoTick, now: () => 4242 })
   const started = await api.start({ port: 0, host: '127.0.0.1' })
   try {
     await fn({ url: started.url, runtime, store, eventLog })
@@ -165,5 +166,33 @@ test('api.evolution.workspace_query', async () => {
     res = await call(url, '/api/evolution?workspace=fremd')
     eq(res.status, 400)
     eq(res.json.code, 'unknown_workspace')
+  })
+})
+
+test('api.evolution.chat_schedules_routine_drain', async () => {
+  const project = { content: JSON.stringify(contract({ tests: [], changeReasons: {} })) }
+  const phase1 = { content: JSON.stringify({ summary: 'Ruhiger Chatlauf.', patterns: ['editor arbeitet'], anomalies: [], priorities: ['Skills erweitern'], task: 'Erweitere Skill-Bausteine fuer editor.' }) }
+  const phase2 = { content: JSON.stringify({
+    promptBlocks: [{ role: 'editor', part: 'guidance', title: 'Kurze Belege', body: 'Nenne jeden Beleg mit Pfad und Zeile.', weight: 1, rationale: 'Chattest' }],
+    skillBlocks: [{ skillId: 'learned-chat-drain', title: 'Chat-Beleg', body: 'Pruefe jeden Beleg gegen die Datei.', roles: ['editor'], stages: ['implement'], weight: 1, rationale: 'Chattest' }],
+    intents: [],
+  }) }
+  await withApi({ autoTick: true, replies: [project, phase1, phase2] }, async ({ url, store, eventLog }) => {
+    const created = await call(url, '/api/threads', { method: 'POST', body: { role: 'editor', title: 'Chat mit Routine' } })
+    eq(created.status, 201)
+    const id = encodeURIComponent(created.json.thread.id)
+    const posted = await call(url, `/api/threads/${id}/messages`, { method: 'POST', body: { text: 'Bitte die Routine anstossen.' } })
+    eq(posted.status, 201)
+    const deadline = Date.now() + 3000
+    while (Date.now() < deadline) {
+      const runs = store.listRoutineRuns()
+      if (runs.length === 1 && runs[0].status !== 'queued') break
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    const runs = store.listRoutineRuns()
+    eq(runs.length, 1)
+    eq(runs[0].status, 'complete')
+    eq(store.listSkillBlocks().map((block) => block.skillId), ['learned-chat-drain'])
+    ok(eventLog.list().some((event) => event.type === 'evolution.routine.completed'))
   })
 })

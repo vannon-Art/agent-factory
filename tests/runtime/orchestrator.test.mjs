@@ -33,6 +33,7 @@ export const required = [
   'runtime.orchestrator.snapshot_invalid_rejected',
   'runtime.orchestrator.service_enqueues_delegation_and_snapshot',
   'runtime.orchestrator.thread_delegates_children_in_order',
+  'runtime.orchestrator.plan_evidence_gets_gate',
 ]
 
 const board = (over = {}) => ({
@@ -300,6 +301,41 @@ test('runtime.orchestrator.service_enqueues_delegation_and_snapshot', async () =
   } finally {
     h.cleanup()
   }
+})
+
+test('runtime.orchestrator.plan_evidence_gets_gate', () => {
+  const planned = planDelegation({
+    contract: { delegation: [{ role: 'editor', goal: 'Besorge echte npm-test-Protokolle fuer tests/cli-test.mjs.' }] },
+    workspaceEmpty: false,
+    knownRoles: ['editor', 'kontext', 'gate'],
+    snapshotPath: '.factory/contracts/contract-job-1.json',
+  })
+  eq(planned.map((entry) => entry.role), ['kontext', 'editor', 'gate'])
+  eq(planned[2].origin, 'auto-evidence')
+  includes(planned[2].goal, 'run_check')
+  includes(planned[2].goal, 'tests/cli-test.mjs')
+  eq(planned[2].contractRef, '.factory/contracts/contract-job-1.json')
+  const parentOnly = planDelegation({
+    contract: { delegation: [{ role: 'editor', goal: 'Setze die Aenderung um.' }] },
+    workspaceEmpty: true, knownRoles: ['editor', 'gate'],
+    parentGoal: 'Liefere die fehlenden Testprotokolle nach.',
+  })
+  eq(parentOnly.map((entry) => entry.role), ['editor', 'gate'])
+  eq(parentOnly[1].origin, 'auto-evidence')
+  const already = planDelegation({
+    contract: { delegation: [{ role: 'gate', goal: 'Fuehre tests/cli-test.mjs mit run_check aus.' }, { role: 'editor', goal: 'Repariere.' }] },
+    workspaceEmpty: true, knownRoles: ['editor', 'gate'],
+  })
+  eq(already.filter((entry) => entry.origin === 'auto-evidence').length, 0)
+  const noRole = planDelegation({
+    contract: { delegation: [{ role: 'editor', goal: 'Liefere npm-test-Protokolle.' }] },
+    workspaceEmpty: true, knownRoles: ['editor'],
+  })
+  eq(noRole.some((entry) => entry.role === 'gate'), false)
+  const brief = buildOrchestratorBrief({ store: { listJobs: () => [] }, job: null, workspaceFiles: [], roles: ['editor', 'gate'], snapshots: [] })
+  includes(brief, '### Ausfuehrungsrecht')
+  includes(brief, 'Nur die Rolle gate darf')
+  includes(brief, 'kein Ausfuehrungsrecht')
 })
 
 test('runtime.orchestrator.thread_delegates_children_in_order', async () => {

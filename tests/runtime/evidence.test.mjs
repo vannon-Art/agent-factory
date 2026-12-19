@@ -27,6 +27,7 @@ export const required = [
   'runtime.evidence.editor_cannot_run_checks',
   'runtime.evidence.gate_claims_without_protocol_warned',
   'runtime.evidence.cli_mission_gate_has_prompt_plan',
+  'runtime.evidence.thread_delegates_gate',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -286,6 +287,42 @@ test('runtime.evidence.gate_claims_without_protocol_warned', async () => {
     eq(stored.result.testProtocols[0].exitCode, 4)
     ok(stored.result.skillFindings.some((entry) => entry.code === 'protocol_contradicts_claim'))
   } finally { contradict.cleanup() }
+})
+
+test('runtime.evidence.thread_delegates_gate', async () => {
+  const orchestration = {
+    role: 'orchestrator', status: 'complete', summary: 'Plan und Delegation stehen.',
+    evidence: ['Lage: Rollen und Projektstruktur gelesen'],
+    scope: 'Echte Testprotokolle liefern', acceptance: 'Protokoll mit Exit-Code, stdout und stderr',
+    tests: [], changeReasons: {},
+    board: { state: 'done', summary: 'Delegation bereit', openTasks: [], knownIssues: [], checked: ['Lage'], handoff: '' },
+    delegation: [{ role: 'editor', goal: 'Liefere echte npm-test-Protokolle fuer tests/cli-test.mjs.' }],
+  }
+  const h = makeGate({ replies: [
+    gateReply(orchestration),
+    gateReply({ role: 'kontext', status: 'complete', summary: 'Kontext gesammelt.', evidence: ['tests/cli-test.mjs gelesen'], board: { state: 'done', summary: 'Kontext fertig', openTasks: [], knownIssues: [], checked: [], handoff: '' } }),
+    gateReply({ role: 'editor', status: 'complete', summary: 'Editor kann keine Befehle ausfuehren.', evidence: ['nur list_files und read_file verfuegbar'], board: { state: 'done', summary: 'Editor fertig', openTasks: [], knownIssues: [], checked: [], handoff: '' }, tests: [], changeReasons: {} }),
+    toolCall('run_check', { path: 'tests/cli-test.mjs' }, 'call-run'),
+    gateReply(gateContract({
+      evidence: ['tests/cli-test.mjs: Exit 0, stdout cli-test'],
+      tests: [{ name: 'tests/cli-test.mjs', status: 'passed', evidence: 'run_check Exit 0' }],
+    })),
+  ] })
+  try {
+    const thread = h.runtime.createThread({ role: 'orchestrator', title: 'Testbelege' })
+    const result = await h.runtime.postMessage({ threadId: thread.id, text: 'Liefere die npm-test-Protokolle.' })
+    eq(result.delegatedJobs.map((job) => job.role), ['kontext', 'editor', 'gate'])
+    const gate = result.delegatedJobs[2]
+    eq(gate.stage, 'final-gate')
+    eq(gate.state, 'complete')
+    eq(gate.result.testProtocols.length, 1)
+    eq(gate.result.testProtocols[0].path, 'tests/cli-test.mjs')
+    eq(gate.result.testProtocols[0].exitCode, 0)
+    includes(gate.result.testProtocols[0].stdout, '3 Pruefungen gruen')
+    includes(gate.goal, 'run_check')
+    eq(gate.result.skillFindings, [])
+    eq(h.llm.calls.length, 5)
+  } finally { h.cleanup() }
 })
 
 test('runtime.evidence.cli_mission_gate_has_prompt_plan', async () => {

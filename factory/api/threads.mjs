@@ -112,7 +112,7 @@ function threadOrThrow(ctx, threadId) {
   return thread
 }
 
-export async function handleThreads(req, res, { runtime, url, id, sub, ctxFor, tag }) {
+export async function handleThreads(req, res, { runtime, url, id, sub, ctxFor, tag, scheduleTick }) {
   const queryWs = workspaceParam(url)
   if (id === undefined) {
     const method = requireMethod(req, ['GET', 'POST'])
@@ -161,6 +161,8 @@ export async function handleThreads(req, res, { runtime, url, id, sub, ctxFor, t
     const payload = { threadId, text: input.text }
     if (wsId !== undefined) payload.workspace = target.id
     result = await runtime.postMessage(payload)
+    // Chat-Turns reihen Routine-Laeufe ein; der Tick arbeitet sie im Hintergrund ab.
+    if (typeof scheduleTick === 'function') scheduleTick()
   } catch (error) {
     throw threadErrorToHttp(error)
   }

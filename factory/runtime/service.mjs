@@ -185,10 +185,11 @@ export function createRuntime({
     let snapshot = null
     try { snapshot = saveContractSnapshot({ workspaceRoot: ctx.workspace?.root, job: parent, contract, now: clock() }) } catch { snapshot = null }
     const files = ctx.workspace && typeof ctx.workspace.readTree === 'function' ? Object.keys(ctx.workspace.readTree()) : []
-    const planned = planDelegation({ contract, workspaceEmpty: files.length === 0, knownRoles: settings.knownRoles, snapshotPath: snapshot?.path || '' })
+    const planned = planDelegation({ contract, workspaceEmpty: files.length === 0, knownRoles: settings.knownRoles,
+      snapshotPath: snapshot?.path || '', parentGoal: parent.goal })
     return planned.map((child) => {
       const created = ctx.store.createJob({
-        id: nextJobId(), role: child.role,
+        id: nextJobId(), role: child.role, stage: child.role === 'gate' ? 'final-gate' : null,
         goal: decorateDelegationGoal({ child, parentJob: parent, snapshotPath: snapshot?.path || '' }), now: clock(),
       })
       ctx.eventLog.append({ type: 'job.assigned', jobId: created.id, payload: { state: 'queued', delegatedBy: parent.id } })

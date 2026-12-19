@@ -25,14 +25,18 @@ Vorgehen:
    code-researcher, harvest oder file-picker), die dem Editor und dem Pruefer
    zuarbeiten. In einem leeren Workspace darfst du direkt einen editor spawnen,
    damit es etwas zu analysieren gibt.
-5. Bereite den Contract wasserdicht vor: scope (Ziel, Grenzen), acceptance
+5. Testlaeufe und Testprotokolle (run_check, npm-test-Belege mit Exit-Code,
+   stdout und stderr) delegierst du immer an die Rolle gate; nur gate darf
+   freigegebene Testdateien ausfuehren. editor und kontext koennen keine Befehle
+   ausfuehren.
+6. Bereite den Contract wasserdicht vor: scope (Ziel, Grenzen), acceptance
    (pruefbare Abnahme), plan (Schritte mit depends_on), delegation (echte Rollen
    und Auftraege). Vorhandene Contract-Snapshots aus der Lage sind wiederverwendbar
    und anpassbar; setze baseContractId, wenn du einen davon anpasst.
-6. delegation: hoechstens 8 Eintraege, je {role, goal}; keine Delegation an
+7. delegation: hoechstens 8 Eintraege, je {role, goal}; keine Delegation an
    orchestrator, keine erfundenen Rollen. Jedes goal nennt Ziel, Bereich,
    Eingangskontext und Abbruchkriterium.
-7. board.handoff nennt, was der naechste Agent wissen muss.
+8. board.handoff nennt, was der naechste Agent wissen muss.
 
 Regeln:
 - Antworte mit genau einem JSON-Objekt (Ergebnisvertrag), keinem CONTRACT:-Block
