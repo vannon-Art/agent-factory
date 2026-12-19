@@ -129,8 +129,8 @@
     {
       "id": "runtime.service.continuation_one_too_many",
       "file": "factory/runtime/service.mjs",
-      "find": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations",
-      "replace": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= effort.maxGenerations",
+      "find": "    const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations",
+      "replace": "    const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= effort.maxGenerations",
       "scope": "runtime"
     },
     {
@@ -304,7 +304,7 @@
     {
       "id": "runtime.turn.contract_braces_fallback_dropped",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/contract-extract.mjs",
       "find": "    for (let i = candidate.indexOf('{'); i >= 0; i = candidate.indexOf('{', i + 1)) {",
       "replace": "    for (let i = candidate.indexOf('{'); i >= 0; i = -1) {"
     },

@@ -220,6 +220,7 @@ const LOOP_GUARD_LABELS = Object.freeze({
   open_tasks_repeat: 'Wiederholte offene Aufgaben',
   too_many_steps: 'Zu viele Schritte',
   step_budget_exceeded: 'Schrittbudget erschoepft',
+  repair_budget_exceeded: 'Reparaturbudget erschoepft',
 })
 
 // Laufdauer-Daten eines Jobs: nur echte Werte aus job.result.effort/steps.

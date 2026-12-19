@@ -154,6 +154,16 @@ export function planDelegation({ contract, workspaceEmpty = false, knownRoles = 
   const hasEditor = planned.some((entry) => entry.role === 'editor')
   const hasContext = planned.some((entry) => CONTEXT_ROLES.includes(entry.role))
   const contextRole = CONTEXT_ROLES.find((role) => !known.length || known.includes(role)) || null
+  // Leerer Workspace ohne Editor: niemand koennte dort arbeiten. Die Runtime
+  // ergaenzt deterministisch einen Editor, der das Skelett anlegt.
+  if (workspaceEmpty && planned.length > 0 && !hasEditor && (known.length === 0 || known.includes('editor'))) {
+    planned.unshift({
+      role: 'editor',
+      goal: `Lege im leeren Workspace ein minimales, lauffaehiges Projektskelett an (Einstieg, Module, package.json, Tests) und nenne die angelegten Pfade. Bezug: ${clip(cleanText(parentGoal), 300) || 'Auftrag aus dem Orchestrator-Vertrag'}`,
+      origin: 'auto-skeleton',
+      contractRef: null,
+    })
+  }
   if (hasEditor && !hasContext && !workspaceEmpty && contextRole) {
     const editorGoals = planned.filter((entry) => entry.role === 'editor').map((entry) => entry.goal).join(' | ')
     planned.unshift({

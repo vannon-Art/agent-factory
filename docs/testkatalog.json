@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 117,
-    "cases": 1141,
-    "required": 1117,
-    "manifests": 55,
-    "mutants": 837,
-    "scopes": 84,
-    "productFiles": 164,
-    "productLines": 22235,
-    "toolFiles": 163,
-    "toolLines": 29928,
+    "testFiles": 118,
+    "cases": 1150,
+    "required": 1126,
+    "manifests": 56,
+    "mutants": 846,
+    "scopes": 87,
+    "productFiles": 166,
+    "productLines": 22389,
+    "toolFiles": 164,
+    "toolLines": 30268,
     "legacyFiles": 0,
-    "reachable": 114,
+    "reachable": 116,
     "exempt": 50
   },
   "tests": [
@@ -1419,6 +1419,7 @@
         "runtime.delegation.blocked_orchestrator_spawns_no_children",
         "runtime.delegation.chat_blocked_orchestrator_spawns_no_children",
         "runtime.delegation.delegation_allowed_only_on_success",
+        "runtime.delegation.empty_workspace_gets_skeleton_editor",
         "runtime.handoff.dossier_serializes_object_handoff",
         "runtime.handoff.mission_history_has_no_object_object",
         "runtime.handoff.object_serialized_not_object_object",
@@ -1430,6 +1431,7 @@
         "runtime.delegation.blocked_orchestrator_spawns_no_children",
         "runtime.delegation.chat_blocked_orchestrator_spawns_no_children",
         "runtime.delegation.delegation_allowed_only_on_success",
+        "runtime.delegation.empty_workspace_gets_skeleton_editor",
         "runtime.handoff.dossier_serializes_object_handoff",
         "runtime.handoff.mission_history_has_no_object_object",
         "runtime.handoff.object_serialized_not_object_object",
@@ -1857,6 +1859,8 @@
       "required": [
         "runtime.pool.all_keyed_in_order",
         "runtime.pool.choose_alternates",
+        "runtime.pool.contractless_answer_fails_over_next_provider",
+        "runtime.pool.contractless_answers_exhaust_pool",
         "runtime.pool.env_filter_and_order",
         "runtime.pool.failover_next_provider",
         "runtime.pool.forced_provider_single",
@@ -1872,6 +1876,8 @@
       "cases": [
         "runtime.pool.all_keyed_in_order",
         "runtime.pool.choose_alternates",
+        "runtime.pool.contractless_answer_fails_over_next_provider",
+        "runtime.pool.contractless_answers_exhaust_pool",
         "runtime.pool.env_filter_and_order",
         "runtime.pool.failover_next_provider",
         "runtime.pool.forced_provider_single",
@@ -1935,6 +1941,28 @@
         "runtime.providers.retired_requested_rejected",
         "runtime.providers.unknown_provider",
         "runtime.providers.whitespace_key_ignored"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/repair-loop.test.mjs",
+      "scope": "runtime/repair-loop.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.repair.editor_fix_triggers_gate_recheck",
+        "runtime.repair.gate_failure_queues_editor_repair",
+        "runtime.repair.goal_carries_real_protocol_text",
+        "runtime.repair.no_repair_without_failed_protocol",
+        "runtime.repair.recheck_green_ends_chain",
+        "runtime.repair.repair_budget_exhausted_stops"
+      ],
+      "cases": [
+        "runtime.repair.editor_fix_triggers_gate_recheck",
+        "runtime.repair.gate_failure_queues_editor_repair",
+        "runtime.repair.goal_carries_real_protocol_text",
+        "runtime.repair.no_repair_without_failed_protocol",
+        "runtime.repair.recheck_green_ends_chain",
+        "runtime.repair.repair_budget_exhausted_stops"
       ],
       "meta": null
     },
@@ -3733,6 +3761,21 @@
       ]
     },
     {
+      "manifest": "repair-loop.json",
+      "mutants": 9,
+      "scopes": [
+        "runtime/delegation-hardening.test.mjs",
+        "runtime/provider-pool.test.mjs",
+        "runtime/repair-loop.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/orchestrator.mjs",
+        "factory/runtime/repair-plan.mjs",
+        "factory/runtime/service.mjs",
+        "factory/runtime/turn.mjs"
+      ]
+    },
+    {
       "manifest": "runner.json",
       "mutants": 7,
       "scopes": [
@@ -3765,6 +3808,7 @@
         "factory/runtime/apply-target.mjs",
         "factory/runtime/chat-service.mjs",
         "factory/runtime/chat.mjs",
+        "factory/runtime/contract-extract.mjs",
         "factory/runtime/llm-client.mjs",
         "factory/runtime/missions.mjs",
         "factory/runtime/providers.mjs",
@@ -5054,6 +5098,13 @@
       "owner": ""
     },
     {
+      "file": "factory/runtime/contract-extract.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/runtime/contract-normalize.mjs",
       "reachable": true,
       "exempt": false,
@@ -5153,6 +5204,13 @@
     },
     {
       "file": "factory/runtime/providers.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/repair-plan.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

@@ -15,6 +15,7 @@ import { evidencePatch, verifyGateClaims } from './evidence.mjs'
 import { STAGE_ROLES } from './missions.mjs'
 import { buildOrchestratorBrief } from './orchestrator.mjs'
 import { normalizeBoardFields } from './contract-normalize.mjs'
+import { extractContract } from './contract-extract.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const ROLE_RE = /^[a-z0-9][a-z0-9-]*$/
 const CONTINUE_STATUS = new Set(['complete', 'complete_with_warnings'])
@@ -76,42 +77,6 @@ export function buildMessages({ rolePrompt, goal, selected, history = [] }) {
   ]
   if (skills && !system.includes(skills)) messages.push({ role: 'user', content: `Ausgewaehlte Skills:\n\n${skills}` })
   return messages
-}
-function extractContract(text) {
-  const raw = String(text ?? '').trim()
-  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i)
-  const candidates = [fenced?.[1], raw].filter((entry) => typeof entry === 'string' && entry.trim())
-  for (const candidate of candidates) {
-    const found = []
-    for (let i = candidate.indexOf('{'); i >= 0; i = candidate.indexOf('{', i + 1)) {
-      let depth = 0, inString = false, escape = false
-      for (let j = i; j < candidate.length; j += 1) {
-        const ch = candidate[j]
-        if (inString) {
-          if (escape) escape = false
-          else if (ch === '\\') escape = true
-          else if (ch === '"') inString = false
-          continue
-        }
-        if (ch === '"') inString = true
-        else if (ch === '{') depth += 1
-        else if (ch === '}' && --depth === 0) {
-          try {
-            const parsed = JSON.parse(candidate.slice(i, j + 1))
-            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-              found.push(parsed)
-              i = j
-            }
-          } catch (error) { /* naechste Klammer */ }
-          break
-        }
-      }
-    }
-    const contract = found.filter((entry) => typeof entry.role === 'string' || typeof entry.status === 'string').at(-1)
-    if (contract) return contract
-    if (found.length > 0) return found.at(-1)
-  }
-  return null
 }
 // Modelle schreiben die Rolle im Vertrag gern gross ("Editor") oder mit
 // Leerraum. Die Runtime normalisiert nur auf eine bekannte Rolle; fremde
@@ -273,13 +238,22 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   const routes = routeOrder(pool, chooseRoute(pool, { role: job.role, history: routeHistory(store, job) }))
   const attempts = []
   ctx.attempts = attempts
-  let contract
+  let contract = null
+  let pending = routes.slice()
   try {
-    const content = await runWithRoutes({
-      llm, routes, tools, messages, maxSteps: effort?.maxSteps ?? settings.maxSteps ?? 6,
-      timeoutMs: effort?.timeoutMs ?? settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx, keyPool,
-    })
-    contract = extractContract(content)
+    while (!contract && pending.length > 0) {
+      const content = await runWithRoutes({
+        llm, routes: pending, tools, messages, maxSteps: effort?.maxSteps ?? settings.maxSteps ?? 6,
+        timeoutMs: effort?.timeoutMs ?? settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx, keyPool,
+      })
+      contract = extractContract(content)
+      if (contract) break
+      // Eine Antwort ohne Vertrag ist ein Anbieterfehler des Modells: dieselbe
+      // Anfrage geht an die naechste Pool-Route, statt den Job zu beenden.
+      attempts.push({ keyName: ctx.provider?.keyName ?? null, code: 'contract_invalid', status: null })
+      const used = pending.findIndex((route) => route.provider.id === ctx.provider?.providerId && route.model === ctx.provider?.model)
+      pending = used >= 0 ? pending.slice(used + 1) : []
+    }
     if (!contract) throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
   } catch (error) {
     const code = error instanceof RuntimeError ? error.code : 'runtime_error'

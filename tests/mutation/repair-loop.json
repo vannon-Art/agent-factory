@@ -1,0 +1,67 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.repair.budget_off",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "  if (rounds >= limit) return { action: 'stop', reason: 'repair_budget_exceeded', rounds, limit }",
+      "replace": "  if (false) return { action: 'stop', reason: 'repair_budget_exceeded', rounds, limit }",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.no_failure_never_repairs",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "  if (failures.length === 0) return null",
+      "replace": "  if (failures.length >= 0) return null",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.failed_protocol_inverted",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "    .filter((protocol) => protocol && protocol.ok === false)",
+      "replace": "    .filter((protocol) => protocol && protocol.ok === true)",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.editor_done_no_recheck",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "    if (['complete', 'complete_with_warnings', 'partial'].includes(state)) {",
+      "replace": "    if (['complete_with_warnings', 'partial'].includes(state)) {",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.rounds_never_counted",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "  return chain(jobs, job).filter((entry) => entry.role === 'editor' && clean(entry.goal).includes(REPAIR_MARKER)).length",
+      "replace": "  return chain(jobs, job).filter(() => false).length",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.chain_generation_reset",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "      replacesJobId: stored.id, generation: nextGeneration, now: now(),\n    })\n    ctx.eventLog.append({\n      type: 'job.assigned', jobId: created.id,\n      payload: { state: 'queued', repair: true, round: decision.round",
+      "replace": "      replacesJobId: stored.id, generation: 1, now: now(),\n    })\n    ctx.eventLog.append({\n      type: 'job.assigned', jobId: created.id,\n      payload: { state: 'queued', repair: true, round: decision.round",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.service_skips_repair",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const repair = applyRepair({ ctx, job, newJobId: nextJobId, now: clock })",
+      "replace": "    const repair = { handled: false }",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.skeleton_guard_off",
+      "file": "factory/runtime/orchestrator.mjs",
+      "find": "  if (workspaceEmpty && planned.length > 0 && !hasEditor && (known.length === 0 || known.includes('editor'))) {",
+      "replace": "  if (false && workspaceEmpty && planned.length > 0 && !hasEditor && (known.length === 0 || known.includes('editor'))) {",
+      "scope": "runtime/delegation-hardening.test.mjs"
+    },
+    {
+      "id": "runtime.repair.pool_failover_off",
+      "file": "factory/runtime/turn.mjs",
+      "find": "      pending = used >= 0 ? pending.slice(used + 1) : []",
+      "replace": "      pending = []",
+      "scope": "runtime/provider-pool.test.mjs"
+    }
+  ]
+}

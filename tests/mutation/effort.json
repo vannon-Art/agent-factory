@@ -101,8 +101,8 @@
     {
       "id": "effort.service_generation_cap_ignored",
       "file": "factory/runtime/service.mjs",
-      "find": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations",
-      "replace": "    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < 10",
+      "find": "    const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations",
+      "replace": "    const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < 10",
       "scope": "runtime/effort.test.mjs"
     },
     {

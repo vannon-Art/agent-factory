@@ -20,6 +20,7 @@ import { TEST_PROVIDER, contract, scriptedLlm, testKeys } from './fake.mjs'
 
 export const required = [
   'runtime.delegation.auto_context_uses_known_role_only',
+  'runtime.delegation.empty_workspace_gets_skeleton_editor',
   'runtime.delegation.delegation_allowed_only_on_success',
   'runtime.delegation.blocked_orchestrator_spawns_no_children',
   'runtime.delegation.chat_blocked_orchestrator_spawns_no_children',
@@ -96,6 +97,35 @@ test('runtime.delegation.auto_context_uses_known_role_only', () => {
   })
   eq(fallback.map((entry) => entry.role), ['kontext', 'editor'])
   ok(listRoles(rolesDir).includes('kontext'))
+})
+
+test('runtime.delegation.empty_workspace_gets_skeleton_editor', () => {
+  const planned = planDelegation({
+    contract: { delegation: [{ role: 'gate', goal: 'Fuehre tests/cli-test.mjs mit run_check aus.' }] },
+    workspaceEmpty: true, knownRoles: ['editor', 'gate'], parentGoal: 'Baue ein lauffaehiges Spiel.',
+  })
+  eq(planned.map((entry) => entry.role), ['editor', 'gate'])
+  eq(planned[0].origin, 'auto-skeleton')
+  includes(planned[0].goal, 'Projektskelett')
+  includes(planned[0].goal, 'Baue ein lauffaehiges Spiel.')
+  const noEditorRole = planDelegation({
+    contract: { delegation: [{ role: 'gate', goal: 'Fuehre Tests aus.' }] },
+    workspaceEmpty: true, knownRoles: ['gate'], parentGoal: 'Auftrag.',
+  })
+  eq(noEditorRole.map((entry) => entry.role), ['gate'], 'ohne bekannte Editor-Rolle kein erfundener Editor')
+  const filled = planDelegation({
+    contract: { delegation: [{ role: 'gate', goal: 'Fuehre Tests aus.' }] },
+    workspaceEmpty: false, knownRoles: ['editor', 'gate'],
+  })
+  eq(filled.map((entry) => entry.role), ['gate'], 'gefuellter Workspace braucht kein Skelett')
+  const hasEditor = planDelegation({
+    contract: { delegation: [{ role: 'editor', goal: 'Lege app.txt an.' }, { role: 'gate', goal: 'Pruefe app.txt.' }] },
+    workspaceEmpty: true, knownRoles: ['editor', 'gate'],
+  })
+  eq(hasEditor.map((entry) => entry.role), ['editor', 'gate'])
+  eq(hasEditor.filter((entry) => entry.origin === 'auto-skeleton').length, 0)
+  const nothing = planDelegation({ contract: {}, workspaceEmpty: true, knownRoles: ['editor', 'gate'] })
+  eq(nothing, [], 'ohne Delegation kein erfundener Skelett-Editor')
 })
 
 test('runtime.delegation.delegation_allowed_only_on_success', () => {

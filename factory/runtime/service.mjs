@@ -1,8 +1,6 @@
-// Die Runtime als Ganzes: Auftraege annehmen, autonom abarbeiten, offene oder
-// vertragsgescheiterte Laeufe fortsetzen, Missionsstufen bei leerer oder
-// unparsebarer Provider-Antwort begrenzt wiederholen und Deliverables anwenden.
-// Mit Router laufen getrennte Workspace-Kontexte im selben Kern; ohne Router
-// bleibt der bisherige Einzel-Store-Modus unveraendert.
+// Die Runtime als Ganzes: Auftraege annehmen, autonom abarbeiten (inklusive
+// Reparaturpfad Gate -> Editor -> Gate), Missionsstufen begrenzt wiederholen
+// und Deliverables anwenden; mit Router laufen getrennte Workspaces im Kern.
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -28,6 +26,7 @@ import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
 import { createKeyPool } from './key-pool.mjs'
 import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
+import { applyRepair } from './repair-plan.mjs'
 import { normalizeCheckWhitelist, normalizeScriptAllowlist, resolveEvidenceDir } from './evidence.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const CONTINUABLE_EXITS = new Set([95, 96])
@@ -174,8 +173,7 @@ export function createRuntime({
     }
     return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx, history, snapshot)
   }
-  // Orchestrator-Delegation ausserhalb von Chats: Contract-Snapshot sichern,
-  // geplante Kinder als echte Jobs einreihen; der Tick arbeitet sie ab.
+  // Orchestrator-Delegation ausserhalb von Chats: Snapshot sichern, Kinder einreihen; der Tick arbeitet sie ab.
   function enqueueDelegation(job, ctx) {
     const parent = ctx.store.getJob(job.id)
     const contract = parent?.result?.contract
@@ -226,9 +224,10 @@ export function createRuntime({
       evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool, effort,
     })
     enqueueDelegation(job, ctx)
+    const repair = applyRepair({ ctx, job, newJobId: nextJobId, now: clock })
     const mission = job.missionId ? ctx.store.getMission(job.missionId) : null
     const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result })
-    const continuable = CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
+    const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
     const loopStopped = continuable && !retry && control.stopLoop({ store: ctx.store, job, effort })
     if (!retry) advanceForMission(job, outcome, ctx)
     const missionFailed = Boolean(job.missionId) && ctx.store.getMission(job.missionId)?.state === 'failed'

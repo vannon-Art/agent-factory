@@ -74,7 +74,8 @@ genau eine Lease für einen freien Slot, wartet bei Belegung und gibt im
 | Zeitlimit (`AbortError`) | `provider_unavailable` | keiner (`null`) | nächster Key-Slot, danach nächste Route |
 | leere oder ungültige Antwort | `provider_unavailable` | keiner (`responseKind: empty/invalid_json`) | nächster Key-Slot, danach nächste Route |
 | andere 4xx | `provider_unavailable` | z. B. 400/404 | kein Failover, Fehler geht an den Job |
-| Vertrags-/Validierungsfehler | `contract_invalid` | — | kein Anbieter-Failover, Job endet mit Exit 95 |
+| Antwort ohne Ergebnisvertrag (Prosa, kein JSON-Vertrag) | `contract_invalid` | — | nächste Pool-Route bekommt dieselbe Anfrage; `attempts` vermerkt `contract_invalid` |
+| Vertrags-/Validierungsfehler (Vertrag vorhanden, aber ungültig) | `contract_invalid` | — | kein Anbieter-Failover, Job endet mit Exit 95 |
 
 Ist der letzte Key der letzten Route erreicht, wird der letzte Fehler
 zurückgegeben (`exit 90` für `provider_unavailable`, `exit 91` für
