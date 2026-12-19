@@ -1,0 +1,39 @@
+{
+  "mutants": [
+    {
+      "id": "ui.stage_context.zero_count_layers_shown",
+      "file": "factory/app/client/stage-context.mjs",
+      "find": " && (counts.get(entry.id) || 0) > 0)",
+      "replace": " && (counts.get(entry.id) || 0) >= 0)",
+      "scope": "ui/stage-context.test.mjs"
+    },
+    {
+      "id": "ui.stage_context.edge_ignores_target_endpoint",
+      "file": "factory/app/client/stage-context.mjs",
+      "find": "  return stageNodeMatches(from, layer) || stageNodeMatches(to, layer)",
+      "replace": "  return stageNodeMatches(from, layer)",
+      "scope": "ui/stage-context.test.mjs"
+    },
+    {
+      "id": "ui.stage_context.relation_direction_swapped",
+      "file": "factory/app/client/stage-context.mjs",
+      "find": "        direction: edge.from === node.id ? 'out' : 'in',",
+      "replace": "        direction: edge.from === node.id ? 'in' : 'out',",
+      "scope": "ui/stage-context.test.mjs"
+    },
+    {
+      "id": "ui.stage_context.open_jobs_include_finished",
+      "file": "factory/app/client/stage-context.mjs",
+      "find": "      .filter((job) => OPEN_JOB_STATES.has(cleanText(job.state)))",
+      "replace": "      .filter(() => true)",
+      "scope": "ui/stage-context.test.mjs"
+    },
+    {
+      "id": "ui.stage_context.tooltip_horizontal_threshold_off",
+      "file": "factory/app/client/stage-context.mjs",
+      "find": "    horizontal: x > 0.66 ? 'left' : x < 0.34 ? 'right' : 'center',",
+      "replace": "    horizontal: x > 0.99 ? 'left' : x < 0.34 ? 'right' : 'center',",
+      "scope": "ui/stage-context.test.mjs"
+    }
+  ]
+}

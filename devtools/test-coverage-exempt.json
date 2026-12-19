@@ -57,6 +57,18 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/StageColumn.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/StageSubpanels.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/StageTooltip.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/StageGraph.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
@@ -107,6 +119,10 @@
     },
     "factory/app/deck.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/stage-deck.css": {
+      "reason": "Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     "factory/app/evolution.css": {

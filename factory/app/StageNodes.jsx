@@ -29,7 +29,7 @@ function clipLabel(value, max = 30) {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
-export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '' }) {
+export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '', dimmed = false, selected = false, onHover, onLeave }) {
   const role = node.role
   const runtimeState = figureStateForRole(jobs, role)
   const rawState = latestJobForRole(jobs, role)?.state
@@ -43,7 +43,7 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '' })
   return (
     <button
       type="button"
-      className={`stage-figure stage-graph-node stage-graph-role is-${visual}${isActive ? ' is-speaking' : ''}${cueTone ? ` is-cue-${cueTone}` : ''}`}
+      className={`stage-figure stage-graph-node stage-graph-role is-${visual}${isActive ? ' is-speaking' : ''}${dimmed ? ' is-dimmed' : ''}${selected ? ' is-selected' : ''}${cueTone ? ` is-cue-${cueTone}` : ''}`}
       style={{ '--accent': figure.accent }}
       data-role={role}
       data-node-id={node.id}
@@ -53,9 +53,14 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '' })
       data-active={isActive ? 'true' : 'false'}
       data-mood={mood}
       data-cue-tone={cueTone || undefined}
+      data-selected={selected ? 'true' : 'false'}
       title={mood}
       aria-label={`${figureLabel} · ${role} · ${label}`}
-      onClick={() => onSelectRole?.(role)}
+      onClick={() => { onLeave?.(); onSelectRole?.(role) }}
+      onMouseEnter={() => onHover?.(node)}
+      onMouseLeave={() => onLeave?.(node)}
+      onFocus={() => onHover?.(node)}
+      onBlur={() => onLeave?.(node)}
     >
       <span className="stage-avatar">
         {image ? (
@@ -80,14 +85,14 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '' })
   )
 }
 
-export function DetailNode({ node, width, height, cueTone = '', nodeRef = null }) {
+export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, dimmed = false, selected = false, onSelect, onHover, onLeave }) {
   const detail = nodeDetail(node)
   const state = typeof node.state === 'string' && node.state ? node.state : ''
   const label = clipLabel(node.label, 30)
   return (
     <article
       ref={nodeRef}
-      className={`stage-graph-node stage-graph-detail${cueTone ? ` is-cue-${cueTone}` : ''}`}
+      className={`stage-graph-node stage-graph-detail${dimmed ? ' is-dimmed' : ''}${selected ? ' is-selected' : ''}${cueTone ? ` is-cue-${cueTone}` : ''}`}
       style={{
         '--node-x': `${(node.x / width) * 100}%`,
         '--node-y': `${(node.y / height) * 100}%`,
@@ -95,7 +100,21 @@ export function DetailNode({ node, width, height, cueTone = '', nodeRef = null }
       data-node-id={node.id}
       data-node-type={node.type}
       data-cue-tone={cueTone || undefined}
+      data-selected={selected ? 'true' : 'false'}
+      role="button"
+      tabIndex={0}
+      aria-label={`${nodeTypeLabel(node.type)}: ${node.label}${detail ? ` · ${detail}` : ''} · Kontext unten anzeigen`}
       title={`${nodeTypeLabel(node.type)}: ${node.label}${detail ? ` · ${detail}` : ''}`}
+      onClick={() => { onLeave?.(); onSelect?.(node) }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return
+        event.preventDefault()
+        onSelect?.(node)
+      }}
+      onMouseEnter={() => onHover?.(node)}
+      onMouseLeave={() => onLeave?.(node)}
+      onFocus={() => onHover?.(node)}
+      onBlur={() => onLeave?.(node)}
     >
       <span className="stage-graph-node-head">
         <span className="stage-graph-kind">{nodeTypeLabel(node.type)}</span>

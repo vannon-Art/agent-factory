@@ -4,6 +4,8 @@ import { setEdgePart } from './client/stage-dom.mjs'
 import { useStageDirector } from './useStageDirector.js'
 import { pillWidth, truncatePillText } from './client/stage-labels.mjs'
 import { DetailNode, RoleNode } from './StageNodes.jsx'
+import { StageTooltip } from './StageTooltip.jsx'
+import { stageEdgeVisible, stageLayerOptions, stageNodeMatches } from './client/stage-context.mjs'
 import './stage-graph.css'
 
 // Die Buehne ist der Graph: feste Slots fuer echte Knoten, Federn fuer Bewegung,
@@ -30,15 +32,24 @@ function usePrefersReducedMotion() {
 export function StageGraph({
   graph = null, jobs = [], activeRole = '', onSelectRole, story = null,
   events = [], lastEvent = null, lastSeq = 0, workspaceId = 'default',
+  selectedNodeId = '', onSelectNode,
 }) {
   const reduced = usePrefersReducedMotion()
   const { layout, cues, glActive, glCanvasRef, dom, roleTone, nodeTone, ambientOn } = useStageDirector({
     graph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced, workspaceId,
   })
   const [pinnedEdgeId, setPinnedEdgeId] = useState('')
+  const [layer, setLayer] = useState('all')
+  const [hoveredId, setHoveredId] = useState('')
+  const layers = stageLayerOptions(graph)
+  const nodesById = new Map(layout.nodes.map((node) => [node.id, node]))
+  const hovered = layout.nodes.find((node) => node.id === hoveredId) || null
   const roleNodes = layout.nodes.filter((node) => node.type === 'role')
   const detailNodes = layout.nodes.filter((node) => node.type !== 'role')
   const pinnedEdge = layout.edges.find((edge) => edge.id === pinnedEdgeId) || null
+  const hoverNode = (node) => setHoveredId(node.id)
+  const leaveNode = (node) => setHoveredId((prev) => (prev === node?.id ? '' : prev))
+  const selectNode = (node) => { setHoveredId(''); onSelectNode?.(node) }
   return (
     <div className="stage-graph-scroll">
       <section
@@ -68,6 +79,23 @@ export function StageGraph({
             </button>
           ) : null}
         </div>
+        {layout.nodes.length > 0 ? (
+          <div className="stage-graph-toolbar" role="group" aria-label="Buehnen-Ebenen">
+            <span className="stage-toolbar-label">Ebenen</span>
+            {layers.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className={`stage-layer-chip${layer === option.id ? ' is-active' : ''}`}
+                aria-pressed={layer === option.id}
+                data-layer={option.id}
+                onClick={() => setLayer(option.id)}
+              >
+                {option.label}<span>{option.count}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
         <div className="stage-graph-canvas" style={{ aspectRatio: `${layout.width} / ${layout.height}` }}>
           <canvas ref={glCanvasRef} className="stage-graph-gl" aria-hidden="true" />
           <svg
@@ -80,11 +108,12 @@ export function StageGraph({
               {layout.edges.map((edge) => {
                 const state = edge.state || 'idle'
                 const pinned = pinnedEdgeId === edge.id
+                const visible = stageEdgeVisible(edge, nodesById, layer)
                 const togglePinned = () => setPinnedEdgeId((prev) => (prev === edge.id ? '' : edge.id))
                 return (
                   <g
                     key={edge.id}
-                    className={`stage-edge-group stage-edge-${edge.type} stage-edge-state-${state}${pinned ? ' is-pinned' : ''}`}
+                    className={`stage-edge-group stage-edge-${edge.type} stage-edge-state-${state}${pinned ? ' is-pinned' : ''}${visible ? '' : ' is-layer-off'}`}
                     data-edge-id={edge.id}
                     data-edge-type={edge.type}
                     data-edge-state={state}
@@ -198,36 +227,61 @@ export function StageGraph({
               })}
             </g>
           </svg>
-          {detailNodes.map((node) => (
-            <DetailNode
-              key={node.id}
-              node={node}
+          {detailNodes.map((node) => {
+            const dimmed = !stageNodeMatches(node, layer)
+            return (
+              <DetailNode
+                key={node.id}
+                node={node}
+                width={layout.width}
+                height={layout.height}
+                cueTone={nodeTone[node.id] || ''}
+                nodeRef={(el) => { if (el) dom.details.set(node.id, el); else dom.details.delete(node.id) }}
+                dimmed={dimmed}
+                selected={!dimmed && selectedNodeId === node.id}
+                onSelect={selectNode}
+                onHover={hoverNode}
+                onLeave={leaveNode}
+              />
+            )
+          })}
+          {roleNodes.map((node) => {
+            const dimmed = !stageNodeMatches(node, layer)
+            const selected = !dimmed && selectedNodeId === node.id
+            return (
+              <div
+                key={node.id}
+                ref={(el) => { if (el) dom.roleSlots.set(node.id, el); else dom.roleSlots.delete(node.id) }}
+                className={`stage-graph-role-slot${dimmed ? ' is-dimmed' : ''}`}
+                data-role-node={node.id}
+                style={{
+                  left: `${(node.x / layout.width) * 100}%`,
+                  top: `${(node.y / layout.height) * 100}%`,
+                }}
+              >
+                <RoleNode
+                  node={node}
+                  jobs={jobs}
+                  activeRole={activeRole}
+                  onSelectRole={onSelectRole}
+                  cueTone={roleTone[node.id] || ''}
+                  dimmed={dimmed}
+                  selected={selected}
+                  onHover={hoverNode}
+                  onLeave={leaveNode}
+                />
+              </div>
+            )
+          })}
+          {hovered ? (
+            <StageTooltip
+              node={hovered}
               width={layout.width}
               height={layout.height}
-              cueTone={nodeTone[node.id] || ''}
-              nodeRef={(el) => { if (el) dom.details.set(node.id, el); else dom.details.delete(node.id) }}
+              graph={graph}
+              jobs={jobs}
             />
-          ))}
-          {roleNodes.map((node) => (
-            <div
-              key={node.id}
-              ref={(el) => { if (el) dom.roleSlots.set(node.id, el); else dom.roleSlots.delete(node.id) }}
-              className="stage-graph-role-slot"
-              data-role-node={node.id}
-              style={{
-                left: `${(node.x / layout.width) * 100}%`,
-                top: `${(node.y / layout.height) * 100}%`,
-              }}
-            >
-              <RoleNode
-                node={node}
-                jobs={jobs}
-                activeRole={activeRole}
-                onSelectRole={onSelectRole}
-                cueTone={roleTone[node.id] || ''}
-              />
-            </div>
-          ))}
+          ) : null}
         </div>
       </section>
     </div>

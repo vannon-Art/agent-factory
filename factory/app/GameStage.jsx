@@ -39,6 +39,10 @@ export function GameStage({
   events = [],
   lastSeq = 0,
   workspaceId = 'default',
+  selectedNodeId = '',
+  onSelectNode,
+  wide = false,
+  onToggleWide,
   onSelectRole,
 }) {
   const list = Array.isArray(threads) ? threads : []
@@ -185,7 +189,19 @@ export function GameStage({
           <h2 className="stage-title">SPIELBUEHNE</h2>
           <p className="stage-sub">Animiertes Spiel: Figuren, Auftraege und Linien aus echten Jobs und Threads.</p>
         </div>
-        <span className="stage-situation" data-situation={situation}>{roomLabel}</span>
+        <div className="stage-head-actions">
+          <span className="stage-situation" data-situation={situation}>{roomLabel}</span>
+          <button
+            type="button"
+            className={`stage-view-toggle${wide ? ' is-active' : ''}`}
+            aria-pressed={wide}
+            data-testid="stage-view-toggle"
+            title={wide ? 'Buehne wieder auf normale Breite' : 'Buehne auf volle Arbeitsbreite'}
+            onClick={() => onToggleWide?.()}
+          >
+            {wide ? 'Buehne normal' : 'Buehne gross'}
+          </button>
+        </div>
         <div key={`ticker-${lastEvent?.seq ?? 'none'}`} className="event-ticker" data-event-type={lastEvent?.type || ''} aria-live="polite">
           <span className="ticker-dot" aria-hidden="true" />
           <span>{tickerText(lastEvent)}</span>
@@ -206,7 +222,8 @@ export function GameStage({
       ) : null}
 
       <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory}
-        events={events} lastEvent={lastEvent} lastSeq={lastSeq} workspaceId={workspaceId} />
+        events={events} lastEvent={lastEvent} lastSeq={lastSeq} workspaceId={workspaceId}
+        selectedNodeId={selectedNodeId} onSelectNode={onSelectNode} />
       <StageIdleStory story={idleStory} />
 
       <div

@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 107,
-    "cases": 1073,
-    "required": 1049,
-    "manifests": 49,
-    "mutants": 804,
-    "scopes": 78,
-    "productFiles": 140,
-    "productLines": 19170,
-    "toolFiles": 153,
-    "toolLines": 27638,
+    "testFiles": 108,
+    "cases": 1079,
+    "required": 1055,
+    "manifests": 50,
+    "mutants": 809,
+    "scopes": 79,
+    "productFiles": 145,
+    "productLines": 19839,
+    "toolFiles": 154,
+    "toolLines": 27809,
     "legacyFiles": 0,
-    "reachable": 101,
-    "exempt": 39
+    "reachable": 102,
+    "exempt": 43
   },
   "tests": [
     {
@@ -2953,6 +2953,28 @@
       "meta": null
     },
     {
+      "file": "ui/stage-context.test.mjs",
+      "scope": "ui/stage-context.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.stage_context.edge_visible_if_endpoint_matches",
+        "ui.stage_context.focus_resolves_real_relations",
+        "ui.stage_context.layers_only_present_with_counts",
+        "ui.stage_context.overview_lists_only_open_jobs",
+        "ui.stage_context.tooltip_placement_and_sources",
+        "ui.stage_context.ui_wires_layers_tooltip_subpanels_wide"
+      ],
+      "cases": [
+        "ui.stage_context.edge_visible_if_endpoint_matches",
+        "ui.stage_context.focus_resolves_real_relations",
+        "ui.stage_context.layers_only_present_with_counts",
+        "ui.stage_context.overview_lists_only_open_jobs",
+        "ui.stage_context.tooltip_placement_and_sources",
+        "ui.stage_context.ui_wires_layers_tooltip_subpanels_wide"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/stage-cues.test.mjs",
       "scope": "ui/stage-cues.test.mjs",
       "tier": "fast",
@@ -3703,6 +3725,16 @@
       ]
     },
     {
+      "manifest": "ui-stage-context.json",
+      "mutants": 5,
+      "scopes": [
+        "ui/stage-context.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/stage-context.mjs"
+      ]
+    },
+    {
       "manifest": "ui-stage-detail.json",
       "mutants": 7,
       "scopes": [
@@ -4046,6 +4078,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/StageColumn.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/StageDetail.jsx",
       "reachable": false,
       "exempt": true,
@@ -4075,6 +4114,20 @@
     },
     {
       "file": "factory/app/StageNodes.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageSubpanels.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageTooltip.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
@@ -4242,6 +4295,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/stage-context.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/stage-cues.mjs",
       "reachable": true,
       "exempt": false,
@@ -4372,6 +4432,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/stage-deck.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     {

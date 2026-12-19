@@ -3,11 +3,11 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 107 (fast: 87, hard: 20)
-- Faelle: 1073, Pflichtfaelle: 1049
-- Mutation: 49 Manifeste, 804 Mutanten, 78 Scopes
-- Produktdateien: 140, erreichbar: 101, begruendet ausgenommen: 39
-- Umfang: 140 Produktdateien mit 19170 Zeilen; 153 Werkzeug-/Testdateien mit 27638 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 108 (fast: 88, hard: 20)
+- Faelle: 1079, Pflichtfaelle: 1055
+- Mutation: 50 Manifeste, 809 Mutanten, 79 Scopes
+- Produktdateien: 145, erreichbar: 102, begruendet ausgenommen: 43
+- Umfang: 145 Produktdateien mit 19839 Zeilen; 154 Werkzeug-/Testdateien mit 27809 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -42,6 +42,7 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 - **Preview-Browser:** Jede Browser- und UI-Arbeit läuft im Preview-Browser; Vorher-/Nachher-Screenshots liegen gitignored unter `.freebuff/context/`. Keine Screenshots behaupten, die nicht im Preview-Browser entstanden sind; `build:ui` allein ist kein DOM-Beleg.
 - **Chat und Orchestrator:** Arbeitsfläche `.workbench` zeigt den Chat als zentrale Interaktion links (knapp die Hälfte) und die Spielbühne rechts (unter 900 px gestapelt). Neue Threads starten bei Shinon/`orchestrator` ohne Figurenauswahl. Beendete Jobs zeigen Outcome-Banner und Follow-ups, die nur den Composer füllen. Der Orchestrator liest die von der Runtime gebaute Lage, plant Delegationen deterministisch und legt Contracts als Snapshots unter `.factory/contracts/` ab; Prüfrollen lesen den Snapshot zuerst statisch, dann die Codebasis.
 - **Leitstand visuell (19.12.2026):** Quests, Missionen, Figuren und Beute sind Bildflächen statt Listen (`views.jsx`, `MissionsView.jsx`, `deck.css`). Quests zeigen Figur (Zustandsbild/Porträt aus `assetMap`), Zustand und Auftrag als Karte; Missionen ein Etappenbrett mit Raumkulisse je Zustand, echtem 7-Schritt-Pfad aus `stageIndex` und Job-Pins mit Rollenbild; Figuren Porträt, ehrliche Stufe/XP-Spuren und Skill-Chips; Beute Requisitenbild aus `propSrc`, Patch, Tests, Risiken und Anwenden. Fehlende Bilder fallen auf Initialen zurück; keine erfundenen XP, Prozente oder Zeitstempel. Der `SideRail` ist eine volle Kopfleiste mit Tabs, Figuren-Schnellwahl und Credits („Bilder: Vannon (vannon-Art), CC BY 4.0 · Schriften: SIL OFL 1.1 · Belege in THIRD-PARTY.md"). Die Spielbühne ist der animierte Graph; Rollenkarten skalieren per `cqw`, bleiben kompakt (keine Überlappung mit Detailkarten), Labels sind größer, und unter 760 px scrollt die Bühne lesbar mit 620 px Mindestbreite und sichtbarem Wisch-Hinweis. Tests: `tests/ui/deck.test.mjs`.
+- **Buehne ausgebaut (19.12.2026):** Die Arbeitsfläche gibt der Buehne standardmäßig mehr Breite (`.workbench` 0.78fr/1.22fr) und der Knopf `Buehne gross` schaltet sie auf die volle Arbeitsbreite (Chat dann 320 px); unter 900 px bleibt die Umschaltung aus. `StageColumn.jsx` bündelt Buehne, optionale Tab-Ansicht, `StageSubpanels.jsx` und die Detailakte. Der Graph trägt ein Ebenen-Untermenü (`Alle`, `Missionen`, `Jobs`, `Rollen`, `Threads`, `Lieferungen` mit echten Zählern; `client/stage-context.mjs` liefert `stageLayerOptions`/`stageNodeMatches`/`stageEdgeVisible`), blendet nicht passende Knoten/Kanten gedimmt aus und zeigt beim Überfahren oder Fokussieren einen `StageTooltip` mit Typ, Zustand, Rolle und Verbindungszahl. Detailknoten sind per Klick oder Enter/Leertaste fokussierbar (Rollen öffnen weiter die Detailakte). Unter der Bühne liegen drei Subpanels: `Kontext` zeigt bei Fokus Knoten-ID, Zustand, Rolle, echten Job/Auftrag/Exit, Thread, Mission und alle Graphen-Verbindungen, ohne Fokus die echte Lage (aktiver Thread, Missionen, offene Aufträge); `Ereignisse` und `Verlauf` zeigen `EventStream` und `MissionHistory` ohne Doppelung. Alle Werte sind reine Snapshot-/Job-Daten, nichts erfunden. Tests: `tests/ui/stage-context.test.mjs` (6 Fälle) und `tests/mutation/ui-stage-context.json` (5 Mutanten); CSS in `stage-deck.css`, visuelle Abnahme 1440×900 und 390×844.
 - **Dependencies** nur ergänzen, wenn sie echten Mehrwert haben und kein Dead-End-Risiko sind. Der Neubau nutzt `react`, `react-dom`, `vite` und `@vitejs/plugin-react`; `sharp` ist deklarierte Altlast und ungenutzt. Keine neuen Abhängigkeiten ohne Not.
 - Code-Kommentare deutsch, kurz, begründen das *Warum*. ESM mit voller Endung (`.mjs`), Node `>= 24.15`, eingebaute Module wo möglich (`node:sqlite`, `node:http`, `fetch`).
 

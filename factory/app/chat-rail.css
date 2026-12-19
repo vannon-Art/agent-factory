@@ -3,7 +3,7 @@
    bleibt immer sichtbar; Threads laufen als horizontale Kartenleiste.
    Reduced Motion schaltet jede Bewegung ab. */
 .workbench {
-  display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
   gap: 14px; align-items: start; min-width: 0;
 }
 .chat-rail {
@@ -149,7 +149,7 @@
 .chat-followup:hover { border-color: var(--signal); color: var(--signal); background: rgba(220, 255, 74, 0.08); }
 
 @media (max-width: 1180px) {
-  .workbench { grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr); }
+  .workbench { grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); }
 }
 @media (max-width: 900px) {
   .workbench { grid-template-columns: 1fr; }

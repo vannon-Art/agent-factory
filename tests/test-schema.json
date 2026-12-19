@@ -85,6 +85,7 @@
       "ui/missions.test.mjs",
       "ui/mobile.test.mjs",
       "ui/sse.test.mjs",
+      "ui/stage-context.test.mjs",
       "ui/stage-cues.test.mjs",
       "ui/stage-detail.test.mjs",
       "ui/stage-idle.test.mjs",

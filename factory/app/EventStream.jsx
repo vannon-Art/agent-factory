@@ -5,13 +5,13 @@ import { MissionHistory } from './MissionHistory.jsx'
 
 // Ereignisstrom: zeigt ausschliesslich echte Runtime-Events aus dem
 // UI-Store (SSE + Snapshot-Historie). Neueste zuerst, keine erfundenen Zeilen.
-export function EventStream({ events = [], lastSeq = 0, jobs = [], missions = [], retryHistory = [] }) {
+export function EventStream({ events = [], lastSeq = 0, jobs = [], missions = [], retryHistory = [], showHistory = true }) {
   const list = Array.isArray(events) ? events : []
   const ordered = [...list].sort((a, b) => (b.seq || 0) - (a.seq || 0))
   const latestSeq = ordered.length > 0 ? ordered[0].seq : null
   return (
     <>
-      <MissionHistory history={retryHistory} jobs={jobs} missions={missions} />
+      {showHistory ? <MissionHistory history={retryHistory} jobs={jobs} missions={missions} /> : null}
       <section className="card event-stream" aria-label="Ereignisstrom">
       <div className="stream-head">
         <h2>Ereignisstrom</h2>

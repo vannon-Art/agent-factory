@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 107
-- Faelle: 1073
-- Pflichtfaelle: 1049
-- Mutationsmanifeste: 49
-- Mutanten: 804
-- Mutations-Scopes: 78
-- Produktdateien: 140 (erreichbar: 101, ausgenommen: 39)
-- Produktzeilen: 19170; Werkzeug-/Testdateien: 153 mit 27638 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 108
+- Faelle: 1079
+- Pflichtfaelle: 1055
+- Mutationsmanifeste: 50
+- Mutanten: 809
+- Mutations-Scopes: 79
+- Produktdateien: 145 (erreichbar: 102, ausgenommen: 43)
+- Produktzeilen: 19839; Werkzeug-/Testdateien: 154 mit 27809 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -117,6 +117,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/missions.test.mjs | fast | 13 | 13 |
 | ui/mobile.test.mjs | fast | 7 | 7 |
 | ui/sse.test.mjs | fast | 7 | 7 |
+| ui/stage-context.test.mjs | fast | 6 | 6 |
 | ui/stage-cues.test.mjs | fast | 11 | 11 |
 | ui/stage-detail.test.mjs | fast | 5 | 5 |
 | ui/stage-idle.test.mjs | fast | 9 | 9 |
@@ -167,6 +168,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-honest.json | 10 | ui/honest-data.test.mjs | factory/app/client/honest.mjs |
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
+| ui-stage-context.json | 5 | ui/stage-context.test.mjs | factory/app/client/stage-context.mjs |
 | ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
 | ui-stage.json | 16 | ui/stage-cues.test.mjs, ui/stage-idle.test.mjs, ui/stage-motion.test.mjs | factory/app/client/idle-story.mjs, factory/app/client/stage-cues.mjs, factory/app/client/stage-feed.mjs, factory/app/client/stage-graph.mjs, factory/app/client/stage-idle.mjs, factory/app/client/stage-labels.mjs, factory/app/client/stage-motion.mjs, factory/app/client/stage-webgl.mjs |
 | ui-stream.json | 7 | ui/stream-events.test.mjs | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
@@ -197,11 +199,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/MissionsView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/NoticeBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/SideRail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageColumn.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageDetail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageDetailSpuren.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageGraph.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageIdleStory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageNodes.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageSubpanels.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageTooltip.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/TopBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/WorkspaceManager.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/WorkspaceSelect.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
@@ -214,6 +219,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/hub.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/main.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/mobile.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/stage-deck.css | Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-detail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-graph.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/style.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
