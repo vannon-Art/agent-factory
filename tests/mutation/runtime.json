@@ -199,7 +199,7 @@
     {
       "id": "runtime.turn.contract_rules_drop_write_tool",
       "file": "factory/runtime/turn.mjs",
-      "find": "  'Werkzeuge: list_files, read_file, write_file. Schreibe Dateien ueber write_file, bevor du den Vertrag lieferst; Rollen ohne Schreibrecht rufen write_file nicht auf.',",
+      "find": "  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (nur gate, nur freigegebene Testdateien der Pruefliste, liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',",
       "replace": "  'Werkzeuge: list_files, read_file.',",
       "scope": "runtime"
     },
@@ -431,8 +431,8 @@
       "id": "runtime.tools.write_definitions_not_filtered",
       "scope": "runtime",
       "file": "factory/runtime/tools.mjs",
-      "find": "  return canWrite ? defs : defs.filter((entry) => entry.function.name !== 'write_file')",
-      "replace": "  return defs"
+      "find": "  const filtered = canWrite ? defs : defs.filter((entry) => entry.function.name !== 'write_file')",
+      "replace": "  const filtered = defs"
     },
     {
       "id": "runtime.providers.retired_not_filtered",
