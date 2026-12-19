@@ -30,16 +30,32 @@ const STAGE_INSTRUCTIONS = Object.freeze({
   push: 'Stufe push: Stelle das Deliverable-Dossier aus den vorhandenen Belegen zusammen; kein Git-Push.',
 })
 
+// Vertragsfelder koennen aus Modellantworten auch Objekte sein; sie werden
+// hier lesbar als Text ausgegeben statt als "[object Object]".
+const textOf = (value) => {
+  if (typeof value === 'string') return value.trim()
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'object') {
+    try { return JSON.stringify(value) } catch { return '' }
+  }
+  return String(value)
+}
+
 function historyContext(history) {
   const lines = []
   for (const job of Array.isArray(history) ? history : []) {
     const contract = job?.result?.contract
     if (!contract) continue
-    const parts = [`${job.stage || job.role} (${job.role}): ${contract.summary || ''}`]
-    if (contract.scope) parts.push(`Scope: ${contract.scope}`)
-    if (contract.acceptance) parts.push(`Abnahme: ${contract.acceptance}`)
+    const parts = [`${job.stage || job.role} (${job.role}): ${textOf(contract.summary)}`]
+    const scope = textOf(contract.scope)
+    if (scope) parts.push(`Scope: ${scope}`)
+    const acceptance = textOf(contract.acceptance)
+    if (acceptance) parts.push(`Abnahme: ${acceptance}`)
     if (Array.isArray(contract.findings) && contract.findings.length > 0) {
-      const findings = contract.findings.map((entry) => [entry?.severity, entry?.problem, entry?.required_correction && `Korrektur: ${entry.required_correction}`].filter(Boolean).join(' - '))
+      const findings = contract.findings.map((entry) => {
+        const correction = textOf(entry?.required_correction)
+        return [textOf(entry?.severity), textOf(entry?.problem), correction && `Korrektur: ${correction}`].filter(Boolean).join(' - ')
+      })
       parts.push(`Findings: ${findings.filter(Boolean).join('; ')}`)
     }
     if (Array.isArray(contract.evidence) && contract.evidence.length > 0) {

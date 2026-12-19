@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 111,
-    "cases": 1099,
-    "required": 1075,
+    "testFiles": 114,
+    "cases": 1123,
+    "required": 1099,
     "manifests": 52,
     "mutants": 819,
     "scopes": 81,
-    "productFiles": 152,
-    "productLines": 20814,
-    "toolFiles": 157,
-    "toolLines": 28644,
+    "productFiles": 153,
+    "productLines": 21103,
+    "toolFiles": 160,
+    "toolLines": 29391,
     "legacyFiles": 0,
-    "reachable": 106,
+    "reachable": 107,
     "exempt": 46
   },
   "tests": [
@@ -421,6 +421,7 @@
         "core.config.autonomy_policy",
         "core.config.broken_json_named",
         "core.config.budget_validated",
+        "core.config.check_allowlists_validated",
         "core.config.defaults_without_file",
         "core.config.invalid_autonomy_rejected",
         "core.config.invalid_port_rejected",
@@ -435,6 +436,7 @@
         "core.config.autonomy_policy",
         "core.config.broken_json_named",
         "core.config.budget_validated",
+        "core.config.check_allowlists_validated",
         "core.config.defaults_without_file",
         "core.config.invalid_autonomy_rejected",
         "core.config.invalid_port_rejected",
@@ -1255,6 +1257,28 @@
       "meta": null
     },
     {
+      "file": "evolution/versions.test.mjs",
+      "scope": "evolution/versions.test.mjs",
+      "tier": "fast",
+      "required": [
+        "evolution.versions.dedupe_collapses_version_series",
+        "evolution.versions.keys_strip_version_suffix",
+        "evolution.versions.phase1_json_with_leading_braces",
+        "evolution.versions.phase2_json_with_prose_and_fences",
+        "evolution.versions.routine_supersedes_old_version",
+        "evolution.versions.schema_echo_before_answer_skipped"
+      ],
+      "cases": [
+        "evolution.versions.dedupe_collapses_version_series",
+        "evolution.versions.keys_strip_version_suffix",
+        "evolution.versions.phase1_json_with_leading_braces",
+        "evolution.versions.phase2_json_with_prose_and_fences",
+        "evolution.versions.routine_supersedes_old_version",
+        "evolution.versions.schema_echo_before_answer_skipped"
+      ],
+      "meta": null
+    },
+    {
       "file": "meta/runner.test.mjs",
       "scope": "meta/runner.test.mjs",
       "tier": "hard",
@@ -1387,6 +1411,34 @@
       "meta": null
     },
     {
+      "file": "runtime/delegation-hardening.test.mjs",
+      "scope": "runtime/delegation-hardening.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.delegation.auto_context_uses_known_role_only",
+        "runtime.delegation.blocked_orchestrator_spawns_no_children",
+        "runtime.delegation.chat_blocked_orchestrator_spawns_no_children",
+        "runtime.delegation.delegation_allowed_only_on_success",
+        "runtime.handoff.dossier_serializes_object_handoff",
+        "runtime.handoff.mission_history_has_no_object_object",
+        "runtime.handoff.object_serialized_not_object_object",
+        "runtime.roles.kontext_uses_real_tools_and_json_contract",
+        "runtime.roles.orchestrator_names_npm_script_and_blocked_escalation"
+      ],
+      "cases": [
+        "runtime.delegation.auto_context_uses_known_role_only",
+        "runtime.delegation.blocked_orchestrator_spawns_no_children",
+        "runtime.delegation.chat_blocked_orchestrator_spawns_no_children",
+        "runtime.delegation.delegation_allowed_only_on_success",
+        "runtime.handoff.dossier_serializes_object_handoff",
+        "runtime.handoff.mission_history_has_no_object_object",
+        "runtime.handoff.object_serialized_not_object_object",
+        "runtime.roles.kontext_uses_real_tools_and_json_contract",
+        "runtime.roles.orchestrator_names_npm_script_and_blocked_escalation"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/effort.test.mjs",
       "scope": "runtime/effort.test.mjs",
       "tier": "fast",
@@ -1515,6 +1567,32 @@
         "runtime.evolution.phase2_invalid_draft_writes_nothing",
         "runtime.evolution.phase2_requires_skill_block",
         "runtime.evolution.tick_runs_two_phases_separate_context"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/execution-gate.test.mjs",
+      "scope": "runtime/execution-gate.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.execution.missing_script_reports_reason",
+        "runtime.execution.npm_test_failure_blocks_gate",
+        "runtime.execution.npm_test_protocol_captured",
+        "runtime.execution.run_check_requires_exactly_one_target",
+        "runtime.execution.script_allowlist_configurable",
+        "runtime.execution.script_allowlist_defaults_and_aliases",
+        "runtime.execution.script_claims_need_explicit_alias",
+        "runtime.execution.script_not_whitelisted_escalates"
+      ],
+      "cases": [
+        "runtime.execution.missing_script_reports_reason",
+        "runtime.execution.npm_test_failure_blocks_gate",
+        "runtime.execution.npm_test_protocol_captured",
+        "runtime.execution.run_check_requires_exactly_one_target",
+        "runtime.execution.script_allowlist_configurable",
+        "runtime.execution.script_allowlist_defaults_and_aliases",
+        "runtime.execution.script_claims_need_explicit_alias",
+        "runtime.execution.script_not_whitelisted_escalates"
       ],
       "meta": null
     },
@@ -4794,6 +4872,13 @@
     },
     {
       "file": "factory/runtime/chat.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/contract-normalize.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

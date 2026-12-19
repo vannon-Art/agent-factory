@@ -6,7 +6,7 @@
 import { RuntimeError } from './errors.mjs'
 import { listRoles, loadRolePrompt, runTurn } from './turn.mjs'
 import { saveContractSnapshot } from './contract-snapshots.mjs'
-import { decorateDelegationGoal, jobDigest, planDelegation } from './orchestrator.mjs'
+import { decorateDelegationGoal, delegationAllowed, jobDigest, planDelegation } from './orchestrator.mjs'
 import {
   HISTORY_LIMIT,
   appendThreadMessage,
@@ -134,7 +134,7 @@ export function createChatService({
   async function runDelegation(ctx, thread, parent) {
     const done = []
     const contract = parent?.result?.contract
-    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object') return done
+    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object' || !delegationAllowed(contract)) return done
     if (Array.isArray(parent.result?.errors) && parent.result.errors.length) return done
     let snapshot = null
     try {

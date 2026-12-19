@@ -103,6 +103,29 @@ function validateBudgets(raw, context) {
   }
 }
 
+// Optionale Gate-Freigaben: nur gesetzte Felder erscheinen im Ergebnis, damit
+// Defaults und bestehende Konfigurationsformen unveraendert bleiben.
+function validateOptional(raw, context) {
+  const out = {}
+  for (const field of ['checkWhitelist', 'checkScripts']) {
+    const value = raw[field]
+    if (value === undefined || value === null) continue
+    if (!Array.isArray(value) || value.length > 32
+      || value.some((entry) => typeof entry !== 'string' || !entry.trim() || entry.length > 100)) {
+      throw configFail(`Feld ${field} muss eine Liste nicht-leerer Zeichenketten sein`, { ...context, field })
+    }
+    out[field] = value.map((entry) => entry.trim())
+  }
+  const dir = raw.evidenceDir
+  if (dir !== undefined && dir !== null) {
+    if (typeof dir !== 'string' || !dir.trim() || dir.length > 500) {
+      throw configFail('Feld evidenceDir muss eine nicht-leere Zeichenkette sein', { ...context, field: 'evidenceDir' })
+    }
+    out.evidenceDir = dir.trim()
+  }
+  return out
+}
+
 export function validateConfig(raw = {}, { file = null } = {}) {
   if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
     throw configFail('erwartet ein JSON-Objekt', { file })
@@ -117,6 +140,7 @@ export function validateConfig(raw = {}, { file = null } = {}) {
     autonomy: validateAutonomy(raw, context),
     runEffort: validateRunEffort(raw, context),
     budgets: validateBudgets(raw, context),
+    ...validateOptional(raw, context),
   }
 }
 

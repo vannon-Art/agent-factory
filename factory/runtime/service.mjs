@@ -21,14 +21,14 @@ import { createApplyHelpers } from './service-apply.mjs'
 import {
   adaptContractSnapshot, getContractSnapshot, latestSnapshotForMission, listContractSnapshots, saveContractSnapshot,
 } from './contract-snapshots.mjs'
-import { decorateDelegationGoal, planDelegation } from './orchestrator.mjs'
+import { decorateDelegationGoal, delegationAllowed, planDelegation } from './orchestrator.mjs'
 import { createWorkspaceGateway } from './service-workspaces.mjs'
 import { createChatService } from './chat-service.mjs'
 import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
 import { createKeyPool } from './key-pool.mjs'
 import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
-import { normalizeCheckWhitelist, resolveEvidenceDir } from './evidence.mjs'
+import { normalizeCheckWhitelist, normalizeScriptAllowlist, resolveEvidenceDir } from './evidence.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const CONTINUABLE_EXITS = new Set([95, 96])
 export function createRuntime({
@@ -47,7 +47,7 @@ export function createRuntime({
   getValues,
   provider,
   model,
-  applyDir, evolution = null, checkWhitelist = null, evidenceDir = null,
+  applyDir, evolution = null, checkWhitelist = null, evidenceDir = null, checkScripts = null,
 } = {}) {
   const roles = rolesDir || DEFAULT_ROLES_DIR
   const clock = typeof now === 'function' ? now : () => now
@@ -77,6 +77,7 @@ export function createRuntime({
     timeoutMs: budgets.requestTimeoutMs ?? config.requestTimeoutMs ?? 120000,
     knownRoles: listRoles(roles),
     checkWhitelist: normalizeCheckWhitelist(checkWhitelist ?? config.checkWhitelist),
+    checkScripts: normalizeScriptAllowlist(checkScripts ?? config.checkScripts),
     checkTimeoutMs: budgets.checkTimeoutMs ?? 120000, evidenceDir: resolveEvidenceDir({ root: rootDir, env, configured: evidenceDir ?? config.evidenceDir }),
   }
   const keyPool = createKeyPool()
@@ -122,7 +123,6 @@ export function createRuntime({
     ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
     return job
   }
-
   function enqueueStageJob(mission, stage, ctx, history = [], snapshot = null) {
     let goal = stageGoal(mission, stage, history)
     if (snapshot?.path && ['plan-review', 'adversarial-review'].includes(stage)) {
@@ -174,13 +174,12 @@ export function createRuntime({
     }
     return enqueueStageJob({ id: updated.id, goal: stored.goal }, next.stage, ctx, history, snapshot)
   }
-
   // Orchestrator-Delegation ausserhalb von Chats: Contract-Snapshot sichern,
   // geplante Kinder als echte Jobs einreihen; der Tick arbeitet sie ab.
   function enqueueDelegation(job, ctx) {
     const parent = ctx.store.getJob(job.id)
     const contract = parent?.result?.contract
-    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object') return []
+    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object' || !delegationAllowed(contract)) return []
     if (Array.isArray(parent.result?.errors) && parent.result.errors.length) return []
     let snapshot = null
     try { snapshot = saveContractSnapshot({ workspaceRoot: ctx.workspace?.root, job: parent, contract, now: clock() }) } catch { snapshot = null }
@@ -197,6 +196,8 @@ export function createRuntime({
     })
   }
   function enqueueContinuation(job, ctx, retry = null) {
+    // Ein blockierter Job wartet auf Eingang oder Abbruch; nur partial/failed laufen weiter.
+    if (ctx.store.getJob(job.id)?.state === 'blocked') return null
     const next = ctx.store.createJob({
       id: nextJobId(), role: job.role, goal: job.goal, missionId: job.missionId, stage: job.stage,
       replacesJobId: job.id, generation: job.generation + 1, now: clock(),
@@ -204,7 +205,6 @@ export function createRuntime({
     ctx.eventLog.append({ type: 'job.assigned', jobId: next.id, payload: retryEventPayload(job, retry) })
     return next
   }
-
   async function runNext({ workspace: workspaceId } = {}) {
     let ctx = null
     let job = null

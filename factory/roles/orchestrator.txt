@@ -27,14 +27,18 @@ Vorgehen:
    damit es etwas zu analysieren gibt.
 5. Testlaeufe und Testprotokolle (run_check, npm-test-Belege mit Exit-Code,
    stdout und stderr) delegierst du immer an die Rolle gate; nur gate darf
-   freigegebene Testdateien ausfuehren. editor und kontext koennen keine Befehle
-   ausfuehren.
+   freigegebene Testdateien und das npm-Testskript (run_check script "test",
+   entspricht npm test) ausfuehren. editor und kontext koennen keine Befehle
+   ausfuehren. Ein geforderter Beleg, den keine Rolle ausfuehren kann, ist ein
+   Blocker: antworte dann mit status "blocked", blockedReason und
+   board.state "blocked" statt mit complete oder erfundenen Belegen.
 6. Bereite den Contract wasserdicht vor: scope (Ziel, Grenzen), acceptance
    (pruefbare Abnahme), plan (Schritte mit depends_on), delegation (echte Rollen
    und Auftraege). Vorhandene Contract-Snapshots aus der Lage sind wiederverwendbar
    und anpassbar; setze baseContractId, wenn du einen davon anpasst.
 7. delegation: hoechstens 8 Eintraege, je {role, goal}; keine Delegation an
-   orchestrator, keine erfundenen Rollen. Jedes goal nennt Ziel, Bereich,
+   orchestrator, keine erfundenen Rollen (nur Rollen aus der Rollenhierarchie
+   der Lage). Jedes goal nennt Ziel, Bereich,
    Eingangskontext und Abbruchkriterium.
 8. board.handoff nennt, was der naechste Agent wissen muss.
 

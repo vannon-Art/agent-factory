@@ -3,7 +3,9 @@
 // gehen als Text an das Modell zurueck; ein unbekanntes Werkzeug oder kaputtes
 // Argument-JSON ist dagegen ein benannter Laufzeitfehler.
 import { RuntimeError } from './errors.mjs'
-import { CHECK_ROLES, DEFAULT_CHECK_WHITELIST, normalizeCheckWhitelist, runWhitelistedCheck } from './evidence.mjs'
+import {
+  CHECK_ROLES, DEFAULT_CHECK_WHITELIST, DEFAULT_SCRIPT_ALLOWLIST, normalizeCheckWhitelist, normalizeScriptAllowlist, runWhitelistedCheck,
+} from './evidence.mjs'
 
 // Schreibrecht ist eine Eigenschaft der Rolle, nicht des Prompts: Nur der
 // Editor bekommt write_file angeboten und ausgefuehrt. Alle anderen Rollen
@@ -58,11 +60,13 @@ export function toolDefinitions({ canWrite = true, canRun = false } = {}) {
       type: 'function',
       function: {
         name: 'run_check',
-        description: 'Fuehrt eine Testdatei aus der Pruefliste aus und liefert Exit-Code, stdout und stderr als Protokoll.',
+        description: 'Fuehrt eine freigegebene Testdatei (path) oder ein freigegebenes package.json-Skript (script, z.B. test; laeuft ueber npm, entspricht npm test) aus und liefert Exit-Code, stdout und stderr als Protokoll.',
         parameters: {
           type: 'object',
-          properties: { path: { type: 'string', description: 'Relativer Pfad einer freigegebenen Testdatei, z.B. tests/cli-test.mjs' } },
-          required: ['path'],
+          properties: {
+            path: { type: 'string', description: 'Relativer Pfad einer freigegebenen Testdatei, z.B. tests/cli-test.mjs' },
+            script: { type: 'string', description: 'package.json-Testskript, z.B. test (entspricht npm test)' },
+          },
           additionalProperties: false,
         },
       },
@@ -103,24 +107,28 @@ function runTool(workspace, name, rawArgs, { canWrite = true } = {}) {
 }
 
 export function createToolRunner({
-  workspace, role = 'editor', jobId = null, checkWhitelist, protocolDir = null, runTimeoutMs = undefined, env = process.env,
+  workspace, role = 'editor', jobId = null, checkWhitelist, scriptAllowlist, protocolDir = null, runTimeoutMs = undefined, env = process.env,
 } = {}) {
   if (!workspace) throw new RuntimeError('runtime_error', 'Werkzeug-Runner braucht einen Workspace')
   const canWrite = WRITE_ROLES.includes(String(role))
   const canRun = CHECK_ROLES.includes(String(role))
   const whitelist = normalizeCheckWhitelist(checkWhitelist ?? DEFAULT_CHECK_WHITELIST)
+  const scripts = normalizeScriptAllowlist(scriptAllowlist ?? DEFAULT_SCRIPT_ALLOWLIST)
   const definitions = toolDefinitions({ canWrite, canRun })
   const protocols = []
   const escalations = []
   const runCheck = (rawArgs) => {
     if (!canRun) throw new RuntimeError('tool_forbidden', 'Rolle ohne Ausfuehrungsrecht darf run_check nicht nutzen')
     const args = parseArgs(rawArgs)
-    if (typeof args.path !== 'string' || !args.path.trim()) {
-      throw new RuntimeError('tool_failed', 'run_check braucht path als Text')
-    }
+    const hasPath = args.path !== undefined && args.path !== null
+    const hasScript = args.script !== undefined && args.script !== null
+    if (hasPath === hasScript) throw new RuntimeError('tool_failed', 'run_check braucht genau einen von path oder script')
+    if (hasPath && (typeof args.path !== 'string' || !args.path.trim())) throw new RuntimeError('tool_failed', 'run_check braucht path als Text')
+    if (hasScript && (typeof args.script !== 'string' || !args.script.trim())) throw new RuntimeError('tool_failed', 'run_check braucht script als Text')
     const result = runWhitelistedCheck({
-      workspaceRoot: workspace.root, path: args.path, whitelist, jobId, role: String(role),
-      protocolDir, timeoutMs: runTimeoutMs, env,
+      workspaceRoot: workspace.root, path: hasPath ? args.path : null, script: hasScript ? args.script : null,
+      whitelist, scriptAllowlist: scripts, jobId, role: String(role), protocolDir,
+      timeoutMs: runTimeoutMs, env,
     })
     if (result.denied) {
       escalations.push(result.escalation)

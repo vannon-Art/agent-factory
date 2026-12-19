@@ -26,6 +26,7 @@ export const required = [
   'core.config.budget_validated',
   'core.config.path_override',
   'core.config.repo_config_active_keys_only',
+  'core.config.check_allowlists_validated',
 ]
 
 function tempDir() {
@@ -183,4 +184,20 @@ test('core.config.repo_config_active_keys_only', () => {
     runEffort: 'auto',
     budgets: { turnTokens: 0, requestTimeoutMs: 120000 },
   })
+})
+
+test('core.config.check_allowlists_validated', () => {
+  const config = validateConfig({
+    checkWhitelist: [' tests/cli-test.mjs '], checkScripts: ['test', 'test:unit'], evidenceDir: ' evidence ',
+  })
+  eq(config.checkWhitelist, ['tests/cli-test.mjs'])
+  eq(config.checkScripts, ['test', 'test:unit'])
+  eq(config.evidenceDir, 'evidence')
+  eq(validateConfig({}).checkScripts, undefined)
+  const scripts = throws(() => validateConfig({ checkScripts: 'test' }), /checkScripts/)
+  eq(scripts.field, 'checkScripts')
+  const empty = throws(() => validateConfig({ checkScripts: ['test', ' '] }), /checkScripts/)
+  eq(empty.field, 'checkScripts')
+  const dir = throws(() => validateConfig({ evidenceDir: '' }), /evidenceDir/)
+  eq(dir.field, 'evidenceDir')
 })

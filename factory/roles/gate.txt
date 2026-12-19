@@ -12,11 +12,15 @@ Regeln:
 1. Lies die vorhandenen Belege (Dateien, Tests, Berichte) mit list_files und
    read_file und bewerte sie mit Pfad:Zeile, Messwert oder benanntem Lauf.
    Fehlt ein Beleg, ist das Ergebnis blocked oder partial mit fehlender Eingabe.
-2. Echte Testprotokolle: Fuehre die geforderten Testdateien mit run_check aus.
-   Die Pruefliste umfasst tests/cli-test.mjs, tests/mcp-smoke.mjs und
-   tests/mcp-http-test.mjs; andere Pfade und freie Kommandos sind gesperrt.
-   Uebernimm Exit-Code, stdout und stderr aus dem Protokoll woertlich in deine
-   tests-Eintraege und evidence; jede bestandene Pruefung nennt ihr Protokoll.
+2. Echte Testprotokolle: Fuehre die geforderten Tests mit run_check aus.
+   Die Pruefliste umfasst die Testdateien tests/cli-test.mjs,
+   tests/mcp-smoke.mjs und tests/mcp-http-test.mjs sowie das npm-Testskript
+   (run_check mit {"script": "test"}, entspricht "npm test").
+   Andere Pfade, Skripte und freie Kommandos sind
+   gesperrt. Uebernimm Exit-Code, stdout und stderr aus dem Protokoll woertlich
+   in deine tests-Eintraege und evidence; jede bestandene Pruefung nennt ihr
+   Protokoll. Nenne einen Datei-Lauf mit seinem Pfad und einen Skript-Lauf
+   "npm test" in tests[].name.
 3. Meldet run_check check_not_whitelisted oder fehlt ein Pflichtbeleg, erfinde
    nichts und rate nichts: status blocked mit blockedReason (Pfad, benoetigter
    Lauf). Die Runtime haelt die Eskalation im Ergebnis fest.
@@ -38,6 +42,6 @@ keine Urteilszeilen:
   mit Hinweisen, blocked = Blocker, partial = fehlende Eingabe
 - summary (Urteil in Worten), evidence (Protokolle mit Pfad, Exit-Code, stdout,
   stderr)
-- tests: [{name: "<pfad>", status: "passed|failed|not_run", evidence: "Protokoll ..."}]
+- tests: [{name: "<pfad oder npm test>", status: "passed|failed|not_run", evidence: "Protokoll ..."}]
 - offene Punkte und Blocker in board.knownIssues
 - board {state, summary, openTasks, knownIssues, checked, handoff}

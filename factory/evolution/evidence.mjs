@@ -11,8 +11,18 @@ const MAX_NOTES = 20
 const SEVERITY_RANK = { high: 0, medium: 1, low: 2 }
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
+// Objekte (z. B. ein Handoff als Objekt) werden als JSON-Text gekuerzt statt
+// als "[object Object]" im Dossier zu landen.
+const asText = (value) => {
+  if (typeof value === 'string') return value
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'object') {
+    try { return JSON.stringify(value) ?? '' } catch { return '' }
+  }
+  return String(value)
+}
 const cut = (value, max = MAX_TEXT) => {
-  const text = typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value)
+  const text = asText(value)
   return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 const safe = (fn, fallback) => { try { return fn() } catch { return fallback } }

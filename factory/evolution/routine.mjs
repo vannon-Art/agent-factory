@@ -3,7 +3,9 @@
 // Erst nach vollstaendiger Validierung wird geschrieben; Fehler sind sichtbar.
 import { collectDossier, detectAnomalies } from './evidence.mjs'
 import { normalizeIntentDraft, normalizePromptBlockDraft, normalizeSkillBlockDraft } from './blocks.mjs'
-import { dedupeEvolutionBlocks, promptBlockKey, skillBlockKey, uniqueByKey } from './duplicates.mjs'
+import {
+  dedupeEvolutionBlocks, promptBlockKey, promptVersionKey, skillBlockKey, skillVersionKey, uniqueByKey,
+} from './duplicates.mjs'
 
 export const PHASE1_SYSTEM = [
   'Du bist die Analyse-Phase der Factory-Evolution. Du aenderst nichts, du schreibst nur einen Auftrag.',
@@ -20,6 +22,7 @@ export const PHASE2_SYSTEM = [
   '{"promptBlocks":[{"role":"editor|*|...","part":"guidance","title":"...","body":"...","weight":1,"rationale":"..."}],"skillBlocks":[{"skillId":"learned-...","title":"...","body":"...","roles":["editor"],"stages":["implement"],"weight":1,"rationale":"..."}],"intents":[{"id":"intent-...","title":"...","role":"","stage":"","skillId":"","part":"guidance","weight":1,"rationale":"..."}]}',
   'Pflicht: mindestens ein promptBlock und mindestens ein skillBlock pro Lauf. skillId muss neu sein (nicht in der Skill-Bibliothek), kebab-case, und wird in der einen Skill-Engine mit anderen Bausteinen kombiniert.',
   'intents wirken nur ueber strukturierte Felder (role, stage, skillId, part, weight), nie ueber Wortlisten oder Regex.',
+  'Bestehende Bausteine werden weiterentwickelt statt versioniert: gleicher Titel-Stamm ohne Versionssuffix (kein "v2", "v3") und gleicher skillId ersetzen den alten Stand. Keine Dubletten, keine Versionsreihen im Inventar anlegen.',
 ].join('\n')
 
 function routineError(code, message) {
@@ -28,22 +31,53 @@ function routineError(code, message) {
   return error
 }
 
-function extractJson(text) {
-  const raw = String(text ?? '').trim()
-  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i)
-  const candidates = [fenced?.[1], raw].filter((entry) => typeof entry === 'string' && entry.trim())
-  for (const candidate of candidates) {
-    const start = candidate.indexOf('{')
-    const end = candidate.lastIndexOf('}')
-    if (start < 0 || end <= start) continue
-    try {
-      const parsed = JSON.parse(candidate.slice(start, end + 1))
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed
-    } catch {
-      // naechster Kandidat; die Antwort darf in einem Codeblock stehen.
+// Liest das erste vollstaendige JSON-Objekt aus einer Modellantwort. Prosa mit
+// Klammern oder mehrere Codebloecke brechen die Extraktion nicht; Objekte mit
+// den erwarteten Schluesseln haben Vorrang vor beliebigen Nebenobjekten.
+function balancedObjectAt(text, start) {
+  let depth = 0
+  let inString = false
+  let escape = false
+  for (let index = start; index < text.length; index += 1) {
+    const ch = text[index]
+    if (inString) {
+      if (escape) escape = false
+      else if (ch === '\\') escape = true
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') inString = true
+    else if (ch === '{') depth += 1
+    else if (ch === '}' && --depth === 0) {
+      try {
+        const parsed = JSON.parse(text.slice(start, index + 1))
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { parsed, end: index } : null
+      } catch {
+        return null
+      }
     }
   }
   return null
+}
+
+function extractJson(text, keys = [], complete = null) {
+  const raw = String(text ?? '').trim()
+  const fences = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1])
+  const candidates = [...fences, raw].filter((entry) => typeof entry === 'string' && entry.trim())
+  let fallback = null
+  let partial = null
+  for (const candidate of candidates) {
+    for (let start = candidate.indexOf('{'); start >= 0; start = candidate.indexOf('{', start + 1)) {
+      const found = balancedObjectAt(candidate, start)
+      if (!found) continue
+      // Ein Schema-Echo oder Teilobjekt vor der echten Antwort darf nicht gewinnen.
+      if (complete && complete(found.parsed)) return found.parsed
+      if (!partial && keys.some((key) => Object.prototype.hasOwnProperty.call(found.parsed, key))) partial = found.parsed
+      if (!fallback) fallback = found.parsed
+      start = found.end
+    }
+  }
+  return partial || fallback
 }
 
 function stringList(value) {
@@ -54,7 +88,9 @@ function stringList(value) {
 }
 
 export function parsePhase1(text) {
-  const parsed = extractJson(text)
+  const parsed = extractJson(text, ['task', 'summary'],
+    (block) => typeof block.task === 'string' && block.task.trim().length > 0
+      && typeof block.summary === 'string' && block.summary.trim().length > 0)
   if (!parsed) throw routineError('routine_invalid_phase1', 'Phase 1 lieferte kein gueltiges JSON-Objekt.')
   const summary = typeof parsed.summary === 'string' ? parsed.summary.trim() : ''
   const task = typeof parsed.task === 'string' ? parsed.task.trim() : ''
@@ -71,7 +107,9 @@ export function parsePhase1(text) {
 }
 
 export function parsePhase2(text, { skillEngine } = {}) {
-  const parsed = extractJson(text)
+  const parsed = extractJson(text, ['promptBlocks', 'skillBlocks', 'intents'],
+    (block) => Array.isArray(block.promptBlocks) && block.promptBlocks.length > 0
+      && Array.isArray(block.skillBlocks) && block.skillBlocks.length > 0)
   if (!parsed) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')
   const rawPrompt = Array.isArray(parsed.promptBlocks) ? parsed.promptBlocks : []
   const rawSkill = Array.isArray(parsed.skillBlocks) ? parsed.skillBlocks : []
@@ -166,33 +204,53 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
       messages: phase2Messages, timeoutMs: 120000,
     })
     const drafts = parsePhase2(second?.content, { skillEngine: evolution?.skillEngine })
-    const promptByKey = new Map(store.listPromptBlocks({ status: 'active' }).map((block) => [promptBlockKey(block), block]))
+    const activePrompts = store.listPromptBlocks({ status: 'active' })
+    const promptByKey = new Map(activePrompts.map((block) => [promptBlockKey(block), block]))
+    const promptByVersion = new Map(activePrompts.map((block) => [promptVersionKey(block), block]))
     const createdPrompt = []
     const resolvedPrompt = []
     for (const draft of uniqueByKey(drafts.promptBlocks, promptBlockKey)) {
       const key = promptBlockKey(draft)
       const existing = promptByKey.get(key)
       if (existing) { resolvedPrompt.push(existing); continue }
+      const stalePrompt = promptByVersion.get(promptVersionKey(draft))
+      if (stalePrompt) {
+        if (createdPrompt.some((block) => block.id === stalePrompt.id)) continue
+        store.deletePromptBlocks([stalePrompt.id])
+        promptByKey.delete(promptBlockKey(stalePrompt))
+        promptByVersion.delete(promptVersionKey(stalePrompt))
+      }
       const block = store.createPromptBlock({
         role: draft.role, part: draft.part, title: draft.title, body: draft.body, weight: draft.weight,
         source: 'routine', evidence: draft.rationale || null, now: clock(),
       })
       promptByKey.set(key, block)
+      promptByVersion.set(promptVersionKey(draft), block)
       createdPrompt.push(block)
       resolvedPrompt.push(block)
     }
-    const skillByKey = new Map(store.listSkillBlocks({ status: 'active' }).map((block) => [skillBlockKey(block), block]))
+    const activeSkills = store.listSkillBlocks({ status: 'active' })
+    const skillByKey = new Map(activeSkills.map((block) => [skillBlockKey(block), block]))
+    const skillByVersion = new Map(activeSkills.map((block) => [skillVersionKey(block), block]))
     const createdSkill = []
     const resolvedSkill = []
     for (const draft of uniqueByKey(drafts.skillBlocks, skillBlockKey)) {
       const key = skillBlockKey(draft)
       const existing = skillByKey.get(key)
       if (existing) { resolvedSkill.push(existing); continue }
+      const staleSkill = skillByVersion.get(skillVersionKey(draft))
+      if (staleSkill) {
+        if (createdSkill.some((block) => block.id === staleSkill.id)) continue
+        store.deleteSkillBlocks([staleSkill.id])
+        skillByKey.delete(skillBlockKey(staleSkill))
+        skillByVersion.delete(skillVersionKey(staleSkill))
+      }
       const block = store.createSkillBlock({
         skillId: draft.skillId, title: draft.title, body: draft.body, roles: draft.roles, stages: draft.stages,
         weight: draft.weight, source: 'routine', evidence: draft.rationale || null, now: clock(),
       })
       skillByKey.set(key, block)
+      skillByVersion.set(skillVersionKey(draft), block)
       createdSkill.push(block)
       resolvedSkill.push(block)
     }

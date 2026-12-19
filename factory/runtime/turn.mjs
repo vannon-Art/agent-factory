@@ -14,6 +14,7 @@ import { createToolRunner } from './tools.mjs'
 import { evidencePatch, verifyGateClaims } from './evidence.mjs'
 import { STAGE_ROLES } from './missions.mjs'
 import { buildOrchestratorBrief } from './orchestrator.mjs'
+import { normalizeBoardFields } from './contract-normalize.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const ROLE_RE = /^[a-z0-9][a-z0-9-]*$/
 const CONTINUE_STATUS = new Set(['complete', 'complete_with_warnings'])
@@ -24,9 +25,8 @@ export const CONTRACT_RULES = [
   'Status: complete, complete_with_warnings, partial (braucht missingInput), blocked (braucht blockedReason), invalid_input oder invalid_output (braucht reason).',
   'Bei Dateiaenderungen: tests: [{name, status: "passed", evidence}] und changeReasons: { "<pfad>": "<begruendung>" } mitgeben.',
   'Der Bericht muss pruefbar sein: summary mit mindestens drei Woertern und Satzzeichen am Ende, bei Dateiaenderungen mindestens ein Test mit status passed und Beleg, changeReasons genau fuer die geaenderten Pfade. Status complete ohne bestandenen Test wird zu partial.',
-  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (nur gate, nur freigegebene Testdateien der Pruefliste, liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',
+  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (nur gate, genau ein Ziel: freigegebene Testdatei der Pruefliste oder freigegebenes package.json-Skript per script, z.B. test fuer npm test; liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',
 ].join('\n')
-
 export function listRoles(rolesDir = DEFAULT_ROLES_DIR) {
   if (!fs.existsSync(rolesDir)) return []
   return fs.readdirSync(rolesDir)
@@ -60,7 +60,6 @@ function historyMessages(history) {
     .slice(-HISTORY_LIMIT)
     .map((entry) => ({ role: entry.role, content: entry.content.trim() }))
 }
-
 export function buildMessages({ rolePrompt, goal, selected, history = [] }) {
   const skills = skillText(selected)
   const target = String(goal ?? '')
@@ -138,6 +137,7 @@ function normalizeContract(contract, options) {
   const board = normalized.board
   if (!board || typeof board !== 'object' || Array.isArray(board)) return normalized
   const patch = {}
+  Object.assign(patch, normalizeBoardFields(board))
   if (board.handoff === null) patch.handoff = ''
   if (typeof board.checked === 'boolean') patch.checked = board.checked ? ['checked'] : []
   if (typeof board.checked === 'string') patch.checked = board.checked.trim() ? [board.checked.trim()] : []
@@ -263,7 +263,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     return fail(ctx, exitFor(error), error?.code || 'no_key', error?.message || 'Anbieter nicht verfuegbar')
   }
   const baseline = workspace.readTree()
-  const tools = createToolRunner({ workspace, role: job.role, jobId: job.id, checkWhitelist: settings.checkWhitelist, protocolDir: settings.evidenceDir, runTimeoutMs: settings.checkTimeoutMs })
+  const tools = createToolRunner({ workspace, role: job.role, jobId: job.id, checkWhitelist: settings.checkWhitelist, scriptAllowlist: settings.checkScripts, protocolDir: settings.evidenceDir, runTimeoutMs: settings.checkTimeoutMs })
   ctx.tools = tools
   const brief = job.role === 'orchestrator'
     ? buildOrchestratorBrief({ store, job, workspaceFiles: Object.keys(baseline), roles: listRoles(resolvedRoles), workspaceRoot: workspace.root })

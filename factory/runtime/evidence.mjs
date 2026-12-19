@@ -1,6 +1,7 @@
 // Gate-Evidenz: freigegebene Testlaeufe (Whitelist) und echte Protokolle mit
-// Exit-Code, stdout und stderr. Nur Pfade aus der Whitelist werden gestartet;
-// eine Ablehnung ist eine Eskalation, kein stiller Fehler.
+// Exit-Code, stdout und stderr. Nur Pfade aus der Whitelist und freigegebene
+// package.json-Skripte (Standard: test, laeuft ueber npm) werden
+// gestartet; eine Ablehnung ist eine Eskalation, kein stiller Fehler.
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -12,7 +13,9 @@ export const DEFAULT_CHECK_WHITELIST = Object.freeze([
   'tests/mcp-smoke.mjs',
   'tests/mcp-http-test.mjs',
 ])
+export const DEFAULT_SCRIPT_ALLOWLIST = Object.freeze(['test'])
 const SAFE_TEST_PATH = /^tests\/[A-Za-z0-9][A-Za-z0-9._-]*\.mjs$/
+const SAFE_SCRIPT = /^[a-z0-9][a-z0-9:_-]{0,63}$/
 const SECRET_ENV = /(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL)/i
 const DEFAULT_TIMEOUT_MS = 120000
 const DEFAULT_MAX_CHARS = 20000
@@ -38,6 +41,24 @@ export function checkWhitelistAllows(whitelist, requested) {
   const clean = normalizeCheckPath(requested)
   if (!clean) return null
   return normalizeCheckWhitelist(whitelist).includes(clean) ? clean : null
+}
+
+// Skriptnamen werden gegen die Allowlist geprueft und ohne freie Shell an npm
+// uebergeben. "npm test", "npm run test" und "node --run test" sind Aliasse.
+export function normalizeScriptName(value) {
+  if (typeof value !== 'string') return null
+  const clean = value.trim().replace(/^npm\s+(?:run\s+)?/i, '').replace(/^node\s+--run\s+/i, '').trim()
+  return SAFE_SCRIPT.test(clean) ? clean : null
+}
+
+export function normalizeScriptAllowlist(list = DEFAULT_SCRIPT_ALLOWLIST) {
+  const source = Array.isArray(list) ? list : DEFAULT_SCRIPT_ALLOWLIST
+  const out = []
+  for (const entry of source) {
+    const clean = normalizeScriptName(entry)
+    if (clean && !out.includes(clean)) out.push(clean)
+  }
+  return out.length > 0 ? out : [...DEFAULT_SCRIPT_ALLOWLIST]
 }
 
 export function resolveEvidenceDir({ root = process.cwd(), env = process.env, configured = null } = {}) {
@@ -78,12 +99,35 @@ function writeProtocolFile({ protocolDir, jobId, protocol }) {
   }
 }
 
+function spawnProtocol({ command, args, workspaceRoot, timeoutMs, maxChars, env, spawn }) {
+  const started = Date.now()
+  const res = spawn(command, args, {
+    cwd: workspaceRoot, encoding: 'utf8', timeout: Number.isInteger(timeoutMs) && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS,
+    maxBuffer: 8 * 1024 * 1024, shell: false, windowsHide: true, env: safeEnv(env),
+  })
+  const stdout = clipOutput(res?.stdout, maxChars)
+  let rawStderr = String(res?.stderr ?? '')
+  if (res?.error) rawStderr = `${rawStderr}${rawStderr ? '\n' : ''}[spawn] ${res.error.message}`
+  if (res?.signal) rawStderr = `${rawStderr}${rawStderr ? '\n' : ''}[signal] ${res.signal}`
+  const stderr = clipOutput(rawStderr, maxChars)
+  const exitCode = Number.isInteger(res?.status) ? res.status : null
+  return {
+    exitCode, ok: exitCode === 0, stdout: stdout.text, stderr: stderr.text,
+    truncated: stdout.truncated || stderr.truncated, durationMs: Math.max(0, Date.now() - started),
+  }
+}
+
 // Fuehrt genau eine Testdatei aus der Whitelist mit node aus (keine freie
 // Kommandozeile, kein Shell-Interpreter). Ergebnis ist das volle Protokoll.
 export function runWhitelistedCheck({
-  workspaceRoot, path: requested, whitelist, jobId = null, role = null, protocolDir = null,
+  workspaceRoot, path: requested, script = null, whitelist, scriptAllowlist, jobId = null, role = null, protocolDir = null,
   timeoutMs = DEFAULT_TIMEOUT_MS, maxChars = DEFAULT_MAX_CHARS, env = process.env, spawn = spawnSync,
 } = {}) {
+  if (script !== null && script !== undefined) {
+    return runWhitelistedScript({
+      workspaceRoot, script, allowlist: scriptAllowlist, jobId, role, protocolDir, timeoutMs, maxChars, env, spawn,
+    })
+  }
   const allowed = normalizeCheckWhitelist(whitelist)
   const clean = checkWhitelistAllows(allowed, requested)
   if (!clean) {
@@ -99,30 +143,71 @@ export function runWhitelistedCheck({
       output: { error: escalation.message, code: escalation.code, whitelist: allowed, escalation: true },
     }
   }
-  const started = Date.now()
-  const res = spawn(process.execPath, [clean], {
-    cwd: workspaceRoot, encoding: 'utf8', timeout: Number.isInteger(timeoutMs) && timeoutMs > 0 ? timeoutMs : DEFAULT_TIMEOUT_MS,
-    maxBuffer: 8 * 1024 * 1024, shell: false, windowsHide: true, env: safeEnv(env),
-  })
-  const stdout = clipOutput(res?.stdout, maxChars)
-  let rawStderr = String(res?.stderr ?? '')
-  if (res?.error) rawStderr = `${rawStderr}${rawStderr ? '\n' : ''}[spawn] ${res.error.message}`
-  if (res?.signal) rawStderr = `${rawStderr}${rawStderr ? '\n' : ''}[signal] ${res.signal}`
-  const stderr = clipOutput(rawStderr, maxChars)
-  const exitCode = Number.isInteger(res?.status) ? res.status : null
   const protocol = {
-    path: clean,
-    command: `node ${clean}`,
-    exitCode,
-    ok: exitCode === 0,
-    stdout: stdout.text,
-    stderr: stderr.text,
-    truncated: stdout.truncated || stderr.truncated,
-    durationMs: Math.max(0, Date.now() - started),
+    path: clean, command: `node ${clean}`,
+    ...spawnProtocol({ command: process.execPath, args: [clean], workspaceRoot, timeoutMs, maxChars, env, spawn }),
   }
   const protocolFile = writeProtocolFile({ protocolDir, jobId, protocol })
   if (protocolFile) protocol.protocolFile = protocolFile
   return { denied: false, protocol, output: protocol }
+}
+
+// Fuehrt ein freigegebenes package.json-Skript ueber npm aus. Der Skriptname
+// ist auf die Allowlist begrenzt; es gibt keine freie Kommandozeile. npm gibt
+// den Exit-Code des Skripts weiter (node --run tut das nicht). Exit-Code, stdout
+// und stderr werden wie bei einer Testdatei als echtes Protokoll festgehalten.
+function npmInvocation(script, env) {
+  if (process.platform === 'win32') {
+    const shell = (env && env.ComSpec) || process.env.ComSpec || 'cmd.exe'
+    return { command: shell, args: ['/d', '/s', '/c', `npm run --silent ${script}`] }
+  }
+  return { command: 'npm', args: ['run', '--silent', script] }
+}
+
+export function runWhitelistedScript({
+  workspaceRoot, script: requested, allowlist, jobId = null, role = null, protocolDir = null,
+  timeoutMs = DEFAULT_TIMEOUT_MS, maxChars = DEFAULT_MAX_CHARS, env = process.env, spawn = spawnSync,
+} = {}) {
+  const allowed = normalizeScriptAllowlist(allowlist)
+  const clean = normalizeScriptName(requested)
+  if (!clean || !allowed.includes(clean)) {
+    const escalation = {
+      code: 'check_not_whitelisted', role: role ?? null,
+      requested: `npm:${String(requested ?? '').slice(0, 120)}`,
+      allowed: allowed.map((name) => `npm:${name}`),
+      message: 'Skript steht nicht auf der Pruefliste; es wurde nicht ausgefuehrt.',
+    }
+    return {
+      denied: true, escalation,
+      output: { error: escalation.message, code: escalation.code, whitelist: escalation.allowed, escalation: true },
+    }
+  }
+  const invocation = npmInvocation(clean, env)
+  const protocol = {
+    kind: 'script', path: `npm:${clean}`, script: clean, command: `npm run --silent ${clean}`,
+    ...spawnProtocol({ command: invocation.command, args: invocation.args, workspaceRoot, timeoutMs, maxChars, env, spawn }),
+  }
+  // --silent unterdrueckt npm-Diagnosen (z. B. fehlendes Skript); der Gate braucht einen Grund.
+  if (!protocol.ok && !protocol.stderr) {
+    protocol.stderr = `npm run --silent ${clean}: kein Testskript oder npm-Fehler; package.json pruefen.`
+  }
+  const protocolFile = writeProtocolFile({ protocolDir, jobId, protocol })
+  if (protocolFile) protocol.protocolFile = protocolFile
+  return { denied: false, protocol, output: protocol }
+}
+
+// Eine Behauptung passt zu einem Protokoll, wenn sie den Dateipfad oder das
+// Skript-Alias (npm test, npm run test, node --run test) nennt. Der blosse
+// Skriptname "test" reicht nicht, damit kein Datei-Claim still durchrutscht.
+function protocolMatchesName(protocol, name) {
+  const rel = String(protocol?.path ?? '')
+  if (rel && (name === rel || name.includes(rel) || name.includes(path.posix.basename(rel)))) return true
+  const script = String(protocol?.script ?? '')
+  if (!script) return false
+  const lower = name.toLowerCase()
+  const aliases = [`npm:${script}`, `npm run ${script}`, `node --run ${script}`, `package.json#${script}`]
+  if (script === 'test') aliases.push('npm test')
+  return aliases.some((alias) => lower.includes(alias.toLowerCase()))
 }
 
 // Laufzeit-Wahrheit fuer die Gate-Rolle: eine behauptete bestandene Pruefung
@@ -134,10 +219,7 @@ export function verifyGateClaims({ role, contract, protocols = [] } = {}) {
   for (const [index, entry] of tests.entries()) {
     if (!entry || typeof entry !== 'object' || entry.status !== 'passed') continue
     const name = typeof entry.name === 'string' ? entry.name.trim() : ''
-    const matching = protocols.filter((protocol) => {
-      const rel = String(protocol?.path ?? '')
-      return name === rel || name.includes(rel) || name.includes(path.posix.basename(rel))
-    })
+    const matching = protocols.filter((protocol) => name && protocolMatchesName(protocol, name))
     if (matching.length === 0) {
       findings.push({
         skill: 'runtime-evidence', validator: 'protocol', code: 'test_without_protocol',

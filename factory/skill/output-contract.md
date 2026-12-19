@@ -41,8 +41,9 @@ JSON in Fliesstext und keine Markdown-Ueberschriften als Pflichtformat.
   Leere Eintraege sind ungueltig.
 - `board` ist Pflicht: `state` aus `working`, `idle`, `blocked`, `done`;
   `summary` nicht leer; `openTasks`, `knownIssues`, `checked` sind Arrays;
-  `handoff` ist ein String. Ein fehlendes oder falsches Board macht den Vertrag
-  ungueltig (Exit 95).
+  `handoff` ist ein String. Die Runtime serialisiert Objekte oder Arrays in
+  `handoff` und in den Listen verlustfrei als Text, damit kein `[object Object]`
+  entsteht; ein fehlendes Feld bleibt ungueltig (Exit 95).
 - Rollenspezifische Pflichtfelder: `orchestrator`, `department-manager`,
   `team-lead`, `thinker`, `atomizer` brauchen `scope` und `acceptance` als
   nicht-leere Strings; `crosscheck`, `evil-twin`, `red-team` brauchen `verdict`

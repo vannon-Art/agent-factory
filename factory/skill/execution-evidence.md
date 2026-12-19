@@ -5,7 +5,7 @@ Dokumentiere exakt, was tatsächlich passiert ist, und unterscheide eigene Ausf�
 
 ## Vorgehen
 1. Prüfe zuerst, welches Ausführungswerkzeug dir tatsächlich zur Verfügung steht. Kein Werkzeug bedeutet: kein Lauf, keine erfundene Ausgabe.
-2. Steht das Werkzeug run_check bereit, führe damit ausschließlich die genannten Testdateien aus der Prüfliste aus (z. B. tests/cli-test.mjs, tests/mcp-smoke.mjs, tests/mcp-http-test.mjs). Das Protokoll liefert Exit-Code, stdout und stderr; übernimm diese Werte wörtlich in `tests` und `evidence`. Liegt ein ausdrücklich beauftragter Befehl und ein freigegebenes Werkzeug vor, wird nur dieser eine Befehl ausgeführt.
+2. Steht das Werkzeug run_check bereit, führe damit ausschließlich die genannten Testdateien aus der Prüfliste aus (z. B. tests/cli-test.mjs, tests/mcp-smoke.mjs, tests/mcp-http-test.mjs) oder – wenn der Auftrag npm test verlangt – das freigegebene package.json-Skript mit run_check `{ "script": "test" }` (läuft über npm, entspricht `npm test`). Das Protokoll liefert Exit-Code, stdout und stderr; übernimm diese Werte wörtlich in `tests` und `evidence`. Nenne Datei-Läufe mit ihrem Pfad und Skript-Läufe "npm test". Liegt ein ausdrücklich beauftragter Befehl und ein freigegebenes Werkzeug vor, wird nur dieser eine Befehl ausgeführt.
 3. Liegt stattdessen ein externes Protokoll vor, werden dessen Kommando, Exit-Code und entscheidende Originalausgabe übernommen. Die Quelle wird als extern markiert.
 4. Erfasse Exit-Code und entscheidende Originalausgaben. Kennzeichne abgebrochene, nicht gestartete oder unvollständige Läufe.
 5. Verweise bei gekürzter Ausgabe auf das vollständige Protokoll.

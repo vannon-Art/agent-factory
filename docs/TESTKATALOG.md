@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 111
-- Faelle: 1099
-- Pflichtfaelle: 1075
+- Testdateien: 114
+- Faelle: 1123
+- Pflichtfaelle: 1099
 - Mutationsmanifeste: 52
 - Mutanten: 819
 - Mutations-Scopes: 81
-- Produktdateien: 152 (erreichbar: 106, ausgenommen: 46)
-- Produktzeilen: 20814; Werkzeug-/Testdateien: 157 mit 28644 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 153 (erreichbar: 107, ausgenommen: 46)
+- Produktzeilen: 21103; Werkzeug-/Testdateien: 160 mit 29391 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -35,7 +35,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/workspaces-managed.test.mjs | hard | 5 | 5 |
 | api/workspaces.test.mjs | hard | 9 | 9 |
 | cli/mission.test.mjs | hard | 9 | 9 |
-| core/config.test.mjs | fast | 12 | 12 |
+| core/config.test.mjs | fast | 13 | 13 |
 | core/contract-delegation.test.mjs | fast | 4 | 4 |
 | core/contract.test.mjs | fast | 18 | 16 |
 | core/events.test.mjs | fast | 13 | 13 |
@@ -61,14 +61,17 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | evolution/dedupe.test.mjs | fast | 3 | 3 |
 | evolution/prompt-budget.test.mjs | fast | 4 | 4 |
 | evolution/prompts.test.mjs | fast | 11 | 11 |
+| evolution/versions.test.mjs | fast | 6 | 6 |
 | meta/runner.test.mjs | hard | 26 | 26 |
 | runtime/apply-target.test.mjs | fast | 4 | 4 |
 | runtime/chat-hardening.test.mjs | hard | 9 | 9 |
 | runtime/chat.test.mjs | fast | 7 | 7 |
+| runtime/delegation-hardening.test.mjs | fast | 9 | 9 |
 | runtime/effort.test.mjs | fast | 13 | 13 |
 | runtime/evidence.test.mjs | fast | 8 | 8 |
 | runtime/evolution-store.test.mjs | hard | 13 | 13 |
 | runtime/evolution.test.mjs | fast | 12 | 12 |
+| runtime/execution-gate.test.mjs | fast | 8 | 8 |
 | runtime/hub.test.mjs | fast | 6 | 6 |
 | runtime/key-failover.test.mjs | fast | 7 | 7 |
 | runtime/key-pool.test.mjs | fast | 8 | 8 |
