@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 106,
-    "cases": 1069,
-    "required": 1045,
+    "testFiles": 107,
+    "cases": 1073,
+    "required": 1049,
     "manifests": 49,
     "mutants": 804,
     "scopes": 78,
-    "productFiles": 139,
-    "productLines": 18903,
-    "toolFiles": 152,
-    "toolLines": 27557,
+    "productFiles": 140,
+    "productLines": 19170,
+    "toolFiles": 153,
+    "toolLines": 27638,
     "legacyFiles": 0,
     "reachable": 101,
-    "exempt": 38
+    "exempt": 39
   },
   "tests": [
     {
@@ -2637,6 +2637,24 @@
       "meta": null
     },
     {
+      "file": "ui/deck.test.mjs",
+      "scope": "ui/deck.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.deck.chat_is_center_stage_is_visual",
+        "ui.deck.missions_use_real_stages_and_rooms",
+        "ui.deck.motion_and_mobile_stage_readable",
+        "ui.deck.views_use_assets_and_credits"
+      ],
+      "cases": [
+        "ui.deck.chat_is_center_stage_is_visual",
+        "ui.deck.missions_use_real_stages_and_rooms",
+        "ui.deck.motion_and_mobile_stage_readable",
+        "ui.deck.views_use_assets_and_credits"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/effort.test.mjs",
       "scope": "ui/effort.test.mjs",
       "tier": "fast",
@@ -4313,6 +4331,13 @@
       "exempt": false,
       "reason": "",
       "owner": ""
+    },
+    {
+      "file": "factory/app/deck.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
     },
     {
       "file": "factory/app/evolution.css",

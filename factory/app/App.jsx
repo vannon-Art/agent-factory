@@ -252,9 +252,16 @@ export default function App() {
         workspaceAdmin={workspaceAdmin} busy={importBusy} />
       <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
       <div className="leitstand-grid">
-        <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs}
-          activeThreadId={activeThreadId} onSelectThread={selectThread} />
-        <main className="workbench">
+        <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} />
+        <main className="workbench" id="leitstand-pane">
+          <aside className="chat-rail" aria-label="Chat">
+            <ChatView threads={threads} activeThreadId={activeThreadId}
+              jobs={jobs} onSelectRole={selectRole}
+              effort={state.effort} effortBusy={effortBusy} effortFeedback={effortFeedback}
+              onEffortChange={handleEffortChange}
+              onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
+              busy={chatBusy} feedback={chatFeedback} />
+          </aside>
           <div className="stage-column">
             <GameStage jobs={jobs} threads={threads} graph={state.graph} activeThreadId={activeThreadId}
               lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} workspaceId={workspaceId} onSelectRole={selectRole} />
@@ -265,7 +272,7 @@ export default function App() {
                   <MissionsView missions={missions} jobs={jobs} onStart={handleStartMission}
                     busy={missionBusy} feedback={missionFeedback} />
                 ) : null}
-                {tab === 'figures' ? <FiguresView figures={state.figures} /> : null}
+                {tab === 'figures' ? <FiguresView figures={state.figures} jobs={jobs} /> : null}
                 {tab === 'beute' ? (
                   <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
                     applyReady={state.applyReady} />
@@ -282,14 +289,6 @@ export default function App() {
               <EventStream events={state.events} lastSeq={state.lastSeq} jobs={jobs} missions={missions} retryHistory={state.retryHistory} />
             </aside>
           </div>
-          <aside className="chat-rail" aria-label="Chat">
-            <ChatView threads={threads} activeThreadId={activeThreadId}
-              jobs={jobs} onSelectRole={selectRole}
-              effort={state.effort} effortBusy={effortBusy} effortFeedback={effortFeedback}
-              onEffortChange={handleEffortChange}
-              onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
-              busy={chatBusy} feedback={chatFeedback} />
-          </aside>
         </main>
       </div>
     </div>

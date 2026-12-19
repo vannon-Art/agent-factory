@@ -16,8 +16,8 @@
   .workspace-picker select { max-width: 150px; }
   .leitstand-grid { grid-template-columns: 1fr; gap: 12px; }
   .stage-column { order: 1; }
-  .side-rail { order: 2; position: static; display: block; }
-  .side-rail .rail-card { display: none; }
+  .side-rail { order: 2; position: static; display: block; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .side-rail .rail-card, .side-rail .rail-credits { display: none; }
   .side-rail .rail-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px;

@@ -105,6 +105,10 @@
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
+    "factory/app/deck.css": {
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
     "factory/app/evolution.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
       "owner": "ui"

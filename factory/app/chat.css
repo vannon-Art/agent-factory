@@ -1,7 +1,7 @@
 /* Buehne, Chat und Leitstand-Raeume. Bewegung nur aus echten Zustaenden und
    Events: active/review pulsieren nur bei laufendem Job, failed/done/enter
    laufen einmalig. Reduced Motion schaltet jede Animation und Transition ab. */
-.workspace-pane > section, .chat-view { display: grid; gap: 14px; }
+.workspace-pane > section { display: grid; gap: 14px; }
 
 /* ---------- Buehne: Raum, Requisiten, Figuren ---------- */
 .game-stage {
@@ -120,7 +120,7 @@
 .chat-layout { display: grid; grid-template-columns: minmax(220px, 310px) minmax(0, 1fr); gap: 12px; align-items: start; }
 .chat-side { display: grid; gap: 10px; min-width: 0; }
 .thread-form { display: grid; gap: 10px; }
-.thread-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.thread-list:not(.chat-thread-list) { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .thread-card {
   width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 2px;
   text-align: left; cursor: pointer; font: inherit; color: var(--paper);
@@ -139,7 +139,6 @@
 .thread-title { font-weight: 600; overflow-wrap: anywhere; }
 .thread-meta { color: var(--faint); font-family: var(--mono); font-size: 10px; }
 .thread-preview { color: var(--dim); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chat-panel { display: grid; gap: 12px; min-height: 340px; }
 .chat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 .message-log { display: grid; gap: 9px; max-height: 440px; overflow: auto; padding-right: 4px; }
 .message {
@@ -158,9 +157,9 @@
 .composer-foot .char-count { align-self: center; }
 
 /* ---------- SideRail, EventStream, StageDetail ---------- */
-.side-rail .card, .monitor-rail .card { padding: 12px; }
-.rail-nav { display: grid; gap: 5px; margin: 0; }
-.rail-tab { width: 100%; text-align: left; border-radius: 9px; padding: 8px 11px; display: flex; justify-content: space-between; align-items: center; background: rgba(34, 23, 16, 0.55); }
+.monitor-rail .card { padding: 12px; }
+.rail-nav { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
+.rail-tab { width: auto; text-align: center; border-radius: 999px; padding: 7px 13px; display: inline-flex; justify-content: center; align-items: center; background: rgba(34, 23, 16, 0.55); white-space: nowrap; }
 .rail-tab.is-active { background: linear-gradient(90deg, rgba(220, 255, 74, 0.16), rgba(92, 64, 34, 0.28)); color: var(--signal); border-color: rgba(220, 255, 74, 0.4); }
 .side-card { display: grid; gap: 8px; }
 .side-card h2 { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }

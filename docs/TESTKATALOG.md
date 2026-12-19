@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 106
-- Faelle: 1069
-- Pflichtfaelle: 1045
+- Testdateien: 107
+- Faelle: 1073
+- Pflichtfaelle: 1049
 - Mutationsmanifeste: 49
 - Mutanten: 804
 - Mutations-Scopes: 78
-- Produktdateien: 139 (erreichbar: 101, ausgenommen: 38)
-- Produktzeilen: 18903; Werkzeug-/Testdateien: 152 mit 27557 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 140 (erreichbar: 101, ausgenommen: 39)
+- Produktzeilen: 19170; Werkzeug-/Testdateien: 153 mit 27638 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -105,6 +105,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/chat-trace.test.mjs | fast | 9 | 9 |
 | ui/chat.test.mjs | fast | 16 | 16 |
 | ui/cleanup.test.mjs | fast | 2 | 2 |
+| ui/deck.test.mjs | fast | 4 | 4 |
 | ui/effort.test.mjs | fast | 10 | 10 |
 | ui/evolution.test.mjs | fast | 11 | 11 |
 | ui/game-feel.test.mjs | fast | 8 | 8 |
@@ -207,6 +208,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/chat.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/client/use-workspace-admin.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
+| factory/app/deck.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/evolution.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/history.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/hub.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

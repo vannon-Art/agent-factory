@@ -182,8 +182,8 @@ export function GameStage({
 
       <div className="stage-head">
         <div>
-          <h2 className="stage-title">BÜHNE</h2>
-          <p className="stage-sub">Buehne ist Graph: Figuren, Auftraege und Linien aus echten Jobs und Threads.</p>
+          <h2 className="stage-title">SPIELBUEHNE</h2>
+          <p className="stage-sub">Animiertes Spiel: Figuren, Auftraege und Linien aus echten Jobs und Threads.</p>
         </div>
         <span className="stage-situation" data-situation={situation}>{roomLabel}</span>
         <div key={`ticker-${lastEvent?.seq ?? 'none'}`} className="event-ticker" data-event-type={lastEvent?.type || ''} aria-live="polite">

@@ -43,7 +43,7 @@ export function ChatView({
   const [localError, setLocalError] = useState('')
   const composerRef = useRef(null)
   const list = Array.isArray(threads) ? threads : []
-  const activeThread = list.find((thread) => thread && thread.id === activeThreadId) || null
+  const activeThread = list.find((thread) => thread && thread.id === activeThreadId) || list[0] || null
   const messages = activeThread && Array.isArray(activeThread.messages) ? activeThread.messages : []
   const isBusy = Boolean(busy) || sending
   const trimmedLength = text.trim().length
@@ -89,8 +89,15 @@ export function ChatView({
   }
 
   return (
-    <section className="chat-view" data-view="chat">
+    <section className="chat-view" data-view="chat" data-pane="chat">
       <div className="chat-tools">
+        <div className="chat-title">
+          <span className="chat-title-mark" aria-hidden="true">◆</span>
+          <div>
+            <h2>Kommando</h2>
+            <p>Zentrale Interaktion · Chat mit dem Team</p>
+          </div>
+        </div>
         <ChatEffort effort={effort} busy={effortBusy} feedback={effortFeedback} onChange={onEffortChange} />
         <form className="card thread-form" onSubmit={submitThread} data-testid="thread-form">
           <label className="thread-form-row">
@@ -129,7 +136,7 @@ export function ChatView({
         <ul className="thread-list chat-thread-list">
           {list.map((thread) => {
             const count = Array.isArray(thread.messages) ? thread.messages.length : 0
-            const active = thread.id === activeThreadId
+            const active = thread.id === activeThread?.id
             const avatar = avatarFor(thread.role)
             const badge = threadOutcomeBadge(thread, jobs)
             return (
@@ -187,6 +194,8 @@ export function ChatView({
                   const jobRef = messageJobReference(message, jobs)
                   const job = findJobForMessage(message, jobs)
                   const outcome = chatJobOutcome(job)
+                  const messageRole = message.role || activeThread.role
+                  const messageAvatar = avatarFor(messageRole)
                   return (
                     <article
                       key={message.id}
@@ -195,33 +204,38 @@ export function ChatView({
                       data-job-id={jobRef.jobId || undefined}
                       data-job-outcome={outcome?.terminal ? outcome.key : undefined}
                     >
-                      <header className="message-head">
-                        <strong>{messageAuthorLabel(message, roleName(message.role || activeThread.role))}</strong>
-                        <span className="message-role">{message.role || activeThread.role}</span>
-                        {message.status === 'error' ? <span className="badge state-failed">Fehler</span> : null}
-                      </header>
-                      <p className="message-text">{message.text}</p>
-                      {jobRef.linked ? (
-                        <div className="message-job" data-testid="message-job">
-                          {jobRef.role && typeof onSelectRole === 'function' ? (
-                            <button
-                              type="button"
-                              className="message-job-link"
-                              data-testid="message-job-open"
-                              onClick={() => onSelectRole(jobRef.role, jobRef.jobId)}
-                            >
-                              {jobRef.label}
-                            </button>
-                          ) : (
-                            <span>{jobRef.label}</span>
-                          )}
-                          {jobRef.role ? <span className="message-job-meta">Rolle {jobRef.role}</span> : null}
-                          {jobRef.status ? <span className={`badge state-${jobRef.status}`}>{jobRef.status}</span> : null}
-                        </div>
-                      ) : (
-                        <p className="message-job is-empty" data-testid="message-job-none">{jobRef.label}</p>
-                      )}
-                      <ChatFollowUps job={job} messageStatus={message.status || 'ok'} onUseFollowUp={useFollowUp} />
+                      <span className="message-avatar" aria-hidden="true">
+                        {messageAvatar ? <img src={messageAvatar} alt="" loading="lazy" /> : initialFor(messageRole)}
+                      </span>
+                      <div className="message-body">
+                        <header className="message-head">
+                          <strong>{messageAuthorLabel(message, roleName(messageRole))}</strong>
+                          <span className="message-role">{messageRole}</span>
+                          {message.status === 'error' ? <span className="badge state-failed">Fehler</span> : null}
+                        </header>
+                        <p className="message-text">{message.text}</p>
+                        {jobRef.linked ? (
+                          <div className="message-job" data-testid="message-job">
+                            {jobRef.role && typeof onSelectRole === 'function' ? (
+                              <button
+                                type="button"
+                                className="message-job-link"
+                                data-testid="message-job-open"
+                                onClick={() => onSelectRole(jobRef.role, jobRef.jobId)}
+                              >
+                                {jobRef.label}
+                              </button>
+                            ) : (
+                              <span>{jobRef.label}</span>
+                            )}
+                            {jobRef.role ? <span className="message-job-meta">Rolle {jobRef.role}</span> : null}
+                            {jobRef.status ? <span className={`badge state-${jobRef.status}`}>{jobRef.status}</span> : null}
+                          </div>
+                        ) : (
+                          <p className="message-job is-empty" data-testid="message-job-none">{jobRef.label}</p>
+                        )}
+                        <ChatFollowUps job={job} messageStatus={message.status || 'ok'} onUseFollowUp={useFollowUp} />
+                      </div>
                     </article>
                   )
                 })

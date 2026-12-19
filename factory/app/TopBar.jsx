@@ -7,6 +7,7 @@ const KPIS = Object.freeze([
   Object.freeze({ key: 'queued', source: 'queued', label: 'Warteschlange' }),
   Object.freeze({ key: 'running', source: 'running', label: 'Im Werk' }),
   Object.freeze({ key: 'blocked', source: 'blocked', label: 'Blockiert' }),
+  Object.freeze({ key: 'failed', source: 'failed', label: 'Gescheitert' }),
   Object.freeze({ key: 'done', source: 'done', label: 'Fertig' }),
   Object.freeze({ key: 'missions', source: 'missionsActive', label: 'Missionen' }),
   Object.freeze({ key: 'threads', source: 'threads', label: 'Threads' }),

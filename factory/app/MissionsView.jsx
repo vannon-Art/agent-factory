@@ -1,14 +1,53 @@
 import { useState } from 'react'
 import {
   MISSION_GOAL_MAX,
+  MISSION_STAGES,
   missionJobRefs,
   missionStageLabel,
   missionStateLabel,
 } from './client/missions.mjs'
+import { figureImageFor, portraitForRole, roomSrc } from './assetMap.mjs'
+import { roleName } from './cast.mjs'
 
-// Missionsbuehne: Startformular und ehrliche Liste aus snapshot.missions.
+// Missionsbuehne: Startformular und visuelle Etappenbretter aus snapshot.missions.
 // Keine erfundenen XP, Prozente oder Zeitstempel; Job-Bezug kommt aus echten
 // Jobs, unbekannte Verweise bleiben als unbekannt sichtbar.
+const STAGE_SHORT = Object.freeze({
+  plan: 'Plan',
+  'plan-review': 'Planpruefung',
+  implement: 'Umsetzung',
+  'adversarial-review': 'Gegenprobe',
+  harden: 'Haertung',
+  'final-gate': 'Abnahme',
+  push: 'Auslieferung',
+})
+const MISSION_ROOM_BY_STATE = Object.freeze({
+  active: 'dusk', done: 'midday', failed: 'storm', blocked: 'night',
+})
+
+function jobImage(role) {
+  return figureImageFor(role, 'idle') || portraitForRole(role)
+}
+
+function MissionTrack({ stageIndex, state }) {
+  return (
+    <div className="mission-track" aria-hidden="true">
+      {MISSION_STAGES.map((stage, index) => {
+        const done = Number.isInteger(stageIndex) && index < stageIndex
+        const current = Number.isInteger(stageIndex) && index === stageIndex
+        const failed = current && (state === 'failed' || state === 'blocked')
+        const cls = failed ? 'is-failed' : done ? 'is-done' : current ? 'is-current' : 'is-open'
+        return (
+          <span key={stage} className={`mission-step ${cls}`}>
+            <span className="mission-step-dot" />
+            {STAGE_SHORT[stage] || stage}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 export function MissionsView({ missions = [], jobs = [], onStart, busy = false, feedback = null }) {
   const [goal, setGoal] = useState('')
   const [sending, setSending] = useState(false)
@@ -34,7 +73,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
   }
 
   return (
-    <section className="missions">
+    <section className="missions deck">
       <form className="mission-form card" onSubmit={submit}>
         <h2>Neue Mission</h2>
         <div className="form-row">
@@ -64,14 +103,14 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
         <p className="mission-feedback is-success" role="status">{shownFeedback.text}</p>
       ) : null}
 
-      <div className="list-head">
+      <div className="deck-head">
         <h2>Missionen</h2>
         <span className="count">{missions.length}</span>
       </div>
       {missions.length === 0 ? (
         <p className="empty">Noch keine Mission. Gib ein Ziel ein und starte die erste.</p>
       ) : (
-        <ul className="card-list mission-list">
+        <div className="mission-deck">
           {missions.map((mission) => {
             const stateValue = typeof mission.state === 'string' && mission.state.trim()
               ? mission.state.trim()
@@ -81,12 +120,15 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
               ? mission.stageIndex + 1
               : 0
             const refs = missionJobRefs(mission, jobs)
+            const room = MISSION_ROOM_BY_STATE[stateValue] || 'morning'
             return (
-              <li key={mission.id} className="card mission-card" data-mission-id={mission.id}>
-                <div className="mission-head">
+              <article key={mission.id} className="mission-board" data-mission-id={mission.id}>
+                <img className="mission-room" src={roomSrc(room)} alt="" aria-hidden="true" loading="lazy" />
+                <div className="mission-board-head">
                   <p className="mission-goal">{mission.goal || 'Ohne Ziel'}</p>
                   <span className={`badge mission-state state-${stateValue}`}>{missionStateLabel(stateValue)}</span>
                 </div>
+                <MissionTrack stageIndex={mission.stageIndex} state={stateValue} />
                 <div className="mission-progress">
                   <div
                     className="mission-progress-bar"
@@ -98,27 +140,29 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
                   >
                     <div className="mission-progress-fill" style={{ width: `${(stageNow / 7) * 100}%` }} />
                   </div>
-                  <span className="mission-progress-text">{stageLabel}</span>
-                </div>
-                <div className="meta">
-                  <code>{mission.id}</code>
+                  <span className="mission-progress-text">{stageLabel} · <code>{mission.id}</code></span>
                 </div>
                 <div className="mission-jobs">
                   {refs.length === 0 ? (
-                    <span className="muted">Kein Job verknüpft.</span>
+                    <span className="muted">Kein Job verknuepft.</span>
                   ) : (
-                    refs.map((ref) => (
-                      <span className="job-chip" key={ref.id}>
-                        <code>{ref.id}</code>
-                        <small>{ref.role || 'unbekannt'} · {ref.state || 'unbekannt'}</small>
-                      </span>
-                    ))
+                    refs.map((ref) => {
+                      const image = ref.role ? jobImage(ref.role) : null
+                      return (
+                        <span className="job-pin" key={ref.id}>
+                          {image ? <img src={image} alt="" loading="lazy" /> : null}
+                          <strong>{ref.role ? roleName(ref.role) : 'unbekannt'}</strong>
+                          <code>{ref.id}</code>
+                          <span>{ref.state || 'unbekannt'}</span>
+                        </span>
+                      )
+                    })
                   )}
                 </div>
-              </li>
+              </article>
             )
           })}
-        </ul>
+        </div>
       )}
     </section>
   )

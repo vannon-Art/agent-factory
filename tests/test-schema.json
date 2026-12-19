@@ -73,6 +73,7 @@
       "ui/chat-trace.test.mjs",
       "ui/chat.test.mjs",
       "ui/cleanup.test.mjs",
+      "ui/deck.test.mjs",
       "ui/effort.test.mjs",
       "ui/evolution.test.mjs",
       "ui/game-feel.test.mjs",

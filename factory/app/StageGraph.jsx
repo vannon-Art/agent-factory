@@ -55,6 +55,7 @@ export function StageGraph({
         <div className="stage-graph-meta">
           <span className="stage-graph-summary">{graphSummary(layout.view)}</span>
           <span className="stage-graph-hint">Feste Slots, echte Cues aus Ereignissen, stille Kanten nach Zustand.</span>
+          <span className="stage-graph-pan">Seitlich wischen fuer alle Knoten</span>
           {pinnedEdge ? (
             <button
               type="button"

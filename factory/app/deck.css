@@ -1,0 +1,184 @@
+/* Visual Deck: Quests, Missionen, Figuren und Beute als Bildflaechen statt
+   Listen. Alle Bilder kommen aus assetMap (echte Rollen, Zustaende, Raeume,
+   Requisiten) und tragen keine erfundenen Daten. Reduced Motion friert ein. */
+.deck { display: grid; gap: 12px; }
+.deck-head { display: flex; align-items: center; gap: 10px; }
+.deck-head h2 { margin: 0; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.stage-column > .game-stage { min-height: clamp(430px, 58vh, 620px); }
+/* Rollenkarten skalieren mit dem Canvas (cqw), nicht mit festen Pixelbreiten. */
+.game-stage .stage-graph-role .stage-avatar .stage-portrait,
+.game-stage .stage-graph-role .stage-avatar .stage-fallback { width: 6.2cqw; height: 6.2cqw; }
+.game-stage .stage-graph-role .stage-avatar { margin-bottom: -0.4cqw; }
+.game-stage .stage-graph-role .stage-avatar .stage-fallback { font-size: 2.8cqw; }
+.game-stage .stage-graph-role .stage-role { display: none; }
+.game-stage .stage-graph-role .stage-nameplate { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 0.3cqw; }
+.game-stage .stage-graph-role .stage-name { font-size: clamp(8px, 1.2cqw, 11px); line-height: 1.1; }
+.game-stage .stage-graph-role .stage-state { font-size: clamp(6px, 0.85cqw, 8px); padding: 0 0.4cqw; }
+
+/* ---------- Quests: Karten mit Portraet, Zustand und Auftrag ---------- */
+.quest-form-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.quest-figure-preview {
+  width: 58px; height: 58px; border-radius: 14px; flex: none; object-fit: contain; object-position: 50% 100%;
+  border: 1px solid var(--hair-strong); background: radial-gradient(circle at 50% 35%, rgba(46, 31, 21, 0.9), rgba(10, 7, 5, 0.9));
+}
+.quest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.quest-tile {
+  position: relative; display: grid; gap: 8px; padding: 10px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--hair); box-shadow: var(--shadow-panel);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 15%, transparent), rgba(16, 10, 7, 0.95) 58%);
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+.quest-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.quest-art {
+  position: relative; display: grid; place-items: center; height: 128px; border-radius: 12px;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 22%, transparent), rgba(8, 5, 4, 0.74) 70%);
+}
+.quest-art img { max-height: 126px; max-width: 86%; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6)); }
+.tile-fallback {
+  display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%;
+  border: 2px solid var(--accent, var(--hair-strong)); background: radial-gradient(circle at 40% 30%, #3a2a1d, #0d0805 75%);
+  font: 700 30px var(--display); color: var(--paper);
+}
+.quest-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.quest-tile[data-state="running"] .quest-art { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 55%, transparent); }
+.quest-copy { display: grid; gap: 4px; min-width: 0; }
+.quest-role { display: flex; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 700; color: var(--accent); }
+.quest-role small { color: var(--faint); font: 500 9px var(--mono); }
+.quest-tile .quest-goal {
+  margin: 0; font-size: 12.5px; line-height: 1.4; display: -webkit-box;
+  -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.quest-tile .meta { font-size: 9.5px; }
+
+/* ---------- Missionen: Etappenbrett mit Raumkulisse und 7-Schritt-Pfad ---------- */
+.mission-deck { display: grid; gap: 12px; }
+.mission-board {
+  position: relative; display: grid; gap: 10px; padding: 14px; border-radius: 18px; overflow: hidden; isolation: isolate;
+  border: 1px solid var(--hair-strong); background: linear-gradient(180deg, rgba(30, 20, 14, 0.96), rgba(13, 8, 5, 0.97));
+  box-shadow: var(--shadow-panel);
+}
+.mission-room { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0.24; }
+.mission-board::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(13, 8, 5, 0.4), rgba(13, 8, 5, 0.88));
+}
+.mission-board-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.mission-board-head .mission-goal { font-family: var(--display); font-size: 15px; letter-spacing: 0.02em; max-width: 62ch; }
+.mission-track { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mission-step { display: grid; gap: 4px; justify-items: center; text-align: center; color: var(--faint); font: 500 clamp(8px, 0.8vw, 9.5px)/1.2 var(--mono); }
+.mission-step-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--hair-strong); background: rgba(14, 9, 6, 0.7); }
+.mission-step.is-done { color: var(--mint); }
+.mission-step.is-done .mission-step-dot { background: var(--mint); border-color: var(--mint); box-shadow: 0 0 8px rgba(110, 247, 200, 0.5); }
+.mission-step.is-current { color: var(--signal); }
+.mission-step.is-current .mission-step-dot {
+  background: var(--signal); border-color: var(--signal); box-shadow: 0 0 12px rgba(220, 255, 74, 0.8);
+  animation: mission-step-pulse 1.6s ease-in-out infinite;
+}
+.mission-step.is-failed .mission-step-dot { background: var(--bad); border-color: var(--bad); }
+.mission-board .mission-progress-text { font-size: 10px; }
+.mission-jobs { display: flex; flex-wrap: wrap; gap: 6px; }
+.job-pin {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border-radius: 999px;
+  border: 1px solid var(--hair); background: rgba(10, 7, 5, 0.72); font: 500 9.5px/1.3 var(--mono); color: var(--dim);
+}
+.job-pin img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 1px solid var(--hair-strong); }
+.job-pin .tile-fallback { width: 20px; height: 20px; border-width: 1px; font-size: 10px; }
+.job-pin strong { color: var(--paper); font-weight: 600; }
+
+/* ---------- Figuren: Galerie mit Zustandsbild, Stufe und Spuren ---------- */
+.figure-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.figure-card {
+  position: relative; display: grid; gap: 10px; padding: 14px; border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--hair-strong); box-shadow: var(--shadow-panel);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--accent) 16%, transparent), rgba(16, 10, 7, 0.95) 55%);
+}
+.figure-stage {
+  position: relative; display: grid; place-items: center; height: 148px; border-radius: 14px;
+  background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--accent) 24%, transparent), rgba(8, 5, 4, 0.78) 72%);
+}
+.figure-stage img { max-height: 146px; max-width: 88%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65)); }
+.figure-level {
+  position: absolute; top: 8px; right: 8px; display: grid; place-items: center; min-width: 42px; height: 42px; padding: 0 6px;
+  border-radius: 50%; border: 2px solid var(--accent); background: rgba(10, 7, 5, 0.86);
+  font: 700 10px/1.1 var(--mono); color: var(--paper); text-align: center;
+}
+.figure-xp { display: grid; gap: 4px; }
+.figure-xpbar { height: 6px; border-radius: 999px; background: rgba(246, 232, 210, 0.09); overflow: hidden; }
+.figure-xpbar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--signal)); }
+.figure-xp-text { margin: 0; color: var(--dim); font: 500 10px/1.3 var(--mono); }
+.figure-skills { display: flex; flex-wrap: wrap; gap: 5px; }
+.skill-chip {
+  display: inline-flex; flex-direction: column; gap: 1px; padding: 4px 8px; border: 1px solid var(--hair); border-radius: 9px;
+  background: rgba(10, 7, 5, 0.55); font: 600 10px/1.25 var(--mono); color: var(--paper);
+}
+.skill-chip small { color: var(--faint); font-weight: 500; font-size: 8.5px; }
+.extras-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.extra-chip {
+  display: flex; align-items: center; gap: 8px; padding: 8px; border: 1px solid var(--hair);
+  border-radius: 12px; background: rgba(14, 9, 6, 0.5);
+}
+.extra-chip img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; border: 1px solid var(--hair-strong); }
+.extra-chip .tile-fallback { width: 34px; height: 34px; border-width: 1px; font-size: 15px; }
+.extra-chip-copy { display: grid; gap: 1px; min-width: 0; font-size: 11px; }
+.extra-chip-copy small { color: var(--faint); font: 500 9px var(--mono); }
+
+/* ---------- Beute: Reliktkarten mit echten Requisiten ---------- */
+.loot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.loot-card {
+  position: relative; display: grid; gap: 8px; padding: 12px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--hair-strong); box-shadow: var(--shadow-panel);
+  background: linear-gradient(165deg, rgba(110, 247, 200, 0.09), rgba(16, 10, 7, 0.95) 58%);
+}
+.relic-art {
+  display: grid; place-items: center; height: 96px; border-radius: 12px; position: relative;
+  background: radial-gradient(circle at 50% 35%, rgba(110, 247, 200, 0.14), rgba(8, 5, 4, 0.75) 72%);
+}
+.relic-art img { max-height: 94px; max-width: 72%; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65)); }
+.loot-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.loot-chip {
+  padding: 3px 8px; border-radius: 999px; border: 1px solid var(--hair); background: rgba(10, 7, 5, 0.55);
+  font: 500 9.5px/1.3 var(--mono); color: var(--dim);
+}
+.loot-note-list { display: grid; gap: 4px; }
+.loot-note {
+  margin: 0; padding: 6px 8px; border-left: 2px solid rgba(220, 255, 74, 0.4); border-radius: 6px;
+  background: rgba(246, 232, 210, 0.03); font-size: 11px; color: var(--muted);
+}
+.loot-note.is-risk { border-left-color: rgba(255, 105, 97, 0.55); }
+
+/* ---------- SideRail: horizontale Navigationsleiste mit Besetzung ---------- */
+.side-rail .rail-card { padding: 4px 10px; border-radius: 10px; background: rgba(14, 9, 6, 0.42); box-shadow: none; }
+.side-rail .rail-card h2 { display: none; }
+.side-rail .rail-projects .rail-meta { margin: 0; font-size: 10px; white-space: nowrap; }
+.rail-cast-card h2 { margin: 0 0 7px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.rail-cast { display: flex; flex-wrap: nowrap; gap: 5px; }
+.rail-cast button {
+  width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer; overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: radial-gradient(circle at 50% 35%, rgba(46, 31, 21, 0.9), rgba(8, 5, 4, 0.9));
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+.rail-cast button:hover { transform: translateY(-2px); border-color: var(--accent); }
+.rail-cast img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.rail-cast .tile-fallback { width: 100%; height: 100%; border: 0; font-size: 16px; }
+.rail-credits { margin: 0 0 0 auto; max-width: 340px; color: var(--faint); font: 500 9px/1.45 var(--mono); text-align: right; }
+
+@keyframes mission-step-pulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(220, 255, 74, 0.45); }
+  50% { box-shadow: 0 0 14px rgba(220, 255, 74, 0.95); }
+}
+
+@media (max-width: 760px) {
+  .mission-step { font-size: 0; }
+  .mission-step.is-current { font-size: 7.5px; }
+  .quest-grid, .loot-grid { grid-template-columns: 1fr 1fr; }
+  .figure-grid { grid-template-columns: 1fr 1fr; }
+  .quest-art { height: 104px; }
+  .quest-art img { max-height: 102px; }
+  .figure-stage { height: 118px; }
+  .figure-stage img { max-height: 116px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission-step.is-current .mission-step-dot { animation: none; }
+  .quest-tile, .rail-cast button { transition: none; }
+}
