@@ -44,6 +44,15 @@ export function stageEdgeVisible(edge, nodesById, layer) {
   return stageNodeMatches(from, layer) || stageNodeMatches(to, layer)
 }
 
+// Richtung nicht doppeln: traegt das Kantenlabel schon einen Pfeil, bleibt es;
+// sonst bekommt die Zeile einen ehrlichen Pfeil aus der echten Richtung.
+export function relationLabel(entry) {
+  if (!isRecord(entry)) return ''
+  const label = cleanText(entry.edgeLabel) || 'Beziehung'
+  if (label.includes('→') || label.includes('←')) return label
+  return `${entry.direction === 'out' ? '→' : '←'} ${label}`
+}
+
 function listOf(value) {
   if (Array.isArray(value)) return value.filter(isRecord)
   if (isRecord(value)) return Object.values(value).filter(isRecord)

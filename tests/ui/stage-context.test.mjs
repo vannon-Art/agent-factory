@@ -10,6 +10,7 @@ import {
   stageNodeMatches,
   stageEdgeVisible,
   stageFocusContext,
+  relationLabel,
   stageOverview,
   stageTooltipPlacement,
 } from '../../factory/app/client/stage-context.mjs'
@@ -78,7 +79,10 @@ test('ui.stage_context.focus_resolves_real_relations', () => {
   eq(focus.job.id, 'j1')
   eq(focus.job.goal, 'Bauen')
   eq(focus.mission.id, 'm1')
-  eq(focus.mission.stageLabel, 'Stufe 3/7 · implement')
+  eq(focus.mission.stageLabel, 'Etappe 3/7 · Umsetzung')
+  eq(relationLabel({ edgeLabel: 'Mission → Job', direction: 'out' }), 'Mission → Job')
+  eq(relationLabel({ edgeLabel: 'Beziehung', direction: 'in' }), '← Beziehung')
+  eq(relationLabel(null), '')
   eq(focus.thread.id, 't1')
   eq(focus.thread.messages, 1)
   eq(focus.relations.length, 4)
@@ -102,7 +106,7 @@ test('ui.stage_context.overview_lists_only_open_jobs', () => {
   eq(overview.openJobs.map((job) => job.id), ['j1', 'j3'])
   eq(overview.missions.length, 1)
   eq(overview.missions[0].stateLabel, 'aktiv')
-  eq(overview.missions[0].stageLabel, 'Stufe 3/7 · implement')
+  eq(overview.missions[0].stageLabel, 'Etappe 3/7 · Umsetzung')
   const empty = stageOverview({})
   eq(empty.activeThread, null)
   eq(empty.openJobs, [])

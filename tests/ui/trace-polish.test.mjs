@@ -1,7 +1,8 @@
 // Trace-Polish: SideRail-Threads nicht doppelt auf dem Chat-Tab, Fehler-Notices
 // als Alert mit Retry, Event-Korrelation nur aus echten Feldern.
 import { test, eq, ok, notOk } from '../helpers/harness.mjs'
-import { eventCorrelation, graphErrorFromNotice, noticeRetryable, noticeTone, railThreadsVisible } from '../../factory/app/client/trace.mjs'
+import { eventCorrelation, graphErrorFromNotice, noticeNeedsToken, noticeRetryable, noticeTone, railThreadsVisible } from '../../factory/app/client/trace.mjs'
+import { readToken, requestToken, saveToken } from '../../factory/app/client/token.mjs'
 
 export const required = [
   'ui.trace_polish.rail_threads_visibility',
@@ -11,6 +12,7 @@ export const required = [
   'ui.trace_polish.event_correlation_missing',
   'ui.trace_polish.notice_retryable',
   'ui.trace_polish.graph_error_from_notice',
+  'ui.trace_polish.notice_needs_token',
 ]
 
 test('ui.trace_polish.rail_threads_visibility', () => {
@@ -38,6 +40,17 @@ test('ui.trace_polish.notice_tone_info', () => {
   eq(noticeTone('   '), 'info')
   eq(noticeTone(null), 'info')
   notOk(noticeTone('Quest job-1 eingereiht.') === 'error')
+})
+
+test('ui.trace_polish.notice_needs_token', () => {
+  eq(noticeNeedsToken('Nicht autorisiert (401 unauthorized): Token fehlt oder ist ungueltig.'), true)
+  eq(noticeNeedsToken('Fehler (401 unauthorized)'), true)
+  eq(noticeNeedsToken('Snapshot nicht ladbar: HTTP 500'), false)
+  eq(noticeNeedsToken(''), false)
+  eq(noticeNeedsToken(null), false)
+  eq(readToken(), '', 'ohne Browser kein erfundener Token')
+  eq(saveToken('abc'), false, 'ohne Speicher ehrlich false')
+  eq(requestToken(), false, 'ohne Dialog ehrlich false')
 })
 
 test('ui.trace_polish.notice_retryable', () => {

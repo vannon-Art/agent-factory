@@ -2,17 +2,17 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 117,
-    "cases": 1137,
-    "required": 1113,
+    "cases": 1138,
+    "required": 1114,
     "manifests": 55,
     "mutants": 834,
     "scopes": 84,
-    "productFiles": 162,
-    "productLines": 22060,
+    "productFiles": 163,
+    "productLines": 22136,
     "toolFiles": 163,
-    "toolLines": 29817,
+    "toolLines": 29855,
     "legacyFiles": 0,
-    "reachable": 113,
+    "reachable": 114,
     "exempt": 49
   },
   "tests": [
@@ -3382,6 +3382,7 @@
         "ui.trace_polish.event_correlation",
         "ui.trace_polish.event_correlation_missing",
         "ui.trace_polish.graph_error_from_notice",
+        "ui.trace_polish.notice_needs_token",
         "ui.trace_polish.notice_retryable",
         "ui.trace_polish.notice_tone_error",
         "ui.trace_polish.notice_tone_info",
@@ -3391,6 +3392,7 @@
         "ui.trace_polish.event_correlation",
         "ui.trace_polish.event_correlation_missing",
         "ui.trace_polish.graph_error_from_notice",
+        "ui.trace_polish.notice_needs_token",
         "ui.trace_polish.notice_retryable",
         "ui.trace_polish.notice_tone_error",
         "ui.trace_polish.notice_tone_info",
@@ -4697,6 +4699,13 @@
     },
     {
       "file": "factory/app/client/threads.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/token.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CAST, figureForRole, roleName } from './cast.mjs'
+import { CAST, ROLE_OPTIONS, figureForRole, roleName } from './cast.mjs'
 import { figureImageFor, portraitForRole, propSrc } from './assetMap.mjs'
 import { extraProgressRoles, figureProgressView, HONEST_PROGRESS_NOTE, questGoalLabel } from './client/honest.mjs'
 import './deck.css'
@@ -34,13 +34,25 @@ function Art({ role, state, className }) {
   return image ? <img className={className} src={image} alt="" loading="lazy" /> : <Initial role={role} />
 }
 
-const RELICS = ['toolbox', 'pendant', 'mug', 'papers', 'fern']
-function relicSrcFor(id) {
-  const text = String(id || '')
-  let sum = 0
-  for (let index = 0; index < text.length; index += 1) sum += text.charCodeAt(index)
-  return propSrc(RELICS[sum % RELICS.length])
+// Beute-Bild nach Inhalt: Patch/Bericht sind Papiere, reine Dateilisten die
+// Werkzeugkiste. Kein Hashen, das eine Tasse oder einen Farn auswuergt.
+function relicSrcFor(item) {
+  const patch = typeof item?.patch === 'string' ? item.patch.trim() : ''
+  const files = Array.isArray(item?.files) ? item.files : []
+  return propSrc(patch || files.length > 0 ? 'papers' : 'toolbox')
 }
+
+// Alle echten Rollen sind waehlbar: Kernfiguren mit Perspektive, danach die
+// uebrigen Rollen aus ROLE_OPTIONS (z. B. das Teamlead oder der Test-Agent).
+const QUEST_ROLES = Object.freeze([
+  ...CAST.map((figure) => Object.freeze({ role: figure.role, label: `${figure.name} · ${figure.perspective}` })),
+  ...ROLE_OPTIONS
+    .filter((option) => !CAST.some((figure) => figure.role === option.role))
+    .map((option) => Object.freeze({
+      role: option.role,
+      label: option.name === option.role ? option.role : `${option.name} · ${option.role}`,
+    })),
+])
 
 export function QuestsView({ jobs, onCreate, busy }) {
   const [role, setRole] = useState(CAST[2].role)
@@ -64,10 +76,8 @@ export function QuestsView({ jobs, onCreate, busy }) {
           <label>
             <span>Figur / Rolle</span>
             <select id="quest-role" name="quest-role" value={role} onChange={(event) => setRole(event.target.value)}>
-              {CAST.map((figure) => (
-                <option key={figure.role} value={figure.role}>
-                  {figure.name} · {figure.perspective}
-                </option>
+              {QUEST_ROLES.map((entry) => (
+                <option key={entry.role} value={entry.role}>{entry.label}</option>
               ))}
             </select>
           </label>
@@ -220,7 +230,7 @@ export function LootView({ loot, onApply, applying, feedback, applyReady = true 
             const tests = Array.isArray(report.tests) ? report.tests : []
             const risks = Array.isArray(report.risks) ? report.risks : []
             const nextActions = Array.isArray(report.nextActions) ? report.nextActions : []
-            const relic = relicSrcFor(item.id)
+            const relic = relicSrcFor(item)
             return (
               <article key={item.id} className="loot-card" data-loot-id={item.id}>
                 <div className="relic-art" aria-hidden="true">

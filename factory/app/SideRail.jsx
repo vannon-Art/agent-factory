@@ -14,10 +14,14 @@ const TABS = [
 
 function latestStateFor(jobs, role) {
   const list = Array.isArray(jobs) ? jobs : []
-  for (let index = list.length - 1; index >= 0; index -= 1) {
-    if (list[index]?.role === role) return list[index].state || 'idle'
+  let state = 'idle'
+  let latestAt = -Infinity
+  for (const job of list) {
+    if (!job || job.role !== role) continue
+    const at = Number.isFinite(job.updatedAt) ? job.updatedAt : -Infinity
+    if (at >= latestAt) { state = job.state || 'idle'; latestAt = at }
   }
-  return 'idle'
+  return state
 }
 
 // Seitenleiste des Leitstands: Ansichten, Besetzung als Portraetstreifen und

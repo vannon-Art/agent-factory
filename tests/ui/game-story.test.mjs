@@ -116,6 +116,16 @@ test('ui.game_story.party_presence_real', () => {
   eq(party[0].name, 'Jenova')
   eq(party[0].stateLabel, 'kommt nicht weiter')
   eq(partyPresence(null), [])
+  const timed = partyPresence([
+    { id: 'a', role: 'editor', state: 'running', updatedAt: 200 },
+    { id: 'b', role: 'editor', state: 'complete', updatedAt: 100 },
+  ])
+  eq(timed.map((entry) => entry.role), ['editor'], 'juengster aktiver Job gewinnt')
+  const stale = partyPresence([
+    { id: 'c', role: 'editor', state: 'running', updatedAt: 100 },
+    { id: 'd', role: 'editor', state: 'complete', updatedAt: 200 },
+  ])
+  eq(stale, [], 'aelterer laufender Job wird nicht durch neuen fertigen ueberdeckt')
 })
 
 test('ui.game_story.story_labels_honest', () => {

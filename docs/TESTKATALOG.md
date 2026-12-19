@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 117
-- Faelle: 1137
-- Pflichtfaelle: 1113
+- Faelle: 1138
+- Pflichtfaelle: 1114
 - Mutationsmanifeste: 55
 - Mutanten: 834
 - Mutations-Scopes: 84
-- Produktdateien: 162 (erreichbar: 113, ausgenommen: 49)
-- Produktzeilen: 22060; Werkzeug-/Testdateien: 163 mit 29817 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 163 (erreichbar: 114, ausgenommen: 49)
+- Produktzeilen: 22136; Werkzeug-/Testdateien: 163 mit 29855 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -133,7 +133,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/stage-motion.test.mjs | fast | 14 | 14 |
 | ui/store.test.mjs | fast | 20 | 20 |
 | ui/stream-events.test.mjs | fast | 8 | 8 |
-| ui/trace-polish.test.mjs | fast | 7 | 7 |
+| ui/trace-polish.test.mjs | fast | 8 | 8 |
 | ui/workspaces.test.mjs | fast | 14 | 14 |
 
 ## Mutationsmanifeste

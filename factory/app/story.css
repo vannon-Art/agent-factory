@@ -53,7 +53,7 @@
 .game-hud .hud-quest { grid-column: 1 / -1; min-width: 0; }
 .hud-goal {
   margin: 0; font-family: var(--display); font-size: 17px; line-height: 1.25;
-  color: var(--paper); overflow-wrap: anywhere;
+  color: var(--paper); overflow-wrap: break-word; hyphens: auto;
 }
 .game-hud .hud-track { grid-column: 1; min-width: 0; justify-content: flex-start; }
 .game-hud .hud-party { grid-column: 2; justify-self: end; align-self: center; }

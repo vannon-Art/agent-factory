@@ -145,6 +145,12 @@ test('ui.leitstand.latest_job_for_role', () => {
     { id: 'j3', role: 'editor', state: 'failed' },
   ]
   eq(latestJobForRole(jobs, 'editor').id, 'j3')
+  const timed = [
+    { id: 't1', role: 'editor', state: 'complete', updatedAt: 100 },
+    { id: 't2', role: 'editor', state: 'running', updatedAt: 300 },
+    { id: 't3', role: 'editor', state: 'failed', updatedAt: 200 },
+  ]
+  eq(latestJobForRole(timed, 'editor').id, 't2', 'juengster Job nach updatedAt gewinnt')
   eq(latestJobForRole({ a: jobs[0], b: jobs[1] }, 'orchestrator').id, 'j2')
   eq(latestJobForRole(jobs, 'unbekannt'), null)
   eq(latestJobForRole(jobs, '  '), null)

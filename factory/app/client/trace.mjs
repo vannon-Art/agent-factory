@@ -21,6 +21,13 @@ export function noticeRetryable(text) {
   return Boolean(value) && !/^Workspaces nicht ladbar/i.test(value)
 }
 
+const TOKEN_NOTICE_PATTERN = /nicht autorisiert|401|unauthorized|token fehlt/i
+
+export function noticeNeedsToken(text) {
+  const value = cleanText(text)
+  return Boolean(value) && TOKEN_NOTICE_PATTERN.test(value)
+}
+
 export function graphErrorFromNotice(text) {
   const value = cleanText(text)
   return value && /^(Snapshot|Ereignisstrom|Graph) nicht ladbar/i.test(value) ? value : ''

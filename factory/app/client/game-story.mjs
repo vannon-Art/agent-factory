@@ -224,10 +224,13 @@ export function partyPresence(jobs = []) {
   for (const job of listOf(jobs)) {
     const role = clean(job.role)
     if (!role) continue
-    latest.set(role, { role, name: roleName(role), state: clean(job.state) || 'unbekannt' })
+    const at = Number.isFinite(job.updatedAt) ? job.updatedAt : -Infinity
+    const prev = latest.get(role)
+    if (prev && prev.at > at) continue
+    latest.set(role, { role, name: roleName(role), state: clean(job.state) || 'unbekannt', at })
   }
   return [...latest.values()]
-    .map((entry) => ({ ...entry, stateLabel: storyStateLabel(entry.state) }))
+    .map(({ at, ...entry }) => ({ ...entry, stateLabel: storyStateLabel(entry.state) }))
     .filter((entry) => ['running', 'queued', 'waiting', 'blocked', 'failed', 'review'].includes(entry.state))
     .sort((a, b) => a.name.localeCompare(b.name))
 }

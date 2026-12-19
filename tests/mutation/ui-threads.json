@@ -339,8 +339,8 @@
     {
       "id": "f2.ui.leitstand.latest_job_first_not_last",
       "file": "factory/app/client/leitstand.mjs",
-      "find": "    if (isRecord(job) && cleanText(job.role) === wanted) latest = job",
-      "replace": "    if (isRecord(job) && cleanText(job.role) === wanted && !latest) latest = job",
+      "find": "    if (at >= latestAt) { latest = job; latestAt = at }",
+      "replace": "    if (latest === null) { latest = job; latestAt = at }",
       "scope": "ui/leitstand.test.mjs"
     },
     {

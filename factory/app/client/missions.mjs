@@ -2,6 +2,7 @@
 // Start abwickeln und Anzeigehelfer. Kein DOM, kein React, keine erfundenen
 // Daten; die Serverantwort bleibt die Wahrheit fuer Mission und Mission-ID.
 import { workspaceErrorMessage } from './workspaces.mjs'
+import { STAGE_NAMES } from './game-story.mjs'
 
 export const MISSION_GOAL_MAX = 4000
 export const MISSION_STAGES = Object.freeze([
@@ -64,7 +65,8 @@ export function missionErrorMessage(error) {
     return `Ungueltige Eingabe (400 bad_request): ${detail || 'Ziel pruefen.'}`
   }
   if (code === 'mission_exists' || (!code && status === 409)) {
-    return `Mission existiert bereits (409 mission_exists)${detail ? `: ${detail}` : '.'}`
+    const rest = detail.replace(/^Mission existiert bereits\s*:?\s*/i, '').trim()
+    return `Mission existiert bereits (409 mission_exists)${rest ? `: ${rest}` : '.'}`
   }
   if (code === 'payload_too_large' || status === 413) {
     return 'Eingabe zu gross (413 payload_too_large).'
@@ -122,11 +124,12 @@ export function missionStateLabel(state) {
 }
 
 export function missionStageLabel(mission) {
-  if (!mission || typeof mission !== 'object') return 'Stufe unbekannt'
+  if (!mission || typeof mission !== 'object') return 'Etappe unbekannt'
   const index = mission.stageIndex
-  if (!Number.isInteger(index) || index < 0 || index >= MISSION_STAGES.length) return 'Stufe unbekannt'
-  const stageName = cleanText(mission.stage) || 'unbekannt'
-  return `Stufe ${index + 1}/7 · ${stageName}`
+  if (!Number.isInteger(index) || index < 0 || index >= MISSION_STAGES.length) return 'Etappe unbekannt'
+  const key = cleanText(mission.stage).toLowerCase()
+  const stageName = STAGE_NAMES[key] || key || 'unbekannt'
+  return `Etappe ${index + 1}/7 · ${stageName}`
 }
 
 // Loest jobIds gegen echte Jobs auf; unbekannte Jobs bleiben ehrlich leer.

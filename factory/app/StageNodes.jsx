@@ -4,6 +4,7 @@ import { latestJobForRole } from './client/leitstand.mjs'
 import { figureMoodLabel } from './client/game-feel.mjs'
 import { figureImageFor, visualStateForRoleState } from './assetMap.mjs'
 import { nodeDetail, nodeTypeLabel } from './client/graph.mjs'
+import { storyStateLabel } from './client/game-story.mjs'
 
 // Knoten der Buehne: Rollen-Portraet (bleibt immer eine echte Figur) und
 // Detailkarte. Cue-Ton und Ambient-Klassen sind reine Darstellung; sie
@@ -88,6 +89,7 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '', d
 export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, dimmed = false, selected = false, onSelect, onHover, onLeave }) {
   const detail = nodeDetail(node)
   const state = typeof node.state === 'string' && node.state ? node.state : ''
+  const stateText = state ? storyStateLabel(state) : ''
   const label = clipLabel(node.label, 30)
   return (
     <article
@@ -119,7 +121,7 @@ export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, 
       <span className="stage-graph-node-head">
         {node.glyph ? <span className="stage-graph-glyph" aria-hidden="true">{node.glyph}</span> : null}
         <span className="stage-graph-kind">{nodeTypeLabel(node.type)}</span>
-        {state ? <span className={`stage-graph-state state-${state}`}>{state}</span> : null}
+        {state ? <span className={`stage-graph-state state-${state}`} title={state}>{stateText}</span> : null}
       </span>
       <strong className="stage-graph-label">{label}</strong>
       {detail ? <span className="stage-graph-detail-text">{detail}</span> : null}

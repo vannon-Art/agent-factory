@@ -3,7 +3,7 @@ import { EventStream } from './EventStream.jsx'
 import { MissionHistory } from './MissionHistory.jsx'
 import { ChronicleFeed } from './ChronicleFeed.jsx'
 import { roleName } from './cast.mjs'
-import { stageFocusContext, stageOverview } from './client/stage-context.mjs'
+import { relationLabel, stageFocusContext, stageOverview } from './client/stage-context.mjs'
 import { storyStateLabel } from './client/game-story.mjs'
 
 // Untermenues unter der Buehne: Kontext (Fokus oder echte Lage), Ereignisse
@@ -50,7 +50,7 @@ function FocusPanel({ focus, onClear, showWork }) {
         <div className="context-relations" aria-label="Verbindungen">
           {focus.relations.map((entry) => (
             <div className="context-relation" key={entry.edgeId} data-relation-id={entry.id}>
-              <span>{entry.direction === 'out' ? '→' : '←'} {entry.edgeLabel}</span>
+              <span>{relationLabel(entry)}</span>
               <strong>{entry.label}</strong>
               <small>{entry.typeLabel}</small>
             </div>

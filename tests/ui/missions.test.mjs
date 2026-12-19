@@ -1,7 +1,7 @@
 // Missions-UI: Snapshot-Wahrheit, ehrlicher job.assigned-Refresh, API-Start,
 // Eingabevalidierung, Fehlermeldungen und Anzeigehelfer. Reine Module, kein DOM;
 // die JSX-Verdrahtung wird im Browser-Slice (P0-3) geprueft.
-import { test, eq, ok, notOk, rejects } from '../helpers/harness.mjs'
+import { test, eq, ok, notOk, includes, rejects } from '../helpers/harness.mjs'
 import * as storeModule from '../../factory/app/client/store.mjs'
 import { createApiClient } from '../../factory/app/client/api.mjs'
 
@@ -277,11 +277,16 @@ test('ui.missions.labels_and_job_refs', async () => {
   eq(mod.missionStateLabel('blocked'), 'blockiert')
   eq(mod.missionStateLabel(''), 'unbekannt')
   eq(mod.missionStateLabel('irgendwas'), 'unbekannt')
-  eq(mod.missionStageLabel({ stageIndex: 0, stage: 'plan' }), 'Stufe 1/7 · plan')
-  eq(mod.missionStageLabel({ stageIndex: 6, stage: 'push' }), 'Stufe 7/7 · push')
-  eq(mod.missionStageLabel({ stageIndex: 2, stage: null }), 'Stufe 3/7 · unbekannt')
-  eq(mod.missionStageLabel({ stageIndex: -1, stage: 'plan' }), 'Stufe unbekannt')
-  eq(mod.missionStageLabel(null), 'Stufe unbekannt')
+  eq(mod.missionStageLabel({ stageIndex: 0, stage: 'plan' }), 'Etappe 1/7 · Plan')
+  eq(mod.missionStageLabel({ stageIndex: 6, stage: 'push' }), 'Etappe 7/7 · Auslieferung')
+  eq(mod.missionStageLabel({ stageIndex: 2, stage: 'implement' }), 'Etappe 3/7 · Umsetzung')
+  eq(mod.missionStageLabel({ stageIndex: 2, stage: null }), 'Etappe 3/7 · unbekannt')
+  eq(mod.missionStageLabel({ stageIndex: -1, stage: 'plan' }), 'Etappe unbekannt')
+  eq(mod.missionStageLabel(null), 'Etappe unbekannt')
+  const conflict = mod.missionErrorMessage({ code: 'mission_exists', status: 409, message: 'Mission existiert bereits: m-1' })
+  includes(conflict, 'mission_exists')
+  includes(conflict, 'm-1')
+  notOk(/existiert bereits.*existiert bereits/i.test(conflict), '409-Text wird nicht doppelt genannt')
   const jobs = [
     { id: 'job-1', role: 'orchestrator', state: 'queued' },
     { id: 'job-2', state: 'running' },

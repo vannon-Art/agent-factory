@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { stageFocusContext } from './client/stage-context.mjs'
+import { relationLabel, stageFocusContext } from './client/stage-context.mjs'
+import { storyStateLabel } from './client/game-story.mjs'
 import { focusableIn, overlayKeyAction } from './client/overlay.mjs'
 import './inspector.css'
 
@@ -86,7 +87,7 @@ export function InspectorDrawer({
           </button>
         </header>
         <dl className="inspector-grid">
-          <Fact label="Zustand" value={node.state ? node.state : null} />
+          <Fact label="Zustand" value={node.state ? storyStateLabel(node.state) : null} />
           <Fact label="Rolle" value={node.role} />
           <Fact label="Job" value={node.jobId} />
           <Fact label="Auftrag" value={focus.job?.goal} />
@@ -103,7 +104,7 @@ export function InspectorDrawer({
             <ul className="inspector-relation-list">
               {focus.relations.map((entry) => (
                 <li key={entry.edgeId} className="inspector-relation" data-relation-id={entry.id}>
-                  <span>{entry.direction === 'out' ? '→' : '←'} {entry.edgeLabel}</span>
+                  <span>{relationLabel(entry)}</span>
                   <strong>{entry.label}</strong>
                   <small>{entry.typeLabel}</small>
                 </li>

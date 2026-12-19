@@ -198,8 +198,11 @@ export function latestJobForRole(jobs, role) {
   const wanted = cleanText(role)
   if (!wanted) return null
   let latest = null
+  let latestAt = -Infinity
   for (const job of jobList(jobs)) {
-    if (isRecord(job) && cleanText(job.role) === wanted) latest = job
+    if (!isRecord(job) || cleanText(job.role) !== wanted) continue
+    const at = Number.isFinite(job.updatedAt) ? job.updatedAt : -Infinity
+    if (at >= latestAt) { latest = job; latestAt = at }
   }
   return latest
 }

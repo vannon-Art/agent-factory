@@ -18,16 +18,9 @@ import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
 import { useSound } from './client/use-sound.mjs'
+import { readToken } from './client/token.mjs'
 import './chat.css'
 import './story.css'
-const TOKEN_KEY = 'factory.token'
-function readToken() {
-  try {
-    const fromUrl = new URLSearchParams(window.location.search).get('token')
-    if (fromUrl) { window.localStorage.setItem(TOKEN_KEY, fromUrl); return fromUrl }
-    return window.localStorage.getItem(TOKEN_KEY) || ''
-  } catch { return '' }
-}
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 export default function App() {
   const [token] = useState(readToken)
@@ -246,6 +239,8 @@ export default function App() {
   const missions = listMissions(state)
   const threads = listThreads(state)
   const counts = kpiCounts(jobs, missions, threads)
+  // Ohne explizite Wahl gilt derselbe erste Thread wie links im Chat.
+  const currentThreadId = activeThreadId || (threads[0]?.id || '')
   const importBusy = busy || missionBusy || chatBusy
 
   return (
@@ -260,14 +255,14 @@ export default function App() {
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
         <main className="workbench" id="leitstand-pane">
           <aside className="chat-rail" aria-label="Chat">
-            <ChatView threads={threads} activeThreadId={activeThreadId}
+            <ChatView threads={threads} activeThreadId={currentThreadId}
               jobs={jobs} onSelectRole={selectRole}
               effort={state.effort} effortBusy={effortBusy} effortFeedback={effortFeedback}
               onEffortChange={handleEffortChange}
               onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
               busy={chatBusy} feedback={chatFeedback} showWork={showWork} />
           </aside>
-          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={state.graph} activeThreadId={activeThreadId} showWork={showWork} sound={sound}
+          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={state.graph} activeThreadId={currentThreadId} showWork={showWork} sound={sound}
             lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} workspaceId={workspaceId}
             figures={state.figures} selectedRole={selectedRole} selectedJobId={selectedJobId} retryHistory={state.retryHistory}
             onSelectRole={selectRole} onCloseRole={() => { setSelectedRole(''); setSelectedJobId('') }}>

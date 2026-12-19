@@ -178,8 +178,8 @@
     {
       "id": "ui.missions.stage_progress_off_by_one",
       "file": "factory/app/client/missions.mjs",
-      "find": "  return `Stufe ${index + 1}/7 · ${stageName}`",
-      "replace": "  return `Stufe ${index}/7 · ${stageName}`",
+      "find": "  return `Etappe ${index + 1}/7 · ${stageName}`",
+      "replace": "  return `Etappe ${index}/7 · ${stageName}`",
       "scope": "ui/missions.test.mjs"
     },
     {

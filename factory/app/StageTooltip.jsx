@@ -1,5 +1,6 @@
 import { roleName } from './cast.mjs'
 import { nodeTypeLabel } from './client/graph.mjs'
+import { storyStateLabel } from './client/game-story.mjs'
 import { stageFocusContext, stageTooltipPlacement } from './client/stage-context.mjs'
 
 // Kurzer Kontext-Tooltip fuer Rollen und Detailknoten der Buehne. Alle Zeilen
@@ -24,7 +25,7 @@ export function StageTooltip({ node, width, height, graph, jobs = [] }) {
     >
       <div className="stage-tip-head">
         <span className="stage-tip-kind">{kind}</span>
-        {state ? <span className={`stage-graph-state state-${state}`}>{state}</span> : null}
+        {state ? <span className={`stage-graph-state state-${state}`} title={state}>{storyStateLabel(state)}</span> : null}
       </div>
       <strong className="stage-tip-label">{label}</strong>
       {role ? <p className="stage-tip-line">{roleName(role)} · {role}</p> : null}
