@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 110,
-    "cases": 1096,
-    "required": 1072,
-    "manifests": 51,
-    "mutants": 814,
-    "scopes": 80,
-    "productFiles": 150,
-    "productLines": 20668,
-    "toolFiles": 156,
-    "toolLines": 28430,
+    "testFiles": 111,
+    "cases": 1099,
+    "required": 1075,
+    "manifests": 52,
+    "mutants": 819,
+    "scopes": 81,
+    "productFiles": 152,
+    "productLines": 20814,
+    "toolFiles": 157,
+    "toolLines": 28644,
     "legacyFiles": 0,
-    "reachable": 104,
+    "reachable": 106,
     "exempt": 46
   },
   "tests": [
@@ -1185,6 +1185,22 @@
         "events.log.persist_reload",
         "events.log.seq_monotonic",
         "events.log.subscribe_and_unsubscribe"
+      ],
+      "meta": null
+    },
+    {
+      "file": "evolution/dedupe.test.mjs",
+      "scope": "evolution/dedupe.test.mjs",
+      "tier": "fast",
+      "required": [
+        "evolution.dedupe.cleanup_removes_duplicates",
+        "evolution.dedupe.routine_prevents_duplicates",
+        "evolution.dedupe.runtime_service_cleans_existing"
+      ],
+      "cases": [
+        "evolution.dedupe.cleanup_removes_duplicates",
+        "evolution.dedupe.routine_prevents_duplicates",
+        "evolution.dedupe.runtime_service_cleans_existing"
       ],
       "meta": null
     },
@@ -3382,6 +3398,18 @@
       ]
     },
     {
+      "manifest": "evolution-dedupe.json",
+      "mutants": 5,
+      "scopes": [
+        "evolution/dedupe.test.mjs"
+      ],
+      "targets": [
+        "factory/evolution/duplicates.mjs",
+        "factory/evolution/routine.mjs",
+        "factory/runtime/evolution-delete.mjs"
+      ]
+    },
+    {
       "manifest": "evolution-prompts.json",
       "mutants": 15,
       "scopes": [
@@ -4702,6 +4730,13 @@
       "owner": ""
     },
     {
+      "file": "factory/evolution/duplicates.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/evolution/evidence.mjs",
       "reachable": true,
       "exempt": false,
@@ -4787,6 +4822,13 @@
     },
     {
       "file": "factory/runtime/evidence.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/evolution-delete.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

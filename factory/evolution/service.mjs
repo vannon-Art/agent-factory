@@ -7,6 +7,7 @@ import { composeLearnedSkills } from '../skills/blocks.mjs'
 import { assemblePrompt } from './prompts.mjs'
 import { promptBudgetForRole } from './prompt-budget.mjs'
 import { runRoutine } from './routine.mjs'
+import { dedupeEvolutionBlocks } from './duplicates.mjs'
 import { hubBudgetBonus, hubSnapshot as readHubSnapshot, unlockHubUpgrade as unlockHub } from './hub.mjs'
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
@@ -38,6 +39,8 @@ export function createEvolutionService({
   const providerList = Array.isArray(providers) ? providers : (Array.isArray(settings.providers) ? settings.providers : [])
   const baseEnv = cleanEnv(env)
   const setting = (key) => (typeof store.getSetting === 'function' ? store.getSetting(key) : null)
+  // Altlasten einmal beim Start bereinigen; jede Routine prueft danach erneut.
+  dedupeEvolutionBlocks({ store })
 
   function autoRoute() {
     try {
@@ -158,6 +161,7 @@ export function createEvolutionService({
 
   return {
     afterTurn, runNext, assemblePrompt: assemble, learnedSkills, getConfig, setModel, snapshot, skillEngine,
+    dedupeBlocks: () => dedupeEvolutionBlocks({ store }),
     hubSnapshot: () => readHubSnapshot(store),
     unlockHubUpgrade: (upgradeId) => unlockHub({ store, upgradeId, now: clock() }),
   }
@@ -199,7 +203,10 @@ export function createEvolutionHub({
       }
     }
   }
-  return { get, snapshot, setModel, drain, hubSnapshot, unlockHubUpgrade }
+  function dedupeBlocks({ workspace: workspaceId } = {}) {
+    return get(writeContext(workspaceId)).dedupeBlocks()
+  }
+  return { get, snapshot, setModel, drain, hubSnapshot, unlockHubUpgrade, dedupeBlocks }
 }
 
 // Oeffentliche Runtime-Fassade: ohne Hub bleibt die Routine ehrlich aus.
@@ -215,6 +222,10 @@ export function evolutionApi(hub) {
     unlockHubUpgrade: (input = {}) => {
       if (!hub) throw new RuntimeError('hub_disabled', 'Hub ist ohne aktive Evolution-Routine nicht aktiv')
       return hub.unlockHubUpgrade(input)
+    },
+    dedupeEvolutionBlocks: (input = {}) => {
+      if (!hub) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')
+      return hub.dedupeBlocks(input)
     },
   }
 }

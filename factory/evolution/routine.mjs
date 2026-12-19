@@ -3,6 +3,7 @@
 // Erst nach vollstaendiger Validierung wird geschrieben; Fehler sind sichtbar.
 import { collectDossier, detectAnomalies } from './evidence.mjs'
 import { normalizeIntentDraft, normalizePromptBlockDraft, normalizeSkillBlockDraft } from './blocks.mjs'
+import { dedupeEvolutionBlocks, promptBlockKey, skillBlockKey, uniqueByKey } from './duplicates.mjs'
 
 export const PHASE1_SYSTEM = [
   'Du bist die Analyse-Phase der Factory-Evolution. Du aenderst nichts, du schreibst nur einen Auftrag.',
@@ -133,6 +134,7 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
     return updated
   }
   try {
+    dedupeEvolutionBlocks({ store })
     if (!route?.provider?.baseUrl || !route?.model) throw routineError('routine_model_missing', 'Kein Routine-Modell verfuegbar.')
     if (keyPool && Array.isArray(route.keys) && route.keys.length > 0) {
       lease = await keyPool.acquire({ providerId: route.provider.id, keys: route.keys })
@@ -164,27 +166,49 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
       messages: phase2Messages, timeoutMs: 120000,
     })
     const drafts = parsePhase2(second?.content, { skillEngine: evolution?.skillEngine })
-    const createdPrompt = drafts.promptBlocks.map((draft) => store.createPromptBlock({
-      role: draft.role, part: draft.part, title: draft.title, body: draft.body, weight: draft.weight,
-      source: 'routine', evidence: draft.rationale || null, now: clock(),
-    }))
-    const createdSkill = drafts.skillBlocks.map((draft) => store.createSkillBlock({
-      skillId: draft.skillId, title: draft.title, body: draft.body, roles: draft.roles, stages: draft.stages,
-      weight: draft.weight, source: 'routine', evidence: draft.rationale || null, now: clock(),
-    }))
+    const promptByKey = new Map(store.listPromptBlocks({ status: 'active' }).map((block) => [promptBlockKey(block), block]))
+    const createdPrompt = []
+    const resolvedPrompt = []
+    for (const draft of uniqueByKey(drafts.promptBlocks, promptBlockKey)) {
+      const key = promptBlockKey(draft)
+      const existing = promptByKey.get(key)
+      if (existing) { resolvedPrompt.push(existing); continue }
+      const block = store.createPromptBlock({
+        role: draft.role, part: draft.part, title: draft.title, body: draft.body, weight: draft.weight,
+        source: 'routine', evidence: draft.rationale || null, now: clock(),
+      })
+      promptByKey.set(key, block)
+      createdPrompt.push(block)
+      resolvedPrompt.push(block)
+    }
+    const skillByKey = new Map(store.listSkillBlocks({ status: 'active' }).map((block) => [skillBlockKey(block), block]))
+    const createdSkill = []
+    const resolvedSkill = []
+    for (const draft of uniqueByKey(drafts.skillBlocks, skillBlockKey)) {
+      const key = skillBlockKey(draft)
+      const existing = skillByKey.get(key)
+      if (existing) { resolvedSkill.push(existing); continue }
+      const block = store.createSkillBlock({
+        skillId: draft.skillId, title: draft.title, body: draft.body, roles: draft.roles, stages: draft.stages,
+        weight: draft.weight, source: 'routine', evidence: draft.rationale || null, now: clock(),
+      })
+      skillByKey.set(key, block)
+      createdSkill.push(block)
+      resolvedSkill.push(block)
+    }
     const createdIntents = drafts.intents.map((draft) => store.upsertIntent({ ...draft, sourceRunId: run.id, now: clock() }))
     store.addRoutineNote({
       runId: run.id, kind: 'phase2', now: clock(),
       content: JSON.stringify({
         summary: phase1.summary, task: phase1.task,
-        promptBlocks: createdPrompt.map((block) => ({ id: block.id, title: block.title })),
-        skillBlocks: createdSkill.map((block) => ({ id: block.id, skillId: block.skillId, title: block.title })),
+        promptBlocks: resolvedPrompt.map((block) => ({ id: block.id, title: block.title })),
+        skillBlocks: resolvedSkill.map((block) => ({ id: block.id, skillId: block.skillId, title: block.title })),
         intents: createdIntents.map((intent) => intent.id),
       }),
     })
     const phase2 = {
-      promptBlocks: createdPrompt.map((block) => ({ id: block.id, role: block.role, part: block.part, title: block.title, weight: block.weight })),
-      skillBlocks: createdSkill.map((block) => ({ id: block.id, skillId: block.skillId, title: block.title, roles: block.roles, stages: block.stages, weight: block.weight })),
+      promptBlocks: resolvedPrompt.map((block) => ({ id: block.id, role: block.role, part: block.part, title: block.title, weight: block.weight })),
+      skillBlocks: resolvedSkill.map((block) => ({ id: block.id, skillId: block.skillId, title: block.title, roles: block.roles, stages: block.stages, weight: block.weight })),
       intents: createdIntents.map((intent) => ({ id: intent.id, title: intent.title, role: intent.role, stage: intent.stage, skillId: intent.skillId, part: intent.part, weight: intent.weight })),
     }
     const updated = store.updateRoutineRun(run.id, {

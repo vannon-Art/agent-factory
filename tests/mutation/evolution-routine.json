@@ -59,8 +59,8 @@
     {
       "id": "evolution-routine.disabled_guard_removed",
       "file": "factory/evolution/service.mjs",
-      "find": "      if (!hub) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')",
-      "replace": "      if (false) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')",
+      "find": "    setEvolutionModel: (input = {}) => {\n      if (!hub) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')\n      return hub.setModel(input)\n    },",
+      "replace": "    setEvolutionModel: (input = {}) => {\n      if (false) throw new RuntimeError('evolution_disabled', 'Evolution-Routine ist nicht aktiv')\n      return hub.setModel(input)\n    },",
       "scope": "runtime/evolution.test.mjs"
     },
     {

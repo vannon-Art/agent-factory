@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 110
-- Faelle: 1096
-- Pflichtfaelle: 1072
-- Mutationsmanifeste: 51
-- Mutanten: 814
-- Mutations-Scopes: 80
-- Produktdateien: 150 (erreichbar: 104, ausgenommen: 46)
-- Produktzeilen: 20668; Werkzeug-/Testdateien: 156 mit 28430 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 111
+- Faelle: 1099
+- Pflichtfaelle: 1075
+- Mutationsmanifeste: 52
+- Mutanten: 819
+- Mutations-Scopes: 81
+- Produktdateien: 152 (erreichbar: 106, ausgenommen: 46)
+- Produktzeilen: 20814; Werkzeug-/Testdateien: 157 mit 28644 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -58,6 +58,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | devtools/test-cache.test.mjs | fast | 12 | 12 |
 | devtools/test-catalog.test.mjs | hard | 8 | 8 |
 | events/log.test.mjs | fast | 9 | 9 |
+| evolution/dedupe.test.mjs | fast | 3 | 3 |
 | evolution/prompt-budget.test.mjs | fast | 4 | 4 |
 | evolution/prompts.test.mjs | fast | 11 | 11 |
 | meta/runner.test.mjs | hard | 26 | 26 |
@@ -140,6 +141,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | devtools.json | 16 | devtools, devtools/mutation-gate.test.mjs | devtools/gates/commit-gate.mjs, devtools/gates/message-gate.mjs, devtools/gates/mutation-gate.mjs, devtools/gates/mutation-scope.mjs, devtools/gates/mutation-shard.mjs |
 | effort.json | 19 | api/effort.test.mjs, runtime/effort.test.mjs | factory/api/effort.mjs, factory/api/routes.mjs, factory/runtime/effort.mjs, factory/runtime/loop-guard.mjs, factory/runtime/run-control.mjs, factory/runtime/service.mjs |
 | events.json | 5 | events | factory/events/log.mjs |
+| evolution-dedupe.json | 5 | evolution/dedupe.test.mjs | factory/evolution/duplicates.mjs, factory/evolution/routine.mjs, factory/runtime/evolution-delete.mjs |
 | evolution-prompts.json | 15 | evolution/prompts.test.mjs, skills/learned-blocks.test.mjs | factory/evolution/blocks.mjs, factory/evolution/prompts.mjs, factory/skills/blocks.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/select.mjs |
 | evolution-routine.json | 11 | api/evolution.test.mjs, core/events.test.mjs, runtime/evolution.test.mjs | factory/api/evolution.mjs, factory/core/events.mjs, factory/evolution/evidence.mjs, factory/evolution/routine.mjs, factory/evolution/service.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | evolution-store.json | 10 | runtime/evolution-store.test.mjs | factory/runtime/evolution-store.mjs |
