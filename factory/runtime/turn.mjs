@@ -11,6 +11,7 @@ import { RuntimeError } from './errors.mjs'
 import { resolveProviderPool } from './providers.mjs'
 import { chooseRoute, routeHistory, routeOrder, runWithRoutes } from './routing.mjs'
 import { createToolRunner } from './tools.mjs'
+import { evidencePatch, verifyGateClaims } from './evidence.mjs'
 import { STAGE_ROLES } from './missions.mjs'
 import { buildOrchestratorBrief } from './orchestrator.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
@@ -23,7 +24,7 @@ export const CONTRACT_RULES = [
   'Status: complete, complete_with_warnings, partial (braucht missingInput), blocked (braucht blockedReason), invalid_input oder invalid_output (braucht reason).',
   'Bei Dateiaenderungen: tests: [{name, status: "passed", evidence}] und changeReasons: { "<pfad>": "<begruendung>" } mitgeben.',
   'Der Bericht muss pruefbar sein: summary mit mindestens drei Woertern und Satzzeichen am Ende, bei Dateiaenderungen mindestens ein Test mit status passed und Beleg, changeReasons genau fuer die geaenderten Pfade. Status complete ohne bestandenen Test wird zu partial.',
-  'Werkzeuge: list_files, read_file, write_file. Schreibe Dateien ueber write_file, bevor du den Vertrag lieferst; Rollen ohne Schreibrecht rufen write_file nicht auf.',
+  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (nur gate, nur freigegebene Testdateien der Pruefliste, liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',
 ].join('\n')
 
 export function listRoles(rolesDir = DEFAULT_ROLES_DIR) {
@@ -152,7 +153,8 @@ function exitFor(error) {
   return exitCodeForReason(error?.code || 'runtime_error')
 }
 function finish(ctx, { state, exit, result = null, deliverable = null }) {
-  ctx.store.finishJob(ctx.job.id, { state, exit, result, deliverable, now: ctx.now() })
+  const patch = evidencePatch(ctx.tools)
+  ctx.store.finishJob(ctx.job.id, { state, exit, result: patch && result ? { ...result, ...patch } : (patch ?? result), deliverable, now: ctx.now() })
   const type = state === 'complete' || state === 'complete_with_warnings'
     ? 'job.completed'
     : state === 'blocked' ? 'job.blocked' : state === 'partial' ? 'job.waiting' : 'job.failed'
@@ -177,7 +179,7 @@ function outcomeState(status) {
 function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   const { store, job, eventLog, skillEngine, now } = ctx
   const skillResult = skillEngine.run(selected, contract)
-  const skillFindings = Array.isArray(skillResult.findings) ? skillResult.findings : []
+  const skillFindings = [...(Array.isArray(skillResult.findings) ? skillResult.findings : []), ...verifyGateClaims({ role: job.role, contract, protocols: ctx.tools?.protocols ?? [] })]
   const effectiveStatus = contract.status === 'complete' && skillFindings.length > 0
     ? 'complete_with_warnings'
     : contract.status
@@ -261,7 +263,8 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     return fail(ctx, exitFor(error), error?.code || 'no_key', error?.message || 'Anbieter nicht verfuegbar')
   }
   const baseline = workspace.readTree()
-  const tools = createToolRunner({ workspace, role: job.role })
+  const tools = createToolRunner({ workspace, role: job.role, jobId: job.id, checkWhitelist: settings.checkWhitelist, protocolDir: settings.evidenceDir, runTimeoutMs: settings.checkTimeoutMs })
+  ctx.tools = tools
   const brief = job.role === 'orchestrator'
     ? buildOrchestratorBrief({ store, job, workspaceFiles: Object.keys(baseline), roles: listRoles(resolvedRoles), workspaceRoot: workspace.root })
     : ''

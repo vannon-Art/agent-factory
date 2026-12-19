@@ -41,6 +41,7 @@
       "runtime/apply-target.test.mjs",
       "runtime/chat.test.mjs",
       "runtime/effort.test.mjs",
+      "runtime/evidence.test.mjs",
       "runtime/evolution.test.mjs",
       "runtime/hub.test.mjs",
       "runtime/key-failover.test.mjs",

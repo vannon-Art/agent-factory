@@ -28,6 +28,7 @@ import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
 import { createKeyPool } from './key-pool.mjs'
 import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
+import { normalizeCheckWhitelist, resolveEvidenceDir } from './evidence.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const CONTINUABLE_EXITS = new Set([95, 96])
 export function createRuntime({
@@ -46,8 +47,7 @@ export function createRuntime({
   getValues,
   provider,
   model,
-  applyDir,
-  evolution = null,
+  applyDir, evolution = null, checkWhitelist = null, evidenceDir = null,
 } = {}) {
   const roles = rolesDir || DEFAULT_ROLES_DIR
   const clock = typeof now === 'function' ? now : () => now
@@ -76,6 +76,8 @@ export function createRuntime({
     maxSteps: Number.isInteger(config.maxSteps) ? config.maxSteps : 6,
     timeoutMs: budgets.requestTimeoutMs ?? config.requestTimeoutMs ?? 120000,
     knownRoles: listRoles(roles),
+    checkWhitelist: normalizeCheckWhitelist(checkWhitelist ?? config.checkWhitelist),
+    checkTimeoutMs: budgets.checkTimeoutMs ?? 120000, evidenceDir: resolveEvidenceDir({ root: rootDir, env, configured: evidenceDir ?? config.evidenceDir }),
   }
   const keyPool = createKeyPool()
   const control = createRunControl({ config, env, clock, base: { maxSteps: settings.maxSteps, timeoutMs: settings.timeoutMs } })

@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 108,
-    "cases": 1079,
-    "required": 1055,
+    "testFiles": 109,
+    "cases": 1086,
+    "required": 1062,
     "manifests": 50,
     "mutants": 809,
     "scopes": 79,
-    "productFiles": 145,
-    "productLines": 19839,
-    "toolFiles": 154,
-    "toolLines": 27809,
+    "productFiles": 146,
+    "productLines": 20085,
+    "toolFiles": 155,
+    "toolLines": 28154,
     "legacyFiles": 0,
-    "reachable": 102,
+    "reachable": 103,
     "exempt": 43
   },
   "tests": [
@@ -1401,6 +1401,30 @@
         "runtime.effort.setting_persists",
         "runtime.effort.step_budget_stops_chain",
         "runtime.effort.too_many_steps_detected"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/evidence.test.mjs",
+      "scope": "runtime/evidence.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.evidence.cli_mission_gate_has_prompt_plan",
+        "runtime.evidence.editor_cannot_run_checks",
+        "runtime.evidence.failing_test_protocol_captured",
+        "runtime.evidence.gate_captures_real_test_protocols",
+        "runtime.evidence.gate_claims_without_protocol_warned",
+        "runtime.evidence.whitelist_defaults",
+        "runtime.evidence.whitelist_denial_escalates"
+      ],
+      "cases": [
+        "runtime.evidence.cli_mission_gate_has_prompt_plan",
+        "runtime.evidence.editor_cannot_run_checks",
+        "runtime.evidence.failing_test_protocol_captured",
+        "runtime.evidence.gate_captures_real_test_protocols",
+        "runtime.evidence.gate_claims_without_protocol_warned",
+        "runtime.evidence.whitelist_defaults",
+        "runtime.evidence.whitelist_denial_escalates"
       ],
       "meta": null
     },
@@ -4688,6 +4712,13 @@
     },
     {
       "file": "factory/runtime/errors.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/evidence.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

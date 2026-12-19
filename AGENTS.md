@@ -3,11 +3,11 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 108 (fast: 88, hard: 20)
-- Faelle: 1079, Pflichtfaelle: 1055
+- Testdateien: 109 (fast: 89, hard: 20)
+- Faelle: 1086, Pflichtfaelle: 1062
 - Mutation: 50 Manifeste, 809 Mutanten, 79 Scopes
-- Produktdateien: 145, erreichbar: 102, begruendet ausgenommen: 43
-- Umfang: 145 Produktdateien mit 19839 Zeilen; 154 Werkzeug-/Testdateien mit 27809 Zeilen; 0 Legacy-Ausnahmen
+- Produktdateien: 146, erreichbar: 103, begruendet ausgenommen: 43
+- Umfang: 146 Produktdateien mit 20085 Zeilen; 155 Werkzeug-/Testdateien mit 28154 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -38,6 +38,7 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 - **Workspace-Trennung:** `factory/runtime/workspaces.mjs` (Registry, Env `FACTORY_WORKSPACES` readOnly, DB-Einträge, max. 24, Pfadschutz, Duplikat/Verschachtelung, öffentliche Sicht ohne Host-Pfade), `store-router.mjs` (je Workspace `<dataDir>/stores/<id>/runtime.db` + `events.jsonl`, Default-Migration ohne Überschreiben, `hasStore` ohne Seiteneffekt, Remove blockiert bei queued/running), `service-workspaces.mjs` (Gateway, readOnly/unavailable, getrennte Apply-Ziele). `POST /api/workspaces` ohne `path` legt verwaltete Workspaces unter `.factory/workspaces/<name>` an; Ordner dort erscheinen automatisch, Symlinks/Junctions werden ignoriert; `DELETE` schützt Default/Env und löscht beschreibbare verwaltete Ordner samt Store.
 - **Lieferung und Apply-Ziel:** Jeder Lauf mit Dateiänderung erzeugt Patch, Bericht und Deliverable; angewendet wird nie in den Agenten-Workspace, sondern in das getrennte Ziel (`FACTORY_APPLY_DIR` bzw. `--target`/`applyDir`, Default `<FACTORY_HOME>/targets/default`, ohne `FACTORY_HOME` `.factory/targets/default`, gitignored). `applied`/`appliedAt`/`appliedTo` werden im Job-Deliverable persistiert; gleiche, verschachtelte oder über Symlinks verbundene Ziele enden als `apply_target_invalid`.
 - **Rollen-Schreibrecht:** Nur `editor` darf `write_file` nutzen (`WRITE_ROLES` in `factory/runtime/tools.mjs`); andere Rollen bekommen nur `list_files`/`read_file`, ein verbotener Aufruf endet als `tool_forbidden` ohne Dateiänderung.
+- **Gate-Evidenz:** `factory/runtime/evidence.mjs` hält die Test-Whitelist (`tests/cli-test.mjs`, `tests/mcp-smoke.mjs`, `tests/mcp-http-test.mjs`; per `checkWhitelist` erweiterbar). Nur `gate` bekommt `run_check`, startet `node <pfad>` ohne Shell und hält Exit-Code, stdout und stderr als `result.testProtocols` sowie unter `<evidenceDir>/<jobId>/` fest. Nicht gelistete Pfade werden nicht ausgeführt; der Versuch landet als `check_not_whitelisted` in `result.escalations`, der Gate meldet `blocked` mit `blockedReason`. Behauptete `passed`-Tests ohne passendes Protokoll erzeugen `runtime-evidence`-Befunde und `complete_with_warnings`.
 - **Ehrliche Daten:** Keine erfundenen Agenten, Jobs, XP, Drops oder Screenshots. Was die API nicht liefert, ist leer oder „unbekannt“.
 - **Preview-Browser:** Jede Browser- und UI-Arbeit läuft im Preview-Browser; Vorher-/Nachher-Screenshots liegen gitignored unter `.freebuff/context/`. Keine Screenshots behaupten, die nicht im Preview-Browser entstanden sind; `build:ui` allein ist kein DOM-Beleg.
 - **Chat und Orchestrator:** Arbeitsfläche `.workbench` zeigt den Chat als zentrale Interaktion links (knapp die Hälfte) und die Spielbühne rechts (unter 900 px gestapelt). Neue Threads starten bei Shinon/`orchestrator` ohne Figurenauswahl. Beendete Jobs zeigen Outcome-Banner und Follow-ups, die nur den Composer füllen. Der Orchestrator liest die von der Runtime gebaute Lage, plant Delegationen deterministisch und legt Contracts als Snapshots unter `.factory/contracts/` ab; Prüfrollen lesen den Snapshot zuerst statisch, dann die Codebasis.
@@ -80,7 +81,7 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 - Offen für M5: RPM-Fenster, Budget, echte Provider-Abnahme mit der Keys-Datei; ein Live-Lauf wird nicht behauptet.
 
 ## Missionen, CLI, UI und Apply-Ziel
-- `npm run mission -- --goal "<Ziel>" [--workspace <dir>] [--target <dir>] [--data-dir <dir>] [--provider] [--model] [--apply] [--json] [--max-ticks] [--help]` startet eine Mission ohne HTTP-Server, arbeitet die sieben Stufen (`plan → plan-review → implement → adversarial-review → harden → final-gate → push`) sequenziell ab und nutzt Registry, Store-Router und Migration. Exit 0 nur bei `ok`, 1 bei Fehler/nicht ok, 2 bei Argumentfehlern; `--json` liefert eine secret-freie Whitelist.
+- `npm run mission -- --goal "<Ziel>" [--workspace <dir>] [--target <dir>] [--data-dir <dir>] [--provider] [--model] [--apply] [--json] [--max-ticks] [--help]` startet eine Mission ohne HTTP-Server, arbeitet die sieben Stufen (`plan → plan-review → implement → adversarial-review → harden → final-gate → push`) sequenziell ab und nutzt Registry, Store-Router und Migration. Exit 0 nur bei `ok`, 1 bei Fehler/nicht ok, 2 bei Argumentfehlern; `--json` liefert eine secret-freie Whitelist samt `promptPlan`, `testProtocols` und Eskalationszahl je Job. Die CLI aktiviert den Prompt-Assembler ohne Hintergrund-Routine (`evolution: { routine: false }`), damit auch `final-gate` mit `promptPlan` und gelernten Skills läuft.
 - Die UI ist der Leitstand mit sieben Tabs (Chat, Quests, Missionen, Hub, Figuren, Beute, Evolution), globaler Spielbühne, Ereignisstrom, StageDetail, Workspace-Auswahl und Chat-Spalte. Zustand kommt aus Snapshot und SSE; Details holen Ereignisse über Snapshot-Abgleich, kein Polling. Browser- und E2E-Tests sind manuell (keine vordefinierten Skripte, Scope auf die aktuelle Arbeit) und ersetzen keinen echten Provider-Lauf.
 - Missions-HTTP: `GET /api/missions`, `POST /api/missions` (201, nicht blockierend, Body `{goal}` 1–4000 Zeichen), `GET /api/missions/:id`; Fehler 400/401/404/405/409/413/500. Es gibt keine `mission.*`-Events; der erste Stufen-Job loggt `job.assigned`.
 - Apply-Ziel: `FACTORY_APPLY_DIR` (relativ/absolut) oder `--target`/`applyDir`, Default `<FACTORY_HOME>/targets/default` (ohne `FACTORY_HOME` `.factory/targets/default`, gitignored). Andere Workspaces nutzen `<FACTORY_HOME>/targets/workspaces/<id>`. `applyDeliverable` schreibt nie in den Agenten-Workspace und verweigert gleiche, verschachtelte oder über Symlinks verbundene Ziele (`apply_target_invalid`).

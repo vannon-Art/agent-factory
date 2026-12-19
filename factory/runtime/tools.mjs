@@ -1,14 +1,16 @@
-// Die drei Kernwerkzeuge des Turns: Dateien lesen, schreiben, auflisten.
-// Pfad- und Dateifehler gehen als Text an das Modell zurueck; ein unbekanntes
-// Werkzeug oder kaputtes Argument-JSON ist dagegen ein benannter Laufzeitfehler.
+// Die Werkzeuge des Turns: Dateien lesen, schreiben, auflisten und (nur fuer
+// die Gate-Rolle) freigegebene Testdateien ausfuehren. Pfad- und Dateifehler
+// gehen als Text an das Modell zurueck; ein unbekanntes Werkzeug oder kaputtes
+// Argument-JSON ist dagegen ein benannter Laufzeitfehler.
 import { RuntimeError } from './errors.mjs'
+import { CHECK_ROLES, DEFAULT_CHECK_WHITELIST, normalizeCheckWhitelist, runWhitelistedCheck } from './evidence.mjs'
 
 // Schreibrecht ist eine Eigenschaft der Rolle, nicht des Prompts: Nur der
 // Editor bekommt write_file angeboten und ausgefuehrt. Alle anderen Rollen
 // lesen und berichten, aendern aber keine Dateien.
 export const WRITE_ROLES = Object.freeze(['editor'])
 
-export function toolDefinitions({ canWrite = true } = {}) {
+export function toolDefinitions({ canWrite = true, canRun = false } = {}) {
   const defs = [
     {
       type: 'function',
@@ -48,7 +50,24 @@ export function toolDefinitions({ canWrite = true } = {}) {
       },
     },
   ]
-  return canWrite ? defs : defs.filter((entry) => entry.function.name !== 'write_file')
+  const filtered = canWrite ? defs : defs.filter((entry) => entry.function.name !== 'write_file')
+  if (!canRun) return filtered
+  return [
+    ...filtered,
+    {
+      type: 'function',
+      function: {
+        name: 'run_check',
+        description: 'Fuehrt eine Testdatei aus der Pruefliste aus und liefert Exit-Code, stdout und stderr als Protokoll.',
+        parameters: {
+          type: 'object',
+          properties: { path: { type: 'string', description: 'Relativer Pfad einer freigegebenen Testdatei, z.B. tests/cli-test.mjs' } },
+          required: ['path'],
+          additionalProperties: false,
+        },
+      },
+    },
+  ]
 }
 
 function parseArgs(rawArgs) {
@@ -83,13 +102,39 @@ function runTool(workspace, name, rawArgs, { canWrite = true } = {}) {
   throw new RuntimeError('tool_unknown', `Werkzeug unbekannt: ${name}`)
 }
 
-export function createToolRunner({ workspace, role = 'editor' } = {}) {
+export function createToolRunner({
+  workspace, role = 'editor', jobId = null, checkWhitelist, protocolDir = null, runTimeoutMs = undefined, env = process.env,
+} = {}) {
   if (!workspace) throw new RuntimeError('runtime_error', 'Werkzeug-Runner braucht einen Workspace')
   const canWrite = WRITE_ROLES.includes(String(role))
-  const definitions = toolDefinitions({ canWrite })
+  const canRun = CHECK_ROLES.includes(String(role))
+  const whitelist = normalizeCheckWhitelist(checkWhitelist ?? DEFAULT_CHECK_WHITELIST)
+  const definitions = toolDefinitions({ canWrite, canRun })
+  const protocols = []
+  const escalations = []
+  const runCheck = (rawArgs) => {
+    if (!canRun) throw new RuntimeError('tool_forbidden', 'Rolle ohne Ausfuehrungsrecht darf run_check nicht nutzen')
+    const args = parseArgs(rawArgs)
+    if (typeof args.path !== 'string' || !args.path.trim()) {
+      throw new RuntimeError('tool_failed', 'run_check braucht path als Text')
+    }
+    const result = runWhitelistedCheck({
+      workspaceRoot: workspace.root, path: args.path, whitelist, jobId, role: String(role),
+      protocolDir, timeoutMs: runTimeoutMs, env,
+    })
+    if (result.denied) {
+      escalations.push(result.escalation)
+      return result.output
+    }
+    protocols.push(result.protocol)
+    return result.protocol
+  }
   return {
     definitions,
+    protocols,
+    escalations,
     execute(name, rawArgs) {
+      if (name === 'run_check') return JSON.stringify(runCheck(rawArgs))
       try {
         return JSON.stringify(runTool(workspace, name, rawArgs, { canWrite }))
       } catch (error) {

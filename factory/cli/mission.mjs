@@ -43,6 +43,30 @@ function pickAttempts(attempts) {
   }))
 }
 
+function pickStrings(value) {
+  return Array.isArray(value) ? value.filter((entry) => typeof entry === 'string') : []
+}
+
+function pickPromptPlan(plan) {
+  if (!plan || typeof plan !== 'object' || Array.isArray(plan)) return null
+  return {
+    skillIds: pickStrings(plan.skillIds), baseParts: pickStrings(plan.baseParts),
+    blockIds: pickStrings(plan.blockIds), intentIds: pickStrings(plan.intentIds),
+    chars: Number.isInteger(plan.chars) ? plan.chars : null,
+    budgetChars: Number.isInteger(plan.budgetChars) ? plan.budgetChars : null,
+  }
+}
+
+function pickProtocols(protocols) {
+  if (!Array.isArray(protocols)) return []
+  return protocols.map((entry) => ({
+    path: typeof entry?.path === 'string' ? entry.path : '',
+    command: typeof entry?.command === 'string' ? entry.command : '',
+    exitCode: Number.isInteger(entry?.exitCode) ? entry.exitCode : null,
+    ok: entry?.ok === true,
+  }))
+}
+
 function pickTests(tests) {
   if (!Array.isArray(tests)) return []
   return tests.map((entry) => ({
@@ -82,6 +106,9 @@ function buildSummary({ runtime, missionId, applyResults, applyErrors }) {
       error: Object.keys(error).length > 0 ? error : null,
       errorsCount: Array.isArray(result.errors) ? result.errors.length : 0,
       deliverableId: job.deliverable?.id ?? null,
+      promptPlan: pickPromptPlan(result.promptPlan),
+      testProtocols: pickProtocols(result.testProtocols),
+      escalations: Array.isArray(result.escalations) ? result.escalations.length : 0,
     }
   })
   const deliverables = jobs.filter((job) => job.deliverable).map((job) => {
@@ -131,6 +158,7 @@ export async function runMission(options = {}) {
   const runtimeOptions = {
     router, config: cfg, skillEngine, env, root: rootDir, rolesDir,
     provider, model, applyDir: applyTarget, now,
+    evolution: { routine: false }, evidenceDir: path.join(dataPath, 'evidence'),
   }
   if (llm !== undefined) runtimeOptions.llm = llm
   if (providers !== undefined) runtimeOptions.providers = providers

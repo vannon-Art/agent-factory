@@ -29,7 +29,7 @@ function cleanEnv(env) {
 }
 
 export function createEvolutionService({
-  store, eventLog, skillEngine, llm, settings = {}, providers, env = process.env, root, getValues, now = Date.now, keyPool = null,
+  store, eventLog, skillEngine, llm, settings = {}, providers, env = process.env, root, getValues, now = Date.now, keyPool = null, routine = true,
 } = {}) {
   if (!store || !eventLog || !skillEngine || !llm) {
     throw new RuntimeError('runtime_error', 'Evolution-Service: Pflichtteile fehlen')
@@ -100,6 +100,7 @@ export function createEvolutionService({
   }
 
   function afterTurn(job) {
+    if (routine === false) return null
     if (!job || typeof job.id !== 'string' || !job.id.trim()) return null
     const run = store.createRoutineRun({ triggerJobId: job.id, now: clock() })
     eventLog.append({ type: 'evolution.routine.queued', payload: { runId: run.id, triggerJobId: job.id } })

@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 108
-- Faelle: 1079
-- Pflichtfaelle: 1055
+- Testdateien: 109
+- Faelle: 1086
+- Pflichtfaelle: 1062
 - Mutationsmanifeste: 50
 - Mutanten: 809
 - Mutations-Scopes: 79
-- Produktdateien: 145 (erreichbar: 102, ausgenommen: 43)
-- Produktzeilen: 19839; Werkzeug-/Testdateien: 154 mit 27809 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 146 (erreichbar: 103, ausgenommen: 43)
+- Produktzeilen: 20085; Werkzeug-/Testdateien: 155 mit 28154 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -65,6 +65,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/chat-hardening.test.mjs | hard | 9 | 9 |
 | runtime/chat.test.mjs | fast | 7 | 7 |
 | runtime/effort.test.mjs | fast | 13 | 13 |
+| runtime/evidence.test.mjs | fast | 7 | 7 |
 | runtime/evolution-store.test.mjs | hard | 13 | 13 |
 | runtime/evolution.test.mjs | fast | 12 | 12 |
 | runtime/hub.test.mjs | fast | 6 | 6 |

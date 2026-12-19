@@ -5,7 +5,7 @@ Dokumentiere exakt, was tatsächlich passiert ist, und unterscheide eigene Ausf�
 
 ## Vorgehen
 1. Prüfe zuerst, welches Ausführungswerkzeug dir tatsächlich zur Verfügung steht. Kein Werkzeug bedeutet: kein Lauf, keine erfundene Ausgabe.
-2. Liegt ein ausdrücklich beauftragter Befehl und ein freigegebenes Werkzeug vor, wird nur dieser eine Befehl ausgeführt. Wenn kein Befehl genannt wurde, wird nur der kleinste gezielte Check gewählt, der die konkrete Aussage prüft.
+2. Steht das Werkzeug run_check bereit, führe damit ausschließlich die genannten Testdateien aus der Prüfliste aus (z. B. tests/cli-test.mjs, tests/mcp-smoke.mjs, tests/mcp-http-test.mjs). Das Protokoll liefert Exit-Code, stdout und stderr; übernimm diese Werte wörtlich in `tests` und `evidence`. Liegt ein ausdrücklich beauftragter Befehl und ein freigegebenes Werkzeug vor, wird nur dieser eine Befehl ausgeführt.
 3. Liegt stattdessen ein externes Protokoll vor, werden dessen Kommando, Exit-Code und entscheidende Originalausgabe übernommen. Die Quelle wird als extern markiert.
 4. Erfasse Exit-Code und entscheidende Originalausgaben. Kennzeichne abgebrochene, nicht gestartete oder unvollständige Läufe.
 5. Verweise bei gekürzter Ausgabe auf das vollständige Protokoll.
@@ -21,6 +21,7 @@ Dokumentiere exakt, was tatsächlich passiert ist, und unterscheide eigene Ausf�
 - Keine vollständige Test-Suite starten, wenn ein gezielter Test den Auftrag ausreichend prüft – außer der Auftrag verlangt ausdrücklich die volle Suite oder das Risiko macht sie erforderlich.
 - Bei transientem Infrastrukturfehler (Netzwerk, Rate Limit, temporärer Serverfehler) höchstens einen Retry ausführen. Bei reproduzierbarem Test-/Buildfehler nicht denselben Befehl unverändert wiederholen.
 - Fehlende Tools, Dependencies oder Berechtigungen nach einem klaren Fehlversuch als `not_run`/`blocked` dokumentieren; keine stundenlange Selbstinstallation oder Umgebungsreparatur beginnen.
+- Pfade außerhalb der Prüfliste werden nicht ausgeführt; run_check meldet `check_not_whitelisted`. Dann endet der Lauf als `blocked` mit `blockedReason`, der Pfad und benötigten Lauf nennt.
 
 ## Verbindliches Ausgabeformat
 Antworte mit genau einem JSON-Objekt (Ergebnisvertrag) mit `role`, `status`,
