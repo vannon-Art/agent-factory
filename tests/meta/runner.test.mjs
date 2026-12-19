@@ -13,7 +13,7 @@ const FIX = path.join(ROOT, 'tests/meta/fixtures')
 
 function run(args, timeout = 15000) {
   const result = spawnSync(process.execPath, [RUN, ...args], { cwd: ROOT, encoding: 'utf8', timeout })
-  return { code: result.status, signal: result.signal, out: result.stdout || '', err: result.stderr || '' }
+  return { code: result.status, signal: result.signal, pid: result.pid, out: result.stdout || '', err: result.stderr || '' }
 }
 
 const fixture = (name) => path.join(FIX, name)
@@ -44,6 +44,8 @@ export const required = [
   'meta.runner.timeout_equals_valid',
   'meta.runner.empty_equals_values_exit2',
   'meta.runner.structured_failure_line',
+  'meta.runner.parallel_pool',
+  'meta.runner.jobs_validation',
 ]
 
 test('meta.runner.pass_exit0', () => {
@@ -238,4 +240,32 @@ test('meta.runner.empty_equals_values_exit2', () => {
   const dir = run(['--tests-dir=', '--scope', 'pass'])
   eq(dir.code, 2, output(dir))
   includes(dir.err, '--tests-dir braucht einen Wert')
+})
+
+test('meta.runner.parallel_pool', () => {
+  // Zwei Dateien warten auf einander: mit zwei Jobs gruen, mit einem rot.
+  const parallel = run(['--tests-dir', fixture('parallel'), '--jobs', '2'], 15000)
+  eq(parallel.code, 0, output(parallel))
+  includes(parallel.out, 'PASS  meta.fx.parallel_a')
+  includes(parallel.out, 'PASS  meta.fx.parallel_b')
+  const serial = run(['--tests-dir', fixture('parallel'), '--jobs', '1'], 15000)
+  eq(serial.code, 1, output(serial))
+  includes(serial.out, 'E_TEST_ASSERT meta.fx.parallel_a')
+  for (const pid of [parallel.pid, serial.pid]) fs.rmSync(path.join(os.tmpdir(), `factory-meta-parallel-${pid}`), { recursive: true, force: true })
+})
+
+test('meta.runner.jobs_validation', () => {
+  for (const value of ['0', '-1', 'abc', '1.5']) {
+    const result = run(['--tests-dir', fixture('pass'), '--jobs', value])
+    eq(result.code, 2, output(result))
+    includes(result.err, `--jobs ungueltig: ${value}`)
+  }
+  for (const args of [['--jobs'], ['--jobs=']]) {
+    const result = run(['--tests-dir', fixture('pass'), ...args])
+    eq(result.code, 2, output(result))
+    includes(result.err, '--jobs braucht einen Wert')
+  }
+  const valid = run(['--tests-dir', fixture('pass'), '--jobs=2'])
+  eq(valid.code, 0, output(valid))
+  includes(valid.out, 'GATE gruen')
 })

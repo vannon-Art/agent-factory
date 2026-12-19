@@ -5,91 +5,91 @@
       "file": "devtools/migration/register.mjs",
       "find": "export const STATUSES = Object.freeze(['open', 'ported', 'merged-into', 'dropped'])",
       "replace": "export const STATUSES = Object.freeze(['open', 'ported', 'merged-into'])",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.coverage_count_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "  if (paths.length !== register.sourcePathCount) {",
       "replace": "  if (false) {",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.duplicate_path_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "    if (seen.has(entryPath)) {",
       "replace": "    if (false) {",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.dropped_owner_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "      if (!isText(entry.owner)) push('dropped_owner_missing', `${entryPath}: Owner fehlt`)",
       "replace": "      if (false) push('dropped_owner_missing', `${entryPath}: Owner fehlt`)",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.ported_target_existence_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "      } else if (repoRoot && !fs.existsSync(path.join(repoRoot, target))) {",
       "replace": "      } else if (false) {",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.gate_cli_always_green",
       "file": "devtools/gates/migration-register-gate.mjs",
       "find": "  if (result.ok) {",
       "replace": "  if (true) {",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.gate_cli_red_exit_zero",
       "file": "devtools/gates/migration-register-gate.mjs",
       "find": "  process.exit(1)",
       "replace": "  process.exit(0)",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.anchor_count_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "  if (paths.length !== EXPECTED_PATH_COUNT) {",
       "replace": "  if (false) {",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.anchor_hash_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "  if (actualHash !== EXPECTED_PATHS_HASH) {",
       "replace": "  if (false) {",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.merged_into_target_unchecked",
       "file": "devtools/migration/register.mjs",
       "find": "    if (entry.status === 'ported' || entry.status === 'merged-into') {",
       "replace": "    if (entry.status === 'ported') {",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.dropped_reason_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "      if (!isText(entry.reason)) push('dropped_reason_missing', `${entryPath}: Grund fehlt`)",
       "replace": "      if (false) push('dropped_reason_missing', `${entryPath}: Grund fehlt`)",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.ls_tree_swapped_to_worktree",
       "file": "devtools/migration/register.mjs",
       "find": "'ls-tree', '-r', '--name-only', '-z', commit",
       "replace": "'ls-files', '-z'",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     },
     {
       "id": "devtools.migration.addition_duplicate_ignored",
       "file": "devtools/migration/register.mjs",
       "find": "      if (seen.has(additionPath)) push('addition_duplicate', `${additionPath}: kollidiert mit Bestand`)",
       "replace": "      if (false) push('addition_duplicate', `${additionPath}: kollidiert mit Bestand`)",
-      "scope": "devtools"
+      "scope": "devtools/migration-register.test.mjs"
     }
   ]
 }

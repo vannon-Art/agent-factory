@@ -145,7 +145,7 @@
       "file": "factory/runtime/service-apply.mjs",
       "find": "    if (!job) throw new RuntimeError('deliverable_missing', `Deliverable fehlt: ${id}`)",
       "replace": "    if (!job) return { applied: [], removed: [] }",
-      "scope": "runtime"
+      "scope": "runtime/service.test.mjs"
     },
     {
       "id": "runtime.service.mission_next_stage_enqueued_when_done",
@@ -310,84 +310,84 @@
     },
     {
       "id": "runtime.store.applied_guard_disabled",
-      "scope": "runtime",
+      "scope": "runtime/store.test.mjs",
       "file": "factory/runtime/store.mjs",
       "find": "    if (job.deliverable.applied) {",
       "replace": "    if (false) {"
     },
     {
       "id": "runtime.store.applied_flag_dropped",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/store.mjs",
       "find": "    const updated = { ...job.deliverable, applied: true, appliedAt: appliedAt.trim(), appliedTo: target.trim() }",
       "replace": "    const updated = { ...job.deliverable, appliedAt: appliedAt.trim(), appliedTo: target.trim() }"
     },
     {
       "id": "runtime.store.applied_to_dropped",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/store.mjs",
       "find": "    const updated = { ...job.deliverable, applied: true, appliedAt: appliedAt.trim(), appliedTo: target.trim() }",
       "replace": "    const updated = { ...job.deliverable, applied: true, appliedAt: appliedAt.trim(), appliedTo: null }"
     },
     {
       "id": "runtime.store.applied_not_persisted",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/store.mjs",
       "find": "    sql.updateDeliverable.run(JSON.stringify(updated), clock(at), job.id)",
       "replace": "    if (false) sql.updateDeliverable.run(JSON.stringify(updated), clock(at), job.id)"
     },
     {
       "id": "runtime.store.applied_input_check_disabled",
-      "scope": "runtime",
+      "scope": "runtime/store.test.mjs",
       "file": "factory/runtime/store.mjs",
       "find": "    if (!isText(target) || !isText(appliedAt)) {",
       "replace": "    if (false) {"
     },
     {
       "id": "runtime.service.double_apply_allowed",
-      "scope": "runtime",
+      "scope": "runtime/service.test.mjs",
       "file": "factory/runtime/service-apply.mjs",
       "find": "    if (job.deliverable.applied) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)",
       "replace": "    if (false) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)"
     },
     {
       "id": "runtime.service.apply_target_missing_ignored",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/service-apply.mjs",
       "find": "    if (!applyTargetStatus(ctx.targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')",
       "replace": "    if (false) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')"
     },
     {
       "id": "runtime.service.apply_wrong_target",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/service-apply.mjs",
       "find": "    const result = applyDeliverableToDirectory(job.deliverable, ctx.targetDir)",
       "replace": "    const result = applyDeliverableToDirectory(job.deliverable, ctx.workspace.root)"
     },
     {
       "id": "runtime.service.applied_not_persisted",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/service-apply.mjs",
       "find": "    ctx.store.markDeliverableApplied(job.id, { target: ctx.targetName, appliedAt, now: clock() })",
       "replace": "    if (false) ctx.store.markDeliverableApplied(job.id, { target: ctx.targetName, appliedAt, now: clock() })"
     },
     {
       "id": "runtime.service.apply_event_payload_incomplete",
-      "scope": "runtime",
+      "scope": "runtime/service.test.mjs",
       "file": "factory/runtime/service-apply.mjs",
       "find": "      payload: { deliveryId: id, appliedAt, target: ctx.targetName },",
       "replace": "      payload: { deliveryId: id },"
     },
     {
       "id": "runtime.service.apply_status_always_ready",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/service-apply.mjs",
       "find": "    return { ready: applyTargetStatus(ctx.targetDir).ready }",
       "replace": "    return { ready: true }"
     },
     {
       "id": "runtime.service.apply_target_guard_disabled",
-      "scope": "runtime",
+      "scope": "api/apply-target.test.mjs",
       "file": "factory/runtime/service.mjs",
       "find": "    : assertSeparateTarget(resolveApplyDir({ root: rootDir, env, applyDir }), ws.root)",
       "replace": "    : resolveApplyDir({ root: rootDir, env, applyDir })"

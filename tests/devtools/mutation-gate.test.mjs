@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, includes, notOk } from '../helpers/harness.mjs'
 import { runGate, buildReport, writeReport, parseReportArg, parseShardArg, partitionMutants } from '../../devtools/gates/mutation-gate.mjs'
+import { resolveMutantScopes, baselineScopes } from '../../devtools/gates/mutation-scope.mjs'
 import { aggregateReports } from '../../devtools/gates/mutation-aggregate.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -32,6 +33,9 @@ export const required = [
   'devtools.mutation.aggregate_complete_and_gaps',
   'devtools.mutation.crlf_find_matches',
   'devtools.mutation.shard_pipeline_fixture',
+  'devtools.mutation.scope_narrows_import_graph',
+  'devtools.mutation.baseline_scopes_unique',
+  'devtools.mutation.partition_scope_grouped',
 ]
 
 const CLEAN = 'export function add(a, b) {\n  return a + b\n}\n'
@@ -322,6 +326,57 @@ test('devtools.mutation.shard_pipeline_fixture', () => {
     eq(combined.ok, true, combined.errors.join('; '))
     eq(combined.killed, 2)
   } finally { fx.cleanup() }
+})
+
+test('devtools.mutation.scope_narrows_import_graph', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-mutation-scope-'))
+  try {
+    const write = (rel, text = '') => { const file = path.join(base, rel); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text) }
+    write('tests/test-schema.json', JSON.stringify({ schema: 'factory.test-schema.v1', platforms: ['win32', 'linux'],
+      tiers: { fast: ['core/a.test.mjs', 'core/b.test.mjs'], hard: ['core/h.test.mjs', 'onlyhard/y.test.mjs'] } }))
+    for (const [rel, text] of Object.entries({ 'factory/core/a.mjs': 'export const a = 1\n', 'factory/core/solo.mjs': 'export const solo = 1\n',
+      'tests/core/a.test.mjs': "import '../../factory/core/a.mjs'\n", 'tests/core/b.test.mjs': 'export const helper = 1\n',
+      'tests/core/h.test.mjs': "import '../../factory/core/a.mjs'\n", 'tests/onlyhard/y.test.mjs': 'export const hard = 1\n' })) write(rel, text)
+    const resolved = resolveMutantScopes(base, [
+      { id: 'hit', file: 'factory/core/a.mjs', scope: 'core' }, { id: 'miss', file: 'factory/core/solo.mjs', scope: 'core' },
+      { id: 'hardonly', file: 'factory/core/solo.mjs', scope: 'onlyhard' }, { id: 'explicit', file: 'factory/core/a.mjs', scope: 'core/h.test.mjs' },
+    ])
+    eq(resolved[0].runScopes, ['core/a.test.mjs'])
+    eq(resolved[0].weight, 1)
+    eq(resolved[1].runScopes, ['core/a.test.mjs', 'core/b.test.mjs'], 'Fallback nutzt alle Fast-Dateien ohne Hard-Tests')
+    eq(resolved[2].runScopes, ['onlyhard/y.test.mjs'], 'Hard-only-Scope darf seine Hard-Datei behalten')
+    eq(resolved[3].runScopes, ['core/h.test.mjs'], 'expliziter Dateiscope bleibt unveraendert')
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('devtools.mutation.baseline_scopes_unique', () => {
+  eq(baselineScopes([
+    { scope: 'x', runScopes: ['x/b.test.mjs', 'x/a.test.mjs'] },
+    { scope: 'x/a.test.mjs', runScopes: ['x/a.test.mjs', 'x/a.test.mjs'] },
+    { scope: 'nur-scope' },
+  ]), ['nur-scope', 'x/a.test.mjs', 'x/b.test.mjs'])
+  eq(baselineScopes([{ scope: 'einzel' }]), ['einzel'])
+})
+
+test('devtools.mutation.partition_scope_grouped', () => {
+  const grouped = [
+    { id: 'r1', manifest: 'r.json', scope: 'runtime', weight: 2 }, { id: 'r2', manifest: 'r.json', scope: 'runtime', weight: 2 },
+    { id: 'u1', manifest: 'u.json', scope: 'ui', weight: 2 }, { id: 'u2', manifest: 'u.json', scope: 'ui', weight: 2 },
+  ]
+  const first = partitionMutants(grouped, { index: 1, total: 2 }).map((m) => m.id)
+  const second = partitionMutants(grouped, { index: 2, total: 2 }).map((m) => m.id)
+  eq([...first, ...second].sort(), ['r1', 'r2', 'u1', 'u2'])
+  eq(first, ['r1', 'r2'], 'kleine Scope-Gruppe bleibt zusammen')
+  eq(second, ['u1', 'u2'])
+  const heavy = [
+    { id: 'z-heavy', manifest: 'z.json', scope: 'z', weight: 3 },
+    { id: 'a-light', manifest: 'a.json', scope: 'a', weight: 2 }, { id: 'b-light', manifest: 'b.json', scope: 'b', weight: 2 },
+  ]
+  const buckets = [1, 2].map((index) => partitionMutants(heavy, { index, total: 2 }).map((m) => m.id))
+  eq(buckets[0], ['z-heavy'], 'schwerste Gruppe zuerst in den ersten Shard')
+  eq(buckets[1], ['a-light', 'b-light'])
 })
 
 test('devtools.mutation.report_arg_error', () => {

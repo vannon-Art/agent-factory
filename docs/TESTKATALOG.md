@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 106
-- Faelle: 1059
-- Pflichtfaelle: 1035
+- Faelle: 1069
+- Pflichtfaelle: 1045
 - Mutationsmanifeste: 49
-- Mutanten: 781
-- Mutations-Scopes: 75
+- Mutanten: 804
+- Mutations-Scopes: 78
 - Produktdateien: 139 (erreichbar: 101, ausgenommen: 38)
-- Produktzeilen: 18903; Werkzeug-/Testdateien: 146 mit 26924 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 18903; Werkzeug-/Testdateien: 152 mit 27557 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -51,16 +51,16 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | delivery/udiff.test.mjs | fast | 12 | 6 |
 | devtools/affected-tests.test.mjs | fast | 7 | 7 |
 | devtools/failure-index.test.mjs | fast | 5 | 5 |
-| devtools/gates.test.mjs | fast | 19 | 19 |
+| devtools/gates.test.mjs | fast | 20 | 20 |
 | devtools/message-gate.test.mjs | fast | 18 | 18 |
 | devtools/migration-register.test.mjs | hard | 22 | 22 |
-| devtools/mutation-gate.test.mjs | hard | 18 | 18 |
-| devtools/test-cache.test.mjs | fast | 8 | 8 |
+| devtools/mutation-gate.test.mjs | hard | 21 | 21 |
+| devtools/test-cache.test.mjs | fast | 12 | 12 |
 | devtools/test-catalog.test.mjs | hard | 8 | 8 |
 | events/log.test.mjs | fast | 9 | 9 |
 | evolution/prompt-budget.test.mjs | fast | 4 | 4 |
 | evolution/prompts.test.mjs | fast | 11 | 11 |
-| meta/runner.test.mjs | hard | 24 | 24 |
+| meta/runner.test.mjs | hard | 26 | 26 |
 | runtime/apply-target.test.mjs | fast | 4 | 4 |
 | runtime/chat-hardening.test.mjs | hard | 9 | 9 |
 | runtime/chat.test.mjs | fast | 7 | 7 |
@@ -133,7 +133,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | cli.json | 6 | cli | factory/cli/mission.mjs |
 | core.json | 23 | core, core/events.test.mjs | factory/contracts/output.json, factory/core/contract.mjs, factory/core/events.mjs, factory/core/paths.mjs, factory/core/status.mjs |
 | delivery.json | 15 | delivery | factory/delivery/apply.mjs, factory/delivery/deliverable.mjs, factory/delivery/fs-apply.mjs, factory/delivery/report.mjs, factory/delivery/udiff.mjs |
-| devtools.json | 12 | devtools, devtools/mutation-gate.test.mjs | devtools/gates/commit-gate.mjs, devtools/gates/message-gate.mjs, devtools/gates/mutation-gate.mjs |
+| devtools.json | 16 | devtools, devtools/mutation-gate.test.mjs | devtools/gates/commit-gate.mjs, devtools/gates/message-gate.mjs, devtools/gates/mutation-gate.mjs, devtools/gates/mutation-scope.mjs, devtools/gates/mutation-shard.mjs |
 | effort.json | 19 | api/effort.test.mjs, runtime/effort.test.mjs | factory/api/effort.mjs, factory/api/routes.mjs, factory/runtime/effort.mjs, factory/runtime/loop-guard.mjs, factory/runtime/run-control.mjs, factory/runtime/service.mjs |
 | events.json | 5 | events | factory/events/log.mjs |
 | evolution-prompts.json | 15 | evolution/prompts.test.mjs, skills/learned-blocks.test.mjs | factory/evolution/blocks.mjs, factory/evolution/prompts.mjs, factory/skills/blocks.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/select.mjs |
@@ -145,16 +145,16 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | keys.json | 28 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 6 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
-| migration-register.json | 13 | devtools | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
+| migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
 | mission-retry.json | 14 | core/graph.test.mjs, runtime/mission-retry.test.mjs, ui/leitstand.test.mjs | factory/app/client/leitstand.mjs, factory/core/graph.mjs, factory/runtime/errors.mjs, factory/runtime/llm-client.mjs, factory/runtime/mission-retry.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | missions.json | 20 | api/missions.test.mjs, runtime/missions.test.mjs, runtime/store.test.mjs | factory/api/missions.mjs, factory/api/routes.mjs, factory/runtime/missions.mjs, factory/runtime/store.mjs |
 | prompt-budget.json | 3 | evolution/prompt-budget.test.mjs | factory/evolution/prompt-budget.mjs |
 | provider-models.json | 8 | runtime/provider-models.test.mjs | factory/providers/index.json |
-| runner.json | 5 | meta | tests/run.mjs |
-| runtime.json | 110 | runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat.test.mjs, runtime/key-failover.test.mjs, runtime/service-workspaces.test.mjs, runtime/store-schema.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/providers.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
+| runner.json | 7 | meta | tests/helpers/runner-options.mjs, tests/helpers/runner-pool.mjs, tests/run.mjs |
+| runtime.json | 110 | api/apply-target.test.mjs, runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat.test.mjs, runtime/key-failover.test.mjs, runtime/service-workspaces.test.mjs, runtime/service.test.mjs, runtime/store-schema.test.mjs, runtime/store.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/providers.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
 | skills.json | 24 | skills, skills/progression.test.mjs | factory/skill/adversarial-review.md, factory/skill/output-contract.md, factory/skill/unified-diff.md, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/model.mjs, factory/skills/progression.mjs, factory/skills/run.mjs, factory/skills/select.mjs |
 | test-catalog.json | 3 | devtools/test-catalog.test.mjs | devtools/catalog/build-catalog.mjs, devtools/catalog/render.mjs |
-| testline.json | 25 | devtools/affected-tests.test.mjs, devtools/failure-index.test.mjs, devtools/gates.test.mjs, devtools/test-cache.test.mjs, devtools/test-catalog.test.mjs | .github/workflows/ci.yml, devtools/catalog/catalog-gate.mjs, devtools/gates/error-index.mjs, devtools/gates/failure-format.mjs, devtools/tools/affected-tests.mjs, devtools/tools/merge-test-cache.mjs, package.json, tests/helpers/test-cache.mjs, tests/run.mjs |
+| testline.json | 42 | devtools/affected-tests.test.mjs, devtools/failure-index.test.mjs, devtools/gates.test.mjs, devtools/test-cache.test.mjs, devtools/test-catalog.test.mjs | .github/workflows/ci.yml, devtools/catalog/catalog-gate.mjs, devtools/gates/error-index.mjs, devtools/gates/failure-format.mjs, devtools/tools/affected-tests.mjs, devtools/tools/merge-test-cache.mjs, package.json, tests/helpers/test-cache.mjs, tests/run.mjs |
 | threads.json | 20 | api/threads.test.mjs | factory/api/routes.mjs, factory/api/threads.mjs |
 | ui-assets.json | 24 | ui/assets.test.mjs | factory/app/assetMap.mjs |
 | ui-chat-trace.json | 10 | ui/chat-trace.test.mjs | factory/app/client/leitstand.mjs |

@@ -16,23 +16,37 @@
     },
     {
       "id": "meta.runner.timeout_equals_unchecked",
-      "file": "tests/run.mjs",
+      "file": "tests/helpers/runner-options.mjs",
       "find": "      options.timeoutMs = parseTimeout(arg.slice('--timeout='.length))",
       "replace": "      options.timeoutMs = Number(arg.slice('--timeout='.length))",
       "scope": "meta"
     },
     {
       "id": "meta.runner.timeout_nonpositive_allowed",
-      "file": "tests/run.mjs",
+      "file": "tests/helpers/runner-options.mjs",
       "find": "  if (!Number.isFinite(ms) || ms <= 0) throw new Error(`--timeout ungueltig: ${value}`)",
       "replace": "  if (!Number.isFinite(ms)) throw new Error(`--timeout ungueltig: ${value}`)",
       "scope": "meta"
     },
     {
       "id": "meta.runner.empty_equals_value_allowed",
-      "file": "tests/run.mjs",
+      "file": "tests/helpers/runner-options.mjs",
       "find": "  if (!value) throw new Error(`${name} braucht einen Wert`)",
       "replace": "  if (false) throw new Error(`${name} braucht einen Wert`)",
+      "scope": "meta"
+    },
+    {
+      "id": "meta.runner.jobs_unchecked",
+      "file": "tests/helpers/runner-options.mjs",
+      "find": "  if (!Number.isInteger(count) || count < 1) throw new Error(`--jobs ungueltig: ${value}`)",
+      "replace": "  if (false) throw new Error(`--jobs ungueltig: ${value}`)",
+      "scope": "meta"
+    },
+    {
+      "id": "meta.runner.pool_forced_serial",
+      "file": "tests/helpers/runner-pool.mjs",
+      "find": "  const width = Math.max(1, Math.min(requested, total || 1))",
+      "replace": "  const width = 1",
       "scope": "meta"
     }
   ]

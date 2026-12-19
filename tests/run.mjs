@@ -5,13 +5,15 @@
 // devtools/gates/failure-format.mjs; niemand fragt Fehler per Exit-Code ab.
 //
 //   node tests/run.mjs [--scope <name>]... [--json] [--timeout <ms>] [--tests-dir <dir>]
-//     [--list] [--tier fast|hard|all] [--no-cache] [--cache-file <datei>]
+//     [--list] [--tier fast|hard|all] [--no-cache] [--cache-file <datei>] [--jobs <n>]
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { formatFailure, locationFromStack, sourceFailure } from '../devtools/gates/failure-format.mjs'
 import { buildSalt, cacheKey, fingerprintFor, loadMergedCache, resolveCacheFiles, saveCache } from './helpers/test-cache.mjs'
+import { filterByTier, parseArgs } from './helpers/runner-options.mjs'
+import { mapPool } from './helpers/runner-pool.mjs'
 
 const SENTINEL = '__FACTORY_TEST_RESULT__'
 const SELF = 'tests/run.mjs'
@@ -20,86 +22,6 @@ const SELF_ABS = path.join(ROOT, 'tests', 'run.mjs')
 const RUN_FILE = path.join(ROOT, 'tests/helpers/run-file.mjs')
 
 const failureLine = (code, file, line, message) => `FAIL  ${formatFailure({ code, file, line, message })}`
-
-function parseTimeout(value) {
-  const ms = Number(value)
-  if (!Number.isFinite(ms) || ms <= 0) throw new Error(`--timeout ungueltig: ${value}`)
-  return ms
-}
-
-function requiredEqualsValue(name, value) {
-  if (!value) throw new Error(`${name} braucht einen Wert`)
-  return value
-}
-
-function parseTier(value) {
-  if (!['fast', 'hard', 'all'].includes(value)) throw new Error(`--tier ungueltig: ${value}`)
-  return value
-}
-
-function parseArgs(argv) {
-  const options = {
-    scopes: [], json: false, timeoutMs: 30000, testsDir: path.join(ROOT, 'tests'), list: false, tier: 'all',
-    cache: true, cacheFile: process.env.FACTORY_TEST_CACHE_FILE || null,
-  }
-  for (let index = 0; index < argv.length; index += 1) {
-    const arg = argv[index]
-    if (arg === '--json') options.json = true
-    else if (arg === '--list') options.list = true
-    else if (arg === '--no-cache') options.cache = false
-    else if (arg === '--cache-file') {
-      const value = argv[index + 1]
-      if (!value) throw new Error('--cache-file braucht einen Wert')
-      options.cacheFile = path.resolve(value)
-      index += 1
-    } else if (arg.startsWith('--cache-file=')) {
-      options.cacheFile = path.resolve(requiredEqualsValue('--cache-file', arg.slice('--cache-file='.length)))
-    } else if (arg === '--scope' || arg === '--tests-dir' || arg === '--timeout' || arg === '--tier') {
-      const value = argv[index + 1]
-      if (!value) throw new Error(`${arg} braucht einen Wert`)
-      index += 1
-      if (arg === '--scope') options.scopes.push(value)
-      else if (arg === '--tests-dir') options.testsDir = path.resolve(value)
-      else if (arg === '--tier') options.tier = parseTier(value)
-      else options.timeoutMs = parseTimeout(value)
-    } else if (arg.startsWith('--scope=')) {
-      options.scopes.push(requiredEqualsValue('--scope', arg.slice('--scope='.length)))
-    } else if (arg.startsWith('--tests-dir=')) {
-      options.testsDir = path.resolve(requiredEqualsValue('--tests-dir', arg.slice('--tests-dir='.length)))
-    } else if (arg.startsWith('--timeout=')) {
-      options.timeoutMs = parseTimeout(arg.slice('--timeout='.length))
-    } else if (arg.startsWith('--tier=')) {
-      options.tier = parseTier(requiredEqualsValue('--tier', arg.slice('--tier='.length)))
-    } else throw new Error(`unbekannte Option: ${arg}`)
-  }
-  return options
-}
-
-// Tier-Zuordnung kommt aus dem geprueften Schema, nicht aus Laufzeitraten.
-// Jede Testdatei steht in genau einer Liste; fehlt sie, ist --tier rot.
-function filterByTier(entries, tier, testsDir) {
-  if (tier === 'all') return { entries, errors: [] }
-  const schemaFile = path.join(testsDir, 'test-schema.json')
-  let schema
-  try {
-    schema = JSON.parse(fs.readFileSync(schemaFile, 'utf8'))
-  } catch (error) {
-    return { entries: [], errors: [`Test-Schema nicht lesbar: ${error.message}`] }
-  }
-  const fast = new Set(Array.isArray(schema?.tiers?.fast) ? schema.tiers.fast : [])
-  const hard = new Set(Array.isArray(schema?.tiers?.hard) ? schema.tiers.hard : [])
-  const errors = []
-  const wanted = []
-  for (const entry of entries) {
-    const inFast = fast.has(entry.rel)
-    const inHard = hard.has(entry.rel)
-    if (inFast && inHard) errors.push(`Testdatei in beiden Tiers: ${entry.rel}`)
-    else if (!inFast && !inHard) errors.push(`Testdatei ohne Tier: ${entry.rel}`)
-    if ((tier === 'fast' && inFast && !inHard) || (tier === 'hard' && inHard && !inFast)) wanted.push(entry)
-  }
-  if (errors.length === 0 && wanted.length === 0) errors.push(`keine Testdateien fuer Tier ${tier}`)
-  return { entries: wanted, errors }
-}
 
 function walk(dir, base = dir, found = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -246,7 +168,7 @@ function sourceObject(code, anchor, message) {
 async function main() {
   let options
   try {
-    options = parseArgs(process.argv.slice(2))
+    options = parseArgs(process.argv.slice(2), { root: ROOT })
   } catch (error) {
     const line = locationFromStack(error?.stack, SELF_ABS, ROOT).line || 1
     console.error(failureLine('E_TEST_USAGE', SELF, line, error.message))
@@ -312,16 +234,14 @@ async function main() {
     return
   }
   if (options.list) {
-    const listed = []
+    const listed = await mapPool(entries, options.jobs, (entry) => runFile(entry, options, { list: true }))
     const ids = new Set()
     const duplicates = new Set()
-    for (const entry of entries) {
-      const item = await runFile(entry, options, { list: true })
+    for (const item of listed) {
       for (const id of item.caseIds || []) {
         if (ids.has(id)) duplicates.add(id)
         ids.add(id)
       }
-      listed.push(item)
     }
     const summary = {
       ok: listed.length > 0 && listed.every((item) => item.ok && item.errors.length === 0) && duplicates.size === 0,
@@ -362,8 +282,10 @@ async function main() {
   }
   process.on('SIGINT', () => { flush(); process.exit(130) })
   process.on('SIGTERM', () => { flush(); process.exit(143) })
-  const files = []
-  for (const entry of entries) {
+  const files = new Array(entries.length)
+  const misses = []
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index]
     let item = null
     let fingerprint = ''
     const key = cacheKey(entry.abs, ROOT)
@@ -374,21 +296,24 @@ async function main() {
         item = { ...hit.result, cached: true }
       }
     }
-    if (!item) {
-      item = await runFile(entry, options)
-      if (useCache) {
-        if (item.ok) {
-          cache.entries[key] = { fingerprint, result: item }
-          cacheDirty = true
-        } else if (cache.entries[key]) {
-          delete cache.entries[key]
-          cacheDirty = true
-        }
-      }
-    }
-    files.push(item)
-    if (cacheDirty && ++pending >= 10) flush()
+    if (item) files[index] = item
+    else misses.push({ index, entry, key, fingerprint })
   }
+  // Nur ungecachte Dateien belegen Worker; Cache-Treffer kosten keinen Prozess.
+  await mapPool(misses, options.jobs, async (miss) => {
+    const item = await runFile(miss.entry, options)
+    files[miss.index] = item
+    if (!useCache) return item
+    if (item.ok) {
+      cache.entries[miss.key] = { fingerprint: miss.fingerprint, result: item }
+      cacheDirty = true
+    } else if (cache.entries[miss.key]) {
+      delete cache.entries[miss.key]
+      cacheDirty = true
+    }
+    if (cacheDirty && ++pending >= 10) flush()
+    return item
+  })
   flush()
   const summary = summarize(files)
   if (options.json) console.log(JSON.stringify(summary, null, 2))

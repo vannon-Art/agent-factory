@@ -25,6 +25,7 @@ export const required = [
   'devtools.ci.catalog_and_parity',
   'devtools.ci.watcher_issues',
   'devtools.ci.cache_after_full_green',
+  'devtools.ci.cache_upload_guarded',
   'devtools.hooks.devtools_paths',
   'devtools.hooks.no_legacy_paths',
   'devtools.loc.legacy_empty',
@@ -91,7 +92,11 @@ test('devtools.ci.no_bypass', () => {
 
 test('devtools.ci.full_steps', () => {
   const ci = read('.github/workflows/ci.yml')
-  for (const step of ['npm ci', 'npm test', 'npm run gate:migration', 'npm run gate:loc', 'npm run gate:errors', 'npm run gate:mutation', 'npm run build:ui']) {
+  for (const step of [
+    'npm ci', 'npm run test:fast', 'node tests/run.mjs --tier hard',
+    'npm run gate:migration', 'npm run gate:loc', 'npm run gate:errors',
+    'npm run gate:mutation', 'npm run build:ui',
+  ]) {
     includes(ci, step)
   }
 })
@@ -99,8 +104,9 @@ test('devtools.ci.full_steps', () => {
 test('devtools.ci.catalog_and_parity', () => {
   const ci = read('.github/workflows/ci.yml')
   for (const needle of [
-    'npm run gate:catalog', 'windows-latest', 'ubuntu-latest', '--shard ${{ matrix.shard }}/8',
-    'mutation-aggregate.mjs',
+    'npm run gate:catalog', 'npm run test:fast', '--tier hard', 'windows-latest', 'ubuntu-latest',
+    '--shard ${{ matrix.shard }}/8', 'mutation-aggregate.mjs', 'test-cache-linux-hard',
+    'include-hidden-files: true', 'if-no-files-found: error', '--from-dir cache-parts',
     "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
   ]) includes(ci, needle)
   notOk(/^\s{2}e2e:/m.test(ci), 'E2E-Job darf nicht im CI stehen')
@@ -113,7 +119,8 @@ test('devtools.ci.catalog_and_parity', () => {
   notOk(pkg.scripts.gate.includes('mutation'), 'schnelles Gate enthaelt kein Mutations-Gate')
   includes(pkg.scripts['gate:full'], 'npm test')
   includes(pkg.scripts['gate:full'], 'gate:errors')
-  includes(pkg.scripts['gate:full'], 'gate:mutation')
+  includes(pkg.scripts['gate:full'], 'build:ui')
+  notOk(pkg.scripts['gate:full'].includes('gate:mutation'), 'gate:full enthaelt kein Mutations-Gate')
   includes(pkg.scripts['docs:write'], 'catalog-gate.mjs --write')
   includes(pkg.scripts['docs:write'], 'error-index.mjs --write')
   includes(ci, 'test-cache-${{ matrix.os }}')
@@ -123,18 +130,48 @@ test('devtools.ci.catalog_and_parity', () => {
 
 test('devtools.ci.cache_after_full_green', () => {
   const ci = read('.github/workflows/ci.yml')
-  includes(ci, 'needs: [quick, mutation, aggregate]')
+  includes(ci, 'needs: [quick, hard, mutation, aggregate]')
   includes(ci, "needs.quick.result == 'success'")
+  includes(ci, "needs.hard.result == 'success'")
   includes(ci, "needs.mutation.result == 'success'")
   includes(ci, "needs.aggregate.result == 'success'")
   includes(ci, 'node devtools/gates/message-gate.mjs --file /tmp/cache-message.txt')
   includes(ci, 'FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json')
   includes(ci, 'include-hidden-files: true')
   includes(ci, "github.event_name == 'push' && github.ref == 'refs/heads/sammel'")
-  ok(/\n  mutation:\n[\s\S]*?\n    needs: quick\n/.test(ci), 'Mutation muss auf die schnelle Linie warten')
+  ok(/\n  mutation:\n[\s\S]*?\n    needs: \[quick, hard\]\n/.test(ci), 'Mutation muss auf Tests warten')
   const pkg = JSON.parse(read('package.json'))
   includes(pkg.scripts.gate, 'test:changed')
   notOk(pkg.scripts.gate.includes('gate:mutation'), 'lokales Gate enthaelt kein Mutations-Gate')
+  includes(pkg.scripts['gate:full'], 'npm test')
+  notOk(pkg.scripts['gate:full'].includes('gate:mutation'), 'gate:full enthaelt kein Mutations-Gate')
+})
+
+test('devtools.ci.cache_upload_guarded', () => {
+  const ci = read('.github/workflows/ci.yml')
+  eq(ci.includes('if-no-files-found: ignore'), false, 'leere Cache-Uploads duerfen nicht still sein')
+  const stepBlock = (name) => {
+    const at = ci.indexOf(`name: ${name}`)
+    ok(at >= 0, `Schritt ${name} fehlt`)
+    const start = ci.lastIndexOf('      - name:', at)
+    const nextStep = ci.indexOf('\n      - name:', at)
+    const jobOffset = ci.slice(at).search(/\n  [a-z][a-z0-9_-]*:\n/)
+    const nextJob = jobOffset === -1 ? -1 : at + jobOffset
+    const stops = [nextStep, nextJob].filter((pos) => pos >= 0)
+    const next = stops.length > 0 ? Math.min(...stops) : -1
+    return ci.slice(start, next === -1 ? undefined : next)
+  }
+  for (const name of ['test-cache-${{ matrix.os }}', 'test-cache-linux-hard']) {
+    const block = stepBlock(name)
+    includes(block, 'path: tests/.cache/test-cache.json')
+    includes(block, 'include-hidden-files: true', `${name} muss versteckte Pfade hochladen`)
+    includes(block, 'if-no-files-found: error', `${name} darf leere Uploads nicht schlucken`)
+    notOk(/if-no-files-found: (?!error)/.test(block), `${name} braucht if-no-files-found: error`)
+  }
+  ok(/\n  hard:\n[\s\S]*?run: node tests\/run\.mjs --tier hard\n/.test(ci), 'Hard-Tests laufen einmal auf Ubuntu')
+  ok(/\n  quick:\n[\s\S]*?run: npm run test:fast\n/.test(ci), 'Quick-Job faehrt den Fast-Tier')
+  includes(ci, '--from-dir cache-parts')
+  includes(ci, '--expect test-cache-ubuntu-latest,test-cache-windows-latest,test-cache-linux-hard')
 })
 
 test('devtools.ci.watcher_issues', () => {

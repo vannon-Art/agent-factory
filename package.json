@@ -16,7 +16,7 @@
     "test:changed": "node devtools/tools/affected-tests.mjs",
     "gate": "npm run test:changed && npm run gate:migration && npm run gate:loc && npm run gate:catalog && npm run gate:errors",
     "gate:local": "npm run gate",
-    "gate:full": "npm test && npm run gate:migration && npm run gate:loc && npm run gate:catalog && npm run gate:errors && npm run gate:mutation && npm run build:ui",
+    "gate:full": "npm test && npm run gate:migration && npm run gate:loc && npm run gate:catalog && npm run gate:errors && npm run build:ui",
     "gate:loc": "node devtools/gates/loc-cap.mjs",
     "gate:migration": "node devtools/gates/migration-register-gate.mjs",
     "gate:catalog": "node devtools/catalog/catalog-gate.mjs --check",

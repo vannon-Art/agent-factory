@@ -11,7 +11,7 @@ Codes ausserhalb des Commit-/Nachrichten-Gates stehen hier mit ihren Fundstellen
 | `E_AFFECTED_USAGE` | Ungueltiger Aufruf der betroffenen Testauswahl. | `devtools/tools/affected-tests.mjs:163` |
 | `E_AGG_GAP` | Mutations-Aggregat: Shard fehlt, doppelt, unbekannt oder nicht getoetet. | `devtools/gates/mutation-aggregate.mjs:97` |
 | `E_AGG_USAGE` | Ungueltiger Aufruf des Mutations-Aggregats. | `devtools/gates/mutation-aggregate.mjs:88` |
-| `E_CACHE_MERGE` | Cache-Teile der CI-Matrix sind unlesbar oder ungueltig. | `devtools/tools/merge-test-cache.mjs:76` |
+| `E_CACHE_MERGE` | Cache-Teile der CI-Matrix sind unlesbar oder ungueltig. | `devtools/tools/merge-test-cache.mjs:153` |
 | `E_CATALOG_COLLECT` | Sammellauf fuer den Katalog lieferte kein gueltiges Ergebnis. | `devtools/catalog/catalog-gate.mjs:132` |
 | `E_CATALOG_DRIFT` | Generierte Katalogdatei oder Doku-Marker ist veraltet. | `devtools/catalog/catalog-gate.mjs:133`, `devtools/catalog/catalog-gate.mjs:192` |
 | `E_CATALOG_INVALID` | Katalog-Validierung: Schema, Tier, Scope oder Abdeckung rot. | `devtools/catalog/catalog-gate.mjs:134`, `devtools/catalog/catalog-gate.mjs:151` |
@@ -24,15 +24,15 @@ Codes ausserhalb des Commit-/Nachrichten-Gates stehen hier mit ihren Fundstellen
 | `E_LOC_LEGACY` | Legacy-Liste fehlt oder ist nicht lesbar. | `devtools/gates/loc-cap.mjs:97`, `devtools/gates/loc-cap.mjs:169` |
 | `E_MIGRATION_ERROR` | Migrationsregister verletzt Abdeckung, Status oder Anker. | `devtools/gates/migration-register-gate.mjs:47` |
 | `E_MIGRATION_USAGE` | Ungueltiger Aufruf des Migrations-Gates. | `devtools/gates/migration-register-gate.mjs:36` |
-| `E_MUT_ERROR` | Mutant lieferte kein beweiskraeftiges Ergebnis (Timeout, JSON, Import). | `devtools/gates/mutation-gate.mjs:366`, `devtools/gates/mutation-gate.mjs:370` |
-| `E_MUT_FATAL` | Mutations-Gate bricht vor dem Lauf ab (Baseline, Filter, Manifest). | `devtools/gates/mutation-gate.mjs:361` |
-| `E_MUT_INVALID` | Mutant ist ungueltig (Pfad, find, replace oder scope). | `devtools/gates/mutation-gate.mjs:366` |
-| `E_MUT_REPORT` | Mutationsreport ist nicht schreibbar. | `devtools/gates/mutation-gate.mjs:355` |
-| `E_MUT_SURVIVED` | Mutant ueberlebt: die zustaendige Suite blieb gruen. | `devtools/gates/mutation-gate.mjs:366` |
-| `E_MUT_USAGE` | Ungueltiger Aufruf des Mutations-Gates. | `devtools/gates/mutation-gate.mjs:337`, `devtools/gates/mutation-gate.mjs:343` |
-| `E_TEST_ASSERT` | Testfall ist gescheitert (Assertion oder Ausnahme). | `tests/run.mjs:172`, `tests/run.mjs:228` |
-| `E_TEST_DIR` | Testverzeichnis fehlt. | `tests/run.mjs:261` |
-| `E_TEST_FILE` | Testdatei nicht ladbar oder Pflichtpruefung rot. | `tests/run.mjs:224`, `tests/run.mjs:232`, `tests/run.mjs:335` |
-| `E_TEST_NO_FILES` | Keine Testdateien gefunden oder Scope/Tier leer. | `tests/run.mjs:278`, `tests/run.mjs:308` |
-| `E_TEST_TIER` | Tier-Schema fehlt, unlesbar oder unvollstaendig. | `tests/run.mjs:292` |
-| `E_TEST_USAGE` | Ungueltiger Aufruf des Test-Runners. | `tests/run.mjs:252` |
+| `E_MUT_ERROR` | Mutant lieferte kein beweiskraeftiges Ergebnis (Timeout, JSON, Import). | `devtools/gates/mutation-gate.mjs:317`, `devtools/gates/mutation-gate.mjs:321` |
+| `E_MUT_FATAL` | Mutations-Gate bricht vor dem Lauf ab (Baseline, Filter, Manifest). | `devtools/gates/mutation-gate.mjs:312` |
+| `E_MUT_INVALID` | Mutant ist ungueltig (Pfad, find, replace oder scope). | `devtools/gates/mutation-gate.mjs:317` |
+| `E_MUT_REPORT` | Mutationsreport ist nicht schreibbar. | `devtools/gates/mutation-gate.mjs:306` |
+| `E_MUT_SURVIVED` | Mutant ueberlebt: die zustaendige Suite blieb gruen. | `devtools/gates/mutation-gate.mjs:317` |
+| `E_MUT_USAGE` | Ungueltiger Aufruf des Mutations-Gates. | `devtools/gates/mutation-gate.mjs:288`, `devtools/gates/mutation-gate.mjs:294` |
+| `E_TEST_ASSERT` | Testfall ist gescheitert (Assertion oder Ausnahme). | `tests/run.mjs:94`, `tests/run.mjs:150` |
+| `E_TEST_DIR` | Testverzeichnis fehlt. | `tests/run.mjs:183` |
+| `E_TEST_FILE` | Testdatei nicht ladbar oder Pflichtpruefung rot. | `tests/run.mjs:146`, `tests/run.mjs:154`, `tests/run.mjs:255` |
+| `E_TEST_NO_FILES` | Keine Testdateien gefunden oder Scope/Tier leer. | `tests/run.mjs:200`, `tests/run.mjs:230` |
+| `E_TEST_TIER` | Tier-Schema fehlt, unlesbar oder unvollstaendig. | `tests/run.mjs:214` |
+| `E_TEST_USAGE` | Ungueltiger Aufruf des Test-Runners. | `tests/run.mjs:174` |

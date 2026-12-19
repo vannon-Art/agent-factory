@@ -38,8 +38,8 @@
     {
       "id": "devtools.mutation_gate.baseline_skipped",
       "file": "devtools/gates/mutation-gate.mjs",
-      "find": "    if (baselineFailures.length > 0) {",
-      "replace": "    if (false && baselineFailures.length > 0) {",
+      "find": "    if (baselineFailure) {",
+      "replace": "    if (false && baselineFailure) {",
       "scope": "devtools/mutation-gate.test.mjs"
     },
     {
@@ -83,6 +83,34 @@
       "find": "  if (firstContent === 0) {",
       "replace": "  if (false && firstContent === 0) {",
       "scope": "devtools"
+    },
+    {
+      "id": "devtools.mutation_scope.hard_excluded",
+      "file": "devtools/gates/mutation-scope.mjs",
+      "find": "const candidates = fastCandidates.length > 0 ? fastCandidates : matching",
+      "replace": "const candidates = matching",
+      "scope": "devtools/mutation-gate.test.mjs"
+    },
+    {
+      "id": "devtools.mutation_scope.import_filter_off",
+      "file": "devtools/gates/mutation-scope.mjs",
+      "find": "const hits = file ? candidates.filter((rel) => closureFor().get(rel)?.has(file)) : []",
+      "replace": "const hits = file ? candidates : []",
+      "scope": "devtools/mutation-gate.test.mjs"
+    },
+    {
+      "id": "devtools.mutation_scope.baseline_dupes",
+      "file": "devtools/gates/mutation-scope.mjs",
+      "find": "return [...new Set(scopes)].sort()",
+      "replace": "return scopes.sort()",
+      "scope": "devtools/mutation-gate.test.mjs"
+    },
+    {
+      "id": "devtools.mutation_shard.weight_ignored",
+      "file": "devtools/gates/mutation-shard.mjs",
+      "find": "units.sort((a, b) => b.weight - a.weight || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))",
+      "replace": "units.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))",
+      "scope": "devtools/mutation-gate.test.mjs"
     }
   ]
 }

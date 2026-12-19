@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 106,
-    "cases": 1059,
-    "required": 1035,
+    "cases": 1069,
+    "required": 1045,
     "manifests": 49,
-    "mutants": 781,
-    "scopes": 75,
+    "mutants": 804,
+    "scopes": 78,
     "productFiles": 139,
     "productLines": 18903,
-    "toolFiles": 146,
-    "toolLines": 26924,
+    "toolFiles": 152,
+    "toolLines": 27557,
     "legacyFiles": 0,
     "reachable": 101,
     "exempt": 38
@@ -903,6 +903,7 @@
       "required": [
         "devtools.ci.branch_present",
         "devtools.ci.cache_after_full_green",
+        "devtools.ci.cache_upload_guarded",
         "devtools.ci.catalog_and_parity",
         "devtools.ci.full_steps",
         "devtools.ci.no_bypass",
@@ -924,6 +925,7 @@
       "cases": [
         "devtools.ci.branch_present",
         "devtools.ci.cache_after_full_green",
+        "devtools.ci.cache_upload_guarded",
         "devtools.ci.catalog_and_parity",
         "devtools.ci.full_steps",
         "devtools.ci.no_bypass",
@@ -1051,10 +1053,12 @@
       "required": [
         "devtools.mutation.aggregate_complete_and_gaps",
         "devtools.mutation.baseline_red",
+        "devtools.mutation.baseline_scopes_unique",
         "devtools.mutation.crlf_find_matches",
         "devtools.mutation.import_error_not_killed",
         "devtools.mutation.invalid_find",
         "devtools.mutation.killed_mutant",
+        "devtools.mutation.partition_scope_grouped",
         "devtools.mutation.path_escape_invalid",
         "devtools.mutation.report_arg_error",
         "devtools.mutation.report_fatal",
@@ -1062,6 +1066,7 @@
         "devtools.mutation.report_survivor",
         "devtools.mutation.report_write",
         "devtools.mutation.report_write_error",
+        "devtools.mutation.scope_narrows_import_graph",
         "devtools.mutation.shard_arg_validation",
         "devtools.mutation.shard_partition_covers_all",
         "devtools.mutation.shard_pipeline_fixture",
@@ -1071,10 +1076,12 @@
       "cases": [
         "devtools.mutation.aggregate_complete_and_gaps",
         "devtools.mutation.baseline_red",
+        "devtools.mutation.baseline_scopes_unique",
         "devtools.mutation.crlf_find_matches",
         "devtools.mutation.import_error_not_killed",
         "devtools.mutation.invalid_find",
         "devtools.mutation.killed_mutant",
+        "devtools.mutation.partition_scope_grouped",
         "devtools.mutation.path_escape_invalid",
         "devtools.mutation.report_arg_error",
         "devtools.mutation.report_fatal",
@@ -1082,6 +1089,7 @@
         "devtools.mutation.report_survivor",
         "devtools.mutation.report_write",
         "devtools.mutation.report_write_error",
+        "devtools.mutation.scope_narrows_import_graph",
         "devtools.mutation.shard_arg_validation",
         "devtools.mutation.shard_partition_covers_all",
         "devtools.mutation.shard_pipeline_fixture",
@@ -1095,23 +1103,31 @@
       "scope": "devtools/test-cache.test.mjs",
       "tier": "fast",
       "required": [
+        "devtools.cache.code_dir_not_dependency",
         "devtools.cache.data_touch",
         "devtools.cache.dir_content_portable",
         "devtools.cache.failure_not_cached",
         "devtools.cache.hit_and_invalidate",
+        "devtools.cache.merge_prunes_stale",
+        "devtools.cache.merge_tier_owner",
         "devtools.cache.merge_union",
         "devtools.cache.no_cache_flag",
         "devtools.cache.overlay_files",
+        "devtools.cache.salt_major_only",
         "devtools.cache.usage_exit2"
       ],
       "cases": [
+        "devtools.cache.code_dir_not_dependency",
         "devtools.cache.data_touch",
         "devtools.cache.dir_content_portable",
         "devtools.cache.failure_not_cached",
         "devtools.cache.hit_and_invalidate",
+        "devtools.cache.merge_prunes_stale",
+        "devtools.cache.merge_tier_owner",
         "devtools.cache.merge_union",
         "devtools.cache.no_cache_flag",
         "devtools.cache.overlay_files",
+        "devtools.cache.salt_major_only",
         "devtools.cache.usage_exit2"
       ],
       "meta": null
@@ -1234,12 +1250,14 @@
         "meta.runner.human_lists_pass_and_fail",
         "meta.runner.import_error_exit1",
         "meta.runner.invalid_required_entries_exit1",
+        "meta.runner.jobs_validation",
         "meta.runner.json_failure_path",
         "meta.runner.json_output",
         "meta.runner.missing_required_id_exit1",
         "meta.runner.multi_scope_missing_exit1",
         "meta.runner.no_required_exit1",
         "meta.runner.no_test_files_exit1",
+        "meta.runner.parallel_pool",
         "meta.runner.pass_exit0",
         "meta.runner.scope_filter",
         "meta.runner.scope_without_match_exit1",
@@ -1260,12 +1278,14 @@
         "meta.runner.human_lists_pass_and_fail",
         "meta.runner.import_error_exit1",
         "meta.runner.invalid_required_entries_exit1",
+        "meta.runner.jobs_validation",
         "meta.runner.json_failure_path",
         "meta.runner.json_output",
         "meta.runner.missing_required_id_exit1",
         "meta.runner.multi_scope_missing_exit1",
         "meta.runner.no_required_exit1",
         "meta.runner.no_test_files_exit1",
+        "meta.runner.parallel_pool",
         "meta.runner.pass_exit0",
         "meta.runner.scope_filter",
         "meta.runner.scope_without_match_exit1",
@@ -3228,7 +3248,7 @@
     },
     {
       "manifest": "devtools.json",
-      "mutants": 12,
+      "mutants": 16,
       "scopes": [
         "devtools",
         "devtools/mutation-gate.test.mjs"
@@ -3236,7 +3256,9 @@
       "targets": [
         "devtools/gates/commit-gate.mjs",
         "devtools/gates/message-gate.mjs",
-        "devtools/gates/mutation-gate.mjs"
+        "devtools/gates/mutation-gate.mjs",
+        "devtools/gates/mutation-scope.mjs",
+        "devtools/gates/mutation-shard.mjs"
       ]
     },
     {
@@ -3384,7 +3406,7 @@
       "manifest": "migration-register.json",
       "mutants": 13,
       "scopes": [
-        "devtools"
+        "devtools/migration-register.test.mjs"
       ],
       "targets": [
         "devtools/gates/migration-register-gate.mjs",
@@ -3446,11 +3468,13 @@
     },
     {
       "manifest": "runner.json",
-      "mutants": 5,
+      "mutants": 7,
       "scopes": [
         "meta"
       ],
       "targets": [
+        "tests/helpers/runner-options.mjs",
+        "tests/helpers/runner-pool.mjs",
         "tests/run.mjs"
       ]
     },
@@ -3458,13 +3482,16 @@
       "manifest": "runtime.json",
       "mutants": 110,
       "scopes": [
+        "api/apply-target.test.mjs",
         "runtime",
         "runtime/apply-target.test.mjs",
         "runtime/chat-hardening.test.mjs",
         "runtime/chat.test.mjs",
         "runtime/key-failover.test.mjs",
         "runtime/service-workspaces.test.mjs",
+        "runtime/service.test.mjs",
         "runtime/store-schema.test.mjs",
+        "runtime/store.test.mjs",
         "runtime/threads.test.mjs"
       ],
       "targets": [
@@ -3518,7 +3545,7 @@
     },
     {
       "manifest": "testline.json",
-      "mutants": 25,
+      "mutants": 42,
       "scopes": [
         "devtools/affected-tests.test.mjs",
         "devtools/failure-index.test.mjs",

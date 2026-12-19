@@ -7,8 +7,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseImports } from '../../devtools/catalog/build-catalog.mjs'
 
-export const CACHE_SCHEMA = 'factory.test-cache.v1'
+export const CACHE_SCHEMA = 'factory.test-cache.v2'
 const SOURCE_EXT = new Set(['.mjs', '.js', '.jsx'])
+const CODE_EXT = new Set(['.mjs', '.js', '.jsx', '.css'])
 const SKIP_DIRS = new Set(['node_modules', '.git', '.freebuff', '.factory', '.cache', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets', 'artifacts'])
 const LITERAL_RE = /['"`]([^'"`\n]{2,200})['"`]/g
 
@@ -17,6 +18,15 @@ const toPosix = (value) => String(value).replace(/\\/g, '/')
 const inside = (root, abs) => {
   const rel = path.relative(root, abs)
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))
+}
+
+// Nur der Node-Major teilt Cache-Eintraege zwischen Patch-Versionen.
+export function nodeMajor(version = process.versions.node) {
+  return String(version).split('.')[0]
+}
+
+export function saltHeader(version = process.versions.node) {
+  return `node:${nodeMajor(version)}`
 }
 
 function hashFile(abs, memo) {
@@ -65,6 +75,30 @@ function hashPath(abs, memo) {
   }
 }
 
+// Datenverzeichnisse duerfen gehasht werden; Codeordner nicht, sonst wuerde
+// jedes Pfad-Literal auf factory/core oder devtools die halbe Suite invalidieren.
+function isDataDirectory(abs) {
+  let hasFile = false
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.isSymbolicLink() || SKIP_DIRS.has(entry.name)) continue
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        if (!walk(full)) return false
+      } else if (entry.isFile()) {
+        if (CODE_EXT.has(path.extname(entry.name))) return false
+        hasFile = true
+      }
+    }
+    return true
+  }
+  try {
+    return walk(abs) && hasFile
+  } catch {
+    return false
+  }
+}
+
 function resolveImport(fromAbs, spec) {
   const base = path.resolve(path.dirname(fromAbs), spec)
   const candidates = [base, `${base}.mjs`, `${base}.js`, `${base}.jsx`, path.join(base, 'index.mjs'), path.join(base, 'index.js')]
@@ -87,7 +121,11 @@ function dataTargets(literal, fromAbs, root, testsDir) {
     if (!inside(root, candidate) && !inside(testsDir, candidate)) continue
     try {
       const stat = fs.statSync(candidate)
-      if (stat.isFile() || stat.isDirectory()) out.push(candidate)
+      if (stat.isFile()) out.push(candidate)
+      else if (stat.isDirectory()) {
+        const explicit = /[\\/]$/.test(literal)
+        if (explicit || isDataDirectory(candidate)) out.push(candidate)
+      }
     } catch {
       // Literal zeigt auf nichts im Baum; kein Datenbezug
     }
@@ -123,9 +161,12 @@ function collectClosure(entryAbs, root, testsDir) {
 }
 
 export function buildSalt(root) {
-  const files = ['tests/run.mjs', 'tests/helpers/run-file.mjs', 'tests/helpers/harness.mjs', 'tests/helpers/test-cache.mjs']
+  const files = [
+    'tests/run.mjs', 'tests/helpers/run-file.mjs', 'tests/helpers/harness.mjs', 'tests/helpers/test-cache.mjs',
+    'tests/helpers/runner-pool.mjs', 'tests/helpers/runner-options.mjs',
+  ]
   const parts = files.map((rel) => `${rel}:${hashFile(path.join(root, rel), new Map())}`)
-  parts.push(`node:${process.version}`, `platform:${process.platform}`, `arch:${process.arch}`, `schema:${CACHE_SCHEMA}`)
+  parts.push(saltHeader(), `platform:${process.platform}`, `arch:${process.arch}`, `schema:${CACHE_SCHEMA}`)
   return sha(parts.join('\n'))
 }
 
@@ -134,7 +175,7 @@ export function cacheKey(entryAbs, root) {
   const rel = inside(root, abs) ? toPosix(path.relative(root, abs)) : toPosix(abs)
   // Plattform, Architektur und Node-Major trennen die Matrix-Teile; so
   // koennen Ubuntu- und Windows-Eintraege in derselben Repo-Datei leben.
-  const platform = `${process.platform}-${process.arch}-${process.versions.node.split('.')[0]}`
+  const platform = `${process.platform}-${process.arch}-${nodeMajor()}`
   return `${platform}:${rel}`
 }
 

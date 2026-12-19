@@ -73,8 +73,57 @@
     {
       "id": "testline.ci.cache_needs_only_quick",
       "file": ".github/workflows/ci.yml",
-      "find": "    needs: [quick, mutation, aggregate]",
+      "find": "    needs: [quick, hard, mutation, aggregate]",
       "replace": "    needs: quick",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.quick_runs_full_suite",
+      "file": ".github/workflows/ci.yml",
+      "find": "        run: npm run test:fast",
+      "replace": "        run: npm test",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.hard_job_runs_fast",
+      "file": ".github/workflows/ci.yml",
+      "find": "        run: node tests/run.mjs --tier hard",
+      "replace": "        run: node tests/run.mjs --tier fast",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.upload_hidden_excluded",
+      "file": ".github/workflows/ci.yml",
+      "find": "          name: test-cache-${{ matrix.os }}\n          path: tests/.cache/test-cache.json\n          include-hidden-files: true",
+      "replace": "          name: test-cache-${{ matrix.os }}\n          path: tests/.cache/test-cache.json\n          include-hidden-files: false",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.hard_upload_hidden_excluded",
+      "file": ".github/workflows/ci.yml",
+      "find": "          name: test-cache-linux-hard\n          path: tests/.cache/test-cache.json\n          include-hidden-files: true",
+      "replace": "          name: test-cache-linux-hard\n          path: tests/.cache/test-cache.json\n          include-hidden-files: false",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.merge_glob_again",
+      "file": ".github/workflows/ci.yml",
+      "find": "--from-dir cache-parts",
+      "replace": "cache-parts/*/test-cache.json",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.cache_expect_parts",
+      "file": ".github/workflows/ci.yml",
+      "find": "--expect test-cache-ubuntu-latest,test-cache-windows-latest,test-cache-linux-hard",
+      "replace": "--expect test-cache-ubuntu-latest,test-cache-windows-latest",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.mutation_ignores_hard",
+      "file": ".github/workflows/ci.yml",
+      "find": "    needs: [quick, hard]\n    runs-on: ubuntu-latest\n    timeout-minutes: 25",
+      "replace": "    needs: quick\n    runs-on: ubuntu-latest\n    timeout-minutes: 25",
       "scope": "devtools/gates.test.mjs"
     },
     {
@@ -87,8 +136,8 @@
     {
       "id": "testline.ci.cache_hidden_files_skipped",
       "file": ".github/workflows/ci.yml",
-      "find": "          include-hidden-files: true",
-      "replace": "          include-hidden-files: false",
+      "find": "          name: test-cache-${{ matrix.os }}\n          path: tests/.cache/test-cache.json\n          include-hidden-files: true",
+      "replace": "          name: test-cache-${{ matrix.os }}\n          path: tests/.cache/test-cache.json\n          include-hidden-files: false",
       "scope": "devtools/gates.test.mjs"
     },
     {
@@ -96,6 +145,13 @@
       "file": "package.json",
       "find": "    \"gate\": \"npm run test:changed && npm run gate:migration",
       "replace": "    \"gate\": \"npm run test:fast && npm run gate:migration",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.gate.full_runs_mutation",
+      "file": "package.json",
+      "find": "npm run gate:catalog && npm run gate:errors && npm run build:ui\"",
+      "replace": "npm run gate:catalog && npm run gate:errors && npm run gate:mutation && npm run build:ui\"",
       "scope": "devtools/gates.test.mjs"
     },
     {
@@ -169,10 +225,73 @@
       "scope": "devtools/test-cache.test.mjs"
     },
     {
+      "id": "testline.cache.salt_full_version",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "  return `node:${nodeMajor(version)}`",
+      "replace": "  return `node:${version}`",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.code_dir_hashed",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "        if (explicit || isDataDirectory(candidate)) out.push(candidate)",
+      "replace": "        out.push(candidate)",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
       "id": "testline.cache.merge_drops",
       "file": "devtools/tools/merge-test-cache.mjs",
-      "find": "if (!entries[key] || (matches && !owned.has(key)) || (!owned.has(key) && !matches)) {",
-      "replace": "if (false) {",
+      "find": "      if (!entries[key] || rank > (ranks.get(key) ?? -1)) {",
+      "replace": "      if (false) {",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.merge_tier_ignored",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "      const rank = (matches ? 2 : 0) + (wanted && part === wanted ? 1 : 0)",
+      "replace": "      const rank = matches ? 2 : 0",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.merge_empty_entries",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "    if (Object.keys(parsed.entries).length === 0) throw new Error(`Cache-Teil leer: ${file}`)",
+      "replace": "    if (false) throw new Error(`Cache-Teil leer: ${file}`)",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.merge_expected_parts_ignored",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "  const missing = expected.filter((name) => !got.has(name))",
+      "replace": "  const missing = []",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.merge_incomplete_part",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) throw new Error(`Cache-Teil unvollstaendig: ${entry.name}`)",
+      "replace": "    if (false) throw new Error(`Cache-Teil unvollstaendig: ${entry.name}`)",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.merge_stale_major",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "      if (major !== String(nodeMajor)) continue",
+      "replace": "      if (false && major !== String(nodeMajor)) continue",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.merge_foreign_platform",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "      if (source && owner !== source) continue",
+      "replace": "      if (false && source && owner !== source) continue",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.empty_parts_silent",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "  if (parts.length === 0) throw new Error('keine Cache-Teile gefunden')",
+      "replace": "  if (false) throw new Error('keine Cache-Teile gefunden')",
       "scope": "devtools/test-cache.test.mjs"
     }
   ]

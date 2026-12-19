@@ -1,5 +1,7 @@
-// Shard-Helfer des Mutations-Gates: stabile Round-Robin-Verteilung und
-// CRLF-toleranter Textvergleich, getrennt gehalten damit das Gate klein bleibt.
+// Shard-Helfer des Mutations-Gates: gewichtsbasierte, scope-gruppierte
+// Verteilung und CRLF-toleranter Textvergleich. Dieselbe Mutantenmenge landet
+// auf jeder Plattform im selben Shard, auch wenn Manifest-Reihenfolgen sich
+// unterscheiden; grosse Scopes werden nur so weit geteilt wie noetig.
 
 export const toLf = (text) => String(text).replace(/\r\n/g, '\n')
 
@@ -18,14 +20,47 @@ export function parseShardArg(argv) {
   return { spec: `${part}/${total}`, index: part, total, error: '' }
 }
 
-// Stabile Round-Robin-Verteilung: dieselbe Mutanten-ID landet auf Windows und
-// Linux im selben Shard, auch wenn Manifest-Reihenfolgen sich unterscheiden.
+const weightOf = (mutant) => {
+  const weight = Number(mutant?.weight)
+  return Number.isFinite(weight) && weight > 0 ? weight : 1
+}
+
+const keyOf = (mutant) => `${mutant?.manifest || ''}\u0000${mutant?.id || ''}`
+
 export function partitionMutants(mutants, shard) {
+  const list = Array.isArray(mutants) ? mutants : []
   if (!shard || !shard.total) return mutants
-  const sorted = [...mutants].sort((a, b) => {
-    const left = `${a.manifest || ''}\u0000${a.id || ''}`
-    const right = `${b.manifest || ''}\u0000${b.id || ''}`
-    return left < right ? -1 : left > right ? 1 : 0
+  const count = shard.total
+  const totalWeight = list.reduce((sum, mutant) => sum + weightOf(mutant), 0)
+  const cap = Math.ceil(totalWeight / count)
+  const groups = new Map()
+  list.forEach((mutant, index) => {
+    const raw = typeof mutant?.scope === 'string' ? mutant.scope.trim() : ''
+    const key = raw || `\u0000${keyOf(mutant)}\u0000${index}`
+    if (!groups.has(key)) groups.set(key, { key, items: [], weight: 0 })
+    const group = groups.get(key)
+    group.items.push(mutant)
+    group.weight += weightOf(mutant)
   })
-  return sorted.filter((_, position) => position % shard.total === shard.index - 1)
+  const units = []
+  for (const group of groups.values()) {
+    const items = [...group.items].sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : keyOf(a) > keyOf(b) ? 1 : 0))
+    if (items.length > 1 && group.weight > cap) {
+      for (const item of items) units.push({ key: keyOf(item), weight: weightOf(item), items: [item] })
+    } else {
+      units.push({ key: group.key, weight: group.weight, items })
+    }
+  }
+  units.sort((a, b) => b.weight - a.weight || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+  const buckets = Array.from({ length: count }, () => ({ load: 0, items: [] }))
+  for (const unit of units) {
+    let target = buckets[0]
+    for (let index = 1; index < buckets.length; index += 1) {
+      if (buckets[index].load < target.load) target = buckets[index]
+    }
+    target.load += unit.weight
+    target.items.push(...unit.items)
+  }
+  const chosen = buckets[shard.index - 1] || { items: [] }
+  return [...chosen.items].sort((a, b) => (keyOf(a) < keyOf(b) ? -1 : keyOf(a) > keyOf(b) ? 1 : 0))
 }

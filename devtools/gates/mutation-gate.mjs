@@ -2,25 +2,27 @@
 // Mutations-Gate: Ein Test, der nie rot wird, ist kein Test. Jeder Mutant im
 // Manifest tests/mutation/*.json bricht genau eine Stelle im Produktcode; die
 // zustaendige Test-Suite muss danach rot laufen. Rot heisst hier nachweisbar:
-// Die Baseline des Scopes ist unmutiert gruen, und nach der Mutation scheitert
-// mindestens ein echter Testfall. Ein falscher Scope oder ein reiner
-// Importfehler ist kein Beweis und zaehlt nicht als getoetet. Mutiert wird nur
-// eine Wegwerf-Kopie des Baums, nie der Arbeitsbaum.
+// Die Baseline ist unmutiert gruen, und nach der Mutation scheitert mindestens
+// ein echter Testfall. Ein falscher Scope oder ein reiner Importfehler ist kein
+// Beweis und zaehlt nicht als getoetet. Mutiert wird nur eine Wegwerf-Kopie des
+// Baums, nie der Arbeitsbaum.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseShardArg, partitionMutants, toLf } from './mutation-shard.mjs'
+import { baselineScopes, resolveMutantScopes } from './mutation-scope.mjs'
+import { buildReport, parseReportArg, writeReport } from './mutation-report.mjs'
 import { formatFailure, sourceFailure } from './failure-format.mjs'
 
 export { parseShardArg, partitionMutants } from './mutation-shard.mjs'
+export { buildReport, parseReportArg, writeReport } from './mutation-report.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SKIP_ANY = new Set(['.git', 'node_modules', '.freebuff', 'artifacts', '.env', 'keys.env'])
 const SKIP_IN_FACTORY = new Set(['ui', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets'])
 const RUN_TIMEOUT_MS = 120000
-const REPORT_SCHEMA = 'factory.mutation-report.v1'
 const SELF = 'devtools/gates/mutation-gate.mjs'
 const failLine = (code, anchor, message) => `FAIL  ${formatFailure(sourceFailure(code, SELF, anchor, message))}`
 
@@ -116,26 +118,27 @@ function failureCount(report) {
   return Math.max(fromTotals, fromCases)
 }
 
-function runScope(root, scope) {
-  return spawnSync(process.execPath, ['tests/run.mjs', '--scope', scope, '--json', '--no-cache'], {
-    cwd: root,
-    encoding: 'utf8',
-    timeout: RUN_TIMEOUT_MS,
-  })
+function runScopes(root, scopes) {
+  const args = ['tests/run.mjs']
+  for (const scope of scopes) args.push('--scope', scope)
+  args.push('--json', '--no-cache')
+  return spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', timeout: RUN_TIMEOUT_MS })
 }
 
-// Die Baseline beweist, dass der Scope ueberhaupt echte, gruene Tests findet.
-// Ohne sie waere jeder Tippfehler im Scope ein falscher "Kill".
-function baselineProblem(root, scope) {
-  const run = runScope(root, scope)
-  if (run.error) return `Baseline fuer Scope "${scope}" nicht ausfuehrbar: ${run.error.message}`
+// Die Baseline beweist einmal je Shard, dass die aufgeloesten Scopes echte,
+// gruene Tests finden. Ohne sie waere jeder Tippfehler ein falscher "Kill".
+function baselineProblem(root, scopes) {
+  const label = scopes.map((scope) => `"${scope}"`).join(', ')
+  if (scopes.length === 0) return 'Baseline ohne pruefbaren Scope'
+  const run = runScopes(root, scopes)
+  if (run.error) return `Baseline fuer Scope ${label} nicht ausfuehrbar: ${run.error.message}`
   const report = parseRunnerJson(run.stdout)
-  if (!report) return `Baseline fuer Scope "${scope}" liefert kein Runner-JSON (Exit ${run.status})`
+  if (!report) return `Baseline fuer Scope ${label} liefert kein Runner-JSON (Exit ${run.status})`
   const files = Number(report.totals?.files ?? 0)
   const cases = Number(report.totals?.cases ?? 0)
   if (run.status !== 0 || report.ok !== true || files < 1 || cases < 1) {
     const detail = errorsOf(report).slice(0, 1).join('')
-    return `Baseline fuer Scope "${scope}" nicht gruen (Exit ${run.status}, Dateien ${files}, Faelle ${cases})${detail ? `: ${detail}` : ''}`
+    return `Baseline fuer Scope ${label} nicht gruen (Exit ${run.status}, Dateien ${files}, Faelle ${cases})${detail ? `: ${detail}` : ''}`
   }
   return ''
 }
@@ -152,10 +155,11 @@ function applyMutant(mutant, root) {
   if (occurrences !== 1) {
     return { ok: false, status: 'invalid', reason: `find kommt ${occurrences}x vor (genau 1x noetig)` }
   }
+  const scopes = Array.isArray(mutant.runScopes) && mutant.runScopes.length > 0 ? mutant.runScopes : [mutant.scope]
   fs.writeFileSync(target, content.replace(needle, () => replacement))
   let run
   try {
-    run = runScope(root, mutant.scope)
+    run = runScopes(root, scopes)
   } finally {
     fs.writeFileSync(target, original)
   }
@@ -179,6 +183,7 @@ export function runGate(root, { only = '', shard = null } = {}) {
     return { ok: false, fatal: error.message, results: [], total: 0, killed: 0 }
   }
   if (only) mutants = mutants.filter((m) => String(m.id).includes(only))
+  mutants = resolveMutantScopes(root, mutants)
   mutants = partitionMutants(mutants, shard)
   if (!mutants.length) {
     const label = [only ? `"${only}"` : '', shard?.total ? `Shard ${shard.index}/${shard.total}` : ''].filter(Boolean).join(' ')
@@ -191,10 +196,9 @@ export function runGate(root, { only = '', shard = null } = {}) {
     if (fs.existsSync(nodeModules)) {
       fs.symlinkSync(nodeModules, path.join(tmp, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
     }
-    const scopes = [...new Set(mutants.map((m) => (typeof m.scope === 'string' ? m.scope.trim() : '')).filter(Boolean))]
-    const baselineFailures = scopes.map((scope) => baselineProblem(tmp, scope)).filter(Boolean)
-    if (baselineFailures.length > 0) {
-      return { ok: false, fatal: baselineFailures.join(' | '), results: [], total: 0, killed: 0 }
+    const baselineFailure = baselineProblem(tmp, baselineScopes(mutants))
+    if (baselineFailure) {
+      return { ok: false, fatal: baselineFailure, results: [], total: 0, killed: 0 }
     }
     const results = []
     for (const mutant of mutants) {
@@ -211,59 +215,6 @@ export function runGate(root, { only = '', shard = null } = {}) {
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }
-}
-
-// Persistenter Report: zaehlt nur echte Status aus den Ergebnissen, nie
-// Wunschwerte. Ein falscher Report-Pfad darf nie still gruen enden.
-export function buildReport(result, { now = new Date(), argv = process.argv.slice(2) } = {}) {
-  const results = Array.isArray(result?.results) ? result.results : []
-  const counts = { killed: 0, survived: 0, invalid: 0, error: 0 }
-  for (const entry of results) {
-    if (entry && Object.hasOwn(counts, entry.status)) counts[entry.status] += 1
-  }
-  const fatal = typeof result?.fatal === 'string' && result.fatal ? result.fatal : null
-  const ok = result?.ok === true && !fatal && results.length > 0 && counts.killed === results.length
-  const generatedAt = now instanceof Date ? now.toISOString() : new Date(now).toISOString()
-  const manifests = [...new Set(results.map((entry) => entry?.manifest).filter(Boolean))].sort()
-  const args = Array.isArray(argv) ? argv.map(String) : []
-  return {
-    schema: REPORT_SCHEMA,
-    generatedAt,
-    command: ['node', 'devtools/gates/mutation-gate.mjs', ...args].join(' '),
-    argv: args,
-    ok,
-    exitCode: ok ? 0 : 1,
-    fatal,
-    totals: {
-      total: results.length,
-      killed: counts.killed,
-      survived: counts.survived,
-      invalid: counts.invalid,
-      error: counts.error,
-    },
-    manifests,
-    results,
-  }
-}
-
-export function parseReportArg(argv) {
-  const args = Array.isArray(argv) ? argv.map(String) : []
-  const index = args.indexOf('--report')
-  if (index === -1) return { path: '', error: '' }
-  const value = args[index + 1]
-  if (typeof value !== 'string' || !value.trim() || value.trim().startsWith('--')) {
-    return { path: '', error: '--report verlangt einen Dateipfad.' }
-  }
-  return { path: value, error: '' }
-}
-
-export function writeReport(file, report) {
-  if (typeof file !== 'string' || !file.trim()) throw new Error('Report-Pfad fehlt.')
-  if (!report || typeof report !== 'object') throw new Error('Report-Inhalt fehlt.')
-  const target = path.resolve(file)
-  fs.mkdirSync(path.dirname(target), { recursive: true })
-  fs.writeFileSync(target, `${JSON.stringify(report, null, 2)}\n`, 'utf8')
-  return target
 }
 
 function selfTest() {

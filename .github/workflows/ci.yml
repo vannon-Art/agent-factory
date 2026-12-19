@@ -3,9 +3,9 @@ name: gate
 # Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap, Testkatalog,
 # Fehlerindex, Mutations-Gate und UI-Build. Kein stiller Skip und keine
 # Fortsetzung trotz Fehler. Ubuntu und Windows fahren dieselben schnellen
-# Schritte; die harten Mutanten laufen erst nach gruener schneller Linie als
-# Shard-Matrix. Der Cache-Job schreibt nur nach komplett gruenem Gesamtlauf
-# und nur auf sammel.
+# Schritte, die harten Tests laufen einmal auf Ubuntu; die Mutanten laufen
+# erst nach gruener Testlinie als Shard-Matrix. Der Cache-Job schreibt nur
+# nach komplett gruenem Gesamtlauf und nur auf sammel.
 on:
   push:
     branches: [main, sammel]
@@ -41,15 +41,15 @@ jobs:
       - name: Tests mit Pflichtfaellen
         env:
           FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json
-        run: npm test
+        run: npm run test:fast
       - name: Test-Cache hochladen
-        if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/sammel' }}
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/sammel' }}
         uses: actions/upload-artifact@v4
         with:
           name: test-cache-${{ matrix.os }}
-          path: tests/.cache
-          if-no-files-found: ignore
+          path: tests/.cache/test-cache.json
           include-hidden-files: true
+          if-no-files-found: error
       - name: Migrationsregister
         run: npm run gate:migration
       - name: LOC-Cap
@@ -61,9 +61,36 @@ jobs:
       - name: UI bauen
         run: npm run build:ui
 
+  hard:
+    name: Hart (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+      - name: Abhaengigkeiten
+        run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Harte Tests mit Pflichtfaellen
+        env:
+          FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json
+        run: node tests/run.mjs --tier hard
+      - name: Test-Cache hochladen
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/sammel' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-cache-linux-hard
+          path: tests/.cache/test-cache.json
+          include-hidden-files: true
+          if-no-files-found: error
+
   mutation:
     name: Mutation Shard ${{ matrix.shard }}/8
-    needs: quick
+    needs: [quick, hard]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -111,8 +138,8 @@ jobs:
 
   cache:
     name: Test-Cache aktualisieren
-    needs: [quick, mutation, aggregate]
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/sammel' && needs.quick.result == 'success' && needs.mutation.result == 'success' && needs.aggregate.result == 'success' }}
+    needs: [quick, hard, mutation, aggregate]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/sammel' && needs.quick.result == 'success' && needs.hard.result == 'success' && needs.mutation.result == 'success' && needs.aggregate.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -135,7 +162,7 @@ jobs:
         run: |
           git fetch origin sammel
           git checkout -B sammel origin/sammel
-          node devtools/tools/merge-test-cache.mjs --out tests/.cache/test-cache.json cache-parts/*/test-cache.json
+          node devtools/tools/merge-test-cache.mjs --out tests/.cache/test-cache.json --from-dir cache-parts --expect test-cache-ubuntu-latest,test-cache-windows-latest,test-cache-linux-hard
       - name: Nachricht schreiben und pruefen
         run: |
           cat > /tmp/cache-message.txt <<'MSG'
