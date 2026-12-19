@@ -226,9 +226,9 @@
     },
     {
       "id": "runtime.turn.retry_429_5xx_disabled",
-      "scope": "runtime",
+      "scope": "runtime/key-failover.test.mjs",
       "file": "factory/runtime/routing.mjs",
-      "find": "  return Number.isInteger(error?.status) && (error.status === 429 || error.status >= 500)",
+      "find": "  return error.status === 429 || error.status >= 500",
       "replace": "  return false"
     },
     {
@@ -762,6 +762,13 @@
       "find": "postMessage: chat.postMessage,",
       "replace": "postMessage: chat.createThread,",
       "scope": "runtime/chat.test.mjs"
+    },
+    {
+      "id": "runtime.turn.network_error_retry_disabled",
+      "scope": "runtime/key-failover.test.mjs",
+      "file": "factory/runtime/routing.mjs",
+      "find": "  if (!Number.isInteger(error?.status)) return true",
+      "replace": "  if (!Number.isInteger(error?.status)) return false"
     }
   ]
 }

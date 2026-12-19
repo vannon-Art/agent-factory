@@ -5,8 +5,9 @@ import { RuntimeError } from '../runtime/errors.mjs'
 import { resolveProvider, resolveProviderPool } from '../runtime/providers.mjs'
 import { composeLearnedSkills } from '../skills/blocks.mjs'
 import { assemblePrompt } from './prompts.mjs'
+import { promptBudgetForRole } from './prompt-budget.mjs'
 import { runRoutine } from './routine.mjs'
-import { hubPromptBudget, hubSnapshot as readHubSnapshot, unlockHubUpgrade as unlockHub } from './hub.mjs'
+import { hubBudgetBonus, hubSnapshot as readHubSnapshot, unlockHubUpgrade as unlockHub } from './hub.mjs'
 
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
 const isUsable = (entry) => Boolean(entry && entry.retired !== true && typeof entry.id === 'string' && entry.baseUrl && entry.defaultModel)
@@ -124,14 +125,18 @@ export function createEvolutionService({
   }
 
   function assemble({ rolePrompt, job, selected } = {}) {
+    const role = job?.role || ''
+    const budget = promptBudgetForRole({ store, role, bonusPercent: hubBudgetBonus(store) })
     return assemblePrompt({
       rolePrompt,
-      role: job?.role || '',
+      role,
       stage: job?.stage || 'implement',
       selectedSkills: Array.isArray(selected) ? selected : [],
       blocks: store.listPromptBlocks({ status: 'active' }),
       intents: store.listIntents({ status: 'active' }),
-      budgetChars: hubPromptBudget(store),
+      budgetChars: budget.budgetChars,
+      budgetLower: budget.lower,
+      budgetUpper: budget.upper,
     })
   }
 

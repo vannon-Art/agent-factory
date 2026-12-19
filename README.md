@@ -147,11 +147,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 105 (fast: 85, hard: 20)
-- Faelle: 1051, Pflichtfaelle: 1027
-- Mutation: 48 Manifeste, 774 Mutanten, 73 Scopes
-- Produktdateien: 138, erreichbar: 100, begruendet ausgenommen: 38
-- Umfang: 138 Produktdateien mit 18816 Zeilen; 145 Werkzeug-/Testdateien mit 26641 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 106 (fast: 86, hard: 20)
+- Faelle: 1059, Pflichtfaelle: 1035
+- Mutation: 49 Manifeste, 781 Mutanten, 75 Scopes
+- Produktdateien: 139, erreichbar: 101, begruendet ausgenommen: 38
+- Umfang: 139 Produktdateien mit 18903 Zeilen; 146 Werkzeug-/Testdateien mit 26924 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -227,6 +227,7 @@ Dieses Repository wurde mit KI erzeugt. Das steht hier als Transparenz, nicht al
 - [Auswertungen](docs/auswertungen/README.md) — datierte Arbeitsauswertungen (UI-Audit, Lauf-Auswertung, RCA) mit Belegen, Screenshots und Status.
 - [AGENTS.md](AGENTS.md) — Arbeitsregeln, Gates, Nachrichten-/Commit-Regeln.
 - [Architektur](docs/ARCHITEKTUR.md) — Ist-Struktur und Funktionslandkarte mit Code-Ankern.
+- [Routing-Übersicht](docs/ROUTING.md) — Anbieterkatalog, Pool-Reihenfolge, Routenwahl, Failover-Matrix und Key-Slots.
 - [Testgate](docs/TESTGATE.md) — Testkommandos, Cache, Pflichtfälle, Mutations- und Gate-Regeln.
 - [Lizenz](LICENSE) und [Drittanbieter](THIRD-PARTY.md).
 

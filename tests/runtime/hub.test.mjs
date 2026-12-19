@@ -176,28 +176,44 @@ test('runtime.hub.unlock_skill_changes_next_turn', async () => {
 
 test('runtime.hub.unlock_config_raises_prompt_budget', async () => {
   const h = makeRuntime({
-    replies: [toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(), projectReply(), projectReply()],
+    replies: [
+      toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(),
+      projectReply(), projectReply(), projectReply(), projectReply(),
+    ],
   })
   try {
-    h.runtime.submitJob({ role: 'editor', goal: 'Erster Lauf.' })
+    const first = h.runtime.submitJob({ role: 'editor', goal: 'Lauf eins.' })
     await h.runtime.runNext()
-    const second = h.runtime.submitJob({ role: 'editor', goal: 'Zweiter Lauf.' })
+    const second = h.runtime.submitJob({ role: 'editor', goal: 'Lauf zwei.' })
     await h.runtime.runNext()
-    eq(h.store.getJob(second.id).result.promptPlan.budgetChars, 6000)
+    eq(h.store.getJob(first.id).result.promptPlan.budgetChars, null, 'offener Start ohne Deckel')
+    eq(h.store.getJob(second.id).result.promptPlan.budgetChars, null)
 
     const run = h.store.listRoutineRuns()[0]
     ok(run, 'Routine-Lauf fehlt')
     h.store.updateRoutineRun(run.id, {
       status: 'complete', task: 'Testlauf', phase1: { summary: 'ok' }, phase2: { promptBlocks: [], skillBlocks: [] }, now: 2,
     })
+    const third = h.runtime.submitJob({ role: 'editor', goal: 'Lauf drei.' })
+    await h.runtime.runNext()
+    eq(h.store.getJob(third.id).result.promptPlan.budgetChars, null, 'noch zu wenige Runden fuer eine Grenze')
+
+    const fourth = h.runtime.submitJob({ role: 'editor', goal: 'Lauf vier.' })
+    await h.runtime.runNext()
+    const learned = h.store.getJob(fourth.id).result.promptPlan
+    ok(Number.isInteger(learned.budgetChars), 'gelerntes Budget fehlt')
+    eq(learned.budgetChars, learned.budgetUpper)
+    ok(learned.budgetLower <= learned.budgetUpper, 'Untergrenze darf nicht ueber der Obergrenze liegen')
+    const learnedBudget = learned.budgetChars
+
     eq(h.runtime.hubSnapshot().stats.evolutionRuns, 1)
     h.runtime.unlockHubUpgrade({ upgradeId: 'weitblick' })
-    eq(h.store.getSetting('hub.promptBudget'), '7200')
+    eq(h.store.getSetting('hub.promptBudget'), '20')
 
-    const third = h.runtime.submitJob({ role: 'editor', goal: 'Dritter Lauf mit mehr Budget.' })
+    const fifth = h.runtime.submitJob({ role: 'editor', goal: 'Lauf fuenf.' })
     await h.runtime.runNext()
-    eq(h.store.getJob(third.id).result.promptPlan.budgetChars, 7200)
-    eq(h.store.getJob(second.id).result.promptPlan.budgetChars, 6000, 'frueherer Lauf bleibt unveraendert')
+    eq(h.store.getJob(fifth.id).result.promptPlan.budgetChars, Math.ceil((learnedBudget * 120) / 100))
+    eq(h.store.getJob(fourth.id).result.promptPlan.budgetChars, learnedBudget, 'frueherer Lauf bleibt unveraendert')
   } finally { h.cleanup() }
 })
 

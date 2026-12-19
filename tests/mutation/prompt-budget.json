@@ -1,0 +1,25 @@
+{
+  "mutants": [
+    {
+      "id": "prompt-budget.min_rounds_ignored",
+      "file": "factory/evolution/prompt-budget.mjs",
+      "find": "  if (values.length < PROMPT_BUDGET_MIN_ROUNDS) {",
+      "replace": "  if (false) {",
+      "scope": "evolution/prompt-budget.test.mjs"
+    },
+    {
+      "id": "prompt-budget.role_filter_ignored",
+      "file": "factory/evolution/prompt-budget.mjs",
+      "find": "    if (!job || cleanRole(job.role) !== wanted) continue",
+      "replace": "    if (!job) continue",
+      "scope": "evolution/prompt-budget.test.mjs"
+    },
+    {
+      "id": "prompt-budget.bonus_ignored",
+      "file": "factory/evolution/prompt-budget.mjs",
+      "find": "  const budgetChars = Math.ceil((bounds.upper * (100 + bonus)) / 100)",
+      "replace": "  const budgetChars = bounds.upper",
+      "scope": "evolution/prompt-budget.test.mjs"
+    }
+  ]
+}

@@ -2,7 +2,9 @@
 // Teile zerlegt. Die Runtime verbindet Basisteile, ausgewaehlte Skills und
 // gelernte Prompt-Bloecke nach strukturierter Notwendigkeit (Rolle, Stufe,
 // Skills, Intents, Gewicht, Budget) — nie per Regex auf dem Auftragstext.
-export const PROMPT_BUDGET_CHARS = 6000
+// Das Budget ist offen (null), bis echte Messwerte eine Grenze liefern.
+// Identitaet und Ausgabe-Schema sind Pflicht; Skills sind kuerzbar.
+const SCHEMA_PATTERN = /^(?:Ausgabe|CONTRACT)\b/
 
 function invalid(message) {
   const error = new Error(`Prompt ungueltig: ${message}`)
@@ -107,11 +109,17 @@ export function assemblePrompt({
   selectedSkills = [],
   blocks = [],
   intents = [],
-  budgetChars = PROMPT_BUDGET_CHARS,
+  budgetChars = null,
+  budgetLower = null,
+  budgetUpper = null,
 } = {}) {
   const roleKey = clean(role).toLowerCase()
   const stageKey = clean(stage).toLowerCase() || 'implement'
-  if (!Number.isInteger(budgetChars) || budgetChars < 1) throw invalid('budgetChars muss eine ganze Zahl >= 1 sein')
+  const unlimited = budgetChars === null || budgetChars === undefined
+  if (!unlimited && (!Number.isInteger(budgetChars) || budgetChars < 1)) {
+    throw invalid('budgetChars muss eine ganze Zahl >= 1 oder null sein')
+  }
+  const limit = unlimited ? Infinity : budgetChars
   const parts = splitBasePrompt(rolePrompt)
   const skillText = renderSkills(selectedSkills)
   const selectedIds = new Set(selectedSkills.map((skill) => clean(skill.id).toLowerCase()))
@@ -120,24 +128,47 @@ export function assemblePrompt({
   const identity = parts.find((part) => part.key === 'identity')
   if (!identity) throw invalid('rolePrompt enthaelt keine Identitaet')
   const directives = parts.filter((part) => part.key.startsWith('directive-'))
+  const schemaKeys = new Set(directives.filter((part) => SCHEMA_PATTERN.test(part.body)).map((part) => part.key))
   const hasSkillsPlaceholder = parts.some((part) => part.key === 'skills')
-  const included = new Set(['identity'])
+  const included = new Set(['identity', ...schemaKeys])
+  const droppedParts = []
+  const truncatedParts = []
   let used = identity.body.length
-  if (skillText && used + 2 + skillText.length <= budgetChars) {
-    included.add('skills')
-    used += 2 + skillText.length
+  for (const part of directives) {
+    if (!schemaKeys.has(part.key)) continue
+    used += 2 + part.body.length
   }
   for (const part of directives) {
-    if (used + 2 + part.body.length <= budgetChars) {
+    if (schemaKeys.has(part.key)) continue
+    if (used + 2 + part.body.length <= limit) {
       included.add(part.key)
       used += 2 + part.body.length
+    } else {
+      droppedParts.push(part.key)
+    }
+  }
+  let skillsText = skillText
+  if (skillText) {
+    if (used + 2 + skillText.length <= limit) {
+      included.add('skills')
+      used += 2 + skillText.length
+    } else if (!unlimited) {
+      const room = limit - used - 2
+      skillsText = room > 0 ? skillText.slice(0, room).trimEnd() : ''
+      if (skillsText) {
+        included.add('skills')
+        used += 2 + skillsText.length
+        truncatedParts.push('skills')
+      } else {
+        droppedParts.push('skills')
+      }
     }
   }
   const chosenBlocks = []
   const droppedBlocks = []
   for (const candidate of candidates) {
     const blockText = `### ${candidate.title}\n${candidate.body}`
-    if (chosenBlocks.length === 0 || used + 2 + blockText.length <= budgetChars) {
+    if (chosenBlocks.length === 0 || used + 2 + blockText.length <= limit) {
       chosenBlocks.push({ ...candidate, text: blockText })
       used += 2 + blockText.length
     } else {
@@ -150,7 +181,7 @@ export function assemblePrompt({
     if (part.key === 'refs') continue
     if (part.key === 'skills') {
       if (included.has('skills')) {
-        pieces.push(skillText)
+        pieces.push(skillsText)
         baseParts.push('skills')
       }
       continue
@@ -159,8 +190,8 @@ export function assemblePrompt({
     pieces.push(part.body)
     baseParts.push(part.key)
   }
-  if (skillText && included.has('skills') && !hasSkillsPlaceholder) {
-    pieces.push(skillText)
+  if (skillsText && included.has('skills') && !hasSkillsPlaceholder) {
+    pieces.push(skillsText)
     baseParts.push('skills')
   }
   for (const block of chosenBlocks) pieces.push(block.text)
@@ -173,8 +204,12 @@ export function assemblePrompt({
     blockIds: chosenBlocks.map((block) => block.id),
     intentIds: matchedIntents.map((intent) => intent.id),
     chars: text.length,
-    budgetChars,
+    budgetChars: unlimited ? null : budgetChars,
+    budgetLower: Number.isInteger(budgetLower) ? budgetLower : null,
+    budgetUpper: Number.isInteger(budgetUpper) ? budgetUpper : null,
     droppedBlocks,
+    droppedParts,
+    truncatedParts,
   }
   return { text, plan }
 }

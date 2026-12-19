@@ -45,8 +45,8 @@
     {
       "id": "hub.config_effect_skipped",
       "file": "factory/evolution/hub.mjs",
-      "find": "  else if (upgrade.kind === 'config') store.setSetting(HUB_BUDGET_KEY, String(HUB_UPGRADED_BUDGET), { now: stamp })",
-      "replace": "  else if (false) store.setSetting(HUB_BUDGET_KEY, String(HUB_UPGRADED_BUDGET), { now: stamp })",
+      "find": "  else if (upgrade.kind === 'config') store.setSetting(HUB_BUDGET_KEY, String(HUB_BUDGET_BONUS_PERCENT), { now: stamp })",
+      "replace": "  else if (false) store.setSetting(HUB_BUDGET_KEY, String(HUB_BUDGET_BONUS_PERCENT), { now: stamp })",
       "scope": "runtime/hub.test.mjs"
     },
     {
@@ -59,7 +59,7 @@
     {
       "id": "hub.assemble_budget_fixed",
       "file": "factory/evolution/service.mjs",
-      "find": "      budgetChars: hubPromptBudget(store),",
+      "find": "      budgetChars: budget.budgetChars,",
       "replace": "      budgetChars: 6000,",
       "scope": "runtime/hub.test.mjs"
     },

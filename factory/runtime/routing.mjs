@@ -72,7 +72,10 @@ function providerMeta(route, candidate) {
 function isRetryableProviderError(error) {
   if (error?.code === 'key_rejected') return true
   if (error?.code !== 'provider_unavailable') return false
-  return Number.isInteger(error?.status) && (error.status === 429 || error.status >= 500)
+  // Netz-, Timeout- und leere/ungueltige Antworten tragen keinen HTTP-Status;
+  // der Router probiert trotzdem den naechsten Key bzw. Anbieter.
+  if (!Number.isInteger(error?.status)) return true
+  return error.status === 429 || error.status >= 500
 }
 
 async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx = null }) {

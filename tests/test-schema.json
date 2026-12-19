@@ -36,6 +36,7 @@
       "devtools/message-gate.test.mjs",
       "devtools/test-cache.test.mjs",
       "events/log.test.mjs",
+      "evolution/prompt-budget.test.mjs",
       "evolution/prompts.test.mjs",
       "runtime/apply-target.test.mjs",
       "runtime/chat.test.mjs",

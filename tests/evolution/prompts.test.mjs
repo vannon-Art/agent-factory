@@ -2,11 +2,7 @@
 // Skills und Prompt-Bloecke nach strukturierter Notwendigkeit verbinden,
 // Budget einhalten, kein Regex-/Wort-Intent auf dem Auftragstext.
 import { test, eq, ok, notOk, includes, throws } from '../helpers/harness.mjs'
-import {
-  PROMPT_BUDGET_CHARS,
-  splitBasePrompt,
-  assemblePrompt,
-} from '../../factory/evolution/prompts.mjs'
+import { splitBasePrompt, assemblePrompt } from '../../factory/evolution/prompts.mjs'
 
 export const required = [
   'evolution.prompts.split_base_parts',
@@ -17,6 +13,8 @@ export const required = [
   'evolution.prompts.role_wildcard_and_inactive_filter',
   'evolution.prompts.no_placeholder_left',
   'evolution.prompts.invalid_inputs',
+  'evolution.prompts.schema_never_dropped',
+  'evolution.prompts.skills_cut_and_dropped_parts',
   'evolution.prompts.plan_shape',
 ]
 
@@ -33,6 +31,24 @@ const ROLE_PROMPT = [
   'Vorgehen:',
   '1. Lies die Dateien vollstaendig.',
   '2. Schreibe nur die genannten Dateien.',
+].join('\n')
+
+const SCHEMA_PROMPT = [
+  'SKILLS: skill/output-contract.md',
+  '',
+  '{{"Skillinhalt"}}',
+  '',
+  'Du bist der Orchestrator der Factory und planst nur.',
+  '',
+  'Auftrag:',
+  '{{auftrag}}',
+  '',
+  'Vorgehen:',
+  '1. Ordne den Auftrag ein und pruefe die Lage.',
+  '',
+  'Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag):',
+  '- role, status, summary',
+  '- plan: { steps: [...] }',
 ].join('\n')
 
 const skill = (id, name, guidance) => ({ id, name, guidance, description: '' })
@@ -169,16 +185,71 @@ test('evolution.prompts.invalid_inputs', () => {
   throws(() => assemblePrompt({ rolePrompt: ROLE_PROMPT, blocks: [null] }), /prompt/i)
 })
 
+test('evolution.prompts.schema_never_dropped', () => {
+  const parts = splitBasePrompt(SCHEMA_PROMPT)
+  eq(parts.filter((part) => part.key.startsWith('directive-')).length, 3)
+  const { text, plan } = assemblePrompt({
+    rolePrompt: SCHEMA_PROMPT, role: 'orchestrator', stage: 'plan',
+    selectedSkills: [skill('alpha', 'Alpha', 'Ausfuehrliche Anleitung '.repeat(30))],
+    blocks: [block({ id: 'b-1', title: 'Block', body: 'Zusatz.', weight: 1 })],
+    intents: [],
+    budgetChars: 220,
+  })
+  includes(text, 'Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag):')
+  includes(plan.baseParts, 'directive-3')
+  notOk(plan.droppedParts.includes('directive-3'), 'das Ausgabe-Schema darf nie gedroppt werden')
+  includes(plan.droppedParts, 'directive-2')
+  ok(plan.droppedParts.length > 0, 'gekuerzte Laeufe muessen gedroppte Teile melden')
+})
+
+test('evolution.prompts.skills_cut_and_dropped_parts', () => {
+  const guidance = 'GUIDANCE-INHALT-'.repeat(20)
+  const full = assemblePrompt({
+    rolePrompt: SCHEMA_PROMPT, role: 'orchestrator', stage: 'plan',
+    selectedSkills: [skill('alpha', 'Alpha', guidance)], blocks: [], intents: [],
+  })
+  eq(full.plan.budgetChars, null)
+  eq(full.plan.droppedParts, [])
+  eq(full.plan.truncatedParts, [])
+  includes(full.text, 'GUIDANCE-INHALT-')
+  eq(full.plan.chars, full.text.length)
+
+  const cut = assemblePrompt({
+    rolePrompt: SCHEMA_PROMPT, role: 'orchestrator', stage: 'plan',
+    selectedSkills: [skill('alpha', 'Alpha', guidance)], blocks: [], intents: [],
+    budgetChars: full.plan.chars - 40,
+  })
+  includes(cut.plan.truncatedParts, 'skills')
+  includes(cut.plan.baseParts, 'skills')
+  ok(cut.plan.chars <= full.plan.chars - 40, `gekuerzter Prompt muss ins Budget passen: ${cut.plan.chars}`)
+  includes(cut.plan.baseParts, 'directive-3')
+
+  const tiny = assemblePrompt({
+    rolePrompt: SCHEMA_PROMPT, role: 'orchestrator', stage: 'plan',
+    selectedSkills: [skill('alpha', 'Alpha', guidance)], blocks: [], intents: [],
+    budgetChars: 1,
+  })
+  includes(tiny.plan.droppedParts, 'skills')
+  notOk(tiny.text.includes('### Skill alpha'))
+  includes(tiny.text, 'Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag):')
+})
+
 test('evolution.prompts.plan_shape', () => {
-  eq(PROMPT_BUDGET_CHARS, 6000)
   const { text, plan } = assemblePrompt({ rolePrompt: ROLE_PROMPT, role: 'editor', stage: 'implement' })
-  eq(Object.keys(plan).sort(), ['baseParts', 'blockIds', 'budgetChars', 'chars', 'droppedBlocks', 'intentIds', 'role', 'skillIds', 'stage'].sort())
+  eq(Object.keys(plan).sort(), [
+    'baseParts', 'blockIds', 'budgetChars', 'budgetLower', 'budgetUpper', 'chars',
+    'droppedBlocks', 'droppedParts', 'intentIds', 'role', 'skillIds', 'stage', 'truncatedParts',
+  ].sort())
   eq(plan.skillIds, [])
   eq(plan.role, 'editor')
   eq(plan.stage, 'implement')
-  eq(plan.budgetChars, 6000)
+  eq(plan.budgetChars, null)
+  eq(plan.budgetLower, null)
+  eq(plan.budgetUpper, null)
   eq(plan.chars, text.length)
   eq(plan.blockIds, [])
   eq(plan.intentIds, [])
   eq(plan.droppedBlocks, [])
+  eq(plan.droppedParts, [])
+  eq(plan.truncatedParts, [])
 })

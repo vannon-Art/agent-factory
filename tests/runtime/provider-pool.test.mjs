@@ -28,6 +28,7 @@ export const required = [
   'runtime.pool.review_single_model_fallback',
   'runtime.pool.mission_rotates_and_separates_reviews',
   'runtime.pool.failover_next_provider',
+  'runtime.pool.network_error_failover_next_provider',
   'runtime.pool.non_retryable_no_provider_switch',
 ]
 
@@ -304,9 +305,26 @@ test('runtime.pool.failover_next_provider', async () => {
   }
 })
 
-test('runtime.pool.non_retryable_no_provider_switch', async () => {
+test('runtime.pool.network_error_failover_next_provider', async () => {
   const network = new RuntimeError('provider_unavailable', 'Anbieter nicht erreichbar: Netzwerkfehler', { exit: 90 })
   const h = turnHarness({ steps: [network, editorReply] })
+  try {
+    const outcome = await h.run()
+    eq(outcome.state, 'complete')
+    eq(h.llm.calls.map((call) => call.model), ['alpha-model', 'beta-model'])
+    eq(h.llm.calls.map((call) => call.apiKey), ['k-a', 'k-b'])
+    const job = h.store.getJob('j1')
+    eq(job.result.provider, { providerId: 'beta', model: 'beta-model', keyName: 'BETA_KEY' })
+    eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'provider_unavailable', status: null }])
+    eq(h.eventLog.list().filter((event) => event.type === 'provider.resolved').length, 2)
+  } finally {
+    h.cleanup()
+  }
+})
+
+test('runtime.pool.non_retryable_no_provider_switch', async () => {
+  const rejected = new RuntimeError('provider_unavailable', 'Anbieter lehnte Anfrage ab (HTTP 400)', { exit: 90, status: 400 })
+  const h = turnHarness({ steps: [rejected, editorReply] })
   try {
     const outcome = await h.run()
     eq(outcome.state, 'failed')
@@ -315,7 +333,7 @@ test('runtime.pool.non_retryable_no_provider_switch', async () => {
     eq(h.llm.calls[0].model, 'alpha-model')
     const job = h.store.getJob('j1')
     eq(job.result.provider, { providerId: 'alpha', model: 'alpha-model', keyName: 'ALPHA_KEY' })
-    eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'provider_unavailable', status: null }])
+    eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'provider_unavailable', status: 400 }])
     eq(h.eventLog.list().filter((event) => event.type === 'provider.resolved').length, 1)
   } finally {
     h.cleanup()

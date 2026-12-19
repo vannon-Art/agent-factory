@@ -6,8 +6,7 @@ import { roleLevelForXp } from '../skills/progression.mjs'
 
 export const HUB_BUDGET_KEY = 'hub.promptBudget'
 export const HUB_UNLOCK_KEY = 'hub.unlocks'
-export const HUB_DEFAULT_BUDGET = 6000
-export const HUB_UPGRADED_BUDGET = 7200
+export const HUB_BUDGET_BONUS_PERCENT = 20
 export const HUB_PROMPT_BLOCK_ID = 'hub-prompt-handoff'
 export const HUB_SKILL_BLOCK_ID = 'hub-skill-proof'
 export const HUB_SKILL_ID = 'hub-belegwaechter'
@@ -32,7 +31,7 @@ export const HUB_UPGRADES = Object.freeze([
   Object.freeze({
     id: 'weitblick', kind: 'config', title: 'Weitblick',
     lore: 'Mehr gelernte Weisheit passt in den Rucksack, ohne dass etwas herausfaellt.',
-    effect: 'Hebt das Prompt-Budget von 6000 auf 7200 Zeichen. Mehr gelernte Bausteine passen ab dem naechsten Lauf in den Prompt.',
+    effect: 'Hebt das gelernte Prompt-Budget um 20 % an. Mehr gelernte Bausteine passen ab dem naechsten Lauf in den Prompt.',
     requirement: Object.freeze({ stat: 'evolutionRuns', target: 1 }),
     requirementLabel: '1 abgeschlossener Routine-Lauf',
   }),
@@ -197,13 +196,13 @@ export function unlockHubUpgrade({ store, upgradeId, now: at } = {}) {
   const stamp = typeof at === 'function' ? at() : (Number.isInteger(at) ? at : Date.now())
   if (upgrade.kind === 'prompt') ensurePromptBlock(store, stamp)
   else if (upgrade.kind === 'skill') ensureSkillBlock(store, stamp)
-  else if (upgrade.kind === 'config') store.setSetting(HUB_BUDGET_KEY, String(HUB_UPGRADED_BUDGET), { now: stamp })
+  else if (upgrade.kind === 'config') store.setSetting(HUB_BUDGET_KEY, String(HUB_BUDGET_BONUS_PERCENT), { now: stamp })
   store.setSetting(HUB_UNLOCK_KEY, JSON.stringify([...unlocked, id]), { now: stamp })
   return hubSnapshot(store)
 }
 
-export function hubPromptBudget(store) {
+export function hubBudgetBonus(store) {
   const raw = store && typeof store.getSetting === 'function' ? store.getSetting(HUB_BUDGET_KEY) : null
   const value = Number.parseInt(String(raw ?? ''), 10)
-  return Number.isInteger(value) && value >= 1000 && value <= 20000 ? value : HUB_DEFAULT_BUDGET
+  return Number.isInteger(value) && value >= 0 && value <= 100 ? value : 0
 }

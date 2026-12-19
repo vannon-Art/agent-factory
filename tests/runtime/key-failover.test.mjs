@@ -21,6 +21,7 @@ export const required = [
   'runtime.keyfail.429_rotates_to_third_slot',
   'runtime.keyfail.exhausted_secret_free',
   'runtime.keyfail.non_retryable_stops_immediately',
+  'runtime.keyfail.network_error_switches_slot',
   'runtime.keyfail.keyless_provider_metadata',
 ]
 
@@ -238,7 +239,7 @@ test('runtime.keyfail.exhausted_secret_free', async () => {
 })
 
 test('runtime.keyfail.non_retryable_stops_immediately', async () => {
-  const h = turnHarness({ steps: [unavailable(null), JSON.stringify(editorContract())] })
+  const h = turnHarness({ steps: [unavailable(400), JSON.stringify(editorContract())] })
   try {
     const outcome = await h.run()
     eq(outcome.state, 'failed')
@@ -249,6 +250,28 @@ test('runtime.keyfail.non_retryable_stops_immediately', async () => {
     eq(job.result.attempts.length, 1)
     eq(job.result.attempts[0].keyName, 'NVIDIA_API_KEY')
     eq(job.result.attempts[0].code, 'provider_unavailable')
+    eq(job.result.attempts[0].status, 400)
+    noKeyLeak(job, 'Job')
+  } finally {
+    h.cleanup()
+  }
+})
+
+test('runtime.keyfail.network_error_switches_slot', async () => {
+  const h = turnHarness({ steps: [unavailable(null), JSON.stringify(editorContract())] })
+  try {
+    const outcome = await h.run()
+    eq(outcome.state, 'complete')
+    eq(h.llm.calls.length, 2)
+    eq(h.llm.calls[0].apiKey, 'fixture-wert-01')
+    eq(h.llm.calls[1].apiKey, 'fixture-wert-02')
+    const job = h.store.getJob('j1')
+    eq(job.result.provider, {
+      providerId: 'nvidia',
+      model: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+      keyName: 'NVIDIA_API_KEY_2',
+    })
+    eq(job.result.attempts, [{ keyName: 'NVIDIA_API_KEY', code: 'provider_unavailable', status: null }])
     noKeyLeak(job, 'Job')
   } finally {
     h.cleanup()

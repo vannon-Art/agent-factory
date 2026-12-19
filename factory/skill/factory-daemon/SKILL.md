@@ -121,9 +121,11 @@ Owner-/Mandantentrennung; `?token=`-Bereinigung bleibt offen.
 - Anbieterwahl: `factory/providers/index.json`, Overrides `FACTORY_PROVIDER`
   und `FACTORY_MODEL`. Der erste Anbieter mit Key gewinnt; Anbieter ohne
   `keyEnv` sind lokal. Alle nicht-leeren Keys aller `keyEnv`-Slots werden in
-  Reihenfolge als Kandidaten genutzt; bei HTTP 401/403/429/5xx rotiert der Turn
-  zum naechsten Kandidaten, sichtbar ueber `provider.resolved` und
-  `result.provider`/`result.attempts` (nur Slot-Namen, nie Key-Werte).
+  Reihenfolge als Kandidaten genutzt; bei HTTP 401/403/429/5xx und statuslosen
+  Provider-Fehlern (Netz, Timeout, leere/ungueltige Antwort) rotiert der Turn
+  erst zum naechsten Key-Slot, dann zur naechsten Pool-Route, sichtbar ueber
+  `provider.resolved` und `result.provider`/`result.attempts` (nur Slot-Namen,
+  nie Key-Werte). Details: `docs/ROUTING.md`.
   Anbieter mit `retired: true` sind nicht waehlbar: Default ueberspringt sie,
   eine explizite Anfrage endet als `no_pool_model` (kein stiller Ersatz).
 

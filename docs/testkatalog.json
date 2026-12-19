@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 105,
-    "cases": 1051,
-    "required": 1027,
-    "manifests": 48,
-    "mutants": 774,
-    "scopes": 73,
-    "productFiles": 138,
-    "productLines": 18816,
-    "toolFiles": 145,
-    "toolLines": 26641,
+    "testFiles": 106,
+    "cases": 1059,
+    "required": 1035,
+    "manifests": 49,
+    "mutants": 781,
+    "scopes": 75,
+    "productFiles": 139,
+    "productLines": 18903,
+    "toolFiles": 146,
+    "toolLines": 26924,
     "legacyFiles": 0,
-    "reachable": 100,
+    "reachable": 101,
     "exempt": 38
   },
   "tests": [
@@ -1171,6 +1171,24 @@
       "meta": null
     },
     {
+      "file": "evolution/prompt-budget.test.mjs",
+      "scope": "evolution/prompt-budget.test.mjs",
+      "tier": "fast",
+      "required": [
+        "evolution.prompt_budget.bounds_from_real_samples",
+        "evolution.prompt_budget.hub_bonus_percent",
+        "evolution.prompt_budget.open_until_min_rounds",
+        "evolution.prompt_budget.service_uses_learned_budget"
+      ],
+      "cases": [
+        "evolution.prompt_budget.bounds_from_real_samples",
+        "evolution.prompt_budget.hub_bonus_percent",
+        "evolution.prompt_budget.open_until_min_rounds",
+        "evolution.prompt_budget.service_uses_learned_budget"
+      ],
+      "meta": null
+    },
+    {
       "file": "evolution/prompts.test.mjs",
       "scope": "evolution/prompts.test.mjs",
       "tier": "fast",
@@ -1183,6 +1201,8 @@
         "evolution.prompts.no_placeholder_left",
         "evolution.prompts.plan_shape",
         "evolution.prompts.role_wildcard_and_inactive_filter",
+        "evolution.prompts.schema_never_dropped",
+        "evolution.prompts.skills_cut_and_dropped_parts",
         "evolution.prompts.split_base_parts"
       ],
       "cases": [
@@ -1194,6 +1214,8 @@
         "evolution.prompts.no_placeholder_left",
         "evolution.prompts.plan_shape",
         "evolution.prompts.role_wildcard_and_inactive_filter",
+        "evolution.prompts.schema_never_dropped",
+        "evolution.prompts.skills_cut_and_dropped_parts",
         "evolution.prompts.split_base_parts"
       ],
       "meta": null
@@ -1464,6 +1486,7 @@
         "runtime.keyfail.exhausted_secret_free",
         "runtime.keyfail.format_pattern_candidates",
         "runtime.keyfail.keyless_provider_metadata",
+        "runtime.keyfail.network_error_switches_slot",
         "runtime.keyfail.non_retryable_stops_immediately"
       ],
       "cases": [
@@ -1472,6 +1495,7 @@
         "runtime.keyfail.exhausted_secret_free",
         "runtime.keyfail.format_pattern_candidates",
         "runtime.keyfail.keyless_provider_metadata",
+        "runtime.keyfail.network_error_switches_slot",
         "runtime.keyfail.non_retryable_stops_immediately"
       ],
       "meta": null
@@ -1694,6 +1718,7 @@
         "runtime.pool.forced_provider_single",
         "runtime.pool.keyless_only_fallback",
         "runtime.pool.mission_rotates_and_separates_reviews",
+        "runtime.pool.network_error_failover_next_provider",
         "runtime.pool.no_key_rejected",
         "runtime.pool.non_retryable_no_provider_switch",
         "runtime.pool.review_not_producer_model",
@@ -1708,6 +1733,7 @@
         "runtime.pool.forced_provider_single",
         "runtime.pool.keyless_only_fallback",
         "runtime.pool.mission_rotates_and_separates_reviews",
+        "runtime.pool.network_error_failover_next_provider",
         "runtime.pool.no_key_rejected",
         "runtime.pool.non_retryable_no_provider_switch",
         "runtime.pool.review_not_producer_model",
@@ -3241,7 +3267,7 @@
     },
     {
       "manifest": "evolution-prompts.json",
-      "mutants": 12,
+      "mutants": 15,
       "scopes": [
         "evolution/prompts.test.mjs",
         "skills/learned-blocks.test.mjs"
@@ -3399,6 +3425,16 @@
       ]
     },
     {
+      "manifest": "prompt-budget.json",
+      "mutants": 3,
+      "scopes": [
+        "evolution/prompt-budget.test.mjs"
+      ],
+      "targets": [
+        "factory/evolution/prompt-budget.mjs"
+      ]
+    },
+    {
       "manifest": "provider-models.json",
       "mutants": 8,
       "scopes": [
@@ -3420,12 +3456,13 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 109,
+      "mutants": 110,
       "scopes": [
         "runtime",
         "runtime/apply-target.test.mjs",
         "runtime/chat-hardening.test.mjs",
         "runtime/chat.test.mjs",
+        "runtime/key-failover.test.mjs",
         "runtime/service-workspaces.test.mjs",
         "runtime/store-schema.test.mjs",
         "runtime/threads.test.mjs"
@@ -4462,6 +4499,13 @@
     },
     {
       "file": "factory/evolution/hub.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/prompt-budget.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

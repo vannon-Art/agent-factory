@@ -17,7 +17,7 @@
     {
       "id": "evolution-prompts.block_budget_ignored",
       "file": "factory/evolution/prompts.mjs",
-      "find": "    if (chosenBlocks.length === 0 || used + 2 + blockText.length <= budgetChars) {",
+      "find": "    if (chosenBlocks.length === 0 || used + 2 + blockText.length <= limit) {",
       "replace": "    if (true) {",
       "scope": "evolution/prompts.test.mjs"
     },
@@ -83,6 +83,27 @@
       "find": "    get learned() {\n      return resolveLearned()\n    },",
       "replace": "    get learned() {\n      return []\n    },",
       "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.schema_not_mandatory",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "  const schemaKeys = new Set(directives.filter((part) => SCHEMA_PATTERN.test(part.body)).map((part) => part.key))",
+      "replace": "  const schemaKeys = new Set()",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.dropped_parts_not_reported",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "      droppedParts.push(part.key)",
+      "replace": "      void part.key",
+      "scope": "evolution/prompts.test.mjs"
+    },
+    {
+      "id": "evolution-prompts.skills_not_cut",
+      "file": "factory/evolution/prompts.mjs",
+      "find": "      skillsText = room > 0 ? skillText.slice(0, room).trimEnd() : ''",
+      "replace": "      skillsText = ''",
+      "scope": "evolution/prompts.test.mjs"
     }
   ]
 }
