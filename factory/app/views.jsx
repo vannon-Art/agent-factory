@@ -66,7 +66,7 @@ export function QuestsView({ jobs, onCreate, busy }) {
             <select id="quest-role" name="quest-role" value={role} onChange={(event) => setRole(event.target.value)}>
               {CAST.map((figure) => (
                 <option key={figure.role} value={figure.role}>
-                  {figure.name} · {figure.role}
+                  {figure.name} · {figure.perspective}
                 </option>
               ))}
             </select>
@@ -153,7 +153,7 @@ export function FiguresView({ figures, jobs = [] }) {
               <div className="figure-top">
                 <div>
                   <h3>{figure.name}</h3>
-                  <p className="role">{figure.role} · {figure.perspective}</p>
+                  <p className="role">{figure.perspective}</p>
                 </div>
               </div>
               {progress.hasProgress ? (

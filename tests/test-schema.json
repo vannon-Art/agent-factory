@@ -78,6 +78,7 @@
       "ui/effort.test.mjs",
       "ui/evolution.test.mjs",
       "ui/game-feel.test.mjs",
+      "ui/game-story.test.mjs",
       "ui/graph.test.mjs",
       "ui/history.test.mjs",
       "ui/honest-data.test.mjs",

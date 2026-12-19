@@ -13,6 +13,7 @@ import {
 } from './assetMap.mjs'
 import { StageGraph } from './StageGraph.jsx'
 import { StageIdleStory, useIdleStory } from './StageIdleStory.jsx'
+import { storyBeatFor } from './client/game-story.mjs'
 
 // Spielbuehne: Raum, Requisiten und der Buehnen-Graph kommen aus echten Assets
 // und echten Projektionen; jeder Zustand stammt aus echten Jobs, jede
@@ -23,8 +24,13 @@ function lastMessageOf(thread) {
   return messages.length > 0 ? messages[messages.length - 1] : null
 }
 
-function tickerText(event) {
-  if (!event || typeof event !== 'object') return 'Noch kein Event empfangen.'
+function tickerText(event, showWork = false) {
+  if (!event || typeof event !== 'object') return 'Noch kein Ereignis empfangen.'
+  if (!showWork) {
+    const beat = storyBeatFor(event)
+    if (beat) return `${beat.actor} · ${beat.title}${beat.text ? ` · ${beat.text}` : ''}`
+    return eventDisplay(event).label
+  }
   const seq = Number.isInteger(event.seq) ? event.seq : '?'
   const display = eventDisplay(event)
   return `Sequenz ${seq} · ${display.label}${display.detail ? ` · ${display.detail}` : ''}`
@@ -44,6 +50,7 @@ export function GameStage({
   wide = false,
   onToggleWide,
   onSelectRole,
+  showWork = false,
 }) {
   const list = Array.isArray(threads) ? threads : []
   const activeThread = list.find((thread) => thread && thread.id === activeThreadId) || null
@@ -204,7 +211,7 @@ export function GameStage({
         </div>
         <div key={`ticker-${lastEvent?.seq ?? 'none'}`} className="event-ticker" data-event-type={lastEvent?.type || ''} aria-live="polite">
           <span className="ticker-dot" aria-hidden="true" />
-          <span>{tickerText(lastEvent)}</span>
+          <span>{tickerText(lastEvent, showWork)}</span>
         </div>
       </div>
 

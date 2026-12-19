@@ -4,13 +4,13 @@ import { WorkspaceManager } from './WorkspaceManager.jsx'
 // Leitstand-Kopf: Marke, echte KPIs aus dem Snapshot und die bestehende
 // Workspace-/SSE-Anzeige. Keine erfundenen Zahlen; fehlende Werte sind 0.
 const KPIS = Object.freeze([
-  Object.freeze({ key: 'queued', source: 'queued', label: 'Warteschlange' }),
-  Object.freeze({ key: 'running', source: 'running', label: 'Im Werk' }),
-  Object.freeze({ key: 'blocked', source: 'blocked', label: 'Blockiert' }),
+  Object.freeze({ key: 'queued', source: 'queued', label: 'In der Schlange' }),
+  Object.freeze({ key: 'running', source: 'running', label: 'Am Werk' }),
+  Object.freeze({ key: 'blocked', source: 'blocked', label: 'Stockt' }),
   Object.freeze({ key: 'failed', source: 'failed', label: 'Gescheitert' }),
-  Object.freeze({ key: 'done', source: 'done', label: 'Fertig' }),
+  Object.freeze({ key: 'done', source: 'done', label: 'Vollbracht' }),
   Object.freeze({ key: 'missions', source: 'missionsActive', label: 'Missionen' }),
-  Object.freeze({ key: 'threads', source: 'threads', label: 'Threads' }),
+  Object.freeze({ key: 'threads', source: 'threads', label: 'Gespraeche' }),
 ])
 
 function countValue(counts, source) {
@@ -27,6 +27,8 @@ export function TopBar({
   onWorkspaceChange,
   workspaceAdmin = null,
   busy = false,
+  showWork = false,
+  onToggleWork,
 }) {
   const seq = Number.isInteger(lastSeq) && lastSeq >= 0 ? lastSeq : 0
   return (
@@ -35,7 +37,7 @@ export function TopBar({
         <span className="brand-mark" aria-hidden="true">▸</span>
         <div>
           <h1>Factory</h1>
-          <p>Leitstand · Live-RPG</p>
+          <p>Werkstatt · Live-Abenteuer</p>
         </div>
       </div>
       <div className="kpi-strip" aria-label="Lage">
@@ -57,6 +59,16 @@ export function TopBar({
         <span className={`live-dot ${connected ? 'is-live' : 'is-offline'}`} aria-hidden="true" />
         <span>{connected ? 'Strom verbunden' : 'Strom getrennt'}</span>
         <span className="seq">Sequenz {seq}</span>
+        <button
+          type="button"
+          className={`work-toggle${showWork ? ' is-active' : ''}`}
+          aria-pressed={showWork}
+          data-testid="work-toggle"
+          title={showWork ? 'Technische Arbeit und Rohdaten ausblenden' : 'Technische Arbeit, IDs und Rohdaten einblenden'}
+          onClick={() => onToggleWork?.()}
+        >
+          {showWork ? 'Arbeit ausblenden' : 'Arbeit zeigen'}
+        </button>
       </div>
     </header>
   )

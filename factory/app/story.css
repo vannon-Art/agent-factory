@@ -1,0 +1,158 @@
+/* Spielschicht: Hauptquest-HUD, Ereignis-Chronik und der Schalter
+   "Arbeit zeigen". Standardmaessig sieht der Nutzer die Geschichte; IDs,
+   Exit-Codes, Rohlogs, Testlisten und Patches erscheinen nur auf Wunsch. */
+.work-toggle {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+  border-radius: 999px; border: 1px solid var(--hair-strong);
+  background: rgba(14, 9, 6, 0.72); color: var(--muted);
+  font: 600 10.5px/1.2 var(--sans); cursor: pointer; white-space: nowrap;
+}
+.work-toggle:hover { border-color: var(--signal); color: var(--signal); }
+.work-toggle.is-active {
+  border-color: rgba(220, 255, 74, 0.6); color: var(--signal);
+  background: rgba(220, 255, 74, 0.1);
+}
+.app[data-work="off"] .seq,
+.app[data-work="off"] .stage-toast span,
+.app[data-work="off"] .quest-copy .meta,
+.app[data-work="off"] .mission-progress-text code,
+.app[data-work="off"] .job-pin code,
+.app[data-work="off"] .loot-head code,
+.app[data-work="off"] .loot-card .files,
+.app[data-work="off"] .loot-card .loot-chips,
+.app[data-work="off"] .loot-card .loot-note-list,
+.app[data-work="off"] .loot-card details,
+.app[data-work="off"] .applied-meta,
+.app[data-work="off"] .figures .extras,
+.app[data-work="off"] .stream-sequence {
+  display: none !important;
+}
+
+/* ---------- Hauptquest-HUD ---------- */
+.game-hud {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 14px; align-items: center; padding: 12px 14px; border-radius: 16px;
+  border: 1px solid var(--hair-strong);
+  background:
+    radial-gradient(420px 120px at 6% 0%, rgba(220, 255, 74, 0.08), transparent 70%),
+    linear-gradient(180deg, rgba(28, 18, 12, 0.94), rgba(13, 8, 5, 0.96));
+  box-shadow: var(--shadow-panel);
+}
+.game-hud::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--signal); opacity: 0.8;
+}
+.game-hud.state-failed::before, .game-hud.state-blocked::before { background: var(--bad); }
+.game-hud.state-complete::before, .game-hud.state-done::before { background: var(--mint); }
+.game-hud.is-empty { border-style: dashed; }
+.hud-kicker {
+  display: block; color: var(--signal); font: 700 9px/1.2 var(--mono);
+  letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 3px;
+}
+.game-hud.is-empty .hud-kicker { color: var(--dim); }
+.game-hud .hud-quest { grid-column: 1 / -1; min-width: 0; }
+.hud-goal {
+  margin: 0; font-family: var(--display); font-size: 17px; line-height: 1.25;
+  color: var(--paper); overflow-wrap: anywhere;
+}
+.game-hud .hud-track { grid-column: 1; min-width: 0; justify-content: flex-start; }
+.game-hud .hud-party { grid-column: 2; justify-self: end; align-self: center; }
+.hud-line { margin: 3px 0 0; color: var(--dim); font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.hud-line.is-quiet { color: var(--faint); margin: 0; }
+.hud-track { list-style: none; margin: 0; padding: 0; display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.hud-step {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px;
+  border-radius: 999px; border: 1px solid var(--hair2); background: rgba(10, 7, 5, 0.38);
+  color: var(--faint); font: 600 9.5px/1.2 var(--mono); white-space: nowrap;
+}
+.hud-step-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+.hud-step.is-done { color: var(--mint); border-color: rgba(110, 247, 200, 0.28); }
+.hud-step.is-current { color: var(--signal); border-color: rgba(220, 255, 74, 0.5); background: rgba(220, 255, 74, 0.08); }
+.hud-step.is-current .hud-step-dot { box-shadow: 0 0 8px rgba(220, 255, 74, 0.8); }
+.hud-step.is-failed { color: var(--bad); border-color: rgba(255, 105, 97, 0.45); }
+.hud-party { display: grid; gap: 4px; min-width: 0; }
+.hud-party-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hud-figure {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 3px;
+  border-radius: 999px; border: 1px solid var(--hair); background: rgba(10, 7, 5, 0.42);
+  color: var(--muted); font: 600 10px/1.2 var(--sans); cursor: pointer;
+}
+.hud-figure:hover { border-color: var(--signal); color: var(--paper); }
+.hud-figure.is-running, .hud-figure.is-queued { border-color: rgba(220, 255, 74, 0.45); color: var(--signal); }
+.hud-figure.is-blocked, .hud-figure.is-waiting { border-color: rgba(255, 190, 85, 0.45); color: var(--warn); }
+.hud-figure.is-failed { border-color: rgba(255, 105, 97, 0.5); color: var(--bad); }
+.hud-figure-avatar {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  overflow: hidden; background: rgba(246, 232, 210, 0.1); color: var(--paper);
+  font: 700 10px/1 var(--mono); flex: none;
+}
+.hud-figure-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Chronik: echte Events als Spielmomente ---------- */
+.game-chronicle { min-width: 0; }
+.chronicle-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 7px;
+  max-height: 350px; overflow: auto;
+}
+.chronicle-beat {
+  position: relative; display: grid; grid-template-columns: 8px 34px minmax(0, 1fr);
+  gap: 9px; align-items: start; padding: 8px 10px 8px 8px;
+  border-radius: 12px; border: 1px solid var(--hair2);
+  background: rgba(10, 7, 5, 0.32);
+}
+.chronicle-pin {
+  width: 8px; height: 8px; margin-top: 5px; border-radius: 50%;
+  background: var(--sky); box-shadow: 0 0 0 3px rgba(121, 204, 255, 0.12);
+}
+.chronicle-beat.tone-quest .chronicle-pin { background: var(--lavender); box-shadow: 0 0 0 3px rgba(199, 163, 255, 0.14); }
+.chronicle-beat.tone-active .chronicle-pin { background: var(--signal); box-shadow: 0 0 0 3px rgba(220, 255, 74, 0.16); }
+.chronicle-beat.tone-good .chronicle-pin { background: var(--mint); box-shadow: 0 0 0 3px rgba(110, 247, 200, 0.14); }
+.chronicle-beat.tone-warn .chronicle-pin { background: var(--warn); box-shadow: 0 0 0 3px rgba(255, 190, 85, 0.14); }
+.chronicle-beat.tone-bad .chronicle-pin { background: var(--bad); box-shadow: 0 0 0 3px rgba(255, 105, 97, 0.16); }
+.chronicle-beat.tone-loot .chronicle-pin { background: var(--peach); box-shadow: 0 0 0 3px rgba(255, 178, 135, 0.16); }
+.chronicle-beat.tone-skill .chronicle-pin, .chronicle-beat.tone-level .chronicle-pin { background: var(--sakura); box-shadow: 0 0 0 3px rgba(255, 162, 199, 0.16); }
+.chronicle-avatar {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  overflow: hidden; border: 1px solid var(--hair-strong); background: rgba(246, 232, 210, 0.08);
+  color: var(--paper); font: 700 13px/1 var(--mono);
+}
+.chronicle-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.chronicle-copy { display: grid; gap: 3px; min-width: 0; }
+.chronicle-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.chronicle-head strong { color: var(--paper); font-size: 12px; }
+.chronicle-title { color: var(--signal); font: 600 10.5px/1.3 var(--sans); }
+.chronicle-time { margin-left: auto; color: var(--faint); font: 500 9.5px/1.2 var(--mono); }
+.chronicle-text {
+  display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4;
+  overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.chronicle-raw {
+  display: block; color: var(--faint); font: 500 9.5px/1.3 var(--mono);
+  overflow-wrap: anywhere;
+}
+.chronicle-open {
+  justify-self: start; margin-top: 2px; padding: 3px 8px; border-radius: 999px;
+  border: 1px solid var(--hair); background: rgba(246, 232, 210, 0.04);
+  color: var(--dim); font: 600 9.5px/1.2 var(--sans); cursor: pointer;
+}
+.chronicle-open:hover { border-color: var(--signal); color: var(--signal); }
+
+@media (max-width: 1180px) {
+  .game-hud { grid-template-columns: minmax(0, 1fr); }
+  .game-hud .hud-track, .game-hud .hud-party { grid-column: 1; }
+  .game-hud .hud-party { justify-self: start; }
+}
+@media (max-width: 760px) {
+  .game-hud { grid-template-columns: 1fr; gap: 10px; padding: 10px 11px; }
+  .game-hud .hud-party { justify-self: start; }
+  .hud-track { gap: 4px; }
+  .hud-step { font-size: 8.5px; padding: 3px 6px; }
+  .chronicle-list { max-height: 280px; }
+  .chronicle-beat { grid-template-columns: 7px 28px minmax(0, 1fr); gap: 7px; }
+  .chronicle-avatar { width: 28px; height: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-hud, .chronicle-beat, .hud-figure, .work-toggle, .chronicle-open {
+    animation: none !important; transition: none !important;
+  }
+}

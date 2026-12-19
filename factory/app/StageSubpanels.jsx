@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { EventStream } from './EventStream.jsx'
 import { MissionHistory } from './MissionHistory.jsx'
+import { ChronicleFeed } from './ChronicleFeed.jsx'
 import { roleName } from './cast.mjs'
 import { stageFocusContext, stageOverview } from './client/stage-context.mjs'
+import { storyStateLabel } from './client/game-story.mjs'
 
 // Untermenues unter der Buehne: Kontext (Fokus oder echte Lage), Ereignisse
 // und Missionsverlauf. Jede Zeile stammt aus Snapshot/SSE; fehlende Verweise
 // bleiben ehrlich leer. Der aktive Knoten kommt aus dem Klick auf der Buehne.
 const TABS = Object.freeze([
+  Object.freeze({ id: 'chronik', label: 'Chronik' }),
   Object.freeze({ id: 'context', label: 'Kontext' }),
-  Object.freeze({ id: 'events', label: 'Ereignisse' }),
-  Object.freeze({ id: 'history', label: 'Verlauf' }),
+  Object.freeze({ id: 'events', label: 'Ereignisse', workOnly: true }),
+  Object.freeze({ id: 'history', label: 'Verlauf', workOnly: true }),
 ])
 
 function ContextRow({ label, value }) {
@@ -23,7 +26,7 @@ function ContextRow({ label, value }) {
   )
 }
 
-function FocusPanel({ focus, onClear }) {
+function FocusPanel({ focus, onClear, showWork }) {
   return (
     <div className="context-panel" data-testid="stage-context-focus" data-focus-node={focus.node.id}>
       <div className="context-focus-head">
@@ -34,10 +37,10 @@ function FocusPanel({ focus, onClear }) {
         <button type="button" className="context-close" onClick={onClear}>Auswahl loesen</button>
       </div>
       <div className="context-grid">
-        <ContextRow label="Knoten-ID" value={focus.node.id} />
-        <ContextRow label="Zustand" value={focus.node.state} />
-        <ContextRow label="Rolle" value={focus.node.role} />
-        {focus.job ? <ContextRow label="Job" value={`${focus.job.id} · ${focus.job.state}`} /> : null}
+        {showWork ? <ContextRow label="Knoten-ID" value={focus.node.id} /> : null}
+        <ContextRow label="Zustand" value={focus.node.state ? storyStateLabel(focus.node.state) : null} />
+        {showWork ? <ContextRow label="Rolle" value={focus.node.role} /> : null}
+        {focus.job && showWork ? <ContextRow label="Job" value={`${focus.job.id} · ${focus.job.state}`} /> : null}
         {focus.job?.goal ? <ContextRow label="Auftrag" value={focus.job.goal} /> : null}
         {Number.isInteger(focus.job?.exit) ? <ContextRow label="Exit" value={focus.job.exit} /> : null}
         {focus.thread ? <ContextRow label="Thread" value={`${focus.thread.title || focus.thread.id} · ${focus.thread.messages} Nachricht(en)`} /> : null}
@@ -105,8 +108,13 @@ function OverviewPanel({ overview }) {
 export function StageSubpanels({
   events = [], lastSeq = 0, jobs = [], threads = [], missions = [], graph = null,
   retryHistory = [], activeThreadId = '', selectedNodeId = '', selectedRole = '', onClearNode,
+  showWork = false, onSelectRole,
 }) {
-  const [tab, setTab] = useState('context')
+  const [tab, setTab] = useState('chronik')
+  const visibleTabs = TABS.filter((entry) => showWork || !entry.workOnly)
+  useEffect(() => {
+    if (!visibleTabs.some((entry) => entry.id === tab)) setTab('chronik')
+  }, [showWork, tab])
   useEffect(() => {
     if (selectedNodeId || selectedRole) setTab('context')
   }, [selectedNodeId, selectedRole])
@@ -117,7 +125,7 @@ export function StageSubpanels({
     <section className="card stage-subpanels" aria-label="Buehnen-Kontext" data-testid="stage-subpanels">
       <div className="stage-subpanels-head">
         <div className="inspector-tabs" role="tablist" aria-label="Subpanels">
-          {TABS.map((entry) => (
+          {visibleTabs.map((entry) => (
             <button
               key={entry.id}
               type="button"
@@ -135,12 +143,17 @@ export function StageSubpanels({
           ))}
         </div>
         <span className="stage-subpanels-hint">
-          {tab === 'context' ? (focus ? 'Knoten im Fokus' : 'Lage aus echten Daten') : tab === 'events' ? 'Neueste zuerst' : 'Echte Versuche'}
+          {tab === 'chronik' ? 'Echte Ereignisse als Geschichte' : tab === 'context' ? (focus ? 'Knoten im Fokus' : 'Lage aus echten Daten') : tab === 'events' ? 'Neueste zuerst' : 'Echte Versuche'}
         </span>
       </div>
+      {tab === 'chronik' ? (
+        <div id="stage-panel-chronik" role="tabpanel" aria-labelledby="stage-tab-chronik" className="inspector-panel">
+          <ChronicleFeed events={events} jobs={jobs} threads={threads} missions={missions} showWork={showWork} onSelectRole={onSelectRole} />
+        </div>
+      ) : null}
       {tab === 'context' ? (
         <div id="stage-panel-context" role="tabpanel" aria-labelledby="stage-tab-context" className="inspector-panel">
-          {focus ? <FocusPanel focus={focus} onClear={() => onClearNode?.()} /> : <OverviewPanel overview={overview} />}
+          {focus ? <FocusPanel focus={focus} onClear={() => onClearNode?.()} showWork={showWork} /> : <OverviewPanel overview={overview} />}
         </div>
       ) : null}
       {tab === 'events' ? (

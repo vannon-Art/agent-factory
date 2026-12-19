@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GameStage } from './GameStage.jsx'
+import { GameHud } from './GameHud.jsx'
 import { StageDetail } from './StageDetail.jsx'
 import { StageSubpanels } from './StageSubpanels.jsx'
 import './stage-deck.css'
@@ -11,7 +12,7 @@ import './stage-deck.css'
 export function StageColumn({
   jobs = [], threads = [], missions = [], graph = null, activeThreadId = '',
   lastEvent = null, events = [], lastSeq = 0, workspaceId = 'default', figures = {},
-  selectedRole = '', selectedJobId = '', retryHistory = [],
+  selectedRole = '', selectedJobId = '', retryHistory = [], showWork = false,
   onSelectRole, onCloseRole, children,
 }) {
   const [selectedNodeId, setSelectedNodeId] = useState('')
@@ -31,13 +32,15 @@ export function StageColumn({
         lastEvent={lastEvent} events={events} lastSeq={lastSeq} workspaceId={workspaceId}
         selectedNodeId={selectedNodeId} onSelectNode={(node) => setSelectedNodeId(node?.id || '')}
         wide={wide} onToggleWide={() => setWide((prev) => !prev)}
-        onSelectRole={handleSelectRole}
+        onSelectRole={handleSelectRole} showWork={showWork}
       />
+      <GameHud missions={missions} jobs={jobs} threads={threads} onSelectRole={handleSelectRole} />
       {children}
       <StageSubpanels
         events={events} lastSeq={lastSeq} jobs={jobs} threads={threads} missions={missions}
         graph={graph} retryHistory={retryHistory} activeThreadId={activeThreadId}
         selectedNodeId={selectedNodeId} selectedRole={selectedRole} onClearNode={clearFocus}
+        showWork={showWork} onSelectRole={handleSelectRole}
       />
       {selectedRole ? (
         <StageDetail

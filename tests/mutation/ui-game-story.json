@@ -1,0 +1,39 @@
+{
+  "mutants": [
+    {
+      "id": "ui.game_story.chronicle_order_reversed",
+      "file": "factory/app/client/game-story.mjs",
+      "find": "for (const event of [...source].sort((a, b) => (Number(b?.seq) || 0) - (Number(a?.seq) || 0))) {",
+      "replace": "for (const event of [...source].sort((a, b) => (Number(a?.seq) || 0) - (Number(b?.seq) || 0))) {",
+      "scope": "ui/game-story.test.mjs"
+    },
+    {
+      "id": "ui.game_story.quest_focus_ignores_active",
+      "file": "factory/app/client/game-story.mjs",
+      "find": "  const mission = missionList.find((entry) => clean(entry.state) === 'active') || missionList[0] || null",
+      "replace": "  const mission = missionList[0] || null",
+      "scope": "ui/game-story.test.mjs"
+    },
+    {
+      "id": "ui.game_story.party_lists_finished_jobs",
+      "file": "factory/app/client/game-story.mjs",
+      "find": "    .filter((entry) => ['running', 'queued', 'waiting', 'blocked', 'failed', 'review'].includes(entry.state))",
+      "replace": "    .filter((entry) => ['complete', 'running', 'queued', 'waiting', 'blocked', 'failed', 'review'].includes(entry.state))",
+      "scope": "ui/game-story.test.mjs"
+    },
+    {
+      "id": "ui.game_story.state_label_queued_wrong",
+      "file": "factory/app/client/game-story.mjs",
+      "find": "  queued: 'wartet auf seinen Einsatz',",
+      "replace": "  queued: 'ist am Werk',",
+      "scope": "ui/game-story.test.mjs"
+    },
+    {
+      "id": "ui.game_story.stage_index_off_by_one",
+      "file": "factory/app/client/game-story.mjs",
+      "find": "    return `Etappe ${index + 1}/7${name ? ` · ${name}` : ''}`",
+      "replace": "    return `Etappe ${index}/7${name ? ` · ${name}` : ''}`",
+      "scope": "ui/game-story.test.mjs"
+    }
+  ]
+}

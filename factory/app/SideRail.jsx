@@ -3,13 +3,13 @@ import { figureImageFor, portraitForRole } from './assetMap.mjs'
 import './mobile.css'
 
 const TABS = [
-  { id: 'chat', label: 'Chat' },
-  { id: 'quests', label: 'Quests' },
+  { id: 'chat', label: 'Kommando' },
+  { id: 'quests', label: 'Auftraege' },
   { id: 'missions', label: 'Missionen' },
-  { id: 'hub', label: 'Hub' },
-  { id: 'figures', label: 'Figuren' },
+  { id: 'hub', label: 'Gilde' },
+  { id: 'figures', label: 'Gefaehrten' },
   { id: 'beute', label: 'Beute' },
-  { id: 'evolution', label: 'Evolution' },
+  { id: 'evolution', label: 'Werkstatt', workOnly: true },
 ]
 
 function latestStateFor(jobs, role) {
@@ -29,6 +29,7 @@ export function SideRail({
   threads = [],
   missions = [],
   jobs = [],
+  showWork = false,
 }) {
   const threadList = Array.isArray(threads) ? threads : []
   const missionList = Array.isArray(missions) ? missions : []
@@ -38,7 +39,7 @@ export function SideRail({
   return (
     <aside className="side-rail" aria-label="Navigation">
       <nav className="tabs rail-nav" role="tablist" aria-label="Ansichten">
-        {TABS.map((entry) => {
+        {TABS.filter((entry) => showWork || !entry.workOnly).map((entry) => {
           const active = tab === entry.id
           return (
             <button
@@ -80,7 +81,7 @@ export function SideRail({
 
       <section className="card rail-card rail-projects" aria-label="Projekte">
         <h2>Lage</h2>
-        <p className="rail-meta">Threads {threadList.length} · Missionen {missionList.length}{activeMissions > 0 ? ` (${activeMissions} aktiv)` : ''} · Quests {jobList.length}</p>
+        <p className="rail-meta">Gespraeche {threadList.length} · Missionen {missionList.length}{activeMissions > 0 ? ` (${activeMissions} unterwegs)` : ''} · Auftraege {jobList.length}</p>
       </section>
 
       <footer className="rail-credits">

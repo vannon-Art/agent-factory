@@ -17,6 +17,10 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/ChronicleFeed.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/EventStream.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
@@ -26,6 +30,10 @@
       "owner": "ui"
     },
     "factory/app/HubView.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/GameHud.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
@@ -119,6 +127,10 @@
     },
     "factory/app/deck.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/story.css": {
+      "reason": "Stylesheet fuer Spiel-HUD und Arbeit-zeigen-Schranke; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     "factory/app/stage-deck.css": {

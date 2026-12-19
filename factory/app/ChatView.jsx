@@ -6,6 +6,7 @@ import { chatJobOutcome, findJobForMessage, threadOutcomeBadge } from './client/
 import { messageJobReference } from './client/leitstand.mjs'
 import { ChatEffort } from './ChatEffort.jsx'
 import { ChatFollowUps } from './ChatFollowUps.jsx'
+import { storyStateLabel } from './client/game-story.mjs'
 import './chat-rail.css'
 
 // Chat-Spalte rechts: neue Threads starten bei der Orchestratorin (Shinon),
@@ -36,6 +37,7 @@ export function ChatView({
   onSendMessage,
   busy = false,
   feedback = null,
+  showWork = false,
 }) {
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
@@ -180,7 +182,7 @@ export function ChatView({
                 </span>
                 <div>
                   <h2>{activeThread.title || 'Ohne Titel'}</h2>
-                  <p className="role">{roleName(activeThread.role)} · {activeThread.role}</p>
+                  <p className="role">{roleName(activeThread.role)}{showWork ? ` · ${activeThread.role}` : ''}</p>
                 </div>
               </div>
               <span className="count">{messages.length} Nachricht{messages.length === 1 ? '' : 'en'}</span>
@@ -210,7 +212,7 @@ export function ChatView({
                       <div className="message-body">
                         <header className="message-head">
                           <strong>{messageAuthorLabel(message, roleName(messageRole))}</strong>
-                          <span className="message-role">{messageRole}</span>
+                          {showWork ? <span className="message-role">{messageRole}</span> : null}
                           {message.status === 'error' ? <span className="badge state-failed">Fehler</span> : null}
                         </header>
                         <p className="message-text">{message.text}</p>
@@ -223,13 +225,13 @@ export function ChatView({
                                 data-testid="message-job-open"
                                 onClick={() => onSelectRole(jobRef.role, jobRef.jobId)}
                               >
-                                {jobRef.label}
+                                {showWork ? jobRef.label : (jobRef.goal ? `Auftrag: ${jobRef.goal}` : 'Auftrag ansehen')}
                               </button>
                             ) : (
-                              <span>{jobRef.label}</span>
+                              <span>{showWork ? jobRef.label : (jobRef.goal ? `Auftrag: ${jobRef.goal}` : 'Auftrag ansehen')}</span>
                             )}
-                            {jobRef.role ? <span className="message-job-meta">Rolle {jobRef.role}</span> : null}
-                            {jobRef.status ? <span className={`badge state-${jobRef.status}`}>{jobRef.status}</span> : null}
+                            {showWork && jobRef.role ? <span className="message-job-meta">Rolle {jobRef.role}</span> : null}
+                            {jobRef.status ? <span className={`badge state-${jobRef.status}`}>{storyStateLabel(jobRef.status)}</span> : null}
                           </div>
                         ) : (
                           <p className="message-job is-empty" data-testid="message-job-none">{jobRef.label}</p>

@@ -18,6 +18,7 @@ import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
 import './chat.css'
+import './story.css'
 const TOKEN_KEY = 'factory.token'
 function readToken() {
   try {
@@ -33,6 +34,7 @@ export default function App() {
   const [state, setState] = useState(createUiState)
   const [hydrated, setHydrated] = useState(false)
   const [tab, setTab] = useState('chat')
+  const [showWork, setShowWork] = useState(false)
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [applying, setApplying] = useState('')
@@ -49,6 +51,7 @@ export default function App() {
   const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }
   const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
   const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }
+  function toggleWork() { const next = !showWork; setShowWork(next); if (!next && tab === 'evolution') setTab('chat') }
   const [workspaceId, setWorkspaceId] = useState('default')
   const stateRef = useRef(state)
   const snapshotGuard = useRef(null)
@@ -244,13 +247,13 @@ export default function App() {
   const importBusy = busy || missionBusy || chatBusy
 
   return (
-    <div className="app leitstand" data-view={tab}>
-      <TopBar counts={counts} connected={state.connected} lastSeq={state.lastSeq}
+    <div className="app leitstand" data-view={tab} data-work={showWork ? 'on' : 'off'}>
+      <TopBar counts={counts} connected={state.connected} lastSeq={state.lastSeq} showWork={showWork} onToggleWork={toggleWork}
         workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
         workspaceAdmin={workspaceAdmin} busy={importBusy} />
       <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
       <div className="leitstand-grid">
-        <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} />
+        <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
         <main className="workbench" id="leitstand-pane">
           <aside className="chat-rail" aria-label="Chat">
             <ChatView threads={threads} activeThreadId={activeThreadId}
@@ -258,9 +261,9 @@ export default function App() {
               effort={state.effort} effortBusy={effortBusy} effortFeedback={effortFeedback}
               onEffortChange={handleEffortChange}
               onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
-              busy={chatBusy} feedback={chatFeedback} />
+              busy={chatBusy} feedback={chatFeedback} showWork={showWork} />
           </aside>
-          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={state.graph} activeThreadId={activeThreadId}
+          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={state.graph} activeThreadId={activeThreadId} showWork={showWork}
             lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} workspaceId={workspaceId}
             figures={state.figures} selectedRole={selectedRole} selectedJobId={selectedJobId} retryHistory={state.retryHistory}
             onSelectRole={selectRole} onCloseRole={() => { setSelectedRole(''); setSelectedJobId('') }}>
@@ -276,7 +279,7 @@ export default function App() {
                   <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
                     applyReady={state.applyReady} />
                 ) : null}
-                {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
+                {tab === 'evolution' && showWork ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
                 {tab === 'hub' ? <HubView api={api} workspaceId={workspaceId} figures={state.figures} loot={listLoot(state)} onOpenTab={selectTab} /> : null}
               </section>
             ) : null}

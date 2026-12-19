@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 109,
-    "cases": 1089,
-    "required": 1065,
-    "manifests": 50,
-    "mutants": 809,
-    "scopes": 79,
-    "productFiles": 146,
-    "productLines": 20112,
-    "toolFiles": 155,
-    "toolLines": 28256,
+    "testFiles": 110,
+    "cases": 1096,
+    "required": 1072,
+    "manifests": 51,
+    "mutants": 814,
+    "scopes": 80,
+    "productFiles": 150,
+    "productLines": 20668,
+    "toolFiles": 156,
+    "toolLines": 28430,
     "legacyFiles": 0,
-    "reachable": 103,
-    "exempt": 43
+    "reachable": 104,
+    "exempt": 46
   },
   "tests": [
     {
@@ -2773,6 +2773,30 @@
       "meta": null
     },
     {
+      "file": "ui/game-story.test.mjs",
+      "scope": "ui/game-story.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.game_story.beat_skips_internal_and_unknown",
+        "ui.game_story.chronicle_sorted_deduped_limited",
+        "ui.game_story.party_presence_real",
+        "ui.game_story.quest_focus_mission_and_job",
+        "ui.game_story.story_beat_known_events",
+        "ui.game_story.story_labels_honest",
+        "ui.game_story.ui_progressive_disclosure_wiring"
+      ],
+      "cases": [
+        "ui.game_story.beat_skips_internal_and_unknown",
+        "ui.game_story.chronicle_sorted_deduped_limited",
+        "ui.game_story.party_presence_real",
+        "ui.game_story.quest_focus_mission_and_job",
+        "ui.game_story.story_beat_known_events",
+        "ui.game_story.story_labels_honest",
+        "ui.game_story.ui_progressive_disclosure_wiring"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/graph.test.mjs",
       "scope": "ui/graph.test.mjs",
       "tier": "fast",
@@ -3700,6 +3724,16 @@
       ]
     },
     {
+      "manifest": "ui-game-story.json",
+      "mutants": 5,
+      "scopes": [
+        "ui/game-story.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/game-story.mjs"
+      ]
+    },
+    {
       "manifest": "ui-graph.json",
       "mutants": 20,
       "scopes": [
@@ -4052,6 +4086,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/ChronicleFeed.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/EventStream.jsx",
       "reachable": false,
       "exempt": true,
@@ -4060,6 +4101,13 @@
     },
     {
       "file": "factory/app/EvolutionView.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/GameHud.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
@@ -4249,6 +4297,13 @@
     },
     {
       "file": "factory/app/client/game-feel.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/game-story.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -4483,6 +4538,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/story.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet fuer Spiel-HUD und Arbeit-zeigen-Schranke; visuelle Abnahme im Browser.",
       "owner": "ui"
     },
     {

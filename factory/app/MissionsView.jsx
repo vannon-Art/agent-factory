@@ -8,6 +8,7 @@ import {
 } from './client/missions.mjs'
 import { figureImageFor, portraitForRole, roomSrc } from './assetMap.mjs'
 import { roleName } from './cast.mjs'
+import { storyStageLabel, storyStateLabel } from './client/game-story.mjs'
 
 // Missionsbuehne: Startformular und visuelle Etappenbretter aus snapshot.missions.
 // Keine erfundenen XP, Prozente oder Zeitstempel; Job-Bezug kommt aus echten
@@ -115,7 +116,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
             const stateValue = typeof mission.state === 'string' && mission.state.trim()
               ? mission.state.trim()
               : 'unbekannt'
-            const stageLabel = missionStageLabel(mission)
+            const stageLabel = storyStageLabel(mission.stage, mission.stageIndex) || missionStageLabel(mission)
             const stageNow = Number.isInteger(mission.stageIndex) && mission.stageIndex >= 0 && mission.stageIndex <= 6
               ? mission.stageIndex + 1
               : 0
@@ -140,7 +141,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
                   >
                     <div className="mission-progress-fill" style={{ width: `${(stageNow / 7) * 100}%` }} />
                   </div>
-                  <span className="mission-progress-text">{stageLabel} · <code>{mission.id}</code></span>
+                  <span className="mission-progress-text">{stageNow > 0 ? `${stageNow}/7 · ` : ''}{STAGE_SHORT[mission.stage] || 'unbekannt'} <code>{mission.id}</code></span>
                 </div>
                 <div className="mission-jobs">
                   {refs.length === 0 ? (
@@ -153,7 +154,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
                           {image ? <img src={image} alt="" loading="lazy" /> : null}
                           <strong>{ref.role ? roleName(ref.role) : 'unbekannt'}</strong>
                           <code>{ref.id}</code>
-                          <span>{ref.state || 'unbekannt'}</span>
+                          <span>{ref.state ? storyStateLabel(ref.state) : 'unbekannt'}</span>
                         </span>
                       )
                     })
