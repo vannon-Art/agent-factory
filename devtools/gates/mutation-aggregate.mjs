@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // Aggregat ueber Mutations-Shards: kein Shard darf fehlen, doppelt sein oder
 // ueberleben. Die erwartete Menge kommt aus den Manifesten, nie aus einer
-// hartkodierten Zahl.
+// hartkodierten Zahl. Fehlerzeilen tragen Datei, Zeile und Fehlercode.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readManifests } from './mutation-gate.mjs'
+import { formatFailure, sourceFailure } from './failure-format.mjs'
 
 export const AGGREGATE_SCHEMA = 'factory.mutation-aggregate.v1'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const SELF = 'devtools/gates/mutation-aggregate.mjs'
 
 export function aggregateReports(root, reports, { shards = null } = {}) {
   const errors = []
@@ -83,6 +85,7 @@ const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.
 if (isMain) {
   const parsed = parseArgs(process.argv)
   if (parsed.error) {
+    console.error(`FAIL  ${formatFailure(sourceFailure('E_AGG_USAGE', SELF, 'function parseArgs', parsed.error))}`)
     console.error(`MUTATION AGGREGATE fail — ${parsed.error}`)
     process.exit(2)
   }
@@ -90,7 +93,9 @@ if (isMain) {
   const result = aggregateReports(ROOT, loaded.reports, { shards: parsed.shards })
   const unique = [...new Set([...loaded.errors, ...result.errors])]
   if (unique.length > 0) {
-    for (const error of unique) console.error(`FAIL  ${error}`)
+    for (const error of unique) {
+      console.error(`FAIL  ${formatFailure(sourceFailure('E_AGG_GAP', SELF, 'function aggregateReports', error))}`)
+    }
     console.error(`MUTATION AGGREGATE fail — ${result.killed}/${result.expected} getoetet, ${unique.length} Problem(e).`)
     process.exit(1)
   }

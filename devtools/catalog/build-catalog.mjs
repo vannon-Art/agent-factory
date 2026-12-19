@@ -2,6 +2,7 @@
 // Mutationsmanifeste, Tier-Schema und statischem Importgraphen. Keine Handzahlen.
 import fs from 'node:fs'
 import path from 'node:path'
+import { collect as collectLoc } from '../gates/loc-cap.mjs'
 
 export const CATALOG_SCHEMA = 'factory.test-catalog.v1'
 const PRODUCT_EXT = new Set(['.mjs', '.js', '.jsx', '.css'])
@@ -172,8 +173,30 @@ export function validateCatalog({ testFiles, tiers, manifests, products, reachab
   return errors
 }
 
+function legacyCount(root) {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'devtools', 'legacy-loc.json'), 'utf8'))
+    return data && typeof data === 'object' && !Array.isArray(data) ? Object.keys(data).length : 0
+  } catch {
+    return 0
+  }
+}
+
+function locSummary(root, products) {
+  const files = collectLoc(root)
+  let productLines = 0
+  let toolFiles = 0
+  let toolLines = 0
+  for (const [rel, lines] of Object.entries(files)) {
+    if (rel.startsWith('factory/')) productLines += lines
+    else if (rel.startsWith('devtools/') || rel.startsWith('tests/')) { toolFiles += 1; toolLines += lines }
+  }
+  return { productLines, toolFiles, toolLines, legacyFiles: legacyCount(root) }
+}
+
 export function buildCatalog({ root, list, tierInfo, exemptions, manifests }) {
   const products = productFiles(root)
+  const loc = locSummary(root, products)
   const files = Array.isArray(list?.files) ? list.files : []
   const testFiles = files.map((entry) => entry.file).sort()
   const reachable = computeReachability(root, testFiles, products)
@@ -206,6 +229,10 @@ export function buildCatalog({ root, list, tierInfo, exemptions, manifests }) {
       mutants: sortedManifests.reduce((sum, item) => sum + item.mutants, 0),
       scopes: new Set(sortedManifests.flatMap((item) => item.scopes)).size,
       productFiles: products.length,
+      productLines: loc.productLines,
+      toolFiles: loc.toolFiles,
+      toolLines: loc.toolLines,
+      legacyFiles: loc.legacyFiles,
       reachable: reachable.length,
       exempt: Object.keys(exemptions.entries).length,
     },

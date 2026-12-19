@@ -13,7 +13,8 @@ export function renderMarker(catalog) {
     `- Faelle: ${t.cases}, Pflichtfaelle: ${t.required}`,
     `- Mutation: ${t.manifests} Manifeste, ${t.mutants} Mutanten, ${t.scopes} Scopes`,
     `- Produktdateien: ${t.productFiles}, erreichbar: ${t.reachable}, begruendet ausgenommen: ${t.exempt}`,
-    '- Details: docs/TESTKATALOG.md',
+    `- Umfang: ${t.productFiles} Produktdateien mit ${t.productLines} Zeilen; ${t.toolFiles} Werkzeug-/Testdateien mit ${t.toolLines} Zeilen; ${t.legacyFiles} Legacy-Ausnahmen`,
+    '- Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md',
     MARKER_END,
   ].join('\n')
 }
@@ -35,6 +36,7 @@ export function renderMarkdown(catalog) {
     `- Mutanten: ${t.mutants}`,
     `- Mutations-Scopes: ${t.scopes}`,
     `- Produktdateien: ${t.productFiles} (erreichbar: ${t.reachable}, ausgenommen: ${t.exempt})`,
+    `- Produktzeilen: ${t.productLines}; Werkzeug-/Testdateien: ${t.toolFiles} mit ${t.toolLines} Zeilen; Legacy-Ausnahmen: ${t.legacyFiles}`,
     '',
     '## Testdateien',
     '',

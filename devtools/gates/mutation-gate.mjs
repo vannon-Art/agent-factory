@@ -12,6 +12,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { parseShardArg, partitionMutants, toLf } from './mutation-shard.mjs'
+import { formatFailure, sourceFailure } from './failure-format.mjs'
 
 export { parseShardArg, partitionMutants } from './mutation-shard.mjs'
 
@@ -20,6 +21,8 @@ const SKIP_ANY = new Set(['.git', 'node_modules', '.freebuff', 'artifacts', '.en
 const SKIP_IN_FACTORY = new Set(['ui', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets'])
 const RUN_TIMEOUT_MS = 120000
 const REPORT_SCHEMA = 'factory.mutation-report.v1'
+const SELF = 'devtools/gates/mutation-gate.mjs'
+const failLine = (code, anchor, message) => `FAIL  ${formatFailure(sourceFailure(code, SELF, anchor, message))}`
 
 function isSafeRelative(rel) {
   if (typeof rel !== 'string' || !rel || path.isAbsolute(rel)) return false
@@ -114,7 +117,7 @@ function failureCount(report) {
 }
 
 function runScope(root, scope) {
-  return spawnSync(process.execPath, ['tests/run.mjs', '--scope', scope, '--json'], {
+  return spawnSync(process.execPath, ['tests/run.mjs', '--scope', scope, '--json', '--no-cache'], {
     cwd: root,
     encoding: 'utf8',
     timeout: RUN_TIMEOUT_MS,
@@ -197,11 +200,11 @@ export function runGate(root, { only = '', shard = null } = {}) {
     for (const mutant of mutants) {
       const problem = validate(mutant, tmp)
       if (problem) {
-        results.push({ id: mutant.id || '(ohne id)', manifest: mutant.manifest, status: 'invalid', reason: problem })
+        results.push({ id: mutant.id || '(ohne id)', manifest: mutant.manifest, file: mutant.file || '', status: 'invalid', reason: problem })
         continue
       }
       const outcome = applyMutant(mutant, tmp)
-      results.push({ id: mutant.id, manifest: mutant.manifest, scope: mutant.scope, ...outcome })
+      results.push({ id: mutant.id, manifest: mutant.manifest, file: mutant.file, scope: mutant.scope, ...outcome })
     }
     const killed = results.filter((r) => r.status === 'killed').length
     return { ok: results.every((r) => r.status === 'killed'), results, total: results.length, killed }
@@ -331,11 +334,13 @@ if (isMain) {
   }
   const reportArg = parseReportArg(argv)
   if (reportArg.error) {
+    console.error(failLine('E_MUT_USAGE', 'function parseReportArg', reportArg.error))
     console.error(`MUTATION GATE fail — ${reportArg.error}`)
     process.exit(1)
   }
   const shardArg = parseShardArg(argv)
   if (shardArg.error) {
+    console.error(failLine('E_MUT_USAGE', 'function parseShardArg', shardArg.error))
     console.error(`MUTATION GATE fail — ${shardArg.error}`)
     process.exit(2)
   }
@@ -347,18 +352,24 @@ if (isMain) {
       const target = writeReport(reportArg.path, buildReport(result, { now: new Date(), argv }))
       console.log(`Report gespeichert: ${target}`)
     } catch (error) {
+      console.error(failLine('E_MUT_REPORT', 'function writeReport', `Report nicht schreibbar: ${error.message}`))
       console.error(`MUTATION GATE fail — Report nicht schreibbar: ${error.message}`)
       process.exit(1)
     }
   }
   if (result.fatal) {
+    console.error(failLine('E_MUT_FATAL', 'export function runGate', result.fatal))
     console.error(`MUTATION GATE fail — ${result.fatal}`)
     writeRequestedReport()
     process.exit(1)
   }
+  const statusCode = { survived: 'E_MUT_SURVIVED', invalid: 'E_MUT_INVALID', error: 'E_MUT_ERROR' }
   for (const r of result.results) {
     if (r.status === 'killed') console.log(`PASS  mutant ${r.id} — getoetet (${r.reason})`)
-    else console.error(`FAIL  mutant ${r.id} — ${r.status}: ${r.reason} [${r.manifest}]`)
+    else {
+      const code = statusCode[r.status] || 'E_MUT_ERROR'
+      console.error(`FAIL  ${formatFailure({ code, file: r.file || SELF, line: 1, message: `mutant ${r.id} — ${r.status}: ${r.reason} [${r.manifest}]` })}`)
+    }
   }
   writeRequestedReport()
   if (!result.ok) {

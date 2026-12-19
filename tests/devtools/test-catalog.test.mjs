@@ -177,6 +177,7 @@ test('devtools.catalog.markers_and_drift', () => {
     fs.writeFileSync(path.join(root, 'devtools', 'test-coverage-exempt.json'), JSON.stringify({ exempt: {} }))
     fs.writeFileSync(path.join(root, 'AGENTS.md'), `# A\n\n${MARKER_START}\nalt\n${MARKER_END}\n`)
     fs.writeFileSync(path.join(root, 'docs', 'TESTGATE.md'), `# T\n\n${MARKER_START}\n${MARKER_END}\n`)
+    fs.writeFileSync(path.join(root, 'README.md'), `# R\n\nText.\n\n${MARKER_START}\n${MARKER_END}\n`)
     const list = {
       ok: true,
       files: [{ file: 'core/a.test.mjs', ok: true, errors: [], required: ['core.a'], caseIds: ['core.a'], meta: null }],
@@ -188,13 +189,22 @@ test('devtools.catalog.markers_and_drift', () => {
     eq(catalog.totals.cases, 1)
     eq(catalog.totals.mutants, 1)
     eq(catalog.totals.exempt, 0)
+    ok(catalog.totals.productLines > 0, 'Produktzeilen muessen gezaehlt werden')
+    ok(catalog.totals.toolFiles > 0, 'Werkzeugdateien muessen gezaehlt werden')
+    eq(catalog.totals.legacyFiles, 0)
     includes(first.files['docs/TESTKATALOG.md'], 'core/a.test.mjs')
     includes(first.files['AGENTS.md'], 'Testdateien: 1')
+    includes(first.files['README.md'], 'Testdateien: 1')
+    includes(first.files['README.md'], 'Text.')
     notOk(first.files['AGENTS.md'].includes('\nalt\n'))
-    // Marker fehlt -> Fehler statt stiller Doku.
+    // Marker fehlt -> Fehler statt stiller Doku (auch im README).
     fs.writeFileSync(path.join(root, 'AGENTS.md'), '# A ohne Marker\n')
     const broken = generate(root, { list })
-    includes(broken.errors.join('\n'), 'Marker')
+    includes(broken.errors.join('\n'), 'AGENTS.md: Marker')
+    fs.writeFileSync(path.join(root, 'AGENTS.md'), `# A\n\n${MARKER_START}\n${MARKER_END}\n`)
+    fs.writeFileSync(path.join(root, 'README.md'), '# R ohne Marker\n')
+    const brokenReadme = generate(root, { list })
+    includes(brokenReadme.errors.join('\n'), 'README.md: Marker')
     // Marker-Ersetzung ist rein und bytegleich bei erneutem Lauf.
     const marker = renderMarker(catalog)
     const doc = `x\n${MARKER_START}\n${MARKER_END}\ny\n`

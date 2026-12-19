@@ -90,7 +90,7 @@ test('devtools.ci.no_bypass', () => {
 
 test('devtools.ci.full_steps', () => {
   const ci = read('.github/workflows/ci.yml')
-  for (const step of ['npm ci', 'npm test', 'npm run gate:migration', 'npm run gate:loc', 'npm run gate:mutation', 'npm run build:ui']) {
+  for (const step of ['npm ci', 'npm test', 'npm run gate:migration', 'npm run gate:loc', 'npm run gate:errors', 'npm run gate:mutation', 'npm run build:ui']) {
     includes(ci, step)
   }
 })
@@ -108,6 +108,16 @@ test('devtools.ci.catalog_and_parity', () => {
   notOk(Object.keys(pkg.scripts).some((key) => key.startsWith('e2e')), 'keine e2e-Skripte in package.json')
   notOk(Boolean(pkg.devDependencies?.['@playwright/test']), 'Playwright-Abhaengigkeit entfernt')
   notOk(fs.existsSync(path.join(ROOT, 'devtools', 'e2e')), 'devtools/e2e darf nicht zurueckkehren')
+  includes(pkg.scripts.gate, 'test:fast')
+  notOk(pkg.scripts.gate.includes('mutation'), 'schnelles Gate enthaelt kein Mutations-Gate')
+  includes(pkg.scripts['gate:full'], 'npm test')
+  includes(pkg.scripts['gate:full'], 'gate:errors')
+  includes(pkg.scripts['gate:full'], 'gate:mutation')
+  includes(pkg.scripts['docs:write'], 'catalog-gate.mjs --write')
+  includes(pkg.scripts['docs:write'], 'error-index.mjs --write')
+  includes(ci, 'test-cache-${{ matrix.os }}')
+  includes(ci, 'merge-test-cache.mjs')
+  includes(ci, 'contents: write')
 })
 
 test('devtools.ci.watcher_issues', () => {

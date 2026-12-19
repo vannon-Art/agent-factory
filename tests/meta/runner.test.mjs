@@ -43,6 +43,7 @@ export const required = [
   'meta.runner.timeout_equals_nonpositive_exit2',
   'meta.runner.timeout_equals_valid',
   'meta.runner.empty_equals_values_exit2',
+  'meta.runner.structured_failure_line',
 ]
 
 test('meta.runner.pass_exit0', () => {
@@ -55,7 +56,7 @@ test('meta.runner.pass_exit0', () => {
 test('meta.runner.assertion_fail_exit1', () => {
   const result = run(['--tests-dir', fixture('fail')])
   eq(result.code, 1, output(result))
-  includes(result.out, 'FAIL  meta.fx.fail_assert')
+  includes(result.out, 'E_TEST_ASSERT meta.fx.fail_assert')
   includes(result.out, 'GATE fail')
 })
 
@@ -143,7 +144,7 @@ test('meta.runner.human_lists_pass_and_fail', () => {
   const result = run(['--tests-dir', fixture('mixed')])
   eq(result.code, 1, output(result))
   includes(result.out, 'PASS  meta.fx.mixed_pass')
-  includes(result.out, 'FAIL  meta.fx.mixed_fail — absichtlich kaputt')
+  includes(result.out, 'E_TEST_ASSERT meta.fx.mixed_fail — absichtlich kaputt')
   includes(result.out, '2 Dateien')
   includes(result.out, 'GATE fail')
 })
@@ -166,7 +167,7 @@ test('meta.runner.cross_file_duplicate_exit1', () => {
 test('meta.runner.dynamic_registration_fails', () => {
   const result = run(['--tests-dir', fixture('dynamic')])
   eq(result.code, 1, output(result))
-  includes(result.out, 'FAIL  meta.fx.dynamic_outer')
+  includes(result.out, 'E_TEST_ASSERT meta.fx.dynamic_outer')
   includes(result.out, 'gesperrt')
   includes(result.out, 'GATE fail')
 })
@@ -216,6 +217,18 @@ test('meta.runner.timeout_equals_valid', () => {
   includes(result.out, 'PASS  meta.fx.pass_add')
   includes(result.out, 'GATE gruen')
   notOk(output(result).includes('ungueltig'), 'gueltiger Timeout darf nicht als ungueltig gemeldet werden')
+})
+
+test('meta.runner.structured_failure_line', () => {
+  const fail = run(['--tests-dir', fixture('fail')])
+  eq(fail.code, 1, output(fail))
+  ok(/tests\/meta\/fixtures\/fail\/assert\.test\.mjs:5 E_TEST_ASSERT meta\.fx\.fail_assert/.test(fail.out), fail.out)
+  const broken = run(['--tests-dir', fixture('import-error')])
+  eq(broken.code, 1, output(broken))
+  ok(/broken\.test\.mjs:1 E_TEST_FILE Importfehler/.test(broken.out), broken.out)
+  const usage = run(['--tests-dir', fixture('pass'), '--unbekannt'])
+  eq(usage.code, 2, output(usage))
+  ok(/tests\/run\.mjs:\d+ E_TEST_USAGE unbekannte Option: --unbekannt/.test(usage.err), usage.err)
 })
 
 test('meta.runner.empty_equals_values_exit2', () => {

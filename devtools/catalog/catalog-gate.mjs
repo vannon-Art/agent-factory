@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Testkatalog-Gate: erzeugt Katalog, Maschinen-JSON und Doku-Marker aus dem
 // Baum und prueft Bytegleichheit. Handgepflegte Zahlen driften nicht mehr:
-// --write bringt alles auf Stand, --check macht jede Abweichung rot.
+// --write bringt alles auf Stand, --check macht jede Abweichung rot. Jede
+// Fehlerzeile nennt Datei, Zeile und Code aus dem Fehlerregister.
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -9,24 +10,27 @@ import { fileURLToPath } from 'node:url'
 import { readManifests } from '../gates/mutation-gate.mjs'
 import { buildCatalog, loadExemptions, loadTiers } from './build-catalog.mjs'
 import { renderMarker, renderMarkdown, replaceMarker } from './render.mjs'
+import { formatFailure, sourceFailure } from '../gates/failure-format.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-const OUTPUTS = ['docs/TESTKATALOG.md', 'docs/testkatalog.json', 'AGENTS.md', 'docs/TESTGATE.md']
+const SELF = 'devtools/catalog/catalog-gate.mjs'
+const OUTPUTS = ['docs/TESTKATALOG.md', 'docs/testkatalog.json', 'AGENTS.md', 'docs/TESTGATE.md', 'README.md']
+const MARKER_DOCS = ['AGENTS.md', 'docs/TESTGATE.md', 'README.md']
 
 function collectList(root) {
   const run = spawnSync(process.execPath, ['tests/run.mjs', '--list', '--json'], {
     cwd: root, encoding: 'utf8', timeout: 180000, maxBuffer: 16 * 1024 * 1024,
   })
-  if (run.error) return { ok: false, files: [], errors: [`Sammellauf nicht ausfuehrbar: ${run.error.message}`] }
+  if (run.error) return { ok: false, files: [], errors: [`Sammellauf nicht ausfuehrbar: ${run.error.message}`], collectFailed: true }
   let parsed
   try {
     parsed = JSON.parse(String(run.stdout || '').trim())
   } catch {
-    return { ok: false, files: [], errors: [`Sammellauf liefert kein JSON (Exit ${run.status})`] }
+    return { ok: false, files: [], errors: [`Sammellauf liefert kein JSON (Exit ${run.status})`], collectFailed: true }
   }
   if (run.status !== 0 || parsed.ok !== true) {
     const errors = Array.isArray(parsed.errors) ? parsed.errors.map(String) : []
-    return { ...parsed, ok: false, errors: errors.length ? errors : [`Sammellauf rot (Exit ${run.status})`] }
+    return { ...parsed, ok: false, errors: errors.length ? errors : [`Sammellauf rot (Exit ${run.status})`], collectFailed: true }
   }
   return parsed
 }
@@ -67,7 +71,7 @@ export function generate(root, { list = null } = {}) {
     'docs/TESTKATALOG.md': `${renderMarkdown(catalog)}\n`,
     'docs/testkatalog.json': `${JSON.stringify(catalog, null, 2)}\n`,
   }
-  for (const doc of ['AGENTS.md', 'docs/TESTGATE.md']) {
+  for (const doc of MARKER_DOCS) {
     const file = path.join(root, doc)
     if (!fs.existsSync(file)) { errors.push(`${doc} fehlt`); continue }
     // CRLF aus Windows-Checkouts vor dem Vergleich auf LF ziehen: dieselben Bytes
@@ -77,7 +81,7 @@ export function generate(root, { list = null } = {}) {
     if (replaced === null) errors.push(`${doc}: Marker ${'<!-- testkatalog:start -->'} fehlt`)
     else files[doc] = replaced
   }
-  return { catalog, errors, files }
+  return { catalog, errors, files, collectFailed: collected.collectFailed === true }
 }
 
 function parseArgs(argv) {
@@ -88,22 +92,37 @@ function parseArgs(argv) {
   return { mode: args[0].slice(2) }
 }
 
+function errorCode(error, collectFailed) {
+  if (collectFailed && error.includes('Sammellauf')) return 'E_CATALOG_COLLECT'
+  if (error.includes('Marker') || error.includes('Manifeste')) return 'E_CATALOG_DRIFT'
+  return 'E_CATALOG_INVALID'
+}
+
 const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href
 if (isMain) {
   const parsed = parseArgs(process.argv)
   if (parsed.error) {
-    console.error(`catalog-gate: ${parsed.error}`)
+    console.error(`FAIL  ${formatFailure(sourceFailure('E_CATALOG_USAGE', SELF, 'function parseArgs', parsed.error))}`)
+    console.error(`TESTKATALOG GATE fail — ${parsed.error}`)
     process.exit(2)
   }
   const result = generate(ROOT)
   if (result.errors.length > 0) {
-    for (const error of result.errors) console.error(`FAIL  ${error}`)
+    for (const error of result.errors) {
+      const code = errorCode(error, result.collectFailed)
+      console.error(`FAIL  ${formatFailure(sourceFailure(code, SELF, 'function generate', error))}`)
+    }
     console.error(`TESTKATALOG GATE fail — ${result.errors.length} Problem(e).`)
     process.exit(1)
   }
   if (parsed.mode === 'write') {
     for (const rel of OUTPUTS) {
       const target = path.join(ROOT, rel)
+      const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8').replace(/\r\n/g, '\n') : null
+      if (current === result.files[rel]) {
+        console.log(`unveraendert: ${rel}`)
+        continue
+      }
       fs.mkdirSync(path.dirname(target), { recursive: true })
       fs.writeFileSync(target, result.files[rel], 'utf8')
       console.log(`geschrieben: ${rel}`)
@@ -118,8 +137,10 @@ if (isMain) {
     if (current !== result.files[rel]) drifted.push(rel)
   }
   if (drifted.length > 0) {
-    for (const rel of drifted) console.error(`FAIL  veraltet: ${rel}`)
-    console.error('TESTKATALOG GATE fail — bitte node devtools/catalog/catalog-gate.mjs --write laufen lassen.')
+    for (const rel of drifted) {
+      console.error(`FAIL  ${formatFailure(sourceFailure('E_CATALOG_DRIFT', SELF, 'const drifted', `veraltet: ${rel}`))}`)
+    }
+    console.error('TESTKATALOG GATE fail — bitte npm run docs:write laufen lassen.')
     process.exit(1)
   }
   console.log(`TESTKATALOG GATE gruen — ${result.catalog.totals.testFiles} Dateien, ${result.catalog.totals.cases} Faelle, ${result.catalog.totals.mutants} Mutanten.`)

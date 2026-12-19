@@ -1,0 +1,95 @@
+{
+  "mutants": [
+    {
+      "id": "testline.format.line_fallback",
+      "file": "devtools/gates/failure-format.mjs",
+      "find": "const cleanLine = Number.isInteger(line) && line > 0 ? line : 1",
+      "replace": "const cleanLine = 1",
+      "scope": "devtools/failure-index.test.mjs"
+    },
+    {
+      "id": "testline.index.unknown_silent",
+      "file": "devtools/gates/error-index.mjs",
+      "find": "if (!registered.has(code)) errors.push(",
+      "replace": "if (false) errors.push(",
+      "scope": "devtools/failure-index.test.mjs"
+    },
+    {
+      "id": "testline.index.unused_silent",
+      "file": "devtools/gates/error-index.mjs",
+      "find": "if (!found.has(code)) errors.push(",
+      "replace": "if (false) errors.push(",
+      "scope": "devtools/failure-index.test.mjs"
+    },
+    {
+      "id": "testline.affected.reverse_direction",
+      "file": "devtools/tools/affected-tests.mjs",
+      "find": "reverse.get(target).add(node)",
+      "replace": "reverse.get(target).add(target)",
+      "scope": "devtools/affected-tests.test.mjs"
+    },
+    {
+      "id": "testline.affected.docs_not_skipped",
+      "file": "devtools/tools/affected-tests.mjs",
+      "find": "if (changes.every((rel) => DOC.some((pattern) => pattern.test(rel)))) {",
+      "replace": "if (false) {",
+      "scope": "devtools/affected-tests.test.mjs"
+    },
+    {
+      "id": "testline.cache.hit_ignored",
+      "file": "tests/run.mjs",
+      "find": "if (hit && hit.fingerprint === fingerprint && hit.result && hit.result.ok === true) {",
+      "replace": "if (false) {",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.failure_cached",
+      "file": "tests/run.mjs",
+      "find": "if (item.ok) {",
+      "replace": "if (true) {",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.fingerprint_ignored",
+      "file": "tests/run.mjs",
+      "find": "hit.fingerprint === fingerprint && ",
+      "replace": "",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.no_cache_ignored",
+      "file": "tests/run.mjs",
+      "find": "const useCache = options.cache && !options.list",
+      "replace": "const useCache = !options.list",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.data_ignored",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "for (const target of dataTargets(match[1], abs, root, testsDir)) {",
+      "replace": "for (const target of []) {",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.import_ignored",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "if (target && !seen.has(target)) queue.push(target)",
+      "replace": "if (false && target && !seen.has(target)) queue.push(target)",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.cache_dir_not_skipped",
+      "file": "tests/helpers/test-cache.mjs",
+      "find": "|| path.basename(candidate) === '.cache' || inside(cacheDir, candidate)",
+      "replace": "",
+      "scope": "devtools/test-cache.test.mjs"
+    },
+    {
+      "id": "testline.cache.merge_drops",
+      "file": "devtools/tools/merge-test-cache.mjs",
+      "find": "if (!entries[key] || (matches && !owned.has(key)) || (!owned.has(key) && !matches)) {",
+      "replace": "if (false) {",
+      "scope": "devtools/test-cache.test.mjs"
+    }
+  ]
+}

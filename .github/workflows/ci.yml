@@ -38,14 +38,57 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Tests mit Pflichtfaellen
         run: npm test
+      - name: Test-Cache hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-cache-${{ matrix.os }}
+          path: tests/.cache
+          if-no-files-found: ignore
       - name: Migrationsregister
         run: npm run gate:migration
       - name: LOC-Cap
         run: npm run gate:loc
       - name: Testkatalog
         run: npm run gate:catalog
+      - name: Fehlerindex
+        run: npm run gate:errors
       - name: UI bauen
         run: npm run build:ui
+
+  cache:
+    name: Test-Cache aktualisieren
+    needs: quick
+    if: github.event_name == 'push' && github.ref == 'refs/heads/sammel'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sammel
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-cache-*
+          path: cache-parts
+      - name: Cache zusammenfuehren
+        run: node devtools/tools/merge-test-cache.mjs --out tests/.cache/test-cache.json cache-parts/*/test-cache.json
+      - name: Cache committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/.cache/test-cache.json
+          if git diff --cached --quiet; then
+            echo "Cache unveraendert"
+            exit 0
+          fi
+          git commit -m "Der Workflow frischt den Test-Cache fuer alle Workspaces auf." -m "[skip ci]"
+          git pull --rebase origin sammel
+          git push origin HEAD:sammel
 
   mutation:
     name: Mutation Shard ${{ matrix.shard }}/8

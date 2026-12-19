@@ -1,18 +1,25 @@
 #!/usr/bin/env node
 // Neuer Test-Runner: jede Testdatei laeuft isoliert, Pflichtfaelle sind
 // Pflicht, und ein Lauf ohne Testdateien ist rot. Kein Skip, kein stiller
-// gruener Exit.
+// gruener Exit. Jede Fehlerzeile nennt Datei, Zeile und Fehlercode aus
+// devtools/gates/failure-format.mjs; niemand fragt Fehler per Exit-Code ab.
 //
 //   node tests/run.mjs [--scope <name>]... [--json] [--timeout <ms>] [--tests-dir <dir>]
-//     [--list] [--tier fast|hard|all]
+//     [--list] [--tier fast|hard|all] [--no-cache] [--cache-file <datei>]
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { formatFailure, locationFromStack, sourceFailure } from '../devtools/gates/failure-format.mjs'
+import { buildSalt, cacheKey, fingerprintFor, loadCache, saveCache } from './helpers/test-cache.mjs'
 
 const SENTINEL = '__FACTORY_TEST_RESULT__'
+const SELF = 'tests/run.mjs'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const SELF_ABS = path.join(ROOT, 'tests', 'run.mjs')
 const RUN_FILE = path.join(ROOT, 'tests/helpers/run-file.mjs')
+
+const failureLine = (code, file, line, message) => `FAIL  ${formatFailure({ code, file, line, message })}`
 
 function parseTimeout(value) {
   const ms = Number(value)
@@ -31,12 +38,23 @@ function parseTier(value) {
 }
 
 function parseArgs(argv) {
-  const options = { scopes: [], json: false, timeoutMs: 30000, testsDir: path.join(ROOT, 'tests'), list: false, tier: 'all' }
+  const options = {
+    scopes: [], json: false, timeoutMs: 30000, testsDir: path.join(ROOT, 'tests'), list: false, tier: 'all',
+    cache: true, cacheFile: process.env.FACTORY_TEST_CACHE_FILE || null,
+  }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--json') options.json = true
     else if (arg === '--list') options.list = true
-    else if (arg === '--scope' || arg === '--tests-dir' || arg === '--timeout' || arg === '--tier') {
+    else if (arg === '--no-cache') options.cache = false
+    else if (arg === '--cache-file') {
+      const value = argv[index + 1]
+      if (!value) throw new Error('--cache-file braucht einen Wert')
+      options.cacheFile = path.resolve(value)
+      index += 1
+    } else if (arg.startsWith('--cache-file=')) {
+      options.cacheFile = path.resolve(requiredEqualsValue('--cache-file', arg.slice('--cache-file='.length)))
+    } else if (arg === '--scope' || arg === '--tests-dir' || arg === '--timeout' || arg === '--tier') {
       const value = argv[index + 1]
       if (!value) throw new Error(`${arg} braucht einen Wert`)
       index += 1
@@ -103,7 +121,13 @@ function inScope(rel, scope) {
   return rel === clean || rel.startsWith(`${clean}/`) || rel.startsWith(`${clean}.`)
 }
 
+function displayPath(abs) {
+  const rel = path.relative(ROOT, abs).split(path.sep).join('/')
+  return rel.startsWith('..') ? abs.split(path.sep).join('/') : rel
+}
+
 function runFile(entry, options, { list = false } = {}) {
+  const shown = displayPath(entry.abs)
   return new Promise((resolve) => {
     const args = list ? [RUN_FILE, '--list', entry.abs] : [RUN_FILE, entry.abs]
     const child = spawn(process.execPath, args, {
@@ -121,32 +145,38 @@ function runFile(entry, options, { list = false } = {}) {
     child.stderr.on('data', (chunk) => { stderr += chunk })
     child.on('error', (error) => {
       clearTimeout(timer)
-      resolve({ file: entry.rel, ok: false, errors: [`Prozessfehler: ${error.message}`], cases: [] })
+      resolve({ file: entry.rel, displayFile: shown, ok: false, errors: [`Prozessfehler: ${error.message}`], cases: [] })
     })
     child.on('close', (code, signal) => {
       clearTimeout(timer)
       if (timedOut) {
-        resolve({ file: entry.rel, ok: false, errors: [`Timeout nach ${options.timeoutMs}ms`], cases: [] })
+        resolve({ file: entry.rel, displayFile: shown, ok: false, errors: [`Timeout nach ${options.timeoutMs}ms`], cases: [] })
         return
       }
       const line = stdout.split('\n').reverse().find((text) => text.startsWith(SENTINEL))
       if (!line) {
         const detail = (stderr || stdout).trim().split('\n').slice(-3).join(' | ').slice(0, 300)
-        resolve({ file: entry.rel, ok: false, errors: [`kein Ergebnis (exit=${code}, signal=${signal}): ${detail}`], cases: [] })
+        resolve({ file: entry.rel, displayFile: shown, ok: false, errors: [`kein Ergebnis (exit=${code}, signal=${signal}): ${detail}`], cases: [] })
         return
       }
       let parsed
       try {
         parsed = JSON.parse(line.slice(SENTINEL.length))
       } catch (error) {
-        resolve({ file: entry.rel, ok: false, errors: [`Ergebnis unlesbar: ${error.message}`], cases: [] })
+        resolve({ file: entry.rel, displayFile: shown, ok: false, errors: [`Ergebnis unlesbar: ${error.message}`], cases: [] })
         return
       }
+      const cases = (Array.isArray(parsed.cases) ? parsed.cases : []).map((item) => {
+        if (!item || item.ok) return item
+        const lineNumber = locationFromStack(item.stack, entry.abs, ROOT).line || 1
+        return { ...item, file: shown, line: lineNumber, code: 'E_TEST_ASSERT' }
+      })
       resolve({
         file: entry.rel,
+        displayFile: shown,
         ok: Boolean(parsed.ok) && code === 0,
         errors: Array.isArray(parsed.errors) ? parsed.errors : [],
-        cases: Array.isArray(parsed.cases) ? parsed.cases : [],
+        cases,
         ...(Array.isArray(parsed.caseIds) ? {
           required: Array.isArray(parsed.required) ? parsed.required : [],
           caseIds: parsed.caseIds,
@@ -183,26 +213,34 @@ function summarize(files) {
   }
   const duplicates = crossFileDuplicates(files)
   const ok = files.length > 0 && files.every((file) => file.ok && file.errors.length === 0) && duplicates.length === 0
-  return { ok, files, totals, duplicates }
+  const cached = files.filter((file) => file.cached === true).length
+  return { ok, files, totals, duplicates, cached }
 }
 
 function printHuman(summary) {
   for (const file of summary.files) {
-    if (file.errors.length > 0) {
-      console.log(`FAIL  ${file.file} — ${file.errors.join('; ')}`)
+    const shown = file.displayFile || file.file
+    for (const error of file.errors) {
+      console.log(failureLine('E_TEST_FILE', shown, 1, error))
     }
     for (const entry of file.cases) {
       if (entry.ok) console.log(`PASS  ${entry.id}`)
-      else console.log(`FAIL  ${entry.id} — ${entry.error}`)
+      else console.log(failureLine(entry.code || 'E_TEST_ASSERT', entry.file || shown, entry.line || 1, `${entry.id} — ${entry.error}`))
     }
   }
   if (summary.duplicates?.length) {
-    console.log(`FAIL  doppelte Fall-ID ueber Dateien: ${summary.duplicates.join(', ')}`)
+    console.log(failureLine('E_TEST_FILE', ...sourceObject('E_TEST_FILE', 'function crossFileDuplicates', `doppelte Fall-ID ueber Dateien: ${summary.duplicates.join(', ')}`)))
   }
   const { files, cases, passed, failed } = summary.totals
   console.log(`tests: ${files} Dateien, ${cases} Faelle, ${passed} bestanden, ${failed} gescheitert`)
+  if (summary.cached > 0) console.log(`cache: ${summary.cached} Datei(en) aus Cache, ${files - summary.cached} ausgefuehrt`)
   if (summary.ok) console.log('GATE gruen')
   else console.log('GATE fail: mindestens eine Datei oder Pflichtpruefung ist rot')
+}
+
+function sourceObject(code, anchor, message) {
+  const failure = sourceFailure(code, SELF, anchor, message)
+  return [failure.file, failure.line, message]
 }
 
 async function main() {
@@ -210,7 +248,8 @@ async function main() {
   try {
     options = parseArgs(process.argv.slice(2))
   } catch (error) {
-    console.error(`tests/run.mjs: ${error.message}`)
+    const line = locationFromStack(error?.stack, SELF_ABS, ROOT).line || 1
+    console.error(failureLine('E_TEST_USAGE', SELF, line, error.message))
     process.exitCode = 2
     return
   }
@@ -218,7 +257,10 @@ async function main() {
     const failure = summarize([])
     failure.errors = [`Testverzeichnis fehlt: ${options.testsDir}`]
     if (options.json) console.log(JSON.stringify(failure, null, 2))
-    else console.log(`FAIL  ${failure.errors[0]}\nGATE fail: keine Testdateien`)
+    else {
+      console.log(failureLine('E_TEST_DIR', ...sourceObject('E_TEST_DIR', 'function main', failure.errors[0])))
+      console.log('GATE fail: keine Testdateien')
+    }
     process.exitCode = 1
     return
   }
@@ -232,7 +274,10 @@ async function main() {
       const failure = summarize([])
       failure.errors = [`keine Testdateien gefunden fuer Scope: ${missingScopes.join(', ')}`]
       if (options.json) console.log(JSON.stringify(failure, null, 2))
-      else console.log(`FAIL  ${failure.errors[0]}\nGATE fail: keine Testdateien`)
+      else {
+        console.log(failureLine('E_TEST_NO_FILES', ...sourceObject('E_TEST_NO_FILES', 'const missingScopes', failure.errors[0])))
+        console.log('GATE fail: keine Testdateien')
+      }
       process.exitCode = 1
       return
     }
@@ -243,7 +288,10 @@ async function main() {
     const failure = summarize([])
     failure.errors = tiered.errors
     if (options.json) console.log(JSON.stringify(failure, null, 2))
-    else console.log(`FAIL  ${tiered.errors.join('; ')}\nGATE fail: Tier-Zuordnung unvollstaendig`)
+    else {
+      for (const error of tiered.errors) console.log(failureLine('E_TEST_TIER', ...sourceObject('E_TEST_TIER', 'function filterByTier', error)))
+      console.log('GATE fail: Tier-Zuordnung unvollstaendig')
+    }
     process.exitCode = 1
     return
   }
@@ -256,7 +304,10 @@ async function main() {
     const failure = summarize([])
     failure.errors = ['keine Testdateien gefunden']
     if (options.json) console.log(JSON.stringify(failure, null, 2))
-    else console.log('FAIL  keine Testdateien gefunden\nGATE fail: keine Testdateien')
+    else {
+      console.log(failureLine('E_TEST_NO_FILES', ...sourceObject('E_TEST_NO_FILES', 'entries.length === 0', failure.errors[0])))
+      console.log('GATE fail: keine Testdateien')
+    }
     process.exitCode = 1
     return
   }
@@ -280,14 +331,62 @@ async function main() {
     }
     if (options.json) console.log(JSON.stringify(summary, null, 2))
     else {
-      for (const item of listed) console.log(`${item.ok ? 'LIST' : 'FAIL'}  ${item.file} (${item.caseIds?.length || 0} Faelle)`)
+      for (const item of listed) {
+        if (!item.ok) for (const error of item.errors) console.log(failureLine('E_TEST_FILE', item.displayFile || item.file, 1, error))
+        else console.log(`LIST  ${item.file} (${item.caseIds?.length || 0} Faelle)`)
+      }
       console.log(`tests: ${summary.totals.files} Dateien, ${summary.totals.cases} Faelle`)
     }
     process.exitCode = summary.ok ? 0 : 1
     return
   }
+  // Der Repo-Cache gilt nur fuer den echten Testbaum; Fixture-Laeufe mit
+  // --tests-dir schreiben nur, wenn sie --cache-file explizit setzen.
+  const defaultTestsDir = path.join(ROOT, 'tests')
+  const cacheFile = options.cacheFile || path.join(defaultTestsDir, '.cache', 'test-cache.json')
+  const useCache = options.cache && !options.list && (options.cacheFile !== null || options.testsDir === defaultTestsDir)
+  const cache = useCache ? loadCache(cacheFile) : { schema: '', entries: {} }
+  const salt = useCache ? buildSalt(ROOT) : ''
+  const memo = new Map()
+  let cacheDirty = false
+  let pending = 0
+  const flush = () => {
+    if (useCache && cacheDirty) {
+      saveCache(cacheFile, cache)
+      cacheDirty = false
+      pending = 0
+    }
+  }
+  process.on('SIGINT', () => { flush(); process.exit(130) })
+  process.on('SIGTERM', () => { flush(); process.exit(143) })
   const files = []
-  for (const entry of entries) files.push(await runFile(entry, options))
+  for (const entry of entries) {
+    let item = null
+    let fingerprint = ''
+    const key = cacheKey(entry.abs, ROOT)
+    if (useCache) {
+      fingerprint = fingerprintFor({ entryAbs: entry.abs, root: ROOT, testsDir: options.testsDir, salt, memo })
+      const hit = cache.entries[key]
+      if (hit && hit.fingerprint === fingerprint && hit.result && hit.result.ok === true) {
+        item = { ...hit.result, cached: true }
+      }
+    }
+    if (!item) {
+      item = await runFile(entry, options)
+      if (useCache) {
+        if (item.ok) {
+          cache.entries[key] = { fingerprint, result: item }
+          cacheDirty = true
+        } else if (cache.entries[key]) {
+          delete cache.entries[key]
+          cacheDirty = true
+        }
+      }
+    }
+    files.push(item)
+    if (cacheDirty && ++pending >= 10) flush()
+  }
+  flush()
   const summary = summarize(files)
   if (options.json) console.log(JSON.stringify(summary, null, 2))
   else printHuman(summary)

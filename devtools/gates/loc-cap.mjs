@@ -8,6 +8,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { formatFailure, sourceFailure } from './failure-format.mjs'
 
 export const PRODUCT_MAX = 300
 export const TOOLING_MAX = 400
@@ -17,6 +18,8 @@ const EXT = new Set(['.mjs', '.js', '.jsx', '.css'])
 const SKIP_DIRS = new Set(['node_modules', '.git', 'ui-dist', 'data', 'state', 'secrets', 'workspaces', 'targets', '.freebuff'])
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const SELF = 'devtools/gates/loc-cap.mjs'
+const fail = (code, anchor, message) => `FAIL  ${formatFailure(sourceFailure(code, SELF, anchor, message))}`
 
 export function countLines(text) {
   if (!text) return 0
@@ -64,7 +67,7 @@ export function judgeFiles(files, legacy) {
   return violations
 }
 
-function collect(root) {
+export function collect(root) {
   const files = {}
   for (const dir of ['factory', 'devtools', 'tests']) {
     for (const rel of walk(path.join(root, dir), root)) {
@@ -91,7 +94,8 @@ function readLegacy(root) {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('kein Objekt')
     return data
   } catch (error) {
-    console.error(`LOC GATE fail — ${LEGACY_FILE} nicht lesbar: ${error.message}`)
+    console.error(fail('E_LOC_LEGACY', 'function readLegacy', `${LEGACY_FILE} nicht lesbar: ${error.message}`))
+    console.error('LOC GATE fail — Legacy-Liste unlesbar.')
     process.exit(2)
   }
 }
@@ -116,7 +120,7 @@ function cmdWrite(root, files, legacy) {
   }
   if (growth.length) {
     console.error('LOC GATE fail — --write verweigert Zuwachs:')
-    for (const line of growth) console.error(`  ${line}`)
+    for (const line of growth) console.error(fail('E_LOC_CAP', 'function cmdWrite', line))
     process.exit(1)
   }
   writeLegacy(root, candidates)
@@ -162,9 +166,13 @@ if (isMain) {
   const productFiles = Object.keys(files).filter((rel) => rel.startsWith('factory/')).length
   const toolFiles = Object.keys(files).filter((rel) => rel.startsWith('devtools/') || rel.startsWith('tests/')).length
   console.log(`INFO  loc.scope — ${productFiles} Produktdatei(en), ${toolFiles} Werkzeug-/Testdatei(en), ${Object.keys(legacy || {}).length} Legacy-Eintrag/Eintraege.`)
-  if (!legacy) violations.push(`${LEGACY_FILE} fehlt — Legacy-Liste mit --write einfrieren.`)
-  for (const v of violations) console.error(`FAIL  loc.cap — ${v}`)
-  if (violations.length) {
+  if (!legacy) console.error(fail('E_LOC_LEGACY', 'function readLegacy', `${LEGACY_FILE} fehlt — Legacy-Liste mit --write einfrieren.`))
+  for (const v of violations) {
+    const rel = v.split(':')[0]
+    const line = Number((v.slice(rel.length + 1).match(/^\s*(\d+)/) || [])[1] || 1)
+    console.error(`FAIL  ${formatFailure({ code: 'E_LOC_CAP', file: rel, line, message: v })}`)
+  }
+  if (violations.length || !legacy) {
     console.error(`LOC GATE fail — ${violations.length} Verletzung(en).`)
     process.exit(1)
   }

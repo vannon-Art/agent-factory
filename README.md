@@ -142,7 +142,18 @@ Weil ein Chat mit Rollenbeschreibung noch keine Runtime ist. Er vergisst, welche
 
 ### Und woher weiß ich, dass das stimmt?
 
-Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe und Dateien: Der [Testkatalog](docs/TESTKATALOG.md) nennt den automatisch erzeugten Stand (99 Testdateien, 1005 Fälle, 46 Manifeste mit 723 Mutanten, 36 begründete Ausnahmen); die schnelle Schleife `npm run test:fast` braucht rund 16 Sekunden. Die [Architektur](docs/ARCHITEKTUR.md) und das [Testgate](docs/TESTGATE.md) halten Pfade und Kommandos fest; der Discovery-Bericht bleibt datierter Schnappschuss. Der Migrationsanker über 1035 Originalpfade ist grün. Was offen ist, steht als P0/P1/P2 im [Backlog](docs/discovery/BACKLOG.md). „Fertig“ bleibt ein Status, der Beweis ist eine andere Datei.
+Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe und Dateien: Der [Testkatalog](docs/TESTKATALOG.md) nennt den automatisch erzeugten Stand, der [Fehlerindex](docs/FEHLERINDEX.md) führt jeden Fehlercode mit Datei und Zeile. Die schnelle Schleife beginnt mit `npm run test:changed`, lokal prüft `npm run gate` die schnelle Linie, vor dem Push fährt `npm run gate:full` alles. Der Test-Runner cached grüne Dateien in `tests/.cache/test-cache.json`: nach dem ersten Vollauf läuft nur, was sich an Inhalt, Importkette oder berührten Daten geändert hat; der CI-Workflow frischt den Cache für alle Workspaces auf. Die [Architektur](docs/ARCHITEKTUR.md) und das [Testgate](docs/TESTGATE.md) halten Pfade und Kommandos fest; der Discovery-Bericht bleibt datierter Schnappschuss. Der Migrationsanker über 1035 Originalpfade ist grün. Was offen ist, steht als P0/P1/P2 im [Backlog](docs/discovery/BACKLOG.md). „Fertig“ bleibt ein Status, der Beweis ist eine andere Datei.
+
+<!-- testkatalog:start -->
+Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
+
+- Testdateien: 102 (fast: 82, hard: 20)
+- Faelle: 1022, Pflichtfaelle: 998
+- Mutation: 47 Manifeste, 736 Mutanten, 68 Scopes
+- Produktdateien: 132, erreichbar: 96, begruendet ausgenommen: 36
+- Umfang: 132 Produktdateien mit 17680 Zeilen; 142 Werkzeug-/Testdateien mit 25692 Zeilen; 0 Legacy-Ausnahmen
+- Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
+<!-- testkatalog:end -->
 
 <p align="center"><img src="docs/banners/beweis.jpg" alt="Ein Roboter-Inspektor prüft gestempelte Papiere mit der Lupe; Beleg statt Behauptung" width="100%"></p>
 
@@ -152,7 +163,7 @@ Meistens eine der drei langweiligen Sachen: Node ist älter als 24.15, die Abhä
 
 ### Was läuft lokal und was in CI?
 
-Dieselben Skripte, zwei Maschinen: `npm run test:fast` fährt lokal die 79 leichten Testdateien in rund 16 Sekunden, `npm test` alles. In CI (`.github/workflows/ci.yml`) laufen die schnellen Schritte auf Ubuntu und Windows, das Mutations-Gate als acht Shards mit Aggregat. `.github/workflows/watch.yml` liegt auf `main` und öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue; ein späterer grüner Lauf schließt es wieder. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmöglichkeiten ausgeführt; dafür gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Der lokale Windows-Lauf umfasst 99 Dateien und 1005 Fälle und war grün.
+Dieselben Skripte, zwei Maschinen: `npm run test:changed` wählt aus dem Git-Diff die betroffenen Tests, `npm run test:fast` fährt die leichte Linie, `npm test` alles. In CI (`.github/workflows/ci.yml`) laufen die schnellen Schritte auf Ubuntu und Windows, das Mutations-Gate als acht Shards mit Aggregat. `.github/workflows/watch.yml` liegt auf `main` und öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue; ein späterer grüner Lauf schließt es wieder. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmöglichkeiten ausgeführt; dafür gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Der lokale Windows-Lauf war grün; die aktuellen Zahlen stehen im Katalog-Marker oben und werden von `npm run docs:write` erzeugt, nicht von Hand gezählt.
 
 ### Kann ich das im Team betreiben?
 
