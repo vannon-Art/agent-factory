@@ -58,6 +58,7 @@
       "runtime/provider-models.test.mjs",
       "runtime/provider-pool.test.mjs",
       "runtime/providers.test.mjs",
+      "runtime/repair-chat.test.mjs",
       "runtime/repair-loop.test.mjs",
       "runtime/roles.test.mjs",
       "runtime/threads.test.mjs",

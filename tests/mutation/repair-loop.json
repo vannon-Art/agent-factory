@@ -57,6 +57,34 @@
       "scope": "runtime/delegation-hardening.test.mjs"
     },
     {
+      "id": "runtime.repair.chat_service_skips_repair",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "        const repair = applyRepair({ ctx, job: finishedChild, newJobId: nextJobId, now: clock })",
+      "replace": "        const repair = { handled: false }",
+      "scope": "runtime/repair-chat.test.mjs"
+    },
+    {
+      "id": "runtime.repair.chat_loop_single_round",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "      for (let round = 0; round < 6; round += 1) {",
+      "replace": "      for (let round = 0; round < 1; round += 1) {",
+      "scope": "runtime/repair-chat.test.mjs"
+    },
+    {
+      "id": "runtime.repair.recheck_loses_mission",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "      missionId: decision.gateJob.missionId ?? null, stage: decision.gateJob.stage || null,",
+      "replace": "      missionId: null, stage: decision.gateJob.stage || null,",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
+      "id": "runtime.repair.advance_during_repair",
+      "file": "factory/runtime/service.mjs",
+      "find": "    if (!retry && (!repair.handled || repair.stopped)) advanceForMission(job, outcome, ctx)",
+      "replace": "    if (!retry) advanceForMission(job, outcome, ctx)",
+      "scope": "runtime/repair-loop.test.mjs"
+    },
+    {
       "id": "runtime.repair.pool_failover_off",
       "file": "factory/runtime/turn.mjs",
       "find": "      pending = used >= 0 ? pending.slice(used + 1) : []",

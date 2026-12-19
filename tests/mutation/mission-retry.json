@@ -59,7 +59,7 @@
     {
       "id": "mission_retry.advances_mission_while_retrying",
       "file": "factory/runtime/service.mjs",
-      "find": "    if (!retry) advanceForMission(job, outcome, ctx)",
+      "find": "    if (!retry && (!repair.handled || repair.stopped)) advanceForMission(job, outcome, ctx)",
       "replace": "    if (true) advanceForMission(job, outcome, ctx)",
       "scope": "runtime/mission-retry.test.mjs"
     },

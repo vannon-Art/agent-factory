@@ -22,6 +22,7 @@ export const required = [
   'runtime.repair.recheck_green_ends_chain',
   'runtime.repair.repair_budget_exhausted_stops',
   'runtime.repair.no_repair_without_failed_protocol',
+  'runtime.repair.mission_final_gate_repair_reaches_done',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -248,6 +249,60 @@ test('runtime.repair.repair_budget_exhausted_stops', async () => {
     eq(await h.runtime.tick({ max: 20 }), [], 'nach dem Budget startet keine weitere Runde')
     eq(h.store.listJobs().length, 5)
     eq(h.store.getJob(jobs[0].id).result.loopGuard, undefined, 'die erste Runde bleibt unmarkiert')
+  } finally { h.cleanup() }
+})
+
+test('runtime.repair.mission_final_gate_repair_reaches_done', async () => {
+  const stage = (over = {}) => contract({
+    summary: 'Die Stufe wurde sauber abgeschlossen.', tests: [], changeReasons: {}, ...over,
+  })
+  const h = makeGate({
+    files: { 'tests/cli-test.mjs': FAILING_TEST },
+    replies: [
+      reply(stage({ role: 'orchestrator', scope: 'Spiel reparieren', acceptance: 'Tests gruen.' })),
+      reply(stage({ role: 'crosscheck', verdict: 'pass', findings: [] })),
+      reply(stage({ role: 'editor' })),
+      reply(stage({ role: 'evil-twin', verdict: 'pass', findings: [] })),
+      reply(stage({ role: 'test-agent' })),
+      toolCall('run_check', { path: 'tests/cli-test.mjs' }, 'c1'),
+      reply(gateBlocked()),
+      toolCall('write_file', { path: 'tests/cli-test.mjs', content: PASSING_TEST }, 'c2'),
+      reply(editorRepairContract()),
+      toolCall('run_check', { path: 'tests/cli-test.mjs' }, 'c3'),
+      reply(gatePassed()),
+      reply(stage({ role: 'publish' })),
+    ],
+  })
+  try {
+    const started = h.runtime.submitMission({ goal: 'Baue ein lauffaehiges Spiel.' })
+    const first = await h.runtime.tick({ max: 6 })
+    eq(first.length, 6)
+    eq(first[5].state, 'blocked')
+    const between = h.store.getMission(started.mission.id)
+    eq(between.state, 'active', 'Gate-Block mit Reparaturpfad blockiert die Mission nicht')
+    eq(between.stageIndex, 5)
+    const betweenJobs = h.store.listJobs()
+    eq(betweenJobs.length, 7)
+    eq(betweenJobs[6].role, 'editor')
+    includes(betweenJobs[6].goal, REPAIR_MARKER)
+    eq(betweenJobs[6].missionId, null, 'Editor-Reparatur bleibt ausserhalb der Stufenmaschine')
+    eq(betweenJobs[6].state, 'queued')
+    const rest = await h.runtime.tick({ max: 20 })
+    eq(rest.length, 3)
+    const jobs = h.store.listJobs()
+    eq(jobs.map((job) => job.role), [
+      'orchestrator', 'crosscheck', 'editor', 'evil-twin', 'test-agent', 'gate', 'editor', 'gate', 'publish',
+    ])
+    eq(jobs.map((job) => job.stage), [
+      'plan', 'plan-review', 'implement', 'adversarial-review', 'harden', 'final-gate', null, 'final-gate', 'push',
+    ])
+    eq(jobs[5].state, 'blocked')
+    eq(jobs[7].state, 'complete')
+    eq(jobs[7].missionId, started.mission.id)
+    eq(jobs[8].state, 'complete')
+    const mission = h.store.getMission(started.mission.id)
+    eq(mission.state, 'done')
+    eq(mission.stageIndex, 6)
   } finally { h.cleanup() }
 })
 

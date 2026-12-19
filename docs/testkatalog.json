@@ -1,16 +1,16 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 118,
-    "cases": 1150,
-    "required": 1126,
+    "testFiles": 119,
+    "cases": 1153,
+    "required": 1129,
     "manifests": 56,
-    "mutants": 846,
-    "scopes": 87,
+    "mutants": 850,
+    "scopes": 88,
     "productFiles": 166,
-    "productLines": 22389,
-    "toolFiles": 164,
-    "toolLines": 30268,
+    "productLines": 22404,
+    "toolFiles": 165,
+    "toolLines": 30486,
     "legacyFiles": 0,
     "reachable": 116,
     "exempt": 50
@@ -1945,6 +1945,20 @@
       "meta": null
     },
     {
+      "file": "runtime/repair-chat.test.mjs",
+      "scope": "runtime/repair-chat.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.repair.chat_delegation_repair_bounded",
+        "runtime.repair.chat_delegation_repairs_gate"
+      ],
+      "cases": [
+        "runtime.repair.chat_delegation_repair_bounded",
+        "runtime.repair.chat_delegation_repairs_gate"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/repair-loop.test.mjs",
       "scope": "runtime/repair-loop.test.mjs",
       "tier": "fast",
@@ -1952,6 +1966,7 @@
         "runtime.repair.editor_fix_triggers_gate_recheck",
         "runtime.repair.gate_failure_queues_editor_repair",
         "runtime.repair.goal_carries_real_protocol_text",
+        "runtime.repair.mission_final_gate_repair_reaches_done",
         "runtime.repair.no_repair_without_failed_protocol",
         "runtime.repair.recheck_green_ends_chain",
         "runtime.repair.repair_budget_exhausted_stops"
@@ -1960,6 +1975,7 @@
         "runtime.repair.editor_fix_triggers_gate_recheck",
         "runtime.repair.gate_failure_queues_editor_repair",
         "runtime.repair.goal_carries_real_protocol_text",
+        "runtime.repair.mission_final_gate_repair_reaches_done",
         "runtime.repair.no_repair_without_failed_protocol",
         "runtime.repair.recheck_green_ends_chain",
         "runtime.repair.repair_budget_exhausted_stops"
@@ -3762,13 +3778,15 @@
     },
     {
       "manifest": "repair-loop.json",
-      "mutants": 9,
+      "mutants": 13,
       "scopes": [
         "runtime/delegation-hardening.test.mjs",
         "runtime/provider-pool.test.mjs",
+        "runtime/repair-chat.test.mjs",
         "runtime/repair-loop.test.mjs"
       ],
       "targets": [
+        "factory/runtime/chat-service.mjs",
         "factory/runtime/orchestrator.mjs",
         "factory/runtime/repair-plan.mjs",
         "factory/runtime/service.mjs",

@@ -7,6 +7,7 @@ import { RuntimeError } from './errors.mjs'
 import { listRoles, loadRolePrompt, runTurn } from './turn.mjs'
 import { saveContractSnapshot } from './contract-snapshots.mjs'
 import { decorateDelegationGoal, delegationAllowed, jobDigest, planDelegation } from './orchestrator.mjs'
+import { applyRepair } from './repair-plan.mjs'
 import {
   HISTORY_LIMIT,
   appendThreadMessage,
@@ -128,9 +129,36 @@ export function createChatService({
     }
   }
 
+  // Ein delegiertes Kind inline ausfuehren und seine Antwort in den Thread
+  // schreiben; jeder Job erscheint mit eigener ID und eigenem Status.
+  async function runInlineChild(ctx, thread, jobId) {
+    const claimed = ctx.store.claimJob(jobId)
+    if (!claimed) {
+      failJob(ctx, jobId, `Delegierter Job nicht beanspruchbar: ${jobId}`, clock)
+    } else {
+      try {
+        await turnFor(ctx, claimed, { history: [] })
+      } catch (error) {
+        const stored = ctx.store.getJob(jobId)
+        if (stored && stored.state === 'running') failJob(ctx, jobId, error?.message || String(error), clock)
+      }
+    }
+    const finished = ctx.store.getJob(jobId)
+    if (!finished) return null
+    const childReply = assistantReplyFor(finished)
+    appendThreadMessage({
+      store: ctx.store, eventLog: ctx.eventLog, threadId: thread.id,
+      author: 'assistant', role: finished.role, text: childReply.text,
+      jobId: finished.id, status: childReply.status, now: clock(),
+    })
+    return finished
+  }
+
   // Orchestrator-Delegation im Thread: Contract-Snapshot sichern, Kinder als
   // echte Jobs anlegen, beanspruchen und nacheinander ausfuehren. Jedes Kind
-  // bekommt eine eigene Thread-Nachricht mit Job-ID, Status und Ergebnistext.
+  // bekommt eine eigene Thread-Nachricht mit Job-ID, Status und Ergebnistext;
+  // scheitert ein Gate an echten Protokollen, laeuft dieselbe Reparaturkette
+  // wie in der Queue (Editor repariert, Gate prueft erneut).
   async function runDelegation(ctx, thread, parent) {
     const done = []
     const contract = parent?.result?.contract
@@ -173,33 +201,19 @@ export function createChatService({
         jobId: created.id,
         payload: { state: 'queued', delegatedBy: parent.id },
       })
-      const claimed = ctx.store.claimJob(created.id)
-      if (!claimed) {
-        failJob(ctx, created.id, `Delegierter Job nicht beanspruchbar: ${created.id}`, clock)
-      } else {
-        try {
-          await turnFor(ctx, claimed, { history: [] })
-        } catch (error) {
-          const stored = ctx.store.getJob(created.id)
-          if (stored && stored.state === 'running') failJob(ctx, created.id, error?.message || String(error), clock)
-        }
-      }
-      const finishedChild = ctx.store.getJob(created.id)
+      let finishedChild = await runInlineChild(ctx, thread, created.id)
       if (!finishedChild) continue
       done.push(finishedChild)
-      const childReply = assistantReplyFor(finishedChild)
-      appendThreadMessage({
-        store: ctx.store,
-        eventLog: ctx.eventLog,
-        threadId: thread.id,
-        author: 'assistant',
-        role: finishedChild.role,
-        text: childReply.text,
-        jobId: finishedChild.id,
-        status: childReply.status,
-        now: clock(),
-      })
       prior = `${prior}${jobDigest(finishedChild)}\n`.slice(-1800)
+      for (let round = 0; round < 6; round += 1) {
+        const repair = applyRepair({ ctx, job: finishedChild, newJobId: nextJobId, now: clock })
+        if (!repair.handled || !repair.job) break
+        const next = await runInlineChild(ctx, thread, repair.job.id)
+        if (!next) break
+        done.push(next)
+        prior = `${prior}${jobDigest(next)}\n`.slice(-1800)
+        finishedChild = next
+      }
     }
     return done
   }

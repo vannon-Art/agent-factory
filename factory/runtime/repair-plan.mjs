@@ -107,25 +107,26 @@ export function applyRepair({ ctx, job, now = Date.now, newJobId } = {}) {
       type: 'job.assigned', jobId: created.id,
       payload: { state: 'queued', repair: true, round: decision.round, maxRounds: decision.limit, replacesJobId: stored.id },
     })
-    return { handled: true, job: created, round: decision.round }
+    return { handled: true, stopped: false, job: created, round: decision.round }
   }
   if (decision.action === 'recheck' && decision.gateJob) {
     const created = store.createJob({
       id: newJobId(), role: 'gate', goal: recheckGoalText({ gateJob: decision.gateJob, repairJob: stored }),
-      stage: decision.gateJob.stage || null, replacesJobId: stored.id, generation: nextGeneration, now: now(),
+      missionId: decision.gateJob.missionId ?? null, stage: decision.gateJob.stage || null,
+      replacesJobId: stored.id, generation: nextGeneration, now: now(),
     })
     ctx.eventLog.append({
       type: 'job.assigned', jobId: created.id,
       payload: { state: 'queued', repair: true, recheck: true, replacesJobId: stored.id },
     })
-    return { handled: true, job: created }
+    return { handled: true, stopped: false, job: created }
   }
   if (decision.action === 'stop') {
     markLoopGuard({
       store, job: stored, now,
       marker: { stopped: true, reason: decision.reason, evidence: [stored.id], rounds: decision.rounds, limit: decision.limit },
     })
-    return { handled: true }
+    return { handled: true, stopped: true }
   }
   return { handled: false }
 }

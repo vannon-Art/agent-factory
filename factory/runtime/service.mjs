@@ -229,7 +229,7 @@ export function createRuntime({
     const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result })
     const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
     const loopStopped = continuable && !retry && control.stopLoop({ store: ctx.store, job, effort })
-    if (!retry) advanceForMission(job, outcome, ctx)
+    if (!retry && (!repair.handled || repair.stopped)) advanceForMission(job, outcome, ctx)
     const missionFailed = Boolean(job.missionId) && ctx.store.getMission(job.missionId)?.state === 'failed'
     if (retry) enqueueContinuation(job, ctx, retry)
     else if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)
