@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 105
-- Faelle: 1048
-- Pflichtfaelle: 1024
+- Faelle: 1051
+- Pflichtfaelle: 1027
 - Mutationsmanifeste: 48
-- Mutanten: 769
+- Mutanten: 773
 - Mutations-Scopes: 73
-- Produktdateien: 137 (erreichbar: 99, ausgenommen: 38)
-- Produktzeilen: 18520; Werkzeug-/Testdateien: 145 mit 26521 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 138 (erreichbar: 100, ausgenommen: 38)
+- Produktzeilen: 18816; Werkzeug-/Testdateien: 145 mit 26640 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -118,7 +118,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/stage-cues.test.mjs | fast | 11 | 11 |
 | ui/stage-detail.test.mjs | fast | 5 | 5 |
 | ui/stage-idle.test.mjs | fast | 9 | 9 |
-| ui/stage-motion.test.mjs | fast | 11 | 11 |
+| ui/stage-motion.test.mjs | fast | 14 | 14 |
 | ui/store.test.mjs | fast | 20 | 20 |
 | ui/stream-events.test.mjs | fast | 8 | 8 |
 | ui/trace-polish.test.mjs | fast | 7 | 7 |
@@ -165,7 +165,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
 | ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
-| ui-stage.json | 12 | ui/stage-cues.test.mjs, ui/stage-idle.test.mjs, ui/stage-motion.test.mjs | factory/app/client/idle-story.mjs, factory/app/client/stage-cues.mjs, factory/app/client/stage-feed.mjs, factory/app/client/stage-graph.mjs, factory/app/client/stage-idle.mjs, factory/app/client/stage-motion.mjs, factory/app/client/stage-webgl.mjs |
+| ui-stage.json | 16 | ui/stage-cues.test.mjs, ui/stage-idle.test.mjs, ui/stage-motion.test.mjs | factory/app/client/idle-story.mjs, factory/app/client/stage-cues.mjs, factory/app/client/stage-feed.mjs, factory/app/client/stage-graph.mjs, factory/app/client/stage-idle.mjs, factory/app/client/stage-labels.mjs, factory/app/client/stage-motion.mjs, factory/app/client/stage-webgl.mjs |
 | ui-stream.json | 7 | ui/stream-events.test.mjs | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
 | ui-threads.json | 60 | ui, ui/api.test.mjs, ui/chat.test.mjs, ui/leitstand.test.mjs | factory/app/client/api.mjs, factory/app/client/chat.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs, factory/app/client/threads.mjs |
 | ui-trace-polish.json | 11 | ui/trace-polish.test.mjs | factory/app/client/trace.mjs |

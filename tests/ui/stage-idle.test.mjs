@@ -191,9 +191,9 @@ const mockEl = () => {
 }
 
 const mockDom = () => ({
-  roleSlots: new Map(), details: new Map(), edgeParts: new Map(), edgeTags: new Map(), cues: new Map(),
+  roleSlots: new Map(), details: new Map(), edgeParts: new Map(), edgeTags: new Map(), cues: new Map(), cueLabels: new Map(),
   ambient: {
-    trail: mockEl(), bug: mockEl(), bubble: mockEl(), bubbleText: mockEl(), bubbleRect: mockEl(),
+    trail: mockEl(), bug: mockEl(), bubble: mockEl(), bubbleText: mockEl(), bubbleTitle: mockEl(), bubbleRect: mockEl(),
     dust: Array.from({ length: 6 }, () => mockEl()),
   },
 })
@@ -248,6 +248,14 @@ test('ui.stage_idle.dom_helpers_guard_missing_and_nan', () => {
   paintCueFrame(dom, { id: 'c1', kind: 'pulse' }, { visible: true, x: 10, y: 20, opacity: 0.5, r: 28 })
   eq(root.style.opacity, '0.5')
   ok(root.attrs.transform.includes('translate(10.0 20.0)'))
+  const cueLabel = mockEl()
+  dom.cueLabels.set('c1', cueLabel)
+  paintCueFrame(dom, { id: 'c1', kind: 'packet', label: 'fertig' }, { visible: true, x: 10, y: 20, opacity: 0.5, labelDx: 12, labelDy: -40 })
+  eq(cueLabel.attrs.transform, 'translate(12.0 -40.0)')
+  eq(root.style.pointerEvents, 'auto')
+  paintCueFrame(dom, { id: 'c1', kind: 'packet', label: '' }, { visible: true, x: 10, y: 20, opacity: 0.5 })
+  eq(root.style.pointerEvents, 'none')
+  eq(cueLabel.attrs.transform, 'translate(0.0 -21.0)')
   paintCueFrame(dom, { id: 'c1', kind: 'packet' }, { visible: true, x: Number.NaN, y: 20, opacity: 1 })
   eq(root.style.opacity, '0', 'NaN-Frame blendet den Cue aus')
   paintCueFrame(dom, { id: 'fehlt' }, { visible: true })
@@ -283,7 +291,7 @@ test('ui.stage_idle.dom_helpers_guard_missing_and_nan', () => {
   paintAmbientFrame(dom, {
     beat: 'hit',
     lunge: { role: 'evil-twin', active: true, dx: 20, dy: 0 },
-    bubble: { visible: true, x: 100, y: 50, opacity: 0.5, text: 'Hallo', curve: [0, 0, 1, 1, 2, 2, 3, 3] },
+    bubble: { visible: true, x: 100, y: 50, opacity: 0.5, text: 'Hallo', detail: 'Hallo du', width: 144, curve: [0, 0, 1, 1, 2, 2, 3, 3] },
     bug: { visible: true, x: 10, y: 20, heading: 45, opacity: 1 },
     dust: [{ x: 1, y: 2, r: 3, opacity: 1 }],
   }, ref)
@@ -291,6 +299,8 @@ test('ui.stage_idle.dom_helpers_guard_missing_and_nan', () => {
   ok(lungeEl.classList.contains('is-ambient-lunge'))
   ok(lungeEl.classList.contains('is-ambient-hit'))
   eq(dom.ambient.bubbleText.textContent, 'Hallo')
+  eq(dom.ambient.bubbleTitle.textContent, 'Hallo du')
+  eq(dom.ambient.bubbleRect.attrs.width, '144')
   ok(dom.ambient.trail.attrs.d.startsWith('M '))
   eq(dom.ambient.dust[0].style.opacity, '1')
   eq(dom.ambient.dust[1].style.opacity, '0')

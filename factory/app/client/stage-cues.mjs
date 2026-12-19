@@ -2,13 +2,11 @@
 // entstehen kurze Uebergaben entlang der echten Kanten. Ein Cue hat Start, Richtung
 // und Ankunft und verschwindet danach; es gibt keine Endlosschleife und keinen Cue
 // ohne Erzeuger. Alles rein: Zeit und ID-Zaehler kommen von aussen.
+import { clipText, placeFloatingPill, pillWidth, truncatePillText } from './stage-labels.mjs'
+
 export const CUE_MAX = 12
 export const CUE_PENDING_MS = 3000
 
-const clip = (value, max) => {
-  const text = typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : ''
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text
-}
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
 
 export const ease = (t) => 1 - (1 - t) ** 3
@@ -95,8 +93,9 @@ export function cueSpecsFor(event) {
   if (type === 'thread.message') {
     const threadId = clean(event.threadId) || clean(payload.threadId)
     if (!threadId) return []
-    const label = clip(payload.text, 18) || 'Nachricht'
-    return [packet('thread_job', 'from', `thread:${threadId}`, label, payload.status === 'error' ? 'bad' : 'info', { limit: 2 })]
+    const raw = clean(payload.text)
+    const label = truncatePillText(raw, 16) || 'Nachricht'
+    return [packet('thread_job', 'from', `thread:${threadId}`, label, payload.status === 'error' ? 'bad' : 'info', { limit: 2, detail: clipText(raw, 120) })]
   }
   if (type === 'delivery.created' || type === 'delivery.applied') {
     const id = clean(payload.deliveryId)
@@ -124,7 +123,7 @@ export function resolveSpec(spec, ctx, now, makeId) {
   if (!hits.length) return null
   return hits.slice(-(spec.limit || 1)).map((edge) => ({
     id: makeId(), kind: 'packet', edgeId: edge.id, reverse: Boolean(spec.reverse),
-    tone: spec.tone, label: spec.label, t0, dur: spec.dur,
+    tone: spec.tone, label: spec.label, detail: spec.detail || '', t0, dur: spec.dur,
   }))
 }
 
@@ -169,7 +168,9 @@ export function liveCues(cues, now) {
 }
 
 // Zustand eines Cues zum Zeitpunkt now: sichtbar, Position, Deckkraft.
-export function cueFrame(cue, now, edgesById, positionOf) {
+// optionale place-Angaben (obstacles/bounds) halten die Label-Pille von
+// Detailkarten und Rollen fern; ohne sie bleibt die Pille am Standardplatz.
+export function cueFrame(cue, now, edgesById, positionOf, place = {}) {
   const age = now - cue.t0
   if (age < 0) return { visible: false, done: false }
   if (age >= cue.dur) return { visible: false, done: true }
@@ -184,5 +185,10 @@ export function cueFrame(cue, now, edgesById, positionOf) {
   const moved = easeInOut(progress)
   const at = bezierAt(edge.curve, cue.reverse ? 1 - moved : moved)
   const fade = progress < 0.12 ? progress / 0.12 : progress > 0.86 ? (1 - progress) / 0.14 : 1
-  return { visible: true, done: false, x: at.x, y: at.y, opacity: fade }
+  const base = { visible: true, done: false, x: at.x, y: at.y, opacity: fade }
+  if (!cue.label) return base
+  const label = truncatePillText(cue.label, 16)
+  const size = { w: pillWidth(label, { charWidth: 5.8, padding: 16, min: 44, max: 118 }), h: 20 }
+  const spot = placeFloatingPill({ x: at.x, y: at.y - 21 }, size, { obstacles: place.obstacles, bounds: place.bounds })
+  return { ...base, labelDx: spot.dx, labelDy: -21 + spot.dy }
 }

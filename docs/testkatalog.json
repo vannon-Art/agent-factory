@@ -2,17 +2,17 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 105,
-    "cases": 1048,
-    "required": 1024,
+    "cases": 1051,
+    "required": 1027,
     "manifests": 48,
-    "mutants": 769,
+    "mutants": 773,
     "scopes": 73,
-    "productFiles": 137,
-    "productLines": 18520,
+    "productFiles": 138,
+    "productLines": 18816,
     "toolFiles": 145,
-    "toolLines": 26521,
+    "toolLines": 26640,
     "legacyFiles": 0,
-    "reachable": 99,
+    "reachable": 100,
     "exempt": 38
   },
   "tests": [
@@ -2973,6 +2973,9 @@
       "scope": "ui/stage-motion.test.mjs",
       "tier": "fast",
       "required": [
+        "ui.stage_labels.floating_pills_avoid_cards",
+        "ui.stage_labels.pill_truncation_and_width",
+        "ui.stage_labels.tags_avoid_cards_and_keep_bounds",
         "ui.stage_motion.edge_seed_independent_of_order",
         "ui.stage_motion.layout_height_fixed",
         "ui.stage_motion.layout_overflow_18_inside_and_17th_slot",
@@ -2986,6 +2989,9 @@
         "ui.stage_motion.webgl_state_colors"
       ],
       "cases": [
+        "ui.stage_labels.floating_pills_avoid_cards",
+        "ui.stage_labels.pill_truncation_and_width",
+        "ui.stage_labels.tags_avoid_cards_and_keep_bounds",
         "ui.stage_motion.edge_seed_independent_of_order",
         "ui.stage_motion.layout_height_fixed",
         "ui.stage_motion.layout_overflow_18_inside_and_17th_slot",
@@ -3626,7 +3632,7 @@
     },
     {
       "manifest": "ui-stage.json",
-      "mutants": 12,
+      "mutants": 16,
       "scopes": [
         "ui/stage-cues.test.mjs",
         "ui/stage-idle.test.mjs",
@@ -3638,6 +3644,7 @@
         "factory/app/client/stage-feed.mjs",
         "factory/app/client/stage-graph.mjs",
         "factory/app/client/stage-idle.mjs",
+        "factory/app/client/stage-labels.mjs",
         "factory/app/client/stage-motion.mjs",
         "factory/app/client/stage-webgl.mjs"
       ]
@@ -4182,6 +4189,13 @@
     },
     {
       "file": "factory/app/client/stage-idle.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-labels.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

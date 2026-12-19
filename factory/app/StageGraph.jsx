@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { edgeTypeLabel, graphSummary } from './client/graph.mjs'
 import { setEdgePart } from './client/stage-dom.mjs'
 import { useStageDirector } from './useStageDirector.js'
+import { pillWidth, truncatePillText } from './client/stage-labels.mjs'
 import { DetailNode, RoleNode } from './StageNodes.jsx'
 import './stage-graph.css'
 
@@ -34,8 +35,10 @@ export function StageGraph({
   const { layout, cues, glActive, glCanvasRef, dom, roleTone, nodeTone, ambientOn } = useStageDirector({
     graph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced, workspaceId,
   })
+  const [pinnedEdgeId, setPinnedEdgeId] = useState('')
   const roleNodes = layout.nodes.filter((node) => node.type === 'role')
   const detailNodes = layout.nodes.filter((node) => node.type !== 'role')
+  const pinnedEdge = layout.edges.find((edge) => edge.id === pinnedEdgeId) || null
   return (
     <div className="stage-graph-scroll">
       <section
@@ -52,6 +55,17 @@ export function StageGraph({
         <div className="stage-graph-meta">
           <span className="stage-graph-summary">{graphSummary(layout.view)}</span>
           <span className="stage-graph-hint">Feste Slots, echte Cues aus Ereignissen, stille Kanten nach Zustand.</span>
+          {pinnedEdge ? (
+            <button
+              type="button"
+              className="stage-graph-pinned"
+              title={`${pinnedEdge.message} · Klick schliesst das Detail`}
+              onClick={() => setPinnedEdgeId('')}
+            >
+              <span className="stage-graph-pinned-kind">{edgeTypeLabel(pinnedEdge.type)}</span>
+              <span className="stage-graph-pinned-text">{pinnedEdge.message}</span>
+            </button>
+          ) : null}
         </div>
         <div className="stage-graph-canvas" style={{ aspectRatio: `${layout.width} / ${layout.height}` }}>
           <canvas ref={glCanvasRef} className="stage-graph-gl" aria-hidden="true" />
@@ -64,13 +78,24 @@ export function StageGraph({
             <g className="stage-graph-edges">
               {layout.edges.map((edge) => {
                 const state = edge.state || 'idle'
+                const pinned = pinnedEdgeId === edge.id
+                const togglePinned = () => setPinnedEdgeId((prev) => (prev === edge.id ? '' : edge.id))
                 return (
                   <g
                     key={edge.id}
-                    className={`stage-edge-group stage-edge-${edge.type} stage-edge-state-${state}`}
+                    className={`stage-edge-group stage-edge-${edge.type} stage-edge-state-${state}${pinned ? ' is-pinned' : ''}`}
                     data-edge-id={edge.id}
                     data-edge-type={edge.type}
                     data-edge-state={state}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${edgeTypeLabel(edge.type)}: ${edge.cargo} · ${edge.message}`}
+                    onClick={togglePinned}
+                    onKeyDown={(event) => {
+                      if (event.key !== 'Enter' && event.key !== ' ') return
+                      event.preventDefault()
+                      togglePinned()
+                    }}
                   >
                     <title>{`${edgeTypeLabel(edge.type)}: ${edge.cargo} · ${edge.message}`}</title>
                     <path
@@ -90,6 +115,13 @@ export function StageGraph({
                       className="stage-edge-tag"
                       transform={`translate(${edge.labelX} ${edge.labelY})`}
                     >
+                      <title>{`${edge.cargo} · ${edge.message}`}</title>
+                      {Math.hypot(edge.tagLeaderX || 0, edge.tagLeaderY || 0) > 24 ? (
+                        <line
+                          className="stage-edge-tag-leader"
+                          x1={edge.tagLeaderX} y1={edge.tagLeaderY} x2="0" y2="0"
+                        />
+                      ) : null}
                       <rect x={-edge.cargoWidth / 2} y="-9" width={edge.cargoWidth} height="18" rx="9" />
                       <text textAnchor="middle" y="3.5">{edge.cargo}</text>
                     </g>
@@ -117,14 +149,16 @@ export function StageGraph({
                 />
               ))}
               <g ref={(el) => { dom.ambient.bubble = el }} className="stage-ambient-bubble">
+                <title ref={(el) => { dom.ambient.bubbleTitle = el }}>…</title>
                 <rect ref={(el) => { dom.ambient.bubbleRect = el }} x="-46" y="-11" width="92" height="22" rx="11" />
                 <text ref={(el) => { dom.ambient.bubbleText = el }} textAnchor="middle" y="3.5">…</text>
               </g>
             </g>
             <g className="stage-cues">
               {cues.map((cue) => {
-                const label = typeof cue.label === 'string' ? cue.label : ''
-                const width = Math.max(46, Math.min(136, label.length * 6 + 18))
+                const rawLabel = typeof cue.label === 'string' ? cue.label : ''
+                const label = truncatePillText(rawLabel, 16)
+                const width = pillWidth(label, { charWidth: 5.8, padding: 16, min: 44, max: 118 })
                 if (cue.kind === 'pulse') {
                   return (
                     <g
@@ -148,7 +182,12 @@ export function StageGraph({
                   >
                     <circle className="stage-cue-dot" r="7" />
                     {label ? (
-                      <g className="stage-cue-label" transform="translate(0 -21)">
+                      <g
+                        ref={(el) => { if (el) dom.cueLabels.set(cue.id, el); else dom.cueLabels.delete(cue.id) }}
+                        className="stage-cue-label"
+                        transform="translate(0 -21)"
+                      >
+                        <title>{cue.detail || rawLabel}</title>
                         <rect x={-width / 2} y="-10" width={width} height="20" rx="10" />
                         <text textAnchor="middle" y="3.4">{label}</text>
                       </g>

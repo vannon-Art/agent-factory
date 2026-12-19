@@ -3,6 +3,7 @@
 // Elternknoten (Geburt aus dem Graphen), nicht aus dem Nichts und nicht auf einem
 // Index-Sprung. Alles rein: die Zeit kommt von aussen.
 import { buildEdgeShape } from './stage-graph.mjs'
+import { placeEdgeTag } from './stage-labels.mjs'
 
 const STIFF = 140
 const DAMP = 2 * Math.sqrt(STIFF)
@@ -122,6 +123,11 @@ export function reshapeEdges(edges, positions) {
     const from = positions.get(edge.from)
     const to = positions.get(edge.to)
     if (!from || !to) return edge
-    return { ...edge, ...buildEdgeShape(from, to, edge.seed ?? edge.id ?? 0, edge.labelT) }
+    const shape = buildEdgeShape(from, to, edge.seed ?? edge.id ?? 0, edge.labelT)
+    const spot = edge.tagObstacles ? placeEdgeTag(edge, shape, edge.tagObstacles, edge.tagBounds) : shape
+    return {
+      ...edge, ...shape, labelX: spot.x, labelY: spot.y,
+      tagLeaderX: shape.labelX - spot.x, tagLeaderY: shape.labelY - spot.y,
+    }
   })
 }

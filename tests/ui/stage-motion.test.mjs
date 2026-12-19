@@ -4,6 +4,10 @@ import { test, eq, ok, notOk } from '../helpers/harness.mjs'
 import { STAGE_VIEW, buildEdgeShape, buildStageLayout, stableSeed } from '../../factory/app/client/stage-graph.mjs'
 import { createMotion, positionsOf, reshapeEdges, retarget, stepMotion } from '../../factory/app/client/stage-motion.mjs'
 import { stageEdgeColor } from '../../factory/app/client/stage-webgl.mjs'
+import { nodeObstacles, pillWidth, placeFloatingPill, tagObstacles, truncatePillText } from '../../factory/app/client/stage-labels.mjs'
+import { cueFrame } from '../../factory/app/client/stage-cues.mjs'
+import { ambientFrame } from '../../factory/app/client/stage-idle.mjs'
+import { STORY_SCENES } from '../../factory/app/client/idle-story.mjs'
 
 export const required = [
   'ui.stage_motion.layout_slots_stable',
@@ -17,6 +21,9 @@ export const required = [
   'ui.stage_motion.step_converges_without_jump',
   'ui.stage_motion.reshape_keeps_seed_and_moves_curve',
   'ui.stage_motion.webgl_state_colors',
+  'ui.stage_labels.pill_truncation_and_width',
+  'ui.stage_labels.tags_avoid_cards_and_keep_bounds',
+  'ui.stage_labels.floating_pills_avoid_cards',
 ]
 
 const baseNodes = () => ([
@@ -276,6 +283,108 @@ test('ui.stage_motion.reshape_keeps_seed_and_moves_curve', () => {
   eq(moved.curve[6], to.x)
   eq(moved.d, buildEdgeShape({ x: from.x + 40, y: from.y - 15 }, to, edge.seed).d)
   notOk(moved.d === edge.d)
+})
+
+const hitsRect = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 0 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 0
+const labelsGraph = {
+  nodes: [
+    { id: 'mission:m1', type: 'mission', label: 'Mission eins', state: 'active' },
+    { id: 'job:j1', type: 'job', label: 'Job eins', state: 'running', role: 'editor', missionId: 'm1' },
+    { id: 'job:j2', type: 'job', label: 'Job zwei', state: 'failed', role: 'main', missionId: 'm1' },
+    { id: 'thread:t1', type: 'thread', label: 'Thread eins', threadId: 't1', role: 'editor' },
+    { id: 'thread:t2', type: 'thread', label: 'Thread zwei mit sehr langem Namen', threadId: 't2', role: 'main' },
+    { id: 'deliverable:d1', type: 'deliverable', label: 'Lieferung eins', jobId: 'j1' },
+    { id: 'job:j3', type: 'job', label: 'Job drei', state: 'queued', role: 'editor', missionId: 'm1' },
+    { id: 'job:j4', type: 'job', label: 'Job vier', state: 'queued', role: 'main', missionId: 'm1' },
+    { id: 'role:editor', type: 'role', label: 'Editor', role: 'editor' },
+    { id: 'role:main', type: 'role', label: 'Main', role: 'main' },
+  ],
+  edges: [
+    { id: 'e1', from: 'mission:m1', to: 'job:j1', type: 'mission_job' },
+    { id: 'e2', from: 'job:j1', to: 'role:editor', type: 'job_role' },
+    { id: 'e3', from: 'thread:t1', to: 'job:j1', type: 'thread_job' },
+    { id: 'e4', from: 'job:j1', to: 'deliverable:d1', type: 'job_deliverable' },
+    { id: 'e5', from: 'mission:m1', to: 'job:j2', type: 'mission_job' },
+    { id: 'e6', from: 'job:j2', to: 'role:main', type: 'job_role' },
+    { id: 'e7', from: 'thread:t2', to: 'job:j2', type: 'thread_job' },
+  ],
+}
+
+test('ui.stage_labels.pill_truncation_and_width', () => {
+  eq(truncatePillText('legt Hand an', 16), 'legt Hand an')
+  eq(truncatePillText('  Rolle   running  ', 20), 'Rolle running')
+  eq(truncatePillText('Rolle · running · editor', 20), 'Rolle · running…')
+  eq(truncatePillText('wird von einem Bug gebissen', 20), 'wird von einem Bug…')
+  const hard = truncatePillText('x'.repeat(40), 12)
+  ok(hard.length === 12 && hard.endsWith('…'))
+  eq(pillWidth('', { min: 46 }), 46)
+  eq(pillWidth('abcdef', { min: 46 }), 55)
+  eq(pillWidth('x'.repeat(60), { max: 150 }), 150)
+  eq(truncatePillText('', 16), '')
+})
+test('ui.stage_labels.tags_avoid_cards_and_keep_bounds', () => {
+  const layout = buildStageLayout(labelsGraph, { baseRoles: ROLES5, slots: {} })
+  const obstacles = nodeObstacles(layout.nodes); eq(obstacles.length, 13)
+  const tags = tagObstacles(layout.edges)
+  for (const edge of layout.edges) {
+    ok(edge.cargo.length <= 20 && edge.cargoWidth <= 148, `${edge.id} traegt eine kurze Pille`)
+    const rect = { x: edge.labelX - edge.cargoWidth / 2, y: edge.labelY - 9, w: edge.cargoWidth, h: 18 }
+    ok(rect.x >= 0 && rect.x + rect.w <= layout.width, `${edge.id} bleibt horizontal in der Flaeche`)
+    ok(rect.y >= 0 && rect.y + rect.h <= layout.height, `${edge.id} bleibt vertikal in der Flaeche`)
+    for (const obstacle of obstacles) notOk(hitsRect(rect, obstacle), `${edge.id} ueberdeckt ${obstacle.id} nicht`)
+    for (const tag of tags) if (tag.id !== `tag:${edge.id}`) notOk(hitsRect(rect, tag), `${edge.id} ueberdeckt ${tag.id} nicht`)
+  }
+  const roleEdge = layout.edges.find((edge) => edge.id === 'e2')
+  ok(roleEdge.cargo.endsWith('…'), 'lange Fracht wird mit Ellipsis gekuerzt')
+  ok(roleEdge.message.includes('→') && roleEdge.message.includes('legt Hand an'), 'Detailtext bleibt erhalten')
+  const positions = new Map(layout.nodes.map((node) => [node.id, { x: node.x, y: node.y }]))
+  const reshaped = reshapeEdges(layout.edges, positions)
+  for (const edge of reshaped) {
+    const original = layout.edges.find((entry) => entry.id === edge.id)
+    eq(edge.labelX, original.labelX, `${edge.id} behaelt seine freie Stelle beim Nachfedern`)
+    eq(edge.labelY, original.labelY)
+  }
+})
+test('ui.stage_labels.floating_pills_avoid_cards', () => {
+  const box = { x: 30, y: 40, w: 140, h: 80, id: 'card' }
+  const size = { w: 120, h: 22 }
+  const moved = placeFloatingPill({ x: 100, y: 79 }, size, {
+    obstacles: [box], bounds: { width: 1000, height: 620 },
+  })
+  ok(moved.overlap === 0)
+  notOk(hitsRect({ x: moved.x - size.w / 2, y: moved.y - size.h / 2, w: size.w, h: size.h }, box))
+  const free = placeFloatingPill({ x: 500, y: 300 }, size, {
+    obstacles: [box], bounds: { width: 1000, height: 620 },
+  })
+  eq(free.dx, 0)
+  eq(free.dy, 0)
+  const corner = placeFloatingPill({ x: 30, y: 15 }, size, {
+    obstacles: [], bounds: { width: 1000, height: 620 },
+  })
+  ok(corner.x - size.w / 2 >= 5.9 && corner.y - size.h / 2 >= 5.9, 'Pille bleibt in der Flaeche')
+  const edge = { id: 'e1', curve: [0, 100, 50, 100, 150, 100, 200, 100] }
+  const cue = { id: 'c1', kind: 'packet', edgeId: 'e1', label: 'wird von einem Bug gebissen', detail: 'wird von einem Bug gebissen', t0: 0, dur: 1000 }
+  const frame = cueFrame(cue, 500, new Map([['e1', edge]]), () => null, {
+    obstacles: [box], bounds: { width: 1000, height: 620 },
+  })
+  const label = truncatePillText(cue.label, 16)
+  const labelWidth = pillWidth(label, { charWidth: 5.8, padding: 16, min: 44, max: 118 })
+  notOk(hitsRect({ x: frame.x + frame.labelDx - labelWidth / 2, y: frame.y + frame.labelDy - 10, w: labelWidth, h: 20 }, box))
+  const plain = cueFrame(cue, 500, new Map([['e1', edge]]), () => null)
+  eq(plain.labelDx, 0)
+  eq(plain.labelDy, -21)
+  const scene = STORY_SCENES.find((entry) => entry.kind === 'talk')
+  const story = { sceneId: scene.id, kind: scene.kind, actors: scene.actors, speaker: scene.actors[0], text: scene.lines[0].text }
+  const nodes = [
+    { id: `role:${scene.actors[0]}`, type: 'role', role: scene.actors[0], x: 200, y: 300 },
+    { id: `role:${scene.actors[1]}`, type: 'role', role: scene.actors[1], x: 800, y: 300 },
+  ]
+  const air = ambientFrame(story, 100, { nodes, edges: [], width: 1000, height: 620 })
+  const roleBoxes = nodeObstacles(nodes)
+  ok(air.bubble.text.length <= 20 && air.bubble.text.endsWith('…'))
+  eq(air.bubble.detail, scene.lines[0].text, 'voller Text bleibt fuer Tooltip und Detail')
+  notOk(hitsRect({ x: air.bubble.x - air.bubble.width / 2, y: air.bubble.y - 11, w: air.bubble.width, h: 22 }, roleBoxes[0]))
+  notOk(hitsRect({ x: air.bubble.x - air.bubble.width / 2, y: air.bubble.y - 11, w: air.bubble.width, h: 22 }, roleBoxes[1]))
 })
 
 test('ui.stage_motion.webgl_state_colors', () => {

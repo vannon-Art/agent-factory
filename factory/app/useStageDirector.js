@@ -8,6 +8,7 @@ import {
   createStageFeed, ingestEvents, ingestJobStates, mergeCues, resetStageFeed, retryPending,
 } from './client/stage-feed.mjs'
 import { createStageLineRenderer } from './client/stage-webgl.mjs'
+import { nodeObstacles, tagObstacles } from './client/stage-labels.mjs'
 import { AMBIENT_MUTE_MS, ambientFrame } from './client/stage-idle.mjs'
 import { STORY_BEAT_MS } from './client/idle-story.mjs'
 import {
@@ -29,8 +30,8 @@ export function useStageDirector({
   const glCanvasRef = useRef(null)
   const rendererRef = useRef(null)
   const dom = useRef({
-    roleSlots: new Map(), details: new Map(), edgeParts: new Map(), edgeTags: new Map(), cues: new Map(),
-    ambient: { trail: null, bug: null, bubble: null, bubbleText: null, bubbleRect: null, dust: [] },
+    roleSlots: new Map(), details: new Map(), edgeParts: new Map(), edgeTags: new Map(), cues: new Map(), cueLabels: new Map(),
+    ambient: { trail: null, bug: null, bubble: null, bubbleText: null, bubbleTitle: null, bubbleRect: null, dust: [] },
   }).current
   const motionRef = useRef(null)
   if (!motionRef.current) motionRef.current = createMotion()
@@ -101,6 +102,7 @@ export function useStageDirector({
     if (!ambientStartRef.current) ambientStartRef.current = nowMs
     const frame = ambientFrame(activeStory, nowMs - ambientStartRef.current, {
       nodes: current.nodes, edges: edgesRef.current, positions: positionsRef.current, beatMs: STORY_BEAT_MS,
+      width: current.width, height: current.height,
     })
     paintAmbientFrame(dom, frame, prevLungeRef)
   }
@@ -134,8 +136,13 @@ export function useStageDirector({
     if (cuesRef.current.length) {
       const alive = liveCues(cuesRef.current, nowMs)
       const edgesById = new Map(edgesRef.current.map((edge) => [edge.id, edge]))
+      const current = layoutRef.current
+      const place = {
+        obstacles: [...nodeObstacles(current?.nodes || []), ...tagObstacles(edgesRef.current)],
+        bounds: current ? { width: current.width, height: current.height } : null,
+      }
       for (const cue of alive) {
-        paintCueFrame(dom, cue, cueFrame(cue, nowMs, edgesById, (id) => positions.get(id)))
+        paintCueFrame(dom, cue, cueFrame(cue, nowMs, edgesById, (id) => positions.get(id), place))
       }
       if (alive.length !== cuesRef.current.length) {
         cuesRef.current = alive

@@ -3,6 +3,7 @@
 // keine eigenen Zeitquellen; die Zeit kommt von aussen (oder als Fallback fuer
 // bestehende Aufrufer). Fehlende Elemente und kaputte Frames duerfen nie crashen.
 import { curvePath } from './stage-idle.mjs'
+import { pillWidth } from './stage-labels.mjs'
 
 const EDGE_PARTS = ['shadow', 'core', 'flow']
 const roleId = (role) => `role:${String(role || '').trim()}`
@@ -106,15 +107,23 @@ export function paintCueFrame(dom, cue, frame) {
   if (!root?.style) return
   if (!frame || frame.visible !== true || !Number.isFinite(frame.x) || !Number.isFinite(frame.y)) {
     root.style.opacity = '0'
+    root.style.pointerEvents = 'none'
     return
   }
   root.style.opacity = String(Number.isFinite(frame.opacity) ? frame.opacity : 1)
+  root.style.pointerEvents = cue.kind === 'packet' && cue.label ? 'auto' : 'none'
   if (typeof root.setAttribute !== 'function') return
   if (cue.kind === 'pulse') {
     const radius = Number.isFinite(frame.r) && frame.r > 0 ? frame.r : 28
     root.setAttribute('transform', `translate(${frame.x.toFixed(1)} ${frame.y.toFixed(1)}) scale(${(radius / 28).toFixed(3)})`)
   } else {
     root.setAttribute('transform', `translate(${frame.x.toFixed(1)} ${frame.y.toFixed(1)})`)
+    const labelEl = dom?.cueLabels?.get?.(cue.id)
+    if (labelEl?.setAttribute) {
+      const dx = Number.isFinite(frame.labelDx) ? frame.labelDx : 0
+      const dy = Number.isFinite(frame.labelDy) ? frame.labelDy : -21
+      labelEl.setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`)
+    }
   }
 }
 
@@ -141,13 +150,19 @@ export function paintAmbientFrame(dom, frame, prevLungeRef) {
   if (amb.bubble) {
     const visible = Boolean(bubble?.visible) && Number.isFinite(bubble.x) && Number.isFinite(bubble.y)
     const opacity = visible ? finite(bubble.opacity, 0) : 0
-    if (amb.bubble.style) amb.bubble.style.opacity = String(opacity)
+    if (amb.bubble.style) {
+      amb.bubble.style.opacity = String(opacity)
+      amb.bubble.style.pointerEvents = visible ? 'auto' : 'none'
+    }
     if (visible) {
       amb.bubble.setAttribute?.('transform', `translate(${bubble.x.toFixed(1)} ${bubble.y.toFixed(1)})`)
       const text = typeof bubble.text === 'string' ? bubble.text : ''
       if (amb.bubbleText) amb.bubbleText.textContent = text
+      if (amb.bubbleTitle) amb.bubbleTitle.textContent = typeof bubble.detail === 'string' && bubble.detail ? bubble.detail : text
       if (amb.bubbleRect) {
-        const width = Math.max(64, Math.min(196, text.length * 5.6 + 20))
+        const width = Number.isFinite(bubble.width)
+          ? bubble.width
+          : pillWidth(text, { charWidth: 5.6, padding: 20, min: 64, max: 168 })
         amb.bubbleRect.setAttribute?.('width', width)
         amb.bubbleRect.setAttribute?.('x', -width / 2)
       }

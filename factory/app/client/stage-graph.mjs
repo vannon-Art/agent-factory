@@ -3,8 +3,8 @@
 // Raster-Slots; ein Knoten behaelt seinen Slot, solange er existiert. Kanten
 // bekommen einen stabilen Seed aus ihrer ID, damit neue Kanten alte Kruemmungen
 // nie umdrehen. Es werden keine Knoten oder Kanten erfunden.
-import { figureForRole } from '../cast.mjs'
 import { normalizeGraph } from './graph.mjs'
+import { cargoWidthFor, edgeCargo, edgeMessage, nodeObstacles, placeEdgeTag } from './stage-labels.mjs'
 
 export const STAGE_VIEW = Object.freeze({ width: 1000, height: 620 })
 const CENTER = Object.freeze({ x: 500, y: 310 })
@@ -15,12 +15,6 @@ const GRID_SLOTS = GRID.cols * GRID.rows
 // kleine Graphen zentriert und grosse fuellen dasselbe 4x4-Raster ohne Sprung.
 const GRID_ORDER = Object.freeze([5, 6, 9, 10, 1, 2, 13, 14, 4, 7, 8, 11, 0, 3, 12, 15])
 
-const STATE_STORY = Object.freeze({
-  queued: 'wartet am Feuer', running: 'legt Hand an', waiting: 'haelt den Atem an',
-  review: 'tritt zum Pruefstand', complete: 'uebergibt das Werkstueck',
-  complete_with_warnings: 'uebergibt mit Narben', failed: 'wird von einem Bug gebissen',
-  blocked: 'sitzt im Schatten fest', partial: 'birgt ein Teilwerk',
-})
 const RUNNING_STATES = new Set(['queued', 'running', 'waiting', 'review', 'active'])
 const DONE_STATES = new Set(['complete', 'complete_with_warnings', 'partial', 'done'])
 const FAILED_STATES = new Set(['failed', 'blocked'])
@@ -45,18 +39,6 @@ function unitFromSeed(seed) {
     return mixed - Math.floor(mixed)
   }
   return (stableSeed(seed) % 100000) / 100000
-}
-
-function figureName(role) {
-  const clean = typeof role === 'string' ? role.trim() : ''
-  if (!clean) return ''
-  const figure = figureForRole(clean)
-  return figure ? figure.name : clean
-}
-
-function clipText(value, max) {
-  const text = String(value || '').trim().replace(/\s+/g, ' ')
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text
 }
 
 function roleOf(node) {
@@ -204,10 +186,26 @@ export function buildStageLayout(graph, { baseRoles = [], slots = {} } = {}) {
     const cargo = edgeCargo(edge, byId)
     const talk = edgeMessage(edge, byId)
     return {
-      ...edge, ...shape, cargo, ...talk, seed, labelT, state: edgeState(edge, byId),
-      cargoWidth: Math.max(50, Math.min(228, cargo.length * 6.4 + 20)),
+      ...edge, ...shape, cargo, ...talk, seed, state: edgeState(edge, byId),
+      cargoWidth: cargoWidthFor(cargo),
     }
   }).filter(Boolean)
+  const obstacles = nodeObstacles(nodes)
+  const placedTags = []
+  const bounds = { width, height }
+  for (const edge of edges) {
+    const rawX = edge.labelX
+    const rawY = edge.labelY
+    const blockers = [...obstacles, ...placedTags]
+    const spot = placeEdgeTag(edge, edge, blockers, bounds)
+    edge.labelX = spot.x
+    edge.labelY = spot.y
+    edge.tagLeaderX = rawX - spot.x
+    edge.tagLeaderY = rawY - spot.y
+    edge.tagObstacles = blockers
+    edge.tagBounds = bounds
+    placedTags.push({ x: spot.x - edge.cargoWidth / 2 - 4, y: spot.y - 13, w: edge.cargoWidth + 8, h: 26, id: `tag:${edge.id}` })
+  }
   return {
     view, width, height, nodes, edges, slots: { roles: roleSlots, inner: innerMap },
     counts: { nodes: nodes.length, edges: edges.length },
@@ -236,7 +234,7 @@ export function buildEdgeShape(from, to, seed = 0, labelT = null) {
   const labelX = u ** 3 * from.x + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t ** 3 * to.x
   const labelY = u ** 3 * from.y + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t ** 3 * to.y
   return {
-    d, labelX: Math.round(labelX), labelY: Math.round(labelY),
+    d, labelX: Math.round(labelX), labelY: Math.round(labelY), labelT: t,
     curve: [from.x, from.y, c1x, c1y, c2x, c2y, to.x, to.y],
   }
 }
@@ -249,52 +247,5 @@ export function edgeState(edge, byId) {
   if (FAILED_STATES.has(state)) return 'failed'
   if (DONE_STATES.has(state)) return 'done'
   if (RUNNING_STATES.has(state)) return 'running'
-  return 'idle'
+    return 'idle'
 }
-
-// Information, die sichtbar auf der Linie transportiert wird: Kantenart plus
-// echter Zustand des beteiligten Knotens, nie ein erfundener Wert.
-export function edgeCargo(edge, byId) {
-  const from = byId?.get(edge.from)
-  const to = byId?.get(edge.to)
-  const join = (...parts) => clipText(parts.filter(Boolean).join(' · '), 34)
-  if (edge.type === 'mission_job') return join('Stufe', to?.state)
-  if (edge.type === 'job_role') return join('Rolle', from?.state, to?.role)
-  if (edge.type === 'thread_job') return join('Nachricht', to?.state)
-  if (edge.type === 'job_deliverable') return join('Lieferung', from?.state)
-  return clipText(edge.label || edge.type, 34)
-}
-
-// Botschaft in der Universumssprache: Absender, Empfaenger und ein Bild fuer
-// den echten Zustand. Die Richtung folgt immer der echten Kante from -> to.
-export function edgeMessage(edge, byId) {
-  const from = byId?.get(edge.from)
-  const to = byId?.get(edge.to)
-  const stateWord = (state) => STATE_STORY[state] || (state ? `Zustand ${state}` : 'ist unterwegs')
-  let sender = ''
-  let receiver = ''
-  let phrase = ''
-  if (edge.type === 'mission_job') {
-    sender = clipText(from?.label || 'Auftrag', 14)
-    receiver = figureName(to?.role) || 'Stufe'
-    phrase = stateWord(to?.state)
-  } else if (edge.type === 'job_role') {
-    sender = 'Auftrag'
-    receiver = figureName(to?.role || from?.role) || 'Rolle'
-    phrase = stateWord(from?.state)
-  } else if (edge.type === 'thread_job') {
-    sender = figureName(from?.role) || clipText(from?.label || 'Thread', 14)
-    receiver = figureName(to?.role) || 'Rolle'
-    phrase = stateWord(to?.state)
-  } else if (edge.type === 'job_deliverable') {
-    sender = figureName(from?.role) || 'Werkstatt'
-    receiver = 'Beute'
-    phrase = stateWord(from?.state)
-  } else {
-    sender = clipText(from?.label || 'Knoten', 14)
-    receiver = clipText(to?.label || 'Knoten', 14)
-    phrase = edge.label || edge.type
-  }
-  return { sender, receiver, message: clipText(`${sender} → ${receiver}: ${phrase}`, 42) }
-}
-

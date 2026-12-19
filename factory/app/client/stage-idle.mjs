@@ -5,6 +5,7 @@
 // Alles rein; Story, lokale Zeit und aktuelle Geometrie kommen von aussen.
 import { STORY_BEAT_MS } from './idle-story.mjs'
 import { bezierAt, easeInOut } from './stage-cues.mjs'
+import { nodeObstacles, placeFloatingPill, pillWidth, tagObstacles, truncatePillText } from './stage-labels.mjs'
 
 export const AMBIENT_FADE_MS = 300
 export const AMBIENT_MUTE_MS = 900
@@ -14,10 +15,6 @@ const LUNGE_END = 0.68
 const HIT_END = 0.86
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
-const unit = (value, max) => {
-  const text = typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : ''
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text
-}
 
 function roleNode(role) {
   return String(role || '').trim() ? `role:${String(role).trim()}` : ''
@@ -55,20 +52,36 @@ export function curvePath(curve) {
   return `M ${curve[0]} ${curve[1]} C ${curve[2]} ${curve[3]}, ${curve[4]} ${curve[5]}, ${curve[6]} ${curve[7]}`
 }
 
-function speechPacket(story, localMs, beatMs, nodes, positions) {
+function positionedNodes(nodes, positions) {
+  const map = positions && typeof positions.get === 'function' ? positions : null
+  return (Array.isArray(nodes) ? nodes : []).map((node) => {
+    if (!node || typeof node !== 'object') return node
+    const at = map?.get?.(node.id)
+    return at && Number.isFinite(at.x) && Number.isFinite(at.y) ? { ...node, x: at.x, y: at.y } : node
+  })
+}
+
+function speechPacket(story, localMs, beatMs, nodes, positions, bounds, edges) {
   const actors = Array.isArray(story.actors) ? story.actors : []
   const speaker = (typeof story.speaker === 'string' && story.speaker.trim()) || actors[0] || ''
   const listener = actors.find((role) => role && role !== speaker) || speaker
   const from = nodePoint(nodes, positions, roleNode(speaker))
   const to = nodePoint(nodes, positions, roleNode(listener))
-  const text = unit(story.text, 28)
+  const text = truncatePillText(story.text, 20)
   if (!from || !to || !text) return null
   const curve = bendCurve(from, to)
   const travel = clamp(localMs / (beatMs * 0.78), 0, 1)
   const at = bezierAt(curve, easeInOut(travel))
   const fadeAt = beatMs * 0.82
   const opacity = localMs <= fadeAt ? 1 : clamp(1 - (localMs - fadeAt) / (beatMs * 0.18), 0, 1)
-  return { visible: opacity > 0.01, x: at.x, y: at.y, opacity, text, fromRole: speaker, toRole: listener, curve }
+  const width = pillWidth(text, { charWidth: 5.6, padding: 20, min: 64, max: 168 })
+  const obstacles = [...nodeObstacles(positionedNodes(nodes, positions)), ...tagObstacles(edges)]
+  const spot = placeFloatingPill({ x: at.x, y: at.y }, { w: width, h: 22 }, { obstacles, bounds })
+  const detail = typeof story.text === 'string' ? story.text.trim() : text
+  return {
+    visible: opacity > 0.01, x: spot.x, y: spot.y, opacity, text, detail, width,
+    fromRole: speaker, toRole: listener, curve,
+  }
 }
 
 function chooseBugEdge(edges, nodes) {
@@ -159,14 +172,18 @@ function bugScript(localMs, beatMs, chosen, nodes, positions) {
   return { beat, bug, dust, lunge }
 }
 
-export function ambientFrame(story, localMs, { nodes = [], edges = [], positions = null, beatMs = STORY_BEAT_MS } = {}) {
+export function ambientFrame(story, localMs, { nodes = [], edges = [], positions = null, beatMs = STORY_BEAT_MS, width = 1000, height = 620 } = {}) {
   if (!story || typeof story !== 'object') return { active: false, beat: '', bubble: null, bug: null, dust: [], lunge: null }
   const rawBeat = Number(beatMs)
   const beat = Number.isFinite(rawBeat) && rawBeat > 0 ? rawBeat : STORY_BEAT_MS
   const rawLocal = Number(localMs)
   const safeLocal = Number.isFinite(rawLocal) ? rawLocal : 0
   const local = ((safeLocal % beat) + beat) % beat
-  const bubble = speechPacket(story, local, beat, nodes, positions)
+  const bounds = {
+    width: Number.isFinite(Number(width)) && Number(width) > 0 ? Number(width) : 1000,
+    height: Number.isFinite(Number(height)) && Number(height) > 0 ? Number(height) : 620,
+  }
+  const bubble = speechPacket(story, local, beat, nodes, positions, bounds, edges)
   if (story.kind !== 'fight') {
     return { active: true, sceneId: story.sceneId || '', beat: 'say', localMs: local, bubble, bug: null, dust: [], lunge: null }
   }

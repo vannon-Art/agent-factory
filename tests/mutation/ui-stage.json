@@ -59,8 +59,36 @@
     {
       "id": "ui.stage_motion.reshape_noop",
       "file": "factory/app/client/stage-motion.mjs",
-      "find": "    return { ...edge, ...buildEdgeShape(from, to, edge.seed ?? edge.id ?? 0, edge.labelT) }",
+      "find": "    return {\n      ...edge, ...shape, labelX: spot.x, labelY: spot.y,\n      tagLeaderX: shape.labelX - spot.x, tagLeaderY: shape.labelY - spot.y,\n    }",
       "replace": "    return edge",
+      "scope": "ui/stage-motion.test.mjs"
+    },
+    {
+      "id": "ui.stage_labels.no_ellipsis",
+      "file": "factory/app/client/stage-labels.mjs",
+      "find": "  return `${trimmed || slice}…`",
+      "replace": "  return trimmed || slice",
+      "scope": "ui/stage-motion.test.mjs"
+    },
+    {
+      "id": "ui.stage_labels.cargo_not_truncated",
+      "file": "factory/app/client/stage-labels.mjs",
+      "find": "  const join = (...parts) => truncatePillText(parts.filter(Boolean).join(' · '), 20)",
+      "replace": "  const join = (...parts) => truncatePillText(parts.filter(Boolean).join(' · '), 34)",
+      "scope": "ui/stage-motion.test.mjs"
+    },
+    {
+      "id": "ui.stage_labels.tag_collision_ignored",
+      "file": "factory/app/client/stage-labels.mjs",
+      "find": "    const scored = scoreCandidate(rectAt({ x, y }, size), obstacles, bounds)",
+      "replace": "    const scored = scoreCandidate(rectAt({ x, y }, size), [], null)",
+      "scope": "ui/stage-motion.test.mjs"
+    },
+    {
+      "id": "ui.stage_labels.floating_collision_ignored",
+      "file": "factory/app/client/stage-labels.mjs",
+      "find": "  return chooseCandidate(anchor, { w, h }, offsets, obstacles, bounds)",
+      "replace": "  return chooseCandidate(anchor, { w, h }, offsets, [], null)",
       "scope": "ui/stage-motion.test.mjs"
     },
     {
