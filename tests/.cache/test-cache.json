@@ -5212,7 +5212,7 @@
       }
     },
     "linux-x64-24:tests/api/api.test.mjs": {
-      "fingerprint": "10368d28e60f8aea09e5ad74fd6e72bee013290d536b2032f21364c9963dfc3a",
+      "fingerprint": "68bdd2cbc582af42aff0acbc6adeb83e9dc4367b1b55626fdd9db63211626b57",
       "result": {
         "file": "api/api.test.mjs",
         "displayFile": "tests/api/api.test.mjs",
@@ -5279,7 +5279,7 @@
       }
     },
     "linux-x64-24:tests/api/apply-target.test.mjs": {
-      "fingerprint": "f02200688fd1631a639602eea293a7c31d4e9f3fa9df3e98f459638ff4d0661f",
+      "fingerprint": "c24a3576681da9bb6abb53b4ad906b0e513b7695794f9b9900ceb6e012849757",
       "result": {
         "file": "api/apply-target.test.mjs",
         "displayFile": "tests/api/apply-target.test.mjs",
@@ -5361,7 +5361,7 @@
       }
     },
     "linux-x64-24:tests/api/contracts.test.mjs": {
-      "fingerprint": "604df915aaa0c0ffe433f29f2293e8f4e1952f9ddab843d5a3ca012cf6dbd17a",
+      "fingerprint": "7393548d15439784a9c558d252d36034f1568eec1d346723f0b5b1cef58998ec",
       "result": {
         "file": "api/contracts.test.mjs",
         "displayFile": "tests/api/contracts.test.mjs",
@@ -5384,7 +5384,7 @@
       }
     },
     "linux-x64-24:tests/api/effort.test.mjs": {
-      "fingerprint": "513b2b72b16caf3f1262222af9528ab83d3b2433807f835258faab4a08646f4b",
+      "fingerprint": "f9e2275aad35a67c5d33c59d9543b4de57a685e15a9b8778903cb090f16228c2",
       "result": {
         "file": "api/effort.test.mjs",
         "displayFile": "tests/api/effort.test.mjs",
@@ -5415,7 +5415,7 @@
       }
     },
     "linux-x64-24:tests/api/evolution.test.mjs": {
-      "fingerprint": "8bb715f09069a17d9bc003703ee09653e03a26d26ea42726d9d2869268b68498",
+      "fingerprint": "6873da9b4148825175178c7f270802bc21c835fe48c42911244a3cdc769d314a",
       "result": {
         "file": "api/evolution.test.mjs",
         "displayFile": "tests/api/evolution.test.mjs",
@@ -5450,7 +5450,7 @@
       }
     },
     "linux-x64-24:tests/api/graph.test.mjs": {
-      "fingerprint": "e5d8f54b5267597dbe921553843e8724ddb3aae1093d31d1a11e897044fd69b2",
+      "fingerprint": "3bde91400c57a6fd1a734e5e7e6cdc38e4745adcdc87325100b42df6c4951a17",
       "result": {
         "file": "api/graph.test.mjs",
         "displayFile": "tests/api/graph.test.mjs",
@@ -5481,7 +5481,7 @@
       }
     },
     "linux-x64-24:tests/api/hub.test.mjs": {
-      "fingerprint": "d80df3d4484c66833bdf986024e0d7a998099afaa0bfad1e438cdb02639501d6",
+      "fingerprint": "a97c3f24a21ae42a2cf04a7cb3365cfbda8bae39c1a6ce4c8910bd80eab0d17b",
       "result": {
         "file": "api/hub.test.mjs",
         "displayFile": "tests/api/hub.test.mjs",
@@ -5508,7 +5508,7 @@
       }
     },
     "linux-x64-24:tests/api/integration.test.mjs": {
-      "fingerprint": "658706d209affcf544b48728fffc5b98cfec9b3cfb6ace4ae0b5b10048f2d1b0",
+      "fingerprint": "3ddcd5cef6a96ad361d846fd331cf8cb3014c2eded745074ef114ac5d224638e",
       "result": {
         "file": "api/integration.test.mjs",
         "displayFile": "tests/api/integration.test.mjs",
@@ -5547,7 +5547,7 @@
       }
     },
     "linux-x64-24:tests/api/missions.test.mjs": {
-      "fingerprint": "7fda96b2a3413c38dfb32bc0c989a3f89a6ef438d8a42c48435a271a2a354e35",
+      "fingerprint": "3217dadf8fce212b47fbb0a6dba6eae438c5061e796f812838bf32a2b8663066",
       "result": {
         "file": "api/missions.test.mjs",
         "displayFile": "tests/api/missions.test.mjs",
@@ -5594,7 +5594,7 @@
       }
     },
     "linux-x64-24:tests/api/snapshot-retry.test.mjs": {
-      "fingerprint": "884d7a9521b0119007003d12868ab4472afa2fb561b862bf329c722fc5a9c8bb",
+      "fingerprint": "03348957fe354661a00c0771e739b3e7530b33ca7c1f5bb9edd77d87567d6052",
       "result": {
         "file": "api/snapshot-retry.test.mjs",
         "displayFile": "tests/api/snapshot-retry.test.mjs",
@@ -5648,7 +5648,7 @@
       }
     },
     "linux-x64-24:tests/api/threads-hardening.test.mjs": {
-      "fingerprint": "390a53c84c07de11f4da904f48b475927496b810980e37b8cb8aaf16fd5c66b4",
+      "fingerprint": "898a28dac29537055ab304e27aee255507897294745c36ea9bca4b18e7587725",
       "result": {
         "file": "api/threads-hardening.test.mjs",
         "displayFile": "tests/api/threads-hardening.test.mjs",
@@ -5687,7 +5687,7 @@
       }
     },
     "linux-x64-24:tests/api/threads.test.mjs": {
-      "fingerprint": "a1257d141545acdcfaee5f7b09cf51f5b1dd94eea993c5f6eb508a77f2fe56c1",
+      "fingerprint": "f4a2217594427e8d01e10f5f87b1ed2340f1be9c42433aa1f9a6f4e676c31c13",
       "result": {
         "file": "api/threads.test.mjs",
         "displayFile": "tests/api/threads.test.mjs",
@@ -5722,7 +5722,7 @@
       }
     },
     "linux-x64-24:tests/api/workspaces-managed.test.mjs": {
-      "fingerprint": "70df92f531928b766af8e3a7e4cce8a9a6481c84fce2b3da4a4347cbfd48036d",
+      "fingerprint": "5369534169018a78aaf872e16508b4aa349c101243fd320b9d1cf26ebd3ce0db",
       "result": {
         "file": "api/workspaces-managed.test.mjs",
         "displayFile": "tests/api/workspaces-managed.test.mjs",
@@ -5753,7 +5753,7 @@
       }
     },
     "linux-x64-24:tests/api/workspaces.test.mjs": {
-      "fingerprint": "971f62f047efae1e0fa88f02913c1cdb099b075ed8c7e125c26740cb9f90163e",
+      "fingerprint": "6211782a66f5abd9cb958fac28bddf87f35832833e42607570edaf67c80a621b",
       "result": {
         "file": "api/workspaces.test.mjs",
         "displayFile": "tests/api/workspaces.test.mjs",
@@ -5800,7 +5800,7 @@
       }
     },
     "linux-x64-24:tests/cli/mission.test.mjs": {
-      "fingerprint": "af226b95ac3d47a0ebd19d653932c3a46bc8b1986ea2bdf9e787e4250310033a",
+      "fingerprint": "e57fa69e38c7934d71becf2c3d5974a6d334c392c425a61b624edf80443afc19",
       "result": {
         "file": "cli/mission.test.mjs",
         "displayFile": "tests/cli/mission.test.mjs",
@@ -5933,7 +5933,7 @@
       }
     },
     "linux-x64-24:tests/core/contract.test.mjs": {
-      "fingerprint": "ba0335f947ed8437e32390f7d19336e30a7ac603629c94f3a277db03a7322257",
+      "fingerprint": "b036c3c7e0839dd87bc6c794ff7a115754cf3a078844178b91e9225708e19878",
       "result": {
         "file": "core/contract.test.mjs",
         "displayFile": "tests/core/contract.test.mjs",
@@ -6264,7 +6264,7 @@
       }
     },
     "linux-x64-24:tests/core/paths.test.mjs": {
-      "fingerprint": "86dab5fc2066006f9dca308cabb00641e69f858fcdc96db18939351d1651c277",
+      "fingerprint": "c2be83f38e4e3cda686a2934dbf51deab880c47ac09d69cacf8417b9893e13aa",
       "result": {
         "file": "core/paths.test.mjs",
         "displayFile": "tests/core/paths.test.mjs",
@@ -6653,7 +6653,7 @@
       }
     },
     "linux-x64-24:tests/devtools/affected-tests.test.mjs": {
-      "fingerprint": "47b156927f3b1027e206379ca584d8ae129406efed8118b77f29cdd7fb6fc74c",
+      "fingerprint": "c46b2ac3ba9cf950f3967394cb1897c38d88d8c29dab5b6178d9a72f9a9da5a9",
       "result": {
         "file": "devtools/affected-tests.test.mjs",
         "displayFile": "tests/devtools/affected-tests.test.mjs",
@@ -7118,7 +7118,7 @@
       }
     },
     "linux-x64-24:tests/devtools/test-catalog.test.mjs": {
-      "fingerprint": "d7e3bd1902c1ef14d0daa59c5ae46b9a5e833143d7e87ec599741bb319beb03f",
+      "fingerprint": "268668dcc65247852549599332c6813a3d681c3994a1dec890a8a11f4985071a",
       "result": {
         "file": "devtools/test-catalog.test.mjs",
         "displayFile": "tests/devtools/test-catalog.test.mjs",
@@ -7208,7 +7208,7 @@
       }
     },
     "linux-x64-24:tests/evolution/prompts.test.mjs": {
-      "fingerprint": "23d93eb1e9f62a3d3aadd00a6a06ff75a1952fbb18b02961f4f8f7e7f17235f8",
+      "fingerprint": "bb6bf20cec07b71c906ae9c59590d812178f1699be0b74f6700306ccbeff63af",
       "result": {
         "file": "evolution/prompts.test.mjs",
         "displayFile": "tests/evolution/prompts.test.mjs",
@@ -7245,6 +7245,14 @@
           },
           {
             "id": "evolution.prompts.invalid_inputs",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.schema_never_dropped",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.skills_cut_and_dropped_parts",
             "ok": true
           },
           {
@@ -7389,7 +7397,7 @@
       }
     },
     "linux-x64-24:tests/runtime/chat-hardening.test.mjs": {
-      "fingerprint": "af17637d37f33938a9ccc20319b6489cf896f6ecef09a9620d87ccd2fe087173",
+      "fingerprint": "daa4e9dbe1853b826860b937326aff08cdb64b478a82aaeef48806790e337caf",
       "result": {
         "file": "runtime/chat-hardening.test.mjs",
         "displayFile": "tests/runtime/chat-hardening.test.mjs",
@@ -7436,7 +7444,7 @@
       }
     },
     "linux-x64-24:tests/runtime/chat.test.mjs": {
-      "fingerprint": "0b9be0a2136b0b2d01400d0310063c9661ff9d22c518ce249984364dcf15d0a4",
+      "fingerprint": "769b08e6909571e97c7f3e5bb19e856d8b01433a9d9238dd6702504874f9e5b9",
       "result": {
         "file": "runtime/chat.test.mjs",
         "displayFile": "tests/runtime/chat.test.mjs",
@@ -7475,7 +7483,7 @@
       }
     },
     "linux-x64-24:tests/runtime/effort.test.mjs": {
-      "fingerprint": "11a8b494b3925a0e8ababc92d3708bfde9f8d601306eeb049dac9b34ee3c6cd7",
+      "fingerprint": "461ad620f699eb8fba0508116ef6cbbeacb6fbe6853f1c859e973f1e37445db3",
       "result": {
         "file": "runtime/effort.test.mjs",
         "displayFile": "tests/runtime/effort.test.mjs",
@@ -7601,7 +7609,7 @@
       }
     },
     "linux-x64-24:tests/runtime/evolution.test.mjs": {
-      "fingerprint": "381f69515f4b1d651f43b8fbe2d1c39f41e9d0235148ccca803884a420f4c6af",
+      "fingerprint": "c698bbad186d438c1d4c418b114817408bedec16686ba2afd3c7774c501b1e8b",
       "result": {
         "file": "runtime/evolution.test.mjs",
         "displayFile": "tests/runtime/evolution.test.mjs",
@@ -7660,7 +7668,7 @@
       }
     },
     "linux-x64-24:tests/runtime/hub.test.mjs": {
-      "fingerprint": "6e848c509d3cb93e135e5892a7d1274441cf557423ef726d33a8905ff2772a13",
+      "fingerprint": "dbba574f4d7b3cd637b28219ea754148eaaad9e8169a77da0e47f881e12129bd",
       "result": {
         "file": "runtime/hub.test.mjs",
         "displayFile": "tests/runtime/hub.test.mjs",
@@ -7695,7 +7703,7 @@
       }
     },
     "linux-x64-24:tests/runtime/key-failover.test.mjs": {
-      "fingerprint": "44ca5c4955ad35650bdb6e1e74102e6ab5f821e8157fbb693e95b901f448d04c",
+      "fingerprint": "1d55d5e8f3e9a8a5f84b24bbf021479a4bce64f5aa76f8be011a7b8814c07235",
       "result": {
         "file": "runtime/key-failover.test.mjs",
         "displayFile": "tests/runtime/key-failover.test.mjs",
@@ -7723,6 +7731,10 @@
             "ok": true
           },
           {
+            "id": "runtime.keyfail.network_error_switches_slot",
+            "ok": true
+          },
+          {
             "id": "runtime.keyfail.keyless_provider_metadata",
             "ok": true
           }
@@ -7730,7 +7742,7 @@
       }
     },
     "linux-x64-24:tests/runtime/key-pool.test.mjs": {
-      "fingerprint": "e5f6a6da008df6a5dd2eb2ccd1a52cf4f0b96a74c46ed9a8b122ee6407b27d5b",
+      "fingerprint": "686609e9775129a430c161a359dc36d394088435f48a75094bf36d20445ca2ad",
       "result": {
         "file": "runtime/key-pool.test.mjs",
         "displayFile": "tests/runtime/key-pool.test.mjs",
@@ -7856,7 +7868,7 @@
       }
     },
     "linux-x64-24:tests/runtime/loops.test.mjs": {
-      "fingerprint": "0121573105c4fa1fbd12b312f504e9a057f533549a7401d48535f10b07bbbfdf",
+      "fingerprint": "383a5bf0ea5b03ef6a2093fcce95d96c3d64622a7a3fd215b0715ceae2a816d0",
       "result": {
         "file": "runtime/loops.test.mjs",
         "displayFile": "tests/runtime/loops.test.mjs",
@@ -7895,7 +7907,7 @@
       }
     },
     "linux-x64-24:tests/runtime/mission-retry.test.mjs": {
-      "fingerprint": "f259f2ebc066bb5c3c4716ad85f5d9808a72895aac794f63ed0aa20a74ebea5e",
+      "fingerprint": "a3aae548c46f4cf3952987c3caa087301f6562751becf69052410d20a03f6faf",
       "result": {
         "file": "runtime/mission-retry.test.mjs",
         "displayFile": "tests/runtime/mission-retry.test.mjs",
@@ -7997,7 +8009,7 @@
       }
     },
     "linux-x64-24:tests/runtime/orchestrator.test.mjs": {
-      "fingerprint": "e5ce9107a30b4193088e37a99fa3f92880c8fd676e6144e574a990ce367e5e4d",
+      "fingerprint": "c6e596830a947f5d824e664dacbfac382a8c792c9c8c73fd09ceb92c9eb0fbcf",
       "result": {
         "file": "runtime/orchestrator.test.mjs",
         "displayFile": "tests/runtime/orchestrator.test.mjs",
@@ -8048,7 +8060,7 @@
       }
     },
     "linux-x64-24:tests/runtime/provider-models.test.mjs": {
-      "fingerprint": "1ccddaa9de145e10112296ff553b60b7d2bf88876cd6e4d0d99de2fc3463fa01",
+      "fingerprint": "8c274ad02811c184414a5b658c6adb0379ca57cb4d6faf52111e5a9bd4ad2b81",
       "result": {
         "file": "runtime/provider-models.test.mjs",
         "displayFile": "tests/runtime/provider-models.test.mjs",
@@ -8079,7 +8091,7 @@
       }
     },
     "linux-x64-24:tests/runtime/provider-pool.test.mjs": {
-      "fingerprint": "8f665013410945798f78c9fd8d60f5e49c7d3b7e7940fa6e19a602ddfbbbcf37",
+      "fingerprint": "73a40dbc1b8e1ec07cd78407e4de2387c56a686d994cfecda0c7245b2600bfd6",
       "result": {
         "file": "runtime/provider-pool.test.mjs",
         "displayFile": "tests/runtime/provider-pool.test.mjs",
@@ -8128,6 +8140,10 @@
           },
           {
             "id": "runtime.pool.failover_next_provider",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.network_error_failover_next_provider",
             "ok": true
           },
           {
@@ -8233,7 +8249,7 @@
       }
     },
     "linux-x64-24:tests/runtime/roles.test.mjs": {
-      "fingerprint": "19998aaaf3599a76471d0750201eac5163de96276834d512e594305f833bb31c",
+      "fingerprint": "32fa68350464c8e37a3fbdf72dfe016e581daf76a027163a44c0fe74d22c09f7",
       "result": {
         "file": "runtime/roles.test.mjs",
         "displayFile": "tests/runtime/roles.test.mjs",
@@ -8280,7 +8296,7 @@
       }
     },
     "linux-x64-24:tests/runtime/service-workspaces.test.mjs": {
-      "fingerprint": "4285939ff6ea213db85129d660066e5298c8164cf69bcc6ee54be12675dadb4f",
+      "fingerprint": "2d70034a75fa50f0692793f063cd463d846285abea1e149e84822a25aadc704a",
       "result": {
         "file": "runtime/service-workspaces.test.mjs",
         "displayFile": "tests/runtime/service-workspaces.test.mjs",
@@ -8335,7 +8351,7 @@
       }
     },
     "linux-x64-24:tests/runtime/service.test.mjs": {
-      "fingerprint": "011cbe6dc31dba1fd5e44e7f9c780f32b046c90b6ebf00f7c44b24a7322a24b3",
+      "fingerprint": "cf7ada58805eb09c77017451e253c459c55ab6d85825330705ef7c903290d637",
       "result": {
         "file": "runtime/service.test.mjs",
         "displayFile": "tests/runtime/service.test.mjs",
@@ -8614,7 +8630,7 @@
       }
     },
     "linux-x64-24:tests/runtime/turn.test.mjs": {
-      "fingerprint": "1ea534c6b4326a27e004d5a78eac5683f61b0e062fea6a0edf574e0bd5f3d482",
+      "fingerprint": "ae8a3d1866d70346187f42e1a1afcf3b24e965b6007eae744f7e182967e04372",
       "result": {
         "file": "runtime/turn.test.mjs",
         "displayFile": "tests/runtime/turn.test.mjs",
@@ -8838,7 +8854,7 @@
       }
     },
     "linux-x64-24:tests/skills/contract-consistency.test.mjs": {
-      "fingerprint": "4fafd1477bf2084023b3f15a8cab0d32f8a602ace5b4bf69a16446543c3a60f0",
+      "fingerprint": "371ecdba4f6f36201230350839fa967f69086459229b069d7919ff2b9b77e184",
       "result": {
         "file": "skills/contract-consistency.test.mjs",
         "displayFile": "tests/skills/contract-consistency.test.mjs",
@@ -8877,7 +8893,7 @@
       }
     },
     "linux-x64-24:tests/skills/engine.test.mjs": {
-      "fingerprint": "62fcaf6a6b45d30936732b143632769de94d5980fe8d0a5963512e04ec0ed9a8",
+      "fingerprint": "f2e71ceaacb78312b902c8fdd339e9c546a2da3f148acfd051ba35c8d460f44a",
       "result": {
         "file": "skills/engine.test.mjs",
         "displayFile": "tests/skills/engine.test.mjs",
@@ -8908,7 +8924,7 @@
       }
     },
     "linux-x64-24:tests/skills/learned-blocks.test.mjs": {
-      "fingerprint": "e929d093f098037c171c5ff21077868483a2047c7ee6dbfcde31c042c5ab6898",
+      "fingerprint": "68ecdc7bcb701a501fce7c9413327a3651d9733413b60e095891f5f44b3fa25d",
       "result": {
         "file": "skills/learned-blocks.test.mjs",
         "displayFile": "tests/skills/learned-blocks.test.mjs",
@@ -8951,7 +8967,7 @@
       }
     },
     "linux-x64-24:tests/skills/loader.test.mjs": {
-      "fingerprint": "63d0fe0f731d8623392b05b882265c57e262777a9569fb8777b2be92b7bb75c1",
+      "fingerprint": "3da0c39d3b11389d726659e5e55b39fcacbd8b7dc8e1747bb1d0e2f0e3e24c1a",
       "result": {
         "file": "skills/loader.test.mjs",
         "displayFile": "tests/skills/loader.test.mjs",
@@ -9010,7 +9026,7 @@
       }
     },
     "linux-x64-24:tests/skills/model.test.mjs": {
-      "fingerprint": "143f80207c3a414f0bfcd5b0731afefcfe4c947cd16df29dea10eb47f3a340b5",
+      "fingerprint": "c2f3c3100b198b8db09960bf7fcbf09e9d365e72d720a42909c039c600e2c9c8",
       "result": {
         "file": "skills/model.test.mjs",
         "displayFile": "tests/skills/model.test.mjs",
@@ -9077,7 +9093,7 @@
       }
     },
     "linux-x64-24:tests/skills/one-engine.test.mjs": {
-      "fingerprint": "a40402be15bc947e7bfdc18add260f1aa3fae0bbf5df0aef6addbfb802934e49",
+      "fingerprint": "db66bc486c0b3f2f48995335c75e1b2309c27680d311db6534176ea3bae51ab0",
       "result": {
         "file": "skills/one-engine.test.mjs",
         "displayFile": "tests/skills/one-engine.test.mjs",
@@ -9380,7 +9396,7 @@
       }
     },
     "linux-x64-24:tests/ui/assets.test.mjs": {
-      "fingerprint": "8ccbccfd0938f6badc4c24e85b576b136f2c86737ee371402ec92ae437f53d34",
+      "fingerprint": "669d06a7fd49e5faaeadde94562f647d7305bf88897b41afd9d9a3666340ac68",
       "result": {
         "file": "ui/assets.test.mjs",
         "displayFile": "tests/ui/assets.test.mjs",
@@ -10571,7 +10587,7 @@
       }
     },
     "win32-x64-24:tests/api/api.test.mjs": {
-      "fingerprint": "472763ba412ec819359ceddab439c12d3e26a1a81740edb6537239f03fa3bbf3",
+      "fingerprint": "16311b216dd4ad75da8d8e0741c4a31ae26707be5beaa6bed4ff93d31f167e73",
       "result": {
         "file": "api/api.test.mjs",
         "displayFile": "tests/api/api.test.mjs",
@@ -10638,7 +10654,7 @@
       }
     },
     "win32-x64-24:tests/api/apply-target.test.mjs": {
-      "fingerprint": "0a3126f8372e35beed07573f564c76e5212c7281c2a79130598be6d663fdb95a",
+      "fingerprint": "e0ebdc9d3c9406d6b28a415e411efd1b7929b199d38ad4b17105e62a61e97c93",
       "result": {
         "file": "api/apply-target.test.mjs",
         "displayFile": "tests/api/apply-target.test.mjs",
@@ -10720,7 +10736,7 @@
       }
     },
     "win32-x64-24:tests/api/contracts.test.mjs": {
-      "fingerprint": "87c825897063a2597a2d9de82d47e4ce1500b8b6903f3e0cdbd9099e5b9cbfc6",
+      "fingerprint": "d69cb169d26830cefbae18e50c3dfa287ad9556774c3d0552189cba557063126",
       "result": {
         "file": "api/contracts.test.mjs",
         "displayFile": "tests/api/contracts.test.mjs",
@@ -10743,7 +10759,7 @@
       }
     },
     "win32-x64-24:tests/api/effort.test.mjs": {
-      "fingerprint": "4d21deff767c5540e47ab4a29b1ddb703c8fd40bca04845d937518503b2a0fab",
+      "fingerprint": "228be92d16fa38deda0fa5a1d63807d06b7d25b5010c9367504559b20131ad62",
       "result": {
         "file": "api/effort.test.mjs",
         "displayFile": "tests/api/effort.test.mjs",
@@ -10774,7 +10790,7 @@
       }
     },
     "win32-x64-24:tests/api/evolution.test.mjs": {
-      "fingerprint": "004f5599bbc025dfff565e8b16b21c3b1afad426870f34b501a7b45269252c4d",
+      "fingerprint": "2e2094ff9f19739703a360d31bcb8de11779abf7ca06c4e6ac101eb94ec321e0",
       "result": {
         "file": "api/evolution.test.mjs",
         "displayFile": "tests/api/evolution.test.mjs",
@@ -10809,7 +10825,7 @@
       }
     },
     "win32-x64-24:tests/api/graph.test.mjs": {
-      "fingerprint": "d188a2b650195fac905045db9b06b1433f96425eba5fb4ba1ed85b28bc73e43d",
+      "fingerprint": "d1078ded2dc94ffcf5c02c709804c1b8bde3fe718134c77ff4a5a48f8e7239c5",
       "result": {
         "file": "api/graph.test.mjs",
         "displayFile": "tests/api/graph.test.mjs",
@@ -10840,7 +10856,7 @@
       }
     },
     "win32-x64-24:tests/api/hub.test.mjs": {
-      "fingerprint": "2733c3e5328c35812419250928b56353e7b537a024ae273cc63fa9e65c0a9f93",
+      "fingerprint": "254d57e25094ff141aa6d64bf59eb05fadc932a2d47c767999edefbd8330e0d6",
       "result": {
         "file": "api/hub.test.mjs",
         "displayFile": "tests/api/hub.test.mjs",
@@ -10867,7 +10883,7 @@
       }
     },
     "win32-x64-24:tests/api/integration.test.mjs": {
-      "fingerprint": "8ff3ea6fa17200e97e794ebafb1b6452521b4edae3ea141efe173be44cbe9ea4",
+      "fingerprint": "656a2f055330679295fab5b9ca401fc9bd6a96da871db2dff7b4131f2b10570d",
       "result": {
         "file": "api/integration.test.mjs",
         "displayFile": "tests/api/integration.test.mjs",
@@ -10906,7 +10922,7 @@
       }
     },
     "win32-x64-24:tests/api/missions.test.mjs": {
-      "fingerprint": "b46417731a5f8c1cf966b907e1465cb702b97de2ceddb5e3d97529d98cb3e542",
+      "fingerprint": "f1f62d9302bae8d663fb95a63ac9c66e0cec377e96b06f837beb806012b3a43e",
       "result": {
         "file": "api/missions.test.mjs",
         "displayFile": "tests/api/missions.test.mjs",
@@ -10953,7 +10969,7 @@
       }
     },
     "win32-x64-24:tests/api/snapshot-retry.test.mjs": {
-      "fingerprint": "5c4b5d93fb17acaf2765dbb0d05d8a25ecd7b3a42e329f4dbd259199b0e2a463",
+      "fingerprint": "1be5c5032f7c9763410937496659820032cb115faae34adaa75611208c926ad2",
       "result": {
         "file": "api/snapshot-retry.test.mjs",
         "displayFile": "tests/api/snapshot-retry.test.mjs",
@@ -11007,7 +11023,7 @@
       }
     },
     "win32-x64-24:tests/api/threads-hardening.test.mjs": {
-      "fingerprint": "8709bf66e55e6c7b9d1f3520a270b7ec779f09a5a310474d2cad2a0ed1bf8df9",
+      "fingerprint": "9f4589f0ab62a4d41ab6eb556d5ba0dd894048d429431172a607a550fcb8b957",
       "result": {
         "file": "api/threads-hardening.test.mjs",
         "displayFile": "tests/api/threads-hardening.test.mjs",
@@ -11046,7 +11062,7 @@
       }
     },
     "win32-x64-24:tests/api/threads.test.mjs": {
-      "fingerprint": "3e4c059a31d0d2a45812c92110fe4f719eef9ab5a6f86f83bccd45f82006cbee",
+      "fingerprint": "4a102fdfa7c1c1d3d0b99f62bd2a623371594829cb165cebd6b8440b8c8804f0",
       "result": {
         "file": "api/threads.test.mjs",
         "displayFile": "tests/api/threads.test.mjs",
@@ -11081,7 +11097,7 @@
       }
     },
     "win32-x64-24:tests/api/workspaces-managed.test.mjs": {
-      "fingerprint": "1ed54925294b5575dbe13dd578369e4741c61cd14e4ae12e395b84b933941595",
+      "fingerprint": "0c0724231049f3d90fea1dab6139c5a15bd850a42872e397a755ecb2d255d8f1",
       "result": {
         "file": "api/workspaces-managed.test.mjs",
         "displayFile": "tests/api/workspaces-managed.test.mjs",
@@ -11112,7 +11128,7 @@
       }
     },
     "win32-x64-24:tests/api/workspaces.test.mjs": {
-      "fingerprint": "17ff2aafab8a86b5dd6d36bf5f2b303c3623c5ef99d910ccb0b93fd1e968df1c",
+      "fingerprint": "10c7dfc2de51fe5028f4967a0404afcc3a6d9b3622aa923a60f974c9e32a96e2",
       "result": {
         "file": "api/workspaces.test.mjs",
         "displayFile": "tests/api/workspaces.test.mjs",
@@ -11159,7 +11175,7 @@
       }
     },
     "win32-x64-24:tests/cli/mission.test.mjs": {
-      "fingerprint": "4f8c7464191e5ea494c96def9adae35583b6c1e368ce5c034b7e8a6816bd658d",
+      "fingerprint": "d9b6d463157b8a1fe1724f2993e07956d1b3223914c66f71212666201ec2af23",
       "result": {
         "file": "cli/mission.test.mjs",
         "displayFile": "tests/cli/mission.test.mjs",
@@ -11292,7 +11308,7 @@
       }
     },
     "win32-x64-24:tests/core/contract.test.mjs": {
-      "fingerprint": "32482834697b06d54ed8a9d015bbb2494ce0cd18570c7ddf14f1792ed69e4e42",
+      "fingerprint": "002d75dbe6e7bc53a837f31e3eb26cb465b7cee499d66c446ca6a73dca79af7d",
       "result": {
         "file": "core/contract.test.mjs",
         "displayFile": "tests/core/contract.test.mjs",
@@ -11623,7 +11639,7 @@
       }
     },
     "win32-x64-24:tests/core/paths.test.mjs": {
-      "fingerprint": "0ad48a40f7d0b458831a4892fe3fb73df386221999d603c78478a68a9f6899da",
+      "fingerprint": "61f5a6377c6eae71595ce83adb9c0860de9b026b5492000c49923afc94d9f0f7",
       "result": {
         "file": "core/paths.test.mjs",
         "displayFile": "tests/core/paths.test.mjs",
@@ -12012,7 +12028,7 @@
       }
     },
     "win32-x64-24:tests/devtools/affected-tests.test.mjs": {
-      "fingerprint": "692505ede201e2a42f97769ebfbc3fce4efe60581096138bc749ab8f7b695dd5",
+      "fingerprint": "7f7318d0d24bf0905421d025969724b4ec1b236ab9cb159b0e446631194c7f24",
       "result": {
         "file": "devtools/affected-tests.test.mjs",
         "displayFile": "tests/devtools/affected-tests.test.mjs",
@@ -12477,7 +12493,7 @@
       }
     },
     "win32-x64-24:tests/devtools/test-catalog.test.mjs": {
-      "fingerprint": "1069d657d6a91acfb51d59a5d52e54e99577ef4ee906c2b1664e0090b5661140",
+      "fingerprint": "10749cd1cdf4b33a287f16b9124e350eb49b6e9fd282985490982dc4c124166d",
       "result": {
         "file": "devtools/test-catalog.test.mjs",
         "displayFile": "tests/devtools/test-catalog.test.mjs",
@@ -12567,7 +12583,7 @@
       }
     },
     "win32-x64-24:tests/evolution/prompts.test.mjs": {
-      "fingerprint": "1aea63b92500aa84db12dfb925916ba4d2be7bb0f873838654eff82ab562b9d3",
+      "fingerprint": "6ddbe185328a67292e0c7d0d64cdabf9da80c8af95ae1930a868251547640577",
       "result": {
         "file": "evolution/prompts.test.mjs",
         "displayFile": "tests/evolution/prompts.test.mjs",
@@ -12604,6 +12620,14 @@
           },
           {
             "id": "evolution.prompts.invalid_inputs",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.schema_never_dropped",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompts.skills_cut_and_dropped_parts",
             "ok": true
           },
           {
@@ -12748,7 +12772,7 @@
       }
     },
     "win32-x64-24:tests/runtime/chat-hardening.test.mjs": {
-      "fingerprint": "30cf84fdde69a4ee0b6056b29812ecdd6c55d031402048beaba05d1e5a737a13",
+      "fingerprint": "135c9d56d93dc1f763689e3609bc501c73bf2efe19debeb70ed5e45b7cae3a8a",
       "result": {
         "file": "runtime/chat-hardening.test.mjs",
         "displayFile": "tests/runtime/chat-hardening.test.mjs",
@@ -12795,7 +12819,7 @@
       }
     },
     "win32-x64-24:tests/runtime/chat.test.mjs": {
-      "fingerprint": "6f32e35cf86c3172b485b4a260b6c9de99c6d31b005d31b1a6809268ec9de490",
+      "fingerprint": "593afd2a1c02d7db19a205d4fb03d411540d736cd3cf22eb01d9b637c7061878",
       "result": {
         "file": "runtime/chat.test.mjs",
         "displayFile": "tests/runtime/chat.test.mjs",
@@ -12834,7 +12858,7 @@
       }
     },
     "win32-x64-24:tests/runtime/effort.test.mjs": {
-      "fingerprint": "490b575297973314f2df29630b7165736ce0ffac62a8d611c863f771ed273d21",
+      "fingerprint": "3246f3a13fa9c882f57b59ff439b7957376a8688439e6163f18cf871e0e93d49",
       "result": {
         "file": "runtime/effort.test.mjs",
         "displayFile": "tests/runtime/effort.test.mjs",
@@ -12960,7 +12984,7 @@
       }
     },
     "win32-x64-24:tests/runtime/evolution.test.mjs": {
-      "fingerprint": "60d789bfefee89e130220dbd7e4fc4a291ca1314beaf0d10c123e9e44088e4e0",
+      "fingerprint": "382801575d68842ca347e76db8b346cbe783d08317d5520cec743d17383679b3",
       "result": {
         "file": "runtime/evolution.test.mjs",
         "displayFile": "tests/runtime/evolution.test.mjs",
@@ -13019,7 +13043,7 @@
       }
     },
     "win32-x64-24:tests/runtime/hub.test.mjs": {
-      "fingerprint": "8c96cc7306005fdda32551e93d2fcbe37e85df03b1225bc2c7a9f8f79052e901",
+      "fingerprint": "1d19043429f5ced5d381498d9905603bf19ed9afb14ee1e294c857f98b51641e",
       "result": {
         "file": "runtime/hub.test.mjs",
         "displayFile": "tests/runtime/hub.test.mjs",
@@ -13054,7 +13078,7 @@
       }
     },
     "win32-x64-24:tests/runtime/key-failover.test.mjs": {
-      "fingerprint": "71f7b07b4d462a058dc597f5d76470768acb56c4c1f221d73916c6a9d62e2f82",
+      "fingerprint": "8a2e77308badff41eac74c4f21b208c1eff746171f19d6e07166da5001c7c8bc",
       "result": {
         "file": "runtime/key-failover.test.mjs",
         "displayFile": "tests/runtime/key-failover.test.mjs",
@@ -13082,6 +13106,10 @@
             "ok": true
           },
           {
+            "id": "runtime.keyfail.network_error_switches_slot",
+            "ok": true
+          },
+          {
             "id": "runtime.keyfail.keyless_provider_metadata",
             "ok": true
           }
@@ -13089,7 +13117,7 @@
       }
     },
     "win32-x64-24:tests/runtime/key-pool.test.mjs": {
-      "fingerprint": "a8ff3446dbd5bd445211f3c8369ef019ba2689d5c34fcc4308ae1925bc8b7dc9",
+      "fingerprint": "0fc8f29fd8a499c4535fa172488eb611f87c845ef3f9f71cb8f8781608a3b178",
       "result": {
         "file": "runtime/key-pool.test.mjs",
         "displayFile": "tests/runtime/key-pool.test.mjs",
@@ -13215,7 +13243,7 @@
       }
     },
     "win32-x64-24:tests/runtime/loops.test.mjs": {
-      "fingerprint": "63314901be5bdeb08b6c903343ab3c26e991e5ac77589a148c03eb43116f26d4",
+      "fingerprint": "d22f4a0aee23b0e9164a98d8eff904cf54744270b6f64164473e25d2a11c0d79",
       "result": {
         "file": "runtime/loops.test.mjs",
         "displayFile": "tests/runtime/loops.test.mjs",
@@ -13254,7 +13282,7 @@
       }
     },
     "win32-x64-24:tests/runtime/mission-retry.test.mjs": {
-      "fingerprint": "bab3285f6badb7abac9a2d0c01bcdfc4608197048f2ca8e6445df7fd4f4a4bdb",
+      "fingerprint": "7b7bbd090d5a2b897114e973421d2bb645c5d83f0d525ed17e8c5a99705f740e",
       "result": {
         "file": "runtime/mission-retry.test.mjs",
         "displayFile": "tests/runtime/mission-retry.test.mjs",
@@ -13356,7 +13384,7 @@
       }
     },
     "win32-x64-24:tests/runtime/orchestrator.test.mjs": {
-      "fingerprint": "fd2375b1df4b465dc109fd4f6f7a301d295401a9af94b3366e9000525aa6fa90",
+      "fingerprint": "78c0aff1a157bf950ad7ee32e71ac0d60bfe2c19b12724171187e75f31c52f65",
       "result": {
         "file": "runtime/orchestrator.test.mjs",
         "displayFile": "tests/runtime/orchestrator.test.mjs",
@@ -13407,7 +13435,7 @@
       }
     },
     "win32-x64-24:tests/runtime/provider-models.test.mjs": {
-      "fingerprint": "e26a28adbe57a360ffe1220ab12b3b8c5ea55ab0fa9208f37a7bcd9b2e851c00",
+      "fingerprint": "cdd536b050cd74d68ffcd3583ad84609fbcf5c907c749284fb96fa2784ff3d51",
       "result": {
         "file": "runtime/provider-models.test.mjs",
         "displayFile": "tests/runtime/provider-models.test.mjs",
@@ -13438,7 +13466,7 @@
       }
     },
     "win32-x64-24:tests/runtime/provider-pool.test.mjs": {
-      "fingerprint": "9f8ee809cc0dfaad121e404b5fc7f28ff4fd1bec96b32515e2531fd608e48e3d",
+      "fingerprint": "c46e567889f1a16474640348c9622e01047fa7cae4cfae551e5c33f95dfb3e41",
       "result": {
         "file": "runtime/provider-pool.test.mjs",
         "displayFile": "tests/runtime/provider-pool.test.mjs",
@@ -13487,6 +13515,10 @@
           },
           {
             "id": "runtime.pool.failover_next_provider",
+            "ok": true
+          },
+          {
+            "id": "runtime.pool.network_error_failover_next_provider",
             "ok": true
           },
           {
@@ -13592,7 +13624,7 @@
       }
     },
     "win32-x64-24:tests/runtime/roles.test.mjs": {
-      "fingerprint": "f09b5ce3d0b110d0384dea0d39ea87403269d84d10d1ffaab80490efc1c22bb9",
+      "fingerprint": "5fe6f756d048041e4201a46d8493f83a3bca403959a7a5218997b45b307cdb7f",
       "result": {
         "file": "runtime/roles.test.mjs",
         "displayFile": "tests/runtime/roles.test.mjs",
@@ -13639,7 +13671,7 @@
       }
     },
     "win32-x64-24:tests/runtime/service-workspaces.test.mjs": {
-      "fingerprint": "048fbb6624a0f8289e1b04948183131f4275a35efdb25fbc7d116f4ed4ec5d11",
+      "fingerprint": "52a94144cc044f91713a84f7ff1fef6d3b7cef8f57211e9fefa494cf2deb34a5",
       "result": {
         "file": "runtime/service-workspaces.test.mjs",
         "displayFile": "tests/runtime/service-workspaces.test.mjs",
@@ -13694,7 +13726,7 @@
       }
     },
     "win32-x64-24:tests/runtime/service.test.mjs": {
-      "fingerprint": "ed66f02004fededc9ffb2021ed25f612991ffe0f00f2bdd4b31d4cd62a7be143",
+      "fingerprint": "9df72f852eb92e719d6ad6c77d5a78f7bcc13914ebb001cdb0eaa752a3a30126",
       "result": {
         "file": "runtime/service.test.mjs",
         "displayFile": "tests/runtime/service.test.mjs",
@@ -13973,7 +14005,7 @@
       }
     },
     "win32-x64-24:tests/runtime/turn.test.mjs": {
-      "fingerprint": "8b8139cce64b4ca97c623f7d338b840de71b4756ac744c1ac2006e536c38d330",
+      "fingerprint": "1254ffea4679b62bc34c83025a69291c2d1efff07a57d9bee4cd6c929f01f97c",
       "result": {
         "file": "runtime/turn.test.mjs",
         "displayFile": "tests/runtime/turn.test.mjs",
@@ -14197,7 +14229,7 @@
       }
     },
     "win32-x64-24:tests/skills/contract-consistency.test.mjs": {
-      "fingerprint": "03a3a5ae90d7227a8007f86f27631860812bfde05ece8edaf231e30cf6360dcb",
+      "fingerprint": "3909293d151658917bf8d99456c4ca53b3425cbfd2af5bfd81c93fc960b37377",
       "result": {
         "file": "skills/contract-consistency.test.mjs",
         "displayFile": "tests/skills/contract-consistency.test.mjs",
@@ -14236,7 +14268,7 @@
       }
     },
     "win32-x64-24:tests/skills/engine.test.mjs": {
-      "fingerprint": "7acfe89ed0339f3d8b1071d9c7168a86396851408125cc3a4dc6e0a9c89afa62",
+      "fingerprint": "f9b4f25d91e7fd5551782f2bee7afe9616eaa3e8e71ec5bc61eb45299d768b23",
       "result": {
         "file": "skills/engine.test.mjs",
         "displayFile": "tests/skills/engine.test.mjs",
@@ -14267,7 +14299,7 @@
       }
     },
     "win32-x64-24:tests/skills/learned-blocks.test.mjs": {
-      "fingerprint": "3d1eabb6eb12c7f82c825441f124128f948c2f64f196ed6a289fdfc0be061b8e",
+      "fingerprint": "fcfde73309ee871dabe60606e00af04605d3731eecd15c775a6562098b09a1d8",
       "result": {
         "file": "skills/learned-blocks.test.mjs",
         "displayFile": "tests/skills/learned-blocks.test.mjs",
@@ -14310,7 +14342,7 @@
       }
     },
     "win32-x64-24:tests/skills/loader.test.mjs": {
-      "fingerprint": "5ae86adb513a634d6d46b48cd88ee6af038706ce165e459ceb108a284fe2e3ac",
+      "fingerprint": "264a8c309dafd51857606cd2750b54f8cac15a46af95b62474843cbc3afbfaaf",
       "result": {
         "file": "skills/loader.test.mjs",
         "displayFile": "tests/skills/loader.test.mjs",
@@ -14369,7 +14401,7 @@
       }
     },
     "win32-x64-24:tests/skills/model.test.mjs": {
-      "fingerprint": "31aec45d119c10d34fe70e19ca99903fdbcbed260f8c31922f18e1422713bea0",
+      "fingerprint": "e93749b6ac3c875e61f74138655f41d9d0dc3e9ea032d2a9ab5d110908f6b47d",
       "result": {
         "file": "skills/model.test.mjs",
         "displayFile": "tests/skills/model.test.mjs",
@@ -14436,7 +14468,7 @@
       }
     },
     "win32-x64-24:tests/skills/one-engine.test.mjs": {
-      "fingerprint": "39cd0423570a1e064a680e56f5734ef8c95dc0bfdd42dcd6a8fbbc0a98b7334e",
+      "fingerprint": "558d5a7a14f23ba8d3eea749b3582ffe881b845c4b33bf4977ee17381a896f56",
       "result": {
         "file": "skills/one-engine.test.mjs",
         "displayFile": "tests/skills/one-engine.test.mjs",
@@ -14739,7 +14771,7 @@
       }
     },
     "win32-x64-24:tests/ui/assets.test.mjs": {
-      "fingerprint": "49b6f515f0edc2e766b0f119bf6d641099db4ef2bb87c6d695ccd7e3c11da73b",
+      "fingerprint": "b5b5eaaea03de9951a5070f0e6df3de44d5990310a0e2c7d9e250834eda87333",
       "result": {
         "file": "ui/assets.test.mjs",
         "displayFile": "tests/ui/assets.test.mjs",
@@ -15924,6 +15956,60 @@
           },
           {
             "id": "ui.workspaces.api_manage_workspaces",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "linux-x64-24:tests/evolution/prompt-budget.test.mjs": {
+      "fingerprint": "159696caa81ebe05a921ff00e521f34d0bf3b3a08dac3b3d050e18e2a7565cb6",
+      "result": {
+        "file": "evolution/prompt-budget.test.mjs",
+        "displayFile": "tests/evolution/prompt-budget.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "evolution.prompt_budget.open_until_min_rounds",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.bounds_from_real_samples",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.hub_bonus_percent",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.service_uses_learned_budget",
+            "ok": true
+          }
+        ]
+      }
+    },
+    "win32-x64-24:tests/evolution/prompt-budget.test.mjs": {
+      "fingerprint": "5b9d28a673d24de2c947466ecc839e0069183d7b61f8d354974561ff28d9318d",
+      "result": {
+        "file": "evolution/prompt-budget.test.mjs",
+        "displayFile": "tests/evolution/prompt-budget.test.mjs",
+        "ok": true,
+        "errors": [],
+        "cases": [
+          {
+            "id": "evolution.prompt_budget.open_until_min_rounds",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.bounds_from_real_samples",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.hub_bonus_percent",
+            "ok": true
+          },
+          {
+            "id": "evolution.prompt_budget.service_uses_learned_budget",
             "ok": true
           }
         ]
