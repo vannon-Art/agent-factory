@@ -5,10 +5,10 @@
     "cases": 1206,
     "required": 1182,
     "manifests": 62,
-    "mutants": 919,
+    "mutants": 920,
     "scopes": 108,
     "productFiles": 192,
-    "productLines": 24844,
+    "productLines": 24856,
     "toolFiles": 184,
     "toolLines": 32315,
     "legacyFiles": 0,
@@ -3989,7 +3989,7 @@
     },
     {
       "manifest": "github.json",
-      "mutants": 4,
+      "mutants": 5,
       "scopes": [
         "api/github.test.mjs",
         "ui/github.test.mjs"

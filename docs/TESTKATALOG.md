@@ -9,10 +9,10 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 - Faelle: 1206
 - Pflichtfaelle: 1182
 - Mutationsmanifeste: 62
-- Mutanten: 919
+- Mutanten: 920
 - Mutations-Scopes: 108
 - Produktdateien: 192 (erreichbar: 129, ausgenommen: 63)
-- Produktzeilen: 24844; Werkzeug-/Testdateien: 184 mit 32315 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 24856; Werkzeug-/Testdateien: 184 mit 32315 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -176,7 +176,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | evolution-routine.json | 11 | api/evolution.test.mjs, core/events.test.mjs, runtime/evolution.test.mjs | factory/api/evolution.mjs, factory/core/events.mjs, factory/evolution/evidence.mjs, factory/evolution/routine.mjs, factory/evolution/service.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | evolution-store.json | 10 | runtime/evolution-store.test.mjs | factory/runtime/evolution-store.mjs |
 | gaps.json | 7 | runtime/contract-compact.test.mjs, runtime/evidence.test.mjs, runtime/reports.test.mjs, runtime/workspaces-managed.test.mjs, skills/learned-blocks.test.mjs | factory/evolution/blocks.mjs, factory/runtime/contract-extract.mjs, factory/runtime/evidence.mjs, factory/runtime/reports.mjs, factory/runtime/workspaces.mjs |
-| github.json | 4 | api/github.test.mjs, ui/github.test.mjs | factory/api/github.mjs, factory/app/client/github.mjs |
+| github.json | 5 | api/github.test.mjs, ui/github.test.mjs | factory/api/github.mjs, factory/app/client/github.mjs |
 | graph.json | 10 | core/graph.test.mjs | factory/core/graph.mjs |
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |

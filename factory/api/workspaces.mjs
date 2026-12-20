@@ -2,7 +2,7 @@
 // Keine Host-Pfade in Antworten; jede Route arbeitet mit echtem Store/Log.
 import { HttpError, readJsonBody, requireMethod, sendJson } from './http.mjs'
 import { openInExplorer } from './explorer.mjs'
-import { defaultRun, defaultSpawn, gitStatus, startGithubConnect, runBranchPipeline } from './github.mjs'
+import { defaultRun, defaultSpawn, gitStatus, startGithubConnect, runBranchPipeline, withoutHostPaths } from './github.mjs'
 
 const ERROR_STATUS = Object.freeze({
   bad_request: 400,
@@ -159,7 +159,7 @@ export async function handleWorkspaces(req, res, { runtime, id, sub, openFolder 
     const result = githubApi.pipeline({
       root: entry.root, branch: rawBody.branch, message: rawBody.message, run: githubApi.run,
     })
-    sendJson(res, 200, { workspace: entry.id, ...result })
+    sendJson(res, 200, { workspace: entry.id, ...withoutHostPaths(result, entry.root) })
     return
   }
   if (sub !== undefined) {

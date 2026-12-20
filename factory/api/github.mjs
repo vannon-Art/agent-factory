@@ -163,6 +163,18 @@ function outputOf(result) {
 // Branch-Pipeline mit Preflight: erst Lage pruefen (Repo, Remote, Auth), dann
 // Branch anlegen/wechseln, Aenderungen committen, Branch pushen. Jeder Schritt
 // ist ehrlich ok oder rot; nach einem roten Schritt laeuft nichts weiter.
+// Oeffentliche Sicht ohne Host-Pfade: Workspace-Pfade werden aus allen
+// Textfeldern der Antwort gewaschen, egal was ein Schritt meldet.
+export function withoutHostPaths(value, root) {
+  const marker = 'im Workspace'
+  if (typeof value === 'string') return root ? value.split(root).join(marker) : value
+  if (Array.isArray(value)) return value.map((entry) => withoutHostPaths(entry, root))
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, withoutHostPaths(entry, root)]))
+  }
+  return value
+}
+
 export function runBranchPipeline({ root, branch, message, run = defaultRun } = {}) {
   const steps = []
   const branchError = branchNameError(branch)

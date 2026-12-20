@@ -27,6 +27,13 @@
       "find": "  return `Mit GitHub verbunden: ${state.slug || 'Repo unbekannt'}.`",
       "replace": "  return 'Verbunden.'",
       "scope": "ui/github.test.mjs"
+    },
+    {
+      "id": "github.host_paths_pass_through",
+      "file": "factory/api/github.mjs",
+      "find": "  if (typeof value === 'string') return root ? value.split(root).join(marker) : value",
+      "replace": "  if (typeof value === 'string') return value",
+      "scope": "api/github.test.mjs"
     }
   ]
 }
