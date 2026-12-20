@@ -1,5 +1,6 @@
 import { WorkspaceSelect } from './WorkspaceSelect.jsx'
 import { eventTime } from './client/leitstand.mjs'
+import { throughputLabel } from './client/throughput.mjs'
 
 // Leitstand-Kopf: Marke, vier Kern-KPIs aus dem Snapshot und die bestehende
 // Workspace-/SSE-Anzeige. Keine erfundenen Zahlen; fehlende Werte sind 0.
@@ -24,6 +25,9 @@ export function TopBar({
   workspaceId = 'default',
   onWorkspaceChange,
   busy = false,
+  chatCollapsed = false,
+  onToggleChat,
+  throughput = null,
   showWork = false,
   onToggleWork,
   soundOn = false,
@@ -56,12 +60,25 @@ export function TopBar({
           onChange={onWorkspaceChange}
           busy={Boolean(busy)}
         />
+        <button
+          type="button"
+          className={`work-toggle${chatCollapsed ? '' : ' is-active'}`}
+          aria-pressed={!chatCollapsed}
+          data-testid="chat-drawer-toggle"
+          title={chatCollapsed ? 'Kommando-Spalte einblenden' : 'Kommando-Spalte einklappen'}
+          onClick={() => onToggleChat?.()}
+        >
+          {chatCollapsed ? 'Kommando zeigen' : 'Kommando einklappen'}
+        </button>
         <span className={`live-dot ${connected ? 'is-live' : 'is-offline'}`} aria-hidden="true" />
         <span>{connected ? 'Strom verbunden' : 'Strom getrennt'}</span>
         <span className={`last-event${stamp ? '' : ' is-quiet'}`} title="Zeitpunkt des letzten echten Ereignisses">
           {stamp ? `Letztes Ereignis ${stamp}` : 'Noch kein Ereignis'}
         </span>
         <span className="seq">Sequenz {seq}</span>
+        <span className={`throughput${throughput ? '' : ' is-quiet'}`} data-testid="throughput" title="Tokens pro Sekunde des letzten Laufs mit echten Anbieter-Zahlen">
+          {throughputLabel(throughput)}
+        </span>
         <button
           type="button"
           className={`work-toggle${showWork ? ' is-active' : ''}`}

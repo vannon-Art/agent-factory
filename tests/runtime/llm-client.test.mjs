@@ -22,6 +22,7 @@ export const required = [
   'runtime.llm.http_429_redacts_key',
   'runtime.llm.http_status_meta',
   'runtime.llm.non_http_no_status',
+  'runtime.llm.usage_normalized',
 ]
 
 const messages = [{ role: 'user', content: 'Hallo' }]
@@ -262,4 +263,16 @@ test('runtime.llm.missing_base', async () => {
   const client = createLlmClient({ fetchImpl: async () => jsonResponse({}) })
   const error = await rejects(client.chat({ baseUrl: '', apiKey: 'k', model: 'm', messages }), /baseUrl/)
   eq(error.code, 'provider_unavailable')
+})
+
+test('runtime.llm.usage_normalized', async () => {
+  const full = fakeFetch(() => jsonResponse({ choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 120, completion_tokens: 45 } }))
+  const reply = await createLlmClient({ fetchImpl: full.fn }).chat({ baseUrl: 'https://api.test/v1', apiKey: 'k', model: 'm', messages })
+  eq(reply.usage, { promptTokens: 120, completionTokens: 45, totalTokens: 165 })
+  const plain = fakeFetch(() => jsonResponse({ choices: [{ message: { content: 'ok' } }] }))
+  const without = await createLlmClient({ fetchImpl: plain.fn }).chat({ baseUrl: 'https://api.test/v1', model: 'm', messages })
+  eq(without.usage, undefined, 'ohne usage bleibt das Feld weg')
+  const partial = fakeFetch(() => jsonResponse({ choices: [{ message: { content: 'ok' } }], usage: { total_tokens: 9 } }))
+  const only = await createLlmClient({ fetchImpl: partial.fn }).chat({ baseUrl: 'https://api.test/v1', model: 'm', messages })
+  eq(only.usage, { promptTokens: null, completionTokens: null, totalTokens: 9 })
 })

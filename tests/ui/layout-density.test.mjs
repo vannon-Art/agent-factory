@@ -1,0 +1,42 @@
+// Pflichtfall fuer die Verdichtung: Kommando-Spalte klappt in anderen
+// Ansichten ein, der Graph verdichtet dichte Kachelwaende bis Zoom 1.25, und
+// die Werkstatt haelt Sektionskoepfe oben und kuerzt Karten auf zwei Zeilen.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { test, eq, ok, includes } from '../helpers/harness.mjs'
+
+export const required = ['ui.layout_density.drawer_lod_and_werkstatt_clamps']
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+
+test('ui.layout_density.drawer_lod_and_werkstatt_clamps', () => {
+  const app = read('factory/app/App.jsx')
+  const topbar = read('factory/app/TopBar.jsx')
+  const drawer = read('factory/app/client/use-chat-drawer.mjs')
+  includes(app, 'useChatDrawer(tab)')
+  includes(app, 'chat-rail${chatCollapsed ? \' is-collapsed\' : \'\'}')
+  includes(app, 'workbench${chatCollapsed ? \' is-chat-collapsed\' : \'\'}')
+  includes(topbar, 'data-testid="chat-drawer-toggle"')
+  includes(topbar, 'onToggleChat')
+  includes(drawer, 'setCollapsed(tab !== \'chat\')')
+  const railCss = read('factory/app/chat-rail.css')
+  includes(railCss, '.workbench.is-chat-collapsed')
+  includes(railCss, '.chat-rail.is-collapsed')
+  const graph = read('factory/app/StageGraph.jsx')
+  includes(graph, 'const compactDetails = detailNodes.length > 6 && zoom < 1.25')
+  includes(graph, "data-lod={compactDetails ? 'compact' : 'full'}")
+  includes(graph, 'compact={compactDetails}')
+  const nodes = read('factory/app/StageNodes.jsx')
+  includes(nodes, "compact ? ' is-compact' : ''")
+  includes(nodes, "data-compact={compact ? 'true' : 'false'}")
+  const graphCss = read('factory/app/stage-graph.css')
+  includes(graphCss, '.stage-graph-detail.is-compact .stage-graph-label')
+  const evoCss = read('factory/app/evolution.css')
+  includes(evoCss, 'position: sticky; top: 0; z-index: 2')
+  includes(evoCss, '-webkit-line-clamp: 2')
+  includes(evoCss, 'text-overflow: ellipsis')
+  eq(read('factory/app/evolution.css').includes('.evo-section-head {\n  position: sticky'), true)
+  ok(read('factory/app/TopBar.jsx').includes('throughputLabel(throughput)'))
+})

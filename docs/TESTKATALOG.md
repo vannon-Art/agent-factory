@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 133
-- Faelle: 1198
-- Pflichtfaelle: 1174
-- Mutationsmanifeste: 61
-- Mutanten: 893
-- Mutations-Scopes: 101
-- Produktdateien: 180 (erreichbar: 124, ausgenommen: 56)
-- Produktzeilen: 24189; Werkzeug-/Testdateien: 179 mit 32093 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 135
+- Faelle: 1201
+- Pflichtfaelle: 1177
+- Mutationsmanifeste: 62
+- Mutanten: 897
+- Mutations-Scopes: 103
+- Produktdateien: 182 (erreichbar: 125, ausgenommen: 57)
+- Produktzeilen: 24308; Werkzeug-/Testdateien: 181 mit 32185 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -83,7 +83,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/hub.test.mjs | fast | 6 | 6 |
 | runtime/key-failover.test.mjs | fast | 7 | 7 |
 | runtime/key-pool.test.mjs | fast | 8 | 8 |
-| runtime/llm-client.test.mjs | fast | 18 | 18 |
+| runtime/llm-client.test.mjs | fast | 19 | 19 |
 | runtime/loops.test.mjs | fast | 7 | 7 |
 | runtime/mission-retry.test.mjs | fast | 7 | 7 |
 | runtime/missions.test.mjs | fast | 13 | 13 |
@@ -136,6 +136,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/honest-data.test.mjs | fast | 8 | 8 |
 | ui/hub.test.mjs | fast | 5 | 5 |
 | ui/inspector.test.mjs | fast | 3 | 3 |
+| ui/layout-density.test.mjs | fast | 1 | 1 |
 | ui/leitstand.test.mjs | fast | 11 | 11 |
 | ui/missions.test.mjs | fast | 13 | 13 |
 | ui/mobile.test.mjs | fast | 7 | 7 |
@@ -148,6 +149,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/stage-motion.test.mjs | fast | 14 | 14 |
 | ui/store.test.mjs | fast | 20 | 20 |
 | ui/stream-events.test.mjs | fast | 8 | 8 |
+| ui/throughput.test.mjs | fast | 1 | 1 |
 | ui/trace-polish.test.mjs | fast | 8 | 8 |
 | ui/training.test.mjs | fast | 1 | 1 |
 | ui/workspaces.test.mjs | fast | 14 | 14 |
@@ -175,6 +177,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
 | keys.json | 28 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
+| layout.json | 4 | runtime/llm-client.test.mjs, ui/layout-density.test.mjs, ui/throughput.test.mjs | factory/app/StageGraph.jsx, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 6 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
 | migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
@@ -257,6 +260,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/WorkspacesView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/chat.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/client/use-chat-drawer.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/client/use-thread-archive.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/client/use-workspace-admin.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/deck.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

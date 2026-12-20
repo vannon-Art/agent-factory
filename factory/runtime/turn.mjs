@@ -128,8 +128,19 @@ function finish(ctx, { state, exit, result = null, deliverable = null }) {
   ctx.eventLog.append({ type, jobId: ctx.job.id, payload: { state } })
   return { jobId: ctx.job.id, state, exit, deliverableId: deliverable?.id ?? null }
 }
+// Durchsatz aus echten Zahlen: nur wenn der Anbieter usage gemeldet hat, gibt
+// es tokensPerSecond; sonst bleibt das Feld weg statt erfunden zu werden.
+function usageSummary(ctx, startedAt) {
+  if (!ctx?.usage || !Number.isInteger(startedAt)) return null
+  const durationMs = Math.max(1, ctx.now() - startedAt)
+  const completion = Number.isFinite(ctx.usage.completion) ? ctx.usage.completion : 0
+  return { ...ctx.usage, durationMs, tokensPerSecond: Math.round((completion / (durationMs / 1000)) * 10) / 10 }
+}
+
 function fail(ctx, exit, code, message, responseKind = null) {
   const result = { error: message, code, steps: ctx.steps || 0, ...(responseKind ? { responseKind } : {}) }
+  const usage = usageSummary(ctx, ctx.startedAt)
+  if (usage) result.usage = usage
   if (ctx.provider) {
     result.provider = ctx.provider
     result.attempts = ctx.attempts || []
@@ -186,9 +197,10 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
     eventLog.append({ type: 'progression.level_up', payload: { role: job.role, level: progress.roleLevel.after } })
   }
   const state = outcomeState(effectiveStatus)
+  const usage = usageSummary(ctx, ctx.startedAt)
   return finish(ctx, {
     state, exit: exitCodeForStatus(effectiveStatus),
-    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}) }, deliverable,
+    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}), ...(usage ? { usage } : {}) }, deliverable,
   })
 }
 export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [], evolution = null, keyPool = null, effort = null } = {}) {
@@ -197,6 +209,7 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   }
   const clock = typeof now === 'function' ? now : () => now
   const ctx = { store, eventLog, job, skillEngine, now: clock, steps: 0, effort }
+  ctx.startedAt = clock()
   eventLog.append({ type: 'job.started', jobId: job.id, payload: { state: 'running' } })
   const resolvedRoles = rolesDir || DEFAULT_ROLES_DIR
   let rolePrompt

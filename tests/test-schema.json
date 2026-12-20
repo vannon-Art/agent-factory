@@ -104,6 +104,7 @@
       "ui/honest-data.test.mjs",
       "ui/hub.test.mjs",
       "ui/inspector.test.mjs",
+      "ui/layout-density.test.mjs",
       "ui/leitstand.test.mjs",
       "ui/missions.test.mjs",
       "ui/mobile.test.mjs",
@@ -116,6 +117,7 @@
       "ui/stage-motion.test.mjs",
       "ui/store.test.mjs",
       "ui/stream-events.test.mjs",
+      "ui/throughput.test.mjs",
       "ui/trace-polish.test.mjs",
       "ui/training.test.mjs",
       "ui/workspaces.test.mjs"

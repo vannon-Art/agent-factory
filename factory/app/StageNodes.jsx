@@ -86,7 +86,7 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '', d
   )
 }
 
-export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, dimmed = false, selected = false, enterDelay = 0, onSelect, onHover, onLeave }) {
+export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, dimmed = false, compact = false, selected = false, enterDelay = 0, onSelect, onHover, onLeave }) {
   const detail = nodeDetail(node)
   const state = typeof node.state === 'string' && node.state ? node.state : ''
   const stateText = state ? storyStateLabel(state) : ''
@@ -94,7 +94,8 @@ export function DetailNode({ node, width, height, cueTone = '', nodeRef = null, 
   return (
     <article
       ref={nodeRef}
-      className={`stage-graph-node stage-graph-detail${dimmed ? ' is-dimmed' : ''}${selected ? ' is-selected' : ''}${cueTone ? ` is-cue-${cueTone}` : ''}`}
+      className={`stage-graph-node stage-graph-detail${dimmed ? ' is-dimmed' : ''}${compact ? ' is-compact' : ''}${selected ? ' is-selected' : ''}${cueTone ? ` is-cue-${cueTone}` : ''}`}
+      data-compact={compact ? 'true' : 'false'}
       style={{
         '--node-x': `${(node.x / width) * 100}%`,
         '--node-y': `${(node.y / height) * 100}%`,

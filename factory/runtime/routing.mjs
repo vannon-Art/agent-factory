@@ -91,6 +91,13 @@ async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, t
       maxTokens: route.provider.maxTokens,
       timeoutMs,
     })
+    if (ctx && reply.usage) {
+      ctx.usage = {
+        prompt: (ctx.usage?.prompt || 0) + (reply.usage.promptTokens || 0),
+        completion: (ctx.usage?.completion || 0) + (reply.usage.completionTokens || 0),
+        total: (ctx.usage?.total || 0) + (reply.usage.totalTokens || 0),
+      }
+    }
     if (!reply.toolCalls || reply.toolCalls.length === 0) return reply.content
     working.push({
       role: 'assistant',

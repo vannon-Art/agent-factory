@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 133,
-    "cases": 1198,
-    "required": 1174,
-    "manifests": 61,
-    "mutants": 893,
-    "scopes": 101,
-    "productFiles": 180,
-    "productLines": 24189,
-    "toolFiles": 179,
-    "toolLines": 32093,
+    "testFiles": 135,
+    "cases": 1201,
+    "required": 1177,
+    "manifests": 62,
+    "mutants": 897,
+    "scopes": 103,
+    "productFiles": 182,
+    "productLines": 24308,
+    "toolFiles": 181,
+    "toolLines": 32185,
     "legacyFiles": 0,
-    "reachable": 124,
-    "exempt": 56
+    "reachable": 125,
+    "exempt": 57
   },
   "tests": [
     {
@@ -1824,7 +1824,8 @@
         "runtime.llm.non_http_no_status",
         "runtime.llm.request_shape",
         "runtime.llm.timeout",
-        "runtime.llm.tool_calls"
+        "runtime.llm.tool_calls",
+        "runtime.llm.usage_normalized"
       ],
       "cases": [
         "runtime.llm.content_parts",
@@ -1844,7 +1845,8 @@
         "runtime.llm.non_http_no_status",
         "runtime.llm.request_shape",
         "runtime.llm.timeout",
-        "runtime.llm.tool_calls"
+        "runtime.llm.tool_calls",
+        "runtime.llm.usage_normalized"
       ],
       "meta": null
     },
@@ -3289,6 +3291,18 @@
       "meta": null
     },
     {
+      "file": "ui/layout-density.test.mjs",
+      "scope": "ui/layout-density.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.layout_density.drawer_lod_and_werkstatt_clamps"
+      ],
+      "cases": [
+        "ui.layout_density.drawer_lod_and_werkstatt_clamps"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/leitstand.test.mjs",
       "scope": "ui/leitstand.test.mjs",
       "tier": "fast",
@@ -3643,6 +3657,18 @@
       "meta": null
     },
     {
+      "file": "ui/throughput.test.mjs",
+      "scope": "ui/throughput.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.throughput.latest_usage_and_label"
+      ],
+      "cases": [
+        "ui.throughput.latest_usage_and_label"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/trace-polish.test.mjs",
       "scope": "ui/trace-polish.test.mjs",
       "tier": "fast",
@@ -3969,6 +3995,21 @@
       "targets": [
         "factory/core/config.mjs",
         "factory/core/keys.mjs"
+      ]
+    },
+    {
+      "manifest": "layout.json",
+      "mutants": 4,
+      "scopes": [
+        "runtime/llm-client.test.mjs",
+        "ui/layout-density.test.mjs",
+        "ui/throughput.test.mjs"
+      ],
+      "targets": [
+        "factory/app/StageGraph.jsx",
+        "factory/app/client/throughput.mjs",
+        "factory/app/evolution.css",
+        "factory/runtime/llm-client.mjs"
       ]
     },
     {
@@ -5151,6 +5192,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/throughput.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/token.mjs",
       "reachable": true,
       "exempt": false,
@@ -5170,6 +5218,13 @@
       "exempt": false,
       "reason": "",
       "owner": ""
+    },
+    {
+      "file": "factory/app/client/use-chat-drawer.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
     },
     {
       "file": "factory/app/client/use-sound.mjs",

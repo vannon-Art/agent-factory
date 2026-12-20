@@ -49,7 +49,7 @@ test('ui.deck.views_use_assets_and_credits', () => {
 })
 
 test('ui.deck.chat_is_center_stage_is_visual', () => {
-  const chatAt = app.indexOf('<aside className="chat-rail"')
+  const chatAt = app.indexOf('<aside className={`chat-rail')
   const stageAt = app.indexOf('<StageColumn')
   ok(chatAt > 0 && stageAt > chatAt, 'Chat steht als erste Spalte vor der Buehne')
   includes(chat, 'Kommando')

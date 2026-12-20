@@ -295,3 +295,6 @@
     font: 600 10px/1.3 var(--mono);
   }
 }
+/* Graph-LOD: dichte Kachelwand + niedriger Zoom → nur Glyph und Zustandspunkt. */
+.stage-graph-detail.is-compact { width: auto; max-width: none; padding: 4px 6px; gap: 0; }
+.stage-graph-detail.is-compact .stage-graph-label, .stage-graph-detail.is-compact .stage-graph-detail-text, .stage-graph-detail.is-compact .stage-graph-kind { display: none; }

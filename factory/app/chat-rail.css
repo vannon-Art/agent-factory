@@ -198,3 +198,8 @@
   border: 1px dashed var(--hair-strong); border-radius: var(--r-card); font-size: 11px; color: var(--muted);
 }
 .chat-archived-note p { margin: 0; }
+
+/* Kommando als einklappbarer Drawer: in Graph-, Gefaehrten-, Beute- und
+   Werkstatt-Ansichten startet sie eingeklappt, die Buehne bekommt die Breite. */
+.workbench.is-chat-collapsed { grid-template-columns: minmax(0, 1fr); }
+.chat-rail.is-collapsed { display: none; }

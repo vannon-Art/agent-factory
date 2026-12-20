@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, listMissions, listThreads, needsSnapshotRefresh, seedEvents } from './client/store.mjs'
-import { kpiCounts } from './client/leitstand.mjs'
+import { kpiCounts } from './client/leitstand.mjs'; import { latestThroughput } from './client/throughput.mjs'
 import { createApiClient } from './client/api.mjs'
 import { createSseParser, createRefreshCoalescer } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
 import { startThread, sendMessage } from './client/chat.mjs'
 import { splitThreads } from './client/chat-projects.mjs'
 import { useThreadArchive } from './client/use-thread-archive.mjs'
+import { useChatDrawer } from './client/use-chat-drawer.mjs'
 import { withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
 import { useWorkspaceAdmin } from './client/use-workspace-admin.mjs'
 import { QuestsView, FiguresView, LootView, HubView } from './views.jsx'
@@ -22,8 +23,7 @@ import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
 import { useSound } from './client/use-sound.mjs'
 import { readToken } from './client/token.mjs'
-import './chat.css'
-import './story.css'
+import './chat.css'; import './story.css'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 export default function App() {
   const [token] = useState(readToken)
@@ -31,12 +31,12 @@ export default function App() {
   const [state, setState] = useState(createUiState)
   const [hydrated, setHydrated] = useState(false)
   const [tab, setTab] = useState('chat')
+  const { collapsed: chatCollapsed, toggle: toggleChat } = useChatDrawer(tab)
   const [showWork, setShowWork] = useState(false)
   const { soundOn, toggleSound, sound } = useSound()
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
-  const [applying, setApplying] = useState('')
-  const [feedback, setFeedback] = useState({})
+  const [applying, setApplying] = useState(''); const [feedback, setFeedback] = useState({})
   const [missionBusy, setMissionBusy] = useState(false)
   const [missionFeedback, setMissionFeedback] = useState(null)
   const [chatBusy, setChatBusy] = useState(false)
@@ -116,8 +116,7 @@ export default function App() {
             commit(next)
             if (needsSnapshotRefresh(event)) refresher.trigger()
           })
-          const reader = response.body.getReader()
-          const decoder = new TextDecoder()
+          const reader = response.body.getReader(); const decoder = new TextDecoder()
           while (!closed && !resync) {
             const { value, done } = await reader.read()
             if (done) break
@@ -253,12 +252,13 @@ export default function App() {
         soundOn={soundOn} onToggleSound={toggleSound}
         lastEventAt={Number.isInteger(state.lastEvent?.at) ? state.lastEvent.at : null}
         workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
+        chatCollapsed={chatCollapsed} onToggleChat={toggleChat} throughput={latestThroughput(jobs)}
         busy={importBusy} />
       <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
       <div className="leitstand-grid">
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
-        <main className="workbench" id="leitstand-pane">
-          <aside className="chat-rail" aria-label="Chat">
+        <main className={`workbench${chatCollapsed ? ' is-chat-collapsed' : ''}`} id="leitstand-pane">
+          <aside className={`chat-rail${chatCollapsed ? ' is-collapsed' : ''}`} aria-label="Chat">
             <ChatView threads={threads} activeThreadId={currentThreadId}
               workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
               onArchiveThread={handleArchiveThread} archiveBusy={archiveBusy}

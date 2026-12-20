@@ -52,7 +52,7 @@ export function StageGraph({
   const nodesById = new Map(layout.nodes.map((node) => [node.id, node]))
   const hovered = layout.nodes.find((node) => node.id === hoveredId) || null
   const roleNodes = layout.nodes.filter((node) => node.type === 'role')
-  const detailNodes = layout.nodes.filter((node) => node.type !== 'role')
+  const detailNodes = layout.nodes.filter((node) => node.type !== 'role'); const compactDetails = detailNodes.length > 6 && zoom < 1.25
   const pinnedEdge = layout.edges.find((edge) => edge.id === pinnedEdgeId) || null
   const hoverNode = (node) => setHoveredId(node.id)
   const leaveNode = (node) => setHoveredId((prev) => (prev === node?.id ? '' : prev))
@@ -69,6 +69,7 @@ export function StageGraph({
         data-ambient={ambientOn ? 'on' : 'off'}
         data-cues={cues.length}
         data-enter-wave={entrance.wave}
+        data-lod={compactDetails ? 'compact' : 'full'}
         aria-label="Buehnen-Graph"
       >
         <div className="stage-graph-meta">
@@ -246,7 +247,7 @@ export function StageGraph({
                 enterDelay={entrance.delays[index] || 0}
                 cueTone={nodeTone[node.id] || ''}
                 nodeRef={(el) => { if (el) dom.details.set(node.id, el); else dom.details.delete(node.id) }}
-                dimmed={dimmed}
+                dimmed={dimmed} compact={compactDetails}
                 selected={!dimmed && selectedNodeId === node.id}
                 onSelect={selectNode}
                 onHover={hoverNode}

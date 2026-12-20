@@ -1,0 +1,32 @@
+{
+  "mutants": [
+    {
+      "id": "layout.llm_usage_dropped",
+      "file": "factory/runtime/llm-client.mjs",
+      "find": "      const usage = normalizeUsage(data?.usage)",
+      "replace": "      const usage = null",
+      "scope": "runtime/llm-client.test.mjs"
+    },
+    {
+      "id": "layout.throughput_accepts_missing_rate",
+      "file": "factory/app/client/throughput.mjs",
+      "find": "    if (perSecond === null) continue",
+      "replace": "    if (false) continue",
+      "scope": "ui/throughput.test.mjs"
+    },
+    {
+      "id": "layout.graph_lod_label_hardcoded",
+      "file": "factory/app/StageGraph.jsx",
+      "find": "        data-lod={compactDetails ? 'compact' : 'full'}",
+      "replace": "        data-lod=\"full\"",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.werkstatt_header_not_sticky",
+      "file": "factory/app/evolution.css",
+      "find": "  position: sticky; top: 0; z-index: 2; padding: 4px 0 6px;",
+      "replace": "  position: static; top: 0; z-index: 2; padding: 4px 0 6px;",
+      "scope": "ui/layout-density.test.mjs"
+    }
+  ]
+}

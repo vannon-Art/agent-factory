@@ -117,3 +117,15 @@
 .evo-skill-fx[data-lens="prism"] .evo-skill-glyph { box-shadow: 0 0 0 1px rgba(255, 120, 200, 0.45), 0 0 10px rgba(121, 204, 255, 0.45); }
 .evo-skill-fx[data-lens="halo"] .evo-skill-glyph { box-shadow: 0 0 10px 2px rgba(220, 255, 74, 0.55); }
 .evo-skill-fx[data-lens="vignette"] .evo-skill-glyph { box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8); }
+
+/* Werkstatt verdichtet: Sektionskoepfe bleiben beim Scrollen oben stehen,
+   Karten zeigen hoechstens zwei Zeilen Summary/Text, Belege eine Zeile. */
+.evo-section-head {
+  position: sticky; top: 0; z-index: 2; padding: 4px 0 6px;
+  background: linear-gradient(180deg, rgba(20, 14, 10, 0.96), rgba(20, 14, 10, 0.82));
+  backdrop-filter: blur(4px);
+}
+.evo-run-task, .evo-block > p {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.evo-evidence { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

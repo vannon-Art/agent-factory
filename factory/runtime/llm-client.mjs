@@ -46,6 +46,19 @@ function unavailable(message, responseKind = null) {
   return new RuntimeError('provider_unavailable', message, { exit: 90, responseKind })
 }
 
+function tokenCount(value) {
+  return Number.isInteger(value) && value >= 0 ? value : null
+}
+
+export function normalizeUsage(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const promptTokens = tokenCount(raw.prompt_tokens)
+  const completionTokens = tokenCount(raw.completion_tokens)
+  const totalTokens = tokenCount(raw.total_tokens) ?? (promptTokens !== null && completionTokens !== null ? promptTokens + completionTokens : null)
+  if (promptTokens === null && completionTokens === null && totalTokens === null) return null
+  return { promptTokens, completionTokens, totalTokens }
+}
+
 export function createLlmClient({ fetchImpl = globalThis.fetch } = {}) {
   if (typeof fetchImpl !== 'function') throw unavailable('fetch ist nicht verfuegbar')
   return {
@@ -87,7 +100,9 @@ export function createLlmClient({ fetchImpl = globalThis.fetch } = {}) {
       const toolCalls = normalizeToolCalls(message)
       const content = normalizeContent(message.content)
       if (!content.trim() && toolCalls.length === 0) throw unavailable('Antwort ist leer', 'empty')
-      return { content, toolCalls }
+      // Nur echte Zahlen des Anbieters weitergeben; fehlt usage, bleibt es weg.
+      const usage = normalizeUsage(data?.usage)
+      return usage ? { content, toolCalls, usage } : { content, toolCalls }
     },
   }
 }
