@@ -118,6 +118,7 @@ export function validateRegister(register, { repoRoot = null } = {}) {
   if (!additionsIsArray) push('additions_invalid', 'additions muss ein Array sein')
   const seen = new Set()
   const paths = []
+  let openCount = 0
   for (const entry of register.entries) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
       push('entry_invalid', 'Eintrag ist kein Objekt')
@@ -138,6 +139,7 @@ export function validateRegister(register, { repoRoot = null } = {}) {
       push('status_invalid', `${entryPath}: Status ${JSON.stringify(entry.status)}`)
       continue
     }
+    if (entry.status === 'open') openCount += 1
     if (entry.status === 'dropped') {
       if (!isText(entry.owner)) push('dropped_owner_missing', `${entryPath}: Owner fehlt`)
       if (!isText(entry.reason)) push('dropped_reason_missing', `${entryPath}: Grund fehlt`)
@@ -165,6 +167,7 @@ export function validateRegister(register, { repoRoot = null } = {}) {
       if (seen.has(additionPath)) push('addition_duplicate', `${additionPath}: kollidiert mit Bestand`)
     }
   }
+  if (openCount > 0) push('open_entries', `${openCount} Pfad(e) sind noch nicht klassifiziert (Status open)`)
   if (paths.length !== register.sourcePathCount) {
     push('coverage_count_mismatch', `${paths.length} von ${register.sourcePathCount} Pfaden`)
   }

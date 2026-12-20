@@ -4,10 +4,10 @@
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
 - Testdateien: 147 (fast: 127, hard: 20)
-- Faelle: 1264, Pflichtfaelle: 1236
-- Mutation: 62 Manifeste, 980 Mutanten, 124 Scopes
+- Faelle: 1265, Pflichtfaelle: 1237
+- Mutation: 62 Manifeste, 982 Mutanten, 124 Scopes
 - Produktdateien: 196, erreichbar: 132, begruendet ausgenommen: 64
-- Umfang: 196 Produktdateien mit 25575 Zeilen; 194 Werkzeug-/Testdateien mit 34418 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 196 Produktdateien mit 25575 Zeilen; 194 Werkzeug-/Testdateien mit 34483 Zeilen; 0 Legacy-Ausnahmen
 - Bestand: Event-Typen: 23; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 22; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
@@ -60,7 +60,7 @@ Der Runner ist `node tests/run.mjs` (Script `test`); `npm run test:fast` fährt 
 
 ## 4. Gates, LOC und Fehlerindex
 
-- **Migration:** `npm run gate:migration` prüft Register (Anker `EXPECTED_PATH_COUNT`/`EXPECTED_PATHS_HASH`, Statusregeln) und ist in der CI verdrahtet.
+- **Migration:** `npm run gate:migration` prüft Register (Anker `EXPECTED_PATH_COUNT`/`EXPECTED_PATHS_HASH`, Statusregeln, Ziel-Existenz und vollständige Klassifikation ohne offene Einträge) und ist in der CI verdrahtet; der Generator erhält bestehende Klassifikationen. Aufteilung und Messwerte in [der Auswertung](auswertungen/2026-12-20-migration-register.md).
 - **LOC-Cap:** `npm run gate:loc`: Produktdateien unter `factory/` (`.mjs/.js/.jsx/.css`, ohne Laufzeit/Build) bleiben unter dem Produkt-Cap, `devtools/` und `tests/` unter dem Werkzeug-Cap; die Werte stehen in `devtools/gates/loc-cap.mjs` (Marker). `devtools/legacy-loc.json` ist leer; `--write` verweigert Zuwachs. Kurze Funktionen sind Konvention.
 - **Testkatalog:** `npm run gate:catalog` = `catalog-gate.mjs --check`: bytegleicher Katalog (`docs/TESTKATALOG.md`, `docs/testkatalog.json`), Marker in AGENTS/TESTGATE/README/AUDIT_TESTLINIE, gültiges Schema, gültige Manifest-Scopes, Erreichbarkeit/Ausnahmen. `docs:write` synchronisiert das Schema und schreibt nur geänderte Bytes; `docs:write` nutzt denselben Sammellauf ohne Testausführung.
 - **Doku-Zahlen:** `npm run gate:docs` = `node devtools/gates/doku-zahlen.mjs`: alle aktiven Markdown-Dateien im Baum (alles außer generierten Katalogen `docs/TESTKATALOG.md`/`docs/FEHLERINDEX.md` und datierten Auswertungen unter `docs/auswertungen/JJJJ-MM-TT-*.md`) sowie `factory/keys.example` enthalten keine handgepflegten Bestandszahlen (`E_DOKU_ZAHL`), keine überholten Testbefehle (`E_DOKU_REGEL`) und werden bei ungültigem Aufruf rot (`E_DOKU_USAGE`). Bestandszahlen stehen nur im erzeugten Marker; datierte Auswertungen halten beobachtete Messwerte fest.

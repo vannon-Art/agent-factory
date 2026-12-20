@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 147
-- Faelle: 1264
-- Pflichtfaelle: 1236
+- Faelle: 1265
+- Pflichtfaelle: 1237
 - Mutationsmanifeste: 62
-- Mutanten: 980
+- Mutanten: 982
 - Mutations-Scopes: 124
 - Produktdateien: 196 (erreichbar: 132, ausgenommen: 64)
-- Produktzeilen: 25575; Werkzeug-/Testdateien: 194 mit 34418 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 25575; Werkzeug-/Testdateien: 194 mit 34483 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -60,7 +60,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | devtools/failure-index.test.mjs | fast | 5 | 5 |
 | devtools/gates.test.mjs | fast | 24 | 24 |
 | devtools/message-gate.test.mjs | fast | 18 | 18 |
-| devtools/migration-register.test.mjs | hard | 22 | 22 |
+| devtools/migration-register.test.mjs | hard | 23 | 23 |
 | devtools/mutation-gate.test.mjs | hard | 21 | 21 |
 | devtools/test-cache.test.mjs | fast | 12 | 12 |
 | devtools/test-catalog.test.mjs | hard | 8 | 8 |
@@ -192,7 +192,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | layout.json | 22 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/stage-states.test.mjs, ui/throughput.test.mjs | factory/app/LageBar.jsx, factory/app/StageClusters.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/StageStateChips.jsx, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/stage-detail-parts.mjs, factory/app/client/stage-states.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 7 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
-| migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
+| migration-register.json | 15 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/build-register.mjs, devtools/migration/register.mjs |
 | mission-retry.json | 14 | core/graph.test.mjs, runtime/mission-retry.test.mjs, ui/leitstand.test.mjs | factory/app/client/leitstand.mjs, factory/core/graph.mjs, factory/runtime/errors.mjs, factory/runtime/llm-client.mjs, factory/runtime/mission-retry.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | missions.json | 20 | api/missions.test.mjs, runtime/missions.test.mjs, runtime/store.test.mjs | factory/api/missions.mjs, factory/api/routes.mjs, factory/runtime/missions.mjs, factory/runtime/store.mjs |
 | prompt-budget.json | 3 | evolution/prompt-budget.test.mjs | factory/evolution/prompt-budget.mjs |

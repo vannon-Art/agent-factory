@@ -47,7 +47,7 @@ Eine Erzählwahrheit für alle abgeschlossenen Entscheidungen und offen stehende
 | **Browser-/E2E-Tests manuell** | Keine vordefinierten Skripte, kein CI-Job; Scope richtet sich nach der aktuellen Arbeit. | AGENTS.md CI-Abschnitt |
 | **Keine Owner-/Mandantentrennung; D7-Pipeline unvollständig** | Einzelplatz-Loopback; `?token=` wird von der UI aus der URL getilgt und von der API als Query-Token abgelehnt; D10-Guards (Origin/Host/Content-Type) und Aufruferrollen sind gebaut, Registry, Quorum, Warteschlange, Releases, Locks und UI der D7-Pipeline sowie die Härtung mit M8 stehen aus. | AGENTS.md, README, [GITHUB-PIPELINE.md](GITHUB-PIPELINE.md) |
 | **`push` ist kein Push** | Die letzte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git-/Netzbefehle sind dort verboten. | README, [ARCHITEKTUR.md](ARCHITEKTUR.md) |
-| **Migrationsregister vollständig auf `open`** | Der Abschluss (alle Pfade klassifiziert) wird erst mit M8 erzwungen; Discovery-Snapshots ändern das Register nicht. | AGENTS.md M0-Abschnitt, `devtools/migration/register.mjs` |
+| **Migrationsregister vollständig klassifiziert (D18, 20.12.2026)** | Jeder Originalpfad ist blockweise je Domäne auf `ported`, `merged-into` oder `dropped` abgearbeitet; `dropped` trägt Owner und Grund, `ported`/`merged-into` ein im Baum existierendes Ziel. Das Gate erzwingt zusätzlich keine offenen Einträge (`open_entries`); der Generator erhält bestehende Klassifikationen. Discovery-Snapshots ändern das Register nicht. | Umsetzung 20.12.2026 | [Auswertung](auswertungen/2026-12-20-migration-register.md), `devtools.migration.register_actual_valid`, `devtools.migration.register_open_entry_red`, `devtools.migration.generator_pinned_commit_and_idempotent` |
 
 ## Regeln beim Nachziehen
 
@@ -77,5 +77,5 @@ Eine Erzählwahrheit für alle abgeschlossenen Entscheidungen und offen stehende
 | D14 M5 komplett bauen; Routine-/History-Failover, `provider.resolved`, keys.example | offen |
 | D16 Workspace-Loeschen mit Namenseingabe | offen |
 | D17 `read_file`-Schutz und Symlink-Ausbruch in workspace read/write | erledigt im Bug-Slice 20.12.2026 (`path_protected_read`, Realpath-Guards; Tests `runtime.workspace.protected_read`, `runtime.workspace.symlink_escape_blocked`) |
-| D18 M8 blockweise je Domaene | offen |
+| D18 M8 blockweise je Domaene | erledigt (20.12.2026): Register vollständig klassifiziert, Gate erzwingt keine offenen Einträge |
 | D19 Live-Abnahme lokal mit eigenen Keys, Daten nur lokal ausserhalb von Git | offen |

@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 147,
-    "cases": 1264,
-    "required": 1236,
+    "cases": 1265,
+    "required": 1237,
     "manifests": 62,
-    "mutants": 980,
+    "mutants": 982,
     "scopes": 124,
     "productFiles": 196,
     "productLines": 25575,
     "toolFiles": 194,
-    "toolLines": 34418,
+    "toolLines": 34483,
     "legacyFiles": 0,
     "reachable": 132,
     "exempt": 64
@@ -1200,6 +1200,7 @@
         "devtools.migration.register_merged_into_target_missing_red",
         "devtools.migration.register_merged_into_target_required_red",
         "devtools.migration.register_missing_entry_red",
+        "devtools.migration.register_open_entry_red",
         "devtools.migration.register_ported_target_missing_red",
         "devtools.migration.register_ported_without_target_red",
         "devtools.migration.register_schema_and_source_invalid_red",
@@ -1224,6 +1225,7 @@
         "devtools.migration.register_merged_into_target_missing_red",
         "devtools.migration.register_merged_into_target_required_red",
         "devtools.migration.register_missing_entry_red",
+        "devtools.migration.register_open_entry_red",
         "devtools.migration.register_ported_target_missing_red",
         "devtools.migration.register_ported_without_target_red",
         "devtools.migration.register_schema_and_source_invalid_red",
@@ -4343,12 +4345,13 @@
     },
     {
       "manifest": "migration-register.json",
-      "mutants": 13,
+      "mutants": 15,
       "scopes": [
         "devtools/migration-register.test.mjs"
       ],
       "targets": [
         "devtools/gates/migration-register-gate.mjs",
+        "devtools/migration/build-register.mjs",
         "devtools/migration/register.mjs"
       ]
     },

@@ -90,6 +90,20 @@
       "find": "      if (seen.has(additionPath)) push('addition_duplicate', `${additionPath}: kollidiert mit Bestand`)",
       "replace": "      if (false) push('addition_duplicate', `${additionPath}: kollidiert mit Bestand`)",
       "scope": "devtools/migration-register.test.mjs"
+    },
+    {
+      "id": "devtools.migration.open_entry_ignored",
+      "file": "devtools/migration/register.mjs",
+      "find": "  if (openCount > 0) push('open_entries', `${openCount} Pfad(e) sind noch nicht klassifiziert (Status open)`)",
+      "replace": "  if (false) push('open_entries', `${openCount} Pfad(e) sind noch nicht klassifiziert (Status open)`)",
+      "scope": "devtools/migration-register.test.mjs"
+    },
+    {
+      "id": "devtools.migration.generator_drops_classification",
+      "file": "devtools/migration/build-register.mjs",
+      "find": "      if (!old) return entry",
+      "replace": "      if (true) return entry",
+      "scope": "devtools/migration-register.test.mjs"
     }
   ]
 }

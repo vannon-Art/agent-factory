@@ -25,8 +25,8 @@ Codes ausserhalb des Commit-/Nachrichten-Gates stehen hier mit ihren Fundstellen
 | `E_INDEX_USAGE` | Ungueltiger Aufruf des Fehlerindex-Gates. | `devtools/gates/error-index.mjs:97` |
 | `E_LOC_CAP` | Datei ueberschreitet die Zeilengrenze oder Legacy ist gewachsen. | `devtools/gates/loc-cap.mjs:123`, `devtools/gates/loc-cap.mjs:173` |
 | `E_LOC_LEGACY` | Legacy-Liste fehlt oder ist nicht lesbar. | `devtools/gates/loc-cap.mjs:97`, `devtools/gates/loc-cap.mjs:169` |
-| `E_MIGRATION_ERROR` | Migrationsregister verletzt Abdeckung, Status oder Anker. | `devtools/gates/migration-register-gate.mjs:47` |
-| `E_MIGRATION_USAGE` | Ungueltiger Aufruf des Migrations-Gates. | `devtools/gates/migration-register-gate.mjs:36` |
+| `E_MIGRATION_ERROR` | Migrationsregister verletzt Abdeckung, Status oder Anker. | `devtools/gates/migration-register-gate.mjs:58` |
+| `E_MIGRATION_USAGE` | Ungueltiger Aufruf des Migrations-Gates. | `devtools/gates/migration-register-gate.mjs:46` |
 | `E_MUT_ERROR` | Mutant lieferte kein beweiskraeftiges Ergebnis (Timeout, JSON, Import). | `devtools/gates/mutation-gate.mjs:317`, `devtools/gates/mutation-gate.mjs:321` |
 | `E_MUT_FATAL` | Mutations-Gate bricht vor dem Lauf ab (Baseline, Filter, Manifest). | `devtools/gates/mutation-gate.mjs:312` |
 | `E_MUT_INVALID` | Mutant ist ungueltig (Pfad, find, replace oder scope). | `devtools/gates/mutation-gate.mjs:317` |

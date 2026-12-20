@@ -21,6 +21,7 @@ Hier liegen die **datierten Arbeitsauswertungen** der Factory: Inventur, Bau-Sli
 | Datum | Auswertung | Art | Status |
 |---|---|---|---|
 | 20.12.2026 | [Inventur und Entscheidungsvorlage](2026-12-20-inventur.md) — Bestand, Widersprüche D1–D20, Bugliste, Entscheidungsprotokoll | Inventur | Entscheidungen protokolliert; offene Punkte in [ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md) |
+| 20.12.2026 | [Migrationsregister vollständig abgearbeitet (D18)](2026-12-20-migration-register.md) — Klassifikation aller Originalpfade, Generator erhält Status, Gate ohne offene Einträge | Bau-Slice | erledigt — Register vollständig klassifiziert |
 | 20.12.2026 | [Review-Unabhängigkeit (D4) — M3-Slice](2026-12-20-review-independence.md) — Familienregel, unabhängiger Failover, Runtime-Nachweis, Validator | Bau-Slice | erledigt — D4 umgesetzt; Grenzen in [REVIEW-UNABHAENGIGKEIT](../REVIEW-UNABHAENGIGKEIT.md) |
 | 20.12.2026 | [Vertragswahrheit (D2/D3) — Review-Loop und Nachbesserung](2026-12-20-contract-truth.md) — Whitelist-Drift, Leernamen-Fall, Mutanten | Bau-Slice | erledigt — Nachbesserung zu `3b7b58f` |
 | 20.12.2026 | [Bug-Slice 20.12.2026](2026-12-20-bug-slice.md) — Runtime-Sicherheit, API/Gate, Vertrag/CLI, Lead- und Auditor-Fixes | Bau-Slice | erledigt — Commit `e4e171c`; offene Punkte in [ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md) |

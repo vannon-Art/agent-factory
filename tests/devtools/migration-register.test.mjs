@@ -48,6 +48,7 @@ export const required = [
   'devtools.migration.register_additions_invalid_red',
   'devtools.migration.gate_cli_file_without_value_red',
   'devtools.migration.generator_pinned_commit_and_idempotent',
+  'devtools.migration.register_open_entry_red',
 ]
 
 test('devtools.migration.register_actual_valid', () => {
@@ -80,6 +81,14 @@ test('devtools.migration.register_missing_entry_red', () => {
   eq(result.ok, false)
   includes(result.errors.join('\n'), 'coverage_count_mismatch')
   includes(result.errors.join('\n'), 'coverage_hash_mismatch')
+})
+
+test('devtools.migration.register_open_entry_red', () => {
+  const broken = clone()
+  broken.entries[0].status = 'open'
+  const result = validateRegister(broken, { repoRoot: ROOT })
+  eq(result.ok, false)
+  includes(result.errors.join('\n'), 'open_entries')
 })
 
 test('devtools.migration.register_duplicate_path_red', () => {
@@ -265,6 +274,14 @@ test('devtools.migration.generator_pinned_commit_and_idempotent', () => {
     const built = JSON.parse(bytes.toString())
     eq(built.entries.map((entry) => entry.path), ['a.txt'])
     eq(built.source.commit, first)
+    eq(run('--check').status, 0)
+    const classified = JSON.parse(fs.readFileSync(out, 'utf8'))
+    Object.assign(classified.entries[0], { status: 'dropped', owner: 'test', reason: 'Altlast' })
+    fs.writeFileSync(out, JSON.stringify(classified))
+    eq(run().status, 0)
+    const kept = JSON.parse(fs.readFileSync(out, 'utf8'))
+    eq(kept.entries[0].status, 'dropped', 'bestehende Klassifikation bleibt beim Neuschreiben erhalten')
+    eq(kept.entries[0].owner, 'test')
     eq(run('--check').status, 0)
     fs.writeFileSync(out, '{}\n')
     eq(run('--check').status, 1)

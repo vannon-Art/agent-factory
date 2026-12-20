@@ -25,7 +25,17 @@ export function runGate({ file = DEFAULT_REGISTER_FILE, repoRoot = ROOT } = {}) 
   } catch (error) {
     return { ok: false, errors: [error?.message || 'Register nicht lesbar'] }
   }
-  return validateRegister(register, { repoRoot })
+  const result = validateRegister(register, { repoRoot })
+  const entries = Array.isArray(register.entries) ? register.entries : []
+  const count = (status) => entries.filter((entry) => entry?.status === status).length
+  const stats = {
+    total: entries.length,
+    open: count('open'),
+    ported: count('ported'),
+    mergedInto: count('merged-into'),
+    dropped: count('dropped'),
+  }
+  return { ...result, stats }
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
@@ -40,7 +50,8 @@ if (isMain) {
   const file = fileValue || DEFAULT_REGISTER_FILE
   const result = runGate({ file, repoRoot: ROOT })
   if (result.ok) {
-    console.log('GATE gruen — Migrationsregister vollstaendig und regelkonform.')
+    const stats = result.stats
+    console.log(`GATE gruen — Migrationsregister vollstaendig klassifiziert (${stats.total} Pfade: ${stats.ported} ported, ${stats.mergedInto} merged-into, ${stats.dropped} dropped, ${stats.open} open).`)
     process.exit(0)
   }
   for (const error of result.errors) {
