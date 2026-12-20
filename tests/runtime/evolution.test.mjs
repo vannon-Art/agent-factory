@@ -89,14 +89,17 @@ function makeRuntime({ replies = [], evolution = true, providers = [EVO_PROVIDER
 }
 
 test('runtime.evolution.after_turn_queues_run', async () => {
+  // P1-13 entschieden: runNext drainiert die Routine selbst. Der eingereihte
+  // Lauf startet direkt nach dem Projektlauf und scheitert hier ehrlich an
+  // den restlichen Skript-Antworten, statt in der Queue zu warten.
   const h = makeRuntime({ replies: [projectReply()] })
   try {
     const job = h.runtime.submitJob({ role: 'editor', goal: 'Erster Projektlauf.' })
     await h.runtime.runNext()
-    eq(h.llm.calls.length, 1, 'runNext fuehrt nur den Projektjob aus')
+    eq(h.llm.calls.length, 2, 'runNext fhrt Projektjob und Routine-Lauf aus')
     const runs = h.store.listRoutineRuns()
     eq(runs.length, 1)
-    eq(runs[0].status, 'queued')
+    ok(runs[0].status === 'failed' || runs[0].status === 'completed', `Routine startet sofort, Status: ${runs[0].status}`)
     eq(runs[0].triggerJobId, job.id)
     const queued = h.eventLog.list().filter((event) => event.type === 'evolution.routine.queued')
     eq(queued.length, 1)
@@ -172,7 +175,7 @@ test('runtime.evolution.learned_skill_selected_next_turn', async () => {
     await h.runtime.tick()
     const second = h.runtime.submitJob({ role: 'editor', goal: 'Zweiter Lauf mit gelerntem Skill.' })
     await h.runtime.runNext()
-    eq(h.llm.calls.length, 4)
+    eq(h.llm.calls.length, 5, 'runNext drainiert die Routine nach dem Projektlauf')
     const system = h.llm.calls[3].messages[0].content
     includes(system, 'learned-evidence-check')
     includes(system, 'Nenne jeden Beleg mit Pfad und Zeile.')
@@ -278,7 +281,9 @@ test('runtime.evolution.disabled_keeps_behavior', async () => {
 test('runtime.evolution.fifo_order_and_chat_turn', async () => {
   const first = { content: JSON.stringify({ summary: 'Erster Lauf.', task: 'Aufgabe eins.' }) }
   const second = { content: JSON.stringify({ summary: 'Zweiter Lauf.', task: 'Aufgabe zwei.' }) }
-  const h = makeRuntime({ replies: [projectReply(), projectReply(), first, phase2Reply(), second, phase2Reply(), projectReply(), first, phase2Reply(), projectReply()] })
+  // Mit Drain am runNext-Aufrufer wechseln Projektlauf und Routine-Runde
+  // sich gegenseitig ab: Job, Phase1, Phase2, Job, Phase1, Phase2, ...
+  const h = makeRuntime({ replies: [projectReply(), first, phase2Reply(), projectReply(), second, phase2Reply(), projectReply(), first, phase2Reply(), projectReply(), projectReply(), first, phase2Reply()] })
   try {
     const one = h.runtime.submitJob({ role: 'editor', goal: 'Job eins.' })
     const two = h.runtime.submitJob({ role: 'editor', goal: 'Job zwei.' })
@@ -294,8 +299,8 @@ test('runtime.evolution.fifo_order_and_chat_turn', async () => {
     const thread = h.runtime.createThread({ role: 'editor', title: 'Chat mit Lernen' })
     const before = h.llm.calls.length
     await h.runtime.postMessage({ threadId: thread.id, text: 'Erste Chatfrage.' })
-    eq(h.llm.calls.length, before + 1, 'Chat-Turn fuehrt keinen Routine-Lauf inline aus')
-    eq(h.store.listRoutineRuns().filter((run) => run.status === 'queued').length, 1)
+    eq(h.llm.calls.length, before + 1, 'Chat-Turn selbst startet keinen Routine-Lauf inline')
+    eq(h.store.listRoutineRuns().filter((run) => run.status === 'queued').length, 1, 'der Lauf wartet auf den Tick')
     await h.runtime.tick()
     await h.runtime.postMessage({ threadId: thread.id, text: 'Zweite Chatfrage.' })
     const chatCall = h.llm.calls[h.llm.calls.length - 1]
