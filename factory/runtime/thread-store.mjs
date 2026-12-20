@@ -13,6 +13,7 @@ export function toThread(row) {
     id: row.id,
     title: row.title,
     role: row.role,
+    archivedAt: row.archived_at === null || row.archived_at === undefined ? null : Number(row.archived_at),
     createdAt: Number(row.created_at),
     updatedAt: Number(row.updated_at),
   }
@@ -38,6 +39,7 @@ export function createThreadStore({ db, clock }) {
     listThreads: db.prepare('SELECT * FROM threads ORDER BY created_at ASC, rowid ASC'),
     insertThread: db.prepare('INSERT INTO threads (id, title, role, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'),
     touchThread: db.prepare('UPDATE threads SET updated_at = ? WHERE id = ?'),
+    archiveThread: db.prepare('UPDATE threads SET archived_at = ?, updated_at = ? WHERE id = ?'),
     getMessage: db.prepare('SELECT * FROM thread_messages WHERE id = ?'),
     listMessages: db.prepare('SELECT * FROM thread_messages WHERE thread_id = ? ORDER BY created_at ASC, rowid ASC'),
     insertMessage: db.prepare(`INSERT INTO thread_messages
@@ -62,6 +64,19 @@ export function createThreadStore({ db, clock }) {
     if (getThread(threadId)) throw new RuntimeError('thread_exists', `Thread existiert bereits: ${threadId}`)
     sql.insertThread.run(threadId, title.trim(), role.trim(), ts, ts)
     return getThread(threadId)
+  }
+
+  // Archivieren setzt archived_at; Wiederherstellen loescht es wieder. Der
+  // Thread bleibt lesbar und wird erst nach der Aufbewahrungsfrist geprueft.
+  function archiveThread(id, { archived = true, now: at } = {}) {
+    const thread = getThread(id)
+    if (!thread) throw new RuntimeError('thread_missing', `Thread fehlt: ${id}`)
+    const wantArchived = archived !== false
+    // Zweimal archivieren aendert nichts: der erste Zeitpunkt bleibt stehen.
+    if (Boolean(thread.archivedAt) === wantArchived) return thread
+    const ts = clock(at)
+    sql.archiveThread.run(wantArchived ? ts : null, ts, String(id))
+    return getThread(id)
   }
 
   function getMessage(id) {
@@ -99,5 +114,5 @@ export function createThreadStore({ db, clock }) {
     return getMessage(messageId)
   }
 
-  return { createThread, getThread, listThreads, createMessage, getMessage, listMessages }
+  return { createThread, getThread, listThreads, archiveThread, createMessage, getMessage, listMessages }
 }

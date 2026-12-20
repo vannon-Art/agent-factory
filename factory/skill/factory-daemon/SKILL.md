@@ -55,6 +55,7 @@ Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefu
 | `GET/POST /api/workspaces`, `DELETE /api/workspaces/:id` | Workspaces registrieren, verwalten, entfernen (readOnly/unavailable, Pfadschutz) |
 | `POST /api/workspaces/:id/open` | Workspace-Ordner im Dateimanager oeffnen (Pfad nur aus der Registry; 404 `workspace_missing`, 409 `workspace_unavailable`) |
 | `GET/POST /api/threads`, `GET /api/threads/:id`, `GET/POST /api/threads/:id/messages` | Threads und Chat-Nachrichten (Titel 1–120, Text 1–4000) |
+| `POST /api/threads/:id/archive` | Thread archivieren (`{archived:true}`) oder wiederherstellen (`{archived:false}`); archivierte Threads lehnen Nachrichten mit 409 `thread_archived` ab |
 | `GET/PUT /api/contracts`, `GET /api/contracts/:id` | Contract-Snapshots lesen und anpassen |
 | `GET /api/evolution`, `PUT /api/evolution/model` | Routine-Snapshot und Modellwahl (nur Metadaten, nie Keys; 409 `evolution_disabled` wenn aus) |
 | `GET /api/hub`, `POST /api/hub/unlock` | Gildenbrett aus echten Daten und Freischalten von Upgrades (409 `hub_disabled`/`hub_upgrade_locked`, 404 `hub_upgrade_unknown`) |

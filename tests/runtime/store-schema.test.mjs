@@ -43,7 +43,7 @@ function tempFile(label) {
 }
 
 test('runtime.store_schema.pragmas_and_version', () => {
-  eq(STORE_SCHEMA_VERSION, 3)
+  eq(STORE_SCHEMA_VERSION, 4)
   const { dir, file } = tempFile('pragmas')
   const db = new DatabaseSync(file)
   try {
@@ -54,7 +54,7 @@ test('runtime.store_schema.pragmas_and_version', () => {
     eq(pragma(db, 'foreign_keys').foreign_keys, 1)
     eq(pragma(db, 'busy_timeout').timeout, 5000)
     eq(pragma(db, 'wal_autocheckpoint').wal_autocheckpoint, 512)
-    eq(pragma(db, 'user_version').user_version, 3)
+    eq(pragma(db, 'user_version').user_version, 4)
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").all().map((row) => row.name)
     for (const name of [
       'jobs', 'missions', 'skill_progress', 'threads', 'thread_messages',
@@ -172,7 +172,7 @@ test('runtime.store_schema.legacy_migrated', () => {
     }
     const raw = new DatabaseSync(file)
     try {
-      eq(pragma(raw, 'user_version').user_version, 3)
+      eq(pragma(raw, 'user_version').user_version, 4)
       const tables = raw.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('threads','thread_messages','prompt_blocks','skill_blocks','routine_runs','routine_notes','routine_intents','runtime_settings')").all()
       eq(tables.length, 8)
     } finally {
@@ -205,7 +205,7 @@ test('runtime.store_schema.v1_migrated', () => {
     }
     const raw = new DatabaseSync(file)
     try {
-      eq(pragma(raw, 'user_version').user_version, 3)
+      eq(pragma(raw, 'user_version').user_version, 4)
     } finally {
       raw.close()
     }
@@ -243,6 +243,8 @@ test('runtime.store_schema.v2_migrated', () => {
       eq(store.listSkillProgress('editor'), [{ role: 'editor', skillId: 'diff-guard', xp: 40, level: 2 }])
       eq(store.listThreads().map((entry) => entry.id), ['t-v2'])
       eq(store.listMessages('t-v2').map((entry) => entry.text), ['Hallo'])
+      eq(store.listThreads()[0].archivedAt, null, 'Altthread bekommt die neue Spalte als leer')
+      eq(store.archiveThread('t-v2', { now: 8000 }).archivedAt, 8000, 'Archivieren funktioniert auf migrierter Tabelle')
       const block = store.createPromptBlock({ role: 'editor', part: 'guidance', title: 'Neu', body: 'Nach Migration' })
       eq(store.listPromptBlocks().map((entry) => entry.id), [block.id])
     } finally {
@@ -250,7 +252,7 @@ test('runtime.store_schema.v2_migrated', () => {
     }
     const raw = new DatabaseSync(file)
     try {
-      eq(pragma(raw, 'user_version').user_version, 3)
+      eq(pragma(raw, 'user_version').user_version, 4)
     } finally {
       raw.close()
     }

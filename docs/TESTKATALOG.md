@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 125
-- Faelle: 1176
-- Pflichtfaelle: 1152
+- Testdateien: 127
+- Faelle: 1183
+- Pflichtfaelle: 1159
 - Mutationsmanifeste: 58
-- Mutanten: 875
-- Mutations-Scopes: 95
-- Produktdateien: 170 (erreichbar: 118, ausgenommen: 52)
-- Produktzeilen: 23032; Werkzeug-/Testdateien: 171 mit 31237 Zeilen; Legacy-Ausnahmen: 0
+- Mutanten: 878
+- Mutations-Scopes: 96
+- Produktdateien: 173 (erreichbar: 119, ausgenommen: 54)
+- Produktzeilen: 23331; Werkzeug-/Testdateien: 173 mit 31467 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -31,6 +31,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/missions.test.mjs | hard | 9 | 9 |
 | api/snapshot-retry.test.mjs | fast | 1 | 1 |
 | api/sse.test.mjs | fast | 7 | 7 |
+| api/threads-archive.test.mjs | fast | 1 | 1 |
 | api/threads-hardening.test.mjs | hard | 7 | 7 |
 | api/threads.test.mjs | hard | 6 | 6 |
 | api/workspace-open.test.mjs | fast | 5 | 5 |
@@ -66,7 +67,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | evolution/versions.test.mjs | fast | 6 | 6 |
 | meta/runner.test.mjs | hard | 26 | 26 |
 | runtime/apply-target.test.mjs | fast | 4 | 4 |
-| runtime/chat-hardening.test.mjs | hard | 9 | 9 |
+| runtime/chat-hardening.test.mjs | hard | 10 | 10 |
 | runtime/chat.test.mjs | fast | 7 | 7 |
 | runtime/contract-snapshots.test.mjs | fast | 1 | 1 |
 | runtime/delegation-hardening.test.mjs | fast | 10 | 10 |
@@ -95,7 +96,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/service.test.mjs | hard | 14 | 14 |
 | runtime/store-schema.test.mjs | hard | 7 | 7 |
 | runtime/store.test.mjs | hard | 15 | 15 |
-| runtime/threads.test.mjs | fast | 6 | 6 |
+| runtime/threads.test.mjs | fast | 7 | 7 |
 | runtime/tools.test.mjs | fast | 14 | 14 |
 | runtime/turn.test.mjs | fast | 21 | 21 |
 | runtime/workspaces-hardening.test.mjs | hard | 4 | 4 |
@@ -115,6 +116,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/battle.test.mjs | fast | 5 | 5 |
 | ui/cast.test.mjs | fast | 4 | 4 |
 | ui/chat-followups.test.mjs | fast | 7 | 7 |
+| ui/chat-projects.test.mjs | fast | 4 | 4 |
 | ui/chat-trace.test.mjs | fast | 9 | 9 |
 | ui/chat.test.mjs | fast | 16 | 16 |
 | ui/cleanup.test.mjs | fast | 2 | 2 |
@@ -197,7 +199,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
 | ui-stage.json | 16 | ui/stage-cues.test.mjs, ui/stage-idle.test.mjs, ui/stage-motion.test.mjs | factory/app/client/idle-story.mjs, factory/app/client/stage-cues.mjs, factory/app/client/stage-feed.mjs, factory/app/client/stage-graph.mjs, factory/app/client/stage-idle.mjs, factory/app/client/stage-labels.mjs, factory/app/client/stage-motion.mjs, factory/app/client/stage-webgl.mjs |
 | ui-stream.json | 7 | ui/stream-events.test.mjs | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
-| ui-threads.json | 60 | ui, ui/api.test.mjs, ui/chat.test.mjs, ui/leitstand.test.mjs | factory/app/client/api.mjs, factory/app/client/chat.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs, factory/app/client/threads.mjs |
+| ui-threads.json | 63 | ui, ui/api.test.mjs, ui/chat-projects.test.mjs, ui/chat.test.mjs, ui/leitstand.test.mjs | factory/app/client/api.mjs, factory/app/client/chat-projects.mjs, factory/app/client/chat.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs, factory/app/client/threads.mjs |
 | ui-trace-polish.json | 11 | ui/trace-polish.test.mjs | factory/app/client/trace.mjs |
 | ui.json | 18 | ui | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
 | workspaces-api.json | 11 | api/explorer.test.mjs, api/workspace-open.test.mjs, api/workspaces.test.mjs | factory/api/explorer.mjs, factory/api/routes.mjs, factory/api/workspaces.mjs |
@@ -214,6 +216,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/api/main.mjs | Prozess-Einstieg des Daemons; Module werden direkt getestet. | runtime |
 | factory/app/App.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/BattleHud.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/ChatArchive.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/ChatEffort.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatFollowUps.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
@@ -243,6 +246,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/WorkspacesView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/chat.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
+| factory/app/client/use-thread-archive.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/client/use-workspace-admin.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/deck.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/evolution.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

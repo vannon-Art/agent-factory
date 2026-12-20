@@ -419,6 +419,27 @@
       "find": "    if (!id) invalidResponse('Antwort ohne Thread-ID', status)",
       "replace": "    if (false) invalidResponse('Antwort ohne Thread-ID', status)",
       "scope": "ui/api.test.mjs"
+    },
+    {
+      "id": "ui.chat_projects.archived_pushed_to_active",
+      "file": "factory/app/client/chat-projects.mjs",
+      "find": "    if (archivedAtOf(thread)) archived.push(thread)",
+      "replace": "    if (false) archived.push(thread)",
+      "scope": "ui/chat-projects.test.mjs"
+    },
+    {
+      "id": "ui.chat_projects.queued_label_wrong",
+      "file": "factory/app/client/chat-projects.mjs",
+      "find": "label: state === 'queued' ? 'wartet auf Einsatz' : 'laeuft'",
+      "replace": "label: 'laeuft'",
+      "scope": "ui/chat-projects.test.mjs"
+    },
+    {
+      "id": "ui.chat_projects.expired_label_hidden",
+      "file": "factory/app/client/chat-projects.mjs",
+      "find": "  if (days <= 0) return 'geht in die History'",
+      "replace": "  if (false) return 'geht in die History'",
+      "scope": "ui/chat-projects.test.mjs"
     }
   ]
 }

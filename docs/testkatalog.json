@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 125,
-    "cases": 1176,
-    "required": 1152,
+    "testFiles": 127,
+    "cases": 1183,
+    "required": 1159,
     "manifests": 58,
-    "mutants": 875,
-    "scopes": 95,
-    "productFiles": 170,
-    "productLines": 23032,
-    "toolFiles": 171,
-    "toolLines": 31237,
+    "mutants": 878,
+    "scopes": 96,
+    "productFiles": 173,
+    "productLines": 23331,
+    "toolFiles": 173,
+    "toolLines": 31467,
     "legacyFiles": 0,
-    "reachable": 118,
-    "exempt": 52
+    "reachable": 119,
+    "exempt": 54
   },
   "tests": [
     {
@@ -303,6 +303,18 @@
         "api.sse.live_after_replay",
         "api.sse.parse_after",
         "api.sse.replay_after"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/threads-archive.test.mjs",
+      "scope": "api/threads-archive.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.threads.archive_route_and_guard"
+      ],
+      "cases": [
+        "api.threads.archive_route_and_guard"
       ],
       "meta": null
     },
@@ -1403,6 +1415,7 @@
       "scope": "runtime/chat-hardening.test.mjs",
       "tier": "hard",
       "required": [
+        "runtime.chat_hardening.archived_thread_rejects_message",
         "runtime.chat_hardening.claim_job_null_fails_honestly",
         "runtime.chat_hardening.claim_job_once",
         "runtime.chat_hardening.history_order_current_last",
@@ -1414,6 +1427,7 @@
         "runtime.chat_hardening.workspace_isolation"
       ],
       "cases": [
+        "runtime.chat_hardening.archived_thread_rejects_message",
         "runtime.chat_hardening.claim_job_null_fails_honestly",
         "runtime.chat_hardening.claim_job_once",
         "runtime.chat_hardening.history_order_current_last",
@@ -2235,6 +2249,7 @@
       "scope": "runtime/threads.test.mjs",
       "tier": "fast",
       "required": [
+        "runtime.threads.archive_and_restore",
         "runtime.threads.claim_job",
         "runtime.threads.create_and_list_order",
         "runtime.threads.create_validation_and_duplicate",
@@ -2243,6 +2258,7 @@
         "runtime.threads.message_validation_and_missing_thread"
       ],
       "cases": [
+        "runtime.threads.archive_and_restore",
         "runtime.threads.claim_job",
         "runtime.threads.create_and_list_order",
         "runtime.threads.create_validation_and_duplicate",
@@ -2823,6 +2839,24 @@
         "ui.followups.no_followups_for_running_or_missing",
         "ui.followups.outcome_states_and_honesty",
         "ui.followups.running_is_not_terminal"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/chat-projects.test.mjs",
+      "scope": "ui/chat-projects.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.chat_projects.activity_from_linked_jobs",
+        "ui.chat_projects.archive_retention_window",
+        "ui.chat_projects.project_block_label",
+        "ui.chat_projects.split_active_and_archived"
+      ],
+      "cases": [
+        "ui.chat_projects.activity_from_linked_jobs",
+        "ui.chat_projects.archive_retention_window",
+        "ui.chat_projects.project_block_label",
+        "ui.chat_projects.split_active_and_archived"
       ],
       "meta": null
     },
@@ -4247,15 +4281,17 @@
     },
     {
       "manifest": "ui-threads.json",
-      "mutants": 60,
+      "mutants": 63,
       "scopes": [
         "ui",
         "ui/api.test.mjs",
+        "ui/chat-projects.test.mjs",
         "ui/chat.test.mjs",
         "ui/leitstand.test.mjs"
       ],
       "targets": [
         "factory/app/client/api.mjs",
+        "factory/app/client/chat-projects.mjs",
         "factory/app/client/chat.mjs",
         "factory/app/client/leitstand.mjs",
         "factory/app/client/store.mjs",
@@ -4485,6 +4521,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/ChatArchive.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     {
@@ -4720,6 +4763,13 @@
     },
     {
       "file": "factory/app/client/chat-followups.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/chat-projects.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -4962,6 +5012,13 @@
       "exempt": false,
       "reason": "",
       "owner": ""
+    },
+    {
+      "file": "factory/app/client/use-thread-archive.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
     },
     {
       "file": "factory/app/client/use-workspace-admin.mjs",

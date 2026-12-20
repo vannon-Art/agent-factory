@@ -289,6 +289,7 @@ export function createRuntime({
     ...evolutionApi(evolutionHub),
     createThread: chat.createThread,
     postMessage: chat.postMessage,
+    archiveThread: chat.archiveThread,
     listContractSnapshots: (input = {}) => listContractSnapshots({ workspaceRoot: readContext(input?.workspace).workspace.root }),
     getContractSnapshot: (input = {}) => getContractSnapshot({ workspaceRoot: readContext(input?.workspace).workspace.root, id: input?.id }),
     adaptContractSnapshot: (input = {}) => adaptContractSnapshot({

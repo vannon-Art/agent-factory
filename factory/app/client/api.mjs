@@ -96,6 +96,7 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
     },
     deleteWorkspace: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}`, { method: 'DELETE' }),
     openWorkspace: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}/open`, { method: 'POST' }),
+    archiveThread: (id, archived = true) => request(`/api/threads/${encodeURIComponent(String(id))}/archive`, { method: 'POST', body: { archived: archived !== false } }),
     createMission: async (input) => {
       const goal = typeof input === 'string' ? input : input?.goal
       const body = { goal }

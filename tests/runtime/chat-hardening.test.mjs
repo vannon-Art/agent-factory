@@ -25,6 +25,7 @@ export const required = [
   'runtime.chat_hardening.persistence_across_reopen',
   'runtime.chat_hardening.claim_job_once',
   'runtime.chat_hardening.claim_job_null_fails_honestly',
+  'runtime.chat_hardening.archived_thread_rejects_message',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -362,5 +363,27 @@ test('runtime.chat_hardening.claim_job_once', () => {
     eq(store.getJob('j-1').state, 'failed')
   } finally {
     store.close()
+  }
+})
+
+test('runtime.chat_hardening.archived_thread_rejects_message', async () => {
+  const h = makeChat({ replies: [reply('Wieder da.')] })
+  try {
+    const thread = h.runtime.createThread({ role: 'editor', title: 'Alt' })
+    const archived = h.runtime.archiveThread({ threadId: thread.id, archived: true })
+    eq(archived.archivedAt > 0, true)
+    eq(archived.id, thread.id)
+    const error = await rejects(h.runtime.postMessage({ threadId: thread.id, text: 'Hallo' }), /archiviert/)
+    eq(error.code, 'thread_archived')
+    eq(h.store.listMessages(thread.id).length, 0, 'kein Schreibzugriff auf einen archivierten Thread')
+    eq(h.store.listJobs().length, 0, 'kein Job fuer einen archivierten Thread')
+    eq(h.runtime.archiveThread({ threadId: thread.id, archived: true }).archivedAt, archived.archivedAt, 'Archivieren ist idempotent')
+    eq(h.runtime.archiveThread({ threadId: thread.id, archived: false }).archivedAt, null)
+    const out = await h.runtime.postMessage({ threadId: thread.id, text: 'Hallo' })
+    eq(out.assistantMessage.text, 'Wieder da.')
+    eq(throws(() => h.runtime.archiveThread({ threadId: 'fehlt' })).code, 'thread_missing')
+    eq(throws(() => h.runtime.archiveThread({ threadId: '  ' })).code, 'bad_request')
+  } finally {
+    h.cleanup()
   }
 })

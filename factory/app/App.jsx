@@ -5,6 +5,8 @@ import { createApiClient } from './client/api.mjs'
 import { createSseParser, createRefreshCoalescer } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
 import { startThread, sendMessage } from './client/chat.mjs'
+import { splitThreads } from './client/chat-projects.mjs'
+import { useThreadArchive } from './client/use-thread-archive.mjs'
 import { withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
 import { useWorkspaceAdmin } from './client/use-workspace-admin.mjs'
 import { QuestsView, FiguresView, LootView, HubView } from './views.jsx'
@@ -204,7 +206,9 @@ export default function App() {
   }
   const handleCreateThread = (input) => runChat('thread', '', input)
   const handleSendMessage = (threadId, rawText) => runChat('message', threadId, rawText)
-
+  const { archiveBusy, archive: handleArchiveThread } = useThreadArchive({
+    api, refreshSnapshot, activeThreadId, onArchived: () => setActiveThreadId(''), onFeedback: setChatFeedback,
+  })
   async function handleEffortChange(mode) {
     if (effortBusy) return
     setEffortBusy(true); setEffortFeedback(null)
@@ -231,8 +235,7 @@ export default function App() {
   }
 
   const workspaceAdmin = useWorkspaceAdmin({
-    api,
-    onSelect: (id) => { if (id) handleWorkspaceChange(id) },
+    api, onSelect: (id) => { if (id) handleWorkspaceChange(id) },
     onRemoved: (id) => { if (id === workspaceId) handleWorkspaceChange('default') },
   })
   const workspaces = workspaceAdmin.workspaces
@@ -241,7 +244,7 @@ export default function App() {
   const threads = listThreads(state)
   const counts = kpiCounts(jobs, missions, threads)
   // Ohne explizite Wahl gilt derselbe erste Thread wie links im Chat.
-  const currentThreadId = activeThreadId || (threads[0]?.id || '')
+  const currentThreadId = activeThreadId || (splitThreads(threads).active[0]?.id || '')
   const importBusy = busy || missionBusy || chatBusy
 
   return (
@@ -257,6 +260,8 @@ export default function App() {
         <main className="workbench" id="leitstand-pane">
           <aside className="chat-rail" aria-label="Chat">
             <ChatView threads={threads} activeThreadId={currentThreadId}
+              workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
+              onArchiveThread={handleArchiveThread} archiveBusy={archiveBusy}
               jobs={jobs} onSelectRole={selectRole}
               effort={state.effort} effortBusy={effortBusy} effortFeedback={effortFeedback}
               onEffortChange={handleEffortChange}

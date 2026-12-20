@@ -3,7 +3,7 @@
 // eine Zukunftsversion laut scheitert, bevor irgendein Schema angelegt wird.
 import { RuntimeError } from './errors.mjs'
 
-export const STORE_SCHEMA_VERSION = 3
+export const STORE_SCHEMA_VERSION = 4
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS jobs (
@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS threads (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
   role TEXT NOT NULL,
+  archived_at INTEGER,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -126,14 +127,24 @@ CREATE TABLE IF NOT EXISTS runtime_settings (
 );
 `
 
+function hasColumn(db, table, column) {
+  try {
+    return db.prepare(`PRAGMA table_info(${table})`).all().some((row) => row.name === column)
+  } catch {
+    return false
+  }
+}
+
 function readVersion(db) {
   const row = db.prepare('PRAGMA user_version').get()
   return row && Number.isInteger(Number(row.user_version)) ? Number(row.user_version) : 0
 }
 
 // Setzt PRAGMAs, prueft den Anker und legt das Schema idempotent an.
-// Version 0/1/2 sind frische oder alte Staende; alle wandern auf Version 3,
-// ohne bestehende Daten anzutasten.
+// Version 0/1/2/3 sind frische oder alte Staende; alle wandern auf Version 4,
+// ohne bestehende Daten anzutasten. Fehlende Spalten (archived_at) werden per
+// ALTER TABLE nachgezogen, weil CREATE TABLE IF NOT EXISTS bestehende Tabellen
+// nicht anfasst.
 export function applyStoreSchema(db) {
   if (!db || typeof db.exec !== 'function' || typeof db.prepare !== 'function') {
     throw new RuntimeError('store_invalid', 'Store-Verbindung fehlt')
@@ -151,6 +162,9 @@ export function applyStoreSchema(db) {
   db.exec('PRAGMA busy_timeout = 5000')
   db.exec('PRAGMA wal_autocheckpoint = 512')
   db.exec(SCHEMA)
+  if (!hasColumn(db, 'threads', 'archived_at')) {
+    db.exec('ALTER TABLE threads ADD COLUMN archived_at INTEGER')
+  }
   if (version < STORE_SCHEMA_VERSION) {
     db.exec(`PRAGMA user_version = ${STORE_SCHEMA_VERSION}`)
   }

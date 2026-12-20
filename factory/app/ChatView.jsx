@@ -4,6 +4,8 @@ import { figureImageFor, portraitForRole } from './assetMap.mjs'
 import { MESSAGE_TEXT_MAX, THREAD_TITLE_MAX, messageAuthorLabel, threadPreview } from './client/chat.mjs'
 import { chatJobOutcome, findJobForMessage, threadOutcomeBadge } from './client/chat-followups.mjs'
 import { messageJobReference } from './client/leitstand.mjs'
+import { splitThreads, threadActivity } from './client/chat-projects.mjs'
+import { ChatArchive, ChatProjectSelect } from './ChatArchive.jsx'
 import { ChatEffort } from './ChatEffort.jsx'
 import { ChatFollowUps } from './ChatFollowUps.jsx'
 import { storyStateLabel } from './client/game-story.mjs'
@@ -15,17 +17,17 @@ import './chat-rail.css'
 // Status und Follow-up-Vorschlaegen signalisiert; Fehler bleiben sichtbar.
 const NEW_THREAD_ROLE = 'orchestrator'
 
-function avatarFor(role) {
-  return portraitForRole(role) || figureImageFor(role, 'idle')
-}
-
-function initialFor(role) {
-  return roleName(role).slice(0, 1).toUpperCase() || '?'
-}
+const avatarFor = (role) => portraitForRole(role) || figureImageFor(role, 'idle')
+const initialFor = (role) => roleName(role).slice(0, 1).toUpperCase() || '?'
 
 export function ChatView({
   threads = [],
   activeThreadId = '',
+  workspaces = [],
+  workspaceId = 'default',
+  onWorkspaceChange,
+  onArchiveThread,
+  archiveBusy = '',
   jobs = [],
   effort = null,
   effortBusy = false,
@@ -46,6 +48,8 @@ export function ChatView({
   const composerRef = useRef(null)
   const list = Array.isArray(threads) ? threads : []
   const activeThread = list.find((thread) => thread && thread.id === activeThreadId) || list[0] || null
+  const { active: openThreads, archived: archivedThreads } = splitThreads(list)
+  const threadArchived = Boolean(activeThread?.archivedAt)
   const messages = activeThread && Array.isArray(activeThread.messages) ? activeThread.messages : []
   const isBusy = Boolean(busy) || sending
   const trimmedLength = text.trim().length
@@ -100,6 +104,8 @@ export function ChatView({
             <p>Zentrale Interaktion · Chat mit dem Team</p>
           </div>
         </div>
+        <ChatProjectSelect workspaces={workspaces} workspaceId={workspaceId} busy={isBusy}
+          onWorkspaceChange={onWorkspaceChange} />
         <ChatEffort effort={effort} busy={effortBusy} feedback={effortFeedback} onChange={onEffortChange} />
         <form className="card thread-form" onSubmit={submitThread} data-testid="thread-form">
           <label className="thread-form-row">
@@ -133,14 +139,17 @@ export function ChatView({
         <span className="count">{list.length}</span>
       </div>
       {list.length === 0 ? (
-        <p className="empty">Noch kein Thread. Eroeffne einen Thread und sprich mit einer Figur.</p>
+        <p className="empty">Noch kein Chat. Eroeffne einen Thread und sprich mit einer Figur.</p>
+      ) : openThreads.length === 0 ? (
+        <p className="empty small">Alle Chats dieses Projekts liegen im Archiv.</p>
       ) : (
         <ul className="thread-list chat-thread-list">
-          {list.map((thread) => {
+          {openThreads.map((thread) => {
             const count = Array.isArray(thread.messages) ? thread.messages.length : 0
             const active = thread.id === activeThread?.id
             const avatar = avatarFor(thread.role)
             const badge = threadOutcomeBadge(thread, jobs)
+            const activity = threadActivity(thread, jobs)
             return (
               <li key={thread.id}>
                 <button
@@ -148,6 +157,7 @@ export function ChatView({
                   className={`thread-card${active ? ' is-active' : ''}`}
                   onClick={() => onSelectThread?.(thread.id)}
                   data-thread-id={thread.id}
+                  data-activity={activity.key}
                   aria-pressed={active}
                 >
                   <span className="orb thread-avatar" aria-hidden="true">
@@ -156,7 +166,7 @@ export function ChatView({
                   <span className="thread-copy">
                     <span className="thread-title">{thread.title || 'Ohne Titel'}</span>
                     <span className="thread-meta">
-                      {roleName(thread.role)} · {count} Nachricht{count === 1 ? '' : 'en'}
+                      {roleName(thread.role)} · {count} Nachricht{count === 1 ? '' : 'en'} · {activity.label}
                     </span>
                     <span className="thread-preview">{threadPreview(thread)}</span>
                   </span>
@@ -169,6 +179,8 @@ export function ChatView({
           })}
         </ul>
       )}
+      <ChatArchive threads={archivedThreads} activeThreadId={activeThread?.id || ''}
+        onSelectThread={onSelectThread} onArchiveThread={onArchiveThread} archiveBusy={archiveBusy} />
 
       <section className="card chat-panel" aria-label="Chatverlauf">
         {!activeThread ? (
@@ -185,7 +197,13 @@ export function ChatView({
                   <p className="role">{roleName(activeThread.role)}{showWork ? ` · ${activeThread.role}` : ''}</p>
                 </div>
               </div>
-              <span className="count">{messages.length} Nachricht{messages.length === 1 ? '' : 'en'}</span>
+              <span className="chat-head-actions">
+                <span className="count">{messages.length} Nachricht{messages.length === 1 ? '' : 'en'}</span>
+                {!threadArchived && typeof onArchiveThread === 'function' ? (
+                  <button type="button" className="thread-archive" disabled={archiveBusy === activeThread.id || isBusy}
+                    title="Chat ins Archiv schieben" onClick={() => onArchiveThread(activeThread.id, true)}>Archivieren</button>
+                ) : null}
+              </span>
             </div>
 
             <div className="message-log" role="log" aria-live="polite" aria-label="Nachrichten">
@@ -244,6 +262,13 @@ export function ChatView({
               )}
             </div>
 
+            {threadArchived ? (
+              <div className="chat-archived-note" role="status">
+                <p>Dieser Chat ist archiviert. Er bleibt lesbar und wandert erst nach der Frist in die History.</p>
+                <button type="button" disabled={archiveBusy === activeThread.id}
+                  onClick={() => onArchiveThread?.(activeThread.id, false)}>Wiederherstellen</button>
+              </div>
+            ) : (
             <form className="chat-composer" onSubmit={submitMessage}>
               <label className="grow">
                 <span>Nachricht</span>
@@ -266,6 +291,7 @@ export function ChatView({
                 </button>
               </div>
             </form>
+            )}
           </>
         )}
       </section>

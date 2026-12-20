@@ -35,7 +35,7 @@
 > [!IMPORTANT]
 > **FACTORY ist eine lokale Laufzeit für koordinierte Agentenarbeit.** Ein Auftrag wird angenommen, ausgeführt, gegen einen Vertrag geprüft und mit Deliverable, Events und Lernspuren belegt. Werkzeugrechte, Job-Zustände, Contracts, Nachrichten und Evidenz gehören der Runtime, nicht dem Prompt.
 >
-> Standardadresse: `http://127.0.0.1:7717` · Persistenz: SQLite (Schema v3) + Event-Log · Bedienung: Web-Leitstand und HTTP-API.
+> Standardadresse: `http://127.0.0.1:7717` · Persistenz: SQLite (Schema v4) + Event-Log · Bedienung: Web-Leitstand und HTTP-API.
 >
 > **Dieses README ist die Bühne, nicht das Handbuch.** Der geprüfte Ist-Stand, die Lücken und die Backlog-Reihenfolge stehen in der [Discovery-Baseline](docs/discovery/PHASE1_BERICHT.md), die Mechanik in der [Architektur](docs/ARCHITEKTUR.md), die Gates im [Testgate](docs/TESTGATE.md). Einstieg für alle Agenten: [AGENTS.md](AGENTS.md).
 
@@ -147,11 +147,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 125 (fast: 105, hard: 20)
-- Faelle: 1176, Pflichtfaelle: 1152
-- Mutation: 58 Manifeste, 875 Mutanten, 95 Scopes
-- Produktdateien: 170, erreichbar: 118, begruendet ausgenommen: 52
-- Umfang: 170 Produktdateien mit 23032 Zeilen; 171 Werkzeug-/Testdateien mit 31237 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 127 (fast: 107, hard: 20)
+- Faelle: 1183, Pflichtfaelle: 1159
+- Mutation: 58 Manifeste, 878 Mutanten, 96 Scopes
+- Produktdateien: 173, erreichbar: 119, begruendet ausgenommen: 54
+- Umfang: 173 Produktdateien mit 23331 Zeilen; 173 Werkzeug-/Testdateien mit 31467 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 

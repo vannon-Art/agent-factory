@@ -73,6 +73,8 @@ export function createChatService({
     const ctx = writeContext(workspace)
     const thread = ctx.store.getThread(threadId.trim())
     if (!thread) throw new RuntimeError('thread_missing', `Thread fehlt: ${threadId}`)
+    // Ein archivierter Thread ist Geschichte: er wird zuerst wiederhergestellt.
+    if (thread.archivedAt) throw new RuntimeError('thread_archived', `Thread ist archiviert: ${thread.id}`)
     const history = historyForThread(ctx.store, thread.id, { limit: HISTORY_LIMIT })
     const userMessage = appendThreadMessage({
       store: ctx.store,
@@ -226,5 +228,14 @@ export function createChatService({
     return done
   }
 
-  return { createThread, postMessage }
+  // Archivieren und Wiederherstellen eines Threads; der Store setzt archived_at.
+  function archiveThread({ threadId, archived = true, workspace } = {}) {
+    if (typeof threadId !== 'string' || !threadId.trim()) {
+      throw new RuntimeError('bad_request', 'threadId fehlt')
+    }
+    const ctx = writeContext(workspace)
+    return ctx.store.archiveThread(threadId.trim(), { archived: archived !== false, now: clock() })
+  }
+
+  return { createThread, postMessage, archiveThread }
 }

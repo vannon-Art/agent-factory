@@ -164,3 +164,37 @@
 @media (prefers-reduced-motion: reduce) {
   .chat-followup, .thread-card { transition: none !important; animation: none !important; }
 }
+
+/* Projektwahl, Aktivitaet und Archiv in der Chat-Spalte */
+.chat-project { display: flex; align-items: center; gap: 6px; font: 500 10px/1.2 var(--mono); color: var(--dim); }
+.chat-project span { text-transform: uppercase; letter-spacing: 0.12em; }
+.chat-project select {
+  padding: 3px 6px; border-radius: 8px; border: 1px solid var(--hair); background: var(--input-bg);
+  color: var(--paper); font: 500 11px/1.2 var(--sans);
+}
+.chat-thread-list .thread-card[data-activity="busy"] { border-color: rgba(220, 255, 74, 0.45); }
+.chat-thread-list .thread-card[data-activity="attention"] { border-color: rgba(255, 190, 85, 0.5); }
+.chat-thread-list .thread-card[data-activity="busy"] .thread-meta::before { content: '● '; color: var(--signal); }
+.chat-thread-list .thread-card[data-activity="attention"] .thread-meta::before { content: '● '; color: var(--warn); }
+.chat-archive { margin: 0; font-size: 11px; }
+.chat-archive summary { cursor: pointer; color: var(--dim); font: 600 10px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.chat-archive-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.chat-archive-list li { display: flex; align-items: center; gap: 6px; }
+.chat-archive-list .thread-card {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; padding: 5px 8px; border-radius: 10px;
+  border: 1px solid var(--hair); background: rgba(20, 14, 10, 0.6); text-align: left; cursor: pointer; color: var(--muted);
+}
+.chat-archive-list .thread-card.is-active { border-color: var(--signal); }
+.chat-archive-list .thread-card .thread-title { font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-archive-list .thread-card .thread-meta { font-size: 9px; }
+.thread-restore, .thread-archive {
+  padding: 3px 8px; border-radius: 8px; border: 1px solid var(--hair); background: rgba(10, 7, 5, 0.5);
+  color: var(--paper); font: 500 10px/1.2 var(--sans); cursor: pointer;
+}
+.thread-restore:disabled, .thread-archive:disabled { opacity: 0.5; cursor: default; }
+.chat-head-actions { display: inline-flex; align-items: center; gap: 8px; }
+.chat-archived-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px;
+  border: 1px dashed var(--hair-strong); border-radius: var(--r-card); font-size: 11px; color: var(--muted);
+}
+.chat-archived-note p { margin: 0; }

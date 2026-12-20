@@ -80,6 +80,7 @@ export function threadView(thread, messages = []) {
     id: thread.id,
     title: thread.title,
     role: thread.role,
+    archivedAt: thread.archivedAt ?? null,
     createdAt: thread.createdAt,
     updatedAt: thread.updatedAt,
     messages: list.map(messageView).filter(Boolean),
@@ -99,6 +100,7 @@ export function threadErrorToHttp(error) {
   if (code === 'message_exists') return new HttpError(409, String(error?.message || 'Nachricht existiert bereits'), code)
   if (code === 'message_invalid') return new HttpError(422, String(error?.message || 'Nachricht ungueltig'), code)
   if (code === 'thread_invalid') return new HttpError(422, String(error?.message || 'Thread ungueltig'), code)
+  if (code === 'thread_archived') return new HttpError(409, String(error?.message || 'Thread ist archiviert'), code)
   return runtimeErrorToHttp(error)
 }
 
@@ -143,6 +145,28 @@ export async function handleThreads(req, res, { runtime, url, id, sub, ctxFor, t
     const ctx = ctxFor(queryWs)
     const thread = threadOrThrow(ctx, threadId)
     sendJson(res, 200, { thread: tag(threadView(thread, messagesOf(ctx, threadId)), ctx.id) })
+    return
+  }
+  if (sub === 'archive') {
+    requireMethod(req, ['POST'])
+    const body = await readJsonBody(req)
+    requireObject(body)
+    rejectUnknown(body, new Set(['archived', 'workspace']))
+    if (body.archived !== undefined && typeof body.archived !== 'boolean') {
+      throw new HttpError(400, 'archived muss boolesch sein', 'bad_request')
+    }
+    const wsId = body.workspace !== undefined ? parseBodyWorkspace(body.workspace) : queryWs
+    const target = ctxFor(wsId)
+    let archivedThread
+    try {
+      archivedThread = runtime.archiveThread({
+        threadId, archived: body.archived !== false,
+        ...(wsId !== undefined ? { workspace: target.id } : {}),
+      })
+    } catch (error) {
+      throw threadErrorToHttp(error)
+    }
+    sendJson(res, 200, { thread: tag(threadView(archivedThread, messagesOf(target, archivedThread.id)), target.id) })
     return
   }
   if (sub !== 'messages') throw new HttpError(404, 'nicht gefunden', 'not_found')

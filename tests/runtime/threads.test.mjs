@@ -10,6 +10,7 @@ export const required = [
   'runtime.threads.message_order_and_touch',
   'runtime.threads.message_duplicate',
   'runtime.threads.claim_job',
+  'runtime.threads.archive_and_restore',
 ]
 
 function memoryStore() {
@@ -22,7 +23,7 @@ test('runtime.threads.create_and_list_order', () => {
   const { store } = memoryStore()
   try {
     const first = store.createThread({ id: 't-1', title: '  Erster Thread  ', role: ' editor ', now: 2000 })
-    eq(first, { id: 't-1', title: 'Erster Thread', role: 'editor', createdAt: 2000, updatedAt: 2000 })
+    eq(first, { id: 't-1', title: 'Erster Thread', role: 'editor', archivedAt: null, createdAt: 2000, updatedAt: 2000 })
     const second = store.createThread({ id: 't-2', title: 'Zweiter Thread', role: 'orchestrator', now: 1000 })
     const third = store.createThread({ id: 't-3', title: 'Dritter Thread', role: 'editor', now: 1000 })
     eq(store.getThread('t-1'), first)
@@ -109,6 +110,25 @@ test('runtime.threads.message_duplicate', () => {
       id: 'm-1', threadId: 't-1', author: 'user', role: 'user', text: 'Nochmal',
     })).code, 'message_exists')
     eq(store.listMessages('t-1').length, 1)
+  } finally {
+    store.close()
+  }
+})
+
+test('runtime.threads.archive_and_restore', () => {
+  const { store } = memoryStore()
+  try {
+    const thread = store.createThread({ id: 't-1', title: 'Titel', role: 'editor', now: 1000 })
+    eq(thread.archivedAt, null)
+    const archived = store.archiveThread('t-1', { now: 5000 })
+    eq(archived.archivedAt, 5000)
+    eq(archived.updatedAt, 5000)
+    eq(store.listThreads().map((entry) => entry.id), ['t-1'], 'archivierter Thread bleibt gelistet')
+    eq(store.getThread('t-1').archivedAt, 5000)
+    eq(throws(() => store.archiveThread('fehlt')).code, 'thread_missing')
+    const restored = store.archiveThread('t-1', { archived: false, now: 6000 })
+    eq(restored.archivedAt, null)
+    eq(restored.updatedAt, 6000)
   } finally {
     store.close()
   }

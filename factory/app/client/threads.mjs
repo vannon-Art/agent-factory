@@ -47,14 +47,18 @@ export function normalizeThreads(source) {
     const id = cleanText(raw.id)
     if (!id || seen.has(id)) continue
     seen.add(id)
-    threads.push({
+    const thread = {
       id,
       title: cleanText(raw.title),
       role: cleanText(raw.role),
       createdAt: integerOrNull(raw.createdAt),
       updatedAt: integerOrNull(raw.updatedAt),
       messages: normalizeMessages(raw.messages, id),
-    })
+    }
+    // Archivzeitpunkt nur setzen, wenn er echt ist; aktive Threads bleiben schlank.
+    const archivedAt = integerOrNull(raw.archivedAt)
+    if (archivedAt && archivedAt > 0) thread.archivedAt = archivedAt
+    threads.push(thread)
   }
   return threads
 }
