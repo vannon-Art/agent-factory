@@ -52,8 +52,8 @@
     {
       "id": "service.workers_forced_sequential",
       "file": "factory/runtime/service.mjs",
-      "find": "    const configured = Number.isInteger(config.workers) && config.workers > 1 ? Math.min(config.workers, 16) : 1",
-      "replace": "    const configured = 1",
+      "find": "const configured = Number.isInteger(config.workers) && config.workers > 1 ? Math.min(config.workers, 16) : 1",
+      "replace": "const configured = 1",
       "scope": "runtime/key-pool.test.mjs"
     },
     {

@@ -178,8 +178,8 @@
     {
       "id": "runtime.service.mission_verdict_block_ignored",
       "file": "factory/runtime/service.mjs",
-      "find": "    const verdict = isReviewRole(job.role) ? contract?.verdict : undefined",
-      "replace": "    const verdict = undefined",
+      "find": "const verdict = isReviewRole(job.role) ? contract?.verdict : undefined",
+      "replace": "const verdict = undefined",
       "scope": "runtime/repair-review.test.mjs"
     },
     {
@@ -228,7 +228,7 @@
       "id": "runtime.turn.retry_429_5xx_disabled",
       "scope": "runtime/key-failover.test.mjs",
       "file": "factory/runtime/routing.mjs",
-      "find": "  return error.status === 404 || error.status === 429 || error.status >= 500",
+      "find": "  return error.status === 429 || error.status >= 500",
       "replace": "  return false"
     },
     {

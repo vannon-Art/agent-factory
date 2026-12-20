@@ -1,10 +1,10 @@
 {
   "mutants": [
     {
-      "id": "evolution-routine.skill_block_requirement_ignored",
+      "id": "evolution-routine.empty_lists_rejected",
       "file": "factory/evolution/routine.mjs",
-      "find": "  if (rawSkill.length < 1) throw routineError('routine_invalid_phase2', 'Phase 2: mindestens ein skillBlock ist Pflicht.')",
-      "replace": "  if (false) throw routineError('routine_invalid_phase2', 'Phase 2: mindestens ein skillBlock ist Pflicht.')",
+      "find": "  if (!parsed || !Array.isArray(parsed.promptBlocks) || !Array.isArray(parsed.skillBlocks)) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')",
+      "replace": "  if (!parsed || !Array.isArray(parsed.promptBlocks) || !Array.isArray(parsed.skillBlocks) || parsed.promptBlocks.length === 0 || parsed.skillBlocks.length === 0) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')",
       "scope": "runtime/evolution.test.mjs"
     },
     {

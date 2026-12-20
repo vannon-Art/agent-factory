@@ -10,7 +10,7 @@
     {
       "id": "evolution.history.learning_source_wrong",
       "file": "factory/evolution/history.mjs",
-      "find": "          body: learning.lesson, weight: learning.weight, source: 'history',",
+      "find": "          body: clean(learning.lesson), weight: learning.weight, source: 'history',",
       "replace": "          body: learning.lesson, weight: learning.weight, source: 'routine',",
       "scope": "evolution/history.test.mjs"
     },
