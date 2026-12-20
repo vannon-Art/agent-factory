@@ -5,7 +5,17 @@ export const TOKEN_KEY = 'factory.token'
 export function readToken() {
   try {
     const fromUrl = new URLSearchParams(window.location.search).get('token')
-    if (fromUrl) { window.localStorage.setItem(TOKEN_KEY, fromUrl); return fromUrl }
+    if (fromUrl) {
+      window.localStorage.setItem(TOKEN_KEY, fromUrl)
+      // Der Token verlaesst die Adresszeile: er wandert einmal in den lokalen
+      // Speicher und wird danach nur noch als Header gesendet.
+      try {
+        const clean = new URL(window.location.href)
+        clean.searchParams.delete('token')
+        window.history.replaceState(null, '', clean.pathname + (clean.search || '') + clean.hash)
+      } catch { /* Adresszeile bleibt, Token ist lokal gespeichert */ }
+      return fromUrl
+    }
     return window.localStorage.getItem(TOKEN_KEY) || ''
   } catch { return '' }
 }

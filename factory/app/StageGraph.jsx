@@ -87,7 +87,7 @@ export function StageGraph({
           ) : null}
         </div>
         <StageStateChips chips={chips} value={stateFilter} onChange={setStateFilter} />
-        {clusterMode ? <StageClusters clusters={clusters} onZoomIn={() => setZoom(1)} /> : null}
+        {clusterMode ? <StageClusters clusters={clusters} onFocus={(type) => { setLayer(type); setZoom(1) }} /> : null}
         {layers.length > 1 ? (
           <div className="stage-graph-toolbar" role="group" aria-label="Buehnen-Ebenen">
             <span className="stage-toolbar-label">Ebenen</span>

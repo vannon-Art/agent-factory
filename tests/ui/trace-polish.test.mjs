@@ -1,6 +1,6 @@
 // Trace-Polish: SideRail-Threads nicht doppelt auf dem Chat-Tab, Fehler-Notices
 // als Alert mit Retry, Event-Korrelation nur aus echten Feldern.
-import { test, eq, ok, notOk } from '../helpers/harness.mjs'
+import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 import { eventCorrelation, graphErrorFromNotice, noticeNeedsToken, noticeRetryable, noticeTone, railThreadsVisible } from '../../factory/app/client/trace.mjs'
 import { readToken, requestToken, saveToken } from '../../factory/app/client/token.mjs'
 
@@ -13,6 +13,7 @@ export const required = [
   'ui.trace_polish.notice_retryable',
   'ui.trace_polish.graph_error_from_notice',
   'ui.trace_polish.notice_needs_token',
+  'ui.trace_polish.token_cleaned_from_url',
 ]
 
 test('ui.trace_polish.rail_threads_visibility', () => {
@@ -86,4 +87,25 @@ test('ui.trace_polish.event_correlation_missing', () => {
   eq(eventCorrelation({ type: 'job.started', payload: {} }), { jobId: null, threadId: null })
   eq(eventCorrelation({ jobId: '   ', threadId: 42, payload: { jobId: null } }), { jobId: null, threadId: null })
   ok(eventCorrelation({ payload: { jobId: 'j1' } }).jobId === 'j1')
+})
+
+test('ui.trace_polish.token_cleaned_from_url', () => {
+  // Entscheidung: ?token= wandert einmal in den Speicher und verlaesst die Adresszeile.
+  const store = new Map()
+  const replaced = []
+  const previous = globalThis.window
+  globalThis.window = {
+    location: { search: '?token=geheim&tab=chat', href: 'http://127.0.0.1:7717/?token=geheim&tab=chat', pathname: '/', hash: '' },
+    localStorage: { setItem: (k, v) => store.set(k, v), getItem: (k) => (store.has(k) ? store.get(k) : null), removeItem: (k) => store.delete(k) },
+    history: { replaceState: (_state, _title, url) => { replaced.push(url); globalThis.window.location.search = url.includes('?') ? url.slice(url.indexOf('?')) : '' } },
+  }
+  try {
+    eq(readToken(), 'geheim')
+    eq(store.size, 1, 'Token liegt lokal')
+    eq(replaced.length, 1)
+    includes(replaced[0], 'tab=chat')
+    notOk(replaced[0].includes('token='), 'Token verlaesst die Adresszeile')
+    eq(readToken(), 'geheim', 'zweiter Aufruf liest aus dem Speicher')
+    eq(replaced.length, 1, 'kein zweites Umschreiben')
+  } finally { globalThis.window = previous }
 })

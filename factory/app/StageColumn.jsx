@@ -46,8 +46,8 @@ export function StageColumn({
         wide={wide} onToggleWide={() => setWide((prev) => !prev)} dock={hasPane}
         onSelectRole={handleSelectRole} showWork={showWork} sound={sound}
       />
-      <GameHud missions={missions} jobs={jobs} threads={threads} onSelectRole={handleSelectRole} />
-      <RootCauseCard jobs={jobs} missions={missions} />
+      {hasPane ? null : <GameHud missions={missions} jobs={jobs} threads={threads} onSelectRole={handleSelectRole} />}
+      {hasPane ? null : <RootCauseCard jobs={jobs} missions={missions} />}
       {hasPane ? null : (
         <StageSubpanels
           events={events} lastSeq={lastSeq} jobs={jobs} threads={threads} missions={missions}

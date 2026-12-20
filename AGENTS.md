@@ -4,10 +4,10 @@
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
 - Testdateien: 140 (fast: 120, hard: 20)
-- Faelle: 1212, Pflichtfaelle: 1185
-- Mutation: 62 Manifeste, 921 Mutanten, 108 Scopes
+- Faelle: 1214, Pflichtfaelle: 1186
+- Mutation: 62 Manifeste, 922 Mutanten, 108 Scopes
 - Produktdateien: 194, erreichbar: 130, begruendet ausgenommen: 64
-- Umfang: 194 Produktdateien mit 24970 Zeilen; 185 Werkzeug-/Testdateien mit 32456 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 194 Produktdateien mit 24981 Zeilen; 185 Werkzeug-/Testdateien mit 32508 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -98,4 +98,4 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 
 ## Offene Pflichtbereiche (IST-Stand)
 - **Gebaut und belegt:** M0 Register/Gate, F1 Workspaces, F2 Chat/Threads + Leitstand-Spielbühne, F3 Bühne = Graph, E1 Evolution-Grundlage + Evolution-Ansicht, Hub/Gildenbrett mit `/api/hub`, lokales `.factory/`-Zuhause, Testlinie mit Cache-Overlay/Schema-Sync/Fehlerindex/Mutations-Shards.
-- **Offen:** M1 Runtime-Kern, M2 Delegation/Kontext/Recovery, M3 Contract/Evidenz-Durchsetzung (`independence`), M4 Lern-Ledger/RPG-Idempotenz, M5 RPM/TPM/Health/Budget/MCP/Vision, M6 Release/Git-Service, M7 UI-Ausbau (Gewichts-Historie, Rollback), M8 Production-Readiness mit `0 open` im Register; F4 Git-Werkzeuge, F5 Issue-Pipeline, F6 Branch-Management; echte Provider-Abnahme mit Keys-Datei. Weitere Grenzen: keine Owner-/Mandantentrennung, `?token=` bleibt in der URL, sequenzielle Tick-/Worker-Grenzen siehe Architektur. Das externe Original-Repo bleibt unberührt.
+- **Offen:** M1 Runtime-Kern, M2 Delegation/Kontext/Recovery, M3 Contract/Evidenz-Durchsetzung (`independence`), M4 Lern-Ledger/RPG-Idempotenz, M5 RPM/TPM/Health/Budget/MCP/Vision, M6 Release/Git-Service, M7 UI-Ausbau (Gewichts-Historie, Rollback), M8 Production-Readiness mit `0 open` im Register; F4 Git-Werkzeuge, F5 Issue-Pipeline, F6 Branch-Management; echte Provider-Abnahme mit Keys-Datei. Weitere Grenzen: keine Owner-/Mandantentrennung, sequenzielle Tick-/Worker-Grenzen siehe Architektur; `?token=` wandert einmalig in localStorage und wird dann aus der Adresszeile getilgt. Das externe Original-Repo bleibt unberührt.

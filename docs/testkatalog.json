@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 140,
-    "cases": 1212,
-    "required": 1185,
+    "cases": 1214,
+    "required": 1186,
     "manifests": 62,
-    "mutants": 921,
+    "mutants": 922,
     "scopes": 108,
     "productFiles": 194,
-    "productLines": 24970,
+    "productLines": 24981,
     "toolFiles": 185,
-    "toolLines": 32456,
+    "toolLines": 32508,
     "legacyFiles": 0,
     "reachable": 130,
     "exempt": 64
@@ -3339,6 +3339,7 @@
         "ui.layout_density.drawer_lod_and_werkstatt_clamps"
       ],
       "cases": [
+        "ui.check2.cluster_focus_dock_and_mobile_nav",
         "ui.layout_density.drawer_lod_and_werkstatt_clamps",
         "ui.lod.cluster_strip_and_mobile_nav",
         "ui.motion.rail_hover_badge_and_accordion"
@@ -3749,7 +3750,8 @@
         "ui.trace_polish.notice_retryable",
         "ui.trace_polish.notice_tone_error",
         "ui.trace_polish.notice_tone_info",
-        "ui.trace_polish.rail_threads_visibility"
+        "ui.trace_polish.rail_threads_visibility",
+        "ui.trace_polish.token_cleaned_from_url"
       ],
       "cases": [
         "ui.trace_polish.event_correlation",
@@ -3759,7 +3761,8 @@
         "ui.trace_polish.notice_retryable",
         "ui.trace_polish.notice_tone_error",
         "ui.trace_polish.notice_tone_info",
-        "ui.trace_polish.rail_threads_visibility"
+        "ui.trace_polish.rail_threads_visibility",
+        "ui.trace_polish.token_cleaned_from_url"
       ],
       "meta": null
     },
@@ -4070,7 +4073,7 @@
     },
     {
       "manifest": "layout.json",
-      "mutants": 21,
+      "mutants": 22,
       "scopes": [
         "runtime/llm-client.test.mjs",
         "ui/chat-followups.test.mjs",
@@ -4082,6 +4085,7 @@
       ],
       "targets": [
         "factory/app/LageBar.jsx",
+        "factory/app/StageClusters.jsx",
         "factory/app/StageDetail.jsx",
         "factory/app/StageGraph.jsx",
         "factory/app/StageStateChips.jsx",

@@ -118,7 +118,7 @@ test('ui.lod.cluster_strip_and_mobile_nav', () => {
   // horizontal statt eine Notloesung als Rasterzeile zu sein.
   const graph = read('factory/app/StageGraph.jsx')
   includes(graph, 'clusterMode = detailNodes.length > 6 && zoom < 0.95')
-  includes(graph, '<StageClusters clusters={clusters} onZoomIn={() => setZoom(1)} />')
+  includes(graph, '<StageClusters clusters={clusters} onFocus={(type) => { setLayer(type); setZoom(1) }} />')
   includes(graph, "clusterMode ? null : detailNodes.map")
   includes(graph, "nodesById.get(edge.from)?.type === 'role' && nodesById.get(edge.to)?.type === 'role'")
   const deck = read('factory/app/stage-deck.css')
@@ -130,5 +130,24 @@ test('ui.lod.cluster_strip_and_mobile_nav', () => {
   includes(mobile, 'scrollbar-width: none')
   const chips = read('factory/app/StageClusters.jsx')
   includes(chips, 'data-testid="stage-cluster-strip"')
-  includes(chips, 'onZoomIn?.()')
+  includes(chips, 'onFocus?.(cluster.type)')
+})
+
+test('ui.check2.cluster_focus_dock_and_mobile_nav', () => {
+  // Cluster-Klick fokussiert den Typ als Ebene; die Buehne wird im Dock
+  // kompakt und aufrufbar; HUD/Fehlerkarte bleiben der Chat-Buehne vorbehalten.
+  const chips = read('factory/app/StageClusters.jsx')
+  includes(chips, 'onClick={() => onFocus?.(cluster.type)}')
+  includes(chips, 'Ebene oeffnen')
+  const deck = read('factory/app/stage-deck.css')
+  includes(deck, 'max-height: min(48vh, 400px)')
+  includes(deck, '.game-stage.is-docked .stage-graph-canvas { max-height: 220px; }')
+  const column = read('factory/app/StageColumn.jsx')
+  includes(column, '{hasPane ? null : <GameHud')
+  includes(column, '{hasPane ? null : <RootCauseCard')
+  const mobile = read('factory/app/mobile.css')
+  includes(mobile, 'font-size: 10.5px')
+  includes(mobile, 'mask-image: linear-gradient(90deg, transparent 0, #000 12px')
+  const bar = read('factory/app/LageBar.jsx')
+  notOk(bar.includes('lage-counts'), 'KPI und Lage wiederholen sich nicht')
 })

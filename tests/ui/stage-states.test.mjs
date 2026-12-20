@@ -80,9 +80,8 @@ test('ui.stage.states_chips_and_filter', () => {
   const barJsx = read('factory/app/LageBar.jsx')
   includes(barJsx, 'data-testid="lage-bar"')
   includes(barJsx, 'Naechster Schritt')
-  includes(barJsx, 'am Werk')
-  includes(barJsx, 'stockt')
-  includes(barJsx, 'gescheitert')
+  notOk(barJsx.includes('lage-counts'), 'keine doppelte Zaehlerzeile neben dem KPI-Kopf')
+  includes(barJsx, 'Naechster Schritt')
 
   const css = read('factory/app/lage.css')
   includes(css, '.lage-work .lage-dot')

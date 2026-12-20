@@ -379,14 +379,15 @@ test('runtime.pool.non_retryable_no_provider_switch', async () => {
 })
 
 test('runtime.pool.not_found_fails_over_next_provider', async () => {
+  // Entscheidung: 404 ist kein Failover-Grund mehr; die Route bleibt draussen.
   const missing = new RuntimeError('provider_unavailable', 'Anbieter nicht verfuegbar (HTTP 404)', { exit: 90, status: 404 })
   const h = turnHarness({ steps: [missing, editorReply] })
   try {
     const outcome = await h.run()
-    eq(outcome.state, 'complete')
-    eq(h.llm.calls.map((call) => call.model), ['alpha-model', 'beta-model'])
+    eq(outcome.state, 'failed')
+    eq(outcome.exit, 90)
+    eq(h.llm.calls.map((call) => call.model), ['alpha-model'], 'kein Wechsel auf den naechsten Anbieter')
     const job = h.store.getJob('j1')
-    eq(job.result.provider, { providerId: 'beta', model: 'beta-model', keyName: 'BETA_KEY' })
     eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'provider_unavailable', status: 404 }])
   } finally {
     h.cleanup()

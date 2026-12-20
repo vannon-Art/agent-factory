@@ -146,6 +146,13 @@
       "find": "  for (const node of list) {\n    if (!isRecord(node)) continue\n    const type = clean(node.type) || 'sonst'\n    counts.set(type, (counts.get(type) || 0) + 1)\n  }",
       "replace": "  for (const node of list) {\n    if (!isRecord(node)) continue\n    const type = clean(node.type) || 'sonst'\n    if (type === 'job') continue\n    counts.set(type, (counts.get(type) || 0) + 1)\n  }",
       "scope": "ui/stage-states.test.mjs"
+    },
+    {
+      "id": "stage.cluster_click_ignores_type",
+      "file": "factory/app/StageClusters.jsx",
+      "find": "          onClick={() => onFocus?.(cluster.type)}",
+      "replace": "          onClick={() => onFocus?.('all')}",
+      "scope": "ui/layout-density.test.mjs"
     }
   ]
 }

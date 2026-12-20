@@ -24,6 +24,6 @@ test('ui.api.workspace_args_sent', () => {
   includes(app, 'api, refreshSnapshot, activeThreadId, workspaceId, onArchived')
   includes(app, 'api.applyDeliverable(id, workspaceId)')
   const routes = read('factory/api/routes.mjs')
-  includes(routes, "runtime.applyDeliverable(deliveryId, queryWs !== undefined ? { workspace: ctxFor(queryWs).id } : {})")
+  includes(routes, "runtime.applyDeliverable(deliveryId, workspaceParam(url) !== undefined ? { workspace: ctxFor(workspaceParam(url)).id } : {})")
   ok(true)
 })

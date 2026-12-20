@@ -16,7 +16,6 @@ export function LageBar({ lage = null, onOpenTab, onOpenRole }) {
   if (!lage) return null
   const todos = Array.isArray(lage.todos) ? lage.todos : []
   const first = todos[0] || null
-  const counts = lage.counts || {}
   return (
     <section className={`lage lage-${lage.tone}`} data-testid="lage-bar" data-tone={lage.tone} aria-label="Lage">
       <span className="lage-dot" aria-hidden="true" />
@@ -25,12 +24,6 @@ export function LageBar({ lage = null, onOpenTab, onOpenRole }) {
         <strong className="lage-headline">{lage.headline}</strong>
         {lage.detail ? <span className="lage-detail">{lage.detail}</span> : null}
       </div>
-      <span className="lage-counts">
-        <span title="Laeuft gerade">{counts.running ?? 0} am Werk</span>
-        <span title="Wartet auf einen Platz">{counts.queued ?? 0} wartet</span>
-        <span title="Steckt fest">{counts.blocked ?? 0} stockt</span>
-        <span title="Gescheitert">{counts.failed ?? 0} gescheitert</span>
-      </span>
       {first ? (
         <span className="lage-next" data-testid="lage-next">
           <span className="lage-next-label">Naechster Schritt</span>

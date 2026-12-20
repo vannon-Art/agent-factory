@@ -31,6 +31,10 @@ export const required = [
 
 const projectReply = () => ({ content: JSON.stringify(contract({ tests: [], changeReasons: {} })) })
 const firstReply = () => ({ content: JSON.stringify(contract()) })
+// Der Drain im runNext fuehrt die Routine direkt nach jedem Turn aus; diese
+// Antworten halten die Routine-Runden gueltig und billig.
+const routinePhase1 = () => ({ content: JSON.stringify({ summary: 'Routine prueft.', patterns: [], anomalies: [], priorities: [], task: 'Pflege.' }) })
+const routinePhase2 = () => ({ content: JSON.stringify({ promptBlocks: [], skillBlocks: [], intents: [] }) })
 
 function makeRuntime({ replies = [], evolution = true } = {}) {
   const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-hub-'))
@@ -128,7 +132,7 @@ test('runtime.hub.upgrades_require_real_progress', async () => {
 
 test('runtime.hub.unlock_prompt_changes_next_turn', async () => {
   const h = makeRuntime({
-    replies: [toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(), projectReply()],
+    replies: [toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(), routinePhase1(), routinePhase2(), projectReply(), routinePhase1(), routinePhase2()],
   })
   try {
     h.runtime.submitJob({ role: 'editor', goal: 'Erster Lauf.' })
@@ -141,16 +145,16 @@ test('runtime.hub.unlock_prompt_changes_next_turn', async () => {
     const plan = stored.result.promptPlan
     ok(plan, 'promptPlan fehlt')
     includes(plan.blockIds, 'hub-prompt-handoff')
-    const system = h.llm.calls[2].messages[0].content
+    const system = h.llm.calls[4].messages[0].content
     includes(system, 'Hub: Handoff schaerfen')
     includes(system, 'naechster Schritt, offene Punkte und betroffene Pfade')
-    eq(h.llm.calls.length, 3)
+    eq(h.llm.calls.length, 7, 'zwei Projektlaeufe mit je einer Routine-Runde')
   } finally { h.cleanup() }
 })
 
 test('runtime.hub.unlock_skill_changes_next_turn', async () => {
   const h = makeRuntime({
-    replies: [toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(), projectReply()],
+    replies: [toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(), routinePhase1(), routinePhase2(), projectReply(), routinePhase1(), routinePhase2()],
   })
   try {
     const first = h.runtime.submitJob({ role: 'editor', goal: 'Lauf ohne Hub-Skill.' })
@@ -166,7 +170,7 @@ test('runtime.hub.unlock_skill_changes_next_turn', async () => {
     await h.runtime.runNext()
     const stored = h.store.getJob(second.id)
     includes(stored.result.promptPlan.skillIds, 'hub-belegwaechter')
-    const system = h.llm.calls[2].messages[0].content
+    const system = h.llm.calls[4].messages[0].content
     includes(system, 'hub-belegwaechter')
     includes(system, 'Belege jede Aenderung mit Test, Pfad und Zeile.')
     const activated = h.eventLog.list().filter((event) => event.type === 'skill.activated').map((event) => event.payload.skillId)
@@ -177,8 +181,11 @@ test('runtime.hub.unlock_skill_changes_next_turn', async () => {
 test('runtime.hub.unlock_config_raises_prompt_budget', async () => {
   const h = makeRuntime({
     replies: [
-      toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(),
-      projectReply(), projectReply(), projectReply(), projectReply(),
+      toolCall('write_file', { path: 'app.txt', content: 'neu\n' }), firstReply(), routinePhase1(), routinePhase2(),
+      projectReply(), routinePhase1(), routinePhase2(),
+      projectReply(), routinePhase1(), routinePhase2(),
+      projectReply(), routinePhase1(), routinePhase2(),
+      projectReply(), routinePhase1(), routinePhase2(),
     ],
   })
   try {
@@ -206,7 +213,7 @@ test('runtime.hub.unlock_config_raises_prompt_budget', async () => {
     ok(learned.budgetLower <= learned.budgetUpper, 'Untergrenze darf nicht ueber der Obergrenze liegen')
     const learnedBudget = learned.budgetChars
 
-    eq(h.runtime.hubSnapshot().stats.evolutionRuns, 1)
+    ok(h.runtime.hubSnapshot().stats.evolutionRuns >= 1, 'echte Routine-Laeufe werden gezaehlt')
     h.runtime.unlockHubUpgrade({ upgradeId: 'weitblick' })
     eq(h.store.getSetting('hub.promptBudget'), '20')
 

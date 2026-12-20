@@ -21,7 +21,7 @@ export const PHASE2_SYSTEM = [
   'Du korrigierst und erweiterst ausschliesslich Prompts und Skills der Runtime. Erfinde keine Fakten, keine Keys, keine Rollen.',
   'Antworte mit genau einem JSON-Objekt und sonst nichts:',
   '{"promptBlocks":[{"role":"editor|*|...","part":"guidance","title":"...","body":"...","weight":1,"rationale":"..."}],"skillBlocks":[{"skillId":"learned-...","title":"...","body":"...","roles":["editor"],"stages":["implement"],"weight":1,"rationale":"..."}],"intents":[{"id":"intent-...","title":"...","role":"","stage":"","skillId":"","part":"guidance","weight":1,"rationale":"..."}]}',
-  'Pflicht: mindestens ein promptBlock und mindestens ein skillBlock pro Lauf. skillId muss neu sein (nicht in der Skill-Bibliothek), kebab-case, und wird in der einen Skill-Engine mit anderen Bausteinen kombiniert.',
+  'Leere Listen sind erlaubt, wenn es nichts zu lernen gibt; jede Liste muss aber vorhanden sein. skillId muss neu sein (nicht in der Skill-Bibliothek), kebab-case, und wird in der einen Skill-Engine mit anderen Bausteinen kombiniert.',
   'intents wirken nur ueber strukturierte Felder (role, stage, skillId, part, weight), nie ueber Wortlisten oder Regex.',
   'Bestehende Bausteine werden weiterentwickelt statt versioniert: gleicher Titel-Stamm ohne Versionssuffix (kein "v2", "v3") und gleicher skillId ersetzen den alten Stand. Keine Dubletten, keine Versionsreihen im Inventar anlegen.',
 ].join('\n')
@@ -67,18 +67,20 @@ export function extractJson(text, keys = [], complete = null) {
   const candidates = [...fences, raw].filter((entry) => typeof entry === 'string' && entry.trim())
   let fallback = null
   let partial = null
+  let best = null
   for (const candidate of candidates) {
     for (let start = candidate.indexOf('{'); start >= 0; start = candidate.indexOf('{', start + 1)) {
       const found = balancedObjectAt(candidate, start)
       if (!found) continue
-      // Ein Schema-Echo oder Teilobjekt vor der echten Antwort darf nicht gewinnen.
-      if (complete && complete(found.parsed)) return found.parsed
+      // Ein Schema-Echo vor der echten Antwort darf nicht gewinnen: bei
+      // mehreren vollstaendigen Kandidaten gilt der letzte (die Antwort).
+      if (complete && complete(found.parsed)) best = found.parsed
       if (!partial && keys.some((key) => Object.prototype.hasOwnProperty.call(found.parsed, key))) partial = found.parsed
       if (!fallback) fallback = found.parsed
       start = found.end
     }
   }
-  return partial || fallback
+  return best || partial || fallback
 }
 
 function stringList(value) {
@@ -121,14 +123,12 @@ export function parsePhase1(text) {
 
 export function parsePhase2(text, { skillEngine } = {}) {
   const parsed = extractJson(text, ['promptBlocks', 'skillBlocks', 'intents'],
-    (block) => Array.isArray(block.promptBlocks) && block.promptBlocks.length > 0
-      && Array.isArray(block.skillBlocks) && block.skillBlocks.length > 0)
-  if (!parsed) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')
+    (block) => Array.isArray(block.promptBlocks) && Array.isArray(block.skillBlocks))
+  if (!parsed || !Array.isArray(parsed.promptBlocks) || !Array.isArray(parsed.skillBlocks)) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')
   const rawPrompt = Array.isArray(parsed.promptBlocks) ? parsed.promptBlocks : []
   const rawSkill = Array.isArray(parsed.skillBlocks) ? parsed.skillBlocks : []
   const rawIntents = Array.isArray(parsed.intents) ? parsed.intents : []
-  if (rawPrompt.length < 1) throw routineError('routine_invalid_phase2', 'Phase 2: mindestens ein promptBlock ist Pflicht.')
-  if (rawSkill.length < 1) throw routineError('routine_invalid_phase2', 'Phase 2: mindestens ein skillBlock ist Pflicht.')
+  // Entscheidung: leere Listen sind erlaubt; ein Lauf muss nichts erfinden.
   let promptBlocks
   let skillBlocks
   let intents

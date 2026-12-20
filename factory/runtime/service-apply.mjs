@@ -22,6 +22,10 @@ export function createApplyHelpers({ multi, gateway, readContext, clock } = {}) 
       job = findJobForDeliverable(ctx, id)
     }
     if (!job) throw new RuntimeError('deliverable_missing', `Deliverable fehlt: ${id}`)
+    // Entscheidung: nur fertige Lieferungen anwenden; halbe Laeufe bleiben im Werk.
+    if (job.state !== 'complete' && job.state !== 'complete_with_warnings') {
+      throw new RuntimeError('deliverable_not_ready', `Lieferung noch nicht fertig: ${job.state}`)
+    }
     if (job.deliverable.applied) throw new RuntimeError('already_applied', `Deliverable bereits angewendet: ${id}`)
     if (!applyTargetStatus(ctx.targetDir).ready) throw new RuntimeError('apply_target_missing', 'Anwendungsziel fehlt')
     // Erst schreiben, dann persistieren: ein Kontextfehler laesst Ziel und

@@ -254,7 +254,8 @@
 @media (prefers-reduced-motion: reduce) { .stage-graph-role.is-speaking .avatar-ring { animation: none; } }
 /* Der Buehnen-Dock in Tab-Ansichten: klare Kante und Griff statt eines
    abgeschnittenen Streifens, der am unteren Rand klebt. */
-.game-stage.is-docked { position: relative; border-top: 2px solid var(--hair-strong); }
+.game-stage.is-docked { position: relative; border-top: 2px solid var(--hair-strong); padding-top: 22px; max-height: min(48vh, 400px); overflow: auto; }
+.game-stage.is-docked .stage-graph-canvas { max-height: 220px; }
 .game-stage.is-docked::before {
   content: "Buehne"; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
   padding: 1px 10px; border-radius: 999px; border: 1px solid var(--hair);

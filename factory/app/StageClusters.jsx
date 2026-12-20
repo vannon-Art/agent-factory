@@ -1,8 +1,8 @@
 // Cluster-Leiste im Herauszoom: Typen mit echten Anzahlen statt einer Wand
-// aus Mini-Kacheln. Ein Klick zoomt heran, Details gehoeren in den Inspector.
+// aus Mini-Kacheln. Ein Klick fokussiert genau diesen Knotentyp als Ebene.
 import { nodeTypeLabel } from './client/graph.mjs'
 
-export function StageClusters({ clusters = [], onZoomIn }) {
+export function StageClusters({ clusters = [], onFocus }) {
   const list = Array.isArray(clusters) ? clusters : []
   if (list.length === 0) return null
   return (
@@ -13,8 +13,8 @@ export function StageClusters({ clusters = [], onZoomIn }) {
           key={cluster.type}
           type="button"
           className="stage-cluster-chip"
-          title={`${cluster.count} ${nodeTypeLabel(cluster.type)} · Zoom heran fuer Details`}
-          onClick={() => onZoomIn?.()}
+          title={`${cluster.count} ${nodeTypeLabel(cluster.type)} · Ebene oeffnen`}
+          onClick={() => onFocus?.(cluster.type)}
         >
           {nodeTypeLabel(cluster.type)}<span>{cluster.count}</span>
         </button>
