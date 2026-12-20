@@ -28,8 +28,7 @@ import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
 import { applyRepair } from './repair-plan.mjs'
 import { normalizeCheckWhitelist, normalizeScriptAllowlist, resolveEvidenceDir } from './evidence.mjs'
-const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
-const CONTINUABLE_EXITS = new Set([95, 96])
+const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles'); const CONTINUABLE_EXITS = new Set([95, 96])
 export function createRuntime({
   store,
   eventLog,
@@ -50,20 +49,14 @@ export function createRuntime({
 } = {}) {
   const roles = rolesDir || DEFAULT_ROLES_DIR
   const clock = typeof now === 'function' ? now : () => now
-  const rootDir = root ?? process.cwd()
-  const multi = Boolean(router)
-  const gateway = multi ? createWorkspaceGateway({ router, rootDir, env, applyDir }) : null
+  const rootDir = root ?? process.cwd(); const multi = Boolean(router); const gateway = multi ? createWorkspaceGateway({ router, rootDir, env, applyDir }) : null
   const defaultCtx = multi ? gateway.defaultContext : null
-  const st = multi ? defaultCtx.store : (store ?? createStore({ now: clock }))
-  const events = multi ? defaultCtx.eventLog : (eventLog ?? createEventLog({ now: clock }))
-  const ws = multi ? defaultCtx.workspace : (workspace ?? createWorkspace({ root: rootDir }))
-  const targetDir = multi
+  const st = multi ? defaultCtx.store : (store ?? createStore({ now: clock })); const events = multi ? defaultCtx.eventLog : (eventLog ?? createEventLog({ now: clock }))
+  const ws = multi ? defaultCtx.workspace : (workspace ?? createWorkspace({ root: rootDir })); const targetDir = multi
     ? defaultCtx.targetDir
     : assertSeparateTarget(resolveApplyDir({ root: rootDir, env, applyDir }), ws.root)
   const targetName = multi ? defaultCtx.targetName : targetLabel(rootDir, targetDir)
-  const skills = skillEngine ?? createSkillEngine({ rolesDir: roles })
-  const client = llm ?? createLlmClient()
-  const providerList = providers ?? loadProviders()
+  const skills = skillEngine ?? createSkillEngine({ rolesDir: roles }); const client = llm ?? createLlmClient(); const providerList = providers ?? loadProviders()
   const budgets = config?.budgets ?? {}
   const settings = {
     providers: providerList,
@@ -79,8 +72,7 @@ export function createRuntime({
     checkScripts: normalizeScriptAllowlist(checkScripts ?? config.checkScripts),
     checkTimeoutMs: budgets.checkTimeoutMs ?? 120000, evidenceDir: resolveEvidenceDir({ root: rootDir, env, configured: evidenceDir ?? config.evidenceDir }),
   }
-  const keyPool = createKeyPool()
-  const control = createRunControl({ config, env, clock, base: { maxSteps: settings.maxSteps, timeoutMs: settings.timeoutMs } })
+  const keyPool = createKeyPool(); const control = createRunControl({ config, env, clock, base: { maxSteps: settings.maxSteps, timeoutMs: settings.timeoutMs } })
   const evolutionHub = evolution ? createEvolutionHub({
     config: evolution === true ? {} : evolution, skillEngine: skills, llm: client, settings,
     providers: providerList, env, root: rootDir, getValues, now: clock, readContext, writeContext, keyPool,
@@ -146,10 +138,8 @@ export function createRuntime({
   // Eine Mission startet auf der ersten Stufe; jede weitere Stufe entsteht
   // erst aus dem Ergebnis der laufenden. Keine Freigabe dazwischen.
   function submitMission({ goal, workspace: workspaceId } = {}) {
-    const cleanGoal = checkGoal(goal, 'Mission braucht ein nicht-leeres Ziel')
-    const ctx = writeContext(workspaceId)
-    const mission = storeMission(ctx, cleanGoal)
-    const job = enqueueStageJob(mission, mission.stage, ctx)
+    const cleanGoal = checkGoal(goal, 'Mission braucht ein nicht-leeres Ziel'); const ctx = writeContext(workspaceId)
+    const mission = storeMission(ctx, cleanGoal); const job = enqueueStageJob(mission, mission.stage, ctx)
     return { mission, job }
   }
 
@@ -159,8 +149,7 @@ export function createRuntime({
     if (!stored) return null
     const mission = { ...stored, stage: MISSION_STAGES[stored.stageIndex] }
     if (job.stage && job.stage !== mission.stage) return null
-    const contract = ctx.store.getJob(job.id)?.result?.contract
-    const verdict = isReviewRole(job.role) ? contract?.verdict : undefined
+    const contract = ctx.store.getJob(job.id)?.result?.contract; const verdict = isReviewRole(job.role) ? contract?.verdict : undefined
     const next = advanceMission(mission, { ...outcome, verdict })
     const updated = ctx.store.updateMission(mission.id, {
       stageIndex: next.stageIndex, state: next.state, now: clock(),
@@ -175,8 +164,7 @@ export function createRuntime({
   }
   // Orchestrator-Delegation ausserhalb von Chats: Snapshot sichern, Kinder einreihen; der Tick arbeitet sie ab.
   function enqueueDelegation(job, ctx) {
-    const parent = ctx.store.getJob(job.id)
-    const contract = parent?.result?.contract
+    const parent = ctx.store.getJob(job.id); const contract = parent?.result?.contract
     if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object' || !delegationAllowed(contract)) return []
     if (Array.isArray(parent.result?.errors) && parent.result.errors.length) return []
     let snapshot = null
@@ -204,8 +192,7 @@ export function createRuntime({
     return next
   }
   async function runNext({ workspace: workspaceId } = {}) {
-    let ctx = null
-    let job = null
+    let ctx = null; let job = null
     if (multi) {
       const candidates = workspaceId === undefined || workspaceId === null ? gateway.all() : [gateway.resolve(workspaceId)]
       for (const candidate of candidates) {
@@ -224,8 +211,7 @@ export function createRuntime({
       evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool, effort,
     })
     enqueueDelegation(job, ctx)
-    const repair = applyRepair({ ctx, job, newJobId: nextJobId, now: clock })
-    const mission = job.missionId ? ctx.store.getMission(job.missionId) : null
+    const repair = applyRepair({ ctx, job, newJobId: nextJobId, now: clock }); const mission = job.missionId ? ctx.store.getMission(job.missionId) : null
     const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result })
     const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
     const loopStopped = continuable && !retry && control.stopLoop({ store: ctx.store, job, effort })
@@ -234,14 +220,23 @@ export function createRuntime({
     if (retry) enqueueContinuation(job, ctx, retry)
     else if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)
     if (evolutionHub) evolutionHub.get(ctx).afterTurn(job, outcome)
+    // Drain auch am runNext-Aufrufer; vorher werden seit einer Stunde hanging
+    // Laeufe ehrlich gescheitert erklaert, statt die Queue zu blockieren.
+    const staleBefore = clock() - 60 * 60 * 1000
+    const ctxs = multi && workspaceId !== undefined && workspaceId !== null ? [gateway.resolve(workspaceId)] : (multi ? gateway.all() : [readContext(workspaceId)])
+    for (const entry of ctxs) {
+      for (const stale of entry.store.listRoutineRuns({ limit: 500 }).filter((item) => item.status === 'running' && item.updatedAt < staleBefore)) {
+        entry.store.updateRoutineRun(stale.id, { status: 'failed', error: 'routine_recovered: Lauf hing ohne Abschluss, nach einer Stunde fuer gescheitert erklaert.', now: clock() })
+        entry.eventLog.append({ type: 'evolution.routine.failed', payload: { runId: stale.id, code: 'routine_recovered' } })
+      }
+    }
+    if (evolutionHub) await evolutionHub.drain(ctxs)
     return outcome
   }
 
   async function tick({ max = 50, workspace: workspaceId, concurrency } = {}) {
-    const outcomes = []
-    const configured = Number.isInteger(config.workers) && config.workers > 1 ? Math.min(config.workers, 16) : 1
-    const limit = Number.isInteger(concurrency) && concurrency > 0 ? Math.min(concurrency, 16) : configured
-    let started = 0
+    const outcomes = []; const configured = Number.isInteger(config.workers) && config.workers > 1 ? Math.min(config.workers, 16) : 1
+    const limit = Number.isInteger(concurrency) && concurrency > 0 ? Math.min(concurrency, 16) : configured; let started = 0
     const worker = async () => {
       while (started < max) {
         started += 1
@@ -258,8 +253,7 @@ export function createRuntime({
     return outcomes
   }
 
-  const apply = createApplyHelpers({ multi, gateway, readContext, clock })
-  const { applyDeliverable, applyStatus } = apply
+  const apply = createApplyHelpers({ multi, gateway, readContext, clock }); const { applyDeliverable, applyStatus } = apply
 
   const chat = createChatService({
     writeContext, settings, skills, client, roles, clock, nextJobId,

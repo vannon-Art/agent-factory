@@ -114,6 +114,9 @@ test('ui.missions.job_assigned_requires_refresh', () => {
     eq(storeModule.needsSnapshotRefresh({ type }), true, `${type} muss Refresh ausloesen`)
   }
   eq(storeModule.needsSnapshotRefresh({ type: 'job.assigned' }), true, 'job.assigned muss Snapshot-Refresh ausloesen')
+  for (const type of ['evolution.routine.completed', 'evolution.block.generated', 'evolution.intent.updated', 'evolution.model.changed']) {
+    eq(storeModule.needsSnapshotRefresh({ type }), true, `${type} muss den offenen Werkstatt-Tab frisch laden`)
+  }
   for (const event of [{ type: 'skill.learned' }, { type: 'skill.upgraded' }, { type: 'progression.level_up' }, { type: 'unbekannt' }, null, {}]) {
     eq(storeModule.needsSnapshotRefresh(event), false, `${JSON.stringify(event)} darf keinen Refresh ausloesen`)
   }

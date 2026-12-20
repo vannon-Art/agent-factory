@@ -20,6 +20,7 @@ const SPECS = Object.freeze({
   'delivery.applied': { job: false, fields: ['deliveryId'] },
   'thread.created': { job: false, fields: ['threadId', 'title', 'role'] },
   'thread.message': { job: false, fields: ['threadId', 'messageId', 'author', 'role', 'text', 'status'] },
+  'thread.deleted': { job: false, fields: ['threadId'] },
   'evolution.routine.queued': { job: false, fields: ['runId', 'triggerJobId'] },
   'evolution.routine.completed': { job: false, fields: ['runId', 'status'] },
   'evolution.routine.failed': { job: false, fields: ['runId', 'code'] },

@@ -1,16 +1,16 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 139,
-    "cases": 1209,
-    "required": 1182,
+    "testFiles": 140,
+    "cases": 1212,
+    "required": 1185,
     "manifests": 62,
     "mutants": 921,
     "scopes": 108,
     "productFiles": 194,
-    "productLines": 24942,
-    "toolFiles": 184,
-    "toolLines": 32392,
+    "productLines": 24970,
+    "toolFiles": 185,
+    "toolLines": 32451,
     "legacyFiles": 0,
     "reachable": 130,
     "exempt": 64
@@ -2790,6 +2790,18 @@
       "meta": null
     },
     {
+      "file": "ui/api-workspace-args.test.mjs",
+      "scope": "ui/api-workspace-args.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.api.workspace_args_sent"
+      ],
+      "cases": [
+        "ui.api.workspace_args_sent"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/api.test.mjs",
       "scope": "ui/api.test.mjs",
       "tier": "fast",
@@ -3083,6 +3095,7 @@
       "tier": "fast",
       "required": [
         "ui.evolution.empty_and_invalid_inputs",
+        "ui.evolution.history_note_reads_plain",
         "ui.evolution.initial_selection",
         "ui.evolution.no_keys_leak",
         "ui.evolution.normalize_snapshot",
@@ -3096,6 +3109,7 @@
       ],
       "cases": [
         "ui.evolution.empty_and_invalid_inputs",
+        "ui.evolution.history_note_reads_plain",
         "ui.evolution.initial_selection",
         "ui.evolution.no_keys_leak",
         "ui.evolution.normalize_snapshot",
@@ -3341,6 +3355,7 @@
         "ui.leitstand.event_time",
         "ui.leitstand.kpi_counts",
         "ui.leitstand.labels_and_details",
+        "ui.leitstand.labels_cover_catalog",
         "ui.leitstand.latest_job_for_role",
         "ui.leitstand.list_events_copy",
         "ui.leitstand.retry_event_detail",
@@ -3354,6 +3369,7 @@
         "ui.leitstand.event_time",
         "ui.leitstand.kpi_counts",
         "ui.leitstand.labels_and_details",
+        "ui.leitstand.labels_cover_catalog",
         "ui.leitstand.latest_job_for_role",
         "ui.leitstand.list_events_copy",
         "ui.leitstand.retry_event_detail",

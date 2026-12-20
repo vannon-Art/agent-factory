@@ -4,7 +4,7 @@
 import { useCallback, useState } from 'react'
 import { workspaceErrorMessage } from './workspaces.mjs'
 
-export function useThreadArchive({ api, refreshSnapshot, activeThreadId, onArchived = null, onFeedback = null } = {}) {
+export function useThreadArchive({ api, refreshSnapshot, activeThreadId, workspaceId = '', onArchived = null, onFeedback = null } = {}) {
   const [archiveBusy, setArchiveBusy] = useState('')
 
   const archive = useCallback(async (threadId, archived) => {
@@ -12,7 +12,7 @@ export function useThreadArchive({ api, refreshSnapshot, activeThreadId, onArchi
     setArchiveBusy(threadId)
     if (typeof onFeedback === 'function') onFeedback(null)
     try {
-      await api.archiveThread(threadId, archived)
+      await api.archiveThread(threadId, archived, workspaceId)
       if (typeof refreshSnapshot === 'function') await refreshSnapshot()
       if (archived && threadId === activeThreadId && typeof onArchived === 'function') onArchived()
       if (typeof onFeedback === 'function') {
@@ -27,7 +27,7 @@ export function useThreadArchive({ api, refreshSnapshot, activeThreadId, onArchi
     } finally {
       setArchiveBusy('')
     }
-  }, [api, archiveBusy, activeThreadId, onArchived, onFeedback, refreshSnapshot])
+  }, [api, archiveBusy, activeThreadId, workspaceId, onArchived, onFeedback, refreshSnapshot])
 
   return { archiveBusy, archive }
 }

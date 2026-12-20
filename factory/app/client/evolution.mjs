@@ -3,6 +3,8 @@
 // keine Key-Felder in der normalisierten Sicht.
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+import { humanStatusText } from './status-text.mjs'
+
 const asArray = (value) => (Array.isArray(value) ? value : [])
 const intOrNull = (value) => (Number.isInteger(value) && value >= 0 ? value : null)
 const textList = (value) => asArray(value).map((entry) => clean(entry)).filter(Boolean)
@@ -78,7 +80,8 @@ function cleanRun(raw) {
     task: clean(raw.task) || null,
     providerId: clean(raw.providerId) || null,
     model: clean(raw.model) || null,
-    error: clean(raw.error) || null,
+    // Keine Code-Praefixe im Werkstatt-Feed: der Fehlertext bleibt ehrlich.
+    error: clean(raw.error) ? humanStatusText(raw.error) : null,
     createdAt: intOrNull(raw.createdAt),
     updatedAt: intOrNull(raw.updatedAt),
     phase1: cleanPhase1(raw.phase1),
@@ -269,6 +272,11 @@ export function noteSummary(content) {
       const parts = []
       if (clean(parsed.summary)) parts.push(clean(parsed.summary))
       if (clean(parsed.task)) parts.push(`Auftrag: ${clean(parsed.task)}`)
+      // History-Notizen sprechen Klartext: Titel und Fehlzaehl statt JSON.
+      if (clean(parsed.title)) parts.push(`Chat: ${clean(parsed.title)}`)
+      if (clean(parsed.note)) parts.push(clean(parsed.note))
+      if (Number.isInteger(parsed.failed) && parsed.failed > 0) parts.push(`${parsed.failed} Chats nicht gelesen`)
+      if (Array.isArray(parsed.learnings)) parts.push(`${parsed.learnings.length} Spur(en)`)
       for (const [key, label] of [['promptBlocks', 'Prompt'], ['skillBlocks', 'Skill'], ['intents', 'Intent']]) {
         if (Array.isArray(parsed[key])) parts.push(`${parsed[key].length} ${label}`)
       }

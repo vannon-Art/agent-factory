@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## F2-Bühnen-Assets — CC BY 4.0 und SIL OFL 1.1
 
-Seit F2 liegen 81 PNG-Dateien und 3 WOFF2-Schriften unter `factory/app/public/assets/`.
+Seit F2 liegen 90 PNG-Dateien, 13 FX-Dateien, 9 WAV-Klangbausteine und 3 WOFF2-Schriften unter `factory/app/public/assets/` (Stand 20.12.2026, gezaehlt per find).
 Die vollständige Herkunfts- und Änderungsliste steht in
 [`factory/app/public/assets/README.md`](factory/app/public/assets/README.md).
 

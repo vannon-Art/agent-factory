@@ -147,11 +147,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 139 (fast: 119, hard: 20)
-- Faelle: 1209, Pflichtfaelle: 1182
+- Testdateien: 140 (fast: 120, hard: 20)
+- Faelle: 1212, Pflichtfaelle: 1185
 - Mutation: 62 Manifeste, 921 Mutanten, 108 Scopes
 - Produktdateien: 194, erreichbar: 130, begruendet ausgenommen: 64
-- Umfang: 194 Produktdateien mit 24942 Zeilen; 184 Werkzeug-/Testdateien mit 32392 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 194 Produktdateien mit 24970 Zeilen; 185 Werkzeug-/Testdateien mit 32451 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -200,7 +200,7 @@ FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie 
 - **Keine inhaltliche Wahrheit:** ein valider Contract bestätigt Struktur, nicht die Wahrheit jeder Aussage.
 - **Keine Provider-Garantie:** Keys, Quoten und Modellverfügbarkeit ändern sich außerhalb der Runtime; ein Live-Provider-Lauf mit echten Keys steht aus.
 - **Keine Crash-Atomizität:** lokales Apply rollt gewöhnliche Fehler zurück, nicht jeden Dateisystemzustand; Job und Event sind nicht atomar, und ein Absturz kann einen Job in `running` zurücklassen.
-- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen/Battle. Die GitHub-Anbindung liest Repo- und Branch-Pipeline; sie pusht nichts und ersetzt keinen Release-Service. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
+- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen. Das Kampf-HUD zeigt Gegnerwellen aus echten Fehlerereignissen (`tests/ui/battle.test.mjs`); ein ausgearbeitetes Battle-System mit eigenen Regeln bleibt Backlog. Die GitHub-Anbindung liest Repo- und Branch-Pipeline; sie pusht nichts und ersetzt keinen Release-Service. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
 - **`push` ist kein Push:** Die siebte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
 
 Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md). Getroffene Entscheidungen und bewusste Lücken sind gebündelt in [ENTSCHIEDUNGEN.md](docs/ENTSCHIEDUNGEN.md).

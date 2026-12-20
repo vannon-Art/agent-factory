@@ -84,6 +84,7 @@
       "skills/progression.test.mjs",
       "skills/run.test.mjs",
       "skills/select.test.mjs",
+      "ui/api-workspace-args.test.mjs",
       "ui/api.test.mjs",
       "ui/assets.test.mjs",
       "ui/battle.test.mjs",

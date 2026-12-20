@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 139
-- Faelle: 1209
-- Pflichtfaelle: 1182
+- Testdateien: 140
+- Faelle: 1212
+- Pflichtfaelle: 1185
 - Mutationsmanifeste: 62
 - Mutanten: 921
 - Mutations-Scopes: 108
 - Produktdateien: 194 (erreichbar: 130, ausgenommen: 64)
-- Produktzeilen: 24942; Werkzeug-/Testdateien: 184 mit 32392 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 24970; Werkzeug-/Testdateien: 185 mit 32451 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -116,6 +116,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | skills/progression.test.mjs | fast | 14 | 14 |
 | skills/run.test.mjs | fast | 11 | 11 |
 | skills/select.test.mjs | fast | 10 | 10 |
+| ui/api-workspace-args.test.mjs | fast | 1 | 1 |
 | ui/api.test.mjs | fast | 18 | 18 |
 | ui/assets.test.mjs | fast | 9 | 9 |
 | ui/battle.test.mjs | fast | 5 | 5 |
@@ -127,7 +128,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/cleanup.test.mjs | fast | 2 | 2 |
 | ui/deck.test.mjs | fast | 5 | 5 |
 | ui/effort.test.mjs | fast | 10 | 10 |
-| ui/evolution.test.mjs | fast | 11 | 11 |
+| ui/evolution.test.mjs | fast | 12 | 12 |
 | ui/fx-pool.test.mjs | fast | 6 | 6 |
 | ui/game-feel.test.mjs | fast | 8 | 8 |
 | ui/game-story.test.mjs | fast | 8 | 8 |
@@ -139,7 +140,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/inspector.test.mjs | fast | 3 | 3 |
 | ui/lage.test.mjs | fast | 1 | 1 |
 | ui/layout-density.test.mjs | fast | 3 | 1 |
-| ui/leitstand.test.mjs | fast | 11 | 11 |
+| ui/leitstand.test.mjs | fast | 12 | 12 |
 | ui/live-deltas.test.mjs | fast | 1 | 1 |
 | ui/missions.test.mjs | fast | 13 | 13 |
 | ui/mobile.test.mjs | fast | 7 | 7 |

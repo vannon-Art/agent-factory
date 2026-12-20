@@ -197,7 +197,7 @@ export default function App() {
   const handleCreateThread = (input) => runChat('thread', '', input)
   const handleSendMessage = (threadId, rawText) => runChat('message', threadId, rawText)
   const { archiveBusy, archive: handleArchiveThread } = useThreadArchive({
-    api, refreshSnapshot, activeThreadId, onArchived: () => setActiveThreadId(''), onFeedback: setChatFeedback,
+    api, refreshSnapshot, activeThreadId, workspaceId, onArchived: () => setActiveThreadId(''), onFeedback: setChatFeedback,
   })
   async function handleEffortChange(mode) {
     if (effortBusy) return
@@ -214,7 +214,7 @@ export default function App() {
   async function handleApply(id) {
     setApplying(id)
     try {
-      const out = await api.applyDeliverable(id)
+      const out = await api.applyDeliverable(id, workspaceId)
       const applied = Array.isArray(out.applied) && out.applied.length ? out.applied.join(', ') : 'keine Datei'
       const target = typeof out?.target === 'string' && out.target ? ` -> ${out.target}` : ''
       setFeedback((prev) => ({ ...prev, [id]: `Angewendet: ${applied}${target}` }))

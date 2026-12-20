@@ -125,7 +125,9 @@ test('evolution.prompt_budget.hub_bonus_percent', () => {
 })
 
 test('evolution.prompt_budget.service_uses_learned_budget', async () => {
-  const h = makeRuntime({ replies: [projectReply(), projectReply()] })
+  // Der Drain im runNext fuehrt die Routine direkt aus; die skriptierten
+  // Antworten muessen die Routine-Runden mit abdecken.
+  const h = makeRuntime({ replies: [projectReply(), projectReply(), projectReply(), projectReply(), projectReply(), projectReply()] })
   try {
     h.runtime.submitJob({ role: 'editor', goal: 'Erster Lauf offen.' })
     await h.runtime.runNext()

@@ -89,9 +89,14 @@ export async function runHistoryPipeline({
       if (!learnings) throw new Error('history_invalid: Antwort ohne Learnings')
       const created = []
       for (const learning of learnings) {
+        // Rolle normalisieren und pruefen: der Assembler matcht nur saubere
+        // Kebab-Rollen; alles andere wuerde als nie passender Block liegen.
+        const role = String(learning.role || '').trim().toLowerCase()
+        if (!/^[a-z0-9-]+$/.test(role)) continue
+        if (!clean(learning.title) || !clean(learning.lesson)) continue
         const block = store.createPromptBlock({
-          role: learning.role, part: 'guidance', title: `Training: ${learning.title}`,
-          body: learning.lesson, weight: learning.weight, source: 'history',
+          role, part: 'guidance', title: `Training: ${clean(learning.title)}`,
+          body: clean(learning.lesson), weight: learning.weight, source: 'history',
           evidence: `Chat: ${clean(thread.title) || thread.id}`, now: clock(),
         })
         created.push(block)
@@ -109,6 +114,9 @@ export async function runHistoryPipeline({
         })
       }
       store.deleteThread(thread.id)
+      if (eventLog) {
+        eventLog.append({ type: 'thread.deleted', payload: { threadId: thread.id } })
+      }
       summary.processed += 1
       summary.purged += 1
       summary.learnings += created.length

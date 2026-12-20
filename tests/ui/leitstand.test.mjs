@@ -1,6 +1,7 @@
 // Leitstand-Helfer: echte Event-Historie, ehrliche Kennzahlen und Anzeige-
 // texte. Die Historie dedupliziert, ordnet und begrenzt; sie erfindet nichts.
 import { test, eq, ok, notOk } from '../helpers/harness.mjs'
+import { EVENT_TYPES } from '../../factory/core/events.mjs'
 import {
   EVENT_HISTORY_LIMIT,
   normalizeEvents,
@@ -8,6 +9,7 @@ import {
   seedEvents,
   listEvents,
   kpiCounts,
+  EVENT_LABELS,
   eventLabel,
   eventDetail,
   eventTime,
@@ -27,6 +29,7 @@ export const required = [
   'ui.leitstand.list_events_copy',
   'ui.leitstand.store_events_and_snapshot',
   'ui.leitstand.store_unknown_event_in_history',
+  'ui.leitstand.labels_cover_catalog',
 ]
 
 test('ui.leitstand.kpi_counts', () => {
@@ -197,4 +200,13 @@ test('ui.leitstand.store_unknown_event_in_history', () => {
   const malformed = applyEvent(state, { seq: 'zwei', type: 'job.started' })
   eq(malformed.events.length, 1, 'ungueltiges Event landet nicht in der Historie')
   notOk(malformed.events.includes(null))
+})
+
+test('ui.leitstand.labels_cover_catalog', () => {
+  // Jeder Katalogtyp hat ein deutsches Label; keine rohen Typen im Strom.
+  for (const type of EVENT_TYPES) {
+    ok(typeof EVENT_LABELS[type] === 'string' && EVENT_LABELS[type].trim(), `Label fehlt fuer ${type}`)
+  }
+  eq(EVENT_TYPES.length, 23)
+  eq(Object.keys(EVENT_LABELS).length, EVENT_TYPES.length, 'keine toten Labels')
 })

@@ -63,7 +63,7 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
       if (ws) body.workspace = ws
       return request('/api/jobs', { method: 'POST', body })
     },
-    applyDeliverable: (id) => request(`/api/deliverables/${encodeURIComponent(id)}/apply`, { method: 'POST' }),
+    applyDeliverable: (id, workspace) => request(withWorkspaceQuery(`/api/deliverables/${encodeURIComponent(id)}/apply`, workspace), { method: 'POST' }),
     getEvents: (after = 0, workspace) => request(withWorkspaceQuery(`/api/events?after=${encodeURIComponent(after)}`, workspace)),
     getEvolution: (workspace) => request(withWorkspaceQuery('/api/evolution', workspace)),
     getHub: (workspace) => request(withWorkspaceQuery('/api/hub', workspace)),
@@ -96,7 +96,12 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
     },
     deleteWorkspace: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}`, { method: 'DELETE' }),
     openWorkspace: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}/open`, { method: 'POST' }),
-    archiveThread: (id, archived = true) => request(`/api/threads/${encodeURIComponent(String(id))}/archive`, { method: 'POST', body: { archived: archived !== false } }),
+    archiveThread: (id, archived = true, workspace) => {
+      const body = { archived: archived !== false }
+      const ws = cleanWorkspace(workspace)
+      if (ws) body.workspace = ws
+      return request(`/api/threads/${encodeURIComponent(String(id))}/archive`, { method: 'POST', body })
+    },
     getGithub: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}/github`),
     connectGithub: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}/github`, { method: 'POST' }),
     runBranchPipeline: (id, { branch, message } = {}) => request(`/api/workspaces/${encodeURIComponent(String(id))}/branch-pipeline`, { method: 'POST', body: { branch, message } }),

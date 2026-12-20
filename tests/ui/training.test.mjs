@@ -1,6 +1,7 @@
 // Pflichtfall fuer die Training-Ansicht: nur echte Bausteine mit source
 // "history" und echte History-Notizen werden als Training gezaehlt; normale
-// Routine-Bausteine bleiben draussen, kaputte Eintraege werden verworfen.
+// Routine-Bausteine und Nicht-Objekte bleiben draussen. Jeder echte
+// history-Baustein zaehlt, auch mit schmalem Koerper.
 import { test, eq, ok } from '../helpers/harness.mjs'
 import { trainingSummary } from '../../factory/app/client/training.mjs'
 

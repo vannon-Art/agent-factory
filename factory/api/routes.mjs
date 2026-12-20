@@ -199,7 +199,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
       requireMethod(req, ['POST'])
       const deliveryId = decodeSegment(id)
       try {
-        const result = await runtime.applyDeliverable(deliveryId)
+        const result = await runtime.applyDeliverable(deliveryId, queryWs !== undefined ? { workspace: ctxFor(queryWs).id } : {})
         sendJson(res, 200, {
           applied: result?.applied ?? null,
           removed: result?.removed ?? [],

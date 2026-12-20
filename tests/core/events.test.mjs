@@ -44,7 +44,7 @@ test('core.events.catalog_real_only', () => {
   ok(EVENT_TYPES.includes('evolution.block.generated'))
   ok(EVENT_TYPES.includes('evolution.intent.updated'))
   ok(EVENT_TYPES.includes('evolution.model.changed'))
-  eq(EVENT_TYPES.length, 22)
+  eq(EVENT_TYPES.length, 23)
   notOk(EVENT_TYPES.includes('relation.confirmed'))
   notOk(EVENT_TYPES.includes('ambient.decor'))
   notOk(EVENT_TYPES.includes('release.gate'))

@@ -12,7 +12,7 @@ import { ChatFollowUps } from './ChatFollowUps.jsx'
 import { storyStateLabel } from './client/game-story.mjs'
 import './chat-rail.css'
 
-// Chat-Spalte rechts: neue Threads starten bei der Orchestratorin (Shinon),
+// Chat-Spalte links: neue Threads starten bei der Orchestratorin (Shinon),
 // die Figurenauswahl ist raus. Laufdauer kompakt, Threads/Nachrichten aus dem
 // echten Snapshot/SSE; beendete Jobs mit Status und Follow-ups, Fehler sichtbar.
 const NEW_THREAD_ROLE = 'orchestrator'

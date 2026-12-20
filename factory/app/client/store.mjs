@@ -18,12 +18,15 @@ const JOB_STATE_BY_EVENT = Object.freeze({
 // Ereignisse, deren Details nur der Snapshot traegt (Bericht, Belege, Patch,
 // Ergebnis). Der Client laedt danach einmal frisch statt eine Huelle zu zeigen.
 const SNAPSHOT_REFRESH_EVENTS = new Set(['delivery.created', 'delivery.applied', 'job.started', 'job.completed', 'job.waiting', 'job.blocked', 'job.failed', 'thread.created', 'thread.message'])
+// Evolution-Ereignisse tragen ihren Inhalt im Snapshot (Bloecke, Laeufe,
+// Notizen); ein offener Tab braucht danach den frischen Stand.
+const EVOLUTION_REFRESH_PREFIX = 'evolution.'
 // job.assigned traegt keine MissionView; der Snapshot liefert die ehrliche Liste.
 const MISSION_REFRESH_EVENTS = new Set(['job.assigned'])
 
 export function needsSnapshotRefresh(event) {
   const type = typeof event?.type === 'string' ? event.type : ''
-  return SNAPSHOT_REFRESH_EVENTS.has(type) || MISSION_REFRESH_EVENTS.has(type)
+  return SNAPSHOT_REFRESH_EVENTS.has(type) || MISSION_REFRESH_EVENTS.has(type) || type.startsWith(EVOLUTION_REFRESH_PREFIX)
 }
 
 const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')

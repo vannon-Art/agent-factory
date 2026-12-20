@@ -23,9 +23,10 @@ einzige Aenderung).
 - Schriften: **SIL Open Font License 1.1**; Lizenztexte liegen neben den
   Dateien in `fonts/*.OFL.txt` (Cinzel, JetBrains Mono, Plus Jakarta Sans).
 - Aenderungen: Auswahl der 30 Zustandsbilder, 30 Rollenportraets, 12
-  Raumfassungen (6 Situationen, Buehnen- und Vollfassung), 5 Requisiten, 4
-  FX-Dateien und 3 Schriften; Umbenennung der Unterordner und Ablage als
-  Vite-Public-Assets. Die Bildinhalte selbst sind unveraendert.
+  Raumfassungen (6 Situationen, Buehnen- und Vollfassung), 5 Requisiten, 13
+  FX-Dateien, 9 WAV-Klangbausteine und 3 Schriften; Umbenennung der
+  Unterordner und Ablage als Vite-Public-Assets. Die Bildinhalte selbst sind
+  unveraendert; Zaehler gezaehlt am Baum (Stand 20.12.2026).
 
 ## Verwendung
 

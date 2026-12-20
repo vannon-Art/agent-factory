@@ -191,11 +191,13 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
       lease = await keyPool.acquire({ providerId: route.provider.id, keys: route.keys })
     }
     const apiKey = lease ? lease.apiKey : route.apiKey
-    // History-Pipeline als Teil der Routine: faellige Archiv-Chats zuerst lesen.
-    await runHistoryPipeline({ store, eventLog, llm, route, apiKey, now: clock, runId: run.id })
-    const triggerJob = store.getJob(run.triggerJobId)
-    const dossier = collectDossier({ store, eventLog, triggerJob, now: clock })
-    const detected = detectAnomalies(dossier)
+    // History zuerst lesen, dann deduplizieren; Fehlzaehlungen sichtbar machen.
+    const historySummary = await runHistoryPipeline({ store, eventLog, llm, route, apiKey, now: clock, runId: run.id }); dedupeEvolutionBlocks({ store })
+    if (historySummary && historySummary.failed > 0) {
+      store.addRoutineNote({ runId: run.id, kind: 'history', now: clock(), content: JSON.stringify({ failed: historySummary.failed, due: historySummary.due, note: 'Chats verbleiben im Archiv und werden beim naechsten Lauf erneut gelesen.' }) })
+      eventLog.append({ type: 'evolution.routine.failed', payload: { runId: run.id, code: `history_partial_${historySummary.failed}` } })
+    }
+    const triggerJob = store.getJob(run.triggerJobId); const dossier = collectDossier({ store, eventLog, triggerJob, now: clock }); const detected = detectAnomalies(dossier)
     const phase1Messages = [
       { role: 'system', content: PHASE1_SYSTEM },
       { role: 'user', content: JSON.stringify({ mode: 'phase1', anomalies: detected, dossier }) },
@@ -218,8 +220,7 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
       baseUrl: route.provider.baseUrl, apiKey, model: route.model,
       messages: phase2Messages, timeoutMs: 120000,
     })
-    const drafts = parsePhase2(second?.content, { skillEngine: evolution?.skillEngine })
-    const activePrompts = store.listPromptBlocks({ status: 'active' })
+    const drafts = parsePhase2(second?.content, { skillEngine: evolution?.skillEngine }); const activePrompts = store.listPromptBlocks({ status: 'active' })
     const promptByKey = new Map(activePrompts.map((block) => [promptBlockKey(block), block]))
     const promptByVersion = new Map(activePrompts.map((block) => [promptVersionKey(block), block]))
     const createdPrompt = []
@@ -244,8 +245,7 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
       createdPrompt.push(block)
       resolvedPrompt.push(block)
     }
-    const activeSkills = store.listSkillBlocks({ status: 'active' })
-    const skillByKey = new Map(activeSkills.map((block) => [skillBlockKey(block), block]))
+    const activeSkills = store.listSkillBlocks({ status: 'active' }); const skillByKey = new Map(activeSkills.map((block) => [skillBlockKey(block), block]))
     const skillByVersion = new Map(activeSkills.map((block) => [skillVersionKey(block), block]))
     const createdSkill = []
     const resolvedSkill = []

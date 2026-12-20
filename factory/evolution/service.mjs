@@ -111,6 +111,14 @@ export function createEvolutionService({
   }
 
   async function runNext() {
+    // Recovery: ein Lauf, der seit einer Stunde auf running haengt (Prozess-
+    // Absturz zwischen Start und Abschluss), wird ehrlich fuer gescheitert
+    // erklaert, statt die Warteschlange fuer immer zu blockieren.
+    const staleBefore = clock() - 60 * 60 * 1000
+    for (const stale of store.listRoutineRuns({ limit: 500 }).filter((entry) => entry.status === 'running' && entry.updatedAt < staleBefore)) {
+      store.updateRoutineRun(stale.id, { status: 'failed', error: 'routine_recovered: Lauf hing ohne Abschluss, nach einer Stunde fuer gescheitert erklaert.', now: clock() })
+      eventLog.append({ type: 'evolution.routine.failed', payload: { runId: stale.id, code: 'routine_recovered' } })
+    }
     const queued = store.listRoutineRuns({ limit: 500 }).filter((entry) => entry.status === 'queued')
     if (queued.length === 0) return null
     const run = queued[queued.length - 1]

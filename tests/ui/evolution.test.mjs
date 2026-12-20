@@ -29,6 +29,7 @@ export const required = [
   'ui.evolution.note_summary',
   'ui.evolution.no_keys_leak',
   'ui.evolution.empty_and_invalid_inputs',
+  'ui.evolution.history_note_reads_plain',
 ]
 
 const CONFIG = {
@@ -223,4 +224,15 @@ test('ui.evolution.empty_and_invalid_inputs', () => {
   eq(providerOptions({ providers: 'x' }), [])
   eq(modelOptions(null, 'x'), [])
   ok(validateSelection(null, 'x', 'y').ok === false)
+})
+
+test('ui.evolution.history_note_reads_plain', () => {
+  // History-Notizen sind Klartext, kein JSON-Blob im Werkstatt-Feed.
+  const history = noteSummary(JSON.stringify({ threadId: 't1', title: 'Umfrage-Chat', learnings: ['Spur A', 'Spur B'], purged: true }))
+  includes(history, 'Chat: Umfrage-Chat')
+  includes(history, '2 Spur(en)')
+  notOk(history.includes('{'), 'kein rohes JSON')
+  const failed = noteSummary(JSON.stringify({ failed: 2, due: 3, note: 'Chats verbleiben im Archiv und werden beim naechsten Lauf erneut gelesen.' }))
+  includes(failed, '2 Chats nicht gelesen')
+  includes(failed, 'Chats verbleiben im Archiv')
 })

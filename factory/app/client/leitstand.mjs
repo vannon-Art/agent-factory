@@ -7,7 +7,7 @@ const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Arra
 
 export const EVENT_HISTORY_LIMIT = 40
 
-const EVENT_LABELS = Object.freeze({
+export const EVENT_LABELS = Object.freeze({
   'provider.resolved': 'Anbieter gewaehlt',
   'job.assigned': 'Auftrag eingereiht',
   'job.started': 'Arbeit gestartet',
@@ -15,6 +15,7 @@ const EVENT_LABELS = Object.freeze({
   'job.blocked': 'Blockiert',
   'job.completed': 'Abgeschlossen',
   'job.failed': 'Gescheitert',
+  'job.tick': 'Schritt im Lauf',
   'skill.activated': 'Skill aktiv',
   'skill.learned': 'Skill gelernt',
   'skill.upgraded': 'Skill aufgestuft',
@@ -22,7 +23,7 @@ const EVENT_LABELS = Object.freeze({
   'delivery.created': 'Lieferung erstellt',
   'delivery.applied': 'Lieferung angewendet',
   'thread.created': 'Thread eroeffnet',
-  'thread.message': 'Nachricht',
+  'thread.message': 'Nachricht', 'thread.deleted': 'Chat geloescht',
   'evolution.routine.queued': 'Routine eingereiht',
   'evolution.routine.completed': 'Routine abgeschlossen',
   'evolution.routine.failed': 'Routine gescheitert',
