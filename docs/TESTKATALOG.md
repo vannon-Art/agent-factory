@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 139
-- Faelle: 1207
+- Faelle: 1208
 - Pflichtfaelle: 1182
 - Mutationsmanifeste: 62
 - Mutanten: 920
 - Mutations-Scopes: 108
 - Produktdateien: 193 (erreichbar: 130, ausgenommen: 63)
-- Produktzeilen: 24865; Werkzeug-/Testdateien: 184 mit 32332 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 24903; Werkzeug-/Testdateien: 184 mit 32363 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -138,7 +138,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/hub.test.mjs | fast | 5 | 5 |
 | ui/inspector.test.mjs | fast | 3 | 3 |
 | ui/lage.test.mjs | fast | 1 | 1 |
-| ui/layout-density.test.mjs | fast | 1 | 1 |
+| ui/layout-density.test.mjs | fast | 2 | 1 |
 | ui/leitstand.test.mjs | fast | 11 | 11 |
 | ui/live-deltas.test.mjs | fast | 1 | 1 |
 | ui/missions.test.mjs | fast | 13 | 13 |

@@ -26,7 +26,7 @@
 .inspector-backdrop {
   position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-start; justify-content: flex-end;
   padding: clamp(16px, 2vw, 28px); background: rgba(8, 5, 3, 0.78); backdrop-filter: blur(8px);
-  overflow-y: auto; overscroll-behavior: contain; animation: inspector-fade 180ms ease-out both;
+  overflow-y: auto; overscroll-behavior: contain; animation: inspector-fade 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .inspector-drawer {
   position: relative; width: min(400px, 100%); max-height: calc(100dvh - 56px); overflow-y: auto;
@@ -34,7 +34,7 @@
   border: 1px solid var(--hair-strong); border-radius: var(--r-panel);
   background: linear-gradient(180deg, rgba(38, 25, 17, 0.99), rgba(18, 12, 8, 0.99));
   box-shadow: 0 30px 70px -24px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(246, 232, 210, 0.08);
-  animation: inspector-slide 220ms ease-out both; outline: none;
+  animation: inspector-slide 200ms cubic-bezier(0.22, 1, 0.36, 1) both; outline: none;
 }
 .inspector-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .inspector-head > div { min-width: 0; flex: 1 1 200px; }
@@ -66,7 +66,7 @@
 .inspector-relation small { color: var(--faint); font: 500 9px/1.2 var(--mono); }
 .inspector-empty { margin: 0; color: var(--faint); font-size: 11px; }
 @keyframes inspector-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes inspector-slide { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes inspector-slide { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: translateX(0); } }
 @media (max-width: 760px) {
   .root-cause-facts > div, .inspector-row { grid-template-columns: 1fr; gap: 1px; }
   .inspector-backdrop { padding: 10px; align-items: flex-end; }

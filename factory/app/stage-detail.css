@@ -117,3 +117,8 @@
   margin: 0; padding: 6px 8px; border: 1px dashed var(--hair); border-radius: 8px;
   color: var(--faint); font-size: 11px; line-height: 1.4;
 }
+
+/* Akkordeon-Inhalt gleitet sanft, damit das Layout nicht springt. */
+.stage-detail-overlay .detail-more > *:not(summary) { animation: detail-more-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes detail-more-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .stage-detail-overlay .detail-more > *:not(summary) { animation: none; } }

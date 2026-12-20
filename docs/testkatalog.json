@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 139,
-    "cases": 1207,
+    "cases": 1208,
     "required": 1182,
     "manifests": 62,
     "mutants": 920,
     "scopes": 108,
     "productFiles": 193,
-    "productLines": 24865,
+    "productLines": 24903,
     "toolFiles": 184,
-    "toolLines": 32332,
+    "toolLines": 32363,
     "legacyFiles": 0,
     "reachable": 130,
     "exempt": 63
@@ -3325,7 +3325,8 @@
         "ui.layout_density.drawer_lod_and_werkstatt_clamps"
       ],
       "cases": [
-        "ui.layout_density.drawer_lod_and_werkstatt_clamps"
+        "ui.layout_density.drawer_lod_and_werkstatt_clamps",
+        "ui.motion.rail_hover_badge_and_accordion"
       ],
       "meta": null
     },

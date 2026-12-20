@@ -27,20 +27,14 @@ import { readToken } from './client/token.mjs'
 import './chat.css'; import './story.css'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 export default function App() {
-  const [token] = useState(readToken)
-  const api = useMemo(() => createApiClient({ token }), [token])
-  const [state, setState] = useState(createUiState)
-  const [hydrated, setHydrated] = useState(false)
-  const [tab, setTab] = useState('chat')
-  const { collapsed: chatCollapsed, toggle: toggleChat } = useChatDrawer(tab)
-  const [showWork, setShowWork] = useState(false)
-  const { soundOn, toggleSound, sound } = useSound()
-  const [notice, setNotice] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [token] = useState(readToken); const api = useMemo(() => createApiClient({ token }), [token])
+  const [state, setState] = useState(createUiState); const [hydrated, setHydrated] = useState(false)
+  const [tab, setTab] = useState('chat'); const { collapsed: chatCollapsed, toggle: toggleChat } = useChatDrawer(tab)
+  const [showWork, setShowWork] = useState(false); const { soundOn, toggleSound, sound } = useSound()
+  const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false)
   const [applying, setApplying] = useState(''); const [feedback, setFeedback] = useState({})
   const [missionBusy, setMissionBusy] = useState(false); const [missionFeedback, setMissionFeedback] = useState(null)
-  const [chatBusy, setChatBusy] = useState(false)
-  const [chatFeedback, setChatFeedback] = useState(null)
+  const [chatBusy, setChatBusy] = useState(false); const [chatFeedback, setChatFeedback] = useState(null)
   const [effortBusy, setEffortBusy] = useState(false); const [effortFeedback, setEffortFeedback] = useState(null)
   const [activeThreadId, setActiveThreadId] = useState('')
   const [selectedRole, setSelectedRole] = useState(''); const [selectedJobId, setSelectedJobId] = useState('')
@@ -48,8 +42,7 @@ export default function App() {
   const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
   const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }
   function toggleWork() { setShowWork((prev) => !prev) }
-  const [workspaceId, setWorkspaceId] = useState('default')
-  const stateRef = useRef(state)
+  const [workspaceId, setWorkspaceId] = useState('default'); const stateRef = useRef(state)
   const snapshotGuard = useRef(null)
   if (!snapshotGuard.current) snapshotGuard.current = createLatestGuard()
   const commit = useCallback((next) => { stateRef.current = next; setState(next) }, [])
@@ -236,9 +229,7 @@ export default function App() {
     onRemoved: (id) => { if (id === workspaceId) handleWorkspaceChange('default') },
   })
   const workspaces = workspaceAdmin.workspaces
-  const jobs = listJobs(state)
-  const missions = listMissions(state)
-  const threads = listThreads(state)
+  const jobs = listJobs(state); const missions = listMissions(state); const threads = listThreads(state)
   const counts = kpiCounts(jobs, missions, threads)
   const lage = buildLage({ jobs, missions, threads, workspaceId, workspaceLabel: (workspaces.find((entry) => entry.id === workspaceId) || {}).label || '', connected: state.connected, applyReady: state.applyReady, lastEventAt: Number.isInteger(state.lastEvent?.at) ? state.lastEvent.at : null })
   // Ohne explizite Wahl gilt derselbe erste Thread wie links im Chat.
@@ -259,6 +250,15 @@ export default function App() {
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
         <main className={`workbench${chatCollapsed ? ' is-chat-collapsed' : ''}`} id="leitstand-pane">
           <aside className={`chat-rail${chatCollapsed ? ' is-collapsed' : ''}`} aria-label="Chat">
+            {chatCollapsed ? (
+              <div className="chat-rail-mini" data-testid="chat-rail-mini">
+                {splitThreads(threads).active.slice(0, 4).map((entry) => (
+                  <button key={entry.id} type="button" className="chat-rail-dot" title={entry.title || 'Thread'}
+                    onClick={() => { toggleChat(); selectThread(entry.id) }} />
+                ))}
+                <button type="button" className="chat-rail-dot chat-rail-expand" title="Kommando einblenden" onClick={toggleChat}>›</button>
+              </div>
+            ) : null}
             <ChatView threads={threads} activeThreadId={currentThreadId}
               workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
               onArchiveThread={handleArchiveThread} archiveBusy={archiveBusy}

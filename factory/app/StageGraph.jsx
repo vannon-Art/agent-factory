@@ -105,7 +105,7 @@ export function StageGraph({
             ))}
           </div>
         ) : null}
-        <div className="stage-graph-canvas" style={{ aspectRatio: `${layout.width} / ${layout.height}`, zoom }}>
+        <div className="stage-graph-canvas" data-hover-active={hoveredId ? 'true' : 'false'} style={{ aspectRatio: `${layout.width} / ${layout.height}`, zoom }}>
           <canvas ref={glCanvasRef} className="stage-graph-gl" aria-hidden="true" />
           <svg
             className="stage-graph-svg"
@@ -122,7 +122,7 @@ export function StageGraph({
                 return (
                   <g
                     key={edge.id}
-                    className={`stage-edge-group stage-edge-${edge.type} stage-edge-state-${state}${pinned ? ' is-pinned' : ''}${visible ? '' : ' is-layer-off'}`}
+                    className={`stage-edge-group stage-edge-${edge.type} stage-edge-state-${state}${pinned ? ' is-pinned' : ''}${visible ? '' : ' is-layer-off'}${hoveredId && (edge.from === hoveredId || edge.to === hoveredId) ? ' is-hover-near' : ''}`}
                     data-edge-id={edge.id}
                     data-edge-type={edge.type}
                     data-edge-state={state}

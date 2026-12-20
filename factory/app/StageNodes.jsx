@@ -41,6 +41,13 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '', d
   const mood = figureMoodLabel(rawState || runtimeState)
   const isActive = Boolean(activeRole) && activeRole === role
   const figureLabel = figure.name || roleName(role)
+  // Blockiert oder gescheitert: kleines klickbares Badge, der Grund steht im
+  // Titel (echter blockedReason aus dem letzten Job) statt im Blinken.
+  const lastJob = latestJobForRole(jobs, role)
+  const blocker = visual === 'failed'
+    ? String(lastJob?.result?.contract?.blockedReason || lastJob?.result?.error || '').trim()
+    : ''
+  const badgeTitle = blocker ? `Blocker: ${blocker.length > 90 ? `${blocker.slice(0, 89)}…` : blocker}` : ''
   return (
     <button
       type="button"
@@ -82,6 +89,7 @@ export function RoleNode({ node, jobs, activeRole, onSelectRole, cueTone = '', d
         <span className="stage-role">{role}</span>
         <span className={`stage-state state-${visual}`}>{label}</span>
       </span>
+      {badgeTitle ? <span className="stage-warn-badge" title={badgeTitle} aria-label={badgeTitle}>!</span> : null}
     </button>
   )
 }
