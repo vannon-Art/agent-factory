@@ -21,6 +21,7 @@ Hier liegen die **datierten Arbeitsauswertungen** der Factory: Inventur, Bau-Sli
 | Datum | Auswertung | Art | Status |
 |---|---|---|---|
 | 20.12.2026 | [Laufzeit-Lücken geschlossen](2026-12-20-runtime-luecken.md) — typisierte Delegation, Phase-2-Wächter, Wirkungsbeleg, eine Zählquelle, Startbeweis | Bau-Slice | erledigt für die Mechanik; Live-Start `UNVERIFIED` |
+| 20.12.2026 | [Leitstand-UI: visuelle Prüfung und Layout-Fixes](2026-12-20-leitstand-ui-pruefung.md) — eingeklappte Kommando-Leiste, mobiler Überlauf, KPI-Abschnitt über 1180 px, Pausenlager im Dock | UI-Audit | erledigt — Fix in `chat-rail.css`, `mobile.css`, `theme.css`, `stage-deck.css`, `GameStage.jsx`; Tests/Mutanten |
 | 20.12.2026 | [Inventur und Entscheidungsvorlage](2026-12-20-inventur.md) — Bestand, Widersprüche D1–D20, Bugliste, Entscheidungsprotokoll | Inventur | Entscheidungen protokolliert; offene Punkte in [ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md) |
 | 20.12.2026 | [Einfache `.env`, Endpunkte und Skill-Ordner](2026-12-20-keys-env.md) — Vorlage bereinigt, `<ID>_BASE_URL`, Websuche-Felder, `.factory/.env`, Skill/Skills geklärt | Bau-Slice | erledigt — `factory/keys.example`, `providers.mjs`, Tests/Mutanten |
 | 20.12.2026 | [Migrationsregister vollständig abgearbeitet (D18)](2026-12-20-migration-register.md) — Klassifikation aller Originalpfade, Generator erhält Status, Gate ohne offene Einträge | Bau-Slice | erledigt — Register vollständig klassifiziert |

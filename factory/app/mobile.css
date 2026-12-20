@@ -10,7 +10,7 @@
     overflow: visible; padding: 0; margin: 0;
   }
   .kpi { min-width: 0; padding: 7px 8px; border-right: 0; border-bottom: 1px solid var(--hair2); }
-  .kpi-label { font-size: 8.5px; letter-spacing: 0.08em; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-label { font-size: 8.5px; letter-spacing: 0.08em; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
   .kpi-value { font-size: 16px; }
   .top-status { grid-column: auto; padding: 7px 0; justify-content: flex-start; gap: 8px; font-size: 10px; }
   .workspace-picker select { max-width: 150px; }

@@ -127,6 +127,11 @@ code { font-size: 11.5px; color: var(--muted); }
 
 @media (max-width: 1180px) {
   .monitor-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); position: static; }
+}
+/* Erst ab 1480 px passen Marke, alle vier KPIs und die Statusleiste in eine
+   Zeile. Darunter bekommt die Statusleiste die volle zweite Zeile, damit die
+   KPI-Leiste nicht in den Scrollbereich gedrueckt und abgeschnitten wird. */
+@media (max-width: 1480px) {
   .top { grid-template-columns: auto minmax(0, 1fr); }
   .top-status { grid-column: 1 / -1; padding: 6px 0; border-top: 1px solid var(--hair2); justify-content: flex-start; }
 }

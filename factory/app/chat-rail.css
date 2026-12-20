@@ -203,9 +203,20 @@
    Werkstatt-Ansichten startet sie eingeklappt, die Buehne bekommt die Breite. */
 .workbench.is-chat-collapsed { grid-template-columns: 46px minmax(0, 1fr); }
 .chat-rail.is-collapsed { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; overflow: hidden; }
+/* Eingeklappt bleibt nur die Statusleiste stehen; die Chat-Ansicht wuerde sonst
+   abgeschnitten in der 46-px-Spalte haengen. */
+.chat-rail.is-collapsed .chat-view { display: none; }
 /* Einklappen bedeutet zusammenschieben, nicht verschwinden: die Rail bleibt
    als schmale Statusspalte mit Thread-Punkten und Oeffner stehen. */
 .chat-rail-mini { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 .chat-rail-dot { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--hair); background: rgba(10, 7, 5, .55); cursor: pointer; transition: transform 180ms cubic-bezier(.22, 1, .36, 1), border-color 180ms; }
 .chat-rail-dot:hover { transform: scale(1.12); border-color: var(--signal); }
 .chat-rail-expand { color: var(--paper); font: 700 14px/1 var(--mono); }
+@media (max-width: 900px) {
+  /* Gestapelt keine 46-px-Nebenspalte: die Statusleiste steht als Zeile
+     ueber der Ansicht, damit die Fachansichten die volle Breite behalten. */
+  .workbench.is-chat-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .chat-rail.is-collapsed { align-items: stretch; padding: 6px 10px; }
+  .chat-rail.is-collapsed .chat-rail-mini { flex-direction: row; }
+  .chat-rail.is-collapsed .chat-rail-expand { margin-left: auto; }
+}

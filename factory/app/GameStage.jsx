@@ -281,19 +281,16 @@ export function GameStage({
       ) : null}
 
       <BattleHud jobs={jobs} events={events} />
-      <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory}
-        events={events} lastEvent={lastEvent} lastSeq={lastSeq} workspaceId={workspaceId}
-        selectedNodeId={selectedNodeId} onSelectNode={onSelectNode} />
-      <StageIdleStory story={idleStory} />
-
-      <div
-        key={lastMessage ? lastMessage.id : `empty-${activeThreadId}`}
-        className={`stage-bubble${lastMessage?.status === 'error' ? ' is-error' : ''}`}
-        data-message-id={lastMessage?.id || ''}
-        aria-live="polite"
-      >
-        <span className="bubble-author">{bubbleAuthor || 'Buehne'}</span>
-        <p>{bubbleText}</p>
+      {/* Im Dock: Graph und Pausenlager/Blase nebeneinander; sonst layoutlos. */}
+      <div className="stage-body">
+        <StageGraph graph={graph} jobs={jobs} activeRole={activeRole} onSelectRole={onSelectRole} story={idleStory} events={events} lastEvent={lastEvent} lastSeq={lastSeq} workspaceId={workspaceId} selectedNodeId={selectedNodeId} onSelectNode={onSelectNode} />
+        <div className="stage-side">
+          <StageIdleStory story={idleStory} />
+          <div key={lastMessage ? lastMessage.id : `empty-${activeThreadId}`} className={`stage-bubble${lastMessage?.status === 'error' ? ' is-error' : ''}`} data-message-id={lastMessage?.id || ''} aria-live="polite">
+            <span className="bubble-author">{bubbleAuthor || 'Buehne'}</span>
+            <p>{bubbleText}</p>
+          </div>
+        </div>
       </div>
     </section>
   )

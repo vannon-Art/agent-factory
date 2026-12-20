@@ -153,6 +153,55 @@
       "find": "          onClick={() => onFocus?.(cluster.type)}",
       "replace": "          onClick={() => onFocus?.('all')}",
       "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.collapsed_rail_shows_chat_view",
+      "file": "factory/app/chat-rail.css",
+      "find": ".chat-rail.is-collapsed .chat-view { display: none; }",
+      "replace": ".chat-rail.is-collapsed .chat-view { display: flex; }",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.mobile_collapsed_rail_keeps_column",
+      "file": "factory/app/chat-rail.css",
+      "find": "  .workbench.is-chat-collapsed { grid-template-columns: minmax(0, 1fr); }",
+      "replace": "  .workbench.is-chat-collapsed { grid-template-columns: 46px minmax(0, 1fr); }",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.kpi_header_breakpoint_too_early",
+      "file": "factory/app/theme.css",
+      "find": "@media (max-width: 1480px) {",
+      "replace": "@media (max-width: 1180px) {",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.mobile_kpi_label_ellipsis",
+      "file": "factory/app/mobile.css",
+      "find": "white-space: normal; overflow-wrap: anywhere;",
+      "replace": "white-space: nowrap; overflow: hidden; text-overflow: ellipsis;",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.docked_story_not_beside_graph",
+      "file": "factory/app/stage-deck.css",
+      "find": ".game-stage.is-docked .stage-side { display: grid; gap: 10px; min-width: 0; }",
+      "replace": ".game-stage.is-docked .stage-side { display: contents; }",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.docked_canvas_unclamped",
+      "file": "factory/app/stage-deck.css",
+      "find": ".game-stage.is-docked .stage-graph-canvas { max-height: clamp(160px, 24vh, 220px); }",
+      "replace": ".game-stage.is-docked .stage-graph-canvas { max-height: 220px; }",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "layout.dock_stage_body_wrapper_removed",
+      "file": "factory/app/GameStage.jsx",
+      "find": "      <div className=\"stage-body\">",
+      "replace": "      <div>",
+      "scope": "ui/layout-density.test.mjs"
     }
   ]
 }
