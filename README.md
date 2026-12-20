@@ -49,7 +49,7 @@
 
 **Auftritt drei — die Werkbank.** Nur die Rolle `editor` bekommt `write_file`. Wer nur lesen darf, bekommt die Schreibberechtigung nicht einmal angeboten.
 
-**Auftritt vier — die Gegenprobe.** Prüfrollen meiden das Modell des Erstellers, solange ein anderes Pool-Modell verfügbar ist. Behauptungen werden gegen Ergebnisse geprüft. Die strengere Familienregel mit Pflichtnachweis ist als [D4-Festlegung](docs/REVIEW-UNABHAENGIGKEIT.md) beschlossen und noch nicht gebaut.
+**Auftritt vier — die Gegenprobe.** Prüfrollen laufen auf einer unabhängigen Route (anderer Anbieter und andere Modellfamilie als jeder Einreicher), und die Runtime schreibt den Pflichtnachweis `contract.independence`. Ohne unabhängigen Kandidaten läuft die Prüfung mit Vermerk `diverse:false` und Grund weiter. Behauptungen werden gegen Ergebnisse geprüft; die Festlegung steht in der [D4-Doku](docs/REVIEW-UNABHAENGIGKEIT.md).
 
 **Auftritt fünf — die Härtung.** Findings werden bearbeitet und erneut geprüft. Ein Skill-Befund kann `complete` ehrlich auf `complete_with_warnings` herunterstufen; eine Dateiänderung ohne bestandenen Test kippt den Job auf `partial` (Exit 96) und haelt die Mission an.
 
@@ -121,11 +121,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
-- Testdateien: 146 (fast: 126, hard: 20)
-- Faelle: 1255, Pflichtfaelle: 1227
-- Mutation: 62 Manifeste, 973 Mutanten, 122 Scopes
-- Produktdateien: 195, erreichbar: 131, begruendet ausgenommen: 64
-- Umfang: 195 Produktdateien mit 25383 Zeilen; 193 Werkzeug-/Testdateien mit 34052 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 147 (fast: 127, hard: 20)
+- Faelle: 1264, Pflichtfaelle: 1236
+- Mutation: 62 Manifeste, 980 Mutanten, 124 Scopes
+- Produktdateien: 196, erreichbar: 132, begruendet ausgenommen: 64
+- Umfang: 196 Produktdateien mit 25575 Zeilen; 194 Werkzeug-/Testdateien mit 34418 Zeilen; 0 Legacy-Ausnahmen
 - Bestand: Event-Typen: 23; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 22; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
@@ -200,7 +200,7 @@ Dieses Repository wurde mit KI erzeugt. Das steht hier als Transparenz, nicht al
 - [Testlinien-Audit](docs/AUDIT_TESTLINIE.md) — Sparsamkeit, Ressourcen, Abdeckung und Vertrauenswürdigkeit.
 - [Entscheidungen](docs/ENTSCHIEDUNGEN.md) — getroffene Entscheidungen und bewusste Lücken.
 - [Inventur 20.12.2026](docs/auswertungen/2026-12-20-inventur.md) — Bestand, Widersprüche, Entscheidungsprotokoll D1–D20 und Bugliste.
-- [Review-Unabhängigkeit (D4)](docs/REVIEW-UNABHAENGIGKEIT.md) — Festlegung für den M3-Slice.
+- [Review-Unabhängigkeit (D4)](docs/REVIEW-UNABHAENGIGKEIT.md) — Festlegung und Umsetzung des M3-Slice.
 - [Bug-Slice 20.12.2026](docs/auswertungen/2026-12-20-bug-slice.md) — Worklog-Ergebnisse des ersten Bau-Slices.
 - [Auswertungen](docs/auswertungen/README.md) — datierte Arbeitsauswertungen mit Belegen und Status.
 - [Testkatalog](docs/TESTKATALOG.md) und [Fehlerindex](docs/FEHLERINDEX.md) — automatisch erzeugte Belegdateien.

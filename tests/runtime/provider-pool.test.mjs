@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, throws } from '../helpers/harness.mjs'
 import { resolveProviderPool, resolveProvider } from '../../factory/runtime/providers.mjs'
-import { chooseRoute, isReviewRole, routeOrder } from '../../factory/runtime/routing.mjs'
+import { isReviewRole, planRoutes } from '../../factory/runtime/routing.mjs'
 import { createStore } from '../../factory/runtime/store.mjs'
 import { createWorkspace } from '../../factory/runtime/workspace.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
@@ -172,12 +172,14 @@ test('runtime.pool.choose_alternates', () => {
   const pool = [a, b, c]
   const plan = { role: 'orchestrator', providerId: 'alpha', model: 'alpha-model' }
   const review = { role: 'crosscheck', providerId: 'beta', model: 'beta-model' }
-  eq(chooseRoute(pool, { role: 'orchestrator', history: [] }), a)
-  eq(chooseRoute(pool, { role: 'crosscheck', history: [plan] }), b)
-  eq(chooseRoute(pool, { role: 'editor', history: [plan, review] }), c, 'nicht-Pruefrolle wechselt zum naechsten Anbieter')
-  eq(chooseRoute(pool, { role: 'editor', history: [review] }), c)
-  eq(chooseRoute(pool, { role: 'publish', history: [plan, review, { role: 'editor', providerId: 'gamma', model: 'gamma-model' }] }), a)
-  eq(routeOrder(pool, c).map((route) => route.provider.id), ['gamma', 'alpha', 'beta'], 'gewaehlte Route zuerst, Rest als Failover')
+  eq(planRoutes(pool, { role: 'orchestrator', history: [] }).routes[0], a)
+  eq(planRoutes(pool, { role: 'crosscheck', history: [plan] }).routes[0], b)
+  eq(planRoutes(pool, { role: 'editor', history: [plan, review] }).routes[0], c, 'nicht-Pruefrolle wechselt zum naechsten Anbieter')
+  eq(planRoutes(pool, { role: 'editor', history: [review] }).routes[0], c)
+  eq(planRoutes(pool, { role: 'publish', history: [plan, review, { role: 'editor', providerId: 'gamma', model: 'gamma-model' }] }).routes[0], a)
+  const planned = planRoutes(pool, { role: 'editor', history: [] })
+  eq(planned.routes.map((route) => route.provider.id), ['alpha', 'beta', 'gamma'], 'gewaehlte Route zuerst, Rest als Failover')
+  notOk(planned.independence, 'nicht-Pruefrollen tragen keinen Unabhaengigkeitsnachweis')
 })
 
 test('runtime.pool.review_not_producer_model', () => {
@@ -190,26 +192,26 @@ test('runtime.pool.review_not_producer_model', () => {
   const plan = { role: 'orchestrator', providerId: 'alpha', model: 'alpha-model' }
   const check = { role: 'crosscheck', providerId: 'beta', model: 'beta-model' }
   const build = { role: 'editor', providerId: 'alpha', model: 'alpha-model' }
-  eq(chooseRoute(pool, { role: 'crosscheck', history: [plan] }), b)
-  eq(chooseRoute(pool, { role: 'evil-twin', history: [plan, check, build] }), b)
-  eq(chooseRoute(pool, { role: 'test-agent', history: [plan, check, build] }), b)
-  eq(chooseRoute(pool, { role: 'gate', history: [plan, check, build] }), b)
-  const three = chooseRoute([a, b, c], {
-    role: 'evil-twin',
-    history: [plan, check, { role: 'editor', providerId: 'gamma', model: 'gamma-model' }],
-  })
-  eq(three, b, 'Pruefrolle weicht allen Ersteller-Modellen aus, nicht nur dem letzten')
+  eq(planRoutes(pool, { role: 'crosscheck', history: [plan] }).routes[0], b)
+  eq(planRoutes(pool, { role: 'evil-twin', history: [plan, check, build] }).routes[0], b)
+  eq(planRoutes(pool, { role: 'test-agent', history: [plan, check, build] }).routes[0], b)
+  eq(planRoutes(pool, { role: 'gate', history: [plan, check, build] }).routes[0], b)
+  const three = planRoutes([a, b, c], { role: 'evil-twin', history: [plan, check, { role: 'editor', providerId: 'gamma', model: 'gamma-model' }] })
+  eq(three.routes[0], b, 'Pruefrolle weicht allen Ersteller-Modellen aus, nicht nur dem letzten')
+  ok(three.routes.every((route) => route.provider.id !== 'alpha' && route.provider.id !== 'gamma'), 'kein Ersteller-Modell im Failover')
 })
 
 test('runtime.pool.review_single_model_fallback', () => {
   const a = { provider: provider('alpha'), model: 'alpha-model' }
   const plan = { role: 'orchestrator', providerId: 'alpha', model: 'alpha-model' }
-  eq(chooseRoute([a], { role: 'crosscheck', history: [plan] }), a, 'ohne zweiten Key bleibt die Pruefung ehrlich beim einzigen Modell')
-  const doppelt = [
-    { provider: provider('alpha'), model: 'gleich' },
-    { provider: provider('beta'), model: 'gleich' },
-  ]
-  eq(chooseRoute(doppelt, { role: 'crosscheck', history: [{ ...plan, model: 'gleich' }] }).provider.id, 'beta', 'gleiches Modell auf zwei Anbietern wechselt wenigstens den Anbieter')
+  const single = planRoutes([a], { role: 'crosscheck', history: [plan] })
+  eq(single.routes[0], a, 'ohne zweiten Key bleibt die Pruefung ehrlich beim einzigen Modell')
+  eq(single.independence.note, 'single_provider', 'Vermerk nennt den Ein-Anbieter-Fallback')
+  eq(single.independence.diverse, false)
+  const doppelt = [{ provider: provider('alpha'), model: 'gleich' }, { provider: provider('beta'), model: 'gleich' }]
+  const sameFamily = planRoutes(doppelt, { role: 'crosscheck', history: [{ ...plan, model: 'gleich' }] })
+  eq(sameFamily.routes[0].provider.id, 'beta', 'gleiches Modell auf zwei Anbietern wechselt wenigstens den Anbieter')
+  eq(sameFamily.independence.note, 'no_independent_candidate', 'gleiche Modellfamilie auf anderem Anbieter gilt nicht als unabhaengig')
 })
 
 test('runtime.pool.mission_rotates_and_separates_reviews', async () => {

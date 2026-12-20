@@ -104,6 +104,55 @@
       "find": "    if (!entry.name) errors.push(`Testname fehlt bei Test ${index + 1}`)",
       "replace": "    if (false && !entry.name) errors.push(`Testname fehlt bei Test ${index + 1}`)",
       "scope": "runtime/contract-truth.test.mjs"
+    },
+    {
+      "id": "gaps.review_family_exact_model_only",
+      "file": "factory/core/review-independence.mjs",
+      "find": "    return family !== modelFamily(entry.model)",
+      "replace": "    return String(route?.model ?? '') !== entry.model",
+      "scope": "runtime/review-independence.test.mjs"
+    },
+    {
+      "id": "gaps.review_failover_back_to_full_pool",
+      "file": "factory/runtime/routing.mjs",
+      "find": "      routes: [primary, ...independent.filter((route) => route !== primary)],",
+      "replace": "      routes: [primary, ...routes.filter((route) => route !== primary)],",
+      "scope": "runtime/review-independence.test.mjs"
+    },
+    {
+      "id": "gaps.review_note_left_null",
+      "file": "factory/core/review-independence.mjs",
+      "find": "  else if (!diverse) note = fallbackNote(submittedProviders, pool)",
+      "replace": "  else if (!diverse) note = null",
+      "scope": "runtime/review-independence.test.mjs"
+    },
+    {
+      "id": "gaps.review_runtime_overwrite_removed",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  if (isReviewRole(job.role)) contract = { ...contract, independence: independenceProofFor({ reviewer: ctx.provider, submissions: plan.independence?.submissions ?? [], pool }) }",
+      "replace": "  if (false && isReviewRole(job.role)) contract = { ...contract, independence: independenceProofFor({ reviewer: ctx.provider, submissions: plan.independence?.submissions ?? [], pool }) }",
+      "scope": "runtime/review-independence.test.mjs"
+    },
+    {
+      "id": "gaps.contract_independence_check_skipped",
+      "file": "factory/core/contract.mjs",
+      "find": "  const independence = reviewIndependenceProblem(contract, options)\n  if (independence) errors.push(independence)",
+      "replace": "  const independence = null\n  if (independence) errors.push(independence)",
+      "scope": "core/contract.test.mjs"
+    },
+    {
+      "id": "gaps.contract_proof_decided_by_unchecked",
+      "file": "factory/core/review-independence.mjs",
+      "find": "  if (proof.decidedBy !== 'runtime') {",
+      "replace": "  if (false && proof.decidedBy !== 'runtime') {",
+      "scope": "core/contract.test.mjs"
+    },
+    {
+      "id": "gaps.review_actual_route_unchecked",
+      "file": "factory/core/review-independence.mjs",
+      "find": "  const actualProvider = text(options.actualProvider)\n  const actualModel = text(options.actualModel)\n  if (actualProvider && proof.reviewerProvider !== actualProvider) {",
+      "replace": "  const actualProvider = ''\n  const actualModel = ''\n  if (actualProvider && proof.reviewerProvider !== actualProvider) {",
+      "scope": "core/contract.test.mjs"
     }
   ]
 }

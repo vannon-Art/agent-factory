@@ -3,11 +3,11 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
-- Testdateien: 146 (fast: 126, hard: 20)
-- Faelle: 1255, Pflichtfaelle: 1227
-- Mutation: 62 Manifeste, 973 Mutanten, 122 Scopes
-- Produktdateien: 195, erreichbar: 131, begruendet ausgenommen: 64
-- Umfang: 195 Produktdateien mit 25383 Zeilen; 193 Werkzeug-/Testdateien mit 34052 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 147 (fast: 127, hard: 20)
+- Faelle: 1264, Pflichtfaelle: 1236
+- Mutation: 62 Manifeste, 980 Mutanten, 124 Scopes
+- Produktdateien: 196, erreichbar: 132, begruendet ausgenommen: 64
+- Umfang: 196 Produktdateien mit 25575 Zeilen; 194 Werkzeug-/Testdateien mit 34418 Zeilen; 0 Legacy-Ausnahmen
 - Bestand: Event-Typen: 23; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 22; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
@@ -100,5 +100,5 @@ Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand ae
 - Apply-Ziel: `FACTORY_APPLY_DIR` (relativ/absolut) oder `--target`/`applyDir`, Default `<FACTORY_HOME>/targets/default` (ohne `FACTORY_HOME` `.factory/targets/default`, gitignored). Andere Workspaces nutzen `<FACTORY_HOME>/targets/workspaces/<id>`. `applyDeliverable` schreibt nie in den Agenten-Workspace und verweigert gleiche, verschachtelte oder über Symlinks verbundene Ziele (`apply_target_invalid`).
 
 ## Offene Pflichtbereiche (IST-Stand)
-- **Gebaut und belegt:** M0 Register/Gate, F1 Workspaces, F2 Chat/Threads + Leitstand-Spielbühne, F3 Bühne = Graph, E1 Evolution-Grundlage + Evolution-Ansicht, Hub/Gildenbrett mit `/api/hub`, lokales `.factory/`-Zuhause, Testlinie mit Cache-Overlay/Schema-Sync/Fehlerindex/Mutations-Shards.
-- **Offen:** M1 Runtime-Kern, M2 Delegation/Kontext/Recovery, M3 Contract/Evidenz-Durchsetzung (`independence`, Festlegung in `docs/REVIEW-UNABHAENGIGKEIT.md`), M4 Lern-Ledger/RPG-Idempotenz, M5 RPM/TPM/Health/Budget/MCP/Vision, M6 Release/Git-Service (D7-Festlegung in [GITHUB-PIPELINE.md](docs/GITHUB-PIPELINE.md)), M7 UI-Ausbau (Gewichts-Historie, Rollback), M8 Production-Readiness mit `0 open` im Register; F4 Git-Werkzeuge, F5 Issue-Pipeline, F6 Branch-Management; echte Provider-Abnahme mit Keys-Datei. Weitere Grenzen: keine Owner-/Mandantentrennung, sequenzielle Tick-/Worker-Grenzen siehe Architektur; `?token=` wandert einmalig in localStorage und wird dann aus der Adresszeile getilgt; D10-Guards (Origin/Host/Content-Type) und die Aufruferrollen (`operator`, `local-owner`, `approver-token` nur auf der Approval-Route) sind gebaut, Registry, Quorum, Warteschlange, Releases, Locks und UI der D7-Pipeline stehen aus. Das externe Original-Repo bleibt unberührt.
+- **Gebaut und belegt:** M0 Register/Gate, F1 Workspaces, F2 Chat/Threads + Leitstand-Spielbühne, F3 Bühne = Graph, E1 Evolution-Grundlage + Evolution-Ansicht, Hub/Gildenbrett mit `/api/hub`, lokales `.factory/`-Zuhause, Testlinie mit Cache-Overlay/Schema-Sync/Fehlerindex/Mutations-Shards; Review-Unabhängigkeit (D4/M3: Pflichtnachweis `contract.independence`, Familienregel, unabhängiger Failover, Vermerk-Fallback in `factory/core/review-independence.mjs`).
+- **Offen:** M1 Runtime-Kern, M2 Delegation/Kontext/Recovery, M4 Lern-Ledger/RPG-Idempotenz, M5 RPM/TPM/Health/Budget/MCP/Vision, M6 Release/Git-Service (D7-Festlegung in [GITHUB-PIPELINE.md](docs/GITHUB-PIPELINE.md)), M7 UI-Ausbau (Gewichts-Historie, Rollback), M8 Production-Readiness mit `0 open` im Register; F4 Git-Werkzeuge, F5 Issue-Pipeline, F6 Branch-Management; echte Provider-Abnahme mit Keys-Datei. Weitere Grenzen: keine Owner-/Mandantentrennung, sequenzielle Tick-/Worker-Grenzen siehe Architektur; `?token=` wandert einmalig in localStorage und wird dann aus der Adresszeile getilgt; D10-Guards (Origin/Host/Content-Type) und die Aufruferrollen (`operator`, `local-owner`, `approver-token` nur auf der Approval-Route) sind gebaut, Registry, Quorum, Warteschlange, Releases, Locks und UI der D7-Pipeline stehen aus. Das externe Original-Repo bleibt unberührt.

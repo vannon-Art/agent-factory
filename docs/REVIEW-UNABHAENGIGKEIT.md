@@ -1,7 +1,7 @@
 # Review-Unabhängigkeit (D4) — Festlegung
 
 **Stand:** 20.12.2026
-**Status:** entschieden; die Umsetzung folgt als eigener M3-Slice mit Code, Tests, Mutanten und Doku. Auf `sammel` ist nichts davon gebaut.
+**Status:** entschieden und umgesetzt (20.12.2026) als M3-Slice mit Code, Tests, Mutanten und Doku; Pflichttests `runtime.review.*` und `core.contract.independence_*`, Mutanten in `tests/mutation/gaps.json`/`runtime.json`, Messwerte in [der Auswertung](auswertungen/2026-12-20-review-independence.md).
 **Bezug:** [Inventur](auswertungen/2026-12-20-inventur.md) (D4) und [Entscheidungen](ENTSCHIEDUNGEN.md). Prüfgrundlage war der alte `main`-Stand; die Familienregel ist bewusst strenger als dort.
 
 ## 1. Befund
@@ -50,9 +50,9 @@ Der alte `main`-Stand hatte einen Smart Router und eine Review-Unabhängigkeit, 
 - `no_submission`: kein früherer Nicht-Prüf-Job in der Mission (erste Prüfung, Freijob).
 - In all diesen Fällen: erste Route der Basis-Rangfolge, Nachweis `diverse: false` plus Grund, Job läuft mit normalem Exit-Verhalten. Kein stiller Durchlauf.
 
-## 3. Umsetzungsorte (M3-Slice, noch nicht gebaut)
+## 3. Umsetzungsorte (M3-Slice, gebaut)
 
-- **Neu `factory/core/review-independence.mjs`** (rein, ohne DB/Netz): `REVIEW_ROLES`, `PROOF_FIELD`, `PROOF_FIELDS`, `modelFamily`, `isIndependentRoute`, `pickIndependentRoute`, `independenceProofFor`, `reviewIndependenceProblem`. `PROOF_FIELDS` ist die eine Feldquelle; `factory/contracts/output.json` (`reviewIndependence.requiredFields`) spiegelt sie, ein Drift-Test prüft die Gleichheit.
+- **Neu `factory/core/review-independence.mjs`** (rein, ohne DB/Netz): `REVIEW_ROLES`, `PROOF_FIELD`, `PROOF_FIELDS`, `modelFamily`, `isIndependentRoute`, `pickIndependentRoute`, `independenceProofFor`, `reviewIndependenceProblem`. `PROOF_FIELDS` ist die eine Feldquelle; `factory/contracts/output.json` (`reviewIndependence.requiredFields`) spiegelt sie, ein Drift-Test prüft die Gleichheit. Gebaut.
 - `factory/runtime/routing.mjs`: importiert und re-exportiert `REVIEW_ROLES`/`isReviewRole` (eine Liste; die Kopie in `app/assetMap.mjs` wird durch Import ersetzt). **Ein Einstieg** für alle Rollen: `planRoutes(pool, { role, history })` → `{ routes, independence }`; bei Prüfrollen nur unabhängige Kandidaten (auch als Failover), sonst Basis-Rangfolge mit Vermerk. Die bisherigen Exporte `chooseRoute`/`routeOrder` werden dadurch ersetzt (Aufrufer und Tests umstellen, keine Parallel-API).
 - `factory/runtime/turn.mjs`: Einreichung aus `routeHistory(store, job)` ableiten (Nicht-Prüfrollen, Anbieter, Modell, Familie); `planRoutes` statt `routeOrder(pool, chooseRoute(...))`; nach `extractContract`/`normalizeContract` und vor `validateContract` für Prüfrollen `contract.independence = independenceProofFor(...)` setzen und die tatsächliche Route (`ctx.provider`) an den Validator durchreichen.
 - `factory/core/contract.mjs`: Prüfung im Validator verdrahten (z. B. neue Contract-Fehlercodes `independence_missing`, `independence_incomplete`, `independence_inconsistent`; Error-Index über `npm run docs:write` prüfen).
@@ -68,11 +68,11 @@ Der alte `main`-Stand hatte einen Smart Router und eine Review-Unabhängigkeit, 
   - `runtime.review.proof_written_by_runtime`
   - `runtime.review.forged_proof_rejected`
   - `core.contract.independence_missing_rejected`, `core.contract.independence_inconsistent_rejected`
-- **Bestehende Mutanten retargeten:** `tests/mutation/runtime.json` `runtime.pool.review_guard_disabled` und `runtime.pool.producer_models_ignored` hängen an exakten Zeilen von `chooseRoute`, die `planRoutes` ersetzt.
-- **Mutanten** (Scope `runtime`, ggf. `core`): Unabhängigkeitsfilter entfernen; Failover wieder auf ganzen Pool; Familie nur nach exakter Modell-ID prüfen; Vermerk auf `null` lassen; Runtime-Überschreiben des Nachweises entfernen; Validator-Prüfung überspringen.
+- **Bestehende Mutanten retargeten:** `tests/mutation/runtime.json` `runtime.pool.review_guard_disabled` und `runtime.pool.producer_models_ignored` hängen jetzt an `planRoutes`; die neuen Mutanten in `tests/mutation/gaps.json` decken Familienregel, Failover, Vermerk, Runtime-Überschreiben und Validator-Prüfung ab.
+- **Mutanten** (Scope `runtime`, ggf. `core`): Unabhängigkeitsfilter entfernen; Failover wieder auf ganzen Pool; Familie nur nach exakter Modell-ID prüfen; Vermerk auf `null` lassen; Runtime-Überschreiben des Nachweises entfernen; Validator-Prüfung überspringen; `decidedBy` nicht prüfen; tatsächliche Route nicht abgleichen.
 
 ## 4. Grenzen und offene Umsetzungsdetails
 
-- Kein Code geändert: Diese Datei ist die Festlegung; gebaut wird der M3-Slice nach der gesetzten Reihenfolge (zuerst klare Bugs und Doku-Drift).
+- Gebaut am 20.12.2026: `factory/core/review-independence.mjs`, `factory/runtime/routing.mjs` (`planRoutes`), `factory/runtime/turn.mjs` (Nachweis überschreiben und Route durchreichen), `factory/core/contract.mjs` (Validator), `factory/contracts/output.json`, `factory/app/assetMap.mjs` (Rollenliste importiert), `factory/app/StageDetail.jsx` (Akte zeigt „Fremdprüfung“).
 - M5 (Smart Router mit RPM/TPM/Health und gelernten Scores) liefert später nur die Basis-Rangfolge. R1–R5 gelten unverändert darüber.
-- Umsetzungsdetails ohne Entscheidungsbedarf: exakte Namen der Contract-Fehlercodes; ob `reviewIndependenceProblem` in `factory/core/contract.mjs` oder im neuen Core-Modul liegt; ob die UI-Akte den Vermerk im Detail-Akkordeon oder in der Hauptzeile zeigt.
+- Umgesetzte Details: Contract-Fehlercodes `independence_missing`, `independence_incomplete`, `independence_inconsistent`; `reviewIndependenceProblem` liegt im Core-Modul; die Akte zeigt den Vermerk im Job-Detail-Akkordeon als Zeile „Fremdprüfung“ („unabhängig“ bzw. „ohne Fremdmodell: <Vermerk>“).

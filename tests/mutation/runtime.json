@@ -487,8 +487,8 @@
       "id": "runtime.pool.producer_models_ignored",
       "scope": "runtime",
       "file": "factory/runtime/routing.mjs",
-      "find": "  let allowed = ordered.filter((route) => !producerModels.has(route.model))",
-      "replace": "  let allowed = ordered.slice()"
+      "find": "  const independent = ordered.filter((route) => isIndependentRoute(route, submissions))",
+      "replace": "  const independent = ordered.slice()"
     },
     {
       "id": "f2.backend.schema.version_constant",

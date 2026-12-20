@@ -6,6 +6,7 @@ import {
   ALLOWED_STATUS, BOARD_STATES, VERDICTS, FINDING_ROLES, validateContract,
 } from '../../factory/core/contract.mjs'
 import { REVIEW_ROLES } from '../../factory/runtime/routing.mjs'
+import { PROOF_FIELD, PROOF_FIELDS } from '../../factory/core/review-independence.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -26,6 +27,8 @@ export const required = [
   'core.contract.output_catalog_runtime_refs_exist',
   'core.contract.template_evidence_exists',
   'core.contract.review_roles_drift',
+  'core.contract.independence_missing_rejected',
+  'core.contract.independence_inconsistent_rejected',
   'core.contract.change_reasons_valid',
   'core.contract.plan_shape_message',
 ]
@@ -46,6 +49,21 @@ const base = () => ({
 })
 
 const codes = (result) => result.errors.map((entry) => entry.code)
+
+const proof = (over = {}) => ({
+  decidedBy: 'runtime',
+  reviewerProvider: 'beta',
+  reviewerModel: 'beta-model',
+  submitterProvider: 'alpha',
+  submitterModel: 'alpha-model',
+  submittedProviders: ['alpha'],
+  submittedModels: ['alpha-model'],
+  reviewerFamily: 'beta',
+  submittedFamilies: ['alpha'],
+  diverse: true,
+  note: null,
+  ...over,
+})
 
 test('core.contract.valid_minimal', () => {
   const result = validateContract(base(), { role: 'editor' })
@@ -140,8 +158,38 @@ test('core.contract.review_findings', () => {
   ok(codes(result).includes('finding_problem_missing'))
   contract.verdict = 'pass_with_notes'
   contract.findings = [{ problem: 'Randfall fehlt', severity: 'low' }]
+  contract.independence = proof()
   result = validateContract(contract)
   ok(result.ok, JSON.stringify(result.errors))
+})
+
+test('core.contract.independence_missing_rejected', () => {
+  const contract = base()
+  contract.role = 'red-team'
+  contract.verdict = 'pass'
+  contract.findings = []
+  ok(codes(validateContract(contract)).includes('independence_missing'))
+  contract.independence = proof({ decidedBy: 'model' })
+  ok(codes(validateContract(contract)).includes('independence_inconsistent'))
+  contract.independence = {}
+  ok(codes(validateContract(contract)).includes('independence_incomplete'))
+})
+
+test('core.contract.independence_inconsistent_rejected', () => {
+  const contract = base()
+  contract.role = 'red-team'
+  contract.verdict = 'pass'
+  contract.findings = []
+  contract.independence = proof({ reviewerProvider: 'alpha', reviewerModel: 'alpha-model', reviewerFamily: 'alpha' })
+  ok(codes(validateContract(contract)).includes('independence_inconsistent'))
+  contract.independence = proof({ note: 'single_provider' })
+  ok(codes(validateContract(contract)).includes('independence_inconsistent'), 'diverse:true vertraegt keinen Vermerk')
+  contract.independence = proof({ diverse: false, note: null })
+  ok(codes(validateContract(contract)).includes('independence_inconsistent'), 'ohne Unabhaengigkeit fehlt der Vermerk')
+  contract.independence = proof()
+  ok(validateContract(contract).ok, JSON.stringify(validateContract(contract).errors))
+  const wrongRoute = validateContract(contract, { actualProvider: 'gamma', actualModel: 'gamma-model' })
+  ok(codes(wrongRoute).includes('independence_inconsistent'), 'tatsaechliche Route muss zum Nachweis passen')
 })
 
 test('core.contract.plan_dependency', () => {
@@ -229,7 +277,8 @@ const outputCatalog = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'factory/
 test('core.contract.output_catalog_no_legacy_refs', () => {
   const strings = stringsOf(outputCatalog())
   notOk(strings.some((text) => text.includes('factory/lib/')), 'output.json zeigt auf tote factory/lib-Pfade')
-  notOk(strings.some((text) => text.includes('review-independence.mjs')), 'output.json zeigt auf review-independence.mjs')
+  const mentionsIndependence = strings.some((text) => text.includes('review-independence.mjs'))
+  ok(!mentionsIndependence || fs.existsSync(path.join(ROOT, 'factory/core/review-independence.mjs')), 'output.json zeigt auf fehlende review-independence.mjs')
   notOk(strings.some((text) => text.includes('role-truth.mjs')), 'output.json zeigt auf role-truth.mjs')
   notOk(strings.some((text) => text.includes('domain/contract.mjs')), 'output.json zeigt auf domain/contract.mjs')
   notOk(strings.some((text) => text.includes('planProblem')), 'output.json zeigt auf planProblem')
@@ -272,6 +321,8 @@ test('core.contract.template_evidence_exists', () => {
 test('core.contract.review_roles_drift', () => {
   const catalog = outputCatalog()
   eq(catalog.reviewIndependence.roles, [], 'Rollenliste bleibt leer; Wahrheit ist routing.mjs')
+  eq(catalog.reviewIndependence.proofField, PROOF_FIELD, 'proofField muss die Kernkonstante spiegeln')
+  eq(catalog.reviewIndependence.requiredFields, [...PROOF_FIELDS], 'requiredFields muss PROOF_FIELDS spiegeln')
   eq(catalog.rolesWithFindings, [...FINDING_ROLES], 'rolesWithFindings muss FINDING_ROLES entsprechen')
   for (const role of catalog.rolesWithFindings) {
     ok(REVIEW_ROLES.includes(role), `${role} fehlt in REVIEW_ROLES`)

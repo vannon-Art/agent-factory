@@ -43,28 +43,48 @@ Der Turn nutzt `resolveProviderPool`; die Evolution-Routine nutzt
 ## 3. Routenwahl je Job (Turn)
 
 1. `routeHistory(store, job)` sammelt frühere Jobs derselben Mission mit
-   `result.provider.model`.
-2. `chooseRoute(pool, { role, history })`:
-   - ohne Historie: Position 0;
-   - sonst: nächste Position im Wechsel nach der letzten Route;
-   - nicht-Prüfrollen überspringen das Modell der letzten Route;
+   `result.provider` (`role`, `providerId`, `model`).
+2. `planRoutes(pool, { role, history })` liefert `{ routes, independence }`
+   für alle Rollen:
+   - Basis-Rangfolge: ohne Historie Position 0, sonst nächste Position im
+     Wechsel nach der letzten Route; nicht-Prüfrollen überspringen das Modell
+     der letzten Route;
    - Prüfrollen (`REVIEW_ROLES`: `crosscheck`, `evil-twin`, `test-agent`,
-     `gate`, `red-team`) meiden jedes Modell, das in derselben Mission als
-     Ersteller lief; bleibt keins übrig, nur der letzte Ersteller; bleibt
-     wieder keins, ehrlich der Pool.
-3. `routeOrder(pool, primary)` hängt alle übrigen Pool-Routen hinten an
-   (Anbieter-Failover).
+     `gate`, `red-team`, eine Liste in `factory/core/review-independence.mjs`)
+     filtern die Basis-Rangfolge auf unabhängige Kandidaten: anderer Anbieter
+     UND andere Modellfamilie als jeder frühere Nicht-Prüfrollen-Job der
+     Mission. Die Familie ist bewusst grob (`nvidia/nemotron-3.5…` und
+     `nvidia/nemotron-3.5…:free` sind beide `nemotron`, `openai/gpt-oss-20b`
+     und `gpt-oss:20b` beide `gpt`);
+   - gibt es mindestens einen unabhängigen Kandidaten, besteht die gesamte
+     Routenliste (erste Route plus Failover) nur aus unabhängigen Kandidaten;
+     ein Providerfehler fällt nie still auf das Einreicher-Modell oder dessen
+     Familie zurück;
+   - gibt es keinen, läuft die Prüfung auf der ersten Route der
+     Basis-Rangfolge (Ein-Modell-Fallback) mit Vermerk `diverse: false` und
+     Grund `single_provider` (nur ein Anbieter im Pool),
+     `no_independent_candidate` (mehrere Routen, aber alle teilen Anbieter oder
+     Familie) oder `no_submission` (keine frühere Nicht-Prüfrollen-Einreichung).
+     Kein harter Block wegen fehlenden Zweitmodells.
+3. Die Runtime schreibt den Pflichtnachweis `contract.independence` nach dem
+   erfolgreichen Turn aus der tatsächlich genutzten Route und der Einreichung:
+   `decidedBy: 'runtime'`, `reviewerProvider`, `reviewerModel`,
+   `submitterProvider`, `submitterModel`, `submittedProviders`,
+   `submittedModels`, `reviewerFamily`, `submittedFamilies`, `diverse`, `note`.
+   Modellangaben im Nachweis überschreibt die Runtime; `factory/core/contract.mjs`
+   prüft für Prüfrollen Form und Konsistenz (Exit 95 `contract_invalid` bei
+   fehlendem, unvollständigem oder widersprüchlichem Nachweis) und vergleicht im
+   Turn-Pfad zusätzlich mit der tatsächlichen Route.
 4. `runWithRoutes` versucht Route für Route; je Route alle Key-Slots. Jede
    versuchte Route erzeugt `provider.resolved` mit `providerId`, `model`,
    `keyName` (erster Slot) und `keyNames` (alle Slots). `result.provider` nennt
    den erfolgreichen Slot, `result.attempts` sammelt `{keyName, code, status}`.
    Key-Werte erscheinen nie in Events oder Ergebnissen.
 
-Die beschlossene Familienregel (anderer Anbieter und andere Modellfamilie,
-Pflichtnachweis `contract.independence`, Failover nur unter unabhängigen
-Kandidaten, Vermerk-Fallback ohne unabhängigen Kandidaten) steht in
-[REVIEW-UNABHAENGIGKEIT.md](REVIEW-UNABHAENGIGKEIT.md). Ihre Umsetzung als
-M3-Slice steht aus; bis dahin gilt die exakte Modellvermeidung oben.
+Die Familienregel ist gebaut (M3-Slice, Festlegung und Belege in
+[REVIEW-UNABHAENGIGKEIT.md](REVIEW-UNABHAENGIGKEIT.md)); die Sichtbarkeit steht
+in `result.contract.independence` und in der UI-Akte („Fremdprüfung:
+unabhängig“ bzw. „ohne Fremdmodell: <Vermerk>“).
 
 Parallele Worker (`config.workers`, Default aus `CONFIG_DEFAULTS` in `factory/core/config.mjs`) teilen sich Keys über
 `factory/runtime/key-pool.mjs`: `acquire({ providerId, keys, exclude })` gibt
@@ -82,7 +102,7 @@ genau eine Lease für einen freien Slot, wartet bei Belegung und gibt im
 | Zeitlimit (`AbortError`) | `provider_unavailable` | keiner (`null`) | nächster Key-Slot, danach nächste Route |
 | leere oder ungültige Antwort | `provider_unavailable` | keiner (`responseKind: empty/invalid_json`) | nächster Key-Slot, danach nächste Route |
 | andere 4xx | `provider_unavailable` | z. B. 400/404 | kein Failover, Fehler geht an den Job |
-| Antwort ohne Ergebnisvertrag (Prosa, kein JSON-Vertrag) | `contract_invalid` | — | nächste Pool-Route bekommt dieselbe Anfrage; `attempts` vermerkt `contract_invalid` |
+| Antwort ohne Ergebnisvertrag (Prosa, kein JSON-Vertrag) | `contract_invalid` | — | nächste Pool-Route bekommt dieselbe Anfrage (bei Prüfrollen nur die nächste unabhängige Route); `attempts` vermerkt `contract_invalid` |
 | Vertrags-/Validierungsfehler (Vertrag vorhanden, aber ungültig) | `contract_invalid` | — | kein Anbieter-Failover, Job endet mit Exit 95 |
 
 Ist der letzte Key der letzten Route erreicht, wird der letzte Fehler
@@ -94,6 +114,8 @@ zurückgegeben (`exit 90` für `provider_unavailable`, `exit 91` für
 
 - `provider.resolved`: `{ providerId, model, keyName, keyNames }` je versuchter
   Route.
+- `result.contract.independence`: Pflichtnachweis der Prüfrollen (von der
+  Runtime geschrieben, siehe Abschnitt 3).
 - `result.provider`: `{ providerId, model, keyName }` des erfolgreichen Aufrufs.
 - `result.attempts`: Liste der zuvor gescheiterten Key-Slots, je
   `{ keyName, code, status }` (status `null`, wenn kein HTTP-Status vorlag).
@@ -106,3 +128,7 @@ zurückgegeben (`exit 90` für `provider_unavailable`, `exit 91` für
   noch keine RPM/TPM-Fenster, kein Modell-Health und keinen Cooldown
   (Backlog P1-05).
 - Key-Leases leben im Prozess und werden nicht persistiert.
+- Der Validator kann `decidedBy: 'runtime'` nicht kryptografisch
+  authentifizieren; die Echtheit stellt der Turn-Pfad durch Überschreiben und
+  Abgleich mit der tatsächlichen Route sicher, außerhalb davon prüft er nur
+  Form und Konsistenz.

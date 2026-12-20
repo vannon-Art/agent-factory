@@ -1,3 +1,5 @@
+import { reviewIndependenceProblem } from './review-independence.mjs'
+
 // Ergebnisvertrag: was ein Job abliefern muss, bevor er als fertig gilt.
 // Gesammelt werden alle Fehler mit Code und Feld, damit der Aufrufer genau
 // reparieren kann. Das Schema orientiert sich an `factory/contracts/output.json`,
@@ -212,6 +214,8 @@ export function validateContract(contract, options = {}) {
   checkBoard(contract.board, errors)
   checkStatusDetails(contract, errors)
   checkRoleFields(contract, errors)
+  const independence = reviewIndependenceProblem(contract, options)
+  if (independence) errors.push(independence)
   checkChangeReasons(contract, errors)
   if (contract.plan !== undefined) checkPlan(contract.plan, errors)
   checkDelegation(contract, options, errors)

@@ -38,7 +38,9 @@ export const PORTRAIT_ROLES = Object.freeze([
   'test-agent', 'thinker',
 ])
 
-export const REVIEW_ROLES = Object.freeze(['crosscheck', 'evil-twin', 'test-agent', 'gate', 'red-team'])
+// Eine Liste, eine Wahrheit: Rollen kommen aus dem Kernmodul der Review-Unabhaengigkeit.
+export { REVIEW_ROLES } from '../core/review-independence.mjs'
+import { REVIEW_ROLES } from '../core/review-independence.mjs'
 
 export const STAGE_PROPS = Object.freeze([
   Object.freeze({ id: 'pendant', className: 'is-pendant', height: '30%' }),

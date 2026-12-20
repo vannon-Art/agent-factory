@@ -1,15 +1,14 @@
 // Routing im Turn: Missionsstufen wechseln zwischen den Anbietern des Pools.
-// Pruefrollen laufen nie auf dem Modell, das die gepruefte Arbeit erstellt hat,
-// solange ein anderer Anbieter mit Key verfuegbar ist. Schlaegt ein Anbieter
-// mit einem wiederholbaren Fehler fehl, versucht der Turn den naechsten.
+// Pruefrollen laufen nur auf unabhaengigen Routen (anderer Anbieter UND andere
+// Modellfamilie als jeder Einreicher, D4); scheitert eine, folgt die naechste
+// unabhaengige Route, nie still das Ersteller-Modell.
 import { EXIT } from '../core/status.mjs'
+import {
+  REVIEW_ROLES, isReviewRole, isIndependentRoute, independenceProofFor, normalizeSubmissions,
+} from '../core/review-independence.mjs'
 import { RuntimeError } from './errors.mjs'
 
-export const REVIEW_ROLES = Object.freeze(['crosscheck', 'evil-twin', 'test-agent', 'gate', 'red-team'])
-
-export function isReviewRole(role) {
-  return REVIEW_ROLES.includes(String(role ?? ''))
-}
+export { REVIEW_ROLES, isReviewRole, independenceProofFor }
 
 // Fruehere Jobs derselben Mission in Erstellungsreihenfolge; nur sie zaehlen
 // fuer Wechsel und Rollentrennung, nie fremde Missionen oder Einzeljobs.
@@ -27,34 +26,33 @@ export function routeHistory(store, job) {
     .filter((entry) => entry.model)
 }
 
-// Waehlt die erste Route: ohne Historie Position 0, sonst die naechste Position
-// im Wechsel. Pruefrollen ueberspringen jedes Modell, das in dieser Mission als
-// Ersteller (nicht-Pruefrolle) lief; bleibt keins uebrig, gilt nur der Ausschluss
-// des letzten Erstellers, danach ehrlich der Pool.
-export function chooseRoute(pool, { role, history = [] } = {}) {
+// Ein Einstieg fuer alle Rollen: Basis-Rangfolge (Wechsel nach der letzten
+// Route) plus Unabhaengigkeitsfilter fuer Pruefrollen. Pruefrollen bekommen
+// bei mindestens einem unabhaengigen Kandidaten ausschliesslich unabhaengige
+// Routen (auch als Failover); sonst die Basis-Rangfolge mit Vermerk.
+export function planRoutes(pool, { role, history = [] } = {}) {
   const routes = Array.isArray(pool) ? pool : []
-  if (routes.length === 0) return null
-  if (routes.length === 1) return routes[0]
+  if (routes.length === 0) return { routes: [], independence: null }
   const last = history[history.length - 1] || null
   const lastIndex = last ? routes.findIndex((route) => route.model === last.model && route.provider.id === last.providerId) : -1
   const start = lastIndex >= 0 ? (lastIndex + 1) % routes.length : 0
   const ordered = routes.map((_, offset) => routes[(start + offset) % routes.length])
   if (!isReviewRole(role)) {
-    return ordered.find((route) => route.model !== last?.model) || ordered[0]
+    const primary = ordered.find((route) => route.model !== last?.model) || ordered[0]
+    return { routes: [primary, ...routes.filter((route) => route !== primary)], independence: null }
   }
-  const producers = history.filter((entry) => !isReviewRole(entry.role))
-  const producerModels = new Set(producers.map((entry) => entry.model))
-  const latest = producers[producers.length - 1] || null
-  let allowed = ordered.filter((route) => !producerModels.has(route.model))
-  if (allowed.length === 0 && latest) allowed = ordered.filter((route) => route.model !== latest.model)
-  if (allowed.length === 0) allowed = ordered
-  return allowed.find((route) => route.model !== last?.model) || allowed[0]
-}
-
-// Reihenfolge der Versuche: die gewaehlte Route zuerst, danach die uebrigen
-// Pool-Routen als Anbieter-Failover bei wiederholbaren Fehlern.
-export function routeOrder(pool, primary) {
-  return [primary, ...pool.filter((route) => route !== primary)]
+  const submissions = normalizeSubmissions(history.filter((entry) => !isReviewRole(entry.role)))
+  const independent = ordered.filter((route) => isIndependentRoute(route, submissions))
+  if (independent.length > 0) {
+    const primary = independent.find((route) => route.model !== last?.model) || independent[0]
+    return {
+      routes: [primary, ...independent.filter((route) => route !== primary)],
+      independence: { submissions, diverse: true, note: null },
+    }
+  }
+  const note = submissions.length === 0 ? 'no_submission'
+    : (new Set(routes.map((route) => route.provider.id)).size === 1 ? 'single_provider' : 'no_independent_candidate')
+  return { routes: ordered, independence: { submissions, diverse: false, note } }
 }
 
 function candidatesOf(route) {

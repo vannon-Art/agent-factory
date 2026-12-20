@@ -76,6 +76,7 @@
       "runtime/repair-loop.test.mjs",
       "runtime/repair-review.test.mjs",
       "runtime/reports.test.mjs",
+      "runtime/review-independence.test.mjs",
       "runtime/roles.test.mjs",
       "runtime/threads.test.mjs",
       "runtime/tools.test.mjs",

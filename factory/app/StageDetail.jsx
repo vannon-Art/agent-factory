@@ -115,6 +115,10 @@ export function StageDetail({
   const guard = loopGuardSummary(job)
   const errorInfo = jobErrorSummary(job)
   const deliverable = job?.deliverable && typeof job.deliverable === 'object' ? job.deliverable : null
+  const independence = job?.result?.contract?.independence
+  const independenceText = independence && typeof independence === 'object'
+    ? (independence.diverse === true ? 'unabhängig' : `ohne Fremdmodell: ${clean(independence.note) || 'unbekannt'}`)
+    : null
   const deliverableFiles = Array.isArray(deliverable?.files) ? deliverable.files.filter((file) => clean(file)) : []
   const thread = lastThreadForRole(threads, role, activeThreadId)
   const message = lastMessageOf(thread)
@@ -176,6 +180,7 @@ export function StageDetail({
                 <Row label="Exit" value={Number.isInteger(job.exit) ? job.exit : null} />
                 <Row label="Stufe" value={clean(job.stage)} />
                 <Row label="Mission" value={clean(job.missionId)} />
+                <Row label="Fremdprüfung" value={independenceText} />
               </div>
             </details>
           </Section>

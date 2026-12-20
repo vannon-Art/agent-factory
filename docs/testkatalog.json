@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 146,
-    "cases": 1255,
-    "required": 1227,
+    "testFiles": 147,
+    "cases": 1264,
+    "required": 1236,
     "manifests": 62,
-    "mutants": 973,
-    "scopes": 122,
-    "productFiles": 195,
-    "productLines": 25383,
-    "toolFiles": 193,
-    "toolLines": 34052,
+    "mutants": 980,
+    "scopes": 124,
+    "productFiles": 196,
+    "productLines": 25575,
+    "toolFiles": 194,
+    "toolLines": 34418,
     "legacyFiles": 0,
-    "reachable": 131,
+    "reachable": 132,
     "exempt": 64
   },
   "kennzahlen": {
@@ -612,6 +612,8 @@
         "core.contract.blocked_needs_reason",
         "core.contract.board_invalid",
         "core.contract.change_reasons_valid",
+        "core.contract.independence_inconsistent_rejected",
+        "core.contract.independence_missing_rejected",
         "core.contract.output_catalog_no_legacy_refs",
         "core.contract.output_catalog_runtime_refs_exist",
         "core.contract.partial_needs_input",
@@ -633,6 +635,8 @@
         "core.contract.board_invalid",
         "core.contract.catalog_constants",
         "core.contract.change_reasons_valid",
+        "core.contract.independence_inconsistent_rejected",
+        "core.contract.independence_missing_rejected",
         "core.contract.output_catalog_no_legacy_refs",
         "core.contract.output_catalog_runtime_refs_exist",
         "core.contract.partial_needs_input",
@@ -2307,6 +2311,30 @@
       ],
       "cases": [
         "runtime.reports.prose_voice_and_compact"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/review-independence.test.mjs",
+      "scope": "runtime/review-independence.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.review.failover_stays_independent",
+        "runtime.review.forged_proof_rejected",
+        "runtime.review.independent_route_avoids_family",
+        "runtime.review.no_submission_note",
+        "runtime.review.proof_written_by_runtime",
+        "runtime.review.same_family_fallback_note",
+        "runtime.review.single_provider_fallback_note"
+      ],
+      "cases": [
+        "runtime.review.failover_stays_independent",
+        "runtime.review.forged_proof_rejected",
+        "runtime.review.independent_route_avoids_family",
+        "runtime.review.no_submission_note",
+        "runtime.review.proof_written_by_runtime",
+        "runtime.review.same_family_fallback_note",
+        "runtime.review.single_provider_fallback_note"
       ],
       "meta": null
     },
@@ -4168,19 +4196,23 @@
     },
     {
       "manifest": "gaps.json",
-      "mutants": 15,
+      "mutants": 22,
       "scopes": [
+        "core/contract.test.mjs",
         "runtime/contract-compact.test.mjs",
         "runtime/contract-truth.test.mjs",
         "runtime/delegation-hardening.test.mjs",
         "runtime/evidence.test.mjs",
         "runtime/orchestrator.test.mjs",
         "runtime/reports.test.mjs",
+        "runtime/review-independence.test.mjs",
         "runtime/roles.test.mjs",
         "runtime/workspaces-managed.test.mjs",
         "skills/learned-blocks.test.mjs"
       ],
       "targets": [
+        "factory/core/contract.mjs",
+        "factory/core/review-independence.mjs",
         "factory/delivery/report.mjs",
         "factory/evolution/blocks.mjs",
         "factory/roles/editor.txt",
@@ -4191,6 +4223,8 @@
         "factory/runtime/evidence.mjs",
         "factory/runtime/orchestrator.mjs",
         "factory/runtime/reports.mjs",
+        "factory/runtime/routing.mjs",
+        "factory/runtime/turn.mjs",
         "factory/runtime/workspaces.mjs"
       ]
     },
@@ -5807,6 +5841,13 @@
     },
     {
       "file": "factory/core/paths.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/review-independence.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

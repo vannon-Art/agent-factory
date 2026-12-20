@@ -3,11 +3,11 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
-- Testdateien: 146 (fast: 126, hard: 20)
-- Faelle: 1255, Pflichtfaelle: 1227
-- Mutation: 62 Manifeste, 973 Mutanten, 122 Scopes
-- Produktdateien: 195, erreichbar: 131, begruendet ausgenommen: 64
-- Umfang: 195 Produktdateien mit 25383 Zeilen; 193 Werkzeug-/Testdateien mit 34052 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 147 (fast: 127, hard: 20)
+- Faelle: 1264, Pflichtfaelle: 1236
+- Mutation: 62 Manifeste, 980 Mutanten, 124 Scopes
+- Produktdateien: 196, erreichbar: 132, begruendet ausgenommen: 64
+- Umfang: 196 Produktdateien mit 25575 Zeilen; 194 Werkzeug-/Testdateien mit 34418 Zeilen; 0 Legacy-Ausnahmen
 - Bestand: Event-Typen: 23; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 22; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md

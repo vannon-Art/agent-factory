@@ -6,8 +6,20 @@
   "reviewIndependence": {
     "roles": [],
     "proofField": "independence",
-    "requiredFields": ["reviewerModel", "reviewerProvider", "submitterModel", "submitterProvider"],
-    "note": "Pflichtnachweis der Fremdpruefung. Die Durchsetzung im Contract-Validator folgt in M3 (Review-Independence); aktuell ist das Feld nur deklariert und nicht erzwungen. Laufzeitwahrheit der Pruefrollen: factory/runtime/routing.mjs (REVIEW_ROLES); findings-Pflichtrollen: factory/core/contract.mjs (FINDING_ROLES). Die Rollenliste ist hier absichtlich leer: eine zweite Fassung waere ein zweiter Stand."
+    "requiredFields": [
+      "decidedBy",
+      "reviewerProvider",
+      "reviewerModel",
+      "submitterProvider",
+      "submitterModel",
+      "submittedProviders",
+      "submittedModels",
+      "reviewerFamily",
+      "submittedFamilies",
+      "diverse",
+      "note"
+    ],
+    "note": "Pflichtnachweis der Fremdpruefung (D4): Die Runtime schreibt contract.independence nach dem erfolgreichen Turn aus tatsaechlich genutzter Route und Einreicher; unabhaengig heisst anderer Anbieter UND andere Modellfamilie als jeder Einreicher. Ohne unabhaengigen Kandidaten laeuft die Pruefung mit Vermerk diverse:false (single_provider, no_independent_candidate, no_submission) weiter; Exit 95 nur bei fehlendem oder gefaelschtem Nachweis. Validierung: factory/core/contract.mjs; Laufzeitwahrheit der Pruefrollen (REVIEW_ROLES): factory/runtime/routing.mjs. Die Rollenliste ist hier absichtlich leer: eine zweite Fassung waere ein zweiter Stand."
   },
   "allowedStatus": [
     "complete",
@@ -34,7 +46,9 @@
     "problem",
     "required_correction"
   ],
-  "findingRequired": ["problem"],
+  "findingRequired": [
+    "problem"
+  ],
   "findingRequiredNote": "`findingFields` ist das Vokabular, `findingRequired` die Pflicht. Geprueft in factory/core/contract.mjs (validateContract), nicht in einer zweiten Liste.",
   "planStages": [
     "plan",
@@ -48,32 +62,56 @@
   "stagePlan": [
     {
       "id": "plan",
-      "roles": ["thinker", "atomizer"],
+      "roles": [
+        "thinker",
+        "atomizer"
+      ],
       "purpose": "Ziel in prüfbare Arbeitspakete zerlegen, ohne Code oder Edit."
     },
     {
       "id": "plan-review",
-      "roles": ["evil-twin", "red-team", "static-analyst"],
+      "roles": [
+        "evil-twin",
+        "red-team",
+        "static-analyst"
+      ],
       "purpose": "Plan adversarial auf Annahmen, Risiken und fehlende Abnahme prüfen."
     },
     {
       "id": "implement",
-      "roles": ["code-researcher", "code-searcher", "editor", "crosscheck", "test-agent"],
+      "roles": [
+        "code-researcher",
+        "code-searcher",
+        "editor",
+        "crosscheck",
+        "test-agent"
+      ],
       "purpose": "Arbeitspakete über Manager und Teamleads umsetzen lassen."
     },
     {
       "id": "adversarial-review",
-      "roles": ["red-team", "static-analyst", "crosscheck"],
+      "roles": [
+        "red-team",
+        "static-analyst",
+        "crosscheck"
+      ],
       "purpose": "Implementierung und Tests adversarial prüfen, ohne eigenen Edit."
     },
     {
       "id": "harden",
-      "roles": ["editor", "test-agent", "static-analyst"],
+      "roles": [
+        "editor",
+        "test-agent",
+        "static-analyst"
+      ],
       "purpose": "Gefundene Schwachstellen und offene Risiken beheben und erneut prüfen."
     },
     {
       "id": "final-gate",
-      "roles": ["crosscheck", "static-analyst"],
+      "roles": [
+        "crosscheck",
+        "static-analyst"
+      ],
       "purpose": "Endabnahme mit Evidenz, Tests und offenen Grenzen durchführen."
     },
     {
@@ -83,7 +121,9 @@
     }
   ],
   "plan": {
-    "required": ["steps"],
+    "required": [
+      "steps"
+    ],
     "stepNote": "Jeder Schluessel unter `step` ist Pflicht; validateContract (factory/core/contract.mjs) prueft plan.steps, statt eine eigene Liste zu fuehren.",
     "step": {
       "id": "string mit optionalem Stufen-Praefix (implement:api)",
@@ -101,102 +141,171 @@
     "done"
   ],
   "required": {
-    "role": { "type": "string", "minLength": 1 },
-    "status": { "type": "string", "enumFrom": "allowedStatus" },
-    "summary": { "type": "string", "minLength": 1 },
-    "evidence": { "type": "array", "minItems": 0 },
+    "role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enumFrom": "allowedStatus"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 0
+    },
     "board": {
       "type": "object",
-      "required": ["state", "summary", "openTasks", "knownIssues", "checked", "handoff"]
+      "required": [
+        "state",
+        "summary",
+        "openTasks",
+        "knownIssues",
+        "checked",
+        "handoff"
+      ]
     }
   },
   "requiredByRole": {
     "orchestrator": {
-      "scope": { "type": "string", "minLength": 1 },
-      "acceptance": { "type": "string", "minLength": 1 },
+      "scope": {
+        "type": "string",
+        "minLength": 1
+      },
+      "acceptance": {
+        "type": "string",
+        "minLength": 1
+      },
       "template": {
         "summary": "Mission geplant und an die Abteilung delegiert.",
         "scope": "Ziel, Grenzen und Abnahmekriterien der Mission.",
         "acceptance": "Jede Stufe hat einen delegierten Job-Baum mit Evidenz; offene Grenzen sind benannt.",
-        "evidence": ["README.md:1"],
+        "evidence": [
+          "README.md:1"
+        ],
         "board": {
           "state": "working",
           "summary": "Stufen laufen",
           "openTasks": [],
           "knownIssues": [],
-          "checked": ["orchestrator"],
+          "checked": [
+            "orchestrator"
+          ],
           "handoff": "Plan an den Abteilungsmanager."
         }
       }
     },
     "department-manager": {
-      "scope": { "type": "string", "minLength": 1 },
-      "acceptance": { "type": "string", "minLength": 1 },
+      "scope": {
+        "type": "string",
+        "minLength": 1
+      },
+      "acceptance": {
+        "type": "string",
+        "minLength": 1
+      },
       "template": {
         "summary": "Abteilung geplant und Teamleads beauftragt.",
         "scope": "Teilziel der Stufe, betroffene Dateien und Schnittstellen.",
         "acceptance": "Team-Jobs sind terminal, Tests laufen, kein offener Blocker ohne Grund.",
-        "evidence": ["README.md:1"],
+        "evidence": [
+          "README.md:1"
+        ],
         "board": {
           "state": "working",
           "summary": "Teamleads arbeiten",
           "openTasks": [],
           "knownIssues": [],
-          "checked": ["orchestrator"],
+          "checked": [
+            "orchestrator"
+          ],
           "handoff": "Pakete an die Teamleads."
         }
       }
     },
     "team-lead": {
-      "scope": { "type": "string", "minLength": 1 },
-      "acceptance": { "type": "string", "minLength": 1 },
+      "scope": {
+        "type": "string",
+        "minLength": 1
+      },
+      "acceptance": {
+        "type": "string",
+        "minLength": 1
+      },
       "template": {
         "summary": "Arbeitspaket umgesetzt und geprüft.",
         "scope": "Arbeitspaket mit Dateien, Tests und betroffenen Rollen.",
         "acceptance": "Akzeptanztest grün, Diff geprüft, Grenzen notiert.",
-        "evidence": ["README.md:1"],
+        "evidence": [
+          "README.md:1"
+        ],
         "board": {
           "state": "working",
           "summary": "Umsetzung läuft",
           "openTasks": [],
           "knownIssues": [],
-          "checked": ["orchestrator"],
+          "checked": [
+            "orchestrator"
+          ],
           "handoff": "Ergebnis an den Abteilungsmanager."
         }
       }
     },
     "thinker": {
-      "scope": { "type": "string", "minLength": 1 },
-      "acceptance": { "type": "string", "minLength": 1 },
+      "scope": {
+        "type": "string",
+        "minLength": 1
+      },
+      "acceptance": {
+        "type": "string",
+        "minLength": 1
+      },
       "template": {
         "summary": "Lösungsweg abgewogen und entschieden.",
         "scope": "Frage, Annahmen und verworfene Wege.",
         "acceptance": "Entscheidung mit Begründung, Risiko und Prüfpunkt.",
-        "evidence": ["README.md:1"],
+        "evidence": [
+          "README.md:1"
+        ],
         "board": {
           "state": "working",
           "summary": "Analyse läuft",
           "openTasks": [],
           "knownIssues": [],
-          "checked": ["orchestrator"],
+          "checked": [
+            "orchestrator"
+          ],
           "handoff": "Entscheidung an den Planer."
         }
       }
     },
     "atomizer": {
-      "scope": { "type": "string", "minLength": 1 },
-      "acceptance": { "type": "string", "minLength": 1 },
+      "scope": {
+        "type": "string",
+        "minLength": 1
+      },
+      "acceptance": {
+        "type": "string",
+        "minLength": 1
+      },
       "template": {
         "summary": "Ziel in prüfbare Arbeitspakete zerlegt.",
         "scope": "Zerlegung des Ziels in Schritte mit Abhängigkeiten.",
         "acceptance": "Jeder Schritt hat Abnahme und Abhängigkeit; ein Zyklus ist ausgeschlossen.",
-        "evidence": ["README.md:1"],
+        "evidence": [
+          "README.md:1"
+        ],
         "board": {
           "state": "working",
           "summary": "Zerlegung läuft",
           "openTasks": [],
           "knownIssues": [],
-          "checked": ["orchestrator"],
+          "checked": [
+            "orchestrator"
+          ],
           "handoff": "Schritte an den Planer."
         }
       }

@@ -9,7 +9,8 @@ import { buildReport } from '../delivery/report.mjs'
 import { applySkillProgress } from '../skills/progression.mjs'
 import { RuntimeError } from './errors.mjs'
 import { resolveProviderPool } from './providers.mjs'
-import { chooseRoute, routeHistory, routeOrder, runWithRoutes } from './routing.mjs'
+import { isReviewRole, planRoutes, routeHistory, runWithRoutes } from './routing.mjs'
+import { independenceProofFor } from '../core/review-independence.mjs'
 import { createToolRunner } from './tools.mjs'
 import { evidencePatch, verifyGateClaims } from './evidence.mjs'
 import { STAGE_ROLES } from './missions.mjs'
@@ -255,7 +256,8 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     : ''
   const messages = buildMessages({ rolePrompt: promptText, goal: job.goal, selected: promptPlan ? [] : selected, history })
   if (brief) messages[0].content += `\n\n${brief}`
-  const routes = routeOrder(pool, chooseRoute(pool, { role: job.role, history: routeHistory(store, job) }))
+  const plan = planRoutes(pool, { role: job.role, history: routeHistory(store, job) })
+  const routes = plan.routes
   const attempts = []
   ctx.attempts = attempts
   let contract = null
@@ -281,7 +283,8 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   }
   const knownRoles = Array.isArray(settings.knownRoles) ? settings.knownRoles : listRoles(resolvedRoles)
   contract = normalizeContract(contract, { role: job.role, knownRoles })
-  const check = validateContract(contract, { role: job.role, knownRoles })
+  if (isReviewRole(job.role)) contract = { ...contract, independence: independenceProofFor({ reviewer: ctx.provider, submissions: plan.independence?.submissions ?? [], pool }) }
+  const check = validateContract(contract, { role: job.role, knownRoles, actualProvider: ctx.provider?.providerId, actualModel: ctx.provider?.model })
   if (!check.ok) {
     return finish(ctx, {
       state: 'failed', exit: EXIT.contractInvalid,
