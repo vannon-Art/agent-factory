@@ -5,6 +5,7 @@ import { figureStateForRole } from './client/chat.mjs'
 import { jobEffort, jobErrorSummary, loopGuardSummary, stageJobForRole } from './client/leitstand.mjs'
 import { figureImageFor, visualStateForRoleState } from './assetMap.mjs'
 import { focusableIn, overlayKeyAction } from './client/overlay.mjs'
+import { emptyPartsFor } from './client/stage-detail-parts.mjs'
 import { StageDetailSpuren } from './StageDetailSpuren.jsx'
 import { Row, Section, StageDetailSections } from './StageDetailSections.jsx'
 import './stage-detail.css'
@@ -120,13 +121,7 @@ export function StageDetail({
   const imageLabel = STATE_LABEL[rawState] || STATE_LABEL[runtimeState] || runtimeState || 'unbekannt'
   // Fehlende Sektionen werden nicht sechsmal einzeln betaurt, sondern in einer
   // kompakten Zeile gebuendelt; vorhandene Sektionen erscheinen voll.
-  const emptyParts = []
-  if (!job) emptyParts.push('Job')
-  if (!provider) emptyParts.push('Provider')
-  if (!runEffort) emptyParts.push('Laufdauer')
-  if (!errorInfo.hasError) emptyParts.push('Fehler')
-  if (!deliverable) emptyParts.push('Lieferung')
-  if (!message) emptyParts.push('Nachricht')
+  const emptyParts = emptyPartsFor({ job, provider, runEffort, errorInfo, deliverable, message })
 
   return createPortal((
     <div

@@ -6,6 +6,7 @@ import { runWithRoutes } from '../../factory/runtime/routing.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
 import { cueSpecsFor } from '../../factory/app/client/stage-cues.mjs'
 import { applyEvent, createUiState } from '../../factory/app/client/store.mjs'
+import { validateEvent } from '../../factory/core/events.mjs'
 
 export const required = ['runtime.heartbeat.tick_per_step']
 
@@ -52,5 +53,12 @@ test('runtime.heartbeat.tick_per_step', () => {
       eq(Object.keys(after.jobs).length, 0)
       const bad = applyEvent(after, { seq: 2, type: 'job.tick', jobId: 'job-9', at: 1, payload: { seq: 0 } })
       eq(bad.lastSeq, 2)
+      // Katalog: seq 0 ist ungueltig, tokens fehlen darf; die Validation
+      // beweist die strenge Pruefung, die der Mutant aufweichen will.
+      const zero = validateEvent({ id: 'e-1', type: 'job.tick', at: 1, seq: 1, jobId: 'job-9', payload: { seq: 0 } })
+      eq(zero.ok, false)
+      ok(zero.errors.some((entry) => entry.code === 'payload_field_invalid'))
+      const good = validateEvent({ id: 'e-2', type: 'job.tick', at: 1, seq: 1, jobId: 'job-9', payload: { seq: 1, tokens: 1200 } })
+      eq(good.ok, true)
     })
 })

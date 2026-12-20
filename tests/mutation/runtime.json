@@ -199,8 +199,8 @@
     {
       "id": "runtime.turn.contract_rules_drop_write_tool",
       "file": "factory/runtime/turn.mjs",
-      "find": "  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (nur gate, genau ein Ziel: freigegebene Testdatei der Pruefliste oder freigegebenes package.json-Skript per script, z.B. test fuer npm test; liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',",
-      "replace": "  'Werkzeuge: list_files, read_file.',",
+      "find": "  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (gate und test-agent, genau ein Ziel: freigegebene Testdatei der Pruefliste oder freigegebenes package.json-Skript per script, z.B. test fuer npm test; liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',",
+      "replace": "  'Werkzeuge: list_files, read_file (nur editor); Rollen ohne Schreibrecht rufen write_file nicht auf.',",
       "scope": "runtime"
     },
     {
@@ -479,8 +479,8 @@
     {
       "id": "f2.backend.schema.version_constant",
       "file": "factory/runtime/store-schema.mjs",
-      "find": "export const STORE_SCHEMA_VERSION = 3",
-      "replace": "export const STORE_SCHEMA_VERSION = 1",
+      "find": "export const STORE_SCHEMA_VERSION = 4",
+      "replace": "export const STORE_SCHEMA_VERSION = 3",
       "scope": "runtime/store-schema.test.mjs"
     },
     {
@@ -663,7 +663,7 @@
       "file": "factory/runtime/reports.mjs",
       "find": "  if (!text && state === 'blocked') text = clean(contract.blockedReason) || 'Der Lauf kommt nicht weiter.'",
       "replace": "  if (!text && state === 'blocked') text = 'Der Lauf kommt nicht weiter.'",
-      "scope": "runtime/chat.test.mjs"
+      "scope": "runtime/reports.test.mjs"
     },
     {
       "id": "f2.backend.chat_service.role_validation_skipped",

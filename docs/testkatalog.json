@@ -7,12 +7,12 @@
     "manifests": 62,
     "mutants": 920,
     "scopes": 108,
-    "productFiles": 192,
-    "productLines": 24856,
+    "productFiles": 193,
+    "productLines": 24865,
     "toolFiles": 184,
-    "toolLines": 32317,
+    "toolLines": 32330,
     "legacyFiles": 0,
-    "reachable": 129,
+    "reachable": 130,
     "exempt": 63
   },
   "tests": [
@@ -4207,6 +4207,7 @@
         "runtime/key-failover.test.mjs",
         "runtime/provider-pool.test.mjs",
         "runtime/repair-review.test.mjs",
+        "runtime/reports.test.mjs",
         "runtime/service-workspaces.test.mjs",
         "runtime/service.test.mjs",
         "runtime/store-schema.test.mjs",
@@ -5232,6 +5233,13 @@
     },
     {
       "file": "factory/app/client/stage-cues.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/stage-detail-parts.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

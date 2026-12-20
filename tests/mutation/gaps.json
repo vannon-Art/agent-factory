@@ -24,8 +24,8 @@
     {
       "id": "gaps.managed_target_not_created",
       "file": "factory/runtime/workspaces.mjs",
-      "find": "          fs.mkdirSync(path.join(layout.targetsDir, 'workspaces', name), { recursive: true })",
-      "replace": "          void name",
+      "find": "      if (readOnly !== true) try { fs.mkdirSync(path.join(layout.targetsDir, 'workspaces', name), { recursive: true }) } catch { /* bleibt \"nicht bereit\" */ }",
+      "replace": "      if (readOnly !== true) try { fs.mkdirSync(path.join(layout.targetsDir, 'nowhere', name), { recursive: true }) } catch { /* bleibt \"nicht bereit\" */ }",
       "scope": "runtime/workspaces-managed.test.mjs"
     },
     {

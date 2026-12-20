@@ -66,8 +66,8 @@
     {
       "id": "core.events.level_accepts_zero",
       "file": "factory/core/events.mjs",
-      "find": "Number.isInteger(value) && value >= 1",
-      "replace": "Number.isFinite(value) && value >= 0",
+      "find": "    const valid = field === 'level'\n      ? Number.isInteger(value) && value >= 1",
+      "replace": "    const valid = field === 'level'\n      ? Number.isInteger(value) && value >= 0",
       "scope": "core"
     },
     {

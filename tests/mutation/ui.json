@@ -17,8 +17,8 @@
     {
       "id": "ui.store.unknown_event_counted",
       "file": "factory/app/client/store.mjs",
-      "find": "  if (type === 'progression.level_up') return updateFigureLevel(next, payload)\n  return { ...next, skipped: (next.skipped || 0) + 1 }\n}",
-      "replace": "  if (type === 'progression.level_up') return updateFigureLevel(next, payload)\n  return next\n}",
+      "find": "  return { ...next, skipped: (next.skipped || 0) + 1 }\n}",
+      "replace": "  return { ...next }\n}",
       "scope": "ui"
     },
     {

@@ -5,6 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
+import { emptyPartsFor } from '../../factory/app/client/stage-detail-parts.mjs'
 
 export const required = ['ui.layout_density.drawer_lod_and_werkstatt_clamps']
 
@@ -63,7 +64,11 @@ test('ui.layout_density.drawer_lod_and_werkstatt_clamps', () => {
   includes(detail, 'data-testid="stage-detail-empty-line"')
   includes(detail, '<Row label="Ziel" value={job.goal} clamp />')
   includes(detail, '<details className="detail-more">')
-  includes(detail, "emptyParts.push('Provider')")
+  includes(detail, "emptyPartsFor({ job, provider, runEffort, errorInfo, deliverable, message })")
+  const parts = emptyPartsFor
+  eq(parts({}), ['Job', 'Provider', 'Laufdauer', 'Fehler', 'Lieferung', 'Nachricht'])
+  eq(parts({ job: { id: 'j' }, provider: {}, runEffort: {}, errorInfo: { hasError: true }, deliverable: {}, message: {} }), [])
+  eq(parts({ job: { id: 'j' }, errorInfo: { hasError: false } }), ['Provider', 'Laufdauer', 'Fehler', 'Lieferung', 'Nachricht'])
   includes(detail, 'StageDetailSections provider={provider}')
   const sections = read('factory/app/StageDetailSections.jsx')
   notOk(sections.includes('Keine Provider-Daten'), 'keine leeren Sektionszeilen mehr')
