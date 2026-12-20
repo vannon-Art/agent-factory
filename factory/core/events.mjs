@@ -11,6 +11,7 @@ const SPECS = Object.freeze({
   'job.blocked': { job: true, fields: ['state'] },
   'job.completed': { job: true, fields: ['state'] },
   'job.failed': { job: true, fields: ['state'] },
+  'job.tick': { job: true, fields: ['seq'] },
   'skill.learned': { job: false, fields: ['skillId', 'role'] },
   'skill.upgraded': { job: false, fields: ['skillId', 'role'] },
   'skill.activated': { job: false, fields: ['skillId', 'role'] },
@@ -52,6 +53,8 @@ function checkPayload(type, payload, errors) {
     }
     const valid = field === 'level'
       ? Number.isInteger(value) && value >= 1
+      : type === 'job.tick' && field === 'seq'
+        ? Number.isInteger(value) && value >= 1
       : type === 'thread.message' && field === 'status'
         ? value === 'ok' || value === 'error'
         : isText(value)

@@ -111,6 +111,34 @@
       "find": "data-testid=\"lage-bar\"",
       "replace": "data-testid=\"lage-leiste\"",
       "scope": "ui/lage.test.mjs"
+    },
+    {
+      "id": "stage.active_count_zero",
+      "file": "factory/app/client/stage-states.mjs",
+      "find": "  return STAGE_STATE_CHIPS\n    .map((chip) => ({ ...chip, count: counts.get(chip.id) || 0 }))\n    .filter((chip) => chip.count > 0)",
+      "replace": "  return STAGE_STATE_CHIPS.map((chip) => ({ ...chip, count: counts.get(chip.id) || 0 }))",
+      "scope": "ui/stage-states.test.mjs"
+    },
+    {
+      "id": "stage.node_visual_idle_default",
+      "file": "factory/app/client/stage-states.mjs",
+      "find": "export function nodeVisualState(node, jobs = []) {\n  if (!isRecord(node)) return 'idle'\n  if (clean(node.type) === 'role') return roleVisualState(jobs, node.role)",
+      "replace": "export function nodeVisualState(node, jobs = []) {\n  if (!isRecord(node)) return ''\n  if (clean(node.type) === 'role') return roleVisualState(jobs, node.role)",
+      "scope": "ui/stage-states.test.mjs"
+    },
+    {
+      "id": "stage.filter_empty_fails_all",
+      "file": "factory/app/client/stage-states.mjs",
+      "find": "const wanted = clean(stateFilter).toLowerCase()\n  if (!wanted || wanted === 'all') return true",
+      "replace": "const wanted = clean(stateFilter).toLowerCase()\n  if (!wanted || wanted === 'all') return false",
+      "scope": "ui/stage-states.test.mjs"
+    },
+    {
+      "id": "stage.chip_component_no_testid",
+      "file": "factory/app/StageStateChips.jsx",
+      "find": "data-testid=\"stage-state-chips\"",
+      "replace": "data-testid=\"stage-state-x\"",
+      "scope": "ui/stage-states.test.mjs"
     }
   ]
 }

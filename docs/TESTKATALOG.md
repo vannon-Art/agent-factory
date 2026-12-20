@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 137
-- Faelle: 1203
-- Pflichtfaelle: 1179
+- Testdateien: 139
+- Faelle: 1205
+- Pflichtfaelle: 1181
 - Mutationsmanifeste: 62
-- Mutanten: 909
-- Mutations-Scopes: 106
-- Produktdateien: 190 (erreichbar: 128, ausgenommen: 62)
-- Produktzeilen: 24715; Werkzeug-/Testdateien: 183 mit 32341 Zeilen; Legacy-Ausnahmen: 0
+- Mutanten: 918
+- Mutations-Scopes: 108
+- Produktdateien: 192 (erreichbar: 129, ausgenommen: 63)
+- Produktzeilen: 24843; Werkzeug-/Testdateien: 185 mit 32495 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -80,6 +80,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/evolution-store.test.mjs | hard | 13 | 13 |
 | runtime/evolution.test.mjs | fast | 12 | 12 |
 | runtime/execution-gate.test.mjs | fast | 8 | 8 |
+| runtime/heartbeat.test.mjs | fast | 1 | 1 |
 | runtime/hub.test.mjs | fast | 6 | 6 |
 | runtime/key-failover.test.mjs | fast | 7 | 7 |
 | runtime/key-pool.test.mjs | fast | 8 | 8 |
@@ -149,6 +150,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/stage-detail.test.mjs | fast | 5 | 5 |
 | ui/stage-idle.test.mjs | fast | 9 | 9 |
 | ui/stage-motion.test.mjs | fast | 14 | 14 |
+| ui/stage-states.test.mjs | fast | 1 | 1 |
 | ui/store.test.mjs | fast | 20 | 20 |
 | ui/stream-events.test.mjs | fast | 8 | 8 |
 | ui/throughput.test.mjs | fast | 1 | 1 |
@@ -166,7 +168,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | delivery.json | 15 | delivery | factory/delivery/apply.mjs, factory/delivery/deliverable.mjs, factory/delivery/fs-apply.mjs, factory/delivery/report.mjs, factory/delivery/udiff.mjs |
 | devtools.json | 16 | devtools, devtools/mutation-gate.test.mjs | devtools/gates/commit-gate.mjs, devtools/gates/message-gate.mjs, devtools/gates/mutation-gate.mjs, devtools/gates/mutation-scope.mjs, devtools/gates/mutation-shard.mjs |
 | effort.json | 19 | api/effort.test.mjs, runtime/effort.test.mjs | factory/api/effort.mjs, factory/api/routes.mjs, factory/runtime/effort.mjs, factory/runtime/loop-guard.mjs, factory/runtime/run-control.mjs, factory/runtime/service.mjs |
-| events.json | 5 | events | factory/events/log.mjs |
+| events.json | 7 | events, runtime/heartbeat.test.mjs | factory/core/events.mjs, factory/events/log.mjs |
 | evidence-whitelist.json | 2 | runtime/evidence.test.mjs | factory/runtime/evidence.mjs |
 | evolution-dedupe.json | 9 | evolution/dedupe.test.mjs | factory/evolution/duplicates.mjs, factory/evolution/routine.mjs, factory/runtime/evolution-delete.mjs |
 | evolution-history.json | 4 | evolution/history.test.mjs | factory/evolution/history.mjs |
@@ -179,7 +181,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
 | keys.json | 28 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
-| layout.json | 16 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/throughput.test.mjs | factory/app/LageBar.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
+| layout.json | 20 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/stage-states.test.mjs, ui/throughput.test.mjs | factory/app/LageBar.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/StageStateChips.jsx, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/stage-states.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 6 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
 | migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
@@ -189,7 +191,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | provider-models.json | 8 | runtime/provider-models.test.mjs | factory/providers/index.json |
 | repair-loop.json | 16 | runtime/delegation-hardening.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-chat.test.mjs, runtime/repair-loop.test.mjs, runtime/repair-review.test.mjs | factory/runtime/chat-service.mjs, factory/runtime/orchestrator.mjs, factory/runtime/repair-plan.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | runner.json | 7 | meta | tests/helpers/runner-options.mjs, tests/helpers/runner-pool.mjs, tests/run.mjs |
-| runtime.json | 113 | api/apply-target.test.mjs, runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat.test.mjs, runtime/contract-snapshots.test.mjs, runtime/delegation-scope.test.mjs, runtime/key-failover.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-review.test.mjs, runtime/service-workspaces.test.mjs, runtime/service.test.mjs, runtime/store-schema.test.mjs, runtime/store.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/contract-extract.mjs, factory/runtime/contract-snapshots.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/orchestrator.mjs, factory/runtime/providers.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
+| runtime.json | 116 | api/apply-target.test.mjs, runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat.test.mjs, runtime/contract-snapshots.test.mjs, runtime/delegation-scope.test.mjs, runtime/heartbeat.test.mjs, runtime/key-failover.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-review.test.mjs, runtime/service-workspaces.test.mjs, runtime/service.test.mjs, runtime/store-schema.test.mjs, runtime/store.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/contract-extract.mjs, factory/runtime/contract-snapshots.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/orchestrator.mjs, factory/runtime/providers.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
 | skills.json | 24 | skills, skills/progression.test.mjs | factory/skill/adversarial-review.md, factory/skill/output-contract.md, factory/skill/unified-diff.md, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/model.mjs, factory/skills/progression.mjs, factory/skills/run.mjs, factory/skills/select.mjs |
 | test-catalog.json | 3 | devtools/test-catalog.test.mjs | devtools/catalog/build-catalog.mjs, devtools/catalog/render.mjs |
 | testline.json | 42 | devtools/affected-tests.test.mjs, devtools/failure-index.test.mjs, devtools/gates.test.mjs, devtools/test-cache.test.mjs, devtools/test-catalog.test.mjs | .github/workflows/ci.yml, devtools/catalog/catalog-gate.mjs, devtools/gates/error-index.mjs, devtools/gates/failure-format.mjs, devtools/tools/affected-tests.mjs, devtools/tools/merge-test-cache.mjs, package.json, tests/helpers/test-cache.mjs, tests/run.mjs |
@@ -257,6 +259,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/StageGraph.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageIdleStory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageNodes.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageStateChips.jsx | UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/stage-states.test.mjs. | ui |
 | factory/app/StageSubpanels.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageTooltip.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/TopBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
@@ -277,7 +280,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/lage.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser, Zusicherungen in tests/ui/lage.test.mjs. | ui |
 | factory/app/main.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/mobile.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
-| factory/app/stage-deck.css | Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser. | ui |
+| factory/app/stage-deck.css | Stylesheet-Ergaenzung fuer Zustands-Chips; visuelle Zuordnung ueber CSS-Klassen-Nachweise im Test. | ui |
 | factory/app/stage-detail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-graph-motion.css | Stylesheet fuer Graph-Zoom und Ebenen-Eingangsanimation; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-graph.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

@@ -158,7 +158,7 @@
       "owner": "ui"
     },
     "factory/app/stage-deck.css": {
-      "reason": "Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser.",
+      "reason": "Stylesheet-Ergaenzung fuer Zustands-Chips; visuelle Zuordnung ueber CSS-Klassen-Nachweise im Test.",
       "owner": "ui"
     },
     "factory/app/stage-detail.css": {
@@ -247,6 +247,10 @@
     },
     "factory/app/lage.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser, Zusicherungen in tests/ui/lage.test.mjs.",
+      "owner": "ui"
+    },
+    "factory/app/StageStateChips.jsx": {
+      "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/stage-states.test.mjs.",
       "owner": "ui"
     }
   }

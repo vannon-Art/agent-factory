@@ -78,7 +78,7 @@ function isRetryableProviderError(error) {
   return error.status === 404 || error.status === 429 || error.status >= 500
 }
 
-async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx = null }) {
+async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx = null, jobId = '', eventLog = null }) {
   const working = messages.slice()
   for (let step = 0; step < maxSteps; step += 1) {
     if (ctx) ctx.steps = (ctx.steps || 0) + 1
@@ -91,6 +91,11 @@ async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, t
       maxTokens: route.provider.maxTokens,
       timeoutMs,
     })
+    // Herdzeichen: jede Runde sendet ein Event, damit SSE pulsiert und die
+    // Buehne zeigt, dass der Job lebt – selbst wenn das Modell lange braucht.
+    if (eventLog && typeof eventLog.append === 'function') {
+      eventLog.append({ type: 'job.tick', jobId, payload: { seq: ctx.steps, tokens: ctx.usage?.total || 0 } })
+    }
     if (ctx && reply.usage) {
       ctx.usage = {
         prompt: (ctx.usage?.prompt || 0) + (reply.usage.promptTokens || 0),
@@ -139,7 +144,7 @@ export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, ti
         const candidate = candidates[0]
         ctx.provider = providerMeta(route, candidate)
         try {
-          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx })
+          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx, jobId, eventLog })
         } catch (error) {
           ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
           if (!isRetryableProviderError(error)) { throw error }
@@ -159,7 +164,7 @@ export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, ti
         const candidate = { apiKey: lease.apiKey, keyName: lease.keyName }
         ctx.provider = providerMeta(route, candidate)
         try {
-          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx })
+          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx, jobId, eventLog })
         } catch (error) {
           ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
           if (!isRetryableProviderError(error)) { throw error }
@@ -175,7 +180,7 @@ export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, ti
       const candidate = candidates[keyIndex]
       ctx.provider = providerMeta(route, candidate)
       try {
-        return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx })
+        return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx, jobId, eventLog })
       } catch (error) {
         ctx.attempts.push({
           keyName: keyLabel(candidate),

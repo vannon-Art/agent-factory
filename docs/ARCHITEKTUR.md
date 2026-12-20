@@ -6,7 +6,7 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
 
 ```
                   ┌──────────────────── Fundament (factory/core) ────────────────────┐
-                  │ status + contract + events (21 Typen) + paths + keys + config    │
+                  │ status + contract + events (22 Typen) + paths + keys + config    │
                   │ factory-home (.factory/ Layout, FACTORY_HOME, Legacy-Kopie)     │
                   └───────┬───────────────────────┬──────────────────────┬───────────┘
                           │                       │                      │
@@ -91,7 +91,7 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
 - `udiff.mjs` (reiner Unified Diff, lehnt Binärinhalt/unsichere Pfade ab), `apply.mjs` (strikte In-Memory-Anwendung), `report.mjs` (Bericht aus Vertrag + Dateien), `deliverable.mjs` (`{id, createdAt, status, patch, report, files}`, `complete` nur mit Patch und bestandenem Test), `fs-apply.mjs` (Pfadschutz, Vorabberechnung, Rollback bei Schreibfehler). Ziel immer das getrennte Apply-Ziel.
 
 ### API, Auth und Ereignisse — `factory/api/`, `factory/events/`
-- `events/log.mjs`: JSONL-Event-Log je Workspace, monotone Sequenz, Validierung gegen `core/events.mjs` (21 Typen), Abo für SSE; kaputte/doppelte/nicht-monotone Zeilen werfen beim Laden.
+- `events/log.mjs`: JSONL-Event-Log je Workspace, monotone Sequenz, Validierung gegen `core/events.mjs` (22 Typen), Abo für SSE; kaputte/doppelte/nicht-monotone Zeilen werfen beim Laden. `job.tick` (Herzschlag je Werkzeugschleifen-Runde) hält SSE und Bühnen-Cues lebendig.
 - `auth.mjs`: Loopback ohne Token frei; mit `FACTORY_AUTH_TOKEN` oder exponiertem Host gilt die Wand für alle `/api`-Routen außer `GET /api/health`; Bearer oder `x-factory-token`, `timingSafeEqual`, Query-Token abgelehnt; exponierter Host ohne Token startet nicht.
 - `routes.mjs` u. a.: Health, Workspaces (inkl. `POST /api/workspaces/:id/open`), Snapshot, Jobs, Missionen, Threads, Deliverables/Apply, Skills, Agents, Events/SSE, Graph, Contracts, Evolution, Hub, statische UI aus `factory/ui-dist`. Fehlerform `{error, code}`, Body-Limit 1 MiB.
 - `api/github.mjs`: Git und GitHub je Workspace — `gitStatus` (Branch, Remote, `git status --porcelain`, `gh --version`, `gh auth status`), `parseRemoteUrl`/`parseGhAuthStatus`, `branchNameError`/`commitMessageError`, `startGithubConnect` (spawnt `gh auth login --web` detached, OAuth macht gh) und `runBranchPipeline` (Preflight Repo/Remote/Auth, Branch anlegen/wechseln, committen, pushen; feste Argumentlisten, `shell: false`, Stopp beim ersten roten Schritt).

@@ -104,6 +104,16 @@ export function cueSpecsFor(event) {
     return [packet('job_deliverable', 'to', `deliverable:${id}`, applied ? 'angewendet' : 'Beute', applied ? 'good' : 'loot')]
   }
   if (type === 'progression.level_up' && clean(payload.role)) return [pulse(`role:${clean(payload.role)}`, 'level', { dur: 1400 })]
+
+  if (type === 'job.tick' && jobId) {
+    const seq = Number.isInteger(payload.seq) ? payload.seq : 0
+    const tks = Number.isInteger(payload.tokens) && payload.tokens > 0
+      ? (payload.tokens >= 1000 ? `${Math.round(payload.tokens / 100) / 10}k` : String(payload.tokens))
+      : ''
+    const label = tks ? `${seq}·${tks}` : (seq > 0 ? String(seq) : null)
+    if (!label) return []
+    return [packet('job_role', 'from', job, label, 'info', { limit: 3 })]
+  }
   if ((type === 'skill.learned' || type === 'skill.upgraded') && clean(payload.role)) {
     return [pulse(`role:${clean(payload.role)}`, 'skill', { dur: 1300 })]
   }

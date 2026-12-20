@@ -34,6 +34,20 @@
       "find": "return max === null ? result.slice() : result.slice(0, max)",
       "replace": "return result.slice()",
       "scope": "events"
+    },
+    {
+      "id": "events.job.tick_spec_missing",
+      "file": "factory/core/events.mjs",
+      "find": "'job.tick': { job: true, fields: ['seq'] },",
+      "replace": "'job.tock': { job: true, fields: ['seq'] },",
+      "scope": "runtime/heartbeat.test.mjs"
+    },
+    {
+      "id": "events.job.tick_seq_zero_ok",
+      "file": "factory/core/events.mjs",
+      "find": ": type === 'job.tick' && field === 'seq'\n        ? Number.isInteger(value) && value >= 1",
+      "replace": ": type === 'job.tick' && field === 'seq'\n        ? Number.isInteger(value) && value >= 0",
+      "scope": "runtime/heartbeat.test.mjs"
     }
   ]
 }

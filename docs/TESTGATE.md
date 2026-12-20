@@ -3,11 +3,11 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 137 (fast: 117, hard: 20)
-- Faelle: 1203, Pflichtfaelle: 1179
-- Mutation: 62 Manifeste, 909 Mutanten, 106 Scopes
-- Produktdateien: 190, erreichbar: 128, begruendet ausgenommen: 62
-- Umfang: 190 Produktdateien mit 24715 Zeilen; 183 Werkzeug-/Testdateien mit 32341 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 139 (fast: 119, hard: 20)
+- Faelle: 1205, Pflichtfaelle: 1181
+- Mutation: 62 Manifeste, 918 Mutanten, 108 Scopes
+- Produktdateien: 192, erreichbar: 129, begruendet ausgenommen: 63
+- Umfang: 192 Produktdateien mit 24843 Zeilen; 185 Werkzeug-/Testdateien mit 32495 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 

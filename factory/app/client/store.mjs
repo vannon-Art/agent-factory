@@ -266,6 +266,9 @@ export function applyEvent(state, event) {
   }
   if (type === 'skill.learned' || type === 'skill.upgraded') return updateFigureSkill(next, payload)
   if (type === 'progression.level_up') return updateFigureLevel(next, payload)
+  // job.tick ist ein Herdzeichen: aktualisiert den Zustand nicht, sondern
+  // setzt nur lastSeq fort, damit der Client neu rendert und die Buehne pulsiert.
+  if (type === 'job.tick') return next
   return { ...next, skipped: (next.skipped || 0) + 1 }
 }
 

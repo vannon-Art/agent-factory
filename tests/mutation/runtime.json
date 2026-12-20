@@ -790,6 +790,27 @@
       "find": "    if (crossMission || crossThread) requested = ''",
       "replace": "    if (false) requested = ''",
       "scope": "runtime/contract-snapshots.test.mjs"
+    },
+    {
+      "id": "runtime.heartbeat_silent_loop",
+      "file": "factory/runtime/routing.mjs",
+      "find": "    if (eventLog && typeof eventLog.append === 'function') {\n      eventLog.append({ type: 'job.tick', jobId, payload: { seq: ctx.steps, tokens: ctx.usage?.total || 0 } })\n    }",
+      "replace": "    if (false && typeof eventLog.append === 'function') {\n      eventLog.append({ type: 'job.tick', jobId, payload: { seq: ctx.steps, tokens: ctx.usage?.total || 0 } })\n    }",
+      "scope": "runtime/heartbeat.test.mjs"
+    },
+    {
+      "id": "runtime.heartbeat_jobless",
+      "file": "factory/runtime/routing.mjs",
+      "find": "eventLog.append({ type: 'job.tick', jobId, payload: { seq: ctx.steps, tokens: ctx.usage?.total || 0 } })",
+      "replace": "eventLog.append({ type: 'job.tick', jobId: '', payload: { seq: ctx.steps, tokens: ctx.usage?.total || 0 } })",
+      "scope": "runtime/heartbeat.test.mjs"
+    },
+    {
+      "id": "runtime.heartbeat_no_seq",
+      "file": "factory/runtime/routing.mjs",
+      "find": "payload: { seq: ctx.steps, tokens: ctx.usage?.total || 0 }",
+      "replace": "payload: { tokens: ctx.usage?.total || 0 }",
+      "scope": "runtime/heartbeat.test.mjs"
     }
   ]
 }
