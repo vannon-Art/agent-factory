@@ -59,7 +59,9 @@ Leerzeichen und Zeilenumbrueche in Textwerten kosten nur Kontext.
   bleibt die Wahrheit fuer die nachfolgenden Rollen.
 - Bei Dateiaenderungen: `tests` als Liste `{name, status, evidence}` mit Status
   `passed`, `failed` oder `not_run`, und `changeReasons` als Objekt
-  `{ "<pfad>": "<begruendung>" }` fuer jede geaenderte Datei.
+  `{ "<pfad>": "<begruendung>" }` fuer jede geaenderte Datei. Ohne mindestens
+  einen bestandenen Test setzt die Runtime den Job auf `partial` (Exit 96),
+  reduziert die XP und haelt die Mission an.
 - Ein ungueltiger Vertrag ist Exit 95; die Runtime setzt offene oder
   vertragsgescheiterte Laeufe bis zum Generations-Cap des Aufwandsprofils fort
   (Werte in `factory/runtime/effort.mjs`, Bestand im erzeugten Marker).

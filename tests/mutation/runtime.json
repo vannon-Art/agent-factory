@@ -106,6 +106,20 @@
       "scope": "runtime"
     },
     {
+      "id": "runtime.turn.complete_without_test_kept",
+      "file": "factory/runtime/turn.mjs",
+      "find": "      if (unproven) effectiveStatus = 'partial'",
+      "replace": "      if (false && unproven) effectiveStatus = 'partial'",
+      "scope": "runtime/contract-truth.test.mjs"
+    },
+    {
+      "id": "runtime.turn.contradicted_claim_counts_as_passed",
+      "file": "factory/runtime/turn.mjs",
+      "find": "      const invalidTests = new Set(skillFindings.filter((entry) =>",
+      "replace": "      const invalidTests = new Set([].filter((entry) =>",
+      "scope": "runtime/contract-truth.test.mjs"
+    },
+    {
       "id": "runtime.turn.findings_never_downgrade",
       "file": "factory/runtime/turn.mjs",
       "find": "  const effectiveStatus = contract.status === 'complete' && skillFindings.length > 0",

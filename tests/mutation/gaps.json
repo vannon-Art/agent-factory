@@ -22,6 +22,41 @@
       "scope": "runtime/evidence.test.mjs"
     },
     {
+      "id": "gaps.test_agent_claims_skipped",
+      "file": "factory/runtime/evidence.mjs",
+      "find": "  if (!CHECK_ROLES.includes(String(role ?? ''))) return []",
+      "replace": "  if (String(role ?? '') !== 'gate') return []",
+      "scope": "runtime/contract-truth.test.mjs"
+    },
+    {
+      "id": "gaps.test_agent_prompt_loses_check",
+      "file": "factory/roles/test-agent.txt",
+      "find": "oder das npm-Testskript (run_check mit",
+      "replace": "oder das Testskript (run_check mit",
+      "scope": "runtime/roles.test.mjs"
+    },
+    {
+      "id": "gaps.orchestrator_whitelist_drops_skeleton",
+      "file": "factory/runtime/orchestrator.mjs",
+      "find": "import { DEFAULT_CHECK_WHITELIST } from './evidence.mjs'",
+      "replace": "const DEFAULT_CHECK_WHITELIST = ['tests/cli-test.mjs', 'tests/mcp-smoke.mjs', 'tests/mcp-http-test.mjs']",
+      "scope": "runtime/orchestrator.test.mjs"
+    },
+    {
+      "id": "gaps.orchestrator_prompt_denies_test_agent",
+      "file": "factory/roles/orchestrator.txt",
+      "find": "gate und test-agent duerfen freigegebene Testdateien",
+      "replace": "nur gate darf freigegebene Testdateien",
+      "scope": "runtime/delegation-hardening.test.mjs"
+    },
+    {
+      "id": "gaps.editor_prompt_understates_partial",
+      "file": "factory/roles/editor.txt",
+      "find": "die XP und haelt die Mission an.",
+      "replace": "die Lieferung bleibt partial.",
+      "scope": "runtime/roles.test.mjs"
+    },
+    {
       "id": "gaps.managed_target_not_created",
       "file": "factory/runtime/workspaces.mjs",
       "find": "      if (readOnly !== true) try { fs.mkdirSync(path.join(layout.targetsDir, 'workspaces', name), { recursive: true }) } catch { /* bleibt \"nicht bereit\" */ }",

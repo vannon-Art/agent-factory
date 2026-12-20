@@ -4,6 +4,7 @@
 // plant die Delegation und haertet sie deterministisch (Kontextsammler fuer den
 // Editor, Bereichswache fuer Teamleads, Contract-Snapshot vor jeder Pruefung).
 import { listContractSnapshots } from './contract-snapshots.mjs'
+import { DEFAULT_CHECK_WHITELIST } from './evidence.mjs'
 
 export const DELEGATION_LIMIT = 8
 export const CONTEXT_ROLES = Object.freeze([
@@ -12,9 +13,10 @@ export const CONTEXT_ROLES = Object.freeze([
 export const WATCH_ROLES = Object.freeze(['crosscheck', 'evil-twin', 'red-team', 'gate', 'test-agent'])
 export const REVIEW_REF_ROLES = Object.freeze(['crosscheck', 'evil-twin', 'red-team', 'gate', 'test-agent'])
 
-// Testbelege kann nur die Gate-Rolle erzeugen; solche Auftraege bekommen
+// Testbelege erzeugen gate und test-agent; solche Auftraege bekommen
 // deterministisch eine gate-Delegation, auch wenn das Modell editor waehlt.
-const EVIDENCE_REQUEST = /\bnpm\s+test\b|testprotokoll|testprotokolle|testlauf|run_check|exit-?code|stdout|stderr|tests\/(?:cli-test|mcp-smoke|mcp-http-test)\.mjs/i
+const WHITELIST_PATTERN = DEFAULT_CHECK_WHITELIST.map((entry) => entry.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+const EVIDENCE_REQUEST = new RegExp(`\\bnpm\\s+test\\b|testprotokoll|testprotokolle|testlauf|run_check|exit-?code|stdout|stderr|${WHITELIST_PATTERN}`, 'i')
 
 const ROLE_GROUPS = Object.freeze([
   { key: 'leitung', label: 'Leitung', roles: ['orchestrator', 'department-manager', 'team-lead'] },
@@ -124,7 +126,7 @@ export function buildOrchestratorBrief({
     '### Contract-Snapshots (wiederverwendbar und anpassbar)',
     snapshotText(list),
     '### Ausfuehrungsrecht',
-    '- gate und test-agent duerfen freigegebene Testdateien (tests/cli-test.mjs, tests/mcp-smoke.mjs, tests/mcp-http-test.mjs) und das npm-Testskript (run_check mit script "test", entspricht npm test) ausfuehren; sie liefern Exit-Code, stdout und stderr.',
+    `- gate und test-agent duerfen freigegebene Testdateien (${DEFAULT_CHECK_WHITELIST.join(', ')}) und das npm-Testskript (run_check mit script "test", entspricht npm test) ausfuehren; sie liefern Exit-Code, stdout und stderr.`,
     '- editor, kontext und andere Rollen haben kein Ausfuehrungsrecht; verlange von ihnen keine Testlaeufe oder Kommandos. test-agent muss echte Protokolle liefern, keine statische Behauptung.',
   ].join('\n')
 }

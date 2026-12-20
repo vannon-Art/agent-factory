@@ -327,6 +327,13 @@ test('runtime.orchestrator.plan_evidence_gets_gate', () => {
     workspaceEmpty: true, knownRoles: ['editor', 'gate'],
   })
   eq(already.filter((entry) => entry.origin === 'auto-evidence').length, 0)
+  const skeleton = planDelegation({
+    contract: { delegation: [{ role: 'editor', goal: 'Fuehre tests/skeleton.test.mjs mit run_check aus.' }] },
+    workspaceEmpty: false, knownRoles: ['editor', 'kontext', 'gate'],
+  })
+  eq(skeleton.map((entry) => entry.role), ['kontext', 'editor', 'gate'])
+  eq(skeleton[2].origin, 'auto-evidence')
+  includes(skeleton[2].goal, 'tests/skeleton.test.mjs')
   const noRole = planDelegation({
     contract: { delegation: [{ role: 'editor', goal: 'Liefere npm-test-Protokolle.' }] },
     workspaceEmpty: true, knownRoles: ['editor'],
@@ -335,6 +342,9 @@ test('runtime.orchestrator.plan_evidence_gets_gate', () => {
   const brief = buildOrchestratorBrief({ store: { listJobs: () => [] }, job: null, workspaceFiles: [], roles: ['editor', 'gate'], snapshots: [] })
   includes(brief, '### Ausfuehrungsrecht')
   includes(brief, 'gate und test-agent duerfen')
+  for (const path of ['tests/cli-test.mjs', 'tests/mcp-smoke.mjs', 'tests/mcp-http-test.mjs', 'tests/skeleton.test.js', 'tests/skeleton.test.mjs']) {
+    includes(brief, path)
+  }
   includes(brief, 'kein Ausfuehrungsrecht')
 })
 

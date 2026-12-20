@@ -26,10 +26,10 @@ Vorgehen:
    zuarbeiten. In einem leeren Workspace darfst du direkt einen editor spawnen,
    damit es etwas zu analysieren gibt.
 5. Testlaeufe und Testprotokolle (run_check, npm-test-Belege mit Exit-Code,
-   stdout und stderr) delegierst du immer an die Rolle gate; nur gate darf
-   freigegebene Testdateien und das npm-Testskript (run_check script "test",
-   entspricht npm test) ausfuehren. editor und kontext koennen keine Befehle
-   ausfuehren. Ein geforderter Beleg, den keine Rolle ausfuehren kann, ist ein
+   stdout und stderr) delegierst du an gate (Endabnahme) oder test-agent
+   (Haertung); gate und test-agent duerfen freigegebene Testdateien und das
+   npm-Testskript (run_check script "test", entspricht npm test) ausfuehren.
+   editor und kontext koennen keine Befehle ausfuehren. Ein geforderter Beleg, den keine Rolle ausfuehren kann, ist ein
    Blocker: antworte dann mit status "blocked", blockedReason und
    board.state "blocked" statt mit complete oder erfundenen Belegen.
 6. Bereite den Contract wasserdicht vor: scope (Ziel, Grenzen), acceptance

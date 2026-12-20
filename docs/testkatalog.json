@@ -1,16 +1,16 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 145,
-    "cases": 1248,
-    "required": 1220,
+    "testFiles": 146,
+    "cases": 1253,
+    "required": 1225,
     "manifests": 62,
-    "mutants": 963,
-    "scopes": 119,
+    "mutants": 970,
+    "scopes": 122,
     "productFiles": 195,
-    "productLines": 25378,
-    "toolFiles": 192,
-    "toolLines": 33754,
+    "productLines": 25383,
+    "toolFiles": 193,
+    "toolLines": 34007,
     "legacyFiles": 0,
     "reachable": 131,
     "exempt": 64
@@ -1649,6 +1649,26 @@
       ],
       "cases": [
         "runtime.contracts.cross_mission_base_id_gets_fresh_snapshot"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/contract-truth.test.mjs",
+      "scope": "runtime/contract-truth.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.evidence.test_agent_claims_need_protocol",
+        "runtime.truth.complete_with_warnings_without_test_partial",
+        "runtime.truth.complete_without_passed_test_partial",
+        "runtime.truth.contradicted_claim_not_proof",
+        "runtime.truth.mission_halts_on_unproven_change"
+      ],
+      "cases": [
+        "runtime.evidence.test_agent_claims_need_protocol",
+        "runtime.truth.complete_with_warnings_without_test_partial",
+        "runtime.truth.complete_without_passed_test_partial",
+        "runtime.truth.contradicted_claim_not_proof",
+        "runtime.truth.mission_halts_on_unproven_change"
       ],
       "meta": null
     },
@@ -4144,18 +4164,26 @@
     },
     {
       "manifest": "gaps.json",
-      "mutants": 7,
+      "mutants": 12,
       "scopes": [
         "runtime/contract-compact.test.mjs",
+        "runtime/contract-truth.test.mjs",
+        "runtime/delegation-hardening.test.mjs",
         "runtime/evidence.test.mjs",
+        "runtime/orchestrator.test.mjs",
         "runtime/reports.test.mjs",
+        "runtime/roles.test.mjs",
         "runtime/workspaces-managed.test.mjs",
         "skills/learned-blocks.test.mjs"
       ],
       "targets": [
         "factory/evolution/blocks.mjs",
+        "factory/roles/editor.txt",
+        "factory/roles/orchestrator.txt",
+        "factory/roles/test-agent.txt",
         "factory/runtime/contract-extract.mjs",
         "factory/runtime/evidence.mjs",
+        "factory/runtime/orchestrator.mjs",
         "factory/runtime/reports.mjs",
         "factory/runtime/workspaces.mjs"
       ]
@@ -4369,7 +4397,7 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 117,
+      "mutants": 119,
       "scopes": [
         "api/apply-target.test.mjs",
         "runtime",
@@ -4378,6 +4406,7 @@
         "runtime/chat-prior.test.mjs",
         "runtime/chat.test.mjs",
         "runtime/contract-snapshots.test.mjs",
+        "runtime/contract-truth.test.mjs",
         "runtime/delegation-scope.test.mjs",
         "runtime/heartbeat.test.mjs",
         "runtime/key-failover.test.mjs",

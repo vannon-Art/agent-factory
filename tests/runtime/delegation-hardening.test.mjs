@@ -250,6 +250,7 @@ test('runtime.roles.kontext_uses_real_tools_and_json_contract', () => {
 test('runtime.roles.orchestrator_names_npm_script_and_blocked_escalation', () => {
   const orchestrator = loadRolePrompt('orchestrator', rolesDir)
   includes(orchestrator, 'npm-Testskript')
+  includes(orchestrator, 'gate und test-agent duerfen')
   includes(orchestrator, 'script "test"')
   includes(orchestrator, 'blockedReason')
   includes(orchestrator, 'status "blocked"')

@@ -214,10 +214,10 @@ function protocolMatchesName(protocol, name) {
   return aliases.some((alias) => lower.includes(alias.toLowerCase()))
 }
 
-// Laufzeit-Wahrheit fuer die Gate-Rolle: eine behauptete bestandene Pruefung
-// gilt nur, wenn das letzte echte Protokoll dazu Exit-Code 0 hat.
+// Laufzeit-Wahrheit fuer Pruefrollen (gate und test-agent): eine behauptete
+// bestandene Pruefung gilt nur, wenn das letzte echte Protokoll dazu Exit-Code 0 hat.
 export function verifyGateClaims({ role, contract, protocols = [] } = {}) {
-  if (String(role ?? '') !== 'gate') return []
+  if (!CHECK_ROLES.includes(String(role ?? ''))) return []
   const tests = Array.isArray(contract?.tests) ? contract.tests : []
   const findings = []
   for (const [index, entry] of tests.entries()) {
@@ -226,7 +226,7 @@ export function verifyGateClaims({ role, contract, protocols = [] } = {}) {
     const matching = protocols.filter((protocol) => name && protocolMatchesName(protocol, name))
     if (matching.length === 0) {
       findings.push({
-        skill: 'runtime-evidence', validator: 'protocol', code: 'test_without_protocol',
+        skill: 'runtime-evidence', validator: 'protocol', code: 'test_without_protocol', testName: name,
         detail: `tests[${index}] ${name || '(ohne Namen)'} behauptet passed ohne echtes Protokoll.`,
       })
       continue
@@ -234,7 +234,7 @@ export function verifyGateClaims({ role, contract, protocols = [] } = {}) {
     const last = matching[matching.length - 1]
     if (last.ok !== true) {
       findings.push({
-        skill: 'runtime-evidence', validator: 'protocol', code: 'protocol_contradicts_claim',
+        skill: 'runtime-evidence', validator: 'protocol', code: 'protocol_contradicts_claim', testName: name,
         detail: `tests[${index}] ${name}: Protokoll Exit-Code ${last.exitCode} widerspricht passed.`,
       })
     }

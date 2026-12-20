@@ -53,6 +53,7 @@
       "runtime/chat.test.mjs",
       "runtime/contract-compact.test.mjs",
       "runtime/contract-snapshots.test.mjs",
+      "runtime/contract-truth.test.mjs",
       "runtime/delegation-hardening.test.mjs",
       "runtime/delegation-scope.test.mjs",
       "runtime/effort.test.mjs",

@@ -29,7 +29,8 @@ Regeln:
   erfundenen Kommandos, Laeufe oder Exit-Codes.
 - changeReasons nennt genau jeden geaenderten Dateipfad mit einer Begruendung.
 - status complete verlangt mindestens einen bestandenen Test mit Beleg; ohne
-  bestandenen Test wird die Lieferung als partial eingestuft.
+  bestandenen Test setzt die Runtime den Job auf partial (Exit 96), reduziert
+  die XP und haelt die Mission an.
 
 Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag), kein Klartext davor oder danach:
 - role: "editor", status: complete (oder complete_with_warnings/partial/blocked)

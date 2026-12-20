@@ -158,7 +158,7 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   const { store, job, eventLog, skillEngine, now } = ctx
   const skillResult = skillEngine.run(selected, contract)
   const skillFindings = [...(Array.isArray(skillResult.findings) ? skillResult.findings : []), ...verifyGateClaims({ role: job.role, contract, protocols: ctx.tools?.protocols ?? [] })]
-  const effectiveStatus = contract.status === 'complete' && skillFindings.length > 0
+  let effectiveStatus = contract.status === 'complete' && skillFindings.length > 0
     ? 'complete_with_warnings'
     : contract.status
   const resultTree = workspace.readTree()
@@ -167,7 +167,10 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
   if (files.length > 0) {
     try {
       const report = buildReport(contract, files)
-      const hasPassed = report.tests.some((entry) => entry && entry.status === 'passed')
+      const invalidTests = new Set(skillFindings.filter((entry) => entry?.code === 'test_without_protocol' || entry?.code === 'protocol_contradicts_claim').map((entry) => String(entry?.testName ?? '').trim()).filter(Boolean))
+      const hasPassed = report.tests.some((entry) => entry && entry.status === 'passed' && !invalidTests.has(entry.name))
+      const unproven = !hasPassed && (effectiveStatus === 'complete' || effectiveStatus === 'complete_with_warnings')
+      if (unproven) effectiveStatus = 'partial'
       const deliveryStatus = effectiveStatus === 'complete' && hasPassed
         ? 'complete'
         : effectiveStatus === 'blocked' ? 'blocked' : 'partial'
