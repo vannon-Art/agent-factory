@@ -1,5 +1,4 @@
 import { WorkspaceSelect } from './WorkspaceSelect.jsx'
-import { WorkspaceManager } from './WorkspaceManager.jsx'
 import { eventTime } from './client/leitstand.mjs'
 
 // Leitstand-Kopf: Marke, vier Kern-KPIs aus dem Snapshot und die bestehende
@@ -24,7 +23,6 @@ export function TopBar({
   workspaces = [],
   workspaceId = 'default',
   onWorkspaceChange,
-  workspaceAdmin = null,
   busy = false,
   showWork = false,
   onToggleWork,
@@ -58,7 +56,6 @@ export function TopBar({
           onChange={onWorkspaceChange}
           busy={Boolean(busy)}
         />
-        <WorkspaceManager admin={workspaceAdmin} />
         <span className={`live-dot ${connected ? 'is-live' : 'is-offline'}`} aria-hidden="true" />
         <span>{connected ? 'Strom verbunden' : 'Strom getrennt'}</span>
         <span className={`last-event${stamp ? '' : ' is-quiet'}`} title="Zeitpunkt des letzten echten Ereignisses">

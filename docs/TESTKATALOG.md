@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 123
-- Faelle: 1168
-- Pflichtfaelle: 1144
+- Testdateien: 125
+- Faelle: 1176
+- Pflichtfaelle: 1152
 - Mutationsmanifeste: 58
-- Mutanten: 871
-- Mutations-Scopes: 93
-- Produktdateien: 169 (erreichbar: 117, ausgenommen: 52)
-- Produktzeilen: 22933; Werkzeug-/Testdateien: 169 mit 31019 Zeilen; Legacy-Ausnahmen: 0
+- Mutanten: 875
+- Mutations-Scopes: 95
+- Produktdateien: 170 (erreichbar: 118, ausgenommen: 52)
+- Produktzeilen: 23032; Werkzeug-/Testdateien: 171 mit 31237 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -24,6 +24,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/contracts.test.mjs | fast | 3 | 3 |
 | api/effort.test.mjs | fast | 5 | 5 |
 | api/evolution.test.mjs | fast | 7 | 7 |
+| api/explorer.test.mjs | fast | 3 | 3 |
 | api/graph.test.mjs | fast | 5 | 5 |
 | api/hub.test.mjs | fast | 4 | 4 |
 | api/integration.test.mjs | hard | 7 | 7 |
@@ -32,6 +33,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/sse.test.mjs | fast | 7 | 7 |
 | api/threads-hardening.test.mjs | hard | 7 | 7 |
 | api/threads.test.mjs | hard | 6 | 6 |
+| api/workspace-open.test.mjs | fast | 5 | 5 |
 | api/workspaces-managed.test.mjs | hard | 5 | 5 |
 | api/workspaces.test.mjs | hard | 9 | 9 |
 | cli/mission.test.mjs | hard | 9 | 9 |
@@ -198,7 +200,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-threads.json | 60 | ui, ui/api.test.mjs, ui/chat.test.mjs, ui/leitstand.test.mjs | factory/app/client/api.mjs, factory/app/client/chat.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs, factory/app/client/threads.mjs |
 | ui-trace-polish.json | 11 | ui/trace-polish.test.mjs | factory/app/client/trace.mjs |
 | ui.json | 18 | ui | factory/app/client/api.mjs, factory/app/client/sse.mjs, factory/app/client/store.mjs |
-| workspaces-api.json | 7 | api/workspaces.test.mjs | factory/api/routes.mjs, factory/api/workspaces.mjs |
+| workspaces-api.json | 11 | api/explorer.test.mjs, api/workspace-open.test.mjs, api/workspaces.test.mjs | factory/api/explorer.mjs, factory/api/routes.mjs, factory/api/workspaces.mjs |
 | workspaces-managed.json | 9 | api/workspaces-managed.test.mjs, core/factory-home.test.mjs, runtime/workspaces-managed.test.mjs | factory/api/workspaces.mjs, factory/core/factory-home.mjs, factory/runtime/store-router.mjs, factory/runtime/workspaces.mjs |
 | workspaces-runtime.json | 13 | runtime/workspaces-hardening.test.mjs, runtime/workspaces.test.mjs | factory/runtime/store-router.mjs, factory/runtime/workspaces.mjs |
 | workspaces-service.json | 11 | runtime/service-workspaces.test.mjs | factory/runtime/service-apply.mjs, factory/runtime/service-workspaces.mjs, factory/runtime/service.mjs |
@@ -237,8 +239,8 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/StageSubpanels.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageTooltip.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/TopBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
-| factory/app/WorkspaceManager.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/WorkspaceSelect.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/WorkspacesView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/chat.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/client/use-workspace-admin.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |

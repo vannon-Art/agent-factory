@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 123,
-    "cases": 1168,
-    "required": 1144,
+    "testFiles": 125,
+    "cases": 1176,
+    "required": 1152,
     "manifests": 58,
-    "mutants": 871,
-    "scopes": 93,
-    "productFiles": 169,
-    "productLines": 22933,
-    "toolFiles": 169,
-    "toolLines": 31019,
+    "mutants": 875,
+    "scopes": 95,
+    "productFiles": 170,
+    "productLines": 23032,
+    "toolFiles": 171,
+    "toolLines": 31237,
     "legacyFiles": 0,
-    "reachable": 117,
+    "reachable": 118,
     "exempt": 52
   },
   "tests": [
@@ -161,6 +161,22 @@
         "api.evolution.put_model_persists",
         "api.evolution.validation_and_methods",
         "api.evolution.workspace_query"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/explorer.test.mjs",
+      "scope": "api/explorer.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.explorer.guard_rejects_missing_and_relative",
+        "api.explorer.platform_command_is_fixed",
+        "api.explorer.spawn_detached_and_errors_safe"
+      ],
+      "cases": [
+        "api.explorer.guard_rejects_missing_and_relative",
+        "api.explorer.platform_command_is_fixed",
+        "api.explorer.spawn_detached_and_errors_safe"
       ],
       "meta": null
     },
@@ -333,6 +349,26 @@
         "api.threads.message_flow_events_sse",
         "api.threads.not_found_and_methods",
         "api.threads.validation"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/workspace-open.test.mjs",
+      "scope": "api/workspace-open.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.workspace_open.method_guard",
+        "api.workspace_open.opens_registered_folder",
+        "api.workspace_open.single_store_unavailable",
+        "api.workspace_open.unavailable_folder_is_409",
+        "api.workspace_open.unknown_workspace_is_404"
+      ],
+      "cases": [
+        "api.workspace_open.method_guard",
+        "api.workspace_open.opens_registered_folder",
+        "api.workspace_open.single_store_unavailable",
+        "api.workspace_open.unavailable_folder_is_409",
+        "api.workspace_open.unknown_workspace_is_404"
       ],
       "meta": null
     },
@@ -4250,11 +4286,14 @@
     },
     {
       "manifest": "workspaces-api.json",
-      "mutants": 7,
+      "mutants": 11,
       "scopes": [
+        "api/explorer.test.mjs",
+        "api/workspace-open.test.mjs",
         "api/workspaces.test.mjs"
       ],
       "targets": [
+        "factory/api/explorer.mjs",
         "factory/api/routes.mjs",
         "factory/api/workspaces.mjs"
       ]
@@ -4345,6 +4384,13 @@
     },
     {
       "file": "factory/api/evolution.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/explorer.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -4617,17 +4663,17 @@
       "owner": "ui"
     },
     {
-      "file": "factory/app/WorkspaceManager.jsx",
+      "file": "factory/app/WorkspaceSelect.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
     {
-      "file": "factory/app/WorkspaceSelect.jsx",
+      "file": "factory/app/WorkspacesView.jsx",
       "reachable": false,
       "exempt": true,
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     {

@@ -22,10 +22,11 @@ export function createApiServer({
   staticDir = DEFAULT_STATIC_DIR,
   autoTick = true,
   now = Date.now,
+  openFolder,
 } = {}) {
   if (!runtime) throw new Error('createApiServer: runtime fehlt')
   if (!auth || typeof auth.authorize !== 'function') throw new Error('createApiServer: auth fehlt')
-  const routes = createRoutes({ runtime, autoTick, now })
+  const routes = createRoutes({ runtime, autoTick, now, ...(openFolder ? { openFolder } : {}) })
   const serveStatic = createStaticHandler({ staticDir })
   let server = null
   let boundUrl = null

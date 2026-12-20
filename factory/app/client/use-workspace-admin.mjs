@@ -54,5 +54,20 @@ export function useWorkspaceAdmin({ api, onSelect, onRemoved } = {}) {
     } finally { setBusy(false) }
   }, [api, refresh, onRemoved])
 
-  return { workspaces, busy, error, create, remove, refresh }
+  // Ordner im Explorer zeigen: der echte Ordner kommt aus der Registry, die
+  // UI sendet nur die ID. Ein Fehler bleibt sichtbar, nie ein stiller Klick.
+  const open = useCallback(async (id) => {
+    if (!id) return { ok: false }
+    setBusy(true); setError('')
+    try {
+      await api.openWorkspace(id)
+      return { ok: true, id }
+    } catch (err) {
+      const message = workspaceErrorMessage(err)
+      setError(`Ordner nicht geoeffnet: ${message}`)
+      return { ok: false, error: message }
+    } finally { setBusy(false) }
+  }, [api])
+
+  return { workspaces, busy, error, create, remove, open, refresh }
 }

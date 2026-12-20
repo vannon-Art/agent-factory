@@ -95,6 +95,7 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
       return out
     },
     deleteWorkspace: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}`, { method: 'DELETE' }),
+    openWorkspace: (id) => request(`/api/workspaces/${encodeURIComponent(String(id))}/open`, { method: 'POST' }),
     createMission: async (input) => {
       const goal = typeof input === 'string' ? input : input?.goal
       const body = { goal }

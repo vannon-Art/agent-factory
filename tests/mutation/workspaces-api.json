@@ -48,6 +48,34 @@
       "find": "if (id === undefined || id === 'default') {",
       "replace": "if (id === undefined || id === 'default' || id === 'alpha') {",
       "scope": "api/workspaces.test.mjs"
+    },
+    {
+      "id": "api.workspace_open.guard_bypassed",
+      "file": "factory/api/explorer.mjs",
+      "find": "  if (!canRevealDirectory(dir, { exists, stat })) return { ok: false, code: 'workspace_unavailable' }",
+      "replace": "  if (false) return { ok: false, code: 'workspace_unavailable' }",
+      "scope": "api/explorer.test.mjs"
+    },
+    {
+      "id": "api.workspace_open.windows_command_wrong",
+      "file": "factory/api/explorer.mjs",
+      "find": "  win32: Object.freeze({ command: 'explorer.exe'",
+      "replace": "  win32: Object.freeze({ command: 'open'",
+      "scope": "api/explorer.test.mjs"
+    },
+    {
+      "id": "api.workspace_open.unknown_id_not_404",
+      "file": "factory/api/workspaces.mjs",
+      "find": "    const entry = registry.get(id)\n    if (!entry) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')",
+      "replace": "    const entry = registry.get(id)\n    if (false) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')",
+      "scope": "api/workspace-open.test.mjs"
+    },
+    {
+      "id": "api.workspace_open.unknown_sub_accepted",
+      "file": "factory/api/workspaces.mjs",
+      "find": "    if (sub !== 'open') throw new HttpError(404, 'nicht gefunden', 'not_found')",
+      "replace": "    if (false) throw new HttpError(404, 'nicht gefunden', 'not_found')",
+      "scope": "api/workspace-open.test.mjs"
     }
   ]
 }

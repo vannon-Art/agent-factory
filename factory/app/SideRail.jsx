@@ -10,6 +10,7 @@ const TABS = [
   { id: 'figures', label: 'Gefaehrten' },
   { id: 'beute', label: 'Beute' },
   { id: 'evolution', label: 'Werkstatt' },
+  { id: 'workspaces', label: 'Projekte' },
 ]
 
 function latestStateFor(jobs, role) {

@@ -44,7 +44,7 @@
 Bilder aus dem laufenden Leitstand der Code-Baseline `5e6951a`, aufgenommen am 18.12.2026 in 1440×900 und 390×844 gegen die lokale Preview-URL. Keine Retusche: Die Werte kommen aus dem lokalen Preview-Seed des Default-Workspace (3 Jobs, 1 Mission, 1 Thread, 19 Events, 2 Prompt-/2 Skill-Blöcke — echte Zeilen aus SQLite und `events.jsonl`, nicht in der UI hartkodiert; Seed-Hinweis in [docs/screenshots/discovery/README.md](docs/screenshots/discovery/README.md)).
 
 ![Leitstand 1440: TopBar-KPIs, fünf Tabs der damaligen Baseline, Bühne mit fünf Figuren und Ereignisstrom](docs/screenshots/discovery/01-leitstand-1440.png)
-*Der Leitstand (Aufnahme der Baseline `5e6951a`): KPIs, fünf Tabs, die Bühne mit fünf Figuren und der Ereignisstrom mit echten Jobs und Events. Heute trägt der Leitstand sieben Tabs.*
+*Der Leitstand (Aufnahme der Baseline `5e6951a`): KPIs, fünf Tabs, die Bühne mit fünf Figuren und der Ereignisstrom mit echten Jobs und Events. Heute trägt der Leitstand acht Tabs.*
 
 ![Chat 1440: Thread geöffnet, zwei echte Nachrichten, Lhytaria spricht](docs/screenshots/discovery/02-chat-1440.png)
 *Der Chat: zwei echte Nachrichten, die Bühnenblase spricht mit Lhytaria. Der Job-Bezug jeder Nachricht ist an dieser Stelle noch nicht sichtbar — ein P0-Backlog-Punkt.*
@@ -114,7 +114,7 @@ Fünf Figuren tragen die Fläche, 35 Rollen tragen die Arbeit. Die Figuren sind 
 </tr>
 </table>
 
-Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge. Neue Chat-Threads starten seit dem 18.12. fest bei Shinon (`orchestrator`) und kommen ohne Figurenauswahl aus; bestehende Rollen-Threads bleiben lesbar. Der Leitstand führt sieben Tabs: Chat, Quests, Missionen, Hub, Figuren, Beute und Evolution.
+Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge. Neue Chat-Threads starten seit dem 18.12. fest bei Shinon (`orchestrator`) und kommen ohne Figurenauswahl aus; bestehende Rollen-Threads bleiben lesbar. Der Leitstand führt acht Tabs: Chat, Quests, Missionen, Hub, Figuren, Beute, Evolution und Projekte.
 
 ## Was die Routine lernt
 
@@ -147,11 +147,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 123 (fast: 103, hard: 20)
-- Faelle: 1168, Pflichtfaelle: 1144
-- Mutation: 58 Manifeste, 871 Mutanten, 93 Scopes
-- Produktdateien: 169, erreichbar: 117, begruendet ausgenommen: 52
-- Umfang: 169 Produktdateien mit 22933 Zeilen; 169 Werkzeug-/Testdateien mit 31019 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 125 (fast: 105, hard: 20)
+- Faelle: 1176, Pflichtfaelle: 1152
+- Mutation: 58 Manifeste, 875 Mutanten, 95 Scopes
+- Produktdateien: 170, erreichbar: 118, begruendet ausgenommen: 52
+- Umfang: 170 Produktdateien mit 23032 Zeilen; 171 Werkzeug-/Testdateien mit 31237 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -180,7 +180,7 @@ npm run build:ui
 npm start
 ```
 
-Der Leitstand läuft dann unter **http://127.0.0.1:7717**. Alle lokalen Daten legt der Daemon beim ersten Start in `.factory/` neben dem Code ab: Registry und Stores unter `.factory/data/`, Arbeitsbäume unter `.factory/workspaces/` (in der UI über „Workspaces“ anlegen und entfernen; direkt dort abgelegte Ordner erscheinen automatisch als Workspaces, Symlinks werden ignoriert) und Anwendungsziele unter `.factory/targets/`. Den Ort überschreibt `FACTORY_HOME`; `.factory/` ist gitignored und wird nie mitcommittet. Für die Entwicklung mit heißem Reload:
+Der Leitstand läuft dann unter **http://127.0.0.1:7717**. Alle lokalen Daten legt der Daemon beim ersten Start in `.factory/` neben dem Code ab: Registry und Stores unter `.factory/data/`, Arbeitsbäume unter `.factory/workspaces/` (im Tab „Projekte“ anlegen, im Explorer öffnen und entfernen; direkt dort abgelegte Ordner erscheinen automatisch als Workspaces, Symlinks werden ignoriert) und Anwendungsziele unter `.factory/targets/`. Den Ort überschreibt `FACTORY_HOME`; `.factory/` ist gitignored und wird nie mitcommittet. Für die Entwicklung mit heißem Reload:
 
 ```bash
 npm run dev:ui -- --port 3000   # Vite auf http://127.0.0.1:3000, proxyt /api an den Daemon

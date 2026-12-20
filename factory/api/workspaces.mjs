@@ -1,6 +1,7 @@
 // Workspace-API: Registry-Routen, Workspace-Auswahl und Fehlerabbildung.
 // Keine Host-Pfade in Antworten; jede Route arbeitet mit echtem Store/Log.
 import { HttpError, readJsonBody, requireMethod, sendJson } from './http.mjs'
+import { openInExplorer } from './explorer.mjs'
 
 const ERROR_STATUS = Object.freeze({
   bad_request: 400,
@@ -115,8 +116,27 @@ export function parseWorkspaceInput(body) {
   return input
 }
 
-export async function handleWorkspaces(req, res, { runtime, id } = {}) {
+export async function handleWorkspaces(req, res, { runtime, id, sub, openFolder = openInExplorer } = {}) {
   const router = routerOf(runtime)
+  if (sub !== undefined) {
+    if (sub !== 'open') throw new HttpError(404, 'nicht gefunden', 'not_found')
+    requireMethod(req, ['POST'])
+    const registry = router && router.registry
+    if (!registry || typeof registry.get !== 'function') {
+      throw new HttpError(400, 'Workspaces nicht verfuegbar', 'workspaces_unavailable')
+    }
+    const entry = registry.get(id)
+    if (!entry) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')
+    const opened = openFolder(entry.root)
+    if (!opened?.ok) {
+      if (opened?.code === 'workspace_unavailable') {
+        throw new HttpError(409, 'Workspace-Ordner ist nicht verfuegbar', 'workspace_unavailable')
+      }
+      throw new HttpError(500, 'Dateimanager konnte nicht geoeffnet werden', 'explorer_failed')
+    }
+    sendJson(res, 200, { opened: true, id: entry.id })
+    return
+  }
   if (id === undefined) {
     const method = requireMethod(req, ['GET', 'POST'])
     if (method === 'GET') {

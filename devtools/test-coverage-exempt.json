@@ -113,10 +113,6 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
-    "factory/app/WorkspaceManager.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
     "factory/app/WorkspaceSelect.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
@@ -208,6 +204,10 @@
     "factory/runtime/index.mjs": {
       "reason": "Barrel-Export; Tests importieren die Module direkt.",
       "owner": "runtime"
+    },
+    "factory/app/WorkspacesView.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
     }
   }
 }

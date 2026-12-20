@@ -53,6 +53,7 @@ Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefu
 | `GET /api/health` | Lebenszeichen, immer frei |
 | `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt, `missions`, `threads`, `graph`, `apply` |
 | `GET/POST /api/workspaces`, `DELETE /api/workspaces/:id` | Workspaces registrieren, verwalten, entfernen (readOnly/unavailable, Pfadschutz) |
+| `POST /api/workspaces/:id/open` | Workspace-Ordner im Dateimanager oeffnen (Pfad nur aus der Registry; 404 `workspace_missing`, 409 `workspace_unavailable`) |
 | `GET/POST /api/threads`, `GET /api/threads/:id`, `GET/POST /api/threads/:id/messages` | Threads und Chat-Nachrichten (Titel 1–120, Text 1–4000) |
 | `GET/PUT /api/contracts`, `GET /api/contracts/:id` | Contract-Snapshots lesen und anpassen |
 | `GET /api/evolution`, `PUT /api/evolution/model` | Routine-Snapshot und Modellwahl (nur Metadaten, nie Keys; 409 `evolution_disabled` wenn aus) |

@@ -14,6 +14,7 @@ import { TopBar } from './TopBar.jsx'
 import { SideRail } from './SideRail.jsx'
 import { StageColumn } from './StageColumn.jsx'
 import { EvolutionView } from './EvolutionView.jsx'
+import { WorkspacesView } from './WorkspacesView.jsx'
 import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
@@ -249,7 +250,7 @@ export default function App() {
         soundOn={soundOn} onToggleSound={toggleSound}
         lastEventAt={Number.isInteger(state.lastEvent?.at) ? state.lastEvent.at : null}
         workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
-        workspaceAdmin={workspaceAdmin} busy={importBusy} />
+        busy={importBusy} />
       <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
       <div className="leitstand-grid">
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
@@ -280,6 +281,10 @@ export default function App() {
                 ) : null}
                 {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
                 {tab === 'hub' ? <HubView api={api} workspaceId={workspaceId} figures={state.figures} loot={listLoot(state)} onOpenTab={selectTab} /> : null}
+                {tab === 'workspaces' ? (
+                  <WorkspacesView workspaces={workspaces} workspaceId={workspaceId} admin={workspaceAdmin}
+                    onSelect={handleWorkspaceChange} busy={importBusy} />
+                ) : null}
               </section>
             ) : null}
           </StageColumn>

@@ -13,7 +13,7 @@ import { handleEffort } from './effort.mjs'
 import { handleContracts } from './contracts.mjs'
 import { buildGraph } from '../core/graph.mjs'
 
-export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) {
+export function createRoutes({ runtime, autoTick = true, now = Date.now, openFolder } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
     throw new Error('createRoutes: runtime mit store, eventLog und skillEngine fehlt')
   }
@@ -130,8 +130,13 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now } = {}) 
       sendJson(res, 200, { ok: true, at: now() })
       return
     }
-    if (resource === 'workspaces' && parts.length >= 2 && parts.length <= 3) {
-      await handleWorkspaces(req, res, { runtime, url, id: parts.length === 3 ? decodeSegment(id) : undefined })
+    if (resource === 'workspaces' && parts.length >= 2 && parts.length <= 4) {
+      await handleWorkspaces(req, res, {
+        runtime, url,
+        id: parts.length >= 3 ? decodeSegment(id) : undefined,
+        sub: parts.length === 4 ? sub : undefined,
+        ...(openFolder ? { openFolder } : {}),
+      })
       return
     }
     if (resource === 'snapshot' && parts.length === 2) {
