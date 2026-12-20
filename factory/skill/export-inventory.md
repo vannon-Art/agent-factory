@@ -17,7 +17,7 @@ Erfasse die tatsächlich nach außen angebotene API eines angegebenen Moduls/Pak
 - `null` verwenden, wenn eine Signatur nicht sicher verfügbar ist.
 - Keine Stabilitäts- oder Supportaussagen ohne Beleg.
 - Jeder Export braucht eine Herkunftsdatei und, falls verfügbar, eine Fundstelle.
-- Re-Exports standardmäßig höchstens zwei Kanten tief verfolgen. Wenn weitere Auflösung nötig wäre, als `unresolved` markieren; nicht das ganze Repository durchsuchen. Eine ausdrücklich verlangte vollständige API-Auflösung darf tiefer verfolgen, aber nur entlang der konkreten Re-Export-Kette.
+- Re-Exports standardmäßig nur über die unmittelbare Kante verfolgen. Wenn weitere Auflösung nötig wäre, als `unresolved` markieren; nicht das ganze Repository durchsuchen. Eine ausdrücklich verlangte vollständige API-Auflösung darf tiefer verfolgen, aber nur entlang der konkreten Re-Export-Kette.
 - Tippfehler in Modulnamen anhand des tatsächlichen Repository-Baums korrigieren, wenn die Zuordnung eindeutig ist. Bei mehreren plausiblen Modulen nicht raten, sondern als `ambiguous` ausweisen.
 
 ## Verbindliches Ausgabeformat

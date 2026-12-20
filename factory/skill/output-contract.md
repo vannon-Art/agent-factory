@@ -53,7 +53,7 @@ Leerzeichen und Zeilenumbrueche in Textwerten kosten nur Kontext.
   Finding ein nicht-leeres `problem` hat.
 - Fuer `orchestrator` ist `plan` optional: wenn vorhanden, muss es ein Objekt `{ steps: [{id, title, purpose, expected_result, acceptance, depends_on}] }` sein; ein flaches Array ist ungueltig.
 - Der `orchestrator` darf optional `delegation` als Liste `{role, goal}`
-  liefern (hoechstens 8 Eintraege, keine Delegation an `orchestrator`, nur
+  liefern (hoechstens bis zum Delegationslimit aus `factory/core/contract.mjs`, keine Delegation an `orchestrator`, nur
   bekannte Rollen, nicht-leere Ziele). `baseContractId` nennt einen vorhandenen
   Contract-Snapshot, der angepasst wiederverwendet wird; der Contract selbst
   bleibt die Wahrheit fuer die nachfolgenden Rollen.
@@ -62,5 +62,5 @@ Leerzeichen und Zeilenumbrueche in Textwerten kosten nur Kontext.
   `{ "<pfad>": "<begruendung>" }` fuer jede geaenderte Datei.
 - Ein ungueltiger Vertrag ist Exit 95; die Runtime setzt offene oder
   vertragsgescheiterte Laeufe bis zum Generations-Cap des Aufwandsprofils fort
-  (quick 1, balanced 3, thorough 5).
+  (Werte in `factory/runtime/effort.mjs`, Bestand im erzeugten Marker).
 - `blocked` ist ein gueltiger Vertrag, aber kein Erfolg und haelt die Mission an.

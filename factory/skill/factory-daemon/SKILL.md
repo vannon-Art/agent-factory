@@ -91,7 +91,7 @@ schuetzt alle `/api/missions*`-Routen automatisch (ohne Token 401); es gibt
 keine Owner- oder Mandantentrennung. Missionen erzeugen keine eigenen
 `mission.*`-Events: `createRuntime().submitMission({goal})` legt die Mission
 an, der erste Stufen-Job loggt `job.assigned`, und die Runtime fuehrt sie
-ueber die sieben Stufen (`plan` → `plan-review` → `implement` →
+ueber die Stufen (`plan` → `plan-review` → `implement` →
 `adversarial-review` → `harden` → `final-gate` → `push`). Die UI zeigt
 Missionen im Tab **Missionen** (`factory/app/MissionsView.jsx` +
 `client/missions.mjs`): Liste aus `snapshot.missions` mit Zustand, Stufe
@@ -150,21 +150,21 @@ Owner-/Mandantentrennung; Request-Guards (Origin/Host/Content-Type) stehen noch 
    brauchen `verdict` und `findings`, `editor` `tests` und `changeReasons`.
 3. **Autonomie ohne Freigabeschleuse.** Kein Job wartet auf eine
    menschliche Freigabe. Offene oder vertragsgescheiterte Laeufe werden
-   bis zum Generations-Cap des Aufwandsprofils fortgesetzt (quick 1, balanced 3,
-   thorough 5; `exit 95/96`). Der Loop-Guard
-   (`factory/runtime/loop-guard.mjs`) stoppt frueher, wenn zwei Generationen
+   bis zum Generations-Cap des Aufwandsprofils fortgesetzt (Werte in
+   `factory/runtime/effort.mjs`, Bestand im erzeugten Marker; `exit 95/96`). Der Loop-Guard
+   (`factory/runtime/loop-guard.mjs`) stoppt frueher, wenn aufeinanderfolgende Generationen
    dieselbe normalisierte `result.errors`-Signatur oder dieselbe sortierte
    `board.openTasks`-Liste tragen: keine weitere Generation, Markierung
    `result.loopGuard` im bestehenden Ergebnis-JSON, kein neues Event/Schema.
    Eine auf `failed` gesetzte Mission hinterlaesst keine queued
    Waisen-Fortsetzung; `partial` folgt demselben Generations-Cap.
 4. **Eine Skill-Engine.** Rollen und `factory/skill/**/*.md` speisen dieselbe
-   Engine (`factory/skills/`); der Matcher waehlt hoechstens drei Skills,
-   XP/Level haengen an derselben Skill-ID.
-5. **Ereignisse sind Beleg.** 23 Typen mit monotoner `seq`: `provider.resolved`,
+   Engine (`factory/skills/`); der Matcher waehlt nur eine begrenzte Auswahl
+   an Skills (Cap im Code), XP/Level haengen an derselben Skill-ID.
+5. **Ereignisse sind Beleg.** Event-Typen mit monotoner `seq`: `provider.resolved`,
    `job.assigned/started/waiting/blocked/completed/failed`, `job.tick`, `skill.learned/upgraded/activated`,
    `progression.level_up`, `delivery.created/applied`, `thread.created`, `thread.message`, `thread.deleted`,
-   und sechs `evolution.*`-Typen (`routine.queued/completed/failed`, `block.generated`,
+   und `evolution.*`-Typen (`routine.queued/completed/failed`, `block.generated`,
    `intent.updated`, `model.changed`). Tote Typen (`message.delivered`,
    `message.answered`, `skill.fused`) sind entfernt. Details stehen im Job oder
    Deliverable, nicht im Ereignis.

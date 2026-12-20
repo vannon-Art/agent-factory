@@ -32,18 +32,18 @@ SOFTWARE.
 
 ## F2-Bühnen-Assets — CC BY 4.0 und SIL OFL 1.1
 
-Seit F2 liegen 90 PNG-Dateien, 13 FX-Dateien, 9 WAV-Klangbausteine und 3 WOFF2-Schriften unter `factory/app/public/assets/` (Stand 20.12.2026, gezaehlt per find).
+Seit F2 liegen die Bühnen-Assets (Zustandsbilder, Rollenporträts, Raumfassungen, Requisiten, FX-Overlays, Schriften und WAV-Klangbausteine) unter `factory/app/public/assets/`. Aktuelle Bestandszahlen stehen nur im erzeugten Marker (AGENTS/README/TESTGATE/AUDIT_TESTLINIE) und nie von Hand hier.
 Die vollständige Herkunfts- und Änderungsliste steht in
 [`factory/app/public/assets/README.md`](factory/app/public/assets/README.md).
 
-| Bestand | Umfang | Herkunft | Lizenz / Urheber |
-|---|---|---|---|
-| Zustandsbilder der Kernfiguren | 30 (`state-<id>-<state>-cut.png`, 5 Figuren × 6 Zustände) | `https://github.com/vannon091118/agent-factory`, `main` `2cdf4b7`, `factory/ui/` | CC BY 4.0, Vannon (vannon-Art) |
-| Rollenporträts | 30 (`agent-<id>-cut.png`, inkl. 5 Kernrollen) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
-| Raumfassungen | 12 (`room-<situation>-stage.png` und `room-<situation>.png`, 6 Situationen) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
-| Requisiten | 5 (`prop-{pendant,fern,papers,mug,toolbox}.png`) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
-| FX-Overlays | 4 (`fx-sparks`, `rain-heavy`, `fog-vignette`, `scanlines`) | `https://github.com/vannon-Art/factory-assets`, `main` `497a76c`, `fx/` | CC BY 4.0, Vannon (vannon-Art) |
-| Schriften | 3 WOFF2 (`cinzel`, `plus-jakarta-sans`, `jetbrains-mono`) | `vannon091118/agent-factory`, `factory/ui/` | SIL Open Font License 1.1 |
+| Bestand | Herkunft | Lizenz / Urheber |
+|---|---|---|
+| Zustandsbilder der Kernfiguren (`state-<id>-<state>-cut.png`) | `https://github.com/vannon091118/agent-factory`, `main` `2cdf4b7`, `factory/ui/` | CC BY 4.0, Vannon (vannon-Art) |
+| Rollenporträts (`agent-<id>-cut.png`) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
+| Raumfassungen (`room-<situation>-stage.png` und `room-<situation>.png`) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
+| Requisiten (`prop-{pendant,fern,papers,mug,toolbox}.png`) | wie oben | CC BY 4.0, Vannon (vannon-Art) |
+| FX-Overlays (`fx-*`, Grundset und eigene Ergänzungen laut Asset-README) | `https://github.com/vannon-Art/factory-assets`, `main` `497a76c`, `fx/`, und eigene `generate_image`-Bausteine | CC BY 4.0, Vannon (vannon-Art); eigene Bausteine frei |
+| Schriften (WOFF2: `cinzel`, `plus-jakarta-sans`, `jetbrains-mono`) | `vannon091118/agent-factory`, `factory/ui/` | SIL Open Font License 1.1 |
 
 - **CC BY 4.0:** Lizenztext in
   [`factory/app/public/assets/LICENSES/CC-BY-4.0.txt`](factory/app/public/assets/LICENSES/CC-BY-4.0.txt),

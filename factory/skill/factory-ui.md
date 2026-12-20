@@ -43,7 +43,7 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
    bleibt unveraendert). `api.mjs` ergaenzt `createMission(input)` (String oder
    `{ goal }`) -> `POST /api/missions`, Body `{ goal }`, 2xx ohne echte
    Mission-ID -> `invalid_response` (Status 201).
-3. Darstellung: `factory/app/App.jsx` (acht Tabs: Kommando (Chat), Auftraege
+3. Darstellung: `factory/app/App.jsx` (Tabs: Kommando (Chat), Auftraege
    (Quests), Missionen, Gilde (Hub), Gefaehrten (Figuren), Beute,
    **Werkstatt** (Evolution), **Projekte**; SSE-Lebenszyklus), `MissionsView.jsx`
    (Missionsformular, Liste, Fehler-/Erfolgsfeedback), `views.jsx` (`QuestsView`,
@@ -51,7 +51,7 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
    (Gildenbrett aus echten Daten, Freischalten per `POST /api/hub/unlock`),
    `EvolutionView.jsx` mit `client/evolution.mjs` (Routine getrennt von der
    Projektarbeit: Modellwahl, Laeufe, Bloecke, Intents, Notizen), `ChatView.jsx`,
-   `SideRail.jsx`, `cast.mjs` (fuenf Figuren auf echte Rollen), `style.css`,
+   `SideRail.jsx`, `cast.mjs` (Figuren auf echte Rollen), `style.css`,
    `hub.css`, `evolution.css`, `main.jsx`, `index.html`.
 4. Eingabe: `POST /api/jobs` fuer neue Quests, `POST /api/missions` fuer neue
    Missionen, `POST /api/deliverables/:id/apply` fuer die Anwendung einer

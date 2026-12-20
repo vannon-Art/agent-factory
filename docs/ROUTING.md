@@ -3,18 +3,20 @@
 Stand 20.12.2026. Quellen: `factory/providers/index.json`,
 `factory/runtime/{providers,routing,key-pool,llm-client}.mjs`,
 `factory/evolution/service.mjs`. Es werden keine Key-Werte gezeigt oder
-geloggt — nur Slot-Namen.
+geloggt — nur Slot-Namen. Kontextgrößen, RPM-Grenzen und `maxTokens` stehen
+ausschließlich in `factory/providers/index.json`; diese Doku pflegt keine
+eigenen Zahlen.
 
 ## 1. Anbieterkatalog
 
-| ID | Name | Modelle (Default zuerst) | Kontext | Key-Slots in Reihenfolge | RPM | maxTokens |
-|----|------|--------------------------|---------|--------------------------|-----|-----------|
-| `nvidia` | NVIDIA NIM | `nvidia/nemotron-3.5-super-vl-120b-a12b`, `nvidia/nemotron-3.5-lightning-30b-a3b` | 131.072 / 1.048.576 | `NVIDIA_API_KEY`, `NVIDIA_API_KEYS`, `NVIDIA_NIM_API_KEY`, `FACTORY_API_KEY`, `AGENT_KEYS`, `NVIDIA_API_KEY_2`, `CCR_NVIDIA_API_KEY` | 40 | 24576 |
-| `agnes` | Agnes AI | `agnes-3.0-flash`, `agnes-2.5-flash` | 524.288 | `AGNES_API_KEY`, `AGNES_API_KEY_2` | 20 | 65536 |
-| `openrouter` | OpenRouter (free) | `nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3.5-lightning:free` | 1.000.000 / 262.144 | `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_2` | 20 | 8192 |
-| `groq` | Groq | `openai/gpt-oss-20b`, `llama-3.3-70b-versatile` | 131.072 | `GROQ_API_KEY` | 30 | 8192 |
-| `gemini` | Google Gemini (free) | `gemini-3.5-flash-lite`, `gemini-3.8-flash` | 1.048.576 | `GEMINI_API_KEY`, `GOOGLE_API_KEY` | 20 | 8192 |
-| `ollama` | Ollama (lokal) | `gpt-oss:20b` | 4.096 | (kein Key) | 120 | 4096 |
+| ID | Name | Modelle (Default zuerst) | Key-Slots in Reihenfolge |
+|----|------|--------------------------|--------------------------|
+| `nvidia` | NVIDIA NIM | `nvidia/nemotron-3.5-super-vl-120b-a12b`, `nvidia/nemotron-3.5-lightning-30b-a3b` | `NVIDIA_API_KEY`, `NVIDIA_API_KEYS`, `NVIDIA_NIM_API_KEY`, `FACTORY_API_KEY`, `AGENT_KEYS`, `NVIDIA_API_KEY_2`, `CCR_NVIDIA_API_KEY` |
+| `agnes` | Agnes AI | `agnes-3.0-flash`, `agnes-2.5-flash` | `AGNES_API_KEY`, `AGNES_API_KEY_2` |
+| `openrouter` | OpenRouter (free) | `nvidia/nemotron-3.5-super-vl:free`, `nvidia/nemotron-3.5-lightning:free` | `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_2` |
+| `groq` | Groq | `openai/gpt-oss-20b`, `llama-3.3-70b-versatile` | `GROQ_API_KEY` |
+| `gemini` | Google Gemini (free) | `gemini-3.5-flash-lite`, `gemini-3.8-flash` | `GEMINI_API_KEY`, `GOOGLE_API_KEY` |
+| `ollama` | Ollama (lokal) | `gpt-oss:20b` | (kein Key) |
 
 - Jeder Key-Slot darf kommagetrennte Werte enthalten; alle nicht-leeren Werte
   werden in Slot-Reihenfolge zu Key-Kandidaten, Duplikate fliegen raus. Leere
@@ -58,7 +60,13 @@ Der Turn nutzt `resolveProviderPool`; die Evolution-Routine nutzt
    den erfolgreichen Slot, `result.attempts` sammelt `{keyName, code, status}`.
    Key-Werte erscheinen nie in Events oder Ergebnissen.
 
-Parallele Worker (`config.workers`, Daemon 3) teilen sich Keys über
+Die beschlossene Familienregel (anderer Anbieter und andere Modellfamilie,
+Pflichtnachweis `contract.independence`, Failover nur unter unabhängigen
+Kandidaten, Vermerk-Fallback ohne unabhängigen Kandidaten) steht in
+[REVIEW-UNABHAENGIGKEIT.md](REVIEW-UNABHAENGIGKEIT.md). Ihre Umsetzung als
+M3-Slice steht aus; bis dahin gilt die exakte Modellvermeidung oben.
+
+Parallele Worker (`config.workers`, Default aus `CONFIG_DEFAULTS` in `factory/core/config.mjs`) teilen sich Keys über
 `factory/runtime/key-pool.mjs`: `acquire({ providerId, keys, exclude })` gibt
 genau eine Lease für einen freien Slot, wartet bei Belegung und gibt im
 `finally` frei; `stats()` zeigt nur Zähler.

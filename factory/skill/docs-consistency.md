@@ -23,10 +23,16 @@ im selben Schritt.
    Code (Datei:Zeile), Import- oder Aufrufkette, oder
    Werkzeug-Ausgabe. Was sich nicht belegen lässt, wird als
    unbekannt markiert oder gestrichen — nie geraten.
-3. **Zahlen nur aus Werkzeugen.** Zeilenzahlen aus
-   `loc-limit`, Dateizahlen aus dem Inventar, Fallzahlen aus
-   dem Pflichtmanifest der Tests. Wer eine Zahl in eine Tabelle
-   schreibt, schreibt sie mit Anlass (welches Werkzeug, wann).
+3. **Bestandszahlen nur aus dem erzeugten Marker.** Aktuelle
+   Zahlen zu Tests, Mutanten, Umfang, Events, Tabs, Rollen,
+   Skills, Anbietern, Assets, Fehlercodes und Grenzen stehen
+   ausschließlich im Marker `<!-- testkatalog:start -->` bis
+   `<!-- testkatalog:end -->`, den `npm run docs:write` aus dem
+   Baum schreibt. Aktive Doku nennt keine handgepflegten
+   Bestandszahlen; `npm run gate:docs` macht jede solche Zahl
+   rot. Beobachtete Messwerte vergangener Läufe stehen nur in
+   datierten Auswertungen (`docs/auswertungen/JJJJ-MM-TT-*.md`)
+   mit Stand, Bezug und Beleg.
 4. **Kanonische Stelle statt Kopie.** Jede Frage hat eine
    Wahrheits-Datei (siehe Verweistabelle in `AGENTS.md`).
    Andere Stellen verweisen dorthin, statt den Inhalt zu
@@ -34,10 +40,12 @@ im selben Schritt.
 5. **Mitlese-Check.** Kann ein neuer Leser die Stelle ohne
    Rückfrage anwenden? Stehen Verantwortung, Grenzen und
    der nächste Schritt in der Stelle selbst?
-6. **Gate laufen lassen.** Doku-Änderungen durch die
-   Doku-Gates ziehen (`npm run test:docs`, Scope-Lauf auf
-   die berührten Bereiche) und Inventar/Baselines im selben
-   Commit nachziehen, wenn sie sich ändern.
+6. **Gates laufen lassen.** Doku-Änderungen durch die Doku-Gates
+   ziehen: `npm run docs:write` für Katalog, Marker und
+   Fehlerindex; danach `npm run gate:catalog`, `npm run gate:errors`
+   und `npm run gate:docs`. Lokal gilt nur die isolierte Linie
+   (`npm run gate`: betroffene Tests plus Gates); rote Gates werden
+   in der CI in getrennten Jobs und Shards isoliert.
 
 ## Schreibregeln
 

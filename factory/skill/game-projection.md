@@ -73,8 +73,8 @@ professionelles Arbeiten nie verhindern oder verzoegern.
 4. Jede angezeigte Zahl muss auf ihre Herkunft zurueckfuehrbar sein (Job,
    Deliverable, Progression oder Event). Was das nicht kann, ist ein Bug.
 
-Abnahme: `node tests/run.mjs --scope ui` (5 Dateien/52 Faelle) gruen,
-`npm run build:ui` (23 Module) gruen und eine ehrliche Liste der nicht
+Abnahme: `node tests/run.mjs --scope ui` gruen, `npm run build:ui` gruen
+und eine ehrliche Liste der nicht
 geprueften Stellen (echter Provider-Lauf, Request-Guards (Origin/Host/Content-Type),
 Owner-/Mandantentrennung). Browser- und E2E-Tests werden manuell in eigenen
 Umgebungsmoeglichkeiten ohne vordefinierte Skripte und mit Scope auf die
