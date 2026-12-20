@@ -176,7 +176,8 @@ export function runBranchPipeline({ root, branch, message, run = defaultRun } = 
     steps.push(step('repo', 'Repository pruefen', false, outputOf(inside) || 'kein Git-Repository im Workspace'))
     return { ok: false, branch: null, steps }
   }
-  steps.push(step('repo', 'Repository pruefen', true, root))
+  // Ehrlich, aber ohne Host-Pfade: die oeffentliche Sicht nennt den Ort nie.
+  steps.push(step('repo', 'Repository pruefen', true, 'Repository gefunden'))
   const remote = run({ command: 'git', args: ['remote', 'get-url', 'origin'], cwd: root })
   const parsed = remote.status === 0 ? parseRemoteUrl(remote.stdout) : null
   if (!parsed) {

@@ -151,7 +151,7 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 - Faelle: 1206, Pflichtfaelle: 1182
 - Mutation: 62 Manifeste, 919 Mutanten, 108 Scopes
 - Produktdateien: 192, erreichbar: 129, begruendet ausgenommen: 63
-- Umfang: 192 Produktdateien mit 24843 Zeilen; 184 Werkzeug-/Testdateien mit 32315 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 192 Produktdateien mit 24844 Zeilen; 184 Werkzeug-/Testdateien mit 32315 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -203,7 +203,7 @@ FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie 
 - **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen/Battle. Die GitHub-Anbindung liest Repo- und Branch-Pipeline; sie pusht nichts und ersetzt keinen Release-Service. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
 - **`push` ist kein Push:** Die siebte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
 
-Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md).
+Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md). Getroffene Entscheidungen und bewusste Lücken sind gebündelt in [ENTSCHIEDUNGEN.md](docs/ENTSCHIEDUNGEN.md).
 
 <p align="center"><img src="docs/banners/07-grenzen.webp" alt="Kapitel 07: Grenzen — Lillith steht im Regen hinter einer rot glühenden Grenzlinie vor dem verschlossenen Tor, magentafarbenes Gegenlicht" width="100%"></p>
 
