@@ -6,8 +6,8 @@ import { pillWidth, truncatePillText } from './client/stage-labels.mjs'
 import { DetailNode, RoleNode } from './StageNodes.jsx'
 import { StageTooltip } from './StageTooltip.jsx'
 import { layerEntrance, stageEdgeVisible, stageFilterGraph, stageLayerOptions, stageNodeMatches } from './client/stage-context.mjs'
-import { stageNodeMatchesState, stageStateChips } from './client/stage-states.mjs'
-import { StageStateChips } from './StageStateChips.jsx'
+import { clusterCounts, stageNodeMatchesState, stageStateChips } from './client/stage-states.mjs'
+import { StageStateChips } from './StageStateChips.jsx'; import { StageClusters } from './StageClusters.jsx'
 import './stage-graph.css'
 import './stage-graph-motion.css'
 
@@ -44,16 +44,15 @@ export function StageGraph({
   const { layout, cues, glActive, glCanvasRef, dom, roleTone, nodeTone, ambientOn } = useStageDirector({
     graph: filteredGraph, jobs, activeRole, story, events, lastEvent, lastSeq, reduced, workspaceId,
   })
-  const [pinnedEdgeId, setPinnedEdgeId] = useState('')
-  const [hoveredId, setHoveredId] = useState('')
+  const [pinnedEdgeId, setPinnedEdgeId] = useState(''); const [hoveredId, setHoveredId] = useState('')
   const [zoom, setZoom] = useState(1); const [stateFilter, setStateFilter] = useState('')
   const layers = stageLayerOptions(graph); const chips = stageStateChips(graph, jobs)
   const entrance = useMemo(() => layerEntrance(layer, layout.nodes.length), [layer, layout.nodes.length])
   const zoomBy = (delta) => setZoom((prev) => Math.min(1.8, Math.max(0.7, Math.round((prev + delta) * 100) / 100)))
   const nodesById = new Map(layout.nodes.map((node) => [node.id, node])); const hovered = layout.nodes.find((node) => node.id === hoveredId) || null
-  const roleNodes = layout.nodes.filter((node) => node.type === 'role')
-  const detailNodes = layout.nodes.filter((node) => node.type !== 'role'); const compactDetails = detailNodes.length > 6 && zoom < 1.25
-  const pinnedEdge = layout.edges.find((edge) => edge.id === pinnedEdgeId) || null
+  const roleNodes = layout.nodes.filter((node) => node.type === 'role'); const detailNodes = layout.nodes.filter((node) => node.type !== 'role'); const compactDetails = detailNodes.length > 6 && zoom < 1.25
+  const clusterMode = detailNodes.length > 6 && zoom < 0.95; const clusters = clusterCounts(detailNodes)
+  const pinnedEdge = layout.edges.find((edge) => edge.id === pinnedEdgeId) || null; void pinnedEdge
   const hoverNode = (node) => setHoveredId(node.id); const leaveNode = (node) => setHoveredId((prev) => (prev === node?.id ? '' : prev))
   const selectNode = (node) => { setHoveredId(''); onSelectNode?.(node) }
   return (
@@ -88,6 +87,7 @@ export function StageGraph({
           ) : null}
         </div>
         <StageStateChips chips={chips} value={stateFilter} onChange={setStateFilter} />
+        {clusterMode ? <StageClusters clusters={clusters} onZoomIn={() => setZoom(1)} /> : null}
         {layers.length > 1 ? (
           <div className="stage-graph-toolbar" role="group" aria-label="Buehnen-Ebenen">
             <span className="stage-toolbar-label">Ebenen</span>
@@ -117,7 +117,7 @@ export function StageGraph({
               {layout.edges.map((edge) => {
                 const state = edge.state || 'idle'
                 const pinned = pinnedEdgeId === edge.id
-                const visible = stageEdgeVisible(edge, nodesById, layer) && (!stateFilter || [nodesById.get(edge.from), nodesById.get(edge.to)].some((entry) => stageNodeMatchesState(entry, stateFilter, jobs)))
+                const visible = stageEdgeVisible(edge, nodesById, layer) && (!stateFilter || [nodesById.get(edge.from), nodesById.get(edge.to)].some((entry) => stageNodeMatchesState(entry, stateFilter, jobs))) && (!clusterMode || (nodesById.get(edge.from)?.type === 'role' && nodesById.get(edge.to)?.type === 'role'))
                 const togglePinned = () => setPinnedEdgeId((prev) => (prev === edge.id ? '' : edge.id))
                 return (
                   <g
@@ -236,7 +236,7 @@ export function StageGraph({
               })}
             </g>
           </svg>
-          {detailNodes.map((node, index) => {
+          {clusterMode ? null : detailNodes.map((node, index) => {
             const dimmed = !stageNodeMatches(node, layer) || !stageNodeMatchesState(node, stateFilter, jobs)
             return (
               <DetailNode

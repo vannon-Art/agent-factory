@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
-import { stageStateChips, stageStateCounts, stageNodeMatchesState, roleVisualState, nodeVisualState, STAGE_STATE_CHIPS } from '../../factory/app/client/stage-states.mjs'
+import { stageStateChips, stageStateCounts, stageNodeMatchesState, roleVisualState, nodeVisualState, clusterCounts, STAGE_STATE_CHIPS } from '../../factory/app/client/stage-states.mjs'
 
 export const required = ['ui.stage.states_chips_and_filter']
 
@@ -57,6 +57,15 @@ test('ui.stage.states_chips_and_filter', () => {
   eq(nodeVisualState({ type: 'job', state: 'running' }, {}), 'active')
   eq(nodeVisualState({ type: 'unknown' }, {}), 'idle')
   eq(nodeVisualState(null, {}), 'idle')
+
+  // Cluster-Counts: Typen mit echten Anzahlen, stabil, ohne erfundene Typen
+  const cl = clusterCounts([
+    { type: 'job', id: 'a' }, { type: 'job', id: 'b' }, { type: 'mob', id: 'c' },
+    { type: 'deliverable', id: 'd' }, null, 'x',
+  ])
+  eq(cl, [{ type: 'job', count: 2 }, { type: 'mob', count: 1 }, { type: 'deliverable', count: 1 }])
+  eq(clusterCounts([]), [])
+  eq(clusterCounts(null), [])
 
   // Filter funktioniert
   ok(stageNodeMatchesState({ type: 'role', role: 'editor' }, 'active', liveJobs))

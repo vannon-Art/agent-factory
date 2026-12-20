@@ -280,21 +280,19 @@
 .stage-state-clear { background:transparent;border:0;color:var(--dim);font:500 10px/1.2 var(--sans);text-decoration:underline;cursor:pointer }
 @media(prefers-reduced-motion:reduce){ .stage-state-chip.is-active .stage-state-dot{animation:none} }
 
-/* Hover im Raum: Kanten des beruehrten Akteurs leuchten, der Rest tritt zurueck. */
+/* Hover hebt Kanten, Warten ruht abgedimmt, Blockierendes blitzt gedaempft. */
 .stage-graph-canvas[data-hover-active="true"] .stage-edge-group:not(.is-hover-near) { opacity: 0.28; }
 .stage-edge-group.is-hover-near .stage-edge-core { stroke-width: 2.4; }
 .stage-edge-group.is-hover-near .stage-edge-flow { opacity: 1 }
-
-/* Wartende Figuren bleiben ruhig und leicht abgedimmt, das Auge landet bei den Aktiven. */
 .stage-graph-role.is-waiting { opacity: .75; }
 .stage-graph-role.is-waiting .avatar-ring { animation: none }
-
-/* Blockiert oder gescheitert: kurzes Gedaempft-Aufleuchten, Badge mit Grund beim Hover. */
 .stage-figure.is-failed .avatar-ring, .stage-figure.is-blocked .avatar-ring { animation: stage-warn-flash 900ms ease-out 1 both }
 @keyframes stage-warn-flash { from { box-shadow: 0 0 0 3px rgba(255,105,97,.55) } to { box-shadow: 0 0 0 1px rgba(255,105,97,.25) } }
-.stage-warn-badge {
-  position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
-  border: 1px solid rgba(255, 105, 97, .6); background: rgba(60, 14, 10, .95); color: #ffd9d5;
-  font: 700 9px/14px var(--mono); text-align: center; cursor: help;
-}
+.stage-warn-badge { position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;border:1px solid rgba(255,105,97,.6);background:rgba(60,14,10,.95);color:#ffd9d5;font:700 9px/14px var(--mono);text-align:center;cursor:help }
 @media (prefers-reduced-motion: reduce) { .stage-figure.is-failed .avatar-ring, .stage-figure.is-blocked .avatar-ring { animation: none } }
+
+/* Cluster im Herauszoom: Typen mit Anzahl, Klick zoomt heran. */
+.stage-cluster-strip { display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px }
+.stage-cluster-chip { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1px solid var(--hair-strong);background:rgba(18,11,7,.8);color:var(--paper);font:600 10px/1.2 var(--mono);cursor:pointer;transition:border-color 180ms, transform 180ms cubic-bezier(.22,1,.36,1) }
+.stage-cluster-chip:hover { border-color:var(--signal);transform:translateY(-1px) }
+.stage-cluster-chip span { color:var(--signal) }

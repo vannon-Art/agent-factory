@@ -252,6 +252,10 @@
     "factory/app/StageStateChips.jsx": {
       "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/stage-states.test.mjs.",
       "owner": "ui"
+    },
+    "factory/app/StageClusters.jsx": {
+      "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/layout-density.test.mjs.",
+      "owner": "ui"
     }
   }
 }

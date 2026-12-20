@@ -55,3 +55,16 @@ export function stageNodeMatchesState(node, stateFilter, jobs = []) {
   if (!wanted || wanted === 'all') return true
   return nodeVisualState(node, jobs) === wanted
 }
+
+// Cluster-Counts fuer den Herauszoom: Typen mit echten Anzahlen statt einer
+// Wand aus Mini-Kacheln. Reihenfolge stabil nach Knotentyp.
+export function clusterCounts(nodes = []) {
+  const list = Array.isArray(nodes) ? nodes : []
+  const counts = new Map()
+  for (const node of list) {
+    if (!isRecord(node)) continue
+    const type = clean(node.type) || 'sonst'
+    counts.set(type, (counts.get(type) || 0) + 1)
+  }
+  return [...counts.entries()].map(([type, count]) => ({ type, count }))
+}

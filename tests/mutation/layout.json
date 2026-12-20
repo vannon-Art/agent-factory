@@ -139,6 +139,13 @@
       "find": "data-testid=\"stage-state-chips\"",
       "replace": "data-testid=\"stage-state-x\"",
       "scope": "ui/stage-states.test.mjs"
+    },
+    {
+      "id": "stage.cluster_counts_skip",
+      "file": "factory/app/client/stage-states.mjs",
+      "find": "  for (const node of list) {\n    if (!isRecord(node)) continue\n    const type = clean(node.type) || 'sonst'\n    counts.set(type, (counts.get(type) || 0) + 1)\n  }",
+      "replace": "  for (const node of list) {\n    if (!isRecord(node)) continue\n    const type = clean(node.type) || 'sonst'\n    if (type === 'job') continue\n    counts.set(type, (counts.get(type) || 0) + 1)\n  }",
+      "scope": "ui/stage-states.test.mjs"
     }
   ]
 }

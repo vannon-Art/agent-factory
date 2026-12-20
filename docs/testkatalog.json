@@ -2,18 +2,18 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 139,
-    "cases": 1208,
+    "cases": 1209,
     "required": 1182,
     "manifests": 62,
-    "mutants": 920,
+    "mutants": 921,
     "scopes": 108,
-    "productFiles": 193,
-    "productLines": 24903,
+    "productFiles": 194,
+    "productLines": 24942,
     "toolFiles": 184,
-    "toolLines": 32363,
+    "toolLines": 32392,
     "legacyFiles": 0,
     "reachable": 130,
-    "exempt": 63
+    "exempt": 64
   },
   "tests": [
     {
@@ -3326,6 +3326,7 @@
       ],
       "cases": [
         "ui.layout_density.drawer_lod_and_werkstatt_clamps",
+        "ui.lod.cluster_strip_and_mobile_nav",
         "ui.motion.rail_hover_badge_and_accordion"
       ],
       "meta": null
@@ -4053,7 +4054,7 @@
     },
     {
       "manifest": "layout.json",
-      "mutants": 20,
+      "mutants": 21,
       "scopes": [
         "runtime/llm-client.test.mjs",
         "ui/chat-followups.test.mjs",
@@ -4910,6 +4911,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageClusters.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/layout-density.test.mjs.",
       "owner": "ui"
     },
     {

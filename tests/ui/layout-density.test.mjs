@@ -112,3 +112,23 @@ test('ui.motion.rail_hover_badge_and_accordion', () => {
   const inspector = read('factory/app/inspector.css')
   includes(inspector, 'inspector-slide 200ms cubic-bezier(0.22, 1, 0.36, 1)')
 })
+
+test('ui.lod.cluster_strip_and_mobile_nav', () => {
+  // Herauszoomen zeigt Cluster statt Kachelwand; die mobile Nav scrollt
+  // horizontal statt eine Notloesung als Rasterzeile zu sein.
+  const graph = read('factory/app/StageGraph.jsx')
+  includes(graph, 'clusterMode = detailNodes.length > 6 && zoom < 0.95')
+  includes(graph, '<StageClusters clusters={clusters} onZoomIn={() => setZoom(1)} />')
+  includes(graph, "clusterMode ? null : detailNodes.map")
+  includes(graph, "nodesById.get(edge.from)?.type === 'role' && nodesById.get(edge.to)?.type === 'role'")
+  const deck = read('factory/app/stage-deck.css')
+  includes(deck, '.stage-cluster-strip')
+  includes(deck, '.stage-cluster-chip:hover')
+  const mobile = read('factory/app/mobile.css')
+  includes(mobile, 'flex; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity')
+  notOk(mobile.includes('repeat(7,'), 'keine 7er-Raster-Notloesung fuer 8 Tabs')
+  includes(mobile, 'scrollbar-width: none')
+  const chips = read('factory/app/StageClusters.jsx')
+  includes(chips, 'data-testid="stage-cluster-strip"')
+  includes(chips, 'onZoomIn?.()')
+})
