@@ -2,6 +2,7 @@
 // Auftrag; Phase 2 arbeitet mit NEUEM Kontext nur an Prompts und Skills.
 // Erst nach vollstaendiger Validierung wird geschrieben; Fehler sind sichtbar.
 import { collectDossier, detectAnomalies } from './evidence.mjs'
+import { runHistoryPipeline } from './history.mjs'
 import { normalizeIntentDraft, normalizePromptBlockDraft, normalizeSkillBlockDraft } from './blocks.mjs'
 import {
   dedupeEvolutionBlocks, promptBlockKey, promptVersionKey, skillBlockKey, skillVersionKey, uniqueByKey,
@@ -60,7 +61,7 @@ function balancedObjectAt(text, start) {
   return null
 }
 
-function extractJson(text, keys = [], complete = null) {
+export function extractJson(text, keys = [], complete = null) {
   const raw = String(text ?? '').trim()
   const fences = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1])
   const candidates = [...fences, raw].filter((entry) => typeof entry === 'string' && entry.trim())
@@ -190,6 +191,8 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
       lease = await keyPool.acquire({ providerId: route.provider.id, keys: route.keys })
     }
     const apiKey = lease ? lease.apiKey : route.apiKey
+    // History-Pipeline als Teil der Routine: faellige Archiv-Chats zuerst lesen.
+    await runHistoryPipeline({ store, eventLog, llm, route, apiKey, now: clock, runId: run.id })
     const triggerJob = store.getJob(run.triggerJobId)
     const dossier = collectDossier({ store, eventLog, triggerJob, now: clock })
     const detected = detectAnomalies(dossier)

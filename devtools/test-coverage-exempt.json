@@ -216,6 +216,10 @@
     "factory/app/client/use-thread-archive.mjs": {
       "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
       "owner": "ui"
+    },
+    "factory/app/TrainingView.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
     }
   }
 }

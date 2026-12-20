@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 127
-- Faelle: 1183
-- Pflichtfaelle: 1159
-- Mutationsmanifeste: 58
-- Mutanten: 878
-- Mutations-Scopes: 96
-- Produktdateien: 173 (erreichbar: 119, ausgenommen: 54)
-- Produktzeilen: 23331; Werkzeug-/Testdateien: 173 mit 31467 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 129
+- Faelle: 1188
+- Pflichtfaelle: 1164
+- Mutationsmanifeste: 59
+- Mutanten: 882
+- Mutations-Scopes: 97
+- Produktdateien: 176 (erreichbar: 121, ausgenommen: 55)
+- Produktzeilen: 23525; Werkzeug-/Testdateien: 175 mit 31681 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -62,6 +62,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | devtools/test-catalog.test.mjs | hard | 8 | 8 |
 | events/log.test.mjs | fast | 9 | 9 |
 | evolution/dedupe.test.mjs | fast | 5 | 5 |
+| evolution/history.test.mjs | fast | 4 | 4 |
 | evolution/prompt-budget.test.mjs | fast | 4 | 4 |
 | evolution/prompts.test.mjs | fast | 11 | 11 |
 | evolution/versions.test.mjs | fast | 6 | 6 |
@@ -144,6 +145,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/store.test.mjs | fast | 20 | 20 |
 | ui/stream-events.test.mjs | fast | 8 | 8 |
 | ui/trace-polish.test.mjs | fast | 8 | 8 |
+| ui/training.test.mjs | fast | 1 | 1 |
 | ui/workspaces.test.mjs | fast | 14 | 14 |
 
 ## Mutationsmanifeste
@@ -159,6 +161,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | events.json | 5 | events | factory/events/log.mjs |
 | evidence-whitelist.json | 2 | runtime/evidence.test.mjs | factory/runtime/evidence.mjs |
 | evolution-dedupe.json | 9 | evolution/dedupe.test.mjs | factory/evolution/duplicates.mjs, factory/evolution/routine.mjs, factory/runtime/evolution-delete.mjs |
+| evolution-history.json | 4 | evolution/history.test.mjs | factory/evolution/history.mjs |
 | evolution-prompts.json | 15 | evolution/prompts.test.mjs, skills/learned-blocks.test.mjs | factory/evolution/blocks.mjs, factory/evolution/prompts.mjs, factory/skills/blocks.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/select.mjs |
 | evolution-routine.json | 11 | api/evolution.test.mjs, core/events.test.mjs, runtime/evolution.test.mjs | factory/api/evolution.mjs, factory/core/events.mjs, factory/evolution/evidence.mjs, factory/evolution/routine.mjs, factory/evolution/service.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | evolution-store.json | 10 | runtime/evolution-store.test.mjs | factory/runtime/evolution-store.mjs |
@@ -242,6 +245,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/StageSubpanels.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageTooltip.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/TopBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/TrainingView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/WorkspaceSelect.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/WorkspacesView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

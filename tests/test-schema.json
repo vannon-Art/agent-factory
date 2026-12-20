@@ -40,6 +40,7 @@
       "devtools/test-cache.test.mjs",
       "events/log.test.mjs",
       "evolution/dedupe.test.mjs",
+      "evolution/history.test.mjs",
       "evolution/prompt-budget.test.mjs",
       "evolution/prompts.test.mjs",
       "evolution/versions.test.mjs",
@@ -112,6 +113,7 @@
       "ui/store.test.mjs",
       "ui/stream-events.test.mjs",
       "ui/trace-polish.test.mjs",
+      "ui/training.test.mjs",
       "ui/workspaces.test.mjs"
     ],
     "hard": [

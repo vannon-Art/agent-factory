@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 127,
-    "cases": 1183,
-    "required": 1159,
-    "manifests": 58,
-    "mutants": 878,
-    "scopes": 96,
-    "productFiles": 173,
-    "productLines": 23331,
-    "toolFiles": 173,
-    "toolLines": 31467,
+    "testFiles": 129,
+    "cases": 1188,
+    "required": 1164,
+    "manifests": 59,
+    "mutants": 882,
+    "scopes": 97,
+    "productFiles": 176,
+    "productLines": 23525,
+    "toolFiles": 175,
+    "toolLines": 31681,
     "legacyFiles": 0,
-    "reachable": 119,
-    "exempt": 54
+    "reachable": 121,
+    "exempt": 55
   },
   "tests": [
     {
@@ -1255,6 +1255,24 @@
         "evolution.dedupe.routine_prevents_duplicates",
         "evolution.dedupe.runtime_service_cleans_existing",
         "evolution.dedupe.variant_and_overflow_collapse"
+      ],
+      "meta": null
+    },
+    {
+      "file": "evolution/history.test.mjs",
+      "scope": "evolution/history.test.mjs",
+      "tier": "fast",
+      "required": [
+        "evolution.history.failed_read_keeps_chat",
+        "evolution.history.pipeline_learns_and_purges",
+        "evolution.history.retention_window_and_due",
+        "evolution.history.runtime_uses_training"
+      ],
+      "cases": [
+        "evolution.history.failed_read_keeps_chat",
+        "evolution.history.pipeline_learns_and_purges",
+        "evolution.history.retention_window_and_due",
+        "evolution.history.runtime_uses_training"
       ],
       "meta": null
     },
@@ -3591,6 +3609,18 @@
       "meta": null
     },
     {
+      "file": "ui/training.test.mjs",
+      "scope": "ui/training.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.training.summary_filters_history_only"
+      ],
+      "cases": [
+        "ui.training.summary_filters_history_only"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/workspaces.test.mjs",
       "scope": "ui/workspaces.test.mjs",
       "tier": "fast",
@@ -3745,6 +3775,16 @@
         "factory/evolution/duplicates.mjs",
         "factory/evolution/routine.mjs",
         "factory/runtime/evolution-delete.mjs"
+      ]
+    },
+    {
+      "manifest": "evolution-history.json",
+      "mutants": 4,
+      "scopes": [
+        "evolution/history.test.mjs"
+      ],
+      "targets": [
+        "factory/evolution/history.mjs"
       ]
     },
     {
@@ -4706,6 +4746,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/TrainingView.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/WorkspaceSelect.jsx",
       "reachable": false,
       "exempt": true,
@@ -5007,6 +5054,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/training.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/use-sound.mjs",
       "reachable": true,
       "exempt": false,
@@ -5281,6 +5335,13 @@
     },
     {
       "file": "factory/evolution/evidence.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/history.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

@@ -40,6 +40,8 @@ export function createThreadStore({ db, clock }) {
     insertThread: db.prepare('INSERT INTO threads (id, title, role, created_at, updated_at) VALUES (?, ?, ?, ?, ?)'),
     touchThread: db.prepare('UPDATE threads SET updated_at = ? WHERE id = ?'),
     archiveThread: db.prepare('UPDATE threads SET archived_at = ?, updated_at = ? WHERE id = ?'),
+    deleteThread: db.prepare('DELETE FROM threads WHERE id = ?'),
+    deleteMessages: db.prepare('DELETE FROM thread_messages WHERE thread_id = ?'),
     getMessage: db.prepare('SELECT * FROM thread_messages WHERE id = ?'),
     listMessages: db.prepare('SELECT * FROM thread_messages WHERE thread_id = ? ORDER BY created_at ASC, rowid ASC'),
     insertMessage: db.prepare(`INSERT INTO thread_messages
@@ -79,6 +81,15 @@ export function createThreadStore({ db, clock }) {
     return getThread(id)
   }
 
+  // Nur die History-Pipeline loescht einen Chat, nachdem er gelesen wurde.
+  function deleteThread(id) {
+    const thread = getThread(id)
+    if (!thread) throw new RuntimeError('thread_missing', `Thread fehlt: ${id}`)
+    sql.deleteMessages.run(String(id))
+    sql.deleteThread.run(String(id))
+    return { removed: true, id: String(id) }
+  }
+
   function getMessage(id) {
     if (!isText(id)) return null
     return toMessage(sql.getMessage.get(String(id)))
@@ -114,5 +125,5 @@ export function createThreadStore({ db, clock }) {
     return getMessage(messageId)
   }
 
-  return { createThread, getThread, listThreads, archiveThread, createMessage, getMessage, listMessages }
+  return { createThread, getThread, listThreads, archiveThread, deleteThread, createMessage, getMessage, listMessages }
 }

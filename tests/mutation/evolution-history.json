@@ -1,0 +1,32 @@
+{
+  "mutants": [
+    {
+      "id": "evolution.history.retention_never_due",
+      "file": "factory/evolution/history.mjs",
+      "find": "  return at + HISTORY_RETENTION_MS <= stamp(now)",
+      "replace": "  return false",
+      "scope": "evolution/history.test.mjs"
+    },
+    {
+      "id": "evolution.history.learning_source_wrong",
+      "file": "factory/evolution/history.mjs",
+      "find": "          body: learning.lesson, weight: learning.weight, source: 'history',",
+      "replace": "          body: learning.lesson, weight: learning.weight, source: 'routine',",
+      "scope": "evolution/history.test.mjs"
+    },
+    {
+      "id": "evolution.history.chat_not_purged",
+      "file": "factory/evolution/history.mjs",
+      "find": "      store.deleteThread(thread.id)",
+      "replace": "      void thread.id",
+      "scope": "evolution/history.test.mjs"
+    },
+    {
+      "id": "evolution.history.role_dropped",
+      "file": "factory/evolution/history.mjs",
+      "find": "    out.push({ title, lesson, role: clean(entry.role) || '*', weight })",
+      "replace": "    out.push({ title, lesson, role: '*', weight })",
+      "scope": "evolution/history.test.mjs"
+    }
+  ]
+}

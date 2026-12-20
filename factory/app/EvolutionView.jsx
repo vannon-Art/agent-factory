@@ -6,6 +6,7 @@ import {
 } from './client/evolution.mjs'
 import './evolution.css'
 import SkillFxBadge from './SkillFxBadge.jsx'
+import { TrainingView } from './TrainingView.jsx'
 // Evolution-Routine: sichtbar getrennt von der Projektarbeit. Alle Werte
 // kommen aus GET /api/evolution; die Modellwahl schreibt per PUT und zeigt
 // Erfolg erst nach bestaetigter Antwort. Keine Keys, keine erfundenen Daten.
@@ -115,11 +116,7 @@ export function EvolutionView({ api, workspaceId }) {
         <div>
           <p className="evo-eyebrow">Getrennt von der Projektarbeit</p>
           <h2>Evolution-Routine</h2>
-          <p className="evo-lead">
-            Lernt nach jedem Turn aus echten Spuren. Phase 1 prueft Dossier und Anomalien,
-            Phase 2 schreibt getrennte Prompt- und Skill-Bausteine. Sie arbeitet neben der
-            Projektarbeit, nicht in ihr.
-          </p>
+          <p className="evo-lead">Lernt nach jedem Turn aus echten Spuren: Phase 1 prueft Dossier und Anomalien, Phase 2 schreibt getrennte Prompt- und Skill-Bausteine. Sie arbeitet neben der Projektarbeit, nicht in ihr.</p>
         </div>
         <Badge tone="routine">Routine</Badge>
       </header>
@@ -193,6 +190,8 @@ export function EvolutionView({ api, workspaceId }) {
             <div><strong>{counts.intents}</strong><span>Intents</span></div>
             <div><strong>{counts.notes}</strong><span>Notizen</span></div>
           </div>
+
+          <TrainingView view={view} />
 
           <section className="evo-section card" data-testid="evolution-runs" aria-label="Routine-Laeufe">
             <div className="evo-section-head"><h3>Laeufe</h3><span className="evo-count">{view.runs.length}</span></div>
