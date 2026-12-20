@@ -48,7 +48,6 @@ export function contract(over = {}) {
       checked: ['app.txt'],
       handoff: '',
     },
-    patch: 'siehe Lieferung',
     tests: [{ name: 'unit', status: 'passed', evidence: 'exit 0' }],
     changeReasons: { 'app.txt': 'Neuer Inhalt laut Auftrag.' },
     ...over,

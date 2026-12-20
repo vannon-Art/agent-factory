@@ -20,9 +20,10 @@ Hier liegen die **datierten Arbeitsauswertungen** der Factory: Lauf-Auswertungen
 
 | Datum | Auswertung | Art | Status |
 |---|---|---|---|
-| 19.12.2026 | [UI-Audit Leitstand](2026-12-19-ui-leitstand.md) — 10 Abschnitte, DOM-Messungen, 14 Shots, Vision-Fehlalarme | UI-Audit | offen |
-| 19.12.2026 | [Lauf-Auswertung Schach-Autobattler](2026-12-19-lauf-schach-autobattler.md) — Mission `mission-mxtrchkl-7b9884`, 18 Jobs, 148 Events | Lauf-Auswertung | offen |
-| 19.12.2026 | [RCA contract_invalid](2026-12-19-rca-contract-invalid.md) — Prompt-Budget 6000 schneidet `plan`-Schema ab | RCA | offen |
+| 19.12.2026 | [UI-Audit Leitstand](2026-12-19-ui-leitstand.md) — 10 Abschnitte, DOM-Messungen, 14 Shots, Vision-Fehlalarme | UI-Audit | überholt — Baseline `c56bac1`; Kernbefunde inzwischen behoben (u. a. `782ff0f`), Restpunkte im Backlog |
+| 19.12.2026 | [Lauf-Auswertung Schach-Autobattler](2026-12-19-lauf-schach-autobattler.md) — Mission `mission-mxtrchkl-7b9884`, 18 Jobs, 148 Events | Lauf-Auswertung | überholt — Befunde in Backlog/Entscheidungen übernommen; Teilfixes in `0801afc`/`782ff0f` |
+| 19.12.2026 | [RCA contract_invalid](2026-12-19-rca-contract-invalid.md) — Prompt-Budget 6000 schnitt das `plan`-Schema ab | RCA | überholt — Budget-Ursache beseitigt; Restpunkte in der RCA |
+| 19.12.2026 | [Redundanz-Scan](2026-12-19-redundanz-scan.md) — `sharp` und `flow:*` entfernt, Ausnahmen und Helfer geprüft | Redundanz-Scan | erledigt |
 
 ## Belege
 
@@ -34,4 +35,4 @@ Hier liegen die **datierten Arbeitsauswertungen** der Factory: Lauf-Auswertungen
 
 ## Offene Anschlüsse
 
-Die Befunde sind noch nicht im Backlog verortet — die Zielphasen (P0/P1/P2) stehen in [`docs/discovery/BACKLOG.md`](../discovery/BACKLOG.md). Sobald ein Befund umgesetzt ist, bekommt sein Eintrag `Status: erledigt` mit Verweis auf den Commit (Doku im selben Commit wie der Fix).
+Die Befunde sind im [`docs/discovery/BACKLOG.md`](../discovery/BACKLOG.md) und in den beschlossenen Backlog-Zeilen der [ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md) verortet. Sobald ein Befund umgesetzt ist, bekommt sein Eintrag `Status: erledigt` oder `überholt` mit Verweis auf den Commit (Doku im selben Commit wie der Fix).

@@ -24,7 +24,7 @@ export const required = [
   'runtime.evolution.tick_runs_two_phases_separate_context',
   'runtime.evolution.blocks_stored_separately_and_events',
   'runtime.evolution.learned_skill_selected_next_turn',
-  'runtime.evolution.phase2_requires_skill_block',
+  'runtime.evolution.phase2_allows_empty_lists',
   'runtime.evolution.phase1_invalid_marks_failed',
   'runtime.evolution.model_selection_persists_and_validates',
   'runtime.evolution.disabled_keeps_behavior',
@@ -189,30 +189,30 @@ test('runtime.evolution.learned_skill_selected_next_turn', async () => {
   } finally { h.cleanup() }
 })
 
-test('runtime.evolution.phase2_requires_skill_block', async () => {
-  const badPhase2 = {
+test('runtime.evolution.phase2_allows_empty_lists', async () => {
+  // Entscheidung D15: leere Listen sind erlaubt, wenn es nichts zu lernen gibt;
+  // der Lauf erfindet keine Fuellbausteine und endet sauber als complete.
+  const emptyPhase2 = {
     content: JSON.stringify({
       promptBlocks: [{ role: 'editor', part: 'guidance', title: 'Titel', body: 'Text', weight: 1 }],
       skillBlocks: [],
       intents: [],
     }),
   }
-  const h = makeRuntime({ replies: [projectReply(), phase1Reply(), badPhase2] })
+  const h = makeRuntime({ replies: [projectReply(), phase1Reply(), emptyPhase2] })
   try {
     h.runtime.submitJob({ role: 'editor', goal: 'Lauf ohne Skill-Block.' })
     await h.runtime.tick()
     const runs = h.store.listRoutineRuns()
     eq(runs.length, 1, 'kein Routine-Lauf darf sich selbst erneut einreihen')
-    eq(runs[0].status, 'failed')
-    includes(runs[0].error, 'routine_invalid_phase2')
-    eq(h.store.listPromptBlocks().length, 0)
+    eq(runs[0].status, 'complete')
+    eq(runs[0].phase2.skillBlocks.length, 0)
+    eq(h.store.listPromptBlocks().length, 1)
     eq(h.store.listSkillBlocks().length, 0)
     eq(h.store.listIntents().length, 0)
     const events = h.eventLog.list()
-    const failed = events.find((event) => event.type === 'evolution.routine.failed')
-    ok(failed, 'evolution.routine.failed fehlt')
-    eq(failed.payload.code, 'routine_invalid_phase2')
-    notOk(events.some((event) => event.type === 'evolution.routine.completed'))
+    ok(events.some((event) => event.type === 'evolution.routine.completed'), 'evolution.routine.completed fehlt')
+    notOk(events.some((event) => event.type === 'evolution.routine.failed'))
   } finally { h.cleanup() }
 })
 

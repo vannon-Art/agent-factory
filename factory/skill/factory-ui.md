@@ -43,8 +43,9 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
    bleibt unveraendert). `api.mjs` ergaenzt `createMission(input)` (String oder
    `{ goal }`) -> `POST /api/missions`, Body `{ goal }`, 2xx ohne echte
    Mission-ID -> `invalid_response` (Status 201).
-3. Darstellung: `factory/app/App.jsx` (acht Tabs: Chat, Quests, Missionen,
-   Hub, Figuren, Beute, **Evolution**, **Projekte**; SSE-Lebenszyklus), `MissionsView.jsx`
+3. Darstellung: `factory/app/App.jsx` (acht Tabs: Kommando (Chat), Auftraege
+   (Quests), Missionen, Gilde (Hub), Gefaehrten (Figuren), Beute,
+   **Werkstatt** (Evolution), **Projekte**; SSE-Lebenszyklus), `MissionsView.jsx`
    (Missionsformular, Liste, Fehler-/Erfolgsfeedback), `views.jsx` (`QuestsView`,
    `FiguresView`, `LootView`, `HubView`), `HubView.jsx` mit `client/hub.mjs`
    (Gildenbrett aus echten Daten, Freischalten per `POST /api/hub/unlock`),
@@ -70,9 +71,10 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
 - `npm run build:ui` baut das Bundle; der Daemon liefert es auf `/` aus.
 - `npm run dev:ui` startet den Vite-Dev-Server gegen den laufenden Daemon.
 - Der Live-Strom nutzt bewusst `fetch` statt `EventSource`, damit der
-  Token-Header mitgeht. Die UI liest das Token aus `?token=` oder
-  `localStorage`; die API akzeptiert nie einen Query-Token. Die URL wird
-  derzeit nicht bereinigt (`?token=` bleibt offen).
+  Token-Header mitgeht. Die UI uebernimmt `?token=` einmalig in `localStorage`,
+  schickt den Token danach als Header und tilgt ihn per `history.replaceState`
+  aus der Adresszeile; die API akzeptiert nie einen Query-Token. Request-Guards
+  (Origin/Host/Content-Type) stehen noch aus.
 - Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Fuer UI-Arbeit gilt der Preview-Browser mit Vorher-/Nachher-Screenshots unter `.freebuff/context/`.
 
 ## Reducer-Regeln (eine Wahrheit)
@@ -87,8 +89,8 @@ sie erfindet keine Quest-, Missions-, XP- oder Beute-Werte.
   `job.blocked` → `blocked`, `job.failed` → `failed`. `completed` oder
   `waiting` sind keine echten Zustandswerte der Runtime; das tote Label
   `completed` samt `.state-completed` ist entfernt. Der Ereigniskatalog
-  (`factory/core/events.mjs`) hat 21 echte Typen (inklusive `thread.created`,
-  `thread.message` und sechs `evolution.*`-Typen); tote Typen
+  (`factory/core/events.mjs`) hat 23 echte Typen (inklusive `job.tick`,
+  `thread.created`, `thread.message`, `thread.deleted` und sechs `evolution.*`-Typen); tote Typen
   (`message.delivered`, `message.answered`, `skill.fused`) sind entfernt
   (`tests/ui/cleanup.test.mjs` bewacht die UI-Reste).
 - `delivery.created` und `delivery.applied` pflegen die Beute-Huellen;
@@ -172,7 +174,7 @@ Cleanup-Regeln ohne DOM ab. Das Anwenden auf ein getrenntes Ziel ist in API- und
 Runtime-Tests belegt. `build:ui` allein bleibt kein DOM-Beleg. Browser- und
 E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ohne vordefinierte
 Skripte und mit Scope auf die aktuelle Arbeit ausgefuehrt. Offen bleiben echter
-Provider-Lauf, `?token=`-Bereinigung und Owner-/Mandantentrennung.
+Provider-Lauf, Request-Guards (Origin/Host/Content-Type) und Owner-/Mandantentrennung.
 
 ## Verbote
 

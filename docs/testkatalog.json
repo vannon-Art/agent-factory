@@ -1,16 +1,16 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 140,
-    "cases": 1214,
-    "required": 1186,
+    "testFiles": 143,
+    "cases": 1226,
+    "required": 1198,
     "manifests": 62,
-    "mutants": 922,
-    "scopes": 108,
+    "mutants": 944,
+    "scopes": 116,
     "productFiles": 194,
-    "productLines": 24981,
-    "toolFiles": 185,
-    "toolLines": 32508,
+    "productLines": 25126,
+    "toolFiles": 188,
+    "toolLines": 32995,
     "legacyFiles": 0,
     "reachable": 130,
     "exempt": 64
@@ -189,6 +189,7 @@
         "api.github.pipeline_route_guards",
         "api.github.pipeline_steps_with_fake_runner",
         "api.github.pipeline_stops_at_failed_preflight",
+        "api.github.remote_credentials_never_exposed",
         "api.github.remote_url_and_auth_parsing",
         "api.github.routes_status_connect_pipeline"
       ],
@@ -197,6 +198,7 @@
         "api.github.pipeline_route_guards",
         "api.github.pipeline_steps_with_fake_runner",
         "api.github.pipeline_stops_at_failed_preflight",
+        "api.github.remote_credentials_never_exposed",
         "api.github.remote_url_and_auth_parsing",
         "api.github.routes_status_connect_pipeline"
       ],
@@ -333,10 +335,12 @@
       "scope": "api/threads-archive.test.mjs",
       "tier": "fast",
       "required": [
-        "api.threads.archive_route_and_guard"
+        "api.threads.archive_route_and_guard",
+        "api.threads.archive_workspace_router"
       ],
       "cases": [
-        "api.threads.archive_route_and_guard"
+        "api.threads.archive_route_and_guard",
+        "api.threads.archive_workspace_router"
       ],
       "meta": null
     },
@@ -455,6 +459,18 @@
       "meta": null
     },
     {
+      "file": "cli/apply-fresh-home.test.mjs",
+      "scope": "cli/apply-fresh-home.test.mjs",
+      "tier": "fast",
+      "required": [
+        "cli.mission.fresh_home_apply_creates_target"
+      ],
+      "cases": [
+        "cli.mission.fresh_home_apply_creates_target"
+      ],
+      "meta": null
+    },
+    {
       "file": "cli/mission.test.mjs",
       "scope": "cli/mission.test.mjs",
       "tier": "hard",
@@ -543,11 +559,13 @@
       "required": [
         "core.contract.blocked_needs_reason",
         "core.contract.board_invalid",
+        "core.contract.change_reasons_valid",
         "core.contract.output_catalog_no_legacy_refs",
         "core.contract.output_catalog_runtime_refs_exist",
         "core.contract.partial_needs_input",
         "core.contract.plan_cycle",
         "core.contract.plan_dependency",
+        "core.contract.plan_shape_message",
         "core.contract.review_findings",
         "core.contract.review_roles_drift",
         "core.contract.role_mismatch",
@@ -562,11 +580,13 @@
         "core.contract.blocked_needs_reason",
         "core.contract.board_invalid",
         "core.contract.catalog_constants",
+        "core.contract.change_reasons_valid",
         "core.contract.output_catalog_no_legacy_refs",
         "core.contract.output_catalog_runtime_refs_exist",
         "core.contract.partial_needs_input",
         "core.contract.plan_cycle",
         "core.contract.plan_dependency",
+        "core.contract.plan_shape_message",
         "core.contract.plan_valid",
         "core.contract.review_findings",
         "core.contract.review_roles_drift",
@@ -732,7 +752,7 @@
         "core.paths.escape_rejected",
         "core.paths.null_byte_rejected",
         "core.paths.protected_detection",
-        "core.paths.protected_read_allowed",
+        "core.paths.protected_read_rejected",
         "core.paths.protected_write_rejected",
         "core.paths.resolve_nested_normalized",
         "core.paths.resolve_plain",
@@ -744,7 +764,7 @@
         "core.paths.escape_rejected",
         "core.paths.null_byte_rejected",
         "core.paths.protected_detection",
-        "core.paths.protected_read_allowed",
+        "core.paths.protected_read_rejected",
         "core.paths.protected_write_rejected",
         "core.paths.resolve_nested_normalized",
         "core.paths.resolve_plain",
@@ -1029,7 +1049,6 @@
         "devtools.message.body_line_rules",
         "devtools.message.body_structure_and_blanks",
         "devtools.message.body_trailer_and_comment",
-        "devtools.message.canonical_diary_header",
         "devtools.message.collection_rules",
         "devtools.message.comment_lines_ignored",
         "devtools.message.diary_entry_missing_parts",
@@ -1040,6 +1059,7 @@
         "devtools.message.header_rules",
         "devtools.message.header_trailer",
         "devtools.message.merge_message_requires_collection",
+        "devtools.message.merge_prefix_and_length",
         "devtools.message.message_body_failures",
         "devtools.message.sentence_rules",
         "devtools.message.word_count_boundaries"
@@ -1049,7 +1069,6 @@
         "devtools.message.body_line_rules",
         "devtools.message.body_structure_and_blanks",
         "devtools.message.body_trailer_and_comment",
-        "devtools.message.canonical_diary_header",
         "devtools.message.collection_rules",
         "devtools.message.comment_lines_ignored",
         "devtools.message.diary_entry_missing_parts",
@@ -1060,6 +1079,7 @@
         "devtools.message.header_rules",
         "devtools.message.header_trailer",
         "devtools.message.merge_message_requires_collection",
+        "devtools.message.merge_prefix_and_length",
         "devtools.message.message_body_failures",
         "devtools.message.sentence_rules",
         "devtools.message.word_count_boundaries"
@@ -1481,6 +1501,18 @@
       "meta": null
     },
     {
+      "file": "runtime/chat-prior.test.mjs",
+      "scope": "runtime/chat-prior.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.chat.prior_from_thread_messages"
+      ],
+      "cases": [
+        "runtime.chat.prior_from_thread_messages"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/chat.test.mjs",
       "scope": "runtime/chat.test.mjs",
       "tier": "fast",
@@ -1509,10 +1541,14 @@
       "scope": "runtime/contract-compact.test.mjs",
       "tier": "fast",
       "required": [
-        "runtime.contract_compact.normalization_and_rule"
+        "runtime.contract_compact.normalization_and_rule",
+        "runtime.turn.change_reasons_missing_95",
+        "runtime.turn.diff_guard_accepts_change_reasons"
       ],
       "cases": [
-        "runtime.contract_compact.normalization_and_rule"
+        "runtime.contract_compact.normalization_and_rule",
+        "runtime.turn.change_reasons_missing_95",
+        "runtime.turn.diff_guard_accepts_change_reasons"
       ],
       "meta": null
     },
@@ -1684,8 +1720,8 @@
         "runtime.evolution.learned_skill_selected_next_turn",
         "runtime.evolution.model_selection_persists_and_validates",
         "runtime.evolution.phase1_invalid_marks_failed",
+        "runtime.evolution.phase2_allows_empty_lists",
         "runtime.evolution.phase2_invalid_draft_writes_nothing",
-        "runtime.evolution.phase2_requires_skill_block",
         "runtime.evolution.tick_runs_two_phases_separate_context"
       ],
       "cases": [
@@ -1698,8 +1734,8 @@
         "runtime.evolution.learned_skill_selected_next_turn",
         "runtime.evolution.model_selection_persists_and_validates",
         "runtime.evolution.phase1_invalid_marks_failed",
+        "runtime.evolution.phase2_allows_empty_lists",
         "runtime.evolution.phase2_invalid_draft_writes_nothing",
-        "runtime.evolution.phase2_requires_skill_block",
         "runtime.evolution.tick_runs_two_phases_separate_context"
       ],
       "meta": null
@@ -2365,8 +2401,10 @@
         "runtime.tools.write_read_list",
         "runtime.tools.write_role_guard",
         "runtime.workspace.path_escape",
+        "runtime.workspace.protected_read",
         "runtime.workspace.protected_write",
         "runtime.workspace.root_required",
+        "runtime.workspace.symlink_escape_blocked",
         "runtime.workspace.tree_filters",
         "runtime.workspace.write_read_list"
       ],
@@ -2381,8 +2419,10 @@
         "runtime.tools.write_read_list",
         "runtime.tools.write_role_guard",
         "runtime.workspace.path_escape",
+        "runtime.workspace.protected_read",
         "runtime.workspace.protected_write",
         "runtime.workspace.root_required",
+        "runtime.workspace.symlink_escape_blocked",
         "runtime.workspace.tree_filters",
         "runtime.workspace.write_read_list"
       ],
@@ -2734,6 +2774,7 @@
       "required": [
         "skills.run.custom_missing",
         "skills.run.custom_pass_and_fail",
+        "skills.run.diff_guard_uses_change_reasons",
         "skills.run.good_output_ok",
         "skills.run.invalid_output_reported",
         "skills.run.multi_skill_aggregated",
@@ -2747,6 +2788,7 @@
       "cases": [
         "skills.run.custom_missing",
         "skills.run.custom_pass_and_fail",
+        "skills.run.diff_guard_uses_change_reasons",
         "skills.run.good_output_ok",
         "skills.run.invalid_output_reported",
         "skills.run.multi_skill_aggregated",
@@ -3453,6 +3495,18 @@
       "meta": null
     },
     {
+      "file": "ui/side-rail.test.mjs",
+      "scope": "ui/side-rail.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.side_rail.eight_tabs_with_labels"
+      ],
+      "cases": [
+        "ui.side_rail.eight_tabs_with_labels"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/sound-pool.test.mjs",
       "scope": "ui/sound-pool.test.mjs",
       "tier": "fast",
@@ -3820,12 +3874,14 @@
   "manifests": [
     {
       "manifest": "api.json",
-      "mutants": 19,
+      "mutants": 20,
       "scopes": [
-        "api"
+        "api",
+        "api/evolution.test.mjs"
       ],
       "targets": [
         "factory/api/auth.mjs",
+        "factory/api/evolution.mjs",
         "factory/api/http.mjs",
         "factory/api/route-helpers.mjs",
         "factory/api/routes.mjs",
@@ -3835,9 +3891,10 @@
     },
     {
       "manifest": "cli.json",
-      "mutants": 6,
+      "mutants": 8,
       "scopes": [
-        "cli"
+        "cli",
+        "cli/apply-fresh-home.test.mjs"
       ],
       "targets": [
         "factory/cli/mission.mjs"
@@ -3845,17 +3902,19 @@
     },
     {
       "manifest": "core.json",
-      "mutants": 23,
+      "mutants": 27,
       "scopes": [
         "core",
-        "core/events.test.mjs"
+        "core/events.test.mjs",
+        "runtime/contract-compact.test.mjs"
       ],
       "targets": [
         "factory/contracts/output.json",
         "factory/core/contract.mjs",
         "factory/core/events.mjs",
         "factory/core/paths.mjs",
-        "factory/core/status.mjs"
+        "factory/core/status.mjs",
+        "factory/runtime/turn.mjs"
       ]
     },
     {
@@ -3874,9 +3933,10 @@
     },
     {
       "manifest": "devtools.json",
-      "mutants": 16,
+      "mutants": 17,
       "scopes": [
         "devtools",
+        "devtools/message-gate.test.mjs",
         "devtools/mutation-gate.test.mjs"
       ],
       "targets": [
@@ -3889,7 +3949,7 @@
     },
     {
       "manifest": "effort.json",
-      "mutants": 19,
+      "mutants": 20,
       "scopes": [
         "api/effort.test.mjs",
         "runtime/effort.test.mjs"
@@ -4011,7 +4071,7 @@
     },
     {
       "manifest": "github.json",
-      "mutants": 5,
+      "mutants": 8,
       "scopes": [
         "api/github.test.mjs",
         "ui/github.test.mjs"
@@ -4033,7 +4093,7 @@
     },
     {
       "manifest": "hub.json",
-      "mutants": 16,
+      "mutants": 17,
       "scopes": [
         "api/hub.test.mjs",
         "runtime/hub.test.mjs",
@@ -4218,12 +4278,13 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 116,
+      "mutants": 117,
       "scopes": [
         "api/apply-target.test.mjs",
         "runtime",
         "runtime/apply-target.test.mjs",
         "runtime/chat-hardening.test.mjs",
+        "runtime/chat-prior.test.mjs",
         "runtime/chat.test.mjs",
         "runtime/contract-snapshots.test.mjs",
         "runtime/delegation-scope.test.mjs",
@@ -4263,15 +4324,17 @@
     },
     {
       "manifest": "skills.json",
-      "mutants": 24,
+      "mutants": 25,
       "scopes": [
         "skills",
-        "skills/progression.test.mjs"
+        "skills/progression.test.mjs",
+        "skills/run.test.mjs"
       ],
       "targets": [
         "factory/skill/adversarial-review.md",
         "factory/skill/output-contract.md",
         "factory/skill/unified-diff.md",
+        "factory/skills/builtins.mjs",
         "factory/skills/index.mjs",
         "factory/skills/loader.mjs",
         "factory/skills/model.mjs",
@@ -4315,8 +4378,9 @@
     },
     {
       "manifest": "threads.json",
-      "mutants": 20,
+      "mutants": 22,
       "scopes": [
+        "api/threads-archive.test.mjs",
         "api/threads.test.mjs"
       ],
       "targets": [
@@ -4573,11 +4637,13 @@
     },
     {
       "manifest": "ui.json",
-      "mutants": 18,
+      "mutants": 19,
       "scopes": [
-        "ui"
+        "ui",
+        "ui/side-rail.test.mjs"
       ],
       "targets": [
+        "factory/app/SideRail.jsx",
         "factory/app/client/api.mjs",
         "factory/app/client/sse.mjs",
         "factory/app/client/store.mjs"
@@ -4614,13 +4680,17 @@
     },
     {
       "manifest": "workspaces-runtime.json",
-      "mutants": 13,
+      "mutants": 17,
       "scopes": [
+        "core/paths.test.mjs",
+        "runtime/tools.test.mjs",
         "runtime/workspaces-hardening.test.mjs",
         "runtime/workspaces.test.mjs"
       ],
       "targets": [
+        "factory/core/paths.mjs",
         "factory/runtime/store-router.mjs",
+        "factory/runtime/workspace.mjs",
         "factory/runtime/workspaces.mjs"
       ]
     },

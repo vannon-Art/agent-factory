@@ -1,7 +1,8 @@
 // Pfadwaechter fuer Workspace-Zugriffe: rein lexikalisch, plattformunabhaengig.
 // Jeder Pfad wird relativ zum Workspace-Root normalisiert; Ausbrueche ueber
-// `..`, absolute Pfade und Schreibzugriffe auf Geheimnisse sind verboten.
-// Die Pruefung ist bewusst ohne Dateisystem — Symlinks prueft der Aufrufer.
+// `..`, absolute Pfade sowie Lese- und Schreibzugriffe auf Geheimnisse sind
+// verboten. Die Pruefung ist bewusst ohne Dateisystem — Symlinks prueft der
+// Aufrufer.
 
 export class PathError extends Error {
   constructor(code, message) {
@@ -13,11 +14,13 @@ export class PathError extends Error {
 
 const isText = (value) => typeof value === 'string' && value.trim().length > 0
 
-// Geschuetzte Pfade sind lesbar, aber nie schreibbar: Historie, Hooks,
-// Umgebungs- und Schluesseldateien sowie der Secrets-Ordner.
-export function isProtectedWrite(relPath) {
+// Geschuetzte Pfade sind weder lesbar noch schreibbar: Historie, Hooks,
+// Umgebungs- und Schluesseldateien sowie der Secrets-Ordner. Das Leseverbot
+// haelt Geheimnisse aus dem Modellkontext, das Schreibverbot schuetzt sie.
+export function isProtectedRead(relPath) {
   if (!isText(relPath)) return false
-  const parts = String(relPath).replace(/\\/g, '/').split('/').filter(Boolean)
+  // Case-insensitiv vergleichen: auf Windows zeigt jedes Dateisystem .ENV wie .env.
+  const parts = String(relPath).replace(/\\/g, '/').split('/').filter(Boolean).map((part) => part.toLowerCase())
   if (!parts.length) return false
   if (parts.includes('.git') || parts.includes('.githooks')) return true
   const base = parts[parts.length - 1]
@@ -25,6 +28,10 @@ export function isProtectedWrite(relPath) {
   if (base === 'keys.env') return true
   if (parts[0] === 'factory' && parts[1] === 'secrets') return true
   return false
+}
+
+export function isProtectedWrite(relPath) {
+  return isProtectedRead(relPath)
 }
 
 function normalizeRelative(rawPath) {
@@ -49,11 +56,15 @@ function normalizeRelative(rawPath) {
 }
 
 // Liefert den normalisierten relativen POSIX-Pfad innerhalb des Workspace.
+// Geschuetzte Pfade werden beim Lesen und Schreiben abgewiesen.
 export function resolveWorkspacePath(root, rawPath, { write = false } = {}) {
   if (!isText(root)) throw new PathError('path_invalid', 'Workspace-Root fehlt')
   const rel = normalizeRelative(rawPath)
   if (write && isProtectedWrite(rel)) {
     throw new PathError('path_protected_write', `Pfad ist schreibgeschuetzt: ${rel}`)
+  }
+  if (!write && isProtectedRead(rel)) {
+    throw new PathError('path_protected_read', `Pfad ist lesegeschuetzt: ${rel}`)
   }
   return rel
 }

@@ -14,7 +14,8 @@ import { createAuthWall } from '../../factory/api/auth.mjs'
 import { createApiServer } from '../../factory/api/server.mjs'
 import { ensureFactoryHome } from '../../factory/core/factory-home.mjs'
 import {
-  branchNameError, commitMessageError, isGithubHost, parseGhAuthStatus, parseRemoteUrl, runBranchPipeline,
+  branchNameError, commitMessageError, gitStatus, isGithubHost, parseGhAuthStatus, parseRemoteUrl, redactCredentials,
+  runBranchPipeline, sanitizeRemoteUrl,
 } from '../../factory/api/github.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -26,6 +27,7 @@ export const required = [
   'api.github.pipeline_stops_at_failed_preflight',
   'api.github.routes_status_connect_pipeline',
   'api.github.pipeline_route_guards',
+  'api.github.remote_credentials_never_exposed',
 ]
 
 test('api.github.branch_and_message_validation', () => {
@@ -58,6 +60,40 @@ test('api.github.remote_url_and_auth_parsing', () => {
   const loggedOut = parseGhAuthStatus({ status: 1, stdout: '', stderr: 'You are not logged into any GitHub hosts.' })
   eq(loggedOut, { authenticated: false, user: null, scopes: [] })
   eq(parseGhAuthStatus({ status: 0, stdout: 'irgendwas' }).authenticated, false)
+})
+
+test('api.github.remote_credentials_never_exposed', () => {
+  eq(sanitizeRemoteUrl('https://user:token@github.com/o/r.git?access_token=geheim#x'), 'https://github.com/o/r.git')
+  eq(sanitizeRemoteUrl('git@github.com:owner/repo.git'), 'git@github.com:owner/repo.git')
+  eq(sanitizeRemoteUrl('ssh://git@github.com/owner/repo.git'), 'ssh://github.com/owner/repo.git')
+  eq(sanitizeRemoteUrl('ghp_ABCDEFGHIJKLMNOPQRSTUVWX99@github.com:o/r.git'), 'github.com:o/r.git')
+  eq(sanitizeRemoteUrl('/tmp/lokales-repo'), null)
+  eq(sanitizeRemoteUrl(''), null)
+  const redacted = redactCredentials("fatal: unable to access 'https://x-access-token:ghs_ABCDEFGHIJKLMNOPQRSTUVWX@github.com/o/r.git/': 403")
+  ok(!redacted.includes('ghs_'), 'bekannter Token wird redigiert')
+  ok(!redacted.includes('x-access-token'), 'URL-Zugangsdaten verschwinden')
+  includes(redacted, 'github.com/o/r.git')
+  ok(!redactCredentials('Token ghp_ABCDEFGHIJKLMNOPQRSTUVWX1234').includes('ghp_'))
+  const scp = redactCredentials("fatal: 'ghp_ABCDEFGHIJKLMNOPQRSTUVWX99@github.com:o/r.git' denied")
+  ok(!scp.includes('ghp_'), 'SCP-Benutzer mit Token verschwindet')
+  includes(scp, 'github.com:o/r.git')
+  const query = redactCredentials('push failed https://github.com/o/r.git?token=SUPERSECRET&x=1#frag')
+  ok(!query.includes('SUPERSECRET'), 'Query-Token verschwindet')
+  ok(!query.includes('frag'), 'Fragment verschwindet')
+  includes(query, 'https://github.com/o/r.git')
+  const { run } = fakeGit({ 'remote get-url origin': { status: 0, stdout: 'https://user:secret-token@github.com/o/r.git?sig=geheim\n' } })
+  const status = gitStatus({ root: '/tmp/ws', workspaceId: 'default', run })
+  eq(status.git.remote, 'https://github.com/o/r.git')
+  eq(status.git.remoteHost, 'github.com')
+  ok(!JSON.stringify(status).includes('secret-token'), 'Status darf keine Zugangsdaten tragen')
+  ok(!JSON.stringify(status).includes('geheim'), 'Status darf keine Query-Geheimnisse tragen')
+  const broken = fakeGit({ push: { status: 1, stdout: '', stderr: "fatal: unable to access 'https://user:ghp_ABCDEFGHIJKLMNOPQRSTUVWX1234@github.com/o/r.git/': 403" } })
+  const pipeline = runBranchPipeline({ root: '/tmp/ws', branch: 'feature/x', message: 'Neu', run: broken.run })
+  eq(pipeline.ok, false)
+  const pushStep = pipeline.steps.find((entry) => entry.id === 'push')
+  ok(!JSON.stringify(pushStep).includes('ghp_'), 'Pipeline-Fehler darf keinen Token tragen')
+  ok(!JSON.stringify(pushStep).includes('user:'), 'Pipeline-Fehler darf keine Zugangsdaten tragen')
+  includes(pushStep.detail, 'github.com/o/r.git')
 })
 
 function fakeGit(overrides = {}) {
@@ -202,7 +238,8 @@ test('api.github.routes_status_connect_pipeline', async () => {
     eq(pipeline.json.ok, true)
     eq(pipeline.json.branch, 'feature/x')
     eq(pipeline.json.steps.length, 1)
-    ok(!JSON.stringify(pipeline.json).includes(base), 'keine absoluten Host-Pfade in der Antwort')
+    const escapedBase = base.replace(/\\/g, '\\\\')
+    ok(!pipeline.text.includes(base) && !pipeline.text.includes(escapedBase), 'keine absoluten Host-Pfade in der Antwort')
     eq(seen[0], ['status', 'default'])
     eq(seen[1], ['connect', true, 'function'])
     eq(seen[2], ['pipeline', 'feature/x', 'Neu', 'function'])

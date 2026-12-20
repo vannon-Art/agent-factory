@@ -40,9 +40,10 @@ Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefu
   gilt die Wand fuer jede `/api`-Route ausser `GET /api/health`.
 - Ein exponierter Host ohne Token startet gar nicht erst.
 - Token nur als Header senden: `Authorization: Bearer <token>` oder
-  `x-factory-token`; ein Query-Token wird abgelehnt. Die UI liest `?token=`
-  aus der Adresszeile und schickt es danach als Header; die URL wird derzeit
-  nicht bereinigt (`?token=` bleibt offen).
+  `x-factory-token`; ein Query-Token wird abgelehnt. Die UI uebernimmt
+  `?token=` einmalig in `localStorage`, schickt den Token danach als Header
+  und tilgt ihn per `history.replaceState` aus der Adresszeile; Request-Guards
+  (Origin/Host/Content-Type) stehen noch aus.
 - Statische Dateien der UI (`/`, `/assets/...`) sind ohne Token ladbar, damit
   die Oberflaeche starten kann; sie enthalten keine Geheimnisse.
 
@@ -79,7 +80,7 @@ ungueltige Felder (z. B. Missionseingaben); Jobs melden unbekannte Rolle als
 fehlgeschlagener Anwendung oder `mission_exists`, 413 `payload_too_large` bei
 Body ueber 1 MB.
 `POST /api/jobs` und `POST /api/missions` starten den Tick als Mikrotask;
-die Runtime arbeitet die Queue sequenziell ab. `POST /api/missions` startet
+die Runtime arbeitet eingereihte Jobs ueber den Tick ab (parallele Worker teilen sich Keys ueber den Key-Pool); ein automatischer Start-Tick beim Daemon-Start fehlt noch. `POST /api/missions` startet
 eine Mission nicht blockierend: Der Body ist `{ goal }` (getrimmter String,
 1–4000 Zeichen, nur Feld `goal`; sonst 400 `bad_request`), die Antwort 201
 `{ mission }` enthaelt `id`, `goal`, `stageIndex`, `stage`, `state`,
@@ -100,10 +101,10 @@ Netzwerk, kein Erfolgstext bei Fehler). `job.assigned` loest ueber die
 separate Konstante `MISSION_REFRESH_EVENTS` in `needsSnapshotRefresh`
 einen Snapshot-Abgleich aus; nach erfolgreichem POST laedt die App einmal
 den Snapshot. Kein Polling, keine `mission.*`-Events. Der Ereigniskatalog
-(`factory/core/events.mjs`) hat 21 echte Typen (inklusive `thread.created`,
-`thread.message` und sechs `evolution.*`-Typen); tote Typen sind entfernt.
+(`factory/core/events.mjs`) hat 23 echte Typen (inklusive `job.tick`,
+`thread.created`, `thread.message`, `thread.deleted` und sechs `evolution.*`-Typen); tote Typen sind entfernt.
 Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Kein echter Provider-Lauf, keine
-Owner-/Mandantentrennung; `?token=`-Bereinigung bleibt offen.
+Owner-/Mandantentrennung; Request-Guards (Origin/Host/Content-Type) stehen noch aus.
 
 ## Keys und Anbieter
 
@@ -149,19 +150,20 @@ Owner-/Mandantentrennung; `?token=`-Bereinigung bleibt offen.
    brauchen `verdict` und `findings`, `editor` `tests` und `changeReasons`.
 3. **Autonomie ohne Freigabeschleuse.** Kein Job wartet auf eine
    menschliche Freigabe. Offene oder vertragsgescheiterte Laeufe werden
-   hoechstens bis Generation 3 fortgesetzt (`exit 95/96`). Der Loop-Guard
+   bis zum Generations-Cap des Aufwandsprofils fortgesetzt (quick 1, balanced 3,
+   thorough 5; `exit 95/96`). Der Loop-Guard
    (`factory/runtime/loop-guard.mjs`) stoppt frueher, wenn zwei Generationen
    dieselbe normalisierte `result.errors`-Signatur oder dieselbe sortierte
    `board.openTasks`-Liste tragen: keine weitere Generation, Markierung
    `result.loopGuard` im bestehenden Ergebnis-JSON, kein neues Event/Schema.
    Eine auf `failed` gesetzte Mission hinterlaesst keine queued
-   Waisen-Fortsetzung; `partial` behaelt den Deckel 3.
+   Waisen-Fortsetzung; `partial` folgt demselben Generations-Cap.
 4. **Eine Skill-Engine.** Rollen und `factory/skill/**/*.md` speisen dieselbe
    Engine (`factory/skills/`); der Matcher waehlt hoechstens drei Skills,
    XP/Level haengen an derselben Skill-ID.
-5. **Ereignisse sind Beleg.** 21 Typen mit monotoner `seq`: `provider.resolved`,
-   `job.assigned/started/waiting/blocked/completed/failed`, `skill.learned/upgraded/activated`,
-   `progression.level_up`, `delivery.created/applied`, `thread.created`, `thread.message`,
+5. **Ereignisse sind Beleg.** 23 Typen mit monotoner `seq`: `provider.resolved`,
+   `job.assigned/started/waiting/blocked/completed/failed`, `job.tick`, `skill.learned/upgraded/activated`,
+   `progression.level_up`, `delivery.created/applied`, `thread.created`, `thread.message`, `thread.deleted`,
    und sechs `evolution.*`-Typen (`routine.queued/completed/failed`, `block.generated`,
    `intent.updated`, `model.changed`). Tote Typen (`message.delivered`,
    `message.answered`, `skill.fused`) sind entfernt. Details stehen im Job oder

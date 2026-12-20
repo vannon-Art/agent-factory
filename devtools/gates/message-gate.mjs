@@ -1,34 +1,20 @@
 #!/usr/bin/env node
 // Eine Nachricht ist ein Satz im Kopf und ein ruhiger Rumpf.
 //
-// Anlass: Commits trugen Trailer wie "Generated with ..." und
-// "Co-Authored-By: ...". Sie sagen nichts ueber die Aenderung, stehen im
-// Protokoll, und niemand verantwortet sie. Dazu war die Kopfzeile oft ein
-// Stichwort ("fix", "update") statt eines Satzes, und im Rumpf fehlte die
-// Leerzeile nach dem Kopf.
-//
 // Regel (Pflichtgate fuer jede Git-Operation):
-//   Kopf   — genau eine Zeile, hoechstens 72 Zeichen, beginnt gross, endet mit
-//            einem Satzzeichen, mindestens drei Woerter. Ein Merge beginnt mit
-//            "Merge" und nennt Quelle und Ziel. Branch-Stichwoerter und
-//            Conventional-Prefixe (feat/, fix:, merge/ ...) sind verboten:
-//            Der Kopf ist ein Satz, kein Etikett.
-//   Rumpf  — eine Leerzeile nach dem Kopf, hoechstens 100 Zeichen je Zeile
-//            (Links ausgenommen), keine Trailer, und mindestens 100 Woerter:
-//            er erklaert jede Aenderung des Commits (was, warum, Beleg).
-//            Absaetze sind vollstaendige Saetze (Grossbuchstabe am Anfang,
-//            Satzzeichen am Ende), und der Rumpf traegt Bildsprache —
-//            mindestens einen bildhaften Vergleich, markiert mit
-//            "bildlich", "wie ein ..." oder "als ob".
-//   Merge  — ein Merge-Kopf verlangt im Rumpf die Erklaerung in drei Saetzen:
-//            was gesammelt wurde, welcher Gedanke dahinterstand, und was
-//            das aendert. "Sammlung und Merge" ohne diese Erklaerung ist
-//            verboten, weil sie den Leser mit einem Etikett statt einer
-//            Geschichte allein laesst.
-//   PR     — Titel nach der Kopfregel; der Rumpf fasst alle Commits des PR
-//            in einem Body zusammen (mindestens 100 Woerter), keine Trailer.
-//   Merge  — der Body ist das Dev-Tagebuch: er enthaelt die PR- und
-//            Commit-Bodies der eingegliederten Commits woertlich.
+//   Kopf   — genau eine Zeile, hoechstens 72 Zeichen (auch Merge), beginnt
+//            gross, endet mit einem Satzzeichen, mindestens drei Woerter. Ein
+//            Merge beginnt mit "Merge" und nennt Quelle und Ziel. Branch-
+//            Stichwoerter und Prefixe (feat/, fix:, merge/ ...) sind verboten.
+//   Rumpf  — eine Leerzeile nach dem Kopf, Zeilen hoechstens 100 Zeichen (Links
+//            ausgenommen), keine Trailer, mindestens 100 Woerter: was, warum,
+//            Beleg. Absaetze sind vollstaendige Saetze und tragen Bildsprache
+//            ("bildlich", "wie ein ...", "als ob").
+//   Merge  — ein Merge-Kopf verlangt im Rumpf drei Saetze: was gesammelt
+//            wurde, welcher Gedanke dahinterstand, was das aendert; der Body
+//            ist das Dev-Tagebuch mit den Commit-Bodies woertlich.
+//   PR     — Titel nach der Kopfregel; der Body fasst alle Commits zusammen
+//            (mindestens 100 Woerter), keine Trailer.
 //
 // Aufruf:
 //   node devtools/gates/message-gate.mjs --file .git/COMMIT_EDITMSG
@@ -56,17 +42,18 @@ export function headerProblem(header) {
   if (!text) return 'Die Kopfzeile fehlt.'
   const trailer = trailerProblem(text)
   if (trailer) return trailer
-  // Branch-Stichwort oder Conventional-Prefix statt Satz: verboten. Die
-  // einzige Merge-Form mit Doppelpunkt, die durchgeht, ist die kanonische
-  // Tagebuch-Zeile von flow:close — sie muss ihre Erklaerung im Rumpf
-  // tragen (siehe sammlungProblem), statt sich hinter "Merge:" zu verstecken.
-  const canonicalDiary = /^Merge:\s+Zweig\s+.+\s+in\s+sammel\s+eingegliedert\.?$/i.test(text)
-  if (!canonicalDiary && /^(feat|fix|chore|refactor|docs?|test|ci|merge|release|hotfix|wip)(\/|:)/i.test(text)) {
+  // Branch-Stichwort oder Conventional-Prefix statt Satz: verboten. Auch
+  // "Merge:" ist ein Prefix; der Merge-Kopf beginnt mit "Merge" und bleibt
+  // wie jeder Kopf bei hoechstens 72 Zeichen.
+  if (/^(feat|fix|chore|refactor|docs?|test|ci|merge|release|hotfix|wip)(\/|:)/i.test(text)) {
     return `"${text}" ist ein Branch- oder Prefix-Stichwort, kein Satz: der Kopf muss die Aenderung in einem vollstaendigen Satz nennen.`
   }
   if (/^Merge\b/.test(text)) {
     const words = text.split(/\s+/).filter(Boolean)
     if (words.length < 4) return 'Die Merge-Kopfzeile nennt Quelle und Ziel nicht.'
+    if (text.length > 72) {
+      return `Die Kopfzeile hat ${text.length} Zeichen (max. 72).`
+    }
     return ''
   }
   if (text.length > 72) return `Die Kopfzeile hat ${text.length} Zeichen (max. 72).`

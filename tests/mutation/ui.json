@@ -125,6 +125,13 @@
       "find": "    tests: (Array.isArray(source.tests) ? source.tests : []).map((entry) => ({",
       "replace": "    tests: [].map((entry) => ({",
       "scope": "ui"
+    },
+    {
+      "id": "ui.side_rail.workspace_tab_label_wrong",
+      "file": "factory/app/SideRail.jsx",
+      "find": "  { id: 'workspaces', label: 'Projekte' },",
+      "replace": "  { id: 'workspaces', label: 'Projekt' },",
+      "scope": "ui/side-rail.test.mjs"
     }
   ]
 }

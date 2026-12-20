@@ -184,7 +184,9 @@ export function createChatService({
     const knownRoles = Array.isArray(settings?.knownRoles) && settings.knownRoles.length
       ? settings.knownRoles
       : listRoles(roles)
-    const earlier = (Array.isArray(thread.messages) ? thread.messages : [])
+    // Nachrichten liegen im Store, nicht am Thread-Objekt: fruehere Jobs
+    // desselben Threads speisen den Digest fuer die Delegationsplanung.
+    const earlier = (typeof ctx.store.listMessages === 'function' ? ctx.store.listMessages(thread.id) : [])
       .filter((message) => message.jobId && message.jobId !== parent.id)
       .map((message) => ctx.store.getJob(message.jobId))
       .filter(Boolean)

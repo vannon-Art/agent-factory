@@ -173,9 +173,11 @@ function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
         : effectiveStatus === 'blocked' ? 'blocked' : 'partial'
       deliverable = createDeliverable({ baseline, result: resultTree, report, status: deliveryStatus, now: new Date(now()).toISOString() })
     } catch (error) {
+      const message = error?.message || String(error)
+      const reasonsMissing = error?.code === 'change_reasons_missing'
       return finish(ctx, {
-        state: 'failed', exit: EXIT.runtimeError,
-        result: { contract, skillFindings, error: error?.message || String(error), code: 'delivery_failed', provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.effort ? { effort: ctx.effort } : {}) },
+        state: 'failed', exit: reasonsMissing ? EXIT.contractInvalid : EXIT.runtimeError,
+        result: { contract, ...(reasonsMissing ? { errors: [{ code: 'change_reasons_missing', field: 'changeReasons', message }] } : {}), skillFindings, error: message, code: reasonsMissing ? 'contract_invalid' : 'delivery_failed', provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.effort ? { effort: ctx.effort } : {}) },
       })
     }
     eventLog.append({ type: 'delivery.created', jobId: job.id, payload: { deliveryId: deliverable.id, status: deliverable.status } })

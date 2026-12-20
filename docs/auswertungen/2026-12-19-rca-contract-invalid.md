@@ -5,7 +5,7 @@
 **Bezug:** Workspace `Testrepo`, Mission `mission-mxtrchkl-7b9884`, Jobs `job-mxtrchli-1-cb467d` · `job-mxtrdw4b-2-a0995f` · `job-mxtre95r-3-a4aecb`
 **Belege:** [`belege/2026-12-19-testrepo-events.jsonl`](belege/2026-12-19-testrepo-events.jsonl) · [`belege/2026-12-19-testrepo-dump.json`](belege/2026-12-19-testrepo-dump.json) · Code-Anker unten
 **Quelle:** `.factory/data/stores/Testrepo/runtime.db` (vor dem Reset gesichert)
-**Status:** offen — Fix-Richtungen benannt, nicht umgesetzt
+**Status:** überholt — Kernursache (festes Budget 6000 und abgeschnittene Ausgabe-Direktive) ist beseitigt; Restpunkte unten
 
 ## Kette
 
@@ -57,10 +57,17 @@ Dritter Faktor: `factory/skill/output-contract.md` (der ausgewählte Hauptskill)
 - Scheitern wiederholt sich deterministisch: gleicher Prompt (5617 Zeichen), nur Modellwechsel → gleicher Fehler.
 - Hätte das Hub-Upgrade `weitblick` (7200) gewirkt: 6132 ≤ 7200 → `directive-4` wäre drin.
 
-## Fix-Richtungen (nicht umgesetzt)
+## Fix-Richtungen (Stand 19.12.2026; inzwischen umgesetzt oder übernommen)
 
 1. Budget/Reihenfolge: `directive-4` (Ausgabe-Schema) über `directive-2/3` priorisieren oder nie droppen; oder Budget auf >6132.
 2. `promptPlan` um `droppedParts` erweitern, damit der abgeschnittene Ausgabe-Block sichtbar ist.
 3. Validator: `plan` für `orchestrator` verlangen oder Array→`{steps}` normalisieren (die Feldnamen der Modelle weichen aber ab → Mapping nötig).
 4. Fehlertext korrigieren: „plan muss Objekt mit steps[] sein".
 5. Skill `output-contract.md` um das plan-Schema ergänzen.
+
+## Restpunkte (Stand 20.12.2026)
+
+- **Budget:** `PROMPT_BUDGET_CHARS = 6000` gibt es nicht mehr. `budgetChars` ist offen (`null`), bis `factory/evolution/prompt-budget.mjs` aus mindestens drei echten Messwerten je Rolle Unter- und Obergrenze ableitet; der `promptPlan` nennt `budgetLower` und `budgetUpper`, und ein Schema-Echo vor der Antwort gewinnt nicht mehr (`extractJson` nimmt den letzten vollständigen Kandidaten).
+- **Skill-Schema:** `factory/skill/output-contract.md` nennt das `plan`-Schema jetzt ausdrücklich (`{ steps: [...] }`, kein flaches Array) und kennzeichnet `plan` für `orchestrator` als optional.
+- **Validator:** Der Fehlertext in `checkPlan` ist präzisiert (`plan muss ein Objekt mit steps[] sein`, wenn `plan` kein Objekt ist); `plan` bleibt für `orchestrator` optional, solange es der Vertrag nicht verlangt — `factory/roles/orchestrator.txt` und `output-contract.md` sagen das jetzt ehrlich. Eine Pflicht wäre ein eigener Slice mit Fixture-Migration.
+- **Offen:** Ein Live-Lauf mit echtem Modell nach diesen Änderungen steht aus; die RCA bleibt ein datierter Befund zur Baseline `sammel` @ `d070766`.

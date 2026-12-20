@@ -79,6 +79,41 @@ export function parseRemoteUrl(url) {
   return { host, owner, repo }
 }
 
+// Oeffentliche Remote-Sicht: nie Zugangsdaten, Query oder Fragment. Die
+// ssh-Form (git@host:owner/repo) bleibt lesbar, sonst zaehlen Schema, Host
+// und Pfad. Unbekannte Formen (z. B. lokale Host-Pfade) ergeben null.
+export function sanitizeRemoteUrl(raw) {
+  const text = typeof raw === 'string' ? raw.trim() : ''
+  if (!text) return null
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) {
+    try {
+      const parsed = new URL(text)
+      if (!parsed.hostname) return null
+      return `${parsed.protocol}//${parsed.hostname}${parsed.pathname}`.replace(/\/+$/, '')
+    } catch {
+      return null
+    }
+  }
+  const scp = text.match(/^([^@/\s]+)@([^:/\s]+):(.+)$/)
+  // Nur der uebliche git-Benutzer bleibt sichtbar; ein Token als Benutzername
+  // (ghp_...@host:owner/repo) faellt weg.
+  if (scp) return `${scp[1] === 'git' ? 'git@' : ''}${scp[2]}:${scp[3]}`
+  return null
+}
+
+// Fehlerausgaben von git oder gh koennen Remote-URLs mit Token oder bekannte
+// GitHub-Token tragen; die oeffentliche Antwort bekommt nur die Wade davon.
+// Entfernt URL- und SCP-Zugangsdaten, Query/Fragment einer URL und bekannte
+// Token-Praefixe.
+export function redactCredentials(text) {
+  return String(text ?? '')
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^/\s@]+@/gi, '$1')
+    .replace(/\b[^\s/:@]+@([A-Za-z0-9.-]+:)/g, '$1')
+    .replace(/\b([a-z][a-z0-9+.-]*:\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*/gi, '$1')
+    .replace(/\b(token|access_token|api_key|key|secret|password)=[^\s&"']+/gi, '$1=[redigiert]')
+    .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g, '[redigiert]')
+}
+
 // gh auth status schreibt je nach Version auf stdout oder stderr; geprueft
 // wird beides zusammen mit dem Exit-Code.
 export function parseGhAuthStatus({ status = 1, stdout = '', stderr = '' } = {}) {
@@ -115,7 +150,7 @@ export function gitStatus({ root, workspaceId = '', run = defaultRun } = {}) {
   const remote = run({ command: 'git', args: ['remote', 'get-url', 'origin'], cwd: root })
   if (remote.status === 0 && remote.stdout.trim()) {
     const parsed = parseRemoteUrl(remote.stdout)
-    result.git.remote = remote.stdout.trim()
+    result.git.remote = sanitizeRemoteUrl(remote.stdout)
     result.git.remoteHost = parsed ? parsed.host : null
     if (parsed) result.githubRepo = { owner: parsed.owner, repo: parsed.repo, host: parsed.host }
   }
@@ -157,7 +192,8 @@ function step(id, label, ok, detail = '') {
 }
 
 function outputOf(result) {
-  return [result?.stderr, result?.stdout].filter((entry) => typeof entry === 'string' && entry.trim()).join(' ').trim()
+  const raw = [result?.stderr, result?.stdout].filter((entry) => typeof entry === 'string' && entry.trim()).join(' ').trim()
+  return redactCredentials(raw)
 }
 
 // Branch-Pipeline mit Preflight: erst Lage pruefen (Repo, Remote, Auth), dann

@@ -132,6 +132,13 @@
       "find": "        throw new HttpError(409, String(error?.message || 'Anwenden fehlgeschlagen'), String(error?.code || 'apply_failed'))",
       "replace": "        throw new HttpError(409, String(error?.message || 'Anwenden fehlgeschlagen'), 'apply_failed')",
       "scope": "api"
+    },
+    {
+      "id": "api.evolution_model_unknown_field_accepted",
+      "file": "factory/api/evolution.mjs",
+      "find": "      if (key !== 'providerId' && key !== 'model' && key !== 'workspace') {",
+      "replace": "      if (false) {",
+      "scope": "api/evolution.test.mjs"
     }
   ]
 }

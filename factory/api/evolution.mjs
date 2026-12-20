@@ -28,6 +28,11 @@ export async function handleEvolution({ req, res, url, runtime, ctxFor, id, sub 
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw new HttpError(400, 'JSON-Objekt erwartet', 'bad_request')
     }
+    for (const key of Object.keys(body)) {
+      if (key !== 'providerId' && key !== 'model' && key !== 'workspace') {
+        throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')
+      }
+    }
     const providerId = typeof body.providerId === 'string' ? body.providerId.trim() : ''
     const model = typeof body.model === 'string' ? body.model.trim() : ''
     if (!providerId) throw new HttpError(400, 'providerId fehlt', 'bad_request')

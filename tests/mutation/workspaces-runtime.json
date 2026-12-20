@@ -90,6 +90,34 @@
       "find": "    return fs.existsSync(path.join(base, 'stores', entry.id, 'runtime.db'))",
       "replace": "    return Boolean(context(id))",
       "scope": "runtime/workspaces-hardening.test.mjs"
+    },
+    {
+      "id": "ws.runtime.protected_read_guard_off",
+      "file": "factory/core/paths.mjs",
+      "find": "  if (!write && isProtectedRead(rel)) {",
+      "replace": "  if (false && !write && isProtectedRead(rel)) {",
+      "scope": "runtime/tools.test.mjs"
+    },
+    {
+      "id": "ws.runtime.protected_read_case_off",
+      "file": "factory/core/paths.mjs",
+      "find": "  const parts = String(relPath).replace(/\\\\/g, '/').split('/').filter(Boolean).map((part) => part.toLowerCase())",
+      "replace": "  const parts = String(relPath).replace(/\\\\/g, '/').split('/').filter(Boolean)",
+      "scope": "core/paths.test.mjs"
+    },
+    {
+      "id": "ws.runtime.symlink_ancestor_guard_off",
+      "file": "factory/runtime/workspace.mjs",
+      "find": "  if (ancestor && !isInside(realRoot, fs.realpathSync(ancestor))) {",
+      "replace": "  if (false && ancestor && !isInside(realRoot, fs.realpathSync(ancestor))) {",
+      "scope": "runtime/tools.test.mjs"
+    },
+    {
+      "id": "ws.runtime.symlink_target_guard_off",
+      "file": "factory/runtime/workspace.mjs",
+      "find": "  if (checkTarget && fs.existsSync(target) && !isInside(realRoot, fs.realpathSync(target))) {",
+      "replace": "  if (false && checkTarget && fs.existsSync(target) && !isInside(realRoot, fs.realpathSync(target))) {",
+      "scope": "runtime/tools.test.mjs"
     }
   ]
 }

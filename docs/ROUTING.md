@@ -1,6 +1,6 @@
 # Routing-Übersicht
 
-Stand 19.12.2026. Quellen: `factory/providers/index.json`,
+Stand 20.12.2026. Quellen: `factory/providers/index.json`,
 `factory/runtime/{providers,routing,key-pool,llm-client}.mjs`,
 `factory/evolution/service.mjs`. Es werden keine Key-Werte gezeigt oder
 geloggt — nur Slot-Namen.

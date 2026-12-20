@@ -80,8 +80,8 @@
     {
       "id": "delivery.report.build_default_reason",
       "file": "factory/delivery/report.mjs",
-      "find": "    reason: trimmed(reasons[file]) || 'Durch den Auftrag geaendert.',",
-      "replace": "    reason: trimmed(reasons[file]) || '',",
+      "find": "      const error = new Error(`Begruendung fehlt fuer ${file} (changeReasons)`)\n      error.code = 'change_reasons_missing'\n      throw error",
+      "replace": "      return { file, reason: 'Durch den Auftrag geaendert.' }",
       "scope": "delivery"
     },
     {

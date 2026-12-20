@@ -57,6 +57,7 @@ Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag), kein Klartext davor oder danac
 - summary, evidence (konkrete Belege aus der Lage)
 - scope, acceptance
 - plan: { steps: [{id, title, purpose, expected_result, acceptance, depends_on}] }
+  (optional; der Validator prueft es, wenn vorhanden — ein flaches Array ist ungueltig)
 - delegation: [{role, goal}] (optional, darf leer sein)
 - baseContractId (optional, wenn ein vorhandener Snapshot angepasst wird)
 - board {state, summary, openTasks, knownIssues, checked, handoff}

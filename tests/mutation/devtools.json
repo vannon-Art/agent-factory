@@ -111,6 +111,13 @@
       "find": "units.sort((a, b) => b.weight - a.weight || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))",
       "replace": "units.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))",
       "scope": "devtools/mutation-gate.test.mjs"
+    },
+    {
+      "id": "devtools.message.merge_header_length_ignored",
+      "file": "devtools/gates/message-gate.mjs",
+      "find": "    if (text.length > 72) {\n      return `Die Kopfzeile hat ${text.length} Zeichen (max. 72).`\n    }",
+      "replace": "    if (false) {\n      return `Die Kopfzeile hat ${text.length} Zeichen (max. 72).`\n    }",
+      "scope": "devtools/message-gate.test.mjs"
     }
   ]
 }

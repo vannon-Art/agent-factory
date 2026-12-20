@@ -3,15 +3,15 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 140 (fast: 120, hard: 20)
-- Faelle: 1214, Pflichtfaelle: 1186
-- Mutation: 62 Manifeste, 922 Mutanten, 108 Scopes
+- Testdateien: 143 (fast: 123, hard: 20)
+- Faelle: 1226, Pflichtfaelle: 1198
+- Mutation: 62 Manifeste, 944 Mutanten, 116 Scopes
 - Produktdateien: 194, erreichbar: 130, begruendet ausgenommen: 64
-- Umfang: 194 Produktdateien mit 24981 Zeilen; 185 Werkzeug-/Testdateien mit 32508 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 194 Produktdateien mit 25126 Zeilen; 188 Werkzeug-/Testdateien mit 32995 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
-Stand: 19.12.2026. Die Marker oben und der [Testkatalog](TESTKATALOG.md) sind die einzige Wahrheit für aktuelle Zahlen; [docs/FEHLERINDEX.md](FEHLERINDEX.md) führt jeden Fehlercode mit Datei und Zeile. Messwerte und Bewertung stehen im [Testlinien-Audit](AUDIT_TESTLINIE.md). Discovery-Dokumente unter `docs/discovery/` sind datierte Schnappschüsse und keine aktuellen Zahlen.
+Stand: 20.12.2026. Die Marker oben und der [Testkatalog](TESTKATALOG.md) sind die einzige Wahrheit für aktuelle Zahlen; [docs/FEHLERINDEX.md](FEHLERINDEX.md) führt jeden Fehlercode mit Datei und Zeile. Messwerte und Bewertung stehen im [Testlinien-Audit](AUDIT_TESTLINIE.md). Discovery-Dokumente unter `docs/discovery/` sind datierte Schnappschüsse und keine aktuellen Zahlen.
 
 ## 0. Geteilte Testlinie
 
@@ -70,7 +70,7 @@ Stand: 19.12.2026. Die Marker oben und der [Testkatalog](TESTKATALOG.md) sind di
 - **hard:** einmal auf `ubuntu-latest` mit `node tests/run.mjs --tier hard` und Cache-Datei; lädt den Cache-Teil `test-cache-linux-hard` mit demselben Upload-Schutz hoch.
 - **mutation:** `needs: [quick, hard]`, 8 Shards `--shard i/8 --report reports/shard-i.json`, Upload der Reports; **aggregate:** `needs: mutation`, prüft alle Shards mit `mutation-aggregate.mjs`.
 - **cache:** `needs: [quick, hard, mutation, aggregate]` und `if` verlangt ausdrücklich `push` auf `refs/heads/sammel` sowie `success` aller vier Jobs. Lädt die Cache-Teile als Artefakte, führt sie mit `--from-dir cache-parts --expect test-cache-ubuntu-latest,test-cache-windows-latest,test-cache-linux-hard` plattform- und tiergetrennt über `devtools/tools/merge-test-cache.mjs` zusammen (fehlende, leere oder unvollständige Teile sind rot), schreibt eine gate-konforme Nachricht (`[skip ci]` im Rumpf), prüft sie mit `message-gate.mjs`, committet nur bei Änderung und pusht mit Rebase-Retry (3 Versuche). Das ist die einzige Bot-Ausnahme; sie schreibt nie auf `main`.
-- **Release-Regel:** `sammel` und `main` fahren denselben Workflow. `main` bekommt ausschließlich freigegebene, grüne Stände aus `sammel` per Merge; derselbe Baum läuft durch denselben Workflow, also folgt aus grünem `sammel` nach dem Merge grünes `main`. Keine direkten Feature-Commits auf `main`, kein Force-Push.
+- **Release-Regel:** Zielbild ist, dass `sammel` und `main` denselben Workflow fahren und `main` ausschließlich freigegebene, grüne Stände aus `sammel` per Merge bekommt. Nutzerentscheidung 20.12.2026: Bis die Migration abgeschlossen ist, bleibt `main` bewusst der alte Stand; Release-Merges sind bis dahin zurückgestellt. Keine direkten Feature-Commits auf `main`, kein Force-Push.
 - **Watcher:** `.github/workflows/watch.yml` auf `main` reagiert auf `workflow_run` des Gate-Workflows für Push-Läufe auf `sammel`/`main`, öffnet bei `failure`/`timed_out` ein Issue, kommentiert bei Wiederholung und schließt bei `success`.
 
 ## 6. Windows/Linux-Parität

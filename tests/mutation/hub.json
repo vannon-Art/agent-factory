@@ -111,6 +111,13 @@
       "find": "  for (const role of extraProgressRoles(source, knownRoles)) {",
       "replace": "  for (const role of []) {",
       "scope": "ui/hub.test.mjs"
+    },
+    {
+      "id": "hub.api_unknown_field_accepted",
+      "file": "factory/api/hub.mjs",
+      "find": "      if (key !== 'upgradeId' && key !== 'workspace') {",
+      "replace": "      if (false) {",
+      "scope": "api/hub.test.mjs"
     }
   ]
 }

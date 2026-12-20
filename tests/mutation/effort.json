@@ -132,6 +132,13 @@
       "find": "    const ctx = ctxFor(workspaceParam(url))",
       "replace": "    const ctx = ctxFor(undefined)",
       "scope": "api/effort.test.mjs"
+    },
+    {
+      "id": "effort.api_unknown_field_accepted",
+      "file": "factory/api/effort.mjs",
+      "find": "    if (key !== 'mode' && key !== 'workspace') {",
+      "replace": "    if (false) {",
+      "scope": "api/effort.test.mjs"
     }
   ]
 }

@@ -778,10 +778,10 @@
       "scope": "runtime/delegation-scope.test.mjs"
     },
     {
-      "id": "runtime.pool.not_found_not_retryable",
+      "id": "runtime.pool.not_found_retryable_again",
       "file": "factory/runtime/routing.mjs",
-      "find": "  return error.status === 404 || error.status === 429 || error.status >= 500",
-      "replace": "  return error.status === 429 || error.status >= 500",
+      "find": "  return error.status === 429 || error.status >= 500",
+      "replace": "  return error.status === 404 || error.status === 429 || error.status >= 500",
       "scope": "runtime/provider-pool.test.mjs"
     },
     {
@@ -811,6 +811,13 @@
       "find": "payload: { seq: ctx.steps, tokens: ctx.usage?.total || 0 }",
       "replace": "payload: { tokens: ctx.usage?.total || 0 }",
       "scope": "runtime/heartbeat.test.mjs"
+    },
+    {
+      "id": "runtime.chat.prior_from_thread_messages_dropped",
+      "file": "factory/runtime/chat-service.mjs",
+      "find": "    const earlier = (typeof ctx.store.listMessages === 'function' ? ctx.store.listMessages(thread.id) : [])",
+      "replace": "    const earlier = []",
+      "scope": "runtime/chat-prior.test.mjs"
     }
   ]
 }

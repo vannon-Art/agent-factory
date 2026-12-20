@@ -23,6 +23,14 @@ export async function handleEffort({ req, res, url, runtime, ctxFor, id, sub }) 
     return
   }
   const body = await readJsonBody(req)
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw new HttpError(400, 'JSON-Objekt erwartet', 'bad_request')
+  }
+  for (const key of Object.keys(body)) {
+    if (key !== 'mode' && key !== 'workspace') {
+      throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')
+    }
+  }
   const mode = typeof body.mode === 'string' ? body.mode.trim() : ''
   if (!mode) throw new HttpError(400, 'mode fehlt', 'bad_request')
   let bodyWs

@@ -34,7 +34,7 @@ const GOOD_BODY = [
   'Stichworten, und der Leser findet den Grund fuer jede Zeile.',
 ].join('\n')
 const GOOD_MESSAGE = `${GOOD_HEADER}\n\n${GOOD_BODY}`
-const MERGE_HEADER = 'Merge: Zweig feature in sammel eingegliedert.'
+const MERGE_HEADER = 'Merge branch feature in sammel.'
 const MERGE_COLLECTION_BODY = [
   'Gesammelt wurde die Missions-UI mit ihren Pflichtfaellen und Belegen,',
   'und der Gedanke dahinter war ein ruhiger Weg von der Eingabe bis zur',
@@ -71,7 +71,7 @@ export const required = [
   'devtools.message.message_body_failures',
   'devtools.message.merge_message_requires_collection',
   'devtools.message.diary_entry_missing_parts',
-  'devtools.message.canonical_diary_header',
+  'devtools.message.merge_prefix_and_length',
 ]
 
 test('devtools.message.good_passes', () => {
@@ -101,8 +101,11 @@ test('devtools.message.header_prefix_and_merge', () => {
   includes(headerProblem('fix: ein Fehler wird behoben.'), 'Prefix-Stichwort')
   includes(headerProblem('docs/readme aktualisiert.'), 'Prefix-Stichwort')
   includes(headerProblem('Merge a b'), 'Quelle und Ziel')
-  eq(headerProblem('Merge: Zweig feature in sammel eingegliedert.'), '')
+  includes(headerProblem('Merge: Zweig feature in sammel eingegliedert.'), 'Prefix-Stichwort')
   eq(headerProblem('Merge branch feature into main.'), '')
+  const longMerge = `Merge branch '${'x'.repeat(60)}' into sammel.`
+  ok(longMerge.length > 72, 'Merge-Kopf muss laenger als 72 Zeichen sein')
+  includes(headerProblem(longMerge), 'Zeichen (max. 72)')
 })
 
 test('devtools.message.header_trailer', () => {
@@ -223,9 +226,11 @@ test('devtools.message.diary_entry_missing_parts', () => {
   ok(!noImage.join(' ').includes('Datei "'), 'ohne Dateien darf keine Datei-Klage entstehen')
 })
 
-test('devtools.message.canonical_diary_header', () => {
-  eq(headerProblem('Merge: Zweig test in sammel eingegliedert.'), '')
-  eq(headerProblem('Merge: Zweig test in sammel eingegliedert'), '')
+test('devtools.message.merge_prefix_and_length', () => {
+  includes(headerProblem('Merge: Zweig test in sammel eingegliedert.'), 'Prefix-Stichwort')
+  includes(headerProblem('Merge: Zweig test in sammel eingegliedert'), 'Prefix-Stichwort')
   includes(headerProblem('Merge: etwas anderes.'), 'Prefix-Stichwort')
   includes(headerProblem('feat/Missions-UI startet Missionen.'), 'Prefix-Stichwort')
+  eq(headerProblem('Merge branch test in sammel.'), '')
+  includes(headerProblem(`Merge branch '${'y'.repeat(66)}' into sammel.`), 'Zeichen (max. 72)')
 })

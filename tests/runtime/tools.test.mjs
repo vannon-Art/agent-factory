@@ -11,7 +11,9 @@ export const required = [
   'runtime.workspace.root_required',
   'runtime.workspace.write_read_list',
   'runtime.workspace.protected_write',
+  'runtime.workspace.protected_read',
   'runtime.workspace.path_escape',
+  'runtime.workspace.symlink_escape_blocked',
   'runtime.workspace.tree_filters',
   'runtime.tools.definitions',
   'runtime.tools.write_read_list',
@@ -58,6 +60,38 @@ test('runtime.workspace.protected_write', () => {
   fs.rmSync(dir, { recursive: true, force: true })
 })
 
+test('runtime.workspace.protected_read', () => {
+  const dir = tempDir()
+  const ws = createWorkspace({ root: dir })
+  const secrets = {
+    '.env': 'SECRET_TOKEN=geheim',
+    'factory/keys.env': 'NVIDIA_API_KEY=geheim',
+    'factory/secrets/key.txt': 'geheim',
+    '.git/config': '[remote] token=geheim',
+  }
+  for (const [rel, content] of Object.entries(secrets)) {
+    const abs = path.join(dir, rel)
+    fs.mkdirSync(path.dirname(abs), { recursive: true })
+    fs.writeFileSync(abs, content)
+  }
+  for (const rel of Object.keys(secrets)) {
+    const error = throws(() => ws.read(rel), /lesegeschuetzt/)
+    eq(error.code, 'path_protected_read')
+  }
+  const tools = createToolRunner({ workspace: ws })
+  for (const rel of Object.keys(secrets)) {
+    const raw = tools.execute('read_file', { path: rel })
+    notOk(raw.includes('geheim'), 'Geheimnis darf nicht im Werkzeugergebnis landen')
+    const result = JSON.parse(raw)
+    eq(result.code, 'path_protected_read')
+    ok(typeof result.error === 'string' && result.error.length > 0)
+  }
+  eq(ws.readTree(), {})
+  ws.write('normal.txt', 'sichtbar')
+  eq(ws.read('normal.txt'), 'sichtbar')
+  fs.rmSync(dir, { recursive: true, force: true })
+})
+
 test('runtime.workspace.path_escape', () => {
   const dir = tempDir()
   const ws = createWorkspace({ root: dir })
@@ -65,6 +99,34 @@ test('runtime.workspace.path_escape', () => {
   eq(throws(() => ws.read('../irgendwo'), /verlaesst/).code, 'path_escape')
   eq(throws(() => ws.write('/tmp/absolut.txt', 'x'), /absoluter Pfad/).code, 'path_absolute')
   fs.rmSync(dir, { recursive: true, force: true })
+})
+
+test('runtime.workspace.symlink_escape_blocked', () => {
+  const base = tempDir()
+  const dir = path.join(base, 'workspace')
+  const outside = path.join(base, 'aussen')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(outside, { recursive: true })
+  fs.writeFileSync(path.join(outside, 'geheim.txt'), 'fremd')
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir'
+  fs.symlinkSync(outside, path.join(dir, 'ausgang'), linkType)
+  fs.symlinkSync(path.join(outside, 'geheim.txt'), path.join(dir, 'datei-link.txt'), 'file')
+  const ws = createWorkspace({ root: dir })
+  try {
+    const readError = throws(() => ws.read('ausgang/geheim.txt'), /Symlink/)
+    eq(readError.code, 'path_escape')
+    const writeError = throws(() => ws.write('ausgang/neu.txt', 'x'), /Symlink/)
+    eq(writeError.code, 'path_escape')
+    notOk(fs.existsSync(path.join(outside, 'neu.txt')), 'nichts ausserhalb geschrieben')
+    const fileRead = throws(() => ws.read('datei-link.txt'), /Symlink/)
+    eq(fileRead.code, 'path_escape')
+    throws(() => ws.write('datei-link.txt', 'x'), /Symlink/)
+    eq(fs.readFileSync(path.join(outside, 'geheim.txt'), 'utf8'), 'fremd')
+    eq(ws.write('tief/innen/ok.txt', 'innen'), 'tief/innen/ok.txt')
+    eq(ws.read('tief/innen/ok.txt'), 'innen')
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
 })
 
 test('runtime.workspace.tree_filters', () => {

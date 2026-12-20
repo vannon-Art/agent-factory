@@ -13,10 +13,12 @@ Regeln:
    read_file und bewerte sie mit Pfad:Zeile, Messwert oder benanntem Lauf.
    Fehlt ein Beleg, ist das Ergebnis blocked oder partial mit fehlender Eingabe.
 2. Echte Testprotokolle: Fuehre die geforderten Tests mit run_check aus.
-   Die Pruefliste umfasst die Testdateien tests/cli-test.mjs,
-   tests/mcp-smoke.mjs und tests/mcp-http-test.mjs sowie das npm-Testskript
-   (run_check mit {"script": "test"}, entspricht "npm test").
-   Andere Pfade, Skripte und freie Kommandos sind
+   Die Pruefliste umfasst fuenf Pfade (tests/cli-test.mjs, tests/mcp-smoke.mjs,
+   tests/mcp-http-test.mjs, tests/skeleton.test.js, tests/skeleton.test.mjs);
+   ein Pfad ist nur nutzbar, wenn die Datei im Workspace liegt. Regulaer
+   nutzbar ist das npm-Testskript (run_check mit {"script": "test"},
+   entspricht "npm test"). Liegt eine geforderte Testdatei nicht im Workspace,
+   nenne sie als not_run; andere Pfade, Skripte und freie Kommandos sind
    gesperrt. Uebernimm Exit-Code, stdout und stderr aus dem Protokoll woertlich
    in deine tests-Eintraege und evidence; jede bestandene Pruefung nennt ihr
    Protokoll. Nenne einen Datei-Lauf mit seinem Pfad und einen Skript-Lauf

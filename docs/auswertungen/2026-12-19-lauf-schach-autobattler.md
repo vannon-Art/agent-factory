@@ -5,7 +5,7 @@
 **Bezug:** Workspace `Testrepo`, Mission `mission-mxtrchkl-7b9884`, Lauf 01:47:58 → 02:14:13 UTC
 **Belege:** [`belege/2026-12-19-testrepo-events.jsonl`](belege/2026-12-19-testrepo-events.jsonl) (148 Events) · [`belege/2026-12-19-testrepo-dump.json`](belege/2026-12-19-testrepo-dump.json) (18 Jobs, Mission, XP, Routinen)
 **Quelle:** `.factory/data/stores/Testrepo/runtime.db` + `events.jsonl` (vor dem Reset gesichert)
-**Status:** offen — Root Causes benannt, Fixes nicht umgesetzt
+**Status:** überholt — Root Causes in Backlog und [ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md) übernommen; Teilfixes in `0801afc`/`782ff0f` (Drain, Apply, Token, Labels), offene Punkte dort
 
 **Ziel:** „Erstell mir ein schachspiel welches autobatller und rouglite verbindet und einen progression loop durch prozentualer generation ermöglicht"
 **Mission:** `mission-mxtrchkl-7b9884` · created 01:47:58 UTC · state **active** · stage_index 2 (implement)

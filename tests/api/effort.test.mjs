@@ -115,10 +115,15 @@ test('api.effort.put_persists', async () => {
 
 test('api.effort.validation_and_methods', async () => {
   await withApi(async ({ url, store }) => {
-    let res = await call(url, '/api/effort', { method: 'PUT', body: { mode: 'turbo' } })
+    let     res = await call(url, '/api/effort', { method: 'PUT', body: { mode: 'turbo' } })
     eq(res.status, 400)
     eq(res.json.code, 'bad_request')
     eq(store.getSetting('runtime.effort'), null)
+    res = await call(url, '/api/effort', { method: 'PUT', body: { mode: 'quick', shell: 'rm' } })
+    eq(res.status, 400)
+    eq(res.json.code, 'bad_request')
+    includes(res.json.error, 'unbekanntes Feld')
+    eq(store.getSetting('runtime.effort'), null, 'unbekanntes Feld darf nichts speichern')
     res = await call(url, '/api/effort', { method: 'PUT', body: {} })
     eq(res.status, 400)
     res = await call(url, '/api/effort', { method: 'PUT', body: [] })

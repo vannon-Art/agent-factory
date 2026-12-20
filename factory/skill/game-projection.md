@@ -75,7 +75,7 @@ professionelles Arbeiten nie verhindern oder verzoegern.
 
 Abnahme: `node tests/run.mjs --scope ui` (5 Dateien/52 Faelle) gruen,
 `npm run build:ui` (23 Module) gruen und eine ehrliche Liste der nicht
-geprueften Stellen (echter Provider-Lauf, `?token=`-Bereinigung,
+geprueften Stellen (echter Provider-Lauf, Request-Guards (Origin/Host/Content-Type),
 Owner-/Mandantentrennung). Browser- und E2E-Tests werden manuell in eigenen
 Umgebungsmoeglichkeiten ohne vordefinierte Skripte und mit Scope auf die
 aktuelle Arbeit ausgefuehrt.

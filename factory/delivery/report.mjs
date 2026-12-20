@@ -74,9 +74,9 @@ function testProblems(report) {
   return errors
 }
 
-// Baut den Bericht aus dem Turn-Vertrag: jede geaenderte Datei bekommt eine
-// Begruendung (aus changeReasons oder ehrlich als Standard), Tests werden
-// uebernommen, nie erfunden.
+// Baut den Bericht aus dem Turn-Vertrag: jede geaenderte Datei braucht eine
+// echte Begruendung aus changeReasons; einen Standardtext erfindet der Bericht
+// nicht. Tests werden uebernommen, nie erfunden.
 export function buildReport(contract, files) {
   if (!contract || typeof contract !== 'object' || Array.isArray(contract)) {
     throw new Error('Bericht ungueltig: Vertrag fehlt oder ist kein Objekt')
@@ -87,10 +87,15 @@ export function buildReport(contract, files) {
   const reasons = contract.changeReasons && typeof contract.changeReasons === 'object' && !Array.isArray(contract.changeReasons)
     ? contract.changeReasons
     : {}
-  const changes = files.map((file) => ({
-    file,
-    reason: trimmed(reasons[file]) || 'Durch den Auftrag geaendert.',
-  }))
+  const changes = files.map((file) => {
+    const reason = trimmed(reasons[file])
+    if (!reason) {
+      const error = new Error(`Begruendung fehlt fuer ${file} (changeReasons)`)
+      error.code = 'change_reasons_missing'
+      throw error
+    }
+    return { file, reason }
+  })
   const tests = Array.isArray(contract.tests)
     ? contract.tests.map((entry) => ({
       name: trimmed(entry?.name),

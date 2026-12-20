@@ -160,6 +160,34 @@
       "find": "export const FINDING_ROLES = Object.freeze(['red-team', 'crosscheck', 'evil-twin'])",
       "replace": "export const FINDING_ROLES = Object.freeze(['red-team', 'crosscheck'])",
       "scope": "core"
+    },
+    {
+      "id": "core.contract.change_reasons_unchecked",
+      "file": "factory/core/contract.mjs",
+      "find": "  if (!isObject(contract.changeReasons)) {",
+      "replace": "  if (false) {",
+      "scope": "core"
+    },
+    {
+      "id": "core.contract.change_reason_empty_allowed",
+      "file": "factory/core/contract.mjs",
+      "find": "    if (!isText(file) || !isText(reason)) {",
+      "replace": "    if (false) {",
+      "scope": "core"
+    },
+    {
+      "id": "core.contract.plan_message_back_to_steps",
+      "file": "factory/core/contract.mjs",
+      "find": "    push(errors, 'plan_invalid', 'plan', 'plan muss ein Objekt mit steps[] sein')",
+      "replace": "    push(errors, 'plan_invalid', 'plan.steps', 'plan.steps muss ein Array sein')",
+      "scope": "core"
+    },
+    {
+      "id": "runtime.turn.change_reason_exit_dropped",
+      "file": "factory/runtime/turn.mjs",
+      "find": "        state: 'failed', exit: reasonsMissing ? EXIT.contractInvalid : EXIT.runtimeError,",
+      "replace": "        state: 'failed', exit: EXIT.runtimeError,",
+      "scope": "runtime/contract-compact.test.mjs"
     }
   ]
 }

@@ -44,12 +44,15 @@ export const BUILTIN_SKILLS = Object.freeze([
     id: 'diff-guard',
     name: 'Diff Guard',
     source: 'builtin',
-    description: 'Aenderungen kommen als anwendbarer Patch mit Begruendung.',
-    guidance: 'Liefere einen anwendbaren Unified Diff und begruende jede geaenderte Datei.',
+    description: 'Aenderungen kommen als Dateien mit Begruendung je Datei.',
+    guidance: 'Aendere Dateien mit write_file; die Lieferung baut daraus den Unified Diff. Begruende jede geaenderte Datei in changeReasons; die Lieferung verlangt die Begruendung (sonst Exit 95).',
     triggers: {
+      roles: ['editor'],
       keywords: ['diff', 'patch', 'aenderung', 'änderung'],
       stages: ['implement'],
     },
-    validators: [{ type: 'requires_fields', fields: ['patch'] }],
+    // Reine Anleitung: changeReasons erzwingt die Lieferung dort, wo die
+    // geaenderten Dateien bekannt sind; Leserrollen trifft keine Feldpflicht.
+    validators: [],
   },
 ])

@@ -138,14 +138,14 @@ test('delivery.report.normalize_trims_and_defaults', () => {
 test('delivery.report.build_from_contract', () => {
   const contract = {
     summary: 'Die neue Datei erklaert den Ablauf.',
-    changeReasons: { 'src/a.mjs': '  Neuer Ablauf.  ' },
+    changeReasons: { 'src/a.mjs': '  Neuer Ablauf.  ', 'src/b.mjs': 'Zweiter Grund.' },
     tests: [{ name: 'unit', status: 'passed', evidence: 'exit 0' }],
   }
   const report = buildReport(contract, ['src/a.mjs', 'src/b.mjs'])
   eq(report.summary, 'Die neue Datei erklaert den Ablauf.')
   eq(report.changes, [
     { file: 'src/a.mjs', reason: 'Neuer Ablauf.' },
-    { file: 'src/b.mjs', reason: 'Durch den Auftrag geaendert.' },
+    { file: 'src/b.mjs', reason: 'Zweiter Grund.' },
   ])
   eq(report.tests, [{ name: 'unit', status: 'passed', evidence: 'exit 0' }])
   eq(report.risks, [])
@@ -154,14 +154,13 @@ test('delivery.report.build_from_contract', () => {
 })
 
 test('delivery.report.build_default_reason', () => {
-  const report = buildReport({ summary: 'Ein Satz mit drei Woertern.' }, ['x.mjs'])
-  eq(report.changes[0].file, 'x.mjs')
-  ok(report.changes[0].reason.length > 0)
+  throws(() => buildReport({ summary: 'Ein Satz mit drei Woertern.' }, ['x.mjs']), /Begruendung fehlt fuer x\.mjs/)
+  throws(() => buildReport({ summary: 'Ein Satz mit drei Woertern.', changeReasons: { 'x.mjs': '   ' } }, ['x.mjs']), /Begruendung fehlt fuer x\.mjs/)
+  const report = buildReport({ summary: 'Ein Satz mit drei Woertern.', changeReasons: { 'x.mjs': 'Ehrlicher Grund.' } }, ['x.mjs'])
+  eq(report.changes, [{ file: 'x.mjs', reason: 'Ehrlicher Grund.' }])
   eq(report.tests, [])
   // Ohne tests-Array darf kein Test erfunden werden.
   eq(validateReport(report, { files: ['x.mjs'], status: 'complete' }).ok, false)
-  const withoutReasons = buildReport({ summary: 'Ein Satz mit drei Woertern.', changeReasons: { 'x.mjs': '   ' } }, ['x.mjs'])
-  eq(withoutReasons.changes[0].reason, 'Durch den Auftrag geaendert.')
 })
 
 test('delivery.report.build_missing_contract_rejected', () => {

@@ -55,10 +55,11 @@
 # - `resolveProvider` sammelt alle nicht-leeren, getrimmten, deduplizierten
 #   Werte aller Slots als geordnete Kandidaten (`keys`); der erste Kandidat
 #   bleibt `apiKey`/`keyName`.
-# - Der Turn rotiert auf den naechsten Kandidaten nur bei `key_rejected`
-#   (HTTP 401/403) oder `provider_unavailable` mit HTTP-Status 429 oder
-#   >= 500. Netzfehler, Timeouts, andere 4xx und Vertragsfehler rotieren
-#   nicht. Sichtbar sind nur `provider.resolved` (`providerId`, `model`,
+# - Der Turn rotiert auf den naechsten Kandidaten bei `key_rejected`
+#   (HTTP 401/403), `provider_unavailable` mit HTTP-Status 429 oder >= 500
+#   sowie statuslosen Fehlern (Netz, Timeout, leere/ungueltige Antwort).
+#   404 und andere 4xx sowie Vertragsfehler rotieren nicht; die Route
+#   fliegt aus der Rotation. Sichtbar sind nur `provider.resolved` (`providerId`, `model`,
 #   `keyName`, `keyNames`) sowie `result.provider`/`result.attempts`
 #   (`keyName`, `code`, `status`) — niemals Key-Werte. 401/403 wiederholen
 #   keinen Upstream-Body; 429/5xx-Bodies werden vor dem Kuerzen auf 200

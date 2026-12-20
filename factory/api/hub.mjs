@@ -32,6 +32,11 @@ export async function handleHub({ req, res, url, runtime, ctxFor, id } = {}) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw new HttpError(400, 'JSON-Objekt erwartet', 'bad_request')
     }
+    for (const key of Object.keys(body)) {
+      if (key !== 'upgradeId' && key !== 'workspace') {
+        throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')
+      }
+    }
     const upgradeId = typeof body.upgradeId === 'string' ? body.upgradeId.trim() : ''
     if (!upgradeId) throw new HttpError(400, 'upgradeId fehlt', 'bad_request')
     const bodyWs = parseBodyWorkspace(body.workspace)

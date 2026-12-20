@@ -26,6 +26,8 @@ export const required = [
   'core.contract.output_catalog_runtime_refs_exist',
   'core.contract.template_evidence_exists',
   'core.contract.review_roles_drift',
+  'core.contract.change_reasons_valid',
+  'core.contract.plan_shape_message',
 ]
 
 const base = () => ({
@@ -176,6 +178,35 @@ test('core.contract.plan_valid', () => {
   }
   const result = validateContract(contract)
   ok(result.ok, JSON.stringify(result.errors))
+})
+
+test('core.contract.change_reasons_valid', () => {
+  const contract = base()
+  contract.changeReasons = { 'app.txt': 'Neuer Inhalt laut Auftrag.' }
+  let result = validateContract(contract)
+  ok(result.ok, JSON.stringify(result.errors))
+  contract.changeReasons = ['app.txt']
+  result = validateContract(contract)
+  ok(codes(result).includes('change_reasons_invalid'))
+  eq(result.errors[0].field, 'changeReasons')
+  contract.changeReasons = { 'app.txt': '   ' }
+  result = validateContract(contract)
+  ok(codes(result).includes('change_reasons_invalid'))
+  eq(result.errors[0].field, 'changeReasons.app.txt')
+})
+
+test('core.contract.plan_shape_message', () => {
+  const contract = base()
+  contract.plan = ['a', 'b']
+  let result = validateContract(contract)
+  const wrongPlan = result.errors.find((entry) => entry.code === 'plan_invalid')
+  eq(wrongPlan.field, 'plan')
+  ok(wrongPlan.message.includes('Objekt mit steps[]'))
+  contract.plan = { steps: 'keine Liste' }
+  result = validateContract(contract)
+  const wrongSteps = result.errors.find((entry) => entry.code === 'plan_invalid')
+  eq(wrongSteps.field, 'plan.steps')
+  eq(wrongSteps.message, 'plan.steps muss ein Array sein')
 })
 
 test('core.contract.catalog_constants', () => {

@@ -97,6 +97,21 @@ function checkRoleFields(contract, errors) {
   })
 }
 
+// changeReasons ist optional, aber wenn es da ist, muss jede Begruendung ein
+// nicht-leerer Text sein; stille Standardtexte erfindet die Lieferung nicht.
+function checkChangeReasons(contract, errors) {
+  if (contract.changeReasons === undefined) return
+  if (!isObject(contract.changeReasons)) {
+    push(errors, 'change_reasons_invalid', 'changeReasons', 'changeReasons muss ein Objekt { "<pfad>": "<begruendung>" } sein')
+    return
+  }
+  for (const [file, reason] of Object.entries(contract.changeReasons)) {
+    if (!isText(file) || !isText(reason)) {
+      push(errors, 'change_reasons_invalid', `changeReasons.${file}`, `Begruendung fehlt fuer ${file || '(leerer Pfad)'}`)
+    }
+  }
+}
+
 // Kahn-Algorithmus: bleibt ein Schritt uebrig, zeigt eine Abhaengigkeit im Kreis.
 function hasCycle(steps) {
   const indegree = new Map(steps.map((step) => [step.id, 0]))
@@ -122,7 +137,11 @@ function hasCycle(steps) {
 }
 
 function checkPlan(plan, errors) {
-  if (!isObject(plan) || !Array.isArray(plan.steps)) {
+  if (!isObject(plan)) {
+    push(errors, 'plan_invalid', 'plan', 'plan muss ein Objekt mit steps[] sein')
+    return
+  }
+  if (!Array.isArray(plan.steps)) {
     push(errors, 'plan_invalid', 'plan.steps', 'plan.steps muss ein Array sein')
     return
   }
@@ -193,6 +212,7 @@ export function validateContract(contract, options = {}) {
   checkBoard(contract.board, errors)
   checkStatusDetails(contract, errors)
   checkRoleFields(contract, errors)
+  checkChangeReasons(contract, errors)
   if (contract.plan !== undefined) checkPlan(contract.plan, errors)
   checkDelegation(contract, options, errors)
   return { ok: errors.length === 0, errors }

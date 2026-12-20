@@ -34,6 +34,27 @@
       "find": "  if (typeof value === 'string') return root ? value.split(root).join(marker) : value",
       "replace": "  if (typeof value === 'string') return value",
       "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "api.github.remote_sanitize_off",
+      "file": "factory/api/github.mjs",
+      "find": "    result.git.remote = sanitizeRemoteUrl(remote.stdout)",
+      "replace": "    result.git.remote = remote.stdout.trim()",
+      "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "api.github.scp_userinfo_kept",
+      "file": "factory/api/github.mjs",
+      "find": "  if (scp) return `${scp[1] === 'git' ? 'git@' : ''}${scp[2]}:${scp[3]}`",
+      "replace": "  if (scp) return text",
+      "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "api.github.pipeline_output_credentials_kept",
+      "file": "factory/api/github.mjs",
+      "find": "  return redactCredentials(raw)",
+      "replace": "  return raw",
+      "scope": "api/github.test.mjs"
     }
   ]
 }

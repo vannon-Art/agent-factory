@@ -167,6 +167,13 @@
       "find": "  \"role\": \"ROLLENNAME\",\n  \"status\": \"complete\",",
       "replace": "  \"status\": \"complete\",",
       "scope": "skills"
+    },
+    {
+      "id": "skills.builtins.diff_guard_patch_field",
+      "file": "factory/skills/builtins.mjs",
+      "find": "    validators: [],",
+      "replace": "    validators: [{ type: 'requires_fields', fields: ['patch'] }],",
+      "scope": "skills/run.test.mjs"
     }
   ]
 }

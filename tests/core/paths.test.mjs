@@ -1,6 +1,6 @@
 import { test, eq, ok, notOk, throws } from '../helpers/harness.mjs'
 import {
-  PathError, resolveWorkspacePath, isProtectedWrite, assertWritable,
+  PathError, resolveWorkspacePath, isProtectedRead, isProtectedWrite, assertWritable,
 } from '../../factory/core/paths.mjs'
 
 export const required = [
@@ -12,7 +12,7 @@ export const required = [
   'core.paths.null_byte_rejected',
   'core.paths.empty_rejected',
   'core.paths.protected_write_rejected',
-  'core.paths.protected_read_allowed',
+  'core.paths.protected_read_rejected',
   'core.paths.protected_detection',
 ]
 
@@ -71,10 +71,18 @@ test('core.paths.protected_write_rejected', () => {
   ok(!isProtectedWrite('src/app.js'))
 })
 
-test('core.paths.protected_read_allowed', () => {
-  eq(resolveWorkspacePath('/ws', '.git/config'), '.git/config')
-  eq(resolveWorkspacePath('/ws', 'factory/keys.env'), 'factory/keys.env')
-  eq(resolveWorkspacePath('/ws', '.env'), '.env')
+test('core.paths.protected_read_rejected', () => {
+  for (const target of ['.git/config', '.githooks/pre-commit', '.env', 'factory/.env.local', 'factory/keys.env', 'config/keys.env', 'factory/secrets/key.txt',
+    'KEYS.ENV', '.ENV', 'Factory/Secrets/key.txt', '.GIT/config', '.ENV.LOCAL']) {
+    failure(() => resolveWorkspacePath('/ws', target), 'path_protected_read')
+  }
+  eq(resolveWorkspacePath('/ws', 'src/app.js'), 'src/app.js')
+  ok(!isProtectedRead('src/app.js'))
+  ok(isProtectedRead('.env'))
+  ok(isProtectedRead('factory/keys.env'))
+  ok(isProtectedRead('factory/secrets/token'))
+  ok(isProtectedRead('.git/config'))
+  ok(isProtectedRead('Factory/Keys.Env'), 'Gross-/Kleinschreibung schuetzt auch auf Windows')
 })
 
 test('core.paths.protected_detection', () => {

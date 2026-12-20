@@ -9,7 +9,7 @@ import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 import { createStore } from '../../factory/runtime/store.mjs'
 import { createWorkspace } from '../../factory/runtime/workspace.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
-import { createSkillEngine } from '../../factory/skills/index.mjs'
+import { createSkillEngine, normalizeSkill, runValidators } from '../../factory/skills/index.mjs'
 import { RuntimeError } from '../../factory/runtime/errors.mjs'
 import { CONTRACT_RULES, buildMessages, runTurn } from '../../factory/runtime/turn.mjs'
 import { TEST_PROVIDER, contract, scriptedLlm, testKeys, toolCall } from './fake.mjs'
@@ -130,29 +130,27 @@ test('runtime.turn.no_change_no_deliverable', async () => {
 })
 
 test('runtime.turn.skill_findings_downgrade', async () => {
-  const withoutPatch = { ...contract() }
-  delete withoutPatch.patch
-  const h = setup({
-    goal: 'Bitte eine Datei mit Diff aendern.',
-    replies: [
-      toolCall('write_file', { path: 'app.txt', content: 'neu\n' }),
-      { content: JSON.stringify(withoutPatch) },
-    ],
-  })
+  // Validator-Befund kippt complete auf complete_with_warnings; Pruefling ist
+  // ein eigener Guard, weil diff-guard nur noch Anleitung ist.
+  const guard = normalizeSkill({ id: 'needs-proof', name: 'Needs Proof', source: 'builtin', validators: [{ type: 'requires_fields', fields: ['proofX'] }] })
+  const skillEngine = { select: () => [guard], run: (selected, output) => runValidators(selected, output) }
+  const h = setup({ goal: 'Bitte eine Datei mit Diff aendern.', replies: [{ content: JSON.stringify(contract()) }], skillEngine })
   const outcome = await h.run()
   eq(outcome.state, 'complete_with_warnings')
   eq(outcome.exit, 0)
   const job = h.store.getJob('j1')
   eq(job.result.contract.status, 'complete')
   ok(job.result.skillFindings.length > 0, 'Skill-Befund ist vorhanden')
-  eq(job.result.skillFindings[0].skill, 'diff-guard')
+  eq(job.result.skillFindings[0].skill, 'needs-proof')
   eq(job.result.skillFindings[0].code, 'field_missing')
-  eq(job.deliverable.status, 'partial')
+  eq(job.result.skillFindings[0].detail, 'proofX')
+  eq(job.deliverable, null, 'ohne Dateiaenderung entsteht keine Lieferung')
   const completed = h.eventLog.list().find((event) => event.type === 'job.completed')
   eq(completed.payload.state, 'complete_with_warnings')
   ok(h.store.listSkillProgress('editor').every((entry) => entry.xp === 6))
   h.cleanup()
 })
+
 
 test('runtime.turn.no_key_exit_3', async () => {
   const h = setup({ replies: [{ content: JSON.stringify(contract()) }], settings: { provider: 'testprov', getValues: () => [] } })

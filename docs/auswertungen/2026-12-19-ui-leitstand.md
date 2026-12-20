@@ -3,7 +3,7 @@
 **Belege:** 14 Screenshots in [`docs/screenshots/auswertung-2026-12-19-leitstand/`](../screenshots/auswertung-2026-12-19-leitstand/README.md) · Geometrie-Dumps lokal unter `.factory/ux-visual-run/audit/*.json`
 **Daten:** 8 Jobs, 3 Missionen, 3 Threads, 37 Events, 21 Graph-Knoten, 17 Kanten, 7 Figuren auf der Bühne
 **Methode:** agent-browser (headless Chrome) gegen die laufende App, DOM-Messungen, eigene Screenshot-Serie (`run-*.png`, lokal in `.freepi/screenshots/`)
-**Status:** offen — Befunde dokumentiert, Fixes nicht umgesetzt
+**Status:** überholt — Baseline `c56bac1`; Kernbefunde inzwischen behoben (u. a. `782ff0f`: Cluster-Fokus, kompakte Buehne, mobile Tabs, Lage-Leiste), Restpunkte in Backlog/[ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md)
 **Hinweis:** Zahlen in Klammern sind gemessen, nicht geschätzt. Wo ein Vision-Eindruck falsch war, steht das in Abschnitt 8.
 
 ---

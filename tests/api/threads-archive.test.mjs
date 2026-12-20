@@ -10,6 +10,8 @@ import { test, eq, ok } from '../helpers/harness.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
 import { createStore } from '../../factory/runtime/store.mjs'
 import { createWorkspace } from '../../factory/runtime/workspace.mjs'
+import { createWorkspaceRegistry } from '../../factory/runtime/workspaces.mjs'
+import { createStoreRouter } from '../../factory/runtime/store-router.mjs'
 import { createRuntime } from '../../factory/runtime/service.mjs'
 import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { createAuthWall } from '../../factory/api/auth.mjs'
@@ -18,7 +20,7 @@ import { TEST_PROVIDER, contract, scriptedLlm, testKeys } from '../runtime/fake.
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
-export const required = ['api.threads.archive_route_and_guard']
+export const required = ['api.threads.archive_route_and_guard', 'api.threads.archive_workspace_router']
 
 async function call(url, route, { method = 'GET', body } = {}) {
   const init = { method, headers: {} }
@@ -83,6 +85,66 @@ test('api.threads.archive_route_and_guard', async () => {
   } finally {
     await api.close()
     store.close?.()
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('api.threads.archive_workspace_router', async () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-threads-archive-ws-'))
+  const dataDir = path.join(base, 'data')
+  const applyDir = path.join(base, 'targets', 'e2e')
+  const workspaceRoot = path.join(base, 'default-ws')
+  const staticDir = path.join(base, 'static')
+  for (const dir of [dataDir, applyDir, workspaceRoot, staticDir]) fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(staticDir, 'index.html'), '<!doctype html><title>Factory</title>')
+  const registry = createWorkspaceRegistry({
+    file: path.join(dataDir, 'registry.db'), rootDir: ROOT, dataDir, applyDir, workspaceRoot, env: {},
+  })
+  const router = createStoreRouter({ dataDir, registry, now: () => 7000 })
+  const runtime = createRuntime({
+    router, skillEngine: createSkillEngine({ libraryDir: path.join(ROOT, 'factory', 'skill'), rolesDir: path.join(ROOT, 'factory', 'roles') }),
+    applyDir, config: { maxSteps: 4, budgets: { requestTimeoutMs: 5000 } },
+    llm: { async chat() { throw new Error('kein Modellaufruf erwartet') } },
+    providers: [], env: {}, getValues: () => [], root: base, rolesDir: path.join(ROOT, 'factory', 'roles'), now: () => 7100,
+  })
+  const api = createApiServer({ runtime, auth: createAuthWall({ host: '127.0.0.1', token: '' }), staticDir, autoTick: false, now: () => 4242 })
+  const started = await api.start({ port: 0, host: '127.0.0.1' })
+  const url = started.url
+  try {
+    const alphaDir = path.join(base, 'alpha')
+    fs.mkdirSync(alphaDir, { recursive: true })
+    const registered = await call(url, '/api/workspaces', { method: 'POST', body: { name: 'alpha', path: alphaDir, readOnly: false, confirmWritable: true } })
+    eq(registered.status, 201)
+    const created = await call(url, '/api/threads', { method: 'POST', body: { role: 'editor', title: 'Alpha-Chat', workspace: 'alpha' } })
+    eq(created.status, 201)
+    const threadId = created.json.thread.id
+    const enc = encodeURIComponent(threadId)
+    const wrongStore = await call(url, `/api/threads/${enc}/archive`, { method: 'POST', body: {} })
+    eq(wrongStore.status, 404, 'Default-Store kennt den Alpha-Thread nicht')
+    eq(wrongStore.json.code, 'thread_missing')
+    eq(router.context('default').store.listThreads().length, 0)
+    eq(router.context('default').eventLog.lastSeq(), 0)
+    const archived = await call(url, `/api/threads/${enc}/archive?workspace=alpha`, { method: 'POST', body: {} })
+    eq(archived.status, 200)
+    eq(archived.json.thread.workspace, 'alpha')
+    ok(Number.isInteger(archived.json.thread.archivedAt) && archived.json.thread.archivedAt > 0)
+    eq(router.context('alpha').store.getThread(threadId).archivedAt, archived.json.thread.archivedAt)
+    eq(router.context('default').store.listThreads().length, 0)
+    eq(router.context('default').eventLog.lastSeq(), 0)
+    const listed = await call(url, '/api/threads?workspace=alpha')
+    eq(listed.json.threads.length, 1)
+    eq(listed.json.threads[0].archivedAt, archived.json.thread.archivedAt)
+    const restored = await call(url, `/api/threads/${enc}/archive?workspace=alpha`, { method: 'POST', body: { archived: false } })
+    eq(restored.status, 200)
+    eq(restored.json.thread.archivedAt, null)
+    const fromBody = await call(url, `/api/threads/${enc}/archive`, { method: 'POST', body: { archived: true, workspace: 'alpha' } })
+    eq(fromBody.status, 200)
+    ok(Number.isInteger(fromBody.json.thread.archivedAt))
+    eq(router.context('default').store.listThreads().length, 0)
+  } finally {
+    await api.close()
+    router.close?.()
+    registry.close?.()
     fs.rmSync(base, { recursive: true, force: true })
   }
 })

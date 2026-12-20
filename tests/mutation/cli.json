@@ -41,6 +41,20 @@
       "find": "            target: result?.target ?? null, appliedAt: result?.appliedAt ?? null,",
       "replace": "            target: null, appliedAt: result?.appliedAt ?? null,",
       "scope": "cli"
+    },
+    {
+      "id": "cli.home.ensure_skipped",
+      "file": "factory/cli/mission.mjs",
+      "find": "import { ensureFactoryHome } from '../core/factory-home.mjs'",
+      "replace": "import { resolveFactoryHome as ensureFactoryHome } from '../core/factory-home.mjs'",
+      "scope": "cli/apply-fresh-home.test.mjs"
+    },
+    {
+      "id": "cli.summary.prompt_plan_budgets_dropped",
+      "file": "factory/cli/mission.mjs",
+      "find": "    budgetLower: Number.isInteger(plan.budgetLower) ? plan.budgetLower : null,\n    budgetUpper: Number.isInteger(plan.budgetUpper) ? plan.budgetUpper : null,",
+      "replace": "",
+      "scope": "cli/apply-fresh-home.test.mjs"
     }
   ]
 }

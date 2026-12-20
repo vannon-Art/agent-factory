@@ -139,6 +139,20 @@
       "find": "if (resource === 'threads' && parts.length >= 2 && parts.length <= 4) {",
       "replace": "if (false && resource === 'threads' && parts.length >= 2 && parts.length <= 4) {",
       "scope": "api/threads.test.mjs"
+    },
+    {
+      "id": "threads.archive_body_workspace_ignored",
+      "file": "factory/api/threads.mjs",
+      "find": "    const wsId = body.workspace !== undefined ? parseBodyWorkspace(body.workspace) : queryWs\n    const target = ctxFor(wsId)\n    let archivedThread",
+      "replace": "    const wsId = queryWs\n    const target = ctxFor(wsId)\n    let archivedThread",
+      "scope": "api/threads-archive.test.mjs"
+    },
+    {
+      "id": "threads.archive_query_workspace_ignored",
+      "file": "factory/api/threads.mjs",
+      "find": "export async function handleThreads(req, res, { runtime, url, id, sub, ctxFor, tag, scheduleTick }) {\n  const queryWs = workspaceParam(url)",
+      "replace": "export async function handleThreads(req, res, { runtime, url, id, sub, ctxFor, tag, scheduleTick }) {\n  const queryWs = undefined",
+      "scope": "api/threads-archive.test.mjs"
     }
   ]
 }

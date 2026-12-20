@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadConfig } from '../core/config.mjs'
-import { resolveFactoryHome } from '../core/factory-home.mjs'
+import { ensureFactoryHome } from '../core/factory-home.mjs'
 import { createWorkspaceRegistry } from '../runtime/workspaces.mjs'
 import { createStoreRouter, migrateLegacyData } from '../runtime/store-router.mjs'
 import { createSkillEngine } from '../skills/index.mjs'
@@ -54,6 +54,8 @@ function pickPromptPlan(plan) {
     blockIds: pickStrings(plan.blockIds), intentIds: pickStrings(plan.intentIds),
     chars: Number.isInteger(plan.chars) ? plan.chars : null,
     budgetChars: Number.isInteger(plan.budgetChars) ? plan.budgetChars : null,
+    budgetLower: Number.isInteger(plan.budgetLower) ? plan.budgetLower : null,
+    budgetUpper: Number.isInteger(plan.budgetUpper) ? plan.budgetUpper : null,
   }
 }
 
@@ -140,7 +142,7 @@ export async function runMission(options = {}) {
   const cleanGoal = typeof goal === 'string' ? goal.trim() : ''
   if (!cleanGoal) throw new Error('Mission braucht ein nicht-leeres Ziel (--goal)')
   if (!Number.isInteger(maxTicks) || maxTicks < 1) throw new Error('maxTicks muss eine ganze Zahl >= 1 sein')
-  const layout = resolveFactoryHome({ root: rootDir, env })
+  const layout = ensureFactoryHome({ root: rootDir, env })
   const workspacePath = resolveDir(rootDir, workspaceDir ?? env.FACTORY_WORKSPACE, layout.defaultWorkspaceDir)
   const dataPath = resolveDir(rootDir, dataDir ?? env.FACTORY_DATA_DIR, layout.dataDir)
   fs.mkdirSync(workspacePath, { recursive: true })

@@ -1,6 +1,6 @@
 # Architektur — Funktionslandkarte und Ist-Stand
 
-Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Module und die Grenzen des aktuellen Stands. Aktuelle Test-, Mutations- und LOC-Zahlen stehen im [Testkatalog](TESTKATALOG.md), im Marker von AGENTS/TESTGATE/README und im [Testlinien-Audit](AUDIT_TESTLINIE.md). Die Dateien unter `docs/discovery/` sind datierte Schnappschüsse der Baseline `5e6951a`; M1–M8 bleiben offen.
+Stand: 20.12.2026. Diese Datei beschreibt die logische Struktur, die realen Module und die Grenzen des aktuellen Stands. Aktuelle Test-, Mutations- und LOC-Zahlen stehen im [Testkatalog](TESTKATALOG.md), im Marker von AGENTS/TESTGATE/README und im [Testlinien-Audit](AUDIT_TESTLINIE.md). Die Dateien unter `docs/discovery/` sind datierte Schnappschüsse der Baseline `5e6951a`; M1–M8 bleiben offen.
 
 ## 1. Funktionslandkarte
 
@@ -32,7 +32,8 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
             │
   ┌─────────▼───────────────────────────────────────────────────────┐
   │ UI (factory/app -> factory/ui-dist): Leitstand mit 8 Tabs       │
-  │ Chat, Quests, Missionen, Hub, Figuren, Beute, Evolution;        │
+  │ Kommando, Auftraege, Missionen, Gilde, Gefaehrten, Beute,       │
+  │ Werkstatt, Projekte;                                            │
   │ Spielbühne = Graph, EventStream, StageDetail, TopBar, SideRail, │
   │ WorkspaceSelect, Chat-Spalte; Client-Module in factory/app/client│
   └─────────────────────────────────────────────────────────────────┘
@@ -42,7 +43,7 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
   Querschnitt, physisch getrennt:
   devtools/  gates (message, commit, loc-cap, mutation, aggregate, migration,
              error-index, failure-format), catalog (Testkatalog + Schema-Sync),
-             tools (affected-tests, merge-test-cache), migration/register, flow (Altlast), CI
+             tools (affected-tests, merge-test-cache), migration/register, CI
   tests/     Runner, Cache, Harness, Pflichtfaelle, Mutationen (tests/mutation/*.json)
 ```
 
@@ -51,7 +52,7 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
 ### Fundament — `factory/core/`
 - `status.mjs`: Exit-Codes (`0` ok, `3` keine Keys, `90` Anbieter nicht verfügbar, `91` Key abgelehnt, `92` vor Start blockiert, `93` Kontextüberlauf, `94` Route erschöpft, `95` Vertrag ungültig, `96` offen, `97` Rolle unbekannt, `98` abgebrochen, `99` Laufzeitfehler) und Statusmenge (`complete`, `complete_with_warnings`, `partial`, `blocked`, `invalid_input`, `invalid_output`).
 - `contract.mjs`: validiert den JSON-Ergebnisvertrag (`role`, `status`, `summary`, `evidence`, `board`), Rollenpflichten (§ siehe Rollen), optionale Delegationspläne (`DELEGATION_LIMIT = 8`, bekannte Rollen, keine Selbstdelegation an `orchestrator`).
-- `events.mjs`: **21 Event-Typen** — `provider.resolved`, `job.assigned/started/waiting/blocked/completed/failed`, `skill.learned/upgraded/activated`, `progression.level_up`, `delivery.created/applied`, `thread.created`, `thread.message`, `evolution.routine.queued/completed/failed`, `evolution.block.generated`, `evolution.intent.updated`, `evolution.model.changed`. Jeder Typ hat Pflichtfelder und mindestens einen echten Erzeuger; tote Typen enden als `event_type_unknown`.
+- `events.mjs`: **23 Event-Typen** — `provider.resolved`, `job.assigned/started/waiting/blocked/completed/failed`, `job.tick`, `skill.learned/upgraded/activated`, `progression.level_up`, `delivery.created/applied`, `thread.created`, `thread.message`, `thread.deleted`, `evolution.routine.queued/completed/failed`, `evolution.block.generated`, `evolution.intent.updated`, `evolution.model.changed`. Jeder Typ hat Pflichtfelder und mindestens einen echten Erzeuger; tote Typen enden als `event_type_unknown`.
 - `paths.mjs`: relative Pfade, kein `..`, keine Nullbytes; Schreibschutz für `.git`, `.githooks`, `.env*`, `keys.env`, `factory/secrets`.
 - `keys.mjs`: eine Key-Logik. Lookup: `FACTORY_KEYS_FILE` → `<FACTORY_HOME>/keys.env` (ohne `FACTORY_HOME`: `.factory/keys.env`; gesetztes `FACTORY_HOME` schließt `<root>/.factory/keys.env` aus) → `factory/keys.env` → `factory/.env` → `.env` im Root → Default `factory/keys.env`. Prozess-Env schlägt die Datei, jede Abfrage liest frisch, nach außen nur Metadaten. Parser tolerant für Notizen und streng für `NAME=wert`-Zeilen (BOM, CRLF, `export`, Quotes, Komma-Listen, Zeilenfortsetzung, Inline-Kommentar nur nach Leerzeichen + `#`); `KEY: wert` ist streng ein Fehler und tolerant Freitext.
 - `config.mjs`: `loadConfig()` liest `factory/config.json` (Override `FACTORY_CONFIG_FILE`), Defaults `port 7717`, `host 127.0.0.1`, `workers 3`, `maxSteps 6`, `heartbeatMs 30000`, `autonomy 2`, Budgets; kaputtes JSON wirft `ConfigError`.
@@ -69,7 +70,7 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
 - `workspaces.mjs`: Registry (Default, Env `FACTORY_WORKSPACES` readOnly, DB-Einträge, max. 24, ID-Regex, realpath/Pfadschutz, Duplikat/Verschachtelung, öffentliche Sicht ohne Host-Pfade); verwaltete Workspaces unter `.factory/workspaces/<name>` (exklusiv, Symlink-/Bestandsschutz), automatische Erkennung abgelegter Ordner; ein beschreibbarer verwalteter Neubau bekommt beim Anlegen sein getrenntes Anwendungsziel `<targetsDir>/workspaces/<id>`.
 - `store-router.mjs`: pro Workspace `<dataDir>/stores/<id>/runtime.db` + `events.jsonl`, `hasStore` ohne Seiteneffekt, Busy-Guard beim Entfernen, Default-Migration ohne Überschreiben.
 - `service-workspaces.mjs`: Gateway, readOnly/unavailable, getrennte Apply-Ziele (`<FACTORY_HOME>/targets/workspaces/<id>`), Scan öffnet keine unbenutzten Stores.
-- `missions.mjs`: sieben Stufen `plan → plan-review → implement → adversarial-review → harden → final-gate → push` mit festen Rollen; `verdict: block` ist kein eigener Halt, der Status entscheidet.
+- `missions.mjs`: sieben Stufen `plan → plan-review → implement → adversarial-review → harden → final-gate → push` mit festen Rollen; `verdict: block` einer Prüfrolle blockiert die Mission (`runtime.missions.verdict_block_halts`), sonst entscheidet der Status.
 - `turn.mjs`: `job.started` → Rolle/Prompt → Skill-Auswahl (Sammelt der Anbieter Token-Zahlen, steht `result.usage` mit `durationMs` und `tokensPerSecond` am Ergebnis) (max. 3, inkl. gelernter Skills) → ggf. Prompt-Assembler + `promptPlan` → Provider-Pool/Route → `provider.resolved` → Werkzeugschleife bis `maxSteps` → Vertrag extrahieren (`contract-extract.mjs`) und validieren → Skill-Validatoren (inkl. Gate-Evidenzprüfung) → Deliverable bei Dateiänderung → `testProtocols`/`escalations` an das Ergebnis hängen → XP/Events → Job abschließen. History wird zwischen Systemprompt und aktueller Nachricht eingefügt; Key-/Anbieter-Rotation bei 401/403, 429, ≥ 500 und statuslosen Netz-/Timeout-/Leerantworten (dann nächster Key, danach nächste Pool-Route), `attempts` ohne Key-Werte; liefert eine Route keinen parsebaren Ergebnisvertrag, bekommt die nächste Pool-Route dieselbe Anfrage (ein ungültiger Vertrag bleibt Exit 95 ohne Failover); siehe [ROUTING.md](ROUTING.md).
 - `routing.mjs`: `REVIEW_ROLES`, `routeHistory`, `chooseRoute`, `routeOrder`, `runWithRoutes`; Prüfrollen meiden das Modell früherer Ersteller derselben Mission, solange ein anderes Pool-Modell verfügbar ist; Key-Leases über `key-pool.mjs`. Failover-Matrix und Pool-Reihenfolge: [ROUTING.md](ROUTING.md).
 - `key-pool.mjs`: `acquire({providerId, keys, exclude})` liefert eine Lease für genau einen freien Key-Slot, wartet bei Belegung, gibt im `finally` frei; `stats()` nur Zähler, nie Key-Werte.
@@ -85,7 +86,7 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
 - `loader.mjs` liest `factory/skill/**/*.md` (22 Dateien) und Rollen-Trigger aus `factory/roles/*.txt` (35 Rollen), nimmt Builtins auf; doppelte IDs, unbekannte Rollen und kaputte Dateien sind benannte Fehler.
 - `select.mjs`: deterministisch (Rollentreffer 3, Stufe 2, Stichwort 1, Gleichstand nach ID, max. 3 Skills), inklusive gelernter Bausteine; `blocks.mjs` gruppiert aktive Skill-Blöcke mit Duplikatfehler `skill_duplicate`; `clampText` kuerzt zu lange Titel/Bodies/Begruendungen (120/2000/500) statt den Routine-Lauf abzubrechen.
 - `run.mjs`: Validator-Runner; `progression.mjs`: XP an derselben Skill-ID (`complete` 10, `complete_with_warnings` 6, `partial` 2, sonst 0), Skill-Schwellen `[0, 30, 80, 150, 250, 400]`, Rollen-Level `1 + floor(Gesamt-XP / 100)`.
-- `factory/skill/factory-daemon/SKILL.md` und `factory/skill/factory-ui.md` beschreiben Daemon-Routen, `.factory/`-Layout, Keys, 21 Events, acht Tabs und das Apply-Ziel auf dem aktuellen Stand; `tests/skills/contract-consistency.test.mjs` bewacht den JSON-Ergebnisvertrag.
+- `factory/skill/factory-daemon/SKILL.md` und `factory/skill/factory-ui.md` beschreiben Daemon-Routen, `.factory/`-Layout, Keys, 23 Events, acht Tabs und das Apply-Ziel auf dem aktuellen Stand; `tests/skills/contract-consistency.test.mjs` bewacht den JSON-Ergebnisvertrag.
 
 ### Lieferung — `factory/delivery/`
 - `udiff.mjs` (reiner Unified Diff, lehnt Binärinhalt/unsichere Pfade ab), `apply.mjs` (strikte In-Memory-Anwendung), `report.mjs` (Bericht aus Vertrag + Dateien), `deliverable.mjs` (`{id, createdAt, status, patch, report, files}`, `complete` nur mit Patch und bestandenem Test), `fs-apply.mjs` (Pfadschutz, Vorabberechnung, Rollback bei Schreibfehler). Ziel immer das getrennte Apply-Ziel.
@@ -123,7 +124,7 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
 - **Testauswahl:** `devtools/tools/affected-tests.mjs` nutzt Git-Diff, Importgraph und Mutationsmanifest-Scopes; Doku/Cache skippt, Infrastruktur/Unabbildbares geht auf `fast-all`; lokale Linie ist `npm run gate` (`test:changed` + Gates), vor dem Push `npm run gate:full`.
 - **Katalog/Audit:** `devtools/catalog/catalog-gate.mjs` erzeugt Katalog, Marker und synchronisiert `--write` das Test-Schema (neue Tests → `fast`, `hard` bleibt explizit, veraltete Einträge raus); `--check` prüft Bytegleichheit, Tier-Abdeckung, Manifest-Scopes und Produkt-Erreichbarkeit/Ausnahmen. `devtools/gates/error-index.mjs` pflegt `docs/FEHLERINDEX.md` mit deduplizierten Fundstellen. `docs/AUDIT_TESTLINIE.md` hält Messwerte und Noten fest.
 - **Mutation:** `devtools/gates/mutation-gate.mjs` prüft Baseline und Kill-Kriterium, läuft mit `--no-cache`; CI fährt 8 Shards + Aggregat erst nach grüner schneller Linie. Manifeste in `tests/mutation/*.json`.
-- **CI/Release:** `.github/workflows/ci.yml` fährt `quick` auf Ubuntu und Windows, `mutation` nach `quick`, `aggregate`, danach `cache` nur auf `sammel` nach komplett grünem Lauf mit Nachrichten-Gate und Rebase-Retry. `main` bekommt nur freigegebene grüne Stände aus `sammel` per Merge und fährt denselben Workflow; `.github/workflows/watch.yml` führt rote Push-Läufe als Issue.
+- **CI/Release:** `.github/workflows/ci.yml` fährt `quick` auf Ubuntu und Windows, `hard` (harte Tests) einmal auf Ubuntu, danach `mutation` als 8er-Shards mit `aggregate`, zuletzt `cache` nur auf `sammel` nach komplett grünem Lauf mit Nachrichten-Gate und Rebase-Retry. `.github/workflows/watch.yml` führt rote Push-Läufe als Issue. Nutzerentscheidung 20.12.2026: `main` bleibt bewusst der alte Stand, bis `sammel` die Funktionen migriert hat; Release-Merges sind bis dahin zurückgestellt.
 
 ## 5. Abhängigkeiten
 
@@ -131,14 +132,13 @@ Stand: 19.12.2026. Diese Datei beschreibt die logische Struktur, die realen Modu
 |---|---|---|
 | `react`, `react-dom` | dependencies | UI in `factory/app/` |
 | `vite`, `@vitejs/plugin-react` | devDependencies | `npm run build:ui`, `npm run dev:ui` |
-| `sharp` | devDependencies | deklariert, ungenutzt — Altlast |
 
 Alles Weitere nutzt Node-eingebaute Module (`node:sqlite`, `node:http`, `node:crypto`, `fetch`). Keine neuen Abhängigkeiten ohne Not.
 
 ## 6. Ehrliche Grenzen (IST-Stand)
 - **Gebaut und belegt:** M0 Register/Gate, F1 Workspaces, F2 Chat/Threads + Leitstand-Spielbühne, F3 Bühne = Graph, E1 Evolution-Grundlage + Evolution-Ansicht, Hub/Gildenbrett mit `/api/hub`, lokales `.factory/`-Zuhause, Testlinie mit Cache-Overlay, Schema-Sync, Fehlerindex und Mutations-Shards.
 - **Offen:** M1 Runtime-Kern, M2 Delegation/Recovery, M3 Durchsetzung von `independence` im Contract-Validator, M4 Lern-Ledger/idempotentes XP, M5 RPM/TPM/Health/Budget/MCP/Vision, M6 Release/Git-Service, M7 Gewichts-Historie/Rollback, M8 Production-Readiness mit `0 open` im Register; F4 Git-Werkzeuge, F5 Issue-Pipeline, F6 Branch-Management; echte Provider-Abnahme mit der Keys-Datei. Die Routine ist mit Fake-LLM getestet; ein Live-Lauf wird nicht behauptet.
-- **Betriebsgrenzen:** keine Owner-/Mandantentrennung (Workspaces trennen Daten, nicht Benutzer); `?token=` bleibt in der URL; `DELETE /api/workspaces/:id` löscht nach Job-Guard endgültig (kein Papierkorb); Env-Workspaces sind readOnly; `tick` bedient Kontexte sequenziell bzw. mit `config.workers` parallel über den Key-Pool, ohne RPM-/Budgetsteuerung.
+- **Betriebsgrenzen:** keine Owner-/Mandantentrennung (Workspaces trennen Daten, nicht Benutzer); `?token=` wird von der UI nach dem Lesen aus der Adresszeile getilgt und von der API als Query-Token abgelehnt, Request-Guards (Origin/Host/Content-Type) stehen noch aus; `DELETE /api/workspaces/:id` löscht nach Job-Guard endgültig (kein Papierkorb); Env-Workspaces sind readOnly; `tick` bedient Kontexte sequenziell bzw. mit `config.workers` parallel über den Key-Pool, ohne RPM-/Budgetsteuerung.
 - **Browser/E2E:** manuell in eigenen Umgebungsmöglichkeiten ohne vordefinierte Skripte und nicht in CI; `build:ui` ist ein Build-Beleg, kein DOM-Beleg. Der im Diskurs erwähnte ältere Windows-Discovery-Befund (3 rote Altfälle auf `5e6951a`) ist ein datierter Schnappschuss; die CI-Matrix prüft Ubuntu und Windows mit denselben Schritten, ein bestätigter Windows-Lauf nach diesem Stand wird erst nach Beobachtung behauptet.
 - **Assets:** 90 PNG, 9 WAV und 13 FX-Dateien plus 3 WOFF2 aus `vannon091118/agent-factory` (`main` `2cdf4b7`) und `vannon-Art/factory-assets` (`main` `497a76c`) unter `factory/app/public/assets` (CC BY 4.0, SIL OFL 1.1); Attribution in `THIRD-PARTY.md` und `factory/app/public/assets/README.md`. Keine erfundenen Bilder oder Fonts.
 - **Extern:** `vannon091118/agent-factory` bleibt unberührt; seine Entfernung ist ein offener Post-Rebuild-Schritt, sobald das Rebuild feature-complete ist.; Choreografie: Hover-Kanten-Glow, Warn-Badge mit echtem Grund, Rail-Modus (`chat-rail.css`), Drawer/Akkordeon gleiten in 180-200 ms mit transform/opacity

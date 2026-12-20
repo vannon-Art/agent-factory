@@ -91,7 +91,7 @@ Bilder aus dem laufenden Leitstand der Code-Baseline `5e6951a`, aufgenommen am 1
 - **Ein Contract ist eine prüfbare Abschlussbedingung.** „Fertig“ ist ein Wort. Status, Felder, Evidenz und Rollenpflichten werden geprüft, bevor ein Job als erledigt gilt.
 - **Fehler bleiben Teil der Geschichte.** Eine Fortsetzung ergänzt die Akte über eine neue Generation; der Loop-Guard stoppt, wenn sich derselbe Fehler wiederholt.
 
-Was noch fehlt — Delegation als Job-Baum, Leases, Heartbeat, Checkpoints, Crash-Recovery — steht im [Backlog](docs/discovery/BACKLOG.md).
+Was noch fehlt — Delegation als Job-Baum, Leases, Checkpoints/Cancel/Resume und Crash-Recovery (den Herzschlag `job.tick` gibt es bereits) — steht im [Backlog](docs/discovery/BACKLOG.md).
 
 ## Die Besetzung
 
@@ -114,13 +114,13 @@ Fünf Figuren tragen die Fläche, 35 Rollen tragen die Arbeit. Die Figuren sind 
 </tr>
 </table>
 
-Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge. Neue Chat-Threads starten seit dem 18.12. fest bei Shinon (`orchestrator`) und kommen ohne Figurenauswahl aus; bestehende Rollen-Threads bleiben lesbar. Der Leitstand führt acht Tabs: Chat, Quests, Missionen, Hub, Figuren, Beute, Evolution und Projekte.
+Die PNG-Sticker stammen aus dem Bühnen-Asset-Satz der Runtime (`factory/app/public/assets/agents/`, CC BY 4.0; der gesamte Satz unter `factory/app/public/assets/` umfasst 90 PNG, 3 WOFF2 und 9 WAV). Auf der Bühne tragen fünf Figurenzustände den Betrieb; die 35 Rollen reichen von `orchestrator` bis `git-scout` — viele davon sind heute reine Prompt-Rollen ohne eigene Werkzeuge. Neue Chat-Threads starten seit dem 18.12. fest bei Shinon (`orchestrator`) und kommen ohne Figurenauswahl aus; bestehende Rollen-Threads bleiben lesbar. Der Leitstand führt acht Tabs: Kommando (Chat), Auftraege (Quests), Missionen, Gilde (Hub), Gefaehrten (Figuren), Beute, Werkstatt (Evolution) und Projekte.
 
 ## Was die Routine lernt
 
 Nach jedem Projekt- und Chat-Turn wird die zweiphasige Evolutionsroutine eingereiht. **Phase 1** liest ein kompaktes Dossier aus Jobs, Missionen, Threads, Events, Blöcken und Notizen — keine Keys — und formuliert einen Auftrag. **Phase 2** bekommt einen neuen Kontext mit nur diesem Auftrag und dem Inventar, nicht das Dossier, und liefert getrennte Prompt- und Skill-Blöcke sowie Intents. Erst nach vollständiger Validierung wird geschrieben; ein Fehler endet sichtbar als `failed`-Lauf mit Event.
 
-Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blöcke, zwei Skill-Blöcke, einen Intent und eine Notiz. Die Modellwahl liegt in `runtime_settings` (schlägt Env, dann Auto-Pool). Die Evolution-Ansicht im Tab „Evolution“ zeigt Routine-Modellwahl, Läufe, Prompt- und Skill-Bausteine, Intents und Notizen getrennt von der Projektarbeit; die sechs `evolution.*`-Events erscheinen mit Routine-Label im Ereignisstrom. Der Tab „Hub“ übersetzt echte Factory-Daten in ein Gildenbrett: Stufe, XP, Verbesserungen mit Voraussetzungen, Figurenfortschritt und Beute; freigeschaltet wird über `POST /api/hub/unlock`. Was noch fehlt: Gewichts-Historie, Rollback und ein Ledger, das XP idempotent macht.
+Im laufenden Lauf belegt: `/api/evolution` liefert zwei Läufe, zwei Prompt-Blöcke, zwei Skill-Blöcke, einen Intent und eine Notiz. Die Modellwahl liegt in `runtime_settings` (schlägt Env, dann Auto-Pool). Die Evolution-Ansicht im Tab „Werkstatt“ zeigt Routine-Modellwahl, Läufe, Prompt- und Skill-Bausteine, Intents und Notizen getrennt von der Projektarbeit; die sechs `evolution.*`-Events erscheinen mit Routine-Label im Ereignisstrom. Der Tab „Gilde“ übersetzt echte Factory-Daten in ein Gildenbrett: Stufe, XP, Verbesserungen mit Voraussetzungen, Figurenfortschritt und Beute; freigeschaltet wird über `POST /api/hub/unlock`. Was noch fehlt: Gewichts-Historie, Rollback und ein Ledger, das XP idempotent macht.
 
 ## Graph, Chat und der Ereignisstrom
 
@@ -147,11 +147,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 140 (fast: 120, hard: 20)
-- Faelle: 1214, Pflichtfaelle: 1186
-- Mutation: 62 Manifeste, 922 Mutanten, 108 Scopes
+- Testdateien: 143 (fast: 123, hard: 20)
+- Faelle: 1226, Pflichtfaelle: 1198
+- Mutation: 62 Manifeste, 944 Mutanten, 116 Scopes
 - Produktdateien: 194, erreichbar: 130, begruendet ausgenommen: 64
-- Umfang: 194 Produktdateien mit 24981 Zeilen; 185 Werkzeug-/Testdateien mit 32508 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 194 Produktdateien mit 25126 Zeilen; 188 Werkzeug-/Testdateien mit 32995 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -163,7 +163,7 @@ Meistens eine der drei langweiligen Sachen: Node ist älter als 24.15, die Abhä
 
 ### Was läuft lokal und was in CI?
 
-Dieselben Skripte, zwei Umgebungen: Windows ist die lokale Arbeitsumgebung, Linux die Cloud. Lokal bist du mit `npm run gate` schnell unterwegs: `test:changed` wählt aus Git-Diff, Importgraph und Mutationsmanifesten nur betroffene Tests, dazu kommen Migration, LOC, Katalog und Fehlerindex; die harten Tests und das Mutations-Gate laufen in CI. Vor dem Push fährt `npm run gate:full` alle Tests, Migration, LOC, Katalog, Fehlerindex und den UI-Build — das volle Mutations-Gate bleibt bewusst CI vorbehalten. Der Runner fährt Dateien parallel über `--jobs` (Worker-Pool). Der Test-Cache liegt versioniert unter `tests/.cache/test-cache.json` (Basis mit Node 24.15.0, Schlüssel nur nach Node-Major und Plattform); lokal schreibt der Runner nur in das gitignorierte Overlay `tests/.cache/test-cache.local.json`, CI schreibt den versionierten Stand. In CI (`.github/workflows/ci.yml`) laufen die schnellen Tests (`npm run test:fast`) auf Ubuntu und Windows, die harten Tests einmal auf Ubuntu, danach das Mutations-Gate als acht Shards mit Aggregat; der Cache-Job committet nur nach komplett grünem Lauf und geprüfter Nachricht. `sammel` und `main` fahren denselben Workflow: `main` bekommt nur freigegebene, grüne Stände aus `sammel` per Merge, also ist grünes `sammel` nach dem Merge auch grünes `main`. `.github/workflows/watch.yml` liegt auf `main` und öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue; ein späterer grüner Lauf schließt es wieder. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmöglichkeiten ausgeführt; dafür gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Die aktuellen Zahlen stehen im Katalog-Marker oben und werden von `npm run docs:write` erzeugt, nicht von Hand gezählt.
+Dieselben Skripte, zwei Umgebungen: Windows ist die lokale Arbeitsumgebung, Linux die Cloud. Lokal bist du mit `npm run gate` schnell unterwegs: `test:changed` wählt aus Git-Diff, Importgraph und Mutationsmanifesten nur betroffene Tests, dazu kommen Migration, LOC, Katalog und Fehlerindex; die harten Tests und das Mutations-Gate laufen in CI. Vor dem Push fährt `npm run gate:full` alle Tests, Migration, LOC, Katalog, Fehlerindex und den UI-Build — das volle Mutations-Gate bleibt bewusst CI vorbehalten. Der Runner fährt Dateien parallel über `--jobs` (Worker-Pool). Der Test-Cache liegt versioniert unter `tests/.cache/test-cache.json` (Basis mit Node 24.15.0, Schlüssel nur nach Node-Major und Plattform); lokal schreibt der Runner nur in das gitignorierte Overlay `tests/.cache/test-cache.local.json`, CI schreibt den versionierten Stand. In CI (`.github/workflows/ci.yml`) laufen die schnellen Tests (`npm run test:fast`) auf Ubuntu und Windows, die harten Tests einmal auf Ubuntu, danach das Mutations-Gate als acht Shards mit Aggregat; der Cache-Job committet nur nach komplett grünem Lauf und geprüfter Nachricht. `sammel` und `main` fahren denselben Workflow: `main` bekommt nur freigegebene, grüne Stände aus `sammel` per Merge, also ist grünes `sammel` nach dem Merge auch grünes `main`. Nutzerentscheidung 20.12.2026: Bis die Migration abgeschlossen ist, bleibt `main` bewusst der alte Stand; Release-Merges sind bis dahin zurückgestellt. `.github/workflows/watch.yml` liegt auf `main` und öffnet bei roten Push-Läufen auf `sammel` oder `main` ein Issue; ein späterer grüner Lauf schließt es wieder. Browser- und E2E-Tests werden manuell in eigenen Umgebungsmöglichkeiten ausgeführt; dafür gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit. Die aktuellen Zahlen stehen im Katalog-Marker oben und werden von `npm run docs:write` erzeugt, nicht von Hand gezählt.
 
 ### Kann ich das im Team betreiben?
 
@@ -200,7 +200,7 @@ FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie 
 - **Keine inhaltliche Wahrheit:** ein valider Contract bestätigt Struktur, nicht die Wahrheit jeder Aussage.
 - **Keine Provider-Garantie:** Keys, Quoten und Modellverfügbarkeit ändern sich außerhalb der Runtime; ein Live-Provider-Lauf mit echten Keys steht aus.
 - **Keine Crash-Atomizität:** lokales Apply rollt gewöhnliche Fehler zurück, nicht jeden Dateisystemzustand; Job und Event sind nicht atomar, und ein Absturz kann einen Job in `running` zurücklassen.
-- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen. Das Kampf-HUD zeigt Gegnerwellen aus echten Fehlerereignissen (`tests/ui/battle.test.mjs`); ein ausgearbeitetes Battle-System mit eigenen Regeln bleibt Backlog. Die GitHub-Anbindung liest Repo- und Branch-Pipeline; sie pusht nichts und ersetzt keinen Release-Service. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
+- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Checkpoints/Cancel/Resume (den Herzschlag `job.tick` gibt es), Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen. Das Kampf-HUD zeigt Gegnerwellen aus echten Fehlerereignissen (`tests/ui/battle.test.mjs`); ein ausgearbeitetes Battle-System mit eigenen Regeln bleibt Backlog. Die GitHub-Anbindung liest den Repo-Zustand und fährt eine Branch-Pipeline, die auf Knopfdruck offene Änderungen committet und den Branch pusht (jeden Branch, ohne `main`-Schutz); der Merge ins Ziel bleibt beim Menschen, ein Release-Service fehlt. Beschlossen ist, künftig nur den eigenen Factory-Branch zu pushen und den Merge in der App freizugeben. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
 - **`push` ist kein Push:** Die siebte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
 
 Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md). Getroffene Entscheidungen und bewusste Lücken sind gebündelt in [ENTSCHIEDUNGEN.md](docs/ENTSCHIEDUNGEN.md).
