@@ -153,6 +153,34 @@
       "find": "  const actualProvider = text(options.actualProvider)\n  const actualModel = text(options.actualModel)\n  if (actualProvider && proof.reviewerProvider !== actualProvider) {",
       "replace": "  const actualProvider = ''\n  const actualModel = ''\n  if (actualProvider && proof.reviewerProvider !== actualProvider) {",
       "scope": "core/contract.test.mjs"
+    },
+    {
+      "id": "gaps.provider_base_url_ignored",
+      "file": "factory/runtime/providers.mjs",
+      "find": "  return { ...provider, baseUrl: clean }",
+      "replace": "  return provider",
+      "scope": "runtime/providers.test.mjs"
+    },
+    {
+      "id": "gaps.provider_base_url_scheme_unchecked",
+      "file": "factory/runtime/providers.mjs",
+      "find": "  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {",
+      "replace": "  if (false) {",
+      "scope": "runtime/providers.test.mjs"
+    },
+    {
+      "id": "gaps.keys_example_filled_key",
+      "file": "factory/keys.example",
+      "find": "NVIDIA_API_KEY=\n",
+      "replace": "NVIDIA_API_KEY=dummy-nicht-leer\n",
+      "scope": "runtime/providers.test.mjs"
+    },
+    {
+      "id": "gaps.keys_example_wrong_endpoint",
+      "file": "factory/keys.example",
+      "find": "GROQ_BASE_URL=https://api.groq.com/openai/v1",
+      "replace": "GROQ_BASE_URL=https://falsch.test/v1",
+      "scope": "runtime/providers.test.mjs"
     }
   ]
 }

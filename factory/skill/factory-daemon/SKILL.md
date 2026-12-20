@@ -129,9 +129,13 @@ Owner-/Mandantentrennung; Request-Guards (Origin/Host/Content-Type) stehen noch 
   Zeilen sind streng und haben Vorrang. Freitext-Notizen werden tolerant auf
   bekannte Schluessel-Praefixe durchsucht (`DUMP_PREFIXES`, mind. 12 Zeichen,
   max. 10 pro Pool).
-- Vorlage: `factory/keys.example`. Keys- und `.env`-Dateien nie lesen,
-  ausgeben, loggen oder committen; nach aussen gehen nur Metadaten (Name,
-  Quelle, Anzahl) ueber die Keys-Logik, nicht ueber die API.
+- Vorlage: `factory/keys.example` ist eine einfache `.env` (`cp factory/keys.example .env`);
+  ein Key-Feld je Anbieter, Endpunkt-Overrides `<ID>_BASE_URL` (nur http/https)
+  und optionale Websuche-Felder (`TAVILY_API_KEY`, `BRAVE_SEARCH_API_KEY`,
+  `SERPER_API_KEY`, `EXA_API_KEY`, derzeit nur Env-Metadaten). Die Vorlage
+  selbst wird nie gelesen. Keys- und `.env`-Dateien nie lesen, ausgeben,
+  loggen oder committen; nach aussen gehen nur Metadaten (Name, Quelle,
+  Anzahl) ueber die Keys-Logik, nicht ueber die API.
 - Anbieterwahl: `factory/providers/index.json`, Overrides `FACTORY_PROVIDER`
   und `FACTORY_MODEL`. Der erste Anbieter mit Key gewinnt; Anbieter ohne
   `keyEnv` sind lokal. Alle nicht-leeren Keys aller `keyEnv`-Slots werden in

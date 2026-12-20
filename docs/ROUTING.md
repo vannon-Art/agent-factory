@@ -36,6 +36,26 @@ eigenen Zahlen.
    Rückfall.
 4. `FACTORY_MODEL` überschreibt den Modellnamen aller Routen.
 
+### Einfache `.env` und Endpunkt-Overrides
+
+`factory/keys.example` ist eine schlichte `.env`-Vorlage: `cp factory/keys.example .env`
+(gitignored) genügt. Sie enthält genau ein Key-Feld je Anbieter
+(`NVIDIA_API_KEY`, `AGNES_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`,
+`GEMINI_API_KEY`); mehrere Keys für die Rotation stehen kommagetrennt in
+demselben Feld. Historische Alias-Slots (`*_API_KEY_2`, `CCR_*`, `GOOGLE_API_KEY`,
+`NVIDIA_API_KEYS`, `FACTORY_API_KEY`, `AGENT_KEYS`) werden weiter aus alten
+Dateien gelesen, stehen aber nicht mehr in der Vorlage.
+
+Jeder Anbieter-Endpunkt ist per `<ID>_BASE_URL` überschreibbar (z. B.
+`NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1`,
+`OLLAMA_BASE_URL=http://127.0.0.1:11434/v1`), aus Prozess-Env oder
+Keys-Datei. Ohne Override gilt `baseUrl` aus `factory/providers/index.json`;
+ungültige Werte (kein http/https) enden als `provider_config_invalid`.
+Die Vorlage enthält außerdem optionale Websuche-Felder (`TAVILY_API_KEY`,
+`BRAVE_SEARCH_API_KEY`, `SERPER_API_KEY`, `EXA_API_KEY`) mit ihren Endpunkten
+als Kommentar; die Runtime führt sie derzeit nur als Env-Metadaten, es gibt
+noch kein eingebautes Websuche-Werkzeug.
+
 Der Turn nutzt `resolveProviderPool`; die Evolution-Routine nutzt
 `evolution.provider`/`evolution.model` aus `runtime_settings`, dann
 `FACTORY_ROUTINE_PROVIDER`/`FACTORY_ROUTINE_MODEL`, sonst die erste Pool-Route.

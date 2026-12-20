@@ -122,11 +122,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
 - Testdateien: 147 (fast: 127, hard: 20)
-- Faelle: 1265, Pflichtfaelle: 1237
-- Mutation: 62 Manifeste, 982 Mutanten, 124 Scopes
+- Faelle: 1267, Pflichtfaelle: 1239
+- Mutation: 62 Manifeste, 986 Mutanten, 125 Scopes
 - Produktdateien: 196, erreichbar: 132, begruendet ausgenommen: 64
-- Umfang: 196 Produktdateien mit 25575 Zeilen; 194 Werkzeug-/Testdateien mit 34483 Zeilen; 0 Legacy-Ausnahmen
-- Bestand: Event-Typen: 23; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 22; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
+- Umfang: 196 Produktdateien mit 25604 Zeilen; 194 Werkzeug-/Testdateien mit 34551 Zeilen; 0 Legacy-Ausnahmen
+- Bestand: Event-Typen: 23; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 23; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
@@ -164,7 +164,7 @@ npm run dev:ui -- --port 3000   # Vite auf http://127.0.0.1:3000, proxyt /api an
 
 Ohne `--port 3000` startet Vite auf seinem Standardport 5173; der Daemon bleibt unter 7717. Browser-POSTs über den Vite-Proxy tragen die Vite-Origin; damit die D10-Guards sie durchlassen, startet der Daemon mit passender Allowlist, zum Beispiel `FACTORY_ALLOWED_ORIGINS=http://127.0.0.1:5173,http://localhost:5173 npm start` (bei `--port 3000` entsprechend mit `:3000`).
 
-Die API schützt alles außer `/api/health` mit `FACTORY_AUTH_TOKEN` (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht). Davor prüfen D10-Guards `Host`, `Origin` und `Content-Type`; für exponierte Hosts und Origins müssen `FACTORY_ALLOWED_HOSTS` und `FACTORY_ALLOWED_ORIGINS` die erlaubten Werte ausdrücklich nennen, ungültige Einträge verweigern den Start. Provider-Keys gehören in `factory/keys.env`, `.env` oder `<FACTORY_HOME>/keys.env` — nie in Git. Vorlage: `factory/keys.example`. Alle Test- und Gate-Kommandos stehen im [Testgate](docs/TESTGATE.md).
+Die API schützt alles außer `/api/health` mit `FACTORY_AUTH_TOKEN` (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht). Davor prüfen D10-Guards `Host`, `Origin` und `Content-Type`; für exponierte Hosts und Origins müssen `FACTORY_ALLOWED_HOSTS` und `FACTORY_ALLOWED_ORIGINS` die erlaubten Werte ausdrücklich nennen, ungültige Einträge verweigern den Start. Provider-Keys gehören in `.env` (einfach `cp factory/keys.example .env`), `factory/keys.env` oder `<FACTORY_HOME>/keys.env` — nie in Git; `factory/keys.example` selbst wird nie gelesen und bleibt leer. Die Vorlage hat ein Key-Feld je Anbieter, Endpunkt-Overrides (`<ID>_BASE_URL`) und optionale Websuche-Felder. Alle Test- und Gate-Kommandos stehen im [Testgate](docs/TESTGATE.md).
 
 <p align="center"><img src="docs/banners/05-start.webp" alt="Kapitel 05: Start und Käfig — Vannon sitzt mit Kopfhörern neben der geöffneten Serverluke, warmes Amberlicht, Kabel, Pflanzen und ein schlafender Kater" width="100%"></p>
 

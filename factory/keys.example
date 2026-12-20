@@ -1,80 +1,44 @@
-# Agent Factory – Keys-Datei (Vorlage, keine echten Keys eintragen)
+# Agent Factory – einfache .env-Vorlage (keine echten Keys hier eintragen)
 #
-# Kopiere diese Datei nach <FACTORY_HOME>/keys.env (Default .factory/keys.env)
-# und fuelle sie aus. Alternativ liest das Fundament eine bestehende Datei in
-# dieser Reihenfolge:
-#   1. FACTORY_KEYS_FILE (Override, relativ zum Projektroot oder absolut)
-#   2. <FACTORY_HOME>/keys.env (lokales Zuhause, Default .factory/keys.env)
-#   3. factory/keys.env
-#   4. factory/.env
-#   5. .env im Projektroot
-#   6. sonst factory/keys.env (fehlt -> keine Keys)
-# Die genannten Key-Dateien (nicht diese Vorlage) sind per .gitignore
-# ausgeschlossen und werden bei jeder Abfrage frisch gelesen (Rotation ohne
-# Neustart). Prozess-Umgebungsvariablen schlagen die Datei.
+# So nutzt du sie:
+#   cp factory/keys.example .env
+# Danach nur die eigenen Keys in .env eintragen; .env ist gitignored.
+# Alternativ liest die Runtime auch .factory/keys.env, factory/keys.env oder
+# factory/.env. Reihenfolge (erste gefundene Datei):
+#   FACTORY_KEYS_FILE -> <FACTORY_HOME>/keys.env -> factory/keys.env
+#   -> factory/.env -> .env im Projektroot -> Default factory/keys.env.
+# Prozess-Umgebungsvariablen schlagen die Datei; jede Abfrage liest frisch.
 #
-# Typisches echtes Format (so ist die vorhandene factory/.env aufgebaut):
-# Kommentarzeilen (#), Leerzeilen und schlichte NAME=wert-Zeilen mit einem
-# unquoted Wert. Diese Form wird streng und tolerant vollstaendig gelesen.
-#
-# Formatregeln des Parsers:
-# - BOM am Dateianfang und CRLF-Zeilenenden werden toleriert.
-# - `export NAME=wert` und Leerzeichen um Name/`=` sind erlaubt.
-# - Doppelte Namen oder unquoted Komma-Listen (`NVIDIA_API_KEYS=key1,key2`)
-#   ergeben mehrere Werte in Reihenfolge. Quoted Werte (einfach oder doppelt)
-#   bleiben ein einzelner Wert; danach sind nur Leerzeichen und optional ein
-#   `#`-Kommentar erlaubt, sonst wirft der Parser einen Fehler.
-# - Zeilenfortsetzung: ein `\` am Zeilenende verbindet mit der naechsten
-#   Zeile (Kommentarzeilen werden nicht fortgesetzt); Fehler nennen die
-#   Startzeile. Inline-Kommentare bei unquoted Werten gelten nur bei
-#   Leerzeichen vor `#` (`KEY=wert # hinweis`); `a#b` bleibt Wert,
-#   `KEY= # hinweis` ergibt einen leeren Wert.
-# - Unbekannte Feldnamen bleiben erhalten und werden von `keyMeta()` als
-#   Metadaten (Name/Quelle/Anzahl) gelistet; kein Anbieter nutzt sie still.
-# - `KEY: wert` ist kein Zuweisungsformat: der strenge Parser wirft, das
-#   tolerante Lesen behandelt die Zeile als Freitext fuer bekannte Praefixe.
-# - Zeilen mit `=` werden auch beim toleranten Lesen streng geparst:
-#   ungueltige Namen oder offene Anfuehrungszeichen werfen einen Fehler, ohne
-#   den Zeileninhalt zu wiederholen. `parseKeys(text)` (Default) verlangt in
-#   jeder Zeile `NAME=wert`; eine Zeile ohne `=` ist dort ein Fehler.
-# - Beim toleranten Lesen ueber `readKeysFile` gelten Zeilen ohne `=` als
-#   Freitext: bekannte Schluessel-Praefixe werden zu einem Pool je Anbieter
-#   gebuendelt (`sk-or-`/`sk-pro-` -> OPENROUTER_API_KEY, `nvapi-` ->
-#   NVIDIA_API_KEY, `sk-lnv` -> AGNES_API_KEY). Fremde Praefixe werden nicht
-#   geroutet. Tokens brauchen mindestens 12 Zeichen, pro Pool werden hoechstens
-#   10 eindeutige Tokens uebernommen. Alles andere ohne `=` (auch ein einzelner
-#   Name wie `OPENROUTER_API_KEY` ohne `=`) wird als Freitext ignoriert und
-#   nicht als Tippfehler gemeldet.
-# - Explizite `NAME=wert`-Zeilen haben Vorrang vor Tokens aus dem Freitext.
-#
-# Key-Slots und Rotation:
-# - `factory/providers/index.json` fuehrt je Anbieter `keyEnv` in Reihenfolge,
-#   u. a. `NVIDIA_API_KEY`, `NVIDIA_API_KEY_2`, `CCR_NVIDIA_API_KEY`,
-#   `OPENROUTER_API_KEY`, `OPENROUTER_API_KEY_2`, `AGNES_API_KEY`,
-#   `AGNES_API_KEY_2`.
-# - `resolveProvider` sammelt alle nicht-leeren, getrimmten, deduplizierten
-#   Werte aller Slots als geordnete Kandidaten (`keys`); der erste Kandidat
-#   bleibt `apiKey`/`keyName`.
-# - Der Turn rotiert auf den naechsten Kandidaten bei `key_rejected`
-#   (HTTP 401/403), `provider_unavailable` mit HTTP-Status 429 oder >= 500
-#   sowie statuslosen Fehlern (Netz, Timeout, leere/ungueltige Antwort).
-#   404 und andere 4xx sowie Vertragsfehler rotieren nicht; die Route
-#   fliegt aus der Rotation. Sichtbar sind nur `provider.resolved` (`providerId`, `model`,
-#   `keyName`, `keyNames`) sowie `result.provider`/`result.attempts`
-#   (`keyName`, `code`, `status`) — niemals Key-Werte. 401/403 wiederholen
-#   keinen Upstream-Body; 429/5xx-Bodies werden vor dem Kuerzen auf 200
-#   Zeichen um den gesendeten Key redigiert.
-#
-# Modellanbieter (Namen passend zu factory/providers/index.json):
-OPENAI_API_KEY=
-ANTHROPIC_API_KEY=
+# Ein einfaches Format genuegt: NAME=wert, Kommentare mit #, Leerzeilen.
+# Ein Feld pro Anbieter; mehrere Keys fuer Rotation kommagetrennt in EINEM Feld:
+#   NVIDIA_API_KEY=wert-eins,wert-zwei
+# Alte Alias-Slots wie *_API_KEY_2 oder CCR_* werden weiter gelesen, stehen
+# aber absichtlich nicht mehr in dieser einfachen Vorlage.
+
+# --- Modellanbieter: ein Key-Feld je Anbieter ---
 NVIDIA_API_KEY=
-NVIDIA_API_KEYS=
-NVIDIA_API_KEY_2=
-CCR_NVIDIA_API_KEY=
 AGNES_API_KEY=
-AGNES_API_KEY_2=
 OPENROUTER_API_KEY=
-OPENROUTER_API_KEY_2=
 GROQ_API_KEY=
 GEMINI_API_KEY=
+
+# --- Provider-Endpunkte (OpenAI-kompatibel) ---
+# Defaults aus factory/providers/index.json; per <ID>_BASE_URL ueberschreibbar.
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+AGNES_BASE_URL=https://apihub.agnes-ai.com/v1
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+GROQ_BASE_URL=https://api.groq.com/openai/v1
+GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
+
+# --- Websuche (optional) ---
+# Felder fuer externe Suchintegrationen; die Runtime fuehrt sie als
+# Env-Metadaten (keyMeta) und ruft sie nicht von selbst auf.
+# Endpunkte: Tavily POST https://api.tavily.com/search
+#            Brave  GET  https://api.search.brave.com/res/v1/web/search
+#            Serper POST https://google.serper.dev/search
+#            Exa    POST https://api.exa.ai/search
+TAVILY_API_KEY=
+BRAVE_SEARCH_API_KEY=
+SERPER_API_KEY=
+EXA_API_KEY=

@@ -30,6 +30,31 @@ function keyNamesOf(provider) {
 
 const isUsable = (entry) => Boolean(entry && entry.retired !== true && typeof entry.id === 'string' && entry.baseUrl && entry.defaultModel)
 
+// Optionale Endpunkt-Overrides aus Prozess-Env oder Keys-Datei:
+// <ID>_BASE_URL (z. B. NVIDIA_BASE_URL, OLLAMA_BASE_URL). Ungueltige Werte
+// brechen benannt ab, statt still auf den Katalog-Endpunkt zurueckzufallen.
+const baseUrlEnvName = (provider) => `${String(provider?.id ?? '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_BASE_URL`
+
+function withBaseUrl(provider, lookup) {
+  if (!provider || typeof provider.id !== 'string' || !provider.id.trim()) return provider
+  const name = baseUrlEnvName(provider)
+  const raw = lookup(name)
+  const value = Array.isArray(raw) ? raw[0] : raw
+  const clean = typeof value === 'string' ? value.trim() : ''
+  if (!clean) return provider
+  let parsed
+  try {
+    parsed = new URL(clean)
+  } catch {
+    throw new RuntimeError('provider_config_invalid', `Ungueltige Basis-URL in ${name}`)
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new RuntimeError('provider_config_invalid', `Basis-URL in ${name} muss http oder https sein`)
+  }
+  return { ...provider, baseUrl: clean }
+}
+
+
 // Alle nutzbaren Keys eines Anbieters in stabiler Reihenfolge: erst die
 // keyEnv-Slots, je Slot alle Werte. Dedupe verhindert, dass derselbe Key
 // mehrfach probiert wird; leere Slots zaehlen nicht.
@@ -71,14 +96,15 @@ export function resolveProvider({
     candidates = [wanted]
   }
   for (const provider of candidates) {
+    const chosen = withBaseUrl(provider, lookup)
     const names = keyNamesOf(provider)
     const keys = keyCandidates(names, lookup)
     if (keys.length > 0) {
       const [first] = keys
-      return { provider, model: wantedModel || provider.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }
+      return { provider: chosen, model: wantedModel || chosen.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }
     }
     if (names.length === 0) {
-      return { provider, model: wantedModel || provider.defaultModel, apiKey: null, keyName: null, keys: [] }
+      return { provider: chosen, model: wantedModel || chosen.defaultModel, apiKey: null, keyName: null, keys: [] }
     }
   }
   if (wantedId) throw new RuntimeError('no_key', `Kein Key fuer Anbieter ${wantedId}`)
@@ -102,11 +128,14 @@ export function resolveProviderPool({
   const wantedId = String(requestedProvider || env.FACTORY_PROVIDER || '').trim().toLowerCase()
   const wantedModel = String(requestedModel || env.FACTORY_MODEL || '').trim()
   const usable = list.filter(isUsable)
-  const routeOf = (provider, keys) => ({
-    provider, model: wantedModel || provider.defaultModel,
-    apiKey: keys.length > 0 ? keys[0].apiKey : null,
-    keyName: keys.length > 0 ? keys[0].keyName : null, keys,
-  })
+  const routeOf = (provider, keys) => {
+    const chosen = withBaseUrl(provider, lookup)
+    return {
+      provider: chosen, model: wantedModel || chosen.defaultModel,
+      apiKey: keys.length > 0 ? keys[0].apiKey : null,
+      keyName: keys.length > 0 ? keys[0].keyName : null, keys,
+    }
+  }
   const poolIds = String(env.FACTORY_PROVIDER_POOL || '').split(',').map((id) => id.trim().toLowerCase()).filter(Boolean)
   if (wantedId) {
     const wanted = usable.find((entry) => entry.id.toLowerCase() === wantedId)

@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 147
-- Faelle: 1265
-- Pflichtfaelle: 1237
+- Faelle: 1267
+- Pflichtfaelle: 1239
 - Mutationsmanifeste: 62
-- Mutanten: 982
-- Mutations-Scopes: 124
+- Mutanten: 986
+- Mutations-Scopes: 125
 - Produktdateien: 196 (erreichbar: 132, ausgenommen: 64)
-- Produktzeilen: 25575; Werkzeug-/Testdateien: 194 mit 34483 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 25604; Werkzeug-/Testdateien: 194 mit 34551 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -96,7 +96,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/orchestrator.test.mjs | fast | 11 | 11 |
 | runtime/provider-models.test.mjs | fast | 5 | 5 |
 | runtime/provider-pool.test.mjs | fast | 16 | 16 |
-| runtime/providers.test.mjs | fast | 21 | 21 |
+| runtime/providers.test.mjs | fast | 23 | 23 |
 | runtime/repair-chat.test.mjs | fast | 3 | 3 |
 | runtime/repair-loop.test.mjs | fast | 7 | 7 |
 | runtime/repair-review.test.mjs | fast | 4 | 4 |
@@ -183,7 +183,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | evolution-prompts.json | 15 | evolution/prompts.test.mjs, skills/learned-blocks.test.mjs | factory/evolution/blocks.mjs, factory/evolution/prompts.mjs, factory/skills/blocks.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/select.mjs |
 | evolution-routine.json | 11 | api/evolution.test.mjs, core/events.test.mjs, runtime/evolution.test.mjs | factory/api/evolution.mjs, factory/core/events.mjs, factory/evolution/evidence.mjs, factory/evolution/routine.mjs, factory/evolution/service.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | evolution-store.json | 10 | runtime/evolution-store.test.mjs | factory/runtime/evolution-store.mjs |
-| gaps.json | 22 | core/contract.test.mjs, runtime/contract-compact.test.mjs, runtime/contract-truth.test.mjs, runtime/delegation-hardening.test.mjs, runtime/evidence.test.mjs, runtime/orchestrator.test.mjs, runtime/reports.test.mjs, runtime/review-independence.test.mjs, runtime/roles.test.mjs, runtime/workspaces-managed.test.mjs, skills/learned-blocks.test.mjs | factory/core/contract.mjs, factory/core/review-independence.mjs, factory/delivery/report.mjs, factory/evolution/blocks.mjs, factory/roles/editor.txt, factory/roles/gate.txt, factory/roles/orchestrator.txt, factory/roles/test-agent.txt, factory/runtime/contract-extract.mjs, factory/runtime/evidence.mjs, factory/runtime/orchestrator.mjs, factory/runtime/reports.mjs, factory/runtime/routing.mjs, factory/runtime/turn.mjs, factory/runtime/workspaces.mjs |
+| gaps.json | 26 | core/contract.test.mjs, runtime/contract-compact.test.mjs, runtime/contract-truth.test.mjs, runtime/delegation-hardening.test.mjs, runtime/evidence.test.mjs, runtime/orchestrator.test.mjs, runtime/providers.test.mjs, runtime/reports.test.mjs, runtime/review-independence.test.mjs, runtime/roles.test.mjs, runtime/workspaces-managed.test.mjs, skills/learned-blocks.test.mjs | factory/core/contract.mjs, factory/core/review-independence.mjs, factory/delivery/report.mjs, factory/evolution/blocks.mjs, factory/keys.example, factory/roles/editor.txt, factory/roles/gate.txt, factory/roles/orchestrator.txt, factory/roles/test-agent.txt, factory/runtime/contract-extract.mjs, factory/runtime/evidence.mjs, factory/runtime/orchestrator.mjs, factory/runtime/providers.mjs, factory/runtime/reports.mjs, factory/runtime/routing.mjs, factory/runtime/turn.mjs, factory/runtime/workspaces.mjs |
 | github.json | 8 | api/github.test.mjs, ui/github.test.mjs | factory/api/github.mjs, factory/app/client/github.mjs |
 | graph.json | 10 | core/graph.test.mjs | factory/core/graph.mjs |
 | hub.json | 17 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |

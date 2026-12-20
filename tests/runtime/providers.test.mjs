@@ -3,8 +3,12 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, throws } from '../helpers/harness.mjs'
-import { loadProviders, resolveProvider } from '../../factory/runtime/providers.mjs'
+import { loadProviders, resolveProvider, resolveProviderPool } from '../../factory/runtime/providers.mjs'
+import { parseKeys } from '../../factory/core/keys.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 export const required = [
   'runtime.providers.load_real',
@@ -28,6 +32,8 @@ export const required = [
   'runtime.providers.retired_default_skipped',
   'runtime.providers.retired_requested_rejected',
   'runtime.providers.retired_false_selectable',
+  'runtime.providers.base_url_override',
+  'runtime.providers.keys_example_clean_and_complete',
 ]
 
 const provider = (over = {}) => ({
@@ -309,4 +315,66 @@ test('runtime.providers.retired_false_selectable', () => {
     getValues: values({ OHNE_KEY: ['k-ohne'] }),
   })
   eq(second.provider.id, 'ohne-flag')
+})
+
+test('runtime.providers.base_url_override', () => {
+  const alpha = provider({ id: 'alpha', baseUrl: 'https://orig.test/v1', keyEnv: ['ALPHA_KEY'] })
+  const beta = provider({ id: 'beta', baseUrl: 'https://beta.test/v1', keyEnv: ['BETA_KEY'] })
+  const env = (map) => ({ env: {}, getValues: values(map) })
+  const overridden = resolveProvider({
+    providers: [alpha], ...env({ ALPHA_KEY: ['k'], ALPHA_BASE_URL: ['https://proxy.test/v2'] }),
+  })
+  eq(overridden.provider.baseUrl, 'https://proxy.test/v2')
+  eq(alpha.baseUrl, 'https://orig.test/v1', 'Katalogobjekt wird nicht mutiert')
+  eq(resolveProvider({ providers: [alpha], ...env({ ALPHA_KEY: ['k'], ALPHA_BASE_URL: ['   '] }) }).provider.baseUrl, 'https://orig.test/v1')
+  eq(resolveProvider({ providers: [alpha], ...env({ ALPHA_KEY: ['k'] }) }).provider.baseUrl, 'https://orig.test/v1')
+  const pool = resolveProviderPool({
+    providers: [alpha, beta],
+    ...env({ ALPHA_KEY: ['k'], BETA_KEY: ['k2'], BETA_BASE_URL: ['https://beta.proxy/v9/'] }),
+  })
+  eq(pool.find((route) => route.provider.id === 'beta').provider.baseUrl, 'https://beta.proxy/v9/')
+  eq(pool.find((route) => route.provider.id === 'alpha').provider.baseUrl, 'https://orig.test/v1')
+  const badScheme = throws(
+    () => resolveProvider({ providers: [alpha], ...env({ ALPHA_KEY: ['k'], ALPHA_BASE_URL: ['ftp://falsch'] }) }),
+    /Basis-URL/,
+  )
+  eq(badScheme.code, 'provider_config_invalid')
+  eq(throws(
+    () => resolveProvider({ providers: [alpha], ...env({ ALPHA_KEY: ['k'], ALPHA_BASE_URL: ['kein url'] }) }),
+    /Basis-URL/,
+  ).code, 'provider_config_invalid')
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'providers-env-url-'))
+  try {
+    fs.mkdirSync(path.join(dir, 'factory'))
+    fs.writeFileSync(path.join(dir, '.env'), 'ALPHA_KEY=k-file\nALPHA_BASE_URL=https://file.test/v3\n')
+    const route = resolveProvider({ providers: [alpha], env: {}, root: dir })
+    eq(route.apiKey, 'k-file')
+    eq(route.provider.baseUrl, 'https://file.test/v3', 'Endpunkt kommt aus der einfachen .env')
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('runtime.providers.keys_example_clean_and_complete', () => {
+  const file = path.join(ROOT, 'factory', 'keys.example')
+  const text = fs.readFileSync(file, 'utf8')
+  const parsed = parseKeys(text, { file })
+  ok(Object.keys(parsed).every((name) => name.endsWith('_BASE_URL')), 'Vorlage traegt keine echten Key-Werte')
+  const lines = text.split('\n').filter((line) => line.trim() && !line.trim().startsWith('#') && line.includes('='))
+  const names = lines.map((line) => line.split('=')[0].trim())
+  eq(new Set(names).size, names.length, 'keine doppelten Felder in der Vorlage')
+  const providers = loadProviders()
+  for (const entry of providers) {
+    const keyName = entry.keyEnv[0]
+    if (keyName) ok(names.includes(keyName), `Key-Feld ${keyName} fehlt`)
+    const baseName = `${entry.id.toUpperCase()}_BASE_URL`
+    ok(names.includes(baseName), `Endpunkt-Feld ${baseName} fehlt`)
+    const expected = parsed[baseName]?.[0]
+    eq(expected, entry.baseUrl, `${baseName} muss den Katalog-Endpunkt spiegeln`)
+  }
+  for (const dead of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY']) notOk(names.includes(dead), `${dead} ist kein Anbieter im Katalog`)
+  notOk(names.some((name) => /_API_KEY_\d+$/.test(name) || name.startsWith('CCR_')), 'keine Alias-Slots in der einfachen Vorlage')
+  for (const search of ['TAVILY_API_KEY', 'BRAVE_SEARCH_API_KEY', 'SERPER_API_KEY', 'EXA_API_KEY']) {
+    ok(names.includes(search), `Websuche-Feld ${search} fehlt`)
+  }
 })
