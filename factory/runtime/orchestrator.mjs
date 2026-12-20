@@ -124,8 +124,8 @@ export function buildOrchestratorBrief({
     '### Contract-Snapshots (wiederverwendbar und anpassbar)',
     snapshotText(list),
     '### Ausfuehrungsrecht',
-    '- Nur die Rolle gate darf freigegebene Testdateien (tests/cli-test.mjs, tests/mcp-smoke.mjs, tests/mcp-http-test.mjs) und das npm-Testskript (run_check mit script "test", entspricht npm test) ausfuehren und liefert Exit-Code, stdout und stderr.',
-    '- editor, kontext und andere Rollen haben kein Ausfuehrungsrecht; verlange von ihnen keine Testlaeufe oder Kommandos.',
+    '- gate und test-agent duerfen freigegebene Testdateien (tests/cli-test.mjs, tests/mcp-smoke.mjs, tests/mcp-http-test.mjs) und das npm-Testskript (run_check mit script "test", entspricht npm test) ausfuehren; sie liefern Exit-Code, stdout und stderr.',
+    '- editor, kontext und andere Rollen haben kein Ausfuehrungsrecht; verlange von ihnen keine Testlaeufe oder Kommandos. test-agent muss echte Protokolle liefern, keine statische Behauptung.',
   ].join('\n')
 }
 

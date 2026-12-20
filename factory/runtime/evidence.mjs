@@ -7,7 +7,9 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { resolveFactoryHome } from '../core/factory-home.mjs'
 
-export const CHECK_ROLES = Object.freeze(['gate'])
+// gate prueft am Ende, test-agent prueft in der Haertung: beide duerfen
+// freigegebene Testlaeufe starten, damit echte Protokolle statt Statik zaehlen.
+export const CHECK_ROLES = Object.freeze(['gate', 'test-agent'])
 export const DEFAULT_CHECK_WHITELIST = Object.freeze([
   'tests/cli-test.mjs',
   'tests/mcp-smoke.mjs',

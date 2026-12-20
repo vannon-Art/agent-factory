@@ -1,16 +1,16 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 131,
-    "cases": 1195,
-    "required": 1171,
-    "manifests": 60,
-    "mutants": 886,
-    "scopes": 99,
+    "testFiles": 132,
+    "cases": 1197,
+    "required": 1173,
+    "manifests": 61,
+    "mutants": 890,
+    "scopes": 100,
     "productFiles": 179,
-    "productLines": 24056,
-    "toolFiles": 177,
-    "toolLines": 31974,
+    "productLines": 24094,
+    "toolFiles": 178,
+    "toolLines": 32041,
     "legacyFiles": 0,
     "reachable": 123,
     "exempt": 56
@@ -1505,6 +1505,18 @@
       "meta": null
     },
     {
+      "file": "runtime/contract-compact.test.mjs",
+      "scope": "runtime/contract-compact.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.contract_compact.normalization_and_rule"
+      ],
+      "cases": [
+        "runtime.contract_compact.normalization_and_rule"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/contract-snapshots.test.mjs",
       "scope": "runtime/contract-snapshots.test.mjs",
       "tier": "fast",
@@ -1604,6 +1616,7 @@
         "runtime.evidence.failing_test_protocol_captured",
         "runtime.evidence.gate_captures_real_test_protocols",
         "runtime.evidence.gate_claims_without_protocol_warned",
+        "runtime.evidence.test_agent_runs_real_checks",
         "runtime.evidence.thread_delegates_gate",
         "runtime.evidence.whitelist_defaults",
         "runtime.evidence.whitelist_denial_escalates"
@@ -1614,6 +1627,7 @@
         "runtime.evidence.failing_test_protocol_captured",
         "runtime.evidence.gate_captures_real_test_protocols",
         "runtime.evidence.gate_claims_without_protocol_warned",
+        "runtime.evidence.test_agent_runs_real_checks",
         "runtime.evidence.thread_delegates_gate",
         "runtime.evidence.whitelist_defaults",
         "runtime.evidence.whitelist_denial_escalates"
@@ -3863,6 +3877,22 @@
       ],
       "targets": [
         "factory/runtime/evolution-store.mjs"
+      ]
+    },
+    {
+      "manifest": "gaps.json",
+      "mutants": 4,
+      "scopes": [
+        "runtime/contract-compact.test.mjs",
+        "runtime/evidence.test.mjs",
+        "runtime/workspaces-managed.test.mjs",
+        "skills/learned-blocks.test.mjs"
+      ],
+      "targets": [
+        "factory/evolution/blocks.mjs",
+        "factory/runtime/contract-extract.mjs",
+        "factory/runtime/evidence.mjs",
+        "factory/runtime/workspaces.mjs"
       ]
     },
     {

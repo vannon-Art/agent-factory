@@ -1,0 +1,32 @@
+{
+  "mutants": [
+    {
+      "id": "gaps.blocks_body_not_clamped",
+      "file": "factory/evolution/blocks.mjs",
+      "find": "  return clean.length > max ? clean.slice(0, max).trimEnd() : clean",
+      "replace": "  return clean",
+      "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
+      "id": "gaps.contract_text_not_compacted",
+      "file": "factory/runtime/contract-extract.mjs",
+      "find": "  return typeof value === 'string' ? value.replace(/\\s+/g, ' ').trim() : value",
+      "replace": "  return value",
+      "scope": "runtime/contract-compact.test.mjs"
+    },
+    {
+      "id": "gaps.test_agent_without_check",
+      "file": "factory/runtime/evidence.mjs",
+      "find": "export const CHECK_ROLES = Object.freeze(['gate', 'test-agent'])",
+      "replace": "export const CHECK_ROLES = Object.freeze(['gate'])",
+      "scope": "runtime/evidence.test.mjs"
+    },
+    {
+      "id": "gaps.managed_target_not_created",
+      "file": "factory/runtime/workspaces.mjs",
+      "find": "          fs.mkdirSync(path.join(layout.targetsDir, 'workspaces', name), { recursive: true })",
+      "replace": "          void name",
+      "scope": "runtime/workspaces-managed.test.mjs"
+    }
+  ]
+}

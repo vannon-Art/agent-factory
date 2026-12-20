@@ -81,8 +81,7 @@ export function createWorkspaceRegistry({
   const defaultRoot = path.resolve(workspaceRoot || layout.defaultWorkspaceDir)
   fs.mkdirSync(defaultRoot, { recursive: true })
   const defaultReal = fs.realpathSync(defaultRoot)
-  // Verwaltete Workspaces liegen unter diesem Ordner und werden von der
-  // Factory angelegt und entfernt; ohne managedRoot bleibt nur expliziter Pfad.
+  // Verwaltete Workspaces liegen darunter; ohne managedRoot bleibt nur Pfad.
   const managedPath = managedRoot ? path.resolve(managedRoot) : null
   const managedReal = managedPath ? realOrResolved(managedPath) : null
   const fsRoot = path.parse(projectRoot).root
@@ -238,6 +237,7 @@ export function createWorkspaceRegistry({
         fs.rmSync(dir, { recursive: true, force: true })
         fail('workspace_path_protected', 'Workspace-Pfad ist geschuetzt')
       }
+      if (readOnly !== true) try { fs.mkdirSync(path.join(layout.targetsDir, 'workspaces', name), { recursive: true }) } catch { /* bleibt "nicht bereit" */ }
     } else {
       readOnly = input.readOnly === undefined ? true : input.readOnly
       if (readOnly === false && input.confirmWritable !== true) {

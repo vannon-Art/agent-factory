@@ -37,3 +37,22 @@ export function extractContract(text) {
   }
   return null
 }
+
+
+// Mechanische Normalisierung des Vertrags: Textwerte verlieren doppelte
+// Leerzeichen und Zeilenumbrueche. Das spart Kontext, ohne eine Aussage zu
+// aendern; Zahlen, Wahrheitswerte und Struktur bleiben unangetastet.
+export function compactText(value) {
+  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : value
+}
+
+export function compactContractValue(value) {
+  if (typeof value === 'string') return compactText(value)
+  if (Array.isArray(value)) return value.map(compactContractValue)
+  if (value && typeof value === 'object') {
+    const out = {}
+    for (const [key, entry] of Object.entries(value)) out[key] = compactContractValue(entry)
+    return out
+  }
+  return value
+}

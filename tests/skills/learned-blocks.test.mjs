@@ -125,12 +125,15 @@ test('skills.learned.draft_normalizers', () => {
   eq(prompt, { role: 'editor', part: 'guidance', title: 'Titel', body: 'Text', weight: 1 })
   const wildcard = normalizePromptBlockDraft({ role: '*', part: 'rules', title: 'T', body: 'B', weight: 10 })
   eq(wildcard.role, '*')
+  const clamped = normalizePromptBlockDraft({ role: 'editor', part: 'guidance', title: 'T'.repeat(150), body: 'x'.repeat(2500) })
+  eq(clamped.title.length, 120, 'zu langer Titel wird gekuerzt statt zu werfen')
+  eq(clamped.body.length, 2000, 'zu langer Body wird gekuerzt statt zu werfen')
   for (const bad of [
     null,
     { role: 'Editor!', part: 'guidance', title: 'T', body: 'B' },
     { role: 'editor', part: 'Bad Part', title: 'T', body: 'B' },
     { role: 'editor', part: 'guidance', title: '', body: 'B' },
-    { role: 'editor', part: 'guidance', title: 'T', body: 'x'.repeat(2001) },
+    { role: 'editor', part: 'guidance', title: 'T', body: '' },
     { role: 'editor', part: 'guidance', title: 'T', body: 'B', weight: 11 },
   ]) {
     eq(throws(() => normalizePromptBlockDraft(bad)).code, 'prompt_block_invalid')
@@ -148,12 +151,13 @@ test('skills.learned.draft_normalizers', () => {
   const intentDraft = normalizeIntentDraft({ id: 'Fokus-Editor', title: 'Fokus', role: 'Editor', stage: 'Implement', skillId: 'Alpha', part: 'Guidance', weight: 2, rationale: 'Weil.' })
   eq(intentDraft, { id: 'fokus-editor', title: 'Fokus', role: 'editor', stage: 'implement', skillId: 'alpha', part: 'guidance', weight: 2, rationale: 'Weil.' })
   eq(normalizeIntentDraft({ id: 'fokus', title: 'Fokus' }), { id: 'fokus', title: 'Fokus', role: '', stage: '', skillId: '', part: '', weight: 1, rationale: '' })
+  eq(normalizeIntentDraft({ id: 'fokus', title: 'Fokus', rationale: 'x'.repeat(501) }).rationale.length, 500, 'lange Begruendung wird gekuerzt')
   for (const bad of [
     { title: 'Fokus' },
     { id: 'Bad Id', title: 'Fokus' },
     { id: 'fokus', title: '' },
     { id: 'fokus', title: 'Fokus', weight: 99 },
-    { id: 'fokus', title: 'Fokus', rationale: 'x'.repeat(501) },
+    { id: 'fokus', title: 'Fokus', rationale: 7 },
   ]) {
     eq(throws(() => normalizeIntentDraft(bad)).code, 'intent_invalid')
   }

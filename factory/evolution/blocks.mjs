@@ -2,6 +2,9 @@
 // Intents werden getrennt validiert; Fehler tragen einen klaren Code.
 const KEBAB = /^[a-z0-9][a-z0-9-]*$/
 const ROLE = /^(?:\*|[a-z0-9][a-z0-9-]*)$/
+export const MAX_TITLE_CHARS = 120
+export const MAX_BODY_CHARS = 2000
+export const MAX_RATIONALE_CHARS = 500
 
 function fail(code, message) {
   const error = new Error(message)
@@ -11,6 +14,12 @@ function fail(code, message) {
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 const text = (value) => (typeof value === 'string' ? value.trim() : '')
+// Ueberlange Texte werden gekuerzt statt den ganzen Routine-Lauf zu beenden:
+// ein zu langer Block ist ein Entwurfsfehler, kein Grund, alles wegzuwerfen.
+export const clampText = (value, max) => {
+  const clean = text(value)
+  return clean.length > max ? clean.slice(0, max).trimEnd() : clean
+}
 
 function weightOf(value, code) {
   const weight = value === undefined || value === null ? 1 : value
@@ -40,12 +49,12 @@ export function normalizePromptBlockDraft(draft) {
   if (!isObject(draft)) throw fail(code, 'Prompt-Baustein muss ein Objekt sein')
   const role = text(draft.role).toLowerCase()
   const part = text(draft.part).toLowerCase()
-  const title = text(draft.title)
-  const body = text(draft.body)
+  const title = clampText(draft.title, MAX_TITLE_CHARS)
+  const body = clampText(draft.body, MAX_BODY_CHARS)
   if (!ROLE.test(role)) throw fail(code, 'role ist ungueltig')
   if (!KEBAB.test(part)) throw fail(code, 'part ist ungueltig')
-  if (!title || title.length > 120) throw fail(code, 'title fehlt oder ist zu lang')
-  if (!body || body.length > 2000) throw fail(code, 'body fehlt oder ist zu lang')
+  if (!title) throw fail(code, 'title fehlt')
+  if (!body) throw fail(code, 'body fehlt')
   return { role, part, title, body, weight: weightOf(draft.weight, code) }
 }
 
@@ -53,11 +62,11 @@ export function normalizeSkillBlockDraft(draft) {
   const code = 'skill_block_invalid'
   if (!isObject(draft)) throw fail(code, 'Skill-Baustein muss ein Objekt sein')
   const skillId = text(draft.skillId).toLowerCase()
-  const title = text(draft.title)
-  const body = text(draft.body)
+  const title = clampText(draft.title, MAX_TITLE_CHARS)
+  const body = clampText(draft.body, MAX_BODY_CHARS)
   if (!KEBAB.test(skillId)) throw fail(code, 'skillId ist ungueltig')
-  if (!title || title.length > 120) throw fail(code, 'title fehlt oder ist zu lang')
-  if (!body || body.length > 2000) throw fail(code, 'body fehlt oder ist zu lang')
+  if (!title) throw fail(code, 'title fehlt')
+  if (!body) throw fail(code, 'body fehlt')
   return {
     skillId, title, body,
     roles: listOf(draft.roles, 'roles', code),
@@ -70,13 +79,12 @@ export function normalizeIntentDraft(draft) {
   const code = 'intent_invalid'
   if (!isObject(draft)) throw fail(code, 'Intent muss ein Objekt sein')
   const id = text(draft.id).toLowerCase()
-  const title = text(draft.title)
+  const title = clampText(draft.title, MAX_TITLE_CHARS)
   if (!KEBAB.test(id)) throw fail(code, 'id ist ungueltig')
-  if (!title || title.length > 120) throw fail(code, 'title fehlt oder ist zu lang')
-  const rationale = draft.rationale === undefined || draft.rationale === null ? '' : draft.rationale
-  if (typeof rationale !== 'string' || rationale.trim().length > 500) {
-    throw fail(code, 'rationale ist ungueltig')
-  }
+  if (!title) throw fail(code, 'title fehlt')
+  const rationaleRaw = draft.rationale === undefined || draft.rationale === null ? '' : draft.rationale
+  if (typeof rationaleRaw !== 'string') throw fail(code, 'rationale ist ungueltig')
+  const rationale = clampText(rationaleRaw, MAX_RATIONALE_CHARS)
   const field = (value) => text(value).toLowerCase()
   return {
     id, title,
@@ -85,6 +93,6 @@ export function normalizeIntentDraft(draft) {
     skillId: field(draft.skillId),
     part: field(draft.part),
     weight: weightOf(draft.weight, code),
-    rationale: rationale.trim(),
+    rationale,
   }
 }

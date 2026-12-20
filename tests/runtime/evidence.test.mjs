@@ -25,6 +25,7 @@ export const required = [
   'runtime.evidence.failing_test_protocol_captured',
   'runtime.evidence.whitelist_denial_escalates',
   'runtime.evidence.editor_cannot_run_checks',
+  'runtime.evidence.test_agent_runs_real_checks',
   'runtime.evidence.gate_claims_without_protocol_warned',
   'runtime.evidence.cli_mission_gate_has_prompt_plan',
   'runtime.evidence.thread_delegates_gate',
@@ -263,6 +264,18 @@ test('runtime.evidence.editor_cannot_run_checks', () => {
     includes(result.stdout, '3 Pruefungen gruen')
     eq(gate.protocols.length, 1)
     eq(gate.escalations, [])
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('runtime.evidence.test_agent_runs_real_checks', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-evidence-rin-'))
+  writeTree(dir, FIXTURE)
+  try {
+    const tester = createToolRunner({ workspace: createWorkspace({ root: dir }), role: 'test-agent', checkWhitelist: DEFAULT_CHECK_WHITELIST })
+    eq(tester.definitions.map((entry) => entry.function.name), ['list_files', 'read_file', 'run_check'])
+    const result = JSON.parse(tester.execute('run_check', { path: 'tests/cli-test.mjs' }))
+    eq(result.exitCode, 0); eq(tester.protocols.length, 1, 'echtes Protokoll statt statischer Behauptung')
+    eq(throws(() => tester.execute('write_file', { path: 'x.txt', content: 'x' }), /Schreibrecht/).code, 'tool_forbidden')
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 })
 

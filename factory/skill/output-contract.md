@@ -8,7 +8,9 @@ Agenten.
 ## Pflichtformat
 Antworte am Ende mit genau einem JSON-Objekt (Ergebnisvertrag), optional in
 einem einzelnen ```json-Block. Kein vorgeschalteter Textblock mit Etikett, kein
-JSON in Fliesstext und keine Markdown-Ueberschriften als Pflichtformat.
+JSON in Fliesstext und keine Markdown-Ueberschriften als Pflichtformat. Halte
+das JSON kompakt: eine Zeile, keine Einrueckung, keine Kommentare; doppelte
+Leerzeichen und Zeilenumbrueche in Textwerten kosten nur Kontext.
 
 ```json
 {

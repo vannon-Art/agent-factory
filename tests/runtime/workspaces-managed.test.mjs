@@ -55,11 +55,14 @@ test('runtime.workspaces_managed.create_without_path', () => {
     ok(fs.statSync(dir).isDirectory(), 'Ordner wird physisch angelegt')
     eq(registry.get('todo-shell').root, fs.realpathSync(dir))
     eq(registry.get('todo-shell').managed, true)
+    const target = path.join(env.rootDir, '.factory', 'targets', 'workspaces', 'todo-shell')
+    ok(fs.statSync(target).isDirectory(), 'Neubau bekommt ein getrenntes Anwendungsziel')
     const list = registry.list()
     eq(list.map((entry) => entry.id), ['default', 'todo-shell'])
     eq(list[0].location, '.factory/workspaces/default')
     // Ohne confirmWritable, weil die Factory den Ordner selbst verwaltet.
     eq(registry.register({ name: 'lesen', readOnly: true }).readOnly, true)
+    notOk(fs.existsSync(path.join(env.rootDir, '.factory', 'targets', 'workspaces', 'lesen')), 'schreibgeschuetzter Workspace bekommt kein Ziel')
   } finally { registry?.close(); fs.rmSync(base, { recursive: true, force: true }) }
 })
 

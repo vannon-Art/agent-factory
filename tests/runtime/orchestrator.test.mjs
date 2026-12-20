@@ -334,7 +334,7 @@ test('runtime.orchestrator.plan_evidence_gets_gate', () => {
   eq(noRole.some((entry) => entry.role === 'gate'), false)
   const brief = buildOrchestratorBrief({ store: { listJobs: () => [] }, job: null, workspaceFiles: [], roles: ['editor', 'gate'], snapshots: [] })
   includes(brief, '### Ausfuehrungsrecht')
-  includes(brief, 'Nur die Rolle gate darf')
+  includes(brief, 'gate und test-agent duerfen')
   includes(brief, 'kein Ausfuehrungsrecht')
 })
 

@@ -15,18 +15,18 @@ import { evidencePatch, verifyGateClaims } from './evidence.mjs'
 import { STAGE_ROLES } from './missions.mjs'
 import { buildOrchestratorBrief } from './orchestrator.mjs'
 import { normalizeBoardFields } from './contract-normalize.mjs'
-import { extractContract } from './contract-extract.mjs'
+import { compactContractValue, extractContract } from './contract-extract.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const ROLE_RE = /^[a-z0-9][a-z0-9-]*$/
 const CONTINUE_STATUS = new Set(['complete', 'complete_with_warnings'])
 export const CONTRACT_RULES = [
-  'Du arbeitest als Agent der Factory. Antworte am Ende mit genau einem JSON-Objekt (Ergebnisvertrag) und sonst nichts.',
+  'Du arbeitest als Agent der Factory. Antworte am Ende mit genau einem JSON-Objekt (Ergebnisvertrag) und sonst nichts. Halte es kompakt: eine Zeile, keine Einrueckung, keine Kommentare, kein Code-Block.',
   'Pflichtfelder: role, status, summary, evidence (Liste konkreter Belege; eine leere Liste wird als Warnung gemeldet), board {state, summary, openTasks, knownIssues, checked, handoff} mit state aus working, idle, blocked, done.',
   'Rollenspezifisch: orchestrator, department-manager, team-lead, thinker und atomizer brauchen scope und acceptance; crosscheck, evil-twin und red-team brauchen verdict (pass, pass_with_notes, block) und findings [{problem, ...}].',
   'Status: complete, complete_with_warnings, partial (braucht missingInput), blocked (braucht blockedReason), invalid_input oder invalid_output (braucht reason).',
   'Bei Dateiaenderungen: tests: [{name, status: "passed", evidence}] und changeReasons: { "<pfad>": "<begruendung>" } mitgeben.',
   'Der Bericht muss pruefbar sein: summary mit mindestens drei Woertern und Satzzeichen am Ende, bei Dateiaenderungen mindestens ein Test mit status passed und Beleg, changeReasons genau fuer die geaenderten Pfade. Status complete ohne bestandenen Test wird zu partial.',
-  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (nur gate, genau ein Ziel: freigegebene Testdatei der Pruefliste oder freigegebenes package.json-Skript per script, z.B. test fuer npm test; liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',
+  'Werkzeuge: list_files, read_file, write_file (nur editor); run_check (gate und test-agent, genau ein Ziel: freigegebene Testdatei der Pruefliste oder freigegebenes package.json-Skript per script, z.B. test fuer npm test; liefert Exit-Code, stdout, stderr). Rollen ohne Schreibrecht rufen write_file nicht auf.',
 ].join('\n')
 export function listRoles(rolesDir = DEFAULT_ROLES_DIR) {
   if (!fs.existsSync(rolesDir)) return []
@@ -100,14 +100,16 @@ function normalizeContract(contract, options) {
   const normalized = normalizeContractRole(contract, options)
   if (!normalized || typeof normalized !== 'object' || Array.isArray(normalized)) return normalized
   const board = normalized.board
-  if (!board || typeof board !== 'object' || Array.isArray(board)) return normalized
+  const hasBoard = Boolean(board) && typeof board === 'object' && !Array.isArray(board)
   const patch = {}
-  Object.assign(patch, normalizeBoardFields(board))
-  if (board.handoff === null) patch.handoff = ''
-  if (typeof board.checked === 'boolean') patch.checked = board.checked ? ['checked'] : []
-  if (typeof board.checked === 'string') patch.checked = board.checked.trim() ? [board.checked.trim()] : []
-  if (Object.keys(patch).length === 0) return normalized
-  return { ...normalized, board: { ...board, ...patch } }
+  if (hasBoard) {
+    Object.assign(patch, normalizeBoardFields(board))
+    if (board.handoff === null) patch.handoff = ''
+    if (typeof board.checked === 'boolean') patch.checked = board.checked ? ['checked'] : []
+    if (typeof board.checked === 'string') patch.checked = board.checked.trim() ? [board.checked.trim()] : []
+  }
+  const merged = hasBoard && Object.keys(patch).length > 0 ? { ...normalized, board: { ...board, ...patch } } : normalized
+  return compactContractValue(merged)
 }
 function changedFiles(before, after) {
   const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
