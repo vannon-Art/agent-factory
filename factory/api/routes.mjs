@@ -13,10 +13,11 @@ import { handleEffort } from './effort.mjs'
 import { handleContracts } from './contracts.mjs'
 import { buildGraph } from '../core/graph.mjs'
 
-export function createRoutes({ runtime, autoTick = true, now = Date.now, openFolder, github } = {}) {
+export function createRoutes({ runtime, autoTick = true, now = Date.now, openFolder, github, guard } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
     throw new Error('createRoutes: runtime mit store, eventLog und skillEngine fehlt')
   }
+  if (!guard || typeof guard.check !== 'function') throw new Error('createRoutes: Request-Guard fehlt')
   const { skillEngine } = runtime
   const multi = hasWorkspaceRouter(runtime)
   const ctxFor = (workspaceId) => resolveWorkspaceContext(runtime, workspaceId)
@@ -263,6 +264,11 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
     async handle(req, res) {
       try {
         const url = requestUrl(req)
+        const verdict = guard.check(req, url.pathname)
+        if (!verdict.ok) {
+          sendJson(res, verdict.status, { error: verdict.error, code: verdict.code })
+          return
+        }
         await route(req, res, url)
       } catch (error) {
         if (res.headersSent) {

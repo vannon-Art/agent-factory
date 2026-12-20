@@ -1,11 +1,14 @@
 // HTTP-Server der Factory: erst die Auth-Wand, dann /api-Routen oder die
-// gebaute UI aus factory/ui-dist. Ein Fehler in einer Route wird als JSON
-// beantwortet; der Server bleibt stehen.
+// gebaute UI aus factory/ui-dist. Der Request-Guard entsteht hier mit den
+// Allowlists und bekommt nach listen() den tatsaechlich gebundenen Port;
+// createRoutes prueft ihn vor dem Dispatch. Ein Fehler in einer Route wird
+// als JSON beantwortet; der Server bleibt stehen.
 import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRoutes } from './routes.mjs'
 import { createStaticHandler } from './static.mjs'
+import { createRequestGuard } from './request-guard.mjs'
 import { sendError } from './http.mjs'
 
 const DEFAULT_STATIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'ui-dist')
@@ -24,10 +27,17 @@ export function createApiServer({
   now = Date.now,
   openFolder,
   github,
+  allowedHosts = '',
+  allowedOrigins = '',
+  guard,
 } = {}) {
   if (!runtime) throw new Error('createApiServer: runtime fehlt')
   if (!auth || typeof auth.authorize !== 'function') throw new Error('createApiServer: auth fehlt')
-  const routes = createRoutes({ runtime, autoTick, now, ...(openFolder ? { openFolder } : {}), ...(github ? { github } : {}) })
+  const requestGuard = guard || createRequestGuard({ allowedHosts, allowedOrigins })
+  if (typeof requestGuard.check !== 'function' || typeof requestGuard.setBound !== 'function') {
+    throw new Error('createApiServer: Request-Guard ungueltig')
+  }
+  const routes = createRoutes({ runtime, autoTick, now, guard: requestGuard, ...(openFolder ? { openFolder } : {}), ...(github ? { github } : {}) })
   const serveStatic = createStaticHandler({ staticDir })
   let server = null
   let boundUrl = null
@@ -58,6 +68,9 @@ export function createApiServer({
     get server() {
       return server
     },
+    get guard() {
+      return requestGuard
+    },
     start({ port = 0, host = '127.0.0.1' } = {}) {
       if (server) return Promise.reject(new Error('Server laeuft bereits'))
       return new Promise((resolve, reject) => {
@@ -71,6 +84,7 @@ export function createApiServer({
           server = candidate
           const address = candidate.address()
           const actualPort = typeof address === 'object' && address ? address.port : port
+          requestGuard.setBound({ host, port: actualPort })
           boundUrl = urlHost(host, actualPort)
           resolve({ url: boundUrl, port: actualPort, host })
         }

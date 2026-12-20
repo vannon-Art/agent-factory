@@ -3,22 +3,22 @@
     {
       "id": "api.auth.health_exempt",
       "file": "factory/api/auth.mjs",
-      "find": "if (path === '/api/health') return { ok: true }",
-      "replace": "if (path === '/api/health' && false) return { ok: true }",
+      "find": "if (!isApi || path === '/api/health') return { ok: true, principal: { kind: 'public' } }",
+      "replace": "if (!isApi || (path === '/api/health' && false)) return { ok: true, principal: { kind: 'public' } }",
       "scope": "api"
     },
     {
       "id": "api.auth.wall_bypass",
       "file": "factory/api/auth.mjs",
-      "find": "if (!required) return { ok: true }",
-      "replace": "if (required) return { ok: true }",
+      "find": "if (!required) return { ok: true, principal: { kind: 'local-owner' } }",
+      "replace": "if (required) return { ok: true, principal: { kind: 'local-owner' } }",
       "scope": "api"
     },
     {
       "id": "api.auth.token_compare",
       "file": "factory/api/auth.mjs",
-      "find": "if (presented !== null && sameSecret(presented, expected)) return { ok: true }",
-      "replace": "if (presented !== null || sameSecret(presented, expected)) return { ok: true }",
+      "find": "if (presented !== null && expected && sameSecret(presented, expected)) {",
+      "replace": "if (presented !== null || sameSecret(presented, expected)) {",
       "scope": "api"
     },
     {
@@ -27,6 +27,55 @@
       "find": "if (exposed && !expected) {",
       "replace": "if (false && exposed && !expected) {",
       "scope": "api"
+    },
+    {
+      "id": "api.guard.origin_off",
+      "file": "factory/api/request-guard.mjs",
+      "find": "if (!explicit && !originAllowed(originRaw)) return failure(403, 'Origin nicht erlaubt', 'forbidden_origin')",
+      "replace": "if (false && !explicit && !originAllowed(originRaw)) return failure(403, 'Origin nicht erlaubt', 'forbidden_origin')",
+      "scope": "api/request-guard.test.mjs"
+    },
+    {
+      "id": "api.guard.host_off",
+      "file": "factory/api/request-guard.mjs",
+      "find": "if (!host || !hostAllowed(host.host, host.port)) {",
+      "replace": "if (false && (!host || !hostAllowed(host.host, host.port))) {",
+      "scope": "api/request-guard.test.mjs"
+    },
+    {
+      "id": "api.guard.content_type_off",
+      "file": "factory/api/request-guard.mjs",
+      "find": "if (typeError) return typeError",
+      "replace": "if (false && typeError) return typeError",
+      "scope": "api/request-guard.test.mjs"
+    },
+    {
+      "id": "api.guard.origin_null_allowed",
+      "file": "factory/api/request-guard.mjs",
+      "find": "if (originRaw.trim().toLowerCase() === 'null') return failure(403, 'Origin nicht erlaubt', 'forbidden_origin')",
+      "replace": "if (originRaw.trim().toLowerCase() === 'null') return { ok: true }",
+      "scope": "api/request-guard.test.mjs"
+    },
+    {
+      "id": "api.guard.unbound_allowed",
+      "file": "factory/api/request-guard.mjs",
+      "find": "if (boundPort === null) return failure(403, 'Guard nicht gebunden', 'invalid_host')",
+      "replace": "if (false && boundPort === null) return failure(403, 'Guard nicht gebunden', 'invalid_host')",
+      "scope": "api/request-guard.test.mjs"
+    },
+    {
+      "id": "api.guard.real_port_off",
+      "file": "factory/api/server.mjs",
+      "find": "requestGuard.setBound({ host, port: actualPort })",
+      "replace": "requestGuard.setBound({ host, port: actualPort + 1 })",
+      "scope": "api/request-guard.test.mjs"
+    },
+    {
+      "id": "api.auth.approver_token_everywhere",
+      "file": "factory/api/auth.mjs",
+      "find": "if (isApprovalPath(path, req?.method) && presented !== null) {",
+      "replace": "if (presented !== null) {",
+      "scope": "api/auth.test.mjs"
     },
     {
       "id": "api.routes.goal_required",

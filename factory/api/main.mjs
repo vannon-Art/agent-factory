@@ -55,7 +55,10 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
     evolution: true,
   })
   const auth = createAuthWall({ token: env.FACTORY_AUTH_TOKEN, host: config.host })
-  const api = createApiServer({ runtime, auth, staticDir: path.join(root, 'factory', 'ui-dist') })
+  const api = createApiServer({
+    runtime, auth, staticDir: path.join(root, 'factory', 'ui-dist'),
+    allowedHosts: env.FACTORY_ALLOWED_HOSTS, allowedOrigins: env.FACTORY_ALLOWED_ORIGINS,
+  })
   await api.start({ port: config.port, host: config.host })
   return {
     api, runtime, store: runtime.store, eventLog: runtime.eventLog,

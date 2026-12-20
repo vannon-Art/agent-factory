@@ -42,8 +42,17 @@ Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefu
 - Token nur als Header senden: `Authorization: Bearer <token>` oder
   `x-factory-token`; ein Query-Token wird abgelehnt. Die UI uebernimmt
   `?token=` einmalig in `localStorage`, schickt den Token danach als Header
-  und tilgt ihn per `history.replaceState` aus der Adresszeile; Request-Guards
-  (Origin/Host/Content-Type) stehen noch aus.
+  und tilgt ihn per `history.replaceState` aus der Adresszeile.
+- D10-Guards laufen vor jeder `/api`-Route ausser `GET /api/health`:
+  `Host` muss Loopback, Bind-Adresse mit gebundenem Port oder in
+  `FACTORY_ALLOWED_HOSTS` stehen; `Origin` darf fehlen, muss aber sonst ein
+  erlaubtes http(s)-Paar zum gebundenen Port oder in `FACTORY_ALLOWED_ORIGINS`
+  sein (`Origin: null` wird abgelehnt); Body-Anfragen und mutierende Methoden
+  mit Nicht-JSON-Header brauchen `Content-Type: application/json`, body-lose
+  POSTs und DELETEs bleiben ohne Header gueltig.
+- Aufruferrollen: Der Operator-Token ergibt `operator`; ohne Operator-Token
+  zaehlt Loopback als `local-owner`; ein fremder Token-Header geht nur als
+  `approver-token` auf der Approval-Route durch, sonst 401.
 - Statische Dateien der UI (`/`, `/assets/...`) sind ohne Token ladbar, damit
   die Oberflaeche starten kann; sie enthalten keine Geheimnisse.
 

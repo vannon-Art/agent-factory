@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 144
-- Faelle: 1239
-- Pflichtfaelle: 1211
+- Testdateien: 145
+- Faelle: 1248
+- Pflichtfaelle: 1220
 - Mutationsmanifeste: 62
-- Mutanten: 956
-- Mutations-Scopes: 117
-- Produktdateien: 194 (erreichbar: 130, ausgenommen: 64)
-- Produktzeilen: 25126; Werkzeug-/Testdateien: 191 mit 33490 Zeilen; Legacy-Ausnahmen: 0
+- Mutanten: 963
+- Mutations-Scopes: 119
+- Produktdateien: 195 (erreichbar: 131, ausgenommen: 64)
+- Produktzeilen: 25378; Werkzeug-/Testdateien: 192 mit 33754 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -20,7 +20,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 |---|---|---|---|
 | api/api.test.mjs | fast | 14 | 14 |
 | api/apply-target.test.mjs | fast | 6 | 6 |
-| api/auth.test.mjs | fast | 9 | 9 |
+| api/auth.test.mjs | fast | 12 | 12 |
 | api/contracts.test.mjs | fast | 3 | 3 |
 | api/effort.test.mjs | fast | 5 | 5 |
 | api/evolution.test.mjs | fast | 7 | 7 |
@@ -30,6 +30,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/hub.test.mjs | fast | 4 | 4 |
 | api/integration.test.mjs | hard | 7 | 7 |
 | api/missions.test.mjs | hard | 9 | 9 |
+| api/request-guard.test.mjs | fast | 6 | 6 |
 | api/snapshot-retry.test.mjs | fast | 1 | 1 |
 | api/sse.test.mjs | fast | 7 | 7 |
 | api/threads-archive.test.mjs | fast | 2 | 2 |
@@ -167,7 +168,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 | Manifest | Mutanten | Scopes | Ziele |
 |---|---|---|---|
-| api.json | 20 | api, api/evolution.test.mjs | factory/api/auth.mjs, factory/api/evolution.mjs, factory/api/http.mjs, factory/api/route-helpers.mjs, factory/api/routes.mjs, factory/api/server.mjs, factory/api/sse.mjs |
+| api.json | 27 | api, api/auth.test.mjs, api/evolution.test.mjs, api/request-guard.test.mjs | factory/api/auth.mjs, factory/api/evolution.mjs, factory/api/http.mjs, factory/api/request-guard.mjs, factory/api/route-helpers.mjs, factory/api/routes.mjs, factory/api/server.mjs, factory/api/sse.mjs |
 | cli.json | 8 | cli, cli/apply-fresh-home.test.mjs | factory/cli/mission.mjs |
 | core.json | 27 | core, core/events.test.mjs, runtime/contract-compact.test.mjs | factory/contracts/output.json, factory/core/contract.mjs, factory/core/events.mjs, factory/core/paths.mjs, factory/core/status.mjs, factory/runtime/turn.mjs |
 | delivery.json | 15 | delivery | factory/delivery/apply.mjs, factory/delivery/deliverable.mjs, factory/delivery/fs-apply.mjs, factory/delivery/report.mjs, factory/delivery/udiff.mjs |

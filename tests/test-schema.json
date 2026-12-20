@@ -16,6 +16,7 @@
       "api/github.test.mjs",
       "api/graph.test.mjs",
       "api/hub.test.mjs",
+      "api/request-guard.test.mjs",
       "api/snapshot-retry.test.mjs",
       "api/sse.test.mjs",
       "api/threads-archive.test.mjs",

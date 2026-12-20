@@ -3,11 +3,11 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
-- Testdateien: 144 (fast: 124, hard: 20)
-- Faelle: 1239, Pflichtfaelle: 1211
-- Mutation: 62 Manifeste, 956 Mutanten, 117 Scopes
-- Produktdateien: 194, erreichbar: 130, begruendet ausgenommen: 64
-- Umfang: 194 Produktdateien mit 25126 Zeilen; 191 Werkzeug-/Testdateien mit 33490 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 145 (fast: 125, hard: 20)
+- Faelle: 1248, Pflichtfaelle: 1220
+- Mutation: 62 Manifeste, 963 Mutanten, 119 Scopes
+- Produktdateien: 195, erreichbar: 131, begruendet ausgenommen: 64
+- Umfang: 195 Produktdateien mit 25378 Zeilen; 192 Werkzeug-/Testdateien mit 33754 Zeilen; 0 Legacy-Ausnahmen
 - Bestand: Event-Typen: 23; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 22; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
@@ -89,7 +89,7 @@ Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand ae
 ## Keys und Rotation
 - Eine Keys-Datei für alle Anbieter. Lookup: `FACTORY_KEYS_FILE` (Override) → `<FACTORY_HOME>/keys.env` (ohne `FACTORY_HOME`: `.factory/keys.env`; gesetztes `FACTORY_HOME` schließt `<root>/.factory/keys.env` aus) → `factory/keys.env` → `factory/.env` → `.env` im Projektroot → Default `factory/keys.env`. Prozess-Env schlägt die Datei; jede Abfrage liest frisch.
 - Parser-Härtung: BOM, CRLF, `export NAME=wert`, Leerzeichen um Name/`=`, unquoted Komma-Listen, doppelte Namen, Zeilenfortsetzung mit `\`, Inline-Kommentar bei unquoted nur über Leerzeichen + `#`, Quotes mit Trailing-Leerzeichen/`#`-Kommentar. `KEY: wert` bleibt streng ein Fehler und tolerant Freitext; explizite Zeilen haben Vorrang vor Freitext-Pools. Freitext wird nur auf bekannte Präfixe (`DUMP_PREFIXES`, Mindestlänge und Pool-Deckel aus `keys.mjs`) durchsucht.
-- Keys-/`.env`-Dateien niemals lesen, ausgeben, loggen, kopieren oder committen; sichtbar nur Name, Quelle, Anzahl. Tests nutzen ausschließlich Temp-Dateien oder injizierte Werte; echte Key-Dateien werden nie in Tests geöffnet. `FACTORY_AUTH_TOKEN` schützt die HTTP-API (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht) und ist kein Provider-Key.
+- Keys-/`.env`-Dateien niemals lesen, ausgeben, loggen, kopieren oder committen; sichtbar nur Name, Quelle, Anzahl. Tests nutzen ausschließlich Temp-Dateien oder injizierte Werte; echte Key-Dateien werden nie in Tests geöffnet. `FACTORY_AUTH_TOKEN` schützt die HTTP-API (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht) und ist kein Provider-Key. D10-Guards prüfen vor dem API-Dispatch Host, Origin und Content-Type; Zusatz-Hosts und -Origins stehen in `FACTORY_ALLOWED_HOSTS`/`FACTORY_ALLOWED_ORIGINS`, ungültige Einträge verweigern den Start.
 - Anbieterwahl: `factory/providers/index.json`, Overrides `FACTORY_PROVIDER`, `FACTORY_MODEL`, `FACTORY_PROVIDER_POOL`; Anbieter mit leerer `keyEnv` sind lokal. `resolveProviderPool` liefert nutzbare Anbieter in Reihenfolge, `resolveProvider` alle Key-Slots als Kandidaten. Rotation bei `key_rejected` (401/403), `provider_unavailable` mit 429 oder ≥ 500 und statuslosen Provider-Fehlern (Netz, Timeout, leere/ungültige Antwort): erst nächster Key-Slot, danach nächste Pool-Route; andere 4xx und Vertragsfehler rotieren nicht. `retired === true` wird zentral ausgeschlossen. `provider.resolved` und `result.provider`/`attempts` tragen nur Slot-Namen, Codes und Status, nie Key-Werte; 401/403 geben keinen Upstream-Body wieder, 429/5xx redigieren den Key vor dem Kürzen. Review-Rollen laufen nie auf dem Modell eines früheren Erstellers derselben Mission, solange ein anderes Pool-Modell verfügbar ist; parallele Läufe teilen Leases über `key-pool.mjs`. Routing-Übersicht: [`docs/ROUTING.md`](docs/ROUTING.md).
 - Offen für M5: RPM-Fenster, Budget, echte Provider-Abnahme mit der Keys-Datei; ein Live-Lauf wird nicht behauptet.
 
@@ -101,4 +101,4 @@ Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand ae
 
 ## Offene Pflichtbereiche (IST-Stand)
 - **Gebaut und belegt:** M0 Register/Gate, F1 Workspaces, F2 Chat/Threads + Leitstand-Spielbühne, F3 Bühne = Graph, E1 Evolution-Grundlage + Evolution-Ansicht, Hub/Gildenbrett mit `/api/hub`, lokales `.factory/`-Zuhause, Testlinie mit Cache-Overlay/Schema-Sync/Fehlerindex/Mutations-Shards.
-- **Offen:** M1 Runtime-Kern, M2 Delegation/Kontext/Recovery, M3 Contract/Evidenz-Durchsetzung (`independence`, Festlegung in `docs/REVIEW-UNABHAENGIGKEIT.md`), M4 Lern-Ledger/RPG-Idempotenz, M5 RPM/TPM/Health/Budget/MCP/Vision, M6 Release/Git-Service, M7 UI-Ausbau (Gewichts-Historie, Rollback), M8 Production-Readiness mit `0 open` im Register; F4 Git-Werkzeuge, F5 Issue-Pipeline, F6 Branch-Management; echte Provider-Abnahme mit Keys-Datei. Weitere Grenzen: keine Owner-/Mandantentrennung, sequenzielle Tick-/Worker-Grenzen siehe Architektur; `?token=` wandert einmalig in localStorage und wird dann aus der Adresszeile getilgt; Request-Guards (Origin/Host/Content-Type) stehen noch aus. Das externe Original-Repo bleibt unberührt.
+- **Offen:** M1 Runtime-Kern, M2 Delegation/Kontext/Recovery, M3 Contract/Evidenz-Durchsetzung (`independence`, Festlegung in `docs/REVIEW-UNABHAENGIGKEIT.md`), M4 Lern-Ledger/RPG-Idempotenz, M5 RPM/TPM/Health/Budget/MCP/Vision, M6 Release/Git-Service (D7-Festlegung in [GITHUB-PIPELINE.md](docs/GITHUB-PIPELINE.md)), M7 UI-Ausbau (Gewichts-Historie, Rollback), M8 Production-Readiness mit `0 open` im Register; F4 Git-Werkzeuge, F5 Issue-Pipeline, F6 Branch-Management; echte Provider-Abnahme mit Keys-Datei. Weitere Grenzen: keine Owner-/Mandantentrennung, sequenzielle Tick-/Worker-Grenzen siehe Architektur; `?token=` wandert einmalig in localStorage und wird dann aus der Adresszeile getilgt; D10-Guards (Origin/Host/Content-Type) und die Aufruferrollen (`operator`, `local-owner`, `approver-token` nur auf der Approval-Route) sind gebaut, Registry, Quorum, Warteschlange, Releases, Locks und UI der D7-Pipeline stehen aus. Das externe Original-Repo bleibt unberührt.

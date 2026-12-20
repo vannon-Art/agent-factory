@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 144,
-    "cases": 1239,
-    "required": 1211,
+    "testFiles": 145,
+    "cases": 1248,
+    "required": 1220,
     "manifests": 62,
-    "mutants": 956,
-    "scopes": 117,
-    "productFiles": 194,
-    "productLines": 25126,
-    "toolFiles": 191,
-    "toolLines": 33490,
+    "mutants": 963,
+    "scopes": 119,
+    "productFiles": 195,
+    "productLines": 25378,
+    "toolFiles": 192,
+    "toolLines": 33754,
     "legacyFiles": 0,
-    "reachable": 130,
+    "reachable": 131,
     "exempt": 64
   },
   "kennzahlen": {
@@ -105,8 +105,11 @@
       "scope": "api/auth.test.mjs",
       "tier": "fast",
       "required": [
+        "api.auth.approver_token_only_on_approval",
+        "api.auth.exposed_requires_token",
         "api.auth.exposed_without_token_throws",
         "api.auth.health_always_free",
+        "api.auth.local_owner_quorum_one",
         "api.auth.loopback_cases",
         "api.auth.loopback_open_without_token",
         "api.auth.non_api_path_allowed",
@@ -116,8 +119,11 @@
         "api.auth.x_factory_token_header"
       ],
       "cases": [
+        "api.auth.approver_token_only_on_approval",
+        "api.auth.exposed_requires_token",
         "api.auth.exposed_without_token_throws",
         "api.auth.health_always_free",
+        "api.auth.local_owner_quorum_one",
         "api.auth.loopback_cases",
         "api.auth.loopback_open_without_token",
         "api.auth.non_api_path_allowed",
@@ -315,6 +321,28 @@
         "api.missions.non_blocking_tick",
         "api.missions.real_runtime_flow",
         "api.missions.validation_bad_goal"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/request-guard.test.mjs",
+      "scope": "api/request-guard.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.guard.bodyless_post_still_allowed",
+        "api.guard.exposed_host_allowlist",
+        "api.guard.foreign_origin_rejected",
+        "api.guard.host_and_content_type_checked",
+        "api.guard.invalid_config_refuses_start",
+        "api.guard.real_port_after_listen"
+      ],
+      "cases": [
+        "api.guard.bodyless_post_still_allowed",
+        "api.guard.exposed_host_allowlist",
+        "api.guard.foreign_origin_rejected",
+        "api.guard.host_and_content_type_checked",
+        "api.guard.invalid_config_refuses_start",
+        "api.guard.real_port_after_listen"
       ],
       "meta": null
     },
@@ -3934,15 +3962,18 @@
   "manifests": [
     {
       "manifest": "api.json",
-      "mutants": 20,
+      "mutants": 27,
       "scopes": [
         "api",
-        "api/evolution.test.mjs"
+        "api/auth.test.mjs",
+        "api/evolution.test.mjs",
+        "api/request-guard.test.mjs"
       ],
       "targets": [
         "factory/api/auth.mjs",
         "factory/api/evolution.mjs",
         "factory/api/http.mjs",
+        "factory/api/request-guard.mjs",
         "factory/api/route-helpers.mjs",
         "factory/api/routes.mjs",
         "factory/api/server.mjs",
@@ -4859,6 +4890,13 @@
     },
     {
       "file": "factory/api/missions.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/request-guard.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
