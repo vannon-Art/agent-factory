@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 139,
-    "cases": 1205,
-    "required": 1181,
+    "cases": 1206,
+    "required": 1182,
     "manifests": 62,
-    "mutants": 918,
+    "mutants": 919,
     "scopes": 108,
     "productFiles": 192,
     "productLines": 24843,
     "toolFiles": 184,
-    "toolLines": 32280,
+    "toolLines": 32315,
     "legacyFiles": 0,
     "reachable": 129,
     "exempt": 63
@@ -1867,6 +1867,7 @@
       "scope": "runtime/loops.test.mjs",
       "tier": "fast",
       "required": [
+        "runtime.loops.blocked_mission_terminates",
         "runtime.loops.chain_cycle_and_cap",
         "runtime.loops.different_errors_continue",
         "runtime.loops.different_open_tasks_continue",
@@ -1876,6 +1877,7 @@
         "runtime.loops.single_and_empty_no_stop"
       ],
       "cases": [
+        "runtime.loops.blocked_mission_terminates",
         "runtime.loops.chain_cycle_and_cap",
         "runtime.loops.different_errors_continue",
         "runtime.loops.different_open_tasks_continue",
@@ -4087,7 +4089,7 @@
     },
     {
       "manifest": "loops.json",
-      "mutants": 6,
+      "mutants": 7,
       "scopes": [
         "runtime/loops.test.mjs"
       ],

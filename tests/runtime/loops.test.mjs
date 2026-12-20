@@ -22,6 +22,7 @@ export const required = [
   'runtime.loops.chain_cycle_and_cap',
   'runtime.loops.single_and_empty_no_stop',
   'runtime.loops.mission_failed_no_orphan',
+  'runtime.loops.blocked_mission_terminates',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -215,4 +216,38 @@ test('runtime.loops.mission_failed_no_orphan', async () => {
   eq(await h.runtime.tick(), [])
   eq(h.llm.calls.length, 3)
   h.cleanup()
+})
+
+test('runtime.loops.blocked_mission_terminates', async () => {
+  // Entscheidung zu P1-14: blockierte Missionen (Exit 96, status partial)
+  // bleiben fortsetzbar, die Kette endet aber hart am Generations-Cap des
+  // Aufwandsprofils; bei wechselnden Blockern greift der Loop-Guard nicht,
+  // der Cap muss also allein terminieren.
+  const partial = (note) => ({ content: JSON.stringify(contract({
+    role: 'orchestrator', scope: 'Mission', acceptance: 'Alle Stufen.',
+    status: 'partial', missingInput: note, tests: [],
+    changeReasons: {}, board: { state: 'working', summary: 'Blocker neu.', openTasks: [note], knownIssues: [], checked: [], handoff: '' },
+  })) })
+  const quick = makeService({ replies: [partial('Eingang A'), partial('Eingang B'), partial('Eingang C')] })
+  quick.runtime.setEffortMode({ mode: 'quick' })
+  const startedQuick = quick.runtime.submitMission({ goal: 'Blockierte Mission, Cap 1.' })
+  const outcomesQuick = await quick.runtime.tick()
+  eq(outcomesQuick.length, 1)
+  eq(outcomesQuick[0].exit, 96)
+  eq(quick.store.getMission(startedQuick.mission.id).state, 'blocked')
+  eq(quick.store.listJobs().map((job) => job.generation), [1])
+  eq(await quick.runtime.tick(), [], 'Cap 1: keine zweite Generation')
+  eq(quick.llm.calls.length, 1)
+  quick.cleanup()
+
+  const balanced = makeService({ replies: [partial('Eingang A'), partial('Eingang B'), partial('Eingang C'), partial('Eingang D')] })
+  balanced.runtime.setEffortMode({ mode: 'balanced' })
+  const startedBalanced = balanced.runtime.submitMission({ goal: 'Blockierte Mission, Cap 3.' })
+  const outcomesBalanced = await balanced.runtime.tick()
+  eq(outcomesBalanced.length, 3, 'Cap 3: genau drei Generationen')
+  eq(balanced.store.listJobs().map((job) => job.generation), [1, 2, 3])
+  eq(balanced.store.getMission(startedBalanced.mission.id).state, 'blocked')
+  eq(await balanced.runtime.tick(), [], 'danach bleibt die Warteschlange still')
+  eq(balanced.llm.calls.length, 3)
+  balanced.cleanup()
 })

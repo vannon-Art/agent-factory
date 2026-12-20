@@ -41,6 +41,13 @@
       "find": "    else if (continuable && !loopStopped && !missionFailed) enqueueContinuation(job, ctx)",
       "replace": "    else if (continuable && !loopStopped) enqueueContinuation(job, ctx)",
       "scope": "runtime/loops.test.mjs"
+    },
+    {
+      "id": "loops.blocked_cap_ignored_quick",
+      "file": "factory/runtime/service.mjs",
+      "find": "    const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations",
+      "replace": "    const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation <= effort.maxGenerations",
+      "scope": "runtime/loops.test.mjs"
     }
   ]
 }
