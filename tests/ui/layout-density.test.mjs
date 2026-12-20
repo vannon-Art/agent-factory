@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { test, eq, ok, includes } from '../helpers/harness.mjs'
+import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 
 export const required = ['ui.layout_density.drawer_lod_and_werkstatt_clamps']
 
@@ -58,4 +58,21 @@ test('ui.layout_density.drawer_lod_and_werkstatt_clamps', () => {
   includes(read('factory/app/MissionsView.jsx'), '<summary>Neue Mission</summary>')
   includes(read('factory/app/hub.css'), '-webkit-line-clamp: 2')
   includes(read('factory/app/style.css'), '.mission-form summary')
+  const detail = read('factory/app/StageDetail.jsx')
+  includes(detail, 'stage-detail-body')
+  includes(detail, 'data-testid="stage-detail-empty-line"')
+  includes(detail, '<Row label="Ziel" value={job.goal} clamp />')
+  includes(detail, '<details className="detail-more">')
+  includes(detail, "emptyParts.push('Provider')")
+  includes(detail, 'StageDetailSections provider={provider}')
+  const sections = read('factory/app/StageDetailSections.jsx')
+  notOk(sections.includes('Keine Provider-Daten'), 'keine leeren Sektionszeilen mehr')
+  notOk(sections.includes('Kein Fehlertext'))
+  includes(sections, '{provider ? (')
+  const detailCss = read('factory/app/stage-detail.css')
+  includes(detailCss, '.stage-detail-body {')
+  includes(detailCss, 'flex: 1 1 auto; min-height: 0; overflow-y: auto;')
+  includes(detailCss, '.detail-value.is-clamped')
+  includes(detailCss, 'grid-template-columns: minmax(82px, 36%) minmax(0, 1fr)')
+  includes(detailCss, '.detail-empty-line')
 })

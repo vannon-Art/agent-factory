@@ -5,15 +5,15 @@
     "cases": 1202,
     "required": 1178,
     "manifests": 62,
-    "mutants": 901,
+    "mutants": 905,
     "scopes": 105,
-    "productFiles": 186,
-    "productLines": 24446,
+    "productFiles": 187,
+    "productLines": 24508,
     "toolFiles": 182,
-    "toolLines": 32247,
+    "toolLines": 32267,
     "legacyFiles": 0,
     "reachable": 127,
-    "exempt": 59
+    "exempt": 60
   },
   "tests": [
     {
@@ -4011,7 +4011,7 @@
     },
     {
       "manifest": "layout.json",
-      "mutants": 8,
+      "mutants": 12,
       "scopes": [
         "runtime/llm-client.test.mjs",
         "ui/chat-followups.test.mjs",
@@ -4020,12 +4020,14 @@
         "ui/throughput.test.mjs"
       ],
       "targets": [
+        "factory/app/StageDetail.jsx",
         "factory/app/StageGraph.jsx",
         "factory/app/client/chat-followups.mjs",
         "factory/app/client/live-deltas.mjs",
         "factory/app/client/status-text.mjs",
         "factory/app/client/throughput.mjs",
         "factory/app/evolution.css",
+        "factory/app/stage-detail.css",
         "factory/runtime/llm-client.mjs"
       ]
     },
@@ -4863,6 +4865,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/StageDetailSections.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     {

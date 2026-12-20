@@ -9,10 +9,10 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 - Faelle: 1202
 - Pflichtfaelle: 1178
 - Mutationsmanifeste: 62
-- Mutanten: 901
+- Mutanten: 905
 - Mutations-Scopes: 105
-- Produktdateien: 186 (erreichbar: 127, ausgenommen: 59)
-- Produktzeilen: 24446; Werkzeug-/Testdateien: 182 mit 32247 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 187 (erreichbar: 127, ausgenommen: 60)
+- Produktzeilen: 24508; Werkzeug-/Testdateien: 182 mit 32267 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -178,7 +178,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
 | keys.json | 28 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
-| layout.json | 8 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/throughput.test.mjs | factory/app/StageGraph.jsx, factory/app/client/chat-followups.mjs, factory/app/client/live-deltas.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/runtime/llm-client.mjs |
+| layout.json | 12 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/throughput.test.mjs | factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/client/chat-followups.mjs, factory/app/client/live-deltas.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 6 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
 | migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
@@ -250,6 +250,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/SkillFxBadge.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/StageColumn.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageDetail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/StageDetailSections.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/StageDetailSpuren.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageGraph.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/StageIdleStory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |

@@ -55,6 +55,34 @@
       "find": "      detail: clip(humanStatusText([code, error].filter(Boolean).join(' · '), 'Job gescheitert.'), 190),",
       "replace": "      detail: clip([code, error].filter(Boolean).join(': ') || 'Job gescheitert.', 190),",
       "scope": "ui/chat-followups.test.mjs"
+    },
+    {
+      "id": "inspector.goal_not_clamped",
+      "file": "factory/app/StageDetail.jsx",
+      "find": "<Row label=\"Ziel\" value={job.goal} clamp />",
+      "replace": "<Row label=\"Ziel\" value={job.goal} />",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "inspector.empty_parts_drop_provider",
+      "file": "factory/app/StageDetail.jsx",
+      "find": "  if (!provider) emptyParts.push('Provider')",
+      "replace": "  if (false) emptyParts.push('Provider')",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "inspector.body_not_scrolling",
+      "file": "factory/app/stage-detail.css",
+      "find": "  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;",
+      "replace": "  flex: 1 1 auto; min-height: 0; overflow-y: visible; overscroll-behavior: contain;",
+      "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "inspector.raw_details_always_open",
+      "file": "factory/app/StageDetail.jsx",
+      "find": "<details className=\"detail-more\">",
+      "replace": "<div className=\"detail-more\">",
+      "scope": "ui/layout-density.test.mjs"
     }
   ]
 }

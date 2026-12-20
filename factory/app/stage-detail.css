@@ -93,3 +93,27 @@
     animation: none !important;
   }
 }
+
+/* Feste Akten-Hoehe: der Kopf bleibt stehen, nur der Inhalt scrollt.
+   So springt das Panel nicht mehr, wenn Figuren unterschiedlich viel tragen. */
+.stage-detail.stage-detail-overlay {
+  display: flex; flex-direction: column; gap: 10px;
+  height: min(78dvh, 640px); max-height: calc(100dvh - 56px); overflow: hidden;
+}
+.stage-detail-head { flex: 0 0 auto; }
+.stage-detail-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: grid; gap: 8px; padding-right: 4px; align-content: start;
+}
+/* Akten-Zeilen: Labelspalte fest, Wert bricht um statt rechts zu quetschen. */
+.stage-detail-overlay .detail-grid { gap: 5px; }
+.stage-detail-overlay .detail-row { display: grid; grid-template-columns: minmax(82px, 36%) minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.stage-detail-overlay .detail-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-detail-overlay .detail-value { text-align: left; overflow-wrap: anywhere; }
+.detail-value.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.stage-detail-overlay .detail-more summary { cursor: pointer; color: var(--dim); font: 600 10px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.stage-detail-overlay .detail-more[open] summary { margin-bottom: 4px; }
+.detail-empty-line {
+  margin: 0; padding: 6px 8px; border: 1px dashed var(--hair); border-radius: 8px;
+  color: var(--faint); font-size: 11px; line-height: 1.4;
+}
