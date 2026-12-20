@@ -18,6 +18,7 @@ import {
   saveContractSnapshot,
 } from '../../factory/runtime/contract-snapshots.mjs'
 import { buildOrchestratorBrief, planDelegation } from '../../factory/runtime/orchestrator.mjs'
+import { DEFAULT_CHECK_WHITELIST } from '../../factory/runtime/evidence.mjs'
 import { TEST_PROVIDER, contract, scriptedLlm, testKeys } from './fake.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -342,7 +343,7 @@ test('runtime.orchestrator.plan_evidence_gets_gate', () => {
   const brief = buildOrchestratorBrief({ store: { listJobs: () => [] }, job: null, workspaceFiles: [], roles: ['editor', 'gate'], snapshots: [] })
   includes(brief, '### Ausfuehrungsrecht')
   includes(brief, 'gate und test-agent duerfen')
-  for (const path of ['tests/cli-test.mjs', 'tests/mcp-smoke.mjs', 'tests/mcp-http-test.mjs', 'tests/skeleton.test.js', 'tests/skeleton.test.mjs']) {
+  for (const path of DEFAULT_CHECK_WHITELIST) {
     includes(brief, path)
   }
   includes(brief, 'kein Ausfuehrungsrecht')

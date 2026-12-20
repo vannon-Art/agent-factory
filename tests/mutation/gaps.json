@@ -83,6 +83,27 @@
       "find": "  return chars > COMPACT_CONTEXT_CHARS",
       "replace": "  return false",
       "scope": "runtime/reports.test.mjs"
+    },
+    {
+      "id": "gaps.test_agent_prompt_drops_whitelist_path",
+      "file": "factory/roles/test-agent.txt",
+      "find": "(tests/cli-test.mjs, tests/mcp-smoke.mjs,",
+      "replace": "(tests/mcp-smoke.mjs,",
+      "scope": "runtime/roles.test.mjs"
+    },
+    {
+      "id": "gaps.gate_prompt_drops_whitelist_path",
+      "file": "factory/roles/gate.txt",
+      "find": "Die Pruefliste umfasst diese Pfade (tests/cli-test.mjs, tests/mcp-smoke.mjs,",
+      "replace": "Die Pruefliste umfasst diese Pfade (tests/mcp-smoke.mjs,",
+      "scope": "runtime/roles.test.mjs"
+    },
+    {
+      "id": "gaps.report_nameless_test_allowed",
+      "file": "factory/delivery/report.mjs",
+      "find": "    if (!entry.name) errors.push(`Testname fehlt bei Test ${index + 1}`)",
+      "replace": "    if (false && !entry.name) errors.push(`Testname fehlt bei Test ${index + 1}`)",
+      "scope": "runtime/contract-truth.test.mjs"
     }
   ]
 }

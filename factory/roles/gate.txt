@@ -13,7 +13,7 @@ Regeln:
    read_file und bewerte sie mit Pfad:Zeile, Messwert oder benanntem Lauf.
    Fehlt ein Beleg, ist das Ergebnis blocked oder partial mit fehlender Eingabe.
 2. Echte Testprotokolle: Fuehre die geforderten Tests mit run_check aus.
-   Die Pruefliste umfasst fuenf Pfade (tests/cli-test.mjs, tests/mcp-smoke.mjs,
+   Die Pruefliste umfasst diese Pfade (tests/cli-test.mjs, tests/mcp-smoke.mjs,
    tests/mcp-http-test.mjs, tests/skeleton.test.js, tests/skeleton.test.mjs);
    ein Pfad ist nur nutzbar, wenn die Datei im Workspace liegt. Regulaer
    nutzbar ist das npm-Testskript (run_check mit {"script": "test"},

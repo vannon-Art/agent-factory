@@ -19,6 +19,7 @@ export const required = [
   'runtime.truth.complete_with_warnings_without_test_partial',
   'runtime.truth.mission_halts_on_unproven_change',
   'runtime.truth.contradicted_claim_not_proof',
+  'runtime.truth.nameless_passed_claim_fails',
   'runtime.evidence.test_agent_claims_need_protocol',
 ]
 
@@ -215,6 +216,31 @@ test('runtime.evidence.test_agent_claims_need_protocol', async () => {
     eq(stored.result.testProtocols.length, 1)
     includes(stored.result.testProtocols[0].stdout, 'cli-test: gruen')
   } finally { real.cleanup() }
+})
+
+// Eine passed-Behauptung ohne Testnamen ist kein Beleg: der Bericht verlangt
+// einen Namen, sonst ist die Lieferung ungueltig und der Lauf scheitert sichtbar.
+test('runtime.truth.nameless_passed_claim_fails', async () => {
+  const h = makeRuntime({
+    files: { 'app.txt': 'alt\n' },
+    replies: [
+      writeApp(),
+      { content: JSON.stringify(contract({
+        tests: [{ name: '', status: 'passed', evidence: 'behauptet gruen' }],
+        changeReasons: { 'app.txt': 'Neuer Inhalt.' },
+      })) },
+    ],
+  })
+  try {
+    const job = h.runtime.submitJob({ role: 'editor', goal: 'Schreibe app.txt neu.' })
+    const outcome = await h.runtime.runNext()
+    eq(outcome.state, 'failed', 'unbenannter Test ist keine Lieferung')
+    eq(outcome.exit, 99, 'Laufzeitfehler endet mit Exit 99')
+    const stored = h.store.getJob(job.id)
+    eq(stored.state, 'failed')
+    eq(stored.result.code, 'delivery_failed')
+    ok(!stored.deliverable, 'gescheiterte Lieferung wird nicht abgelegt')
+  } finally { h.cleanup() }
 })
 
 test('runtime.truth.contradicted_claim_not_proof', async () => {

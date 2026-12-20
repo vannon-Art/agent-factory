@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 146,
-    "cases": 1253,
-    "required": 1225,
+    "cases": 1255,
+    "required": 1227,
     "manifests": 62,
-    "mutants": 970,
+    "mutants": 973,
     "scopes": 122,
     "productFiles": 195,
     "productLines": 25383,
     "toolFiles": 193,
-    "toolLines": 34007,
+    "toolLines": 34052,
     "legacyFiles": 0,
     "reachable": 131,
     "exempt": 64
@@ -1661,14 +1661,16 @@
         "runtime.truth.complete_with_warnings_without_test_partial",
         "runtime.truth.complete_without_passed_test_partial",
         "runtime.truth.contradicted_claim_not_proof",
-        "runtime.truth.mission_halts_on_unproven_change"
+        "runtime.truth.mission_halts_on_unproven_change",
+        "runtime.truth.nameless_passed_claim_fails"
       ],
       "cases": [
         "runtime.evidence.test_agent_claims_need_protocol",
         "runtime.truth.complete_with_warnings_without_test_partial",
         "runtime.truth.complete_without_passed_test_partial",
         "runtime.truth.contradicted_claim_not_proof",
-        "runtime.truth.mission_halts_on_unproven_change"
+        "runtime.truth.mission_halts_on_unproven_change",
+        "runtime.truth.nameless_passed_claim_fails"
       ],
       "meta": null
     },
@@ -2317,6 +2319,7 @@
         "runtime.roles.findings_empty_allowed",
         "runtime.roles.json_contract_and_stage_fields",
         "runtime.roles.no_invented_tests",
+        "runtime.roles.whitelist_matches_evidence_constant",
         "runtime.roles.write_file_only_editor",
         "runtime.turn.build_messages_skills_once",
         "runtime.turn.contract_rules_truth",
@@ -2328,6 +2331,7 @@
         "runtime.roles.findings_empty_allowed",
         "runtime.roles.json_contract_and_stage_fields",
         "runtime.roles.no_invented_tests",
+        "runtime.roles.whitelist_matches_evidence_constant",
         "runtime.roles.write_file_only_editor",
         "runtime.turn.build_messages_skills_once",
         "runtime.turn.contract_rules_truth",
@@ -4164,7 +4168,7 @@
     },
     {
       "manifest": "gaps.json",
-      "mutants": 12,
+      "mutants": 15,
       "scopes": [
         "runtime/contract-compact.test.mjs",
         "runtime/contract-truth.test.mjs",
@@ -4177,8 +4181,10 @@
         "skills/learned-blocks.test.mjs"
       ],
       "targets": [
+        "factory/delivery/report.mjs",
         "factory/evolution/blocks.mjs",
         "factory/roles/editor.txt",
+        "factory/roles/gate.txt",
         "factory/roles/orchestrator.txt",
         "factory/roles/test-agent.txt",
         "factory/runtime/contract-extract.mjs",

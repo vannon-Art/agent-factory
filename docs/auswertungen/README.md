@@ -21,6 +21,7 @@ Hier liegen die **datierten Arbeitsauswertungen** der Factory: Inventur, Bau-Sli
 | Datum | Auswertung | Art | Status |
 |---|---|---|---|
 | 20.12.2026 | [Inventur und Entscheidungsvorlage](2026-12-20-inventur.md) — Bestand, Widersprüche D1–D20, Bugliste, Entscheidungsprotokoll | Inventur | Entscheidungen protokolliert; offene Punkte in [ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md) |
+| 20.12.2026 | [Vertragswahrheit (D2/D3) — Review-Loop und Nachbesserung](2026-12-20-contract-truth.md) — Whitelist-Drift, Leernamen-Fall, Mutanten | Bau-Slice | erledigt — Nachbesserung zu `3b7b58f` |
 | 20.12.2026 | [Bug-Slice 20.12.2026](2026-12-20-bug-slice.md) — Runtime-Sicherheit, API/Gate, Vertrag/CLI, Lead- und Auditor-Fixes | Bau-Slice | erledigt — Commit `e4e171c`; offene Punkte in [ENTSCHIEDUNGEN](../ENTSCHIEDUNGEN.md) |
 | 19.12.2026 | [Prompt-Budget, Routing-Failover und ROUTING-Übersicht](2026-12-19-promptbudget-routing.md) — dynamisches Budget, 404-Rotation, Failover | Worklog-Auswertung | erledigt — in `0801afc`/`782ff0f` fortgeführt |
 | 19.12.2026 | [UI- und Live-Befunde](2026-12-19-ui-live-befunde.md) — Graph-Überlauf, Schriftgrößen, HUD/KPI, Tab-Ansichten | UI-/Live-Analyse | überholt — Kernbefunde in `782ff0f` behoben; bewusst Offenes bleibt |

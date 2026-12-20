@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 import { listRoles, loadRolePrompt, buildMessages, CONTRACT_RULES } from '../../factory/runtime/turn.mjs'
+import { DEFAULT_CHECK_WHITELIST } from '../../factory/runtime/evidence.mjs'
 
 export const required = [
   'runtime.turn.contract_rules_truth',
@@ -14,6 +15,7 @@ export const required = [
   'runtime.roles.findings_empty_allowed',
   'runtime.roles.write_file_only_editor',
   'runtime.roles.no_invented_tests',
+  'runtime.roles.whitelist_matches_evidence_constant',
   'runtime.roles.editor_report_requirements',
   'runtime.roles.json_contract_and_stage_fields',
 ]
@@ -121,7 +123,7 @@ test('runtime.roles.no_invented_tests', () => {
     includes(flat, 'list_files')
     includes(flat, 'read_file')
     includes(flat, 'run_check')
-    for (const path of ['tests/cli-test.mjs', 'tests/mcp-smoke.mjs', 'tests/mcp-http-test.mjs', 'tests/skeleton.test.js', 'tests/skeleton.test.mjs']) {
+    for (const path of DEFAULT_CHECK_WHITELIST) {
       includes(flat, path)
     }
     includes(flat, 'npm-Testskript')
@@ -131,6 +133,22 @@ test('runtime.roles.no_invented_tests', () => {
   }
   ok(/keine erfundenen Kommandos/i.test(flatOf('editor')), 'editor: Warnung gegen erfundene Kommandos fehlt')
   ok(/keine erfundenen testlaeufe/i.test(flatOf('editor')) || /keine erfundenen Tests/i.test(flatOf('editor')), 'editor: Warnung gegen erfundene Tests fehlt')
+})
+
+// Die Whitelist steht als Konstante in der Runtime und als Text im Rollen-Prompt.
+// Der Test haelt beide deckungsgleich, damit ein neuer Pfad nicht still nur in
+// einer der beiden Quellen landet.
+test('runtime.roles.whitelist_matches_evidence_constant', () => {
+  for (const role of ['test-agent', 'gate']) {
+    const flat = flatOf(role)
+    const imPrompt = [...new Set(flat.match(/tests\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:mjs|js)/g) ?? [])].sort()
+    eq(
+      imPrompt.join(','),
+      [...DEFAULT_CHECK_WHITELIST].sort().join(','),
+      `${role}: Whitelist im Prompt weicht von DEFAULT_CHECK_WHITELIST ab`,
+    )
+    notOk(/\bfuenf Pfade\b/i.test(flat), `${role}: Zahlenwort fuer die Whitelist steht im Prompt`)
+  }
 })
 
 test('runtime.roles.editor_report_requirements', () => {
