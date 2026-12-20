@@ -8,8 +8,9 @@ import { resolveFactoryHome } from './factory-home.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const DEFAULT_KEYS_FILE = 'factory/keys.env'
-// Weitere uebliche Fundorte: <FACTORY_HOME>/keys.env (ohne Override
-// .factory/keys.env), factory/keys.env, factory/.env und .env im Projektroot.
+// Weitere uebliche Fundorte: <FACTORY_HOME>/keys.env und <FACTORY_HOME>/.env
+// (ohne Override .factory/keys.env und .factory/.env), factory/keys.env,
+// factory/.env und .env im Projektroot.
 export const FACTORY_ENV_FILE = 'factory/.env'
 export const ROOT_ENV_FILE = '.env'
 export const KEYS_FILE_ENV = 'FACTORY_KEYS_FILE'
@@ -35,8 +36,10 @@ export function resolveKeyName(name) {
 export function keysFilePath({ env = process.env, root = ROOT } = {}) {
   const configured = String(env[KEYS_FILE_ENV] ?? '').trim()
   if (configured) return path.isAbsolute(configured) ? path.normalize(configured) : path.resolve(root, configured)
-  const homeKeys = resolveFactoryHome({ root, env }).keysFile
-  if (fs.existsSync(homeKeys)) return homeKeys
+  const layout = resolveFactoryHome({ root, env })
+  if (fs.existsSync(layout.keysFile)) return layout.keysFile
+  const homeEnv = path.join(layout.home, '.env')
+  if (fs.existsSync(homeEnv)) return homeEnv
   const primary = path.join(root, DEFAULT_KEYS_FILE)
   if (fs.existsSync(primary)) return primary
   const factoryEnv = path.join(root, FACTORY_ENV_FILE)

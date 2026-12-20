@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 147,
-    "cases": 1267,
-    "required": 1239,
+    "cases": 1268,
+    "required": 1240,
     "manifests": 62,
-    "mutants": 986,
+    "mutants": 987,
     "scopes": 125,
     "productFiles": 196,
-    "productLines": 25604,
+    "productLines": 25607,
     "toolFiles": 194,
-    "toolLines": 34551,
+    "toolLines": 34580,
     "legacyFiles": 0,
     "reachable": 132,
     "exempt": 64
@@ -700,6 +700,7 @@
         "core.factory_home.ensure_creates_layout",
         "core.factory_home.ensure_reuses_layout",
         "core.factory_home.env_override",
+        "core.factory_home.home_dotenv_fallback",
         "core.factory_home.keys_lookup_order",
         "core.factory_home.legacy_copy_once",
         "core.factory_home.resolve_default"
@@ -708,6 +709,7 @@
         "core.factory_home.ensure_creates_layout",
         "core.factory_home.ensure_reuses_layout",
         "core.factory_home.env_override",
+        "core.factory_home.home_dotenv_fallback",
         "core.factory_home.keys_lookup_order",
         "core.factory_home.legacy_copy_once",
         "core.factory_home.resolve_default"
@@ -4202,9 +4204,10 @@
     },
     {
       "manifest": "gaps.json",
-      "mutants": 26,
+      "mutants": 27,
       "scopes": [
         "core/contract.test.mjs",
+        "core/factory-home.test.mjs",
         "runtime/contract-compact.test.mjs",
         "runtime/contract-truth.test.mjs",
         "runtime/delegation-hardening.test.mjs",
@@ -4219,6 +4222,7 @@
       ],
       "targets": [
         "factory/core/contract.mjs",
+        "factory/core/keys.mjs",
         "factory/core/review-independence.mjs",
         "factory/delivery/report.mjs",
         "factory/evolution/blocks.mjs",

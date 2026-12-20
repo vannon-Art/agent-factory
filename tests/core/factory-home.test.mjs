@@ -12,7 +12,7 @@ import {
   migrateLegacyFactoryHome,
   resolveFactoryHome,
 } from '../../factory/core/factory-home.mjs'
-import { keysFilePath } from '../../factory/core/keys.mjs'
+import { keysFilePath, getKeyValues, keyMeta } from '../../factory/core/keys.mjs'
 
 export const required = [
   'core.factory_home.resolve_default',
@@ -20,6 +20,7 @@ export const required = [
   'core.factory_home.ensure_creates_layout',
   'core.factory_home.legacy_copy_once',
   'core.factory_home.keys_lookup_order',
+  'core.factory_home.home_dotenv_fallback',
   'core.factory_home.ensure_reuses_layout',
 ]
 
@@ -150,4 +151,32 @@ test('core.factory_home.keys_lookup_order', () => {
     eq(keysFilePath({ root, env: {} }), path.join(root, '.factory', 'keys.env'))
     eq(keysFilePath({ root, env: { FACTORY_KEYS_FILE: 'extra.env' } }), path.join(root, 'extra.env'))
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
+})
+
+test('core.factory_home.home_dotenv_fallback', () => {
+  const root = tmp()
+  const base = tmp()
+  try {
+    const homeEnv = path.join(root, '.factory', '.env')
+    fs.mkdirSync(path.join(root, '.factory'), { recursive: true })
+    fs.writeFileSync(homeEnv, 'NVIDIA_API_KEY=home-dotenv\n')
+    eq(keysFilePath({ root, env: {} }), homeEnv)
+    eq(getKeyValues('NVIDIA_API_KEY', { root, env: {} }), ['home-dotenv'])
+    eq(keyMeta({ root, env: {} }).file, homeEnv)
+    fs.writeFileSync(path.join(root, '.factory', 'keys.env'), 'NVIDIA_API_KEY=home-keys\n')
+    eq(keysFilePath({ root, env: {} }), path.join(root, '.factory', 'keys.env'))
+    fs.rmSync(path.join(root, '.factory', 'keys.env'))
+    fs.mkdirSync(path.join(root, 'factory'), { recursive: true })
+    fs.writeFileSync(path.join(root, 'factory', 'keys.env'), 'NVIDIA_API_KEY=factory-keys\n')
+    eq(keysFilePath({ root, env: {} }), homeEnv, '.factory/.env schlaegt factory/keys.env')
+    const custom = path.join(base, 'custom-home')
+    fs.mkdirSync(custom, { recursive: true })
+    fs.writeFileSync(path.join(custom, '.env'), 'NVIDIA_API_KEY=custom-dotenv\n')
+    eq(keysFilePath({ root, env: { FACTORY_HOME: custom } }), path.join(custom, '.env'))
+    fs.rmSync(path.join(custom, '.env'))
+    eq(keysFilePath({ root, env: { FACTORY_HOME: custom } }), path.join(root, 'factory', 'keys.env'), 'gesetztes FACTORY_HOME liest nie <root>/.factory/.env')
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+    fs.rmSync(base, { recursive: true, force: true })
+  }
 })

@@ -3,10 +3,12 @@
 # So nutzt du sie:
 #   cp factory/keys.example .env
 # Danach nur die eigenen Keys in .env eintragen; .env ist gitignored.
-# Alternativ liest die Runtime auch .factory/keys.env, factory/keys.env oder
-# factory/.env. Reihenfolge (erste gefundene Datei):
-#   FACTORY_KEYS_FILE -> <FACTORY_HOME>/keys.env -> factory/keys.env
-#   -> factory/.env -> .env im Projektroot -> Default factory/keys.env.
+# Alternativ liest die Runtime auch .factory/keys.env, .factory/.env,
+# factory/keys.env, factory/.env oder .env im Projektroot.
+# Reihenfolge (erste gefundene Datei):
+#   FACTORY_KEYS_FILE -> <FACTORY_HOME>/keys.env -> <FACTORY_HOME>/.env
+#   -> factory/keys.env -> factory/.env -> .env im Projektroot
+#   -> Default factory/keys.env (ohne FACTORY_HOME ist <FACTORY_HOME> .factory).
 # Prozess-Umgebungsvariablen schlagen die Datei; jede Abfrage liest frisch.
 #
 # Ein einfaches Format genuegt: NAME=wert, Kommentare mit #, Leerzeilen.

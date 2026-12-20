@@ -118,10 +118,10 @@ Owner-/Mandantentrennung; Request-Guards (Origin/Host/Content-Type) stehen noch 
 ## Keys und Anbieter
 
 - Eine Lookup-Logik (`factory/core/keys.mjs`): `FACTORY_KEYS_FILE` →
-  `<FACTORY_HOME>/keys.env` (ohne `FACTORY_HOME`: `.factory/keys.env`; bei
-  gesetztem `FACTORY_HOME` wird `<root>/.factory/keys.env` nicht gelesen) →
-  `factory/keys.env` → `factory/.env` → Root-`.env` → Default
-  `factory/keys.env`. Prozess-Umgebungsvariablen schlagen die Datei, jede
+  `<FACTORY_HOME>/keys.env` → `<FACTORY_HOME>/.env` (ohne `FACTORY_HOME` also
+  `.factory/keys.env` und `.factory/.env`; bei gesetztem `FACTORY_HOME` wird
+  `<root>/.factory/*` nicht gelesen) → `factory/keys.env` → `factory/.env` →
+  Root-`.env` → Default `factory/keys.env`. Prozess-Umgebungsvariablen schlagen die Datei, jede
   Abfrage liest frisch.
 - Format: Kommentare (#), Leerzeilen, schlichte `NAME=wert`-Zeilen, `export
   NAME=wert`, Quotes, Komma-Listen, BOM/CRLF, Zeilenfortsetzung mit `\` und

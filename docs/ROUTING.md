@@ -39,7 +39,8 @@ eigenen Zahlen.
 ### Einfache `.env` und Endpunkt-Overrides
 
 `factory/keys.example` ist eine schlichte `.env`-Vorlage: `cp factory/keys.example .env`
-(gitignored) genügt. Sie enthält genau ein Key-Feld je Anbieter
+oder `.factory/.env` (beide gitignored) genügt; gelesen wird zuerst
+`<FACTORY_HOME>/keys.env`, dann `<FACTORY_HOME>/.env`. Sie enthält genau ein Key-Feld je Anbieter
 (`NVIDIA_API_KEY`, `AGNES_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`,
 `GEMINI_API_KEY`); mehrere Keys für die Rotation stehen kommagetrennt in
 demselben Feld. Historische Alias-Slots (`*_API_KEY_2`, `CCR_*`, `GOOGLE_API_KEY`,

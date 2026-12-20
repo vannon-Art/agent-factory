@@ -181,6 +181,13 @@
       "find": "GROQ_BASE_URL=https://api.groq.com/openai/v1",
       "replace": "GROQ_BASE_URL=https://falsch.test/v1",
       "scope": "runtime/providers.test.mjs"
+    },
+    {
+      "id": "gaps.keys_home_dotenv_ignored",
+      "file": "factory/core/keys.mjs",
+      "find": "  const homeEnv = path.join(layout.home, '.env')\n  if (fs.existsSync(homeEnv)) return homeEnv",
+      "replace": "  const homeEnv = path.join(layout.home, '.env')\n  if (false) return homeEnv",
+      "scope": "core/factory-home.test.mjs"
     }
   ]
 }

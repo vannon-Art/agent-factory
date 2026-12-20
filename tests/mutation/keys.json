@@ -143,8 +143,8 @@
     {
       "id": "core.keys.home_env_ignored",
       "file": "factory/core/keys.mjs",
-      "find": "  const homeKeys = resolveFactoryHome({ root, env }).keysFile",
-      "replace": "  const homeKeys = resolveFactoryHome({ root, env: {} }).keysFile",
+      "find": "  const layout = resolveFactoryHome({ root, env })\n  if (fs.existsSync(layout.keysFile)) return layout.keysFile",
+      "replace": "  const layout = resolveFactoryHome({ root, env: {} })\n  if (fs.existsSync(layout.keysFile)) return layout.keysFile",
       "scope": "core/keys.test.mjs"
     },
     {
