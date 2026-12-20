@@ -7,7 +7,7 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 - Faelle: 1205, Pflichtfaelle: 1181
 - Mutation: 62 Manifeste, 918 Mutanten, 108 Scopes
 - Produktdateien: 192, erreichbar: 129, begruendet ausgenommen: 63
-- Umfang: 192 Produktdateien mit 24843 Zeilen; 185 Werkzeug-/Testdateien mit 32495 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 192 Produktdateien mit 24843 Zeilen; 184 Werkzeug-/Testdateien mit 32280 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -16,7 +16,7 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 - **Vor jedem Turn und vor jeder längeren Aufgabe Branches prüfen:** `git fetch origin '+refs/heads/*:refs/remotes/origin/*' --prune` und `git ls-remote --heads origin`. Bei echten Konflikten den Nutzer fragen; generierte Katalog-/Marker-Konflikte mechanisch bereinigen und mit `npm run docs:write` neu erzeugen. Bei abgelehntem Push mergen, nie force-pushen.
 - **Push-Regeln:** Nur vollständige Arbeit ohne offene Punkte wird gepusht. Gepusht wird direkt nur auf `sammel`; `main` nur über den ausdrücklich freigegebenen Release-Merge aus grünem `sammel`. Vor dem Push muss `npm run gate:full` grün sein und Nachrichten-/Commit-Gate bestanden haben. **Doku ist immer Teil desselben Commits und nie eigener Inhalt oder Doku-only-Commit.** Ein gepushter Slice enthält keinen offenen Punkt. Commits dürfen lokal einzeln gestapelt und dann als ein Batch in genau einem Push veröffentlicht werden, damit genau ein CI-Lauf startet. Kein Force-Push, keine Trailer (`Generated with`, `Co-Authored-By`).
 - **Einzige Automations-Ausnahme:** Der CI-Job `cache` darf `tests/.cache/test-cache.json` auf `sammel` committen und pushen, aber nur nach komplett grünem Lauf (schnelle Linie auf Ubuntu und Windows, harte Tests auf Ubuntu, alle Mutations-Shards, Aggregat), mit bestandenem Nachrichten-Gate, `[skip ci]` im Rumpf und Rebase-Retry bei Konflikt. Auf `main` schreibt der Bot nie. Jeder andere Push folgt den Regeln oben.
-- Der alte `flow:*`-Ablauf (`devtools/flow/git-flow.mjs`) ist Altlast. `mobile-rebuild-clean` ist entfernt; CI triggert `main`, `sammel`, Pull Requests und `workflow_dispatch`.
+- Der alte `flow:*`-Ablauf (`devtools/flow/git-flow.mjs`) ist entfernt (19.12.2026, Redundanz-Scan); `mobile-rebuild-clean` ist entfernt; CI triggert `main`, `sammel`, Pull Requests und `workflow_dispatch`.
 
 ## Arbeitsrhythmus
 1. Branch-Lage prüfen und Kontext aus `.freebuff/context/` laden (Funktionslandkarte, Todo, Worklogs, Scan-Reports). `.freebuff/context/` ist gitignored und der einzige Ort für lokale Worklogs; keine Worklogs committen.

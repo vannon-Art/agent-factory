@@ -27,18 +27,13 @@
     "gate:mutation": "node devtools/gates/mutation-gate.mjs",
     "gate:message": "node devtools/gates/message-gate.mjs",
     "gate:commit": "node devtools/gates/commit-gate.mjs",
-    "hooks:install": "node devtools/install-hooks.mjs",
-    "flow:fetch": "node devtools/flow/git-flow.mjs fetch",
-    "flow:start": "node devtools/flow/git-flow.mjs start",
-    "flow:close": "node devtools/flow/git-flow.mjs close",
-    "flow:status": "node devtools/flow/git-flow.mjs status"
+    "hooks:install": "node devtools/install-hooks.mjs"
   },
   "engines": {
     "node": ">=24.15.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
-    "sharp": "^0.35.6",
     "vite": "^8.4.1"
   },
   "dependencies": {

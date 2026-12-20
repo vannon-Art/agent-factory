@@ -151,7 +151,7 @@ Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand ae
 - Faelle: 1205, Pflichtfaelle: 1181
 - Mutation: 62 Manifeste, 918 Mutanten, 108 Scopes
 - Produktdateien: 192, erreichbar: 129, begruendet ausgenommen: 63
-- Umfang: 192 Produktdateien mit 24843 Zeilen; 185 Werkzeug-/Testdateien mit 32495 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 192 Produktdateien mit 24843 Zeilen; 184 Werkzeug-/Testdateien mit 32280 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 
@@ -200,7 +200,7 @@ FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie 
 - **Keine inhaltliche Wahrheit:** ein valider Contract bestätigt Struktur, nicht die Wahrheit jeder Aussage.
 - **Keine Provider-Garantie:** Keys, Quoten und Modellverfügbarkeit ändern sich außerhalb der Runtime; ein Live-Provider-Lauf mit echten Keys steht aus.
 - **Keine Crash-Atomizität:** lokales Apply rollt gewöhnliche Fehler zurück, nicht jeden Dateisystemzustand; Job und Event sind nicht atomar, und ein Absturz kann einen Job in `running` zurücklassen.
-- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, GitHub-Connector, Release-Service, Gacha/Fusion/Beziehungen/Battle. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
+- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Heartbeat/Checkpoints/Cancel/Resume, Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen/Battle. Die GitHub-Anbindung liest Repo- und Branch-Pipeline; sie pusht nichts und ersetzt keinen Release-Service. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
 - **`push` ist kein Push:** Die siebte Missionsstufe nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
 
 Die vollständige Liste mit Belegen steht in [BACKLOG.md](docs/discovery/BACKLOG.md).
