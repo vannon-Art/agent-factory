@@ -116,6 +116,8 @@ export function storyBeatFor(event, context = {}) {
       }
     case 'progression.level_up':
       return { ...base, tone: 'level', title: 'Stufe erreicht', text: level ? `Stufe ${level}` : 'Eine Figur ist aufgestiegen.' }
+    case 'role.rejected':
+      return { ...base, tone: 'bad', title: 'Rolle abgelehnt', text: `${clean(payload.actualRole)} nicht erlaubt (erwartet ${clean(payload.expectedRole)}).` }
     default:
       return null
   }

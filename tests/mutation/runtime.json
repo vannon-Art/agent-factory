@@ -10,8 +10,8 @@
     {
       "id": "runtime.providers.model_override_ignored",
       "file": "factory/runtime/providers.mjs",
-      "find": "      return { provider, model: wantedModel || provider.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }",
-      "replace": "      return { provider, model: provider.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }",
+      "find": "      return { provider: chosen, model: wantedModel || chosen.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }",
+      "replace": "      return { provider: chosen, model: chosen.defaultModel, apiKey: first.apiKey, keyName: first.keyName, keys }",
       "scope": "runtime"
     },
     {
@@ -107,28 +107,28 @@
     },
     {
       "id": "runtime.turn.complete_without_test_kept",
-      "file": "factory/runtime/turn.mjs",
-      "find": "      if (unproven) effectiveStatus = 'partial'",
-      "replace": "      if (false && unproven) effectiveStatus = 'partial'",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "      if (!hasPassed && completeish(effectiveStatus)) effectiveStatus = 'partial'",
+      "replace": "      if (false) effectiveStatus = 'partial'",
       "scope": "runtime/contract-truth.test.mjs"
     },
     {
       "id": "runtime.turn.contradicted_claim_counts_as_passed",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/turn-finish.mjs",
       "find": "      const invalidTests = new Set(skillFindings.filter((entry) =>",
       "replace": "      const invalidTests = new Set([].filter((entry) =>",
       "scope": "runtime/contract-truth.test.mjs"
     },
     {
       "id": "runtime.turn.findings_never_downgrade",
-      "file": "factory/runtime/turn.mjs",
-      "find": "  const effectiveStatus = contract.status === 'complete' && skillFindings.length > 0",
-      "replace": "  const effectiveStatus = contract.status === 'complete' && skillFindings.length > 999",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "  let effectiveStatus = contract.status === 'complete' && skillFindings.length > 0 ?",
+      "replace": "  let effectiveStatus = contract.status === 'complete' && skillFindings.length > 999 ?",
       "scope": "runtime"
     },
     {
       "id": "runtime.turn.delivery_needs_two_files",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/turn-finish.mjs",
       "find": "  if (files.length > 0) {",
       "replace": "  if (files.length > 1) {",
       "scope": "runtime"
@@ -150,8 +150,8 @@
     {
       "id": "runtime.service.partial_not_continued",
       "file": "factory/runtime/service.mjs",
-      "find": "const CONTINUABLE_EXITS = new Set([95, 96])",
-      "replace": "const CONTINUABLE_EXITS = new Set([95])",
+      "find": "const CONTINUABLE_EXITS = new Set([96])",
+      "replace": "const CONTINUABLE_EXITS = new Set()",
       "scope": "runtime"
     },
     {
@@ -199,7 +199,7 @@
     {
       "id": "runtime.turn.placeholders_not_stripped",
       "file": "factory/runtime/turn.mjs",
-      "find": "  system = system.replace(/\\{\\{(?!\"Skillinhalt\"\\}\\})[^{}]*\\}\\}/g, '')",
+      "find": "  system = system.replace(/\\{\\{(?!\\\"Skillinhalt\\\"\\}\\})[^{}]*\\}\\}/g, '')",
       "replace": "  system = system",
       "scope": "runtime"
     },
@@ -255,7 +255,7 @@
     {
       "id": "runtime.turn.attempts_dropped_on_failure",
       "scope": "runtime",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/turn-finish.mjs",
       "find": "    result.attempts = ctx.attempts || []",
       "replace": "    result.attempts = []"
     },

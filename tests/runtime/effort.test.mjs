@@ -52,8 +52,13 @@ const COMPLEX_GOAL = [
 ].join('\n')
 
 const badSummary = () => ({ content: JSON.stringify(contract({ summary: '' })) })
-const badStatus = () => ({ content: JSON.stringify(contract({ status: 'quatsch' })) })
 const okContract = () => ({ content: JSON.stringify(contract({ tests: [], changeReasons: {} })) })
+const partialWith = (openTasks = [], note = 'Mehr Eingang noetig.') => ({
+  content: JSON.stringify(contract({
+    status: 'partial', missingInput: note, tests: [], changeReasons: {},
+    board: { state: 'working', summary: 'Noch offen.', openTasks, knownIssues: [], checked: [], handoff: '' },
+  })),
+})
 const readCall = (id) => toolCall('read_file', { path: 'app.txt' }, id)
 
 function makeRuntime({ replies = [], config = {}, env = {} } = {}) {
@@ -244,18 +249,19 @@ test('runtime.effort.auto_short_vs_complex', async () => {
 })
 
 test('runtime.effort.continuation_inherits_profile', async () => {
-  const h = makeRuntime({ replies: [badSummary(), badStatus(), okContract()] })
+  const h = makeRuntime({ replies: [partialWith(['A']), partialWith(['B'])] })
   try {
     h.runtime.setEffortMode({ mode: 'auto' })
     h.runtime.submitJob({ role: 'editor', goal: MEDIUM_GOAL })
     const first = await h.runtime.runNext()
-    eq(first.state, 'failed')
+    eq(first.state, 'partial')
+    eq(first.exit, 96)
     const afterFirst = h.store.listJobs()
     eq(afterFirst.length, 2)
     eq(afterFirst[0].result.effort.profile, 'balanced')
     h.runtime.setEffortMode({ mode: 'thorough' })
     const second = await h.runtime.runNext()
-    eq(second.state, 'failed')
+    eq(second.state, 'partial')
     const jobs = h.store.listJobs()
     eq(jobs.length, 3, 'Fortsetzung darf laufen, aber ohne Hochstufen')
     eq(jobs[1].generation, 2)
@@ -268,7 +274,7 @@ test('runtime.effort.continuation_inherits_profile', async () => {
 })
 
 test('runtime.effort.loop_guard_stops_thorough', async () => {
-  const h = makeRuntime({ replies: [badSummary(), badSummary(), badSummary()] })
+  const h = makeRuntime({ replies: [partialWith(['A']), partialWith(['A']), partialWith(['A'])] })
   try {
     h.runtime.setEffortMode({ mode: 'thorough' })
     h.runtime.submitJob({ role: 'editor', goal: SIMPLE_GOAL })
@@ -279,7 +285,7 @@ test('runtime.effort.loop_guard_stops_thorough', async () => {
     const second = h.store.listJobs()[1]
     eq(second.result.effort.profile, 'thorough')
     eq(second.result.loopGuard.stopped, true)
-    eq(second.result.loopGuard.reason, 'errors_repeat')
+    eq(second.result.loopGuard.reason, 'open_tasks_repeat')
   } finally { h.cleanup() }
 })
 
@@ -295,19 +301,20 @@ test('runtime.effort.too_many_steps_detected', async () => {
     h.runtime.setEffortMode({ mode: 'thorough' })
     h.runtime.submitJob({ role: 'editor', goal: SIMPLE_GOAL })
     const outcomes = await h.runtime.tick({ max: 10 })
-    eq(outcomes.length, 2)
+    eq(outcomes.length, 1, 'Exit 95 ist terminal: keine zweite Generation')
     const jobs = h.store.listJobs()
-    eq(jobs.length, 2, 'zu viele Schritte muessen die Kette stoppen')
-    eq(h.llm.calls.length, 8)
-    eq(jobs[1].result.steps, 4)
-    eq(jobs[1].result.loopGuard.stopped, true)
-    eq(jobs[1].result.loopGuard.reason, 'too_many_steps')
+    eq(jobs.length, 1)
+    eq(h.llm.calls.length, 4)
+    eq(jobs[0].result.steps, 4)
+    eq(jobs[0].result.code, 'contract_invalid')
+    includes(jobs[0].result.error, 'Kein Ergebnisvertrag nach 4 Schritten')
+    eq(jobs[0].result.loopGuard, undefined, 'terminaler Fehler braucht keinen Loop-Guard')
   } finally { h.cleanup() }
 })
 
 test('runtime.effort.step_budget_stops_chain', async () => {
   const h = makeRuntime({
-    replies: [readCall('b1'), badSummary(), readCall('b2'), badStatus(), okContract()],
+    replies: [readCall('b1'), partialWith(['A']), readCall('b2'), partialWith(['B']), okContract()],
     config: { maxSteps: 2 },
   })
   try {

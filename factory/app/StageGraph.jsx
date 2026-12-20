@@ -46,7 +46,7 @@ export function StageGraph({
   })
   const [pinnedEdgeId, setPinnedEdgeId] = useState(''); const [hoveredId, setHoveredId] = useState('')
   const [zoom, setZoom] = useState(1); const [stateFilter, setStateFilter] = useState('')
-  const layers = stageLayerOptions(graph); const chips = stageStateChips(graph, jobs)
+  const layers = stageLayerOptions(graph); const chips = stageStateChips(graph, jobs, events)
   const entrance = useMemo(() => layerEntrance(layer, layout.nodes.length), [layer, layout.nodes.length])
   const zoomBy = (delta) => setZoom((prev) => Math.min(1.8, Math.max(0.7, Math.round((prev + delta) * 100) / 100)))
   const nodesById = new Map(layout.nodes.map((node) => [node.id, node])); const hovered = layout.nodes.find((node) => node.id === hoveredId) || null
@@ -76,7 +76,7 @@ export function StageGraph({
           <span className="stage-graph-pan">Seitlich wischen fuer alle Knoten</span>
           <span className="stage-graph-zoom" role="group" aria-label="Graph-Zoom">
             <button type="button" className="stage-zoom-btn" onClick={() => zoomBy(-0.15)} aria-label="Graph verkleinern" data-testid="graph-zoom-out">−</button>
-            <button type="button" className="stage-zoom-btn stage-zoom-value" onClick={() => setZoom(1)} title="Zoom zuruecksetzen" data-testid="graph-zoom-reset">{Math.round(zoom * 100)}%</button>
+            <button type="button" className="stage-zoom-btn stage-zoom-value" onClick={() => setZoom(1)} title="Zoom zuruecksetzen" data-testid="graph-zoom-reset">{Math.round(zoom * 100)}% (Basis 1)</button>
             <button type="button" className="stage-zoom-btn" onClick={() => zoomBy(0.15)} aria-label="Graph vergroessern" data-testid="graph-zoom-in">+</button>
           </span>
           {pinnedEdge ? (
@@ -117,7 +117,7 @@ export function StageGraph({
               {layout.edges.map((edge) => {
                 const state = edge.state || 'idle'
                 const pinned = pinnedEdgeId === edge.id
-                const visible = stageEdgeVisible(edge, nodesById, layer) && (!stateFilter || [nodesById.get(edge.from), nodesById.get(edge.to)].some((entry) => stageNodeMatchesState(entry, stateFilter, jobs))) && (!clusterMode || (nodesById.get(edge.from)?.type === 'role' && nodesById.get(edge.to)?.type === 'role'))
+                const visible = stageEdgeVisible(edge, nodesById, layer) && (!stateFilter || [nodesById.get(edge.from), nodesById.get(edge.to)].some((entry) => stageNodeMatchesState(entry, stateFilter, jobs, events))) && (!clusterMode || (nodesById.get(edge.from)?.type === 'role' && nodesById.get(edge.to)?.type === 'role'))
                 const togglePinned = () => setPinnedEdgeId((prev) => (prev === edge.id ? '' : edge.id))
                 return (
                   <g
@@ -237,7 +237,7 @@ export function StageGraph({
             </g>
           </svg>
           {clusterMode ? null : detailNodes.map((node, index) => {
-            const dimmed = !stageNodeMatches(node, layer) || !stageNodeMatchesState(node, stateFilter, jobs)
+            const dimmed = !stageNodeMatches(node, layer) || !stageNodeMatchesState(node, stateFilter, jobs, events)
             return (
               <DetailNode
                 key={node.id}
@@ -256,7 +256,7 @@ export function StageGraph({
             )
           })}
           {roleNodes.map((node, index) => {
-            const dimmed = !stageNodeMatches(node, layer) || !stageNodeMatchesState(node, stateFilter, jobs)
+            const dimmed = !stageNodeMatches(node, layer) || !stageNodeMatchesState(node, stateFilter, jobs, events)
             const selected = !dimmed && !stateFilter && selectedNodeId === node.id
             return (
               <div

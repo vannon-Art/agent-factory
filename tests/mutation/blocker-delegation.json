@@ -1,0 +1,46 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.delegation.missing_field_check_off",
+      "file": "factory/runtime/blocker-delegation.mjs",
+      "find": "    if (!Object.prototype.hasOwnProperty.call(blocker, field)) {",
+      "replace": "    if (false) {",
+      "scope": "runtime/blocker-delegation.test.mjs"
+    },
+    {
+      "id": "runtime.delegation.non_object_blocker_accepted",
+      "file": "factory/runtime/blocker-delegation.mjs",
+      "find": "  if (!isObject(blocker)) {\n    push(errors, 'delegation_invalid', 'blocker', 'Delegation muss ein Objekt sein.')\n    return { ok: false, errors }\n  }",
+      "replace": "  if (!isObject(blocker)) return { ok: true, errors: [] }",
+      "scope": "runtime/blocker-delegation.test.mjs"
+    },
+    {
+      "id": "runtime.delegation.wrong_field_types_accepted",
+      "file": "factory/runtime/blocker-delegation.mjs",
+      "find": "    if (Object.prototype.hasOwnProperty.call(blocker, field) && !text(blocker[field])) {",
+      "replace": "    if (false) {",
+      "scope": "runtime/blocker-delegation.test.mjs"
+    },
+    {
+      "id": "runtime.delegation.exit_code_type_unchecked",
+      "file": "factory/runtime/blocker-delegation.mjs",
+      "find": "  if (Object.prototype.hasOwnProperty.call(blocker, 'exitCode') && !Number.isInteger(blocker.exitCode)) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/blocker-delegation.test.mjs"
+    },
+    {
+      "id": "runtime.delegation.invalid_blocker_never_throws",
+      "file": "factory/runtime/blocker-delegation.mjs",
+      "find": "  if (!check.ok) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/blocker-delegation.test.mjs"
+    },
+    {
+      "id": "runtime.delegation.goal_schema_line_dropped",
+      "file": "factory/runtime/blocker-delegation.mjs",
+      "find": "    `Delegation (schema-geprueft): ${JSON.stringify(typed)}`,",
+      "replace": "    'Delegation ohne Schema',",
+      "scope": "runtime/blocker-delegation.test.mjs"
+    }
+  ]
+}

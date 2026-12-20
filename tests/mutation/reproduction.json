@@ -1,0 +1,67 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.reproduction.before_failure_unchecked",
+      "file": "factory/runtime/reproduction.mjs",
+      "find": "    if (!failed) push(errors, 'reproduction_before_not_failed', 'before', 'Vorher-Beleg zeigt keinen Fehler')",
+      "replace": "    if (false) push(errors, 'reproduction_before_not_failed', 'before', 'Vorher-Beleg zeigt keinen Fehler')",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.after_unproven_unchecked",
+      "file": "factory/runtime/reproduction.mjs",
+      "find": "    if (!green && !rejected) push(errors, 'reproduction_after_unproven', 'after', 'Nachher-Beleg ist weder gruen noch typisiert abgelehnt')",
+      "replace": "    if (false) push(errors, 'reproduction_after_unproven', 'after', 'Nachher-Beleg ist weder gruen noch typisiert abgelehnt')",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.passed_flag_unchecked",
+      "file": "factory/runtime/reproduction.mjs",
+      "find": "  if (reproduction.passed !== true) push(errors, 'reproduction_invalid', 'passed', 'passed muss true sein')",
+      "replace": "  if (false) push(errors, 'reproduction_invalid', 'passed', 'passed muss true sein')",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.regression_missing_file_unchecked",
+      "file": "factory/runtime/reproduction.mjs",
+      "find": "    if (typeof content !== 'string' || !content.trim()) {",
+      "replace": "    if (false) {",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.repair_proof_skipped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "  if (goal.includes(REPAIR_MARKER) || goal.includes(REVIEW_REPAIR_MARKER)) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.downgrade_partial_dropped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "  if (!proofs.reproOk && completeish(effectiveStatus)) effectiveStatus = 'partial'",
+      "replace": "  if (false) effectiveStatus = 'partial'",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.plan_required_dropped",
+      "file": "factory/core/contract.mjs",
+      "find": "  if (contract.role === 'orchestrator' && delegates && success && contract.plan === undefined) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.plan_tests_required_dropped",
+      "file": "factory/core/contract.mjs",
+      "find": "  if (!Array.isArray(tests) || tests.length === 0) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.plan_verdict_check_dropped",
+      "file": "factory/core/contract.mjs",
+      "find": "  if (!verdicts.has(plan.verdict)) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    }
+  ]
+}

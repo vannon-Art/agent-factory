@@ -96,39 +96,20 @@ test('runtime.mission_retry.unparseable_retries_with_stage_context', async () =>
   eq(first.state, 'failed')
   eq(first.exit, 95)
   const afterFirst = h.store.listJobs()
-  eq(afterFirst.length, 2)
+  eq(afterFirst.length, 1, 'Exit 95 ist terminal: kein Wiederholungsjob')
   eq(afterFirst[0].state, 'failed')
-  eq(afterFirst[1].state, 'queued')
-  eq(afterFirst[1].generation, 2)
-  eq(afterFirst[1].replacesJobId, afterFirst[0].id)
-  eq(afterFirst[1].role, afterFirst[0].role)
-  eq(afterFirst[1].goal, afterFirst[0].goal)
-  eq(afterFirst[1].missionId, started.mission.id)
-  eq(afterFirst[1].stage, 'plan')
-  ok(afterFirst[1].goal.includes('Stufe plan'))
-  ok(afterFirst[1].goal.includes('Mission mit leerer Antwort.'))
+  eq(afterFirst[0].stage, 'plan')
+  eq(afterFirst[0].result.code, 'contract_invalid')
+  ok(afterFirst[0].result.anomaly && afterFirst[0].result.anomaly.type === 'contract_violation')
   const missionAfterFirst = h.store.getMission(started.mission.id)
-  eq(missionAfterFirst.state, 'active')
+  eq(missionAfterFirst.state, 'failed')
   eq(missionAfterFirst.stageIndex, 0)
   const assigned = h.eventLog.list().filter((event) => event.type === 'job.assigned')
-  eq(assigned.length, 2)
+  eq(assigned.length, 1, 'kein job.assigned fuer einen Folgejob')
   eq(assigned[0].payload, { state: 'queued' })
-  eq(assigned[1].payload, {
-    state: 'queued', retry: true, attempt: 2, maxAttempts: 3,
-    replacesJobId: afterFirst[0].id, reason: 'contract_invalid',
-  })
-  const second = await h.runtime.runNext()
-  eq(second.state, 'complete')
-  const jobs = h.store.listJobs()
-  eq(jobs.length, 3)
-  eq(jobs[1].state, 'complete')
-  eq(jobs[2].stage, 'plan-review')
-  eq(jobs[2].state, 'queued')
-  ok(jobs[2].goal.includes('Stufe plan-review'))
-  ok(jobs[2].goal.includes('Scope: Mission'))
-  const mission = h.store.getMission(started.mission.id)
-  eq(mission.state, 'active')
-  eq(mission.stageIndex, 1)
+  eq(await h.runtime.tick(), [])
+  eq(h.store.listJobs().length, 1)
+  eq(h.llm.calls.length, 1)
   h.cleanup()
 })
 
@@ -187,11 +168,11 @@ test('runtime.mission_retry.invalid_provider_json_retries', async () => {
 })
 
 test('runtime.mission_retry.retry_attempts_bounded_and_noted', async () => {
-  const h = makeService({ replies: [providerEmpty(), proseReply(), providerNoMessage(), providerEmpty()] })
+  const h = makeService({ replies: [providerEmpty(), providerInvalidJson(), providerNoMessage(), providerEmpty()] })
   const started = h.runtime.submitMission({ goal: 'Mission ohne Vertrag.' })
   const outcomes = await h.runtime.tick()
   eq(outcomes.length, 3)
-  eq(outcomes.map((outcome) => outcome.exit), [90, 95, 90])
+  eq(outcomes.map((outcome) => outcome.exit), [90, 90, 90])
   const jobs = h.store.listJobs()
   eq(jobs.length, 3)
   eq(jobs.map((job) => job.generation), [1, 2, 3])
@@ -211,7 +192,7 @@ test('runtime.mission_retry.retry_attempts_bounded_and_noted', async () => {
   })
   eq(assigned[2].payload, {
     state: 'queued', retry: true, attempt: 3, maxAttempts: 3,
-    replacesJobId: jobs[1].id, reason: 'contract_invalid',
+    replacesJobId: jobs[1].id, reason: 'invalid_response',
   })
   eq(await h.runtime.tick(), [])
   eq(h.store.listJobs().length, 3)
@@ -238,7 +219,7 @@ test('runtime.mission_retry.quick_effort_still_retries', async () => {
 })
 
 test('runtime.mission_retry.exhausted_no_orphan', async () => {
-  const h = makeService({ replies: [providerEmpty(), proseReply(), providerInvalidJson(), providerEmpty()] })
+  const h = makeService({ replies: [providerEmpty(), providerInvalidJson(), providerEmpty(), providerEmpty()] })
   h.runtime.setEffortMode({ mode: 'thorough' })
   const started = h.runtime.submitMission({ goal: 'Mission mit erschoepften Wiederholungen.' })
   const outcomes = await h.runtime.tick()

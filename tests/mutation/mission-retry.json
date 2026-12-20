@@ -15,10 +15,10 @@
       "scope": "runtime/mission-retry.test.mjs"
     },
     {
-      "id": "mission_retry.exit_95_unmapped",
-      "file": "factory/runtime/mission-retry.mjs",
-      "find": "  if (outcome?.exit === 95) return 'contract_invalid'",
-      "replace": "  if (false && outcome?.exit === 95) return 'contract_invalid'",
+      "id": "mission_retry.contract_invalid_exit_wrong",
+      "file": "factory/runtime/turn.mjs",
+      "find": "      throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })",
+      "replace": "      throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.runtimeError })",
       "scope": "runtime/mission-retry.test.mjs"
     },
     {
@@ -66,8 +66,8 @@
     {
       "id": "mission_retry.turn_response_kind_dropped",
       "file": "factory/runtime/turn.mjs",
-      "find": "    return fail(ctx, exitFor(error), code, error?.message || String(error), error?.responseKind || null)",
-      "replace": "    return fail(ctx, exitFor(error), code, error?.message || String(error), null)",
+      "find": "    return fail(ctx, exitFor(error), code, error?.message || String(error), error?.responseKind || null, extra)",
+      "replace": "    return fail(ctx, exitFor(error), code, error?.message || String(error), null, extra)",
       "scope": "runtime/mission-retry.test.mjs"
     },
     {

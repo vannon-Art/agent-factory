@@ -3,20 +3,18 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateContract } from '../core/contract.mjs'
-import { EXIT, exitCodeForReason, exitCodeForStatus } from '../core/status.mjs'
-import { createDeliverable } from '../delivery/deliverable.mjs'
-import { buildReport } from '../delivery/report.mjs'
-import { applySkillProgress } from '../skills/progression.mjs'
+import { EXIT, exitCodeForReason } from '../core/status.mjs'
 import { RuntimeError } from './errors.mjs'
 import { resolveProviderPool } from './providers.mjs'
 import { isReviewRole, planRoutes, routeHistory, runWithRoutes } from './routing.mjs'
 import { independenceProofFor } from '../core/review-independence.mjs'
 import { createToolRunner } from './tools.mjs'
-import { evidencePatch, verifyGateClaims } from './evidence.mjs'
 import { STAGE_ROLES } from './missions.mjs'
 import { buildOrchestratorBrief } from './orchestrator.mjs'
 import { normalizeBoardFields } from './contract-normalize.mjs'
 import { compactContractValue, extractContract } from './contract-extract.mjs'
+import { fail, finish, finishWithContract } from './turn-finish.mjs'
+import { contractRoleProblem, selectedGuardInfo } from './role-guard.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles')
 const ROLE_RE = /^[a-z0-9][a-z0-9-]*$/
 const CONTINUE_STATUS = new Set(['complete', 'complete_with_warnings'])
@@ -68,7 +66,7 @@ export function buildMessages({ rolePrompt, goal, selected, history = [] }) {
   let system = String(rolePrompt ?? '').replaceAll('{{auftrag}}', target)
   // Alte Rollentexte tragen eigene Platzhalter; uebrige Tokens fliegen raus,
   // damit kein rohes {{...}} im Systemprompt landet.
-  system = system.replace(/\{\{(?!"Skillinhalt"\}\})[^{}]*\}\}/g, '')
+  system = system.replace(/\{\{(?!\"Skillinhalt\"\}\})[^{}]*\}\}/g, '')
   system = system.replaceAll('{{"Skillinhalt"}}', skills || '(keine Skills ausgewaehlt)')
   system = system.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
   const messages = [
@@ -112,101 +110,19 @@ function normalizeContract(contract, options) {
   const merged = hasBoard && Object.keys(patch).length > 0 ? { ...normalized, board: { ...board, ...patch } } : normalized
   return compactContractValue(merged)
 }
-function changedFiles(before, after) {
-  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
-  return keys.filter((file) => (before[file] ?? null) !== (after[file] ?? null))
-}
 function exitFor(error) {
   if (typeof error?.exit === 'number') return error.exit
   return exitCodeForReason(error?.code || 'runtime_error')
 }
-function finish(ctx, { state, exit, result = null, deliverable = null }) {
-  const patch = evidencePatch(ctx.tools)
-  ctx.store.finishJob(ctx.job.id, { state, exit, result: patch && result ? { ...result, ...patch } : (patch ?? result), deliverable, now: ctx.now() })
-  const type = state === 'complete' || state === 'complete_with_warnings'
-    ? 'job.completed'
-    : state === 'blocked' ? 'job.blocked' : state === 'partial' ? 'job.waiting' : 'job.failed'
-  ctx.eventLog.append({ type, jobId: ctx.job.id, payload: { state } })
-  return { jobId: ctx.job.id, state, exit, deliverableId: deliverable?.id ?? null }
-}
-// Durchsatz aus echten Zahlen: nur wenn der Anbieter usage gemeldet hat, gibt
-// es tokensPerSecond; sonst bleibt das Feld weg statt erfunden zu werden.
-function usageSummary(ctx, startedAt) {
-  if (!ctx?.usage || !Number.isInteger(startedAt)) return null
-  const durationMs = Math.max(1, ctx.now() - startedAt)
-  const completion = Number.isFinite(ctx.usage.completion) ? ctx.usage.completion : 0
-  return { ...ctx.usage, durationMs, tokensPerSecond: Math.round((completion / (durationMs / 1000)) * 10) / 10 }
-}
-
-function fail(ctx, exit, code, message, responseKind = null) {
-  const result = { error: message, code, steps: ctx.steps || 0, ...(responseKind ? { responseKind } : {}) }
-  const usage = usageSummary(ctx, ctx.startedAt)
-  if (usage) result.usage = usage
-  if (ctx.provider) {
-    result.provider = ctx.provider
-    result.attempts = ctx.attempts || []
-  }
-  if (ctx.effort) result.effort = ctx.effort
-  return finish(ctx, { state: 'failed', exit, result })
-}
-function outcomeState(status) {
-  if (status === 'complete' || status === 'complete_with_warnings') return status
-  if (status === 'partial') return 'partial'
-  if (status === 'blocked') return 'blocked'
-  return 'failed'
-}
-function finishWithContract(ctx, { contract, selected, baseline, workspace }) {
-  const { store, job, eventLog, skillEngine, now } = ctx
-  const skillResult = skillEngine.run(selected, contract)
-  const skillFindings = [...(Array.isArray(skillResult.findings) ? skillResult.findings : []), ...verifyGateClaims({ role: job.role, contract, protocols: ctx.tools?.protocols ?? [] })]
-  let effectiveStatus = contract.status === 'complete' && skillFindings.length > 0
-    ? 'complete_with_warnings'
-    : contract.status
-  const resultTree = workspace.readTree()
-  const files = changedFiles(baseline, resultTree)
-  let deliverable = null
-  if (files.length > 0) {
-    try {
-      const report = buildReport(contract, files)
-      const invalidTests = new Set(skillFindings.filter((entry) => entry?.code === 'test_without_protocol' || entry?.code === 'protocol_contradicts_claim').map((entry) => String(entry?.testName ?? '').trim()).filter(Boolean))
-      const hasPassed = report.tests.some((entry) => entry && entry.status === 'passed' && !invalidTests.has(entry.name))
-      const unproven = !hasPassed && (effectiveStatus === 'complete' || effectiveStatus === 'complete_with_warnings')
-      if (unproven) effectiveStatus = 'partial'
-      const deliveryStatus = effectiveStatus === 'complete' && hasPassed
-        ? 'complete'
-        : effectiveStatus === 'blocked' ? 'blocked' : 'partial'
-      deliverable = createDeliverable({ baseline, result: resultTree, report, status: deliveryStatus, now: new Date(now()).toISOString() })
-    } catch (error) {
-      const message = error?.message || String(error)
-      const reasonsMissing = error?.code === 'change_reasons_missing'
-      return finish(ctx, {
-        state: 'failed', exit: reasonsMissing ? EXIT.contractInvalid : EXIT.runtimeError,
-        result: { contract, ...(reasonsMissing ? { errors: [{ code: 'change_reasons_missing', field: 'changeReasons', message }] } : {}), skillFindings, error: message, code: reasonsMissing ? 'contract_invalid' : 'delivery_failed', provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.effort ? { effort: ctx.effort } : {}) },
-      })
-    }
-    eventLog.append({ type: 'delivery.created', jobId: job.id, payload: { deliveryId: deliverable.id, status: deliverable.status } })
-  }
-  const progress = applySkillProgress({
-    role: job.role,
-    skillIds: selected.map((skill) => skill.id),
-    status: effectiveStatus,
-    progress: store.listSkillProgress(job.role),
+function rejectRole(ctx, { expectedRole, actualRole, message, extra = {} }) {
+  ctx.eventLog.append({
+    type: 'role.rejected', jobId: ctx.job.id,
+    payload: { jobId: ctx.job.id, expectedRole: String(expectedRole || 'unbekannt'), actualRole: String(actualRole || 'unbekannt'), code: 'role_invalid' },
   })
-  for (const gain of progress.gains) {
-    store.setSkillProgress(job.role, gain.skillId, { xp: gain.xp, level: gain.levelAfter, now: now() })
-    if (gain.xpGained > 0) eventLog.append({ type: 'skill.learned', payload: { skillId: gain.skillId, role: job.role, xp: gain.xp } })
-    if (gain.leveledUp) {
-      eventLog.append({ type: 'skill.upgraded', payload: { skillId: gain.skillId, role: job.role, level: gain.levelAfter, xp: gain.xp } })
-    }
-  }
-  if (progress.roleLevel?.leveledUp) {
-    eventLog.append({ type: 'progression.level_up', payload: { role: job.role, level: progress.roleLevel.after } })
-  }
-  const state = outcomeState(effectiveStatus)
-  const usage = usageSummary(ctx, ctx.startedAt)
-  return finish(ctx, {
-    state, exit: exitCodeForStatus(effectiveStatus),
-    result: { contract, skillFindings, provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}), ...(usage ? { usage } : {}) }, deliverable,
+  return fail(ctx, EXIT.contractInvalid, 'role_invalid', message, null, {
+    expectedRole: String(expectedRole || 'unbekannt'), actualRole: String(actualRole || 'unbekannt'),
+    anomaly: { type: 'role_violation', severity: 'high', cause: 'role_invalid' },
+    errors: [{ code: 'role_invalid', field: 'role', message }], ...extra,
   })
 }
 export async function runTurn({ job, settings = {}, store, eventLog, workspace, skillEngine, llm, rolesDir, now = Date.now, history = [], evolution = null, keyPool = null, effort = null } = {}) {
@@ -224,10 +140,16 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   } catch (error) {
     return fail(ctx, EXIT.unknownRole, 'unknown_role', error?.message || 'Rolle unbekannt')
   }
-  const selected = skillEngine.select(
-    { role: job.role, text: job.goal, stage: job.stage || (job.role === 'orchestrator' ? 'plan' : 'implement') },
-    evolution ? { learned: evolution.learnedSkills() } : undefined,
-  )
+  let selected
+  try {
+    selected = skillEngine.select(
+      { role: job.role, text: job.goal, stage: job.stage || (job.role === 'orchestrator' ? 'plan' : 'implement') },
+      evolution ? { learned: evolution.learnedSkills() } : undefined,
+    )
+  } catch (error) {
+    if (error?.code === 'role_invalid') return rejectRole(ctx, { expectedRole: job.role, actualRole: job.role, message: error?.message || 'Rolle nicht in der Whitelist.' })
+    return fail(ctx, exitFor(error), error?.code || 'runtime_error', error?.message || String(error))
+  }
   for (const skill of selected) {
     eventLog.append({ type: 'skill.activated', payload: { skillId: skill.id, role: job.role } })
   }
@@ -260,35 +182,48 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
   const routes = plan.routes
   const attempts = []
   ctx.attempts = attempts
+  const guard = selectedGuardInfo(selected)
   let contract = null
-  let pending = routes.slice()
   try {
-    while (!contract && pending.length > 0) {
-      const content = await runWithRoutes({
-        llm, routes: pending, tools, messages, maxSteps: effort?.maxSteps ?? settings.maxSteps ?? 6,
-        timeoutMs: effort?.timeoutMs ?? settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx, keyPool,
-      })
-      contract = extractContract(content)
-      if (contract) break
-      // Eine Antwort ohne Vertrag ist ein Anbieterfehler des Modells: dieselbe
-      // Anfrage geht an die naechste Pool-Route, statt den Job zu beenden.
+    const content = await runWithRoutes({
+      llm, routes, tools, messages, maxSteps: effort?.maxSteps ?? settings.maxSteps ?? 6,
+      timeoutMs: effort?.timeoutMs ?? settings.timeoutMs ?? 120000, jobId: job.id, eventLog, ctx, keyPool,
+    })
+    contract = extractContract(content)
+    if (!contract) {
       attempts.push({ keyName: ctx.provider?.keyName ?? null, code: 'contract_invalid', status: null })
-      const used = pending.findIndex((route) => route.provider.id === ctx.provider?.providerId && route.model === ctx.provider?.model)
-      pending = used >= 0 ? pending.slice(used + 1) : []
+      // Kaputtes JSON ist terminal: kein naechster Modell-Call, kein Folgejob.
+      throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
     }
-    if (!contract) throw new RuntimeError('contract_invalid', 'Antwort enthaelt keinen gueltigen Ergebnisvertrag', { exit: EXIT.contractInvalid })
   } catch (error) {
     const code = error instanceof RuntimeError ? error.code : 'runtime_error'
-    return fail(ctx, exitFor(error), code, error?.message || String(error), error?.responseKind || null)
+    const extra = code === 'contract_invalid'
+      ? { anomaly: { type: 'contract_violation', severity: 'high', cause: 'contract_missing_or_invalid_json' }, ...(guard.jsonConstraint ? { jsonConstraint: 'enforced' } : {}) }
+      : {}
+    return fail(ctx, exitFor(error), code, error?.message || String(error), error?.responseKind || null, extra)
   }
   const knownRoles = Array.isArray(settings.knownRoles) ? settings.knownRoles : listRoles(resolvedRoles)
   contract = normalizeContract(contract, { role: job.role, knownRoles })
   if (isReviewRole(job.role)) contract = { ...contract, independence: independenceProofFor({ reviewer: ctx.provider, submissions: plan.independence?.submissions ?? [], pool }) }
+  const roleProblem = contractRoleProblem(contract, { jobRole: job.role, selected })
+  if (roleProblem) {
+    return rejectRole(ctx, {
+      expectedRole: roleProblem.expectedRole, actualRole: roleProblem.actualRole,
+      message: `Rolle nicht in der Whitelist: ${roleProblem.actualRole}`,
+      extra: guard.jsonConstraint ? { jsonConstraint: 'enforced' } : {},
+    })
+  }
   const check = validateContract(contract, { role: job.role, knownRoles, actualProvider: ctx.provider?.providerId, actualModel: ctx.provider?.model })
   if (!check.ok) {
     return finish(ctx, {
       state: 'failed', exit: EXIT.contractInvalid,
-      result: { contract, errors: check.errors, skillFindings: [], provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0, ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}) },
+      result: {
+        contract, errors: check.errors, code: 'contract_invalid', skillFindings: [],
+        anomaly: { type: 'contract_violation', severity: 'high', cause: 'contract_validation_failed' },
+        ...(guard.jsonConstraint ? { jsonConstraint: 'enforced' } : {}),
+        provider: ctx.provider, attempts: ctx.attempts || [], steps: ctx.steps || 0,
+        ...(ctx.promptPlan ? { promptPlan: ctx.promptPlan } : {}), ...(ctx.effort ? { effort: ctx.effort } : {}),
+      },
     })
   }
   return finishWithContract(ctx, { contract, selected, baseline, workspace })

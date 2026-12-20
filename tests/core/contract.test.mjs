@@ -223,9 +223,15 @@ test('core.contract.plan_valid', () => {
       { id: 'a', title: 'A', purpose: 'Zweck', depends_on: [], expected_result: 'fertig', acceptance: 'gruen' },
       { id: 'b', title: 'B', purpose: 'Zweck', depends_on: ['a'], expected_result: 'fertig', acceptance: 'gruen' },
     ],
+    tests: ['Regression: Plan bleibt pruefbar'],
+    verdict: 'pass',
   }
   const result = validateContract(contract)
   ok(result.ok, JSON.stringify(result.errors))
+  contract.plan = { ...contract.plan, tests: [] }
+  ok(codes(validateContract(contract)).includes('plan_tests_missing'))
+  contract.plan = { ...contract.plan, tests: ['x'], verdict: 'vielleicht' }
+  ok(codes(validateContract(contract)).includes('plan_verdict_invalid'))
 })
 
 test('core.contract.change_reasons_valid', () => {

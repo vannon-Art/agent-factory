@@ -318,9 +318,9 @@ test('runtime.evidence.thread_delegates_gate', async () => {
   const orchestration = {
     role: 'orchestrator', status: 'complete', summary: 'Plan und Delegation stehen.',
     evidence: ['Lage: Rollen und Projektstruktur gelesen'],
-    scope: 'Echte Testprotokolle liefern', acceptance: 'Protokoll mit Exit-Code, stdout und stderr',
-    tests: [], changeReasons: {},
+    scope: 'Echte Testprotokolle liefern', acceptance: 'Protokoll mit Exit-Code, stdout und stderr', tests: [], changeReasons: {},
     board: { state: 'done', summary: 'Delegation bereit', openTasks: [], knownIssues: [], checked: ['Lage'], handoff: '' },
+    plan: { steps: [{ id: 'delegate', title: 'Delegation', purpose: 'Tests liefern', depends_on: [], expected_result: 'Protokolle', acceptance: 'Exit 0' }], tests: ['Tests laufen mit Protokoll'], verdict: 'pass' },
     delegation: [{ role: 'editor', goal: 'Liefere echte npm-test-Protokolle fuer tests/cli-test.mjs.' }],
   }
   const h = makeGate({ replies: [

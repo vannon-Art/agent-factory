@@ -29,7 +29,7 @@ export const EVENT_LABELS = Object.freeze({
   'evolution.routine.failed': 'Routine gescheitert',
   'evolution.block.generated': 'Baustein erzeugt',
   'evolution.intent.updated': 'Intent aktualisiert',
-  'evolution.model.changed': 'Routine-Modell geaendert',
+  'evolution.model.changed': 'Routine-Modell geaendert', 'role.rejected': 'Rolle abgelehnt',
 })
 
 function toEvent(raw) {

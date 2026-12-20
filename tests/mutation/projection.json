@@ -1,0 +1,60 @@
+{
+  "mutants": [
+    {
+      "id": "core.projection.unknown_canonical_not_null",
+      "file": "factory/core/projection.mjs",
+      "find": "  if (!mapped) return null",
+      "replace": "  if (!mapped) return 'idle'",
+      "scope": "core/projection.test.mjs"
+    },
+    {
+      "id": "core.projection.review_state_not_mapped",
+      "file": "factory/core/projection.mjs",
+      "find": "  if (key === 'running' && REVIEW_ROLES.has(clean(role).toLowerCase())) return 'review'",
+      "replace": "  if (false) return 'review'",
+      "scope": "core/projection.test.mjs"
+    },
+    {
+      "id": "core.projection.event_state_overrides_job_dropped",
+      "file": "factory/core/projection.mjs",
+      "find": "  const rawOfJob = (id, fallback) => eventStates.get(id) ?? jobById.get(id)?.state ?? fallback",
+      "replace": "  const rawOfJob = (id, fallback) => jobById.get(id)?.state ?? eventStates.get(id) ?? fallback",
+      "scope": "core/projection.test.mjs"
+    },
+    {
+      "id": "core.projection.unknown_state_not_visible",
+      "file": "factory/core/projection.mjs",
+      "find": "    violations.push({ code: 'unknown_node_state', nodeId: clean(node?.id) || `job:${jobId}`, rawState: String(raw) })\n    return 'failed'",
+      "replace": "    return 'idle'",
+      "scope": "core/projection.test.mjs"
+    },
+    {
+      "id": "core.projection.canonical_bypasses_mapping",
+      "file": "factory/core/projection.mjs",
+      "find": "  const isCanonical = (value) => STATE_SET.has(clean(value).toLowerCase())",
+      "replace": "  const isCanonical = () => true",
+      "scope": "core/projection.test.mjs"
+    },
+    {
+      "id": "core.projection.states_count_check_disabled",
+      "file": "factory/core/projection.mjs",
+      "find": "    if ((projection.states?.[state] || 0) !== counts[state]) errors.push(",
+      "replace": "    if (false) errors.push(",
+      "scope": "core/projection.test.mjs"
+    },
+    {
+      "id": "core.projection.header_check_disabled",
+      "file": "factory/core/projection.mjs",
+      "find": "    if (projection.header?.[key] !== value) errors.push(",
+      "replace": "    if (false) errors.push(",
+      "scope": "core/projection.test.mjs"
+    },
+    {
+      "id": "core.projection.percent_denominator_guard_off",
+      "file": "factory/core/projection.mjs",
+      "find": "  if (!Number.isFinite(total) || total <= 0) return `${part} (Nenner fehlt)`",
+      "replace": "  if (false) return `${part} (Nenner fehlt)`",
+      "scope": "core/projection.test.mjs"
+    }
+  ]
+}

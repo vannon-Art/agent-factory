@@ -74,6 +74,10 @@ function editorRepairContract(over = {}) {
     tests: [{ name: 'tests/cli-test.mjs', status: 'passed', evidence: 'read_file Kontrolle' }],
     changeReasons: { 'tests/cli-test.mjs': 'Uebersprungene Reparatur laut Gate-Protokoll.' },
     board: board({ checked: ['tests/cli-test.mjs'], handoff: 'Gate kann erneut pruefen.' }),
+    reproduction: {
+      errorType: 'role_invalid', before: { ok: false, exitCode: 95, status: 'failed', code: 'role_invalid' },
+      after: { ok: true, exitCode: 0 }, passed: true, regressionTest: 'tests/cli-test.mjs',
+    },
     ...over,
   })
 }

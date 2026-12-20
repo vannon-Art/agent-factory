@@ -44,15 +44,20 @@ const passedReview = () => reply(contract({
 const planRepair = () => reply(contract({
   role: 'orchestrator', summary: 'Plan nachgeschaerft.', scope: 'Mission',
   acceptance: 'Alle Stufen gruen und belegt.', tests: [], changeReasons: {},
+  reproduction: {
+    errorType: 'review_blocked', before: { ok: false, status: 'blocked', exitCode: 96 },
+    after: { ok: true, exitCode: 0 }, passed: true, regressionTest: 'tests/regression.test.mjs',
+  },
 }))
 
 function makeEnv({ replies = [] } = {}) {
   const baseDir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-review-repair-'))
   const dir = path.join(baseDir, 'workspace')
   const targetDir = path.join(baseDir, 'target')
-  fs.mkdirSync(dir, { recursive: true })
+  fs.mkdirSync(path.join(dir, 'tests'), { recursive: true })
   fs.mkdirSync(targetDir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'ziel', version: '1.0.0' }))
+  fs.writeFileSync(path.join(dir, 'tests/regression.test.mjs'), 'console.log("review-repair regression gruen")\n')
   const store = createStore({ file: ':memory:' })
   const eventLog = createEventLog()
   const workspace = createWorkspace({ root: dir })

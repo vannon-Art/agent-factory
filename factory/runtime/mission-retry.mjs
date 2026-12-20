@@ -7,7 +7,7 @@ import { MISSION_STAGES } from './missions.mjs'
 export const MISSION_RETRY_LIMIT = 3
 
 function retryReason(outcome, result) {
-  if (outcome?.exit === 95) return 'contract_invalid'
+  // Exit 95 (Vertrag/JSON/Rolle) ist terminal: kein blinder Folge-Call.
   if (outcome?.exit !== 90) return null
   if (result?.code !== 'provider_unavailable') return null
   if (result?.responseKind === 'empty') return 'empty_response'

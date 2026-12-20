@@ -136,8 +136,8 @@
     {
       "id": "core.keys.home_override_ignored",
       "file": "factory/core/keys.mjs",
-      "find": "  if (fs.existsSync(homeKeys)) return homeKeys",
-      "replace": "  if (false && fs.existsSync(homeKeys)) return homeKeys",
+      "find": "  if (fs.existsSync(layout.keysFile)) return layout.keysFile",
+      "replace": "  if (false) return layout.keysFile",
       "scope": "core/keys.test.mjs"
     },
     {

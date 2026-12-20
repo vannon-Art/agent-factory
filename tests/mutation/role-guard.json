@@ -1,0 +1,60 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.role_guard.whitelist_extra_role",
+      "file": "factory/core/roles.mjs",
+      "find": "  'test-agent', 'harden', 'basher', 'preflight', 'runner',",
+      "replace": "  'test-agent', 'harden', 'basher', 'preflight', 'runner', 'student',",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    },
+    {
+      "id": "runtime.role_guard.role_whitelist_problem_disabled",
+      "file": "factory/core/roles.mjs",
+      "find": "  if (!WHITELIST.has(value)) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    },
+    {
+      "id": "runtime.role_guard.prompt_draft_role_guard_off",
+      "file": "factory/evolution/blocks.mjs",
+      "find": "  if (role !== '*' && !isWhitelistedRole(role)) throw fail('role_invalid', `Rolle nicht in der Whitelist: ${role}`)",
+      "replace": "  if (false && role !== '*' && !isWhitelistedRole(role)) throw fail('role_invalid', `Rolle nicht in der Whitelist: ${role}`)",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    },
+    {
+      "id": "runtime.role_guard.phase2_role_error_code_lost",
+      "file": "factory/evolution/routine.mjs",
+      "find": "    throw routineError(error?.code === 'role_invalid' ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')",
+      "replace": "    throw routineError(false ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    },
+    {
+      "id": "runtime.role_guard.skill_guard_validators_dropped",
+      "file": "factory/skills/blocks.mjs",
+      "find": "  const validators = GUARD_SKILL_IDS.has(skillId)\n    ? [{ type: 'one_of', field: 'role', values: [...ROLE_WHITELIST] }]\n    : []",
+      "replace": "  const validators = []",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    },
+    {
+      "id": "runtime.role_guard.contract_role_problem_ignored",
+      "file": "factory/runtime/role-guard.mjs",
+      "find": "  if (!guard.roleWhitelist) return null",
+      "replace": "  if (true || !guard.roleWhitelist) return null",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    },
+    {
+      "id": "runtime.role_guard.role_rejected_event_dropped",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  ctx.eventLog.append({\n    type: 'role.rejected', jobId: ctx.job.id,\n    payload: { jobId: ctx.job.id, expectedRole: String(expectedRole || 'unbekannt'), actualRole: String(actualRole || 'unbekannt'), code: 'role_invalid' },\n  })",
+      "replace": "  // role.rejected entfernt",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    },
+    {
+      "id": "runtime.role_guard.broken_json_constraint_dropped",
+      "file": "factory/runtime/turn.mjs",
+      "find": "      ? { anomaly: { type: 'contract_violation', severity: 'high', cause: 'contract_missing_or_invalid_json' }, ...(guard.jsonConstraint ? { jsonConstraint: 'enforced' } : {}) }",
+      "replace": "      ? { anomaly: { type: 'contract_violation', severity: 'high', cause: 'contract_missing_or_invalid_json' }, ...(guard.jsonConstraint ? {} : {}) }",
+      "scope": "runtime/phase2-wiring.test.mjs"
+    }
+  ]
+}

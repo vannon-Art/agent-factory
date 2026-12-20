@@ -31,8 +31,8 @@ export const required = [
   'runtime.pool.network_error_failover_next_provider',
   'runtime.pool.non_retryable_no_provider_switch',
   'runtime.pool.not_found_fails_over_next_provider',
-  'runtime.pool.contractless_answer_fails_over_next_provider',
-  'runtime.pool.contractless_answers_exhaust_pool',
+  'runtime.pool.contractless_answer_is_terminal',
+  'runtime.pool.contractless_answers_stop_pool',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -327,36 +327,35 @@ test('runtime.pool.network_error_failover_next_provider', async () => {
   }
 })
 
-test('runtime.pool.contractless_answer_fails_over_next_provider', async () => {
+test('runtime.pool.contractless_answer_is_terminal', async () => {
   const prose = { content: 'Ich kann das gerade nicht als Vertrag beantworten.', toolCalls: [] }
   const h = turnHarness({ steps: [prose, editorReply] })
   try {
     const outcome = await h.run()
-    eq(outcome.state, 'complete')
-    eq(h.llm.calls.map((call) => call.model), ['alpha-model', 'beta-model'])
+    eq(outcome.state, 'failed')
+    eq(outcome.exit, 95)
+    eq(h.llm.calls.map((call) => call.model), ['alpha-model'], 'kaputtes JSON ist terminal: kein Provider-Failover')
     const job = h.store.getJob('j1')
-    eq(job.result.provider, { providerId: 'beta', model: 'beta-model', keyName: 'BETA_KEY' })
+    eq(job.result.provider, { providerId: 'alpha', model: 'alpha-model', keyName: 'ALPHA_KEY' })
+    eq(job.result.code, 'contract_invalid')
     eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'contract_invalid', status: null }])
-    eq(h.eventLog.list().filter((event) => event.type === 'provider.resolved').length, 2)
+    eq(h.eventLog.list().filter((event) => event.type === 'provider.resolved').length, 1)
   } finally {
     h.cleanup()
   }
 })
 
-test('runtime.pool.contractless_answers_exhaust_pool', async () => {
+test('runtime.pool.contractless_answers_stop_pool', async () => {
   const prose = () => ({ content: 'Auch der zweite Anbieter liefert nur Prosa.', toolCalls: [] })
   const h = turnHarness({ steps: [prose(), prose()] })
   try {
     const outcome = await h.run()
     eq(outcome.state, 'failed')
     eq(outcome.exit, 95)
-    eq(h.llm.calls.map((call) => call.model), ['alpha-model', 'beta-model'])
+    eq(h.llm.calls.map((call) => call.model), ['alpha-model'], 'kein Pool-Durchlauf nach kaputtem JSON')
     const job = h.store.getJob('j1')
     eq(job.result.code, 'contract_invalid')
-    eq(job.result.attempts, [
-      { keyName: 'ALPHA_KEY', code: 'contract_invalid', status: null },
-      { keyName: 'BETA_KEY', code: 'contract_invalid', status: null },
-    ])
+    eq(job.result.attempts, [{ keyName: 'ALPHA_KEY', code: 'contract_invalid', status: null }])
   } finally {
     h.cleanup()
   }

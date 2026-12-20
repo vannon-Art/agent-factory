@@ -1,7 +1,9 @@
 // Gelernte Skill-Bausteine: getrennt gespeicherte Bausteine werden hier zu
 // normalisierten Skills der EINEN Engine kombiniert. Kein zweiter Ladepfad.
 import { SkillError, normalizeSkill } from './model.mjs'
+import { ROLE_WHITELIST, roleWhitelistProblem } from '../core/roles.mjs'
 
+const GUARD_SKILL_IDS = new Set(['learned-output-guard', 'hub-repair-delegation', 'learned-output-contract'])
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/
 
 function cleanList(value, field, index) {
@@ -45,9 +47,16 @@ function normalizeBlock(raw, index) {
     throw new SkillError(`Skill-Baustein ${index}: Gewicht muss eine ganze Zahl >= 1 sein`, 'skill_block_invalid')
   }
   const id = String(raw.id ?? `${skillId}-${index}`).trim() || `${skillId}-${index}`
+  const roles = cleanList(raw.roles, 'roles', index)
+  for (const role of roles) {
+    const problem = roleWhitelistProblem(role)
+    if (problem) throw new SkillError(`Skill-Baustein ${index}: ${problem.message}`, 'role_invalid')
+  }
+  const validators = GUARD_SKILL_IDS.has(skillId)
+    ? [{ type: 'one_of', field: 'role', values: [...ROLE_WHITELIST] }]
+    : []
   return {
-    id, skillId, title, body, weight,
-    roles: cleanList(raw.roles, 'roles', index),
+    id, skillId, title, body, weight, roles, validators,
     stages: cleanList(raw.stages, 'stages', index),
   }
 }
@@ -78,7 +87,7 @@ export function composeLearnedSkills(skillBlocks = []) {
       source: 'learned',
       guidance: ordered.map((block) => `### ${block.title}\n${block.body}`).join('\n\n'),
       triggers: { roles, keywords: [], stages },
-      validators: [],
+      validators: ordered.flatMap((block) => block.validators || []),
       steps: [],
     }))
   }

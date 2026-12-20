@@ -138,6 +138,18 @@ function hasCycle(steps) {
   return seen !== steps.length
 }
 
+function checkPlanTests(tests, errors) {
+  if (!Array.isArray(tests) || tests.length === 0) {
+    push(errors, 'plan_tests_missing', 'plan.tests', 'plan.tests braucht mindestens einen Testfall')
+    return
+  }
+  tests.forEach((entry, index) => {
+    const validText = isText(entry)
+    const validObject = isObject(entry) && ['name', 'description', 'expect', 'expected'].some((key) => isText(entry[key]))
+    if (!validText && !validObject) push(errors, 'plan_tests_invalid', `plan.tests[${index}]`, 'Testfall braucht Text oder name/description/expect')
+  })
+}
+
 function checkPlan(plan, errors) {
   if (!isObject(plan)) {
     push(errors, 'plan_invalid', 'plan', 'plan muss ein Objekt mit steps[] sein')
@@ -146,6 +158,10 @@ function checkPlan(plan, errors) {
   if (!Array.isArray(plan.steps)) {
     push(errors, 'plan_invalid', 'plan.steps', 'plan.steps muss ein Array sein')
     return
+  }
+  checkPlanTests(plan.tests, errors)
+  if (!verdicts.has(plan.verdict)) {
+    push(errors, 'plan_verdict_invalid', 'plan.verdict', `plan.verdict ungueltig: ${JSON.stringify(plan.verdict)}`)
   }
   const ids = new Set()
   let validSteps = true
@@ -219,5 +235,10 @@ export function validateContract(contract, options = {}) {
   checkChangeReasons(contract, errors)
   if (contract.plan !== undefined) checkPlan(contract.plan, errors)
   checkDelegation(contract, options, errors)
+  const delegates = Array.isArray(contract.delegation) && contract.delegation.length > 0
+  const success = contract.status === 'complete' || contract.status === 'complete_with_warnings'
+  if (contract.role === 'orchestrator' && delegates && success && contract.plan === undefined) {
+    push(errors, 'plan_required_for_delegation', 'plan', 'Orchestrator-Delegation braucht plan mit tests und verdict')
+  }
   return { ok: errors.length === 0, errors }
 }

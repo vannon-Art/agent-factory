@@ -12,6 +12,7 @@ import { handleHub } from './hub.mjs'
 import { handleEffort } from './effort.mjs'
 import { handleContracts } from './contracts.mjs'
 import { buildGraph } from '../core/graph.mjs'
+import { projectGraph } from '../core/projection.mjs'
 
 export function createRoutes({ runtime, autoTick = true, now = Date.now, openFolder, github, guard } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
@@ -27,12 +28,10 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
     const jobs = ctx.store.listJobs()
     const rawThreads = typeof ctx.store.listThreads === 'function' ? ctx.store.listThreads() : []
     const threads = threadsView(rawThreads, (threadId) => ctx.store.listMessages(threadId))
-    return buildGraph({
-      jobs,
-      missions: ctx.store.listMissions(),
-      threads,
-      deliverables: deliverablesOf(jobs),
-    })
+    const events = ctx.eventLog.list({ after: 0 })
+    return projectGraph(buildGraph({
+      jobs, missions: ctx.store.listMissions(), threads, deliverables: deliverablesOf(jobs),
+    }), { jobs, events })
   }
 
   function scheduleTick() {
@@ -149,13 +148,14 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
       const rawThreads = typeof ctx.store.listThreads === 'function' ? ctx.store.listThreads() : []
       const threads = threadsView(rawThreads, (threadId) => ctx.store.listMessages(threadId))
       const rawMissions = ctx.store.listMissions()
+      const projected = graphFor(ctx)
       const body = {
         lastSeq: ctx.eventLog.lastSeq(),
         jobs,
         missions: tag(missionsView(rawMissions, rawJobs), ctx.id),
         threads: tag(threads, ctx.id),
         deliverables: deliverablesOf(jobs),
-        graph: buildGraph({ jobs: rawJobs, missions: rawMissions, threads, deliverables: deliverablesOf(rawJobs) }),
+        graph: projected, projection: projected.projection,
         progression: ctx.store.listSkillProgress(),
         effort: typeof runtime.effortConfig === 'function' ? runtime.effortConfig({ workspace: ctx.id }) : null,
         apply: { ready: Boolean(runtime.applyStatus?.({ workspace: ctx.id })?.ready) },
@@ -169,7 +169,8 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
       if (parts.length !== 2) throw new HttpError(404, 'nicht gefunden', 'not_found')
       requireMethod(req, ['GET'])
       const ctx = ctxFor(workspaceParam(url))
-      sendJson(res, 200, { graph: graphFor(ctx) })
+      const graph = graphFor(ctx)
+      sendJson(res, 200, { graph, projection: graph.projection })
       return
     }
     if (resource === 'jobs' && parts.length >= 2 && parts.length <= 4) {

@@ -50,6 +50,7 @@ const orchestrationContract = (over = {}) => contract({
   tests: [],
   changeReasons: {},
   board: board({ summary: 'Delegation vorbereitet', checked: ['Lage'] }),
+  plan: { steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }], tests: ['Delegation startet Kinder'], verdict: 'pass' },
   ...over,
 })
 

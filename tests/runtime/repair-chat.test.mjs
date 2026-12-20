@@ -59,6 +59,10 @@ function editorRepair() {
     tests: [{ name: 'tests/cli-test.mjs', status: 'passed', evidence: 'read_file Kontrolle' }],
     changeReasons: { 'tests/cli-test.mjs': 'Reparatur laut Gate-Protokoll.' },
     board: board({ checked: ['tests/cli-test.mjs'], handoff: 'Gate kann erneut pruefen.' }),
+    reproduction: {
+      errorType: 'role_invalid', before: { ok: false, exitCode: 95, status: 'failed', code: 'role_invalid' },
+      after: { ok: true, exitCode: 0 }, passed: true, regressionTest: 'tests/cli-test.mjs',
+    },
   })
 }
 
@@ -70,6 +74,7 @@ function orchestration() {
     scope: 'Testabnahme mit Reparaturpfad', acceptance: 'Tests gruen mit echtem Protokoll',
     tests: [], changeReasons: {},
     board: board({ checked: ['Lage'] }),
+    plan: { steps: [{ id: 'gate', title: 'Gate', purpose: 'Tests pruefen', depends_on: [], expected_result: 'Protokoll', acceptance: 'Exit 0' }], tests: ['Gate laeuft mit Protokoll'], verdict: 'pass' },
     delegation: [{ role: 'gate', goal: 'Fuehre tests/cli-test.mjs mit run_check aus.' }],
   }
 }
@@ -171,26 +176,23 @@ test('runtime.repair.chat_repair_continuation', async () => {
     { content: 'Ich habe die Datei angesehen, aber keinen Vertrag geliefert.' },
     toolCall('write_file', { path: 'tests/cli-test.mjs', content: PASSING_TEST }, 'c2'),
     reply(editorRepair()),
-    toolCall('run_check', { path: 'tests/cli-test.mjs' }, 'c3'),
-    reply(gatePassed()),
   ] })
   try {
     const thread = h.runtime.createThread({ role: 'orchestrator', title: 'Testbelege' })
     const result = await h.runtime.postMessage({ threadId: thread.id, text: 'Liefere die Testprotokolle.' })
     eq(result.job.state, 'complete')
     const children = result.delegatedJobs
-    eq(children.map((job) => job.role), ['gate', 'editor', 'editor', 'gate'])
-    eq(children.map((job) => job.state), ['blocked', 'failed', 'complete', 'complete'])
-    eq(children[1].goal, children[2].goal, 'Fortsetzung wiederholt denselben Reparaturauftrag')
-    includes(children[2].goal, REPAIR_MARKER)
-    includes(children[3].goal, RECHECK_MARKER)
-    eq(children[3].result.testProtocols[0].ok, true)
-    const retryEvent = h.eventLog.list().find((event) => event.type === 'job.assigned' && event.jobId === children[2].id)
-    eq(retryEvent.payload.retry, true)
-    eq(retryEvent.payload.replacesJobId, children[1].id)
+    eq(children.map((job) => job.role), ['gate', 'editor'], 'kaputtes JSON ist terminal: kein Folgejob')
+    eq(children.map((job) => job.state), ['blocked', 'failed'])
+    includes(children[1].goal, REPAIR_MARKER)
+    eq(children[1].exit, 95)
+    eq(children[1].result.code, 'contract_invalid')
+    eq(children[1].result.anomaly.type, 'contract_violation')
+    eq(h.store.listJobs().length, 3)
+    eq(h.store.listJobs().filter((job) => job.goal.includes(REPAIR_MARKER)).length, 1, 'kein zweiter Editor-Reparaturjob')
     const messages = h.store.listMessages(thread.id)
-    eq(messages.map((entry) => entry.role), ['user', 'orchestrator', 'gate', 'editor', 'editor', 'gate'])
-    eq(h.llm.calls.length, 8)
-    eq(fs.readFileSync(path.join(h.dir, 'tests/cli-test.mjs'), 'utf8'), PASSING_TEST)
+    eq(messages.map((entry) => entry.role), ['user', 'orchestrator', 'gate', 'editor'])
+    eq(h.llm.calls.length, 4, 'kein Modell-Call nach dem kaputten JSON')
+    eq(fs.readFileSync(path.join(h.dir, 'tests/cli-test.mjs'), 'utf8'), FAILING_TEST)
   } finally { h.cleanup() }
 })

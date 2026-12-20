@@ -51,6 +51,7 @@ test('runtime.chat.prior_from_thread_messages', async () => {
       evidence: ['Lage gelesen'],
       scope: 'Umbau', acceptance: 'Gebaut und geprueft',
       tests: [], changeReasons: {},
+      plan: { steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }], tests: ['Delegation startet Kinder'], verdict: 'pass' },
       ...over,
     })),
   })

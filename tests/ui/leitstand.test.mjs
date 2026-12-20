@@ -207,6 +207,6 @@ test('ui.leitstand.labels_cover_catalog', () => {
   for (const type of EVENT_TYPES) {
     ok(typeof EVENT_LABELS[type] === 'string' && EVENT_LABELS[type].trim(), `Label fehlt fuer ${type}`)
   }
-  eq(EVENT_TYPES.length, 23)
+  eq(EVENT_TYPES.length, 24)
   eq(Object.keys(EVENT_LABELS).length, EVENT_TYPES.length, 'keine toten Labels')
 })

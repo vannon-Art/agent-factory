@@ -1,0 +1,67 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.start_proof.runnable_any_file_accepted",
+      "file": "factory/runtime/start-proof.mjs",
+      "find": "    return RUNNABLE_PATTERNS.some((pattern) => pattern.test(file))",
+      "replace": "    return true",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.started_unchecked",
+      "file": "factory/runtime/start-proof.mjs",
+      "find": "  if (proof.started !== true) push(errors, 'start_not_executed', 'started', 'Programm wurde nicht gestartet.')",
+      "replace": "  if (false) push(errors, 'start_not_executed', 'started', 'Programm wurde nicht gestartet.')",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.console_errors_present_unchecked",
+      "file": "factory/runtime/start-proof.mjs",
+      "find": "  else if (consoleErrors.length > 0) push(errors, 'console_errors_present', 'consoleErrors', 'Konsole enthaelt Fehler.')",
+      "replace": "  else if (false) push(errors, 'console_errors_present', 'consoleErrors', 'Konsole enthaelt Fehler.')",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.visual_proof_check_disabled",
+      "file": "factory/runtime/start-proof.mjs",
+      "find": "  if (!visual || !/\\.(?:png|jpe?g|webp|gif|webm|mp4|mov)$/i.test(visual)) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.motion_unchecked",
+      "file": "factory/runtime/start-proof.mjs",
+      "find": "  if (!isObject(motion) || motion.observed !== true || !text(motion.detail)) {",
+      "replace": "  if (false) {",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.file_check_accepted_as_run",
+      "file": "factory/runtime/start-proof.mjs",
+      "find": "  if (method === 'read_file' || method === 'node --check' || method === 'node_check' || method === 'syntax') {",
+      "replace": "  if (false) {",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.runnable_detection_skipped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "  const runnable = files.length > 0 && isRunnableProgram(files)",
+      "replace": "  const runnable = false",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.downgrade_partial_dropped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "      if (completeish(effectiveStatus)) effectiveStatus = 'partial'",
+      "replace": "      if (false) effectiveStatus = 'partial'",
+      "scope": "runtime/start-proof.test.mjs"
+    },
+    {
+      "id": "runtime.start_proof.verification_field_dropped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "      if (runnable) deliverable = { ...deliverable, verification: startProof.status }",
+      "replace": "      if (false) deliverable = { ...deliverable, verification: startProof.status }",
+      "scope": "runtime/start-proof.test.mjs"
+    }
+  ]
+}

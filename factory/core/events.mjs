@@ -12,6 +12,7 @@ const SPECS = Object.freeze({
   'job.completed': { job: true, fields: ['state'] },
   'job.failed': { job: true, fields: ['state'] },
   'job.tick': { job: true, fields: ['seq'] },
+  'role.rejected': { job: true, fields: ['jobId', 'expectedRole', 'actualRole', 'code'] },
   'skill.learned': { job: false, fields: ['skillId', 'role'] },
   'skill.upgraded': { job: false, fields: ['skillId', 'role'] },
   'skill.activated': { job: false, fields: ['skillId', 'role'] },

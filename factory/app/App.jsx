@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, listMissions, listThreads, needsSnapshotRefresh, seedEvents } from './client/store.mjs'
-import { kpiCounts } from './client/leitstand.mjs'; import { latestThroughput } from './client/throughput.mjs'; import { buildLage } from './client/lage.mjs'
+import { projectGraph } from '../core/projection.mjs'; import { latestThroughput } from './client/throughput.mjs'; import { buildLage } from './client/lage.mjs'
 import { createApiClient } from './client/api.mjs'
 import { createSseParser, createRefreshCoalescer } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
@@ -230,7 +230,7 @@ export default function App() {
   })
   const workspaces = workspaceAdmin.workspaces
   const jobs = listJobs(state); const missions = listMissions(state); const threads = listThreads(state)
-  const counts = kpiCounts(jobs, missions, threads)
+  const projected = projectGraph(state.graph || { nodes: [], edges: [] }, { jobs, events: state.events }); const counts = projected.projection.header
   const lage = buildLage({ jobs, missions, threads, workspaceId, workspaceLabel: (workspaces.find((entry) => entry.id === workspaceId) || {}).label || '', connected: state.connected, applyReady: state.applyReady, lastEventAt: Number.isInteger(state.lastEvent?.at) ? state.lastEvent.at : null })
   // Ohne explizite Wahl gilt derselbe erste Thread wie links im Chat.
   const currentThreadId = activeThreadId || (splitThreads(threads).active[0]?.id || '')
@@ -244,7 +244,7 @@ export default function App() {
         workspaces={workspaces} workspaceId={workspaceId} onWorkspaceChange={handleWorkspaceChange}
         chatCollapsed={chatCollapsed} onToggleChat={toggleChat} throughput={latestThroughput(jobs)}
         busy={importBusy} />
-      <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
+      <NoticeBar notice={notice || workspaceAdmin.error || (projected.projection.invariant.ok ? '' : `Zaehlfehler: ${projected.projection.invariant.errors.join('; ')}`)} onRetry={refreshSnapshot} />
       <LageBar lage={lage} onOpenTab={selectTab} onOpenRole={(role) => selectRole(role)} />
       <div className="leitstand-grid">
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
@@ -268,7 +268,7 @@ export default function App() {
               onSelectThread={selectThread} onCreateThread={handleCreateThread} onSendMessage={handleSendMessage}
               busy={chatBusy} feedback={chatFeedback} showWork={showWork} />
           </aside>
-          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={state.graph} activeThreadId={currentThreadId} showWork={showWork} sound={sound}
+          <StageColumn jobs={jobs} threads={threads} missions={missions} graph={projected} activeThreadId={currentThreadId} showWork={showWork} sound={sound}
             lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} workspaceId={workspaceId}
             figures={state.figures} selectedRole={selectedRole} selectedJobId={selectedJobId} retryHistory={state.retryHistory}
             onSelectRole={selectRole} onCloseRole={() => { setSelectedRole(''); setSelectedJobId('') }}>

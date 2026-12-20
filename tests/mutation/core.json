@@ -150,7 +150,7 @@
     {
       "id": "m0.contract.output_catalog_legacy_ref_reintroduced",
       "file": "factory/contracts/output.json",
-      "find": "\"note\": \"Pflichtnachweis der Fremdpruefung.",
+      "find": "\"note\": \"Pflichtnachweis der Fremdpruefung (D4):",
       "replace": "\"note\": \"Pflichtnachweis der Fremdpruefung (factory/lib/review-independence.mjs).",
       "scope": "core"
     },
@@ -184,7 +184,7 @@
     },
     {
       "id": "runtime.turn.change_reason_exit_dropped",
-      "file": "factory/runtime/turn.mjs",
+      "file": "factory/runtime/turn-finish.mjs",
       "find": "        state: 'failed', exit: reasonsMissing ? EXIT.contractInvalid : EXIT.runtimeError,",
       "replace": "        state: 'failed', exit: EXIT.runtimeError,",
       "scope": "runtime/contract-compact.test.mjs"

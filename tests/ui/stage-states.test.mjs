@@ -44,10 +44,12 @@ test('ui.stage.states_chips_and_filter', () => {
   ok(chips.every((c) => c.count > 0), 'nur vorhandene Zustaende in der Liste')
   eq(chips.find((c) => c.id === 'active').count, 1)
 
-  // Mit mehreren Jobs pro Rolle zeigt latest den letzten (blocked->failed, complete->done)
+  // Mit mehreren Jobs pro Rolle zeigt latest den letzten (blocked, failed, complete->done)
   const allCounts = stageStateCounts(graph, jobs)
-  eq(allCounts.get('failed'), 2)  // blocked+failed
-  eq(allCounts.get('done'), 1)    // complete
+  eq(allCounts.get('blocked'), 1) // editor blocked
+  eq(allCounts.get('failed'), 1)  // hardener failed
+  eq(allCounts.get('done'), 1)    // crosscheck complete
+  eq(allCounts.size, 3)
 
   // Visual States korrekt ermittelt
   eq(roleVisualState(liveJobs, 'editor'), 'active')

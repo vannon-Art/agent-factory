@@ -38,8 +38,8 @@
     {
       "id": "runtime.repair.chain_generation_reset",
       "file": "factory/runtime/repair-plan.mjs",
-      "find": "      id: newJobId(), role: 'editor',\n      goal: repairGoalText({ gateJob: stored, failures: decision.failures, round: decision.round, limit: decision.limit }),\n      replacesJobId: stored.id, generation: nextGeneration, now: now(),",
-      "replace": "      id: newJobId(), role: 'editor',\n      goal: repairGoalText({ gateJob: stored, failures: decision.failures, round: decision.round, limit: decision.limit }),\n      replacesJobId: stored.id, generation: 1, now: now(),",
+      "find": "        replacesJobId: stored.id, generation: nextGeneration, intro: 'Die Gate-Pruefung ist an echten Testprotokollen gescheitert.',",
+      "replace": "        replacesJobId: stored.id, generation: 1, intro: 'Die Gate-Pruefung ist an echten Testprotokollen gescheitert.',",
       "scope": "runtime/repair-loop.test.mjs"
     },
     {
@@ -85,13 +85,6 @@
       "scope": "runtime/repair-loop.test.mjs"
     },
     {
-      "id": "runtime.repair.pool_failover_off",
-      "file": "factory/runtime/turn.mjs",
-      "find": "      pending = used >= 0 ? pending.slice(used + 1) : []",
-      "replace": "      pending = []",
-      "scope": "runtime/provider-pool.test.mjs"
-    },
-    {
       "id": "runtime.repair.review_repair_off",
       "file": "factory/runtime/repair-plan.mjs",
       "find": "    const block = reviewBlockOf(job)",
@@ -106,10 +99,10 @@
       "scope": "runtime/repair-review.test.mjs"
     },
     {
-      "id": "runtime.repair.chat_continuation_off",
-      "file": "factory/runtime/chat-service.mjs",
-      "find": "        const nextJob = repair.job || (repair.handled ? null : nextRepairStep({ ctx, job: finishedChild, newJobId: nextJobId, now: clock }))",
-      "replace": "        const nextJob = repair.job || null",
+      "id": "runtime.repair.chat_terminal_json_continues",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "  if (stored.exit === 95 || ['contract_invalid', 'role_invalid', 'delegation_invalid'].includes(clean(stored.result?.code))) return null",
+      "replace": "  if (false && (stored.exit === 95 || ['contract_invalid', 'role_invalid', 'delegation_invalid'].includes(clean(stored.result?.code)))) return null",
       "scope": "runtime/repair-chat.test.mjs"
     }
   ]

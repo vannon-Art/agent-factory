@@ -3,6 +3,7 @@
 // dessen Aenderung prueft das Gate dieselben Ziele erneut. Die Runden sind
 // begrenzt und laufen als Kette (replacesJobId), damit der Loop-Guard greift.
 import { chainJobs, detectRepeatedFailure } from './loop-guard.mjs'
+import { delegateBlocker, delegateBlockerToEditor, gateBlockerFor, reviewBlockerFor } from './blocker-delegation.mjs'
 
 export const REPAIR_LIMIT = 2
 export const REPAIR_MARKER = '[gate-reparatur]'
@@ -133,6 +134,7 @@ export function nextRepairStep({ ctx, job, now = Date.now, newJobId, maxGenerati
   if (!marked) return null
   const state = clean(stored.state)
   if (!['failed', 'partial'].includes(state)) return null
+  if (stored.exit === 95 || ['contract_invalid', 'role_invalid', 'delegation_invalid'].includes(clean(stored.result?.code))) return null
   const generation = generationOf(stored)
   if (generation >= maxGenerations) return null
   const jobs = store.listJobs()
@@ -189,6 +191,16 @@ function markLoopGuard({ store, job, marker, now }) {
   })
 }
 
+function rejectDelegation({ ctx, job, error, now }) {
+  if (error?.code !== 'delegation_invalid') throw error
+  const base = job.result && typeof job.result === 'object' ? job.result : {}
+  const marker = { code: error.code, errors: error.errors || [], message: error.message || 'Delegation abgelehnt.' }
+  ctx.store.finishJob(job.id, {
+    state: job.state, exit: job.exit, result: { ...base, delegationRejected: marker }, deliverable: job.deliverable, now: now(),
+  })
+  return { handled: true, stopped: true, rejected: true, errors: marker.errors }
+}
+
 // Fuehrt die Entscheidung aus: Editor-Reparatur, Gate-Nachpruefung oder
 // ehrlicher Stopp. Liefert { handled }, damit die normale Fortsetzung nicht
 // dieselbe Gate-Pruefung blind wiederholt.
@@ -200,11 +212,14 @@ export function applyRepair({ ctx, job, now = Date.now, newJobId } = {}) {
   const decision = repairDecision({ job: stored, result: stored.result, jobs: store.listJobs() }) || { action: 'none' }
   const nextGeneration = generationOf(stored) + 1
   if (decision.action === 'repair') {
-    const created = store.createJob({
-      id: newJobId(), role: 'editor',
-      goal: repairGoalText({ gateJob: stored, failures: decision.failures, round: decision.round, limit: decision.limit }),
-      replacesJobId: stored.id, generation: nextGeneration, now: now(),
-    })
+    const blocker = gateBlockerFor({ job: stored, failures: decision.failures })
+    let created
+    try {
+      created = delegateBlockerToEditor({
+        ctx, blocker, newJobId, now, marker: REPAIR_MARKER, round: decision.round, limit: decision.limit,
+        replacesJobId: stored.id, generation: nextGeneration, intro: 'Die Gate-Pruefung ist an echten Testprotokollen gescheitert.',
+      })
+    } catch (error) { return rejectDelegation({ ctx, job: stored, error, now }) }
     ctx.eventLog.append({
       type: 'job.assigned', jobId: created.id,
       payload: { state: 'queued', repair: true, round: decision.round, maxRounds: decision.limit, replacesJobId: stored.id },
@@ -224,11 +239,13 @@ export function applyRepair({ ctx, job, now = Date.now, newJobId } = {}) {
     return { handled: true, stopped: false, job: created }
   }
   if (decision.action === 'review-repair') {
-    const created = store.createJob({
-      id: newJobId(), role: decision.role,
-      goal: reviewRepairGoalText({ reviewJob: stored, block: decision.block, round: decision.round, limit: decision.limit }),
-      replacesJobId: stored.id, generation: nextGeneration, now: now(),
-    })
+    const blocker = reviewBlockerFor({ job: stored, block: decision.block })
+    let created
+    try {
+      created = decision.role === 'editor'
+        ? delegateBlockerToEditor({ ctx, blocker, newJobId, now, marker: REVIEW_REPAIR_MARKER, round: decision.round, limit: decision.limit, replacesJobId: stored.id, generation: nextGeneration, intro: `Die Pruefung (${clean(stored.role) || 'review'}) hat den Stand blockiert.` })
+        : delegateBlocker({ ctx, targetRole: decision.role, blocker, newJobId, now, marker: REVIEW_REPAIR_MARKER, round: decision.round, limit: decision.limit, replacesJobId: stored.id, generation: nextGeneration, intro: `Die Pruefung (${clean(stored.role) || 'review'}) hat den Stand blockiert.` })
+    } catch (error) { return rejectDelegation({ ctx, job: stored, error, now }) }
     ctx.eventLog.append({
       type: 'job.assigned', jobId: created.id,
       payload: { state: 'queued', repair: true, round: decision.round, maxRounds: decision.limit, replacesJobId: stored.id },

@@ -22,6 +22,10 @@ const orchestrator = (over = {}) => ({
   board: {
     state: 'done', summary: 'Delegation vorbereitet', openTasks: [], knownIssues: [], checked: ['Lage'], handoff: '',
   },
+  plan: {
+    steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }],
+    tests: ['Delegation startet Kinder'], verdict: 'pass',
+  },
   ...over,
 })
 

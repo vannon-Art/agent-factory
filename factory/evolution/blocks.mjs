@@ -1,5 +1,7 @@
 // Normalizer fuer Routine-Entwuerfe: Prompt-Bausteine, Skill-Bausteine und
-// Intents werden getrennt validiert; Fehler tragen einen klaren Code.
+// Intents werden getrennt validiert; Fehler tragen einen klaren Code. Rollen
+// muessen in der einen Whitelist stehen, sonst wird Phase 2 typisiert abgelehnt.
+import { isWhitelistedRole } from '../core/roles.mjs'
 const KEBAB = /^[a-z0-9][a-z0-9-]*$/
 const ROLE = /^(?:\*|[a-z0-9][a-z0-9-]*)$/
 export const MAX_TITLE_CHARS = 120
@@ -52,6 +54,7 @@ export function normalizePromptBlockDraft(draft) {
   const title = clampText(draft.title, MAX_TITLE_CHARS)
   const body = clampText(draft.body, MAX_BODY_CHARS)
   if (!ROLE.test(role)) throw fail(code, 'role ist ungueltig')
+  if (role !== '*' && !isWhitelistedRole(role)) throw fail('role_invalid', `Rolle nicht in der Whitelist: ${role}`)
   if (!KEBAB.test(part)) throw fail(code, 'part ist ungueltig')
   if (!title) throw fail(code, 'title fehlt')
   if (!body) throw fail(code, 'body fehlt')
@@ -67,9 +70,11 @@ export function normalizeSkillBlockDraft(draft) {
   if (!KEBAB.test(skillId)) throw fail(code, 'skillId ist ungueltig')
   if (!title) throw fail(code, 'title fehlt')
   if (!body) throw fail(code, 'body fehlt')
+  const roles = listOf(draft.roles, 'roles', code)
+  const invalid = roles.find((role) => !isWhitelistedRole(role))
+  if (invalid) throw fail('role_invalid', `Rolle nicht in der Whitelist: ${invalid}`)
   return {
-    skillId, title, body,
-    roles: listOf(draft.roles, 'roles', code),
+    skillId, title, body, roles,
     stages: listOf(draft.stages, 'stages', code),
     weight: weightOf(draft.weight, code),
   }
@@ -86,9 +91,11 @@ export function normalizeIntentDraft(draft) {
   if (typeof rationaleRaw !== 'string') throw fail(code, 'rationale ist ungueltig')
   const rationale = clampText(rationaleRaw, MAX_RATIONALE_CHARS)
   const field = (value) => text(value).toLowerCase()
+  const role = field(draft.role)
+  if (role && !isWhitelistedRole(role)) throw fail('role_invalid', `Rolle nicht in der Whitelist: ${role}`)
   return {
     id, title,
-    role: field(draft.role),
+    role,
     stage: field(draft.stage),
     skillId: field(draft.skillId),
     part: field(draft.part),

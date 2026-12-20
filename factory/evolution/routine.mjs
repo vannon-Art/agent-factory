@@ -143,7 +143,7 @@ export function parsePhase2(text, { skillEngine } = {}) {
     }))
     intents = rawIntents.map((draft) => normalizeIntentDraft(draft))
   } catch (error) {
-    throw routineError('routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')
+    throw routineError(error?.code === 'role_invalid' ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')
   }
   const libraryIds = new Set((skillEngine?.list?.() || []).map((skill) => skill.id))
   for (const block of skillBlocks) {

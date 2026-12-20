@@ -44,7 +44,8 @@ test('core.events.catalog_real_only', () => {
   ok(EVENT_TYPES.includes('evolution.block.generated'))
   ok(EVENT_TYPES.includes('evolution.intent.updated'))
   ok(EVENT_TYPES.includes('evolution.model.changed'))
-  eq(EVENT_TYPES.length, 23)
+  ok(EVENT_TYPES.includes('role.rejected'))
+  eq(EVENT_TYPES.length, 24)
   notOk(EVENT_TYPES.includes('relation.confirmed'))
   notOk(EVENT_TYPES.includes('ambient.decor'))
   notOk(EVENT_TYPES.includes('release.gate'))
@@ -58,6 +59,7 @@ test('core.events.job_valid', () => {
   const result = validateEvent(envelope('job.assigned', { state: 'queued' }))
   ok(result.ok, JSON.stringify(result.errors))
   eq(requiredPayloadFields('job.assigned').includes('state'), true)
+  ok(validateEvent(envelope('role.rejected', { jobId: 'job-1', expectedRole: 'editor', actualRole: 'student', code: 'role_invalid' })).ok)
 })
 
 test('core.events.unknown_type_rejected', () => {

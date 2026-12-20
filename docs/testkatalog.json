@@ -1,22 +1,22 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 147,
-    "cases": 1268,
-    "required": 1240,
-    "manifests": 62,
-    "mutants": 987,
-    "scopes": 125,
-    "productFiles": 196,
-    "productLines": 25607,
-    "toolFiles": 194,
-    "toolLines": 34580,
+    "testFiles": 152,
+    "cases": 1293,
+    "required": 1265,
+    "manifests": 67,
+    "mutants": 1026,
+    "scopes": 130,
+    "productFiles": 203,
+    "productLines": 26295,
+    "toolFiles": 199,
+    "toolLines": 35327,
     "legacyFiles": 0,
-    "reachable": 132,
+    "reachable": 139,
     "exempt": 64
   },
   "kennzahlen": {
-    "events": 23,
+    "events": 24,
     "tabs": 8,
     "roles": 35,
     "skills": 23,
@@ -831,6 +831,28 @@
       "meta": null
     },
     {
+      "file": "core/projection.test.mjs",
+      "scope": "core/projection.test.mjs",
+      "tier": "fast",
+      "required": [
+        "core.projection.event_log_projection_is_single_source",
+        "core.projection.invariant_holds_per_event",
+        "core.projection.percent_requires_denominator",
+        "core.projection.states_fixed_set",
+        "core.projection.tamper_detected",
+        "core.projection.unknown_state_is_visible_error"
+      ],
+      "cases": [
+        "core.projection.event_log_projection_is_single_source",
+        "core.projection.invariant_holds_per_event",
+        "core.projection.percent_requires_denominator",
+        "core.projection.states_fixed_set",
+        "core.projection.tamper_detected",
+        "core.projection.unknown_state_is_visible_error"
+      ],
+      "meta": null
+    },
+    {
       "file": "core/status.test.mjs",
       "scope": "core/status.test.mjs",
       "tier": "fast",
@@ -1567,6 +1589,26 @@
       "meta": null
     },
     {
+      "file": "runtime/blocker-delegation.test.mjs",
+      "scope": "runtime/blocker-delegation.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.delegation.fields_exact",
+        "runtime.delegation.gate_blocker_has_all_fields",
+        "runtime.delegation.no_editor_job_without_valid_schema",
+        "runtime.delegation.schema_rejects_missing_and_wrong",
+        "runtime.delegation.single_function_builds_typed_goal"
+      ],
+      "cases": [
+        "runtime.delegation.fields_exact",
+        "runtime.delegation.gate_blocker_has_all_fields",
+        "runtime.delegation.no_editor_job_without_valid_schema",
+        "runtime.delegation.schema_rejects_missing_and_wrong",
+        "runtime.delegation.single_function_builds_typed_goal"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/chat-hardening.test.mjs",
       "scope": "runtime/chat-hardening.test.mjs",
       "tier": "hard",
@@ -2135,6 +2177,28 @@
       "meta": null
     },
     {
+      "file": "runtime/phase2-wiring.test.mjs",
+      "scope": "runtime/phase2-wiring.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.phase2.broken_json_rejected_before_followup_no_xp",
+        "runtime.phase2.draft_normalizers_reject_invalid_role",
+        "runtime.phase2.guard_skills_enforce_whitelist_and_json",
+        "runtime.phase2.invalid_role_rejected_before_followup_no_xp",
+        "runtime.phase2.phase2_draft_bad_role_role_invalid",
+        "runtime.phase2.role_whitelist_exact"
+      ],
+      "cases": [
+        "runtime.phase2.broken_json_rejected_before_followup_no_xp",
+        "runtime.phase2.draft_normalizers_reject_invalid_role",
+        "runtime.phase2.guard_skills_enforce_whitelist_and_json",
+        "runtime.phase2.invalid_role_rejected_before_followup_no_xp",
+        "runtime.phase2.phase2_draft_bad_role_role_invalid",
+        "runtime.phase2.role_whitelist_exact"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/provider-models.test.mjs",
       "scope": "runtime/provider-models.test.mjs",
       "tier": "fast",
@@ -2161,8 +2225,8 @@
       "required": [
         "runtime.pool.all_keyed_in_order",
         "runtime.pool.choose_alternates",
-        "runtime.pool.contractless_answer_fails_over_next_provider",
-        "runtime.pool.contractless_answers_exhaust_pool",
+        "runtime.pool.contractless_answer_is_terminal",
+        "runtime.pool.contractless_answers_stop_pool",
         "runtime.pool.env_filter_and_order",
         "runtime.pool.failover_next_provider",
         "runtime.pool.forced_provider_single",
@@ -2179,8 +2243,8 @@
       "cases": [
         "runtime.pool.all_keyed_in_order",
         "runtime.pool.choose_alternates",
-        "runtime.pool.contractless_answer_fails_over_next_provider",
-        "runtime.pool.contractless_answers_exhaust_pool",
+        "runtime.pool.contractless_answer_is_terminal",
+        "runtime.pool.contractless_answers_stop_pool",
         "runtime.pool.env_filter_and_order",
         "runtime.pool.failover_next_provider",
         "runtime.pool.forced_provider_single",
@@ -2323,6 +2387,24 @@
       "meta": null
     },
     {
+      "file": "runtime/reproduction-proof.test.mjs",
+      "scope": "runtime/reproduction-proof.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.reproduction.orchestrator_plan_required_for_delegation",
+        "runtime.reproduction.repair_with_proof_complete",
+        "runtime.reproduction.repair_without_proof_not_complete",
+        "runtime.reproduction.validator_rules"
+      ],
+      "cases": [
+        "runtime.reproduction.orchestrator_plan_required_for_delegation",
+        "runtime.reproduction.repair_with_proof_complete",
+        "runtime.reproduction.repair_without_proof_not_complete",
+        "runtime.reproduction.validator_rules"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/review-independence.test.mjs",
       "scope": "runtime/review-independence.test.mjs",
       "tier": "fast",
@@ -2443,6 +2525,24 @@
         "runtime.service.submit_assigns",
         "runtime.service.submit_rejects_bad",
         "runtime.service.tick_completes_delivers_applies"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/start-proof.test.mjs",
+      "scope": "runtime/start-proof.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.start_proof.missing_proof_is_unverified_not_complete",
+        "runtime.start_proof.real_start_proof_is_verified_complete",
+        "runtime.start_proof.runnable_detection",
+        "runtime.start_proof.validator_rejects_file_or_syntax_checks"
+      ],
+      "cases": [
+        "runtime.start_proof.missing_proof_is_unverified_not_complete",
+        "runtime.start_proof.real_start_proof_is_verified_complete",
+        "runtime.start_proof.runnable_detection",
+        "runtime.start_proof.validator_rejects_file_or_syntax_checks"
       ],
       "meta": null
     },
@@ -4041,6 +4141,16 @@
       ]
     },
     {
+      "manifest": "blocker-delegation.json",
+      "mutants": 6,
+      "scopes": [
+        "runtime/blocker-delegation.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/blocker-delegation.mjs"
+      ]
+    },
+    {
       "manifest": "cli.json",
       "mutants": 8,
       "scopes": [
@@ -4065,7 +4175,7 @@
         "factory/core/events.mjs",
         "factory/core/paths.mjs",
         "factory/core/status.mjs",
-        "factory/runtime/turn.mjs"
+        "factory/runtime/turn-finish.mjs"
       ]
     },
     {
@@ -4400,6 +4510,16 @@
       ]
     },
     {
+      "manifest": "projection.json",
+      "mutants": 8,
+      "scopes": [
+        "core/projection.test.mjs"
+      ],
+      "targets": [
+        "factory/core/projection.mjs"
+      ]
+    },
+    {
       "manifest": "prompt-budget.json",
       "mutants": 3,
       "scopes": [
@@ -4421,10 +4541,9 @@
     },
     {
       "manifest": "repair-loop.json",
-      "mutants": 16,
+      "mutants": 15,
       "scopes": [
         "runtime/delegation-hardening.test.mjs",
-        "runtime/provider-pool.test.mjs",
         "runtime/repair-chat.test.mjs",
         "runtime/repair-loop.test.mjs",
         "runtime/repair-review.test.mjs"
@@ -4433,8 +4552,34 @@
         "factory/runtime/chat-service.mjs",
         "factory/runtime/orchestrator.mjs",
         "factory/runtime/repair-plan.mjs",
-        "factory/runtime/service.mjs",
-        "factory/runtime/turn.mjs"
+        "factory/runtime/service.mjs"
+      ]
+    },
+    {
+      "manifest": "reproduction.json",
+      "mutants": 9,
+      "scopes": [
+        "runtime/reproduction-proof.test.mjs"
+      ],
+      "targets": [
+        "factory/core/contract.mjs",
+        "factory/runtime/reproduction.mjs",
+        "factory/runtime/turn-finish.mjs"
+      ]
+    },
+    {
+      "manifest": "role-guard.json",
+      "mutants": 8,
+      "scopes": [
+        "runtime/phase2-wiring.test.mjs"
+      ],
+      "targets": [
+        "factory/core/roles.mjs",
+        "factory/evolution/blocks.mjs",
+        "factory/evolution/routine.mjs",
+        "factory/runtime/role-guard.mjs",
+        "factory/runtime/turn.mjs",
+        "factory/skills/blocks.mjs"
       ]
     },
     {
@@ -4492,6 +4637,7 @@
         "factory/runtime/store.mjs",
         "factory/runtime/thread-store.mjs",
         "factory/runtime/tools.mjs",
+        "factory/runtime/turn-finish.mjs",
         "factory/runtime/turn.mjs",
         "factory/runtime/workspace.mjs"
       ]
@@ -4515,6 +4661,17 @@
         "factory/skills/progression.mjs",
         "factory/skills/run.mjs",
         "factory/skills/select.mjs"
+      ]
+    },
+    {
+      "manifest": "start-proof.json",
+      "mutants": 9,
+      "scopes": [
+        "runtime/start-proof.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/start-proof.mjs",
+        "factory/runtime/turn-finish.mjs"
       ]
     },
     {
@@ -5861,7 +6018,21 @@
       "owner": ""
     },
     {
+      "file": "factory/core/projection.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/core/review-independence.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/core/roles.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -5988,6 +6159,13 @@
     },
     {
       "file": "factory/runtime/apply-target.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/blocker-delegation.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -6134,6 +6312,20 @@
       "owner": ""
     },
     {
+      "file": "factory/runtime/reproduction.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/role-guard.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/runtime/routing.mjs",
       "reachable": true,
       "exempt": false,
@@ -6169,6 +6361,13 @@
       "owner": ""
     },
     {
+      "file": "factory/runtime/start-proof.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/runtime/store-router.mjs",
       "reachable": true,
       "exempt": false,
@@ -6198,6 +6397,13 @@
     },
     {
       "file": "factory/runtime/tools.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/turn-finish.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

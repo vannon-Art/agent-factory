@@ -28,7 +28,7 @@ import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
 import { applyRepair } from './repair-plan.mjs'
 import { normalizeCheckWhitelist, normalizeScriptAllowlist, resolveEvidenceDir } from './evidence.mjs'
-const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles'); const CONTINUABLE_EXITS = new Set([95, 96])
+const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles'); const CONTINUABLE_EXITS = new Set([96])
 export function createRuntime({
   store,
   eventLog,
@@ -165,7 +165,7 @@ export function createRuntime({
   // Orchestrator-Delegation ausserhalb von Chats: Snapshot sichern, Kinder einreihen; der Tick arbeitet sie ab.
   function enqueueDelegation(job, ctx) {
     const parent = ctx.store.getJob(job.id); const contract = parent?.result?.contract
-    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object' || !delegationAllowed(contract)) return []
+    if (!parent || parent.role !== 'orchestrator' || !contract || typeof contract !== 'object' || !delegationAllowed(contract) || /\[(?:gate|review)-(?:reparatur|nachpruefung)\]/.test(String(parent.goal || ''))) return []
     if (Array.isArray(parent.result?.errors) && parent.result.errors.length) return []
     let snapshot = null
     try { snapshot = saveContractSnapshot({ workspaceRoot: ctx.workspace?.root, job: parent, contract, now: clock() }) } catch { snapshot = null }
