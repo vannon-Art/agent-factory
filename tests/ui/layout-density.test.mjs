@@ -39,4 +39,8 @@ test('ui.layout_density.drawer_lod_and_werkstatt_clamps', () => {
   includes(evoCss, 'text-overflow: ellipsis')
   eq(read('factory/app/evolution.css').includes('.evo-section-head {\n  position: sticky'), true)
   ok(read('factory/app/TopBar.jsx').includes('throughputLabel(throughput)'))
+  const deck = read('factory/app/deck.css')
+  includes(deck, '.figure-card { align-content: start; }')
+  includes(deck, 'grid-template-columns: repeat(auto-fill, minmax(112px, 1fr))')
+  includes(deck, '.loot-grid { grid-auto-rows: 1fr; }')
 })

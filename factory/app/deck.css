@@ -185,3 +185,11 @@
   .mission-step.is-current .mission-step-dot { animation: none; }
   .quest-tile, .rail-cast button { transition: none; }
 }
+
+/* Balance in den Bildflaechen: Figurenkarten richten ihren Inhalt oben aus
+   (kein Leerloch bei wenigen Spuren), Spuren-Chips laufen als ruhiges Raster,
+   und Beute-Karten teilen sich gleiche Zeilenhoehen. */
+.figure-card { align-content: start; }
+.figure-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.loot-grid { grid-auto-rows: 1fr; }
+.loot-card { align-content: start; }
