@@ -16,6 +16,9 @@ Codes ausserhalb des Commit-/Nachrichten-Gates stehen hier mit ihren Fundstellen
 | `E_CATALOG_DRIFT` | Generierte Katalogdatei oder Doku-Marker ist veraltet. | `devtools/catalog/catalog-gate.mjs:133`, `devtools/catalog/catalog-gate.mjs:192` |
 | `E_CATALOG_INVALID` | Katalog-Validierung: Schema, Tier, Scope oder Abdeckung rot. | `devtools/catalog/catalog-gate.mjs:134`, `devtools/catalog/catalog-gate.mjs:151` |
 | `E_CATALOG_USAGE` | Ungueltiger Aufruf des Katalog-Gates. | `devtools/catalog/catalog-gate.mjs:141` |
+| `E_DOKU_REGEL` | Aktive Doku verletzt eine Doku-Regel (Testvorgabe oder ueberholter Befehl). | `devtools/gates/doku-zahlen.mjs:45` |
+| `E_DOKU_USAGE` | Ungueltiger Aufruf des Doku-Zahlen-Gates. | `devtools/gates/doku-zahlen.mjs:114` |
+| `E_DOKU_ZAHL` | Aktive Doku enthaelt eine handgepflegte Bestandszahl statt des erzeugten Markers. | `devtools/gates/doku-zahlen.mjs:39`, `devtools/gates/doku-zahlen.mjs:40`, `devtools/gates/doku-zahlen.mjs:41`, `devtools/gates/doku-zahlen.mjs:42`, `devtools/gates/doku-zahlen.mjs:43`, `devtools/gates/doku-zahlen.mjs:44` |
 | `E_INDEX_DRIFT` | docs/FEHLERINDEX.md ist nicht auf dem Stand des Registers. | `devtools/gates/error-index.mjs:121` |
 | `E_INDEX_UNKNOWN` | Code im Code benutzt, aber im Fehlerregister unbekannt. | `devtools/gates/error-index.mjs:44` |
 | `E_INDEX_UNUSED` | Code im Fehlerregister, aber nirgends im Code benutzt. | `devtools/gates/error-index.mjs:49` |

@@ -179,6 +179,7 @@ test('devtools.catalog.markers_and_drift', () => {
     fs.writeFileSync(path.join(root, 'AGENTS.md'), `# A\n\n${MARKER_START}\nalt\n${MARKER_END}\n`)
     fs.writeFileSync(path.join(root, 'docs', 'TESTGATE.md'), `# T\n\n${MARKER_START}\n${MARKER_END}\n`)
     fs.writeFileSync(path.join(root, 'README.md'), `# R\n\nText.\n\n${MARKER_START}\n${MARKER_END}\n`)
+    fs.writeFileSync(path.join(root, 'docs', 'AUDIT_TESTLINIE.md'), `# Aud\n\n${MARKER_START}\n${MARKER_END}\n`)
     const list = {
       ok: true,
       files: [{ file: 'core/a.test.mjs', ok: true, errors: [], required: ['core.a'], caseIds: ['core.a'], meta: null }],

@@ -5,15 +5,19 @@ export const MARKER_END = '<!-- testkatalog:end -->'
 
 export function renderMarker(catalog) {
   const t = catalog.totals
+  const k = catalog.kennzahlen || {}
+  const v = (value) => (value === null || value === undefined ? '—' : value)
   return [
     MARKER_START,
-    'Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.',
+    'Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.',
     '',
     `- Testdateien: ${t.testFiles} (fast: ${catalog.tests.filter((x) => x.tier === 'fast').length}, hard: ${catalog.tests.filter((x) => x.tier === 'hard').length})`,
     `- Faelle: ${t.cases}, Pflichtfaelle: ${t.required}`,
     `- Mutation: ${t.manifests} Manifeste, ${t.mutants} Mutanten, ${t.scopes} Scopes`,
     `- Produktdateien: ${t.productFiles}, erreichbar: ${t.reachable}, begruendet ausgenommen: ${t.exempt}`,
     `- Umfang: ${t.productFiles} Produktdateien mit ${t.productLines} Zeilen; ${t.toolFiles} Werkzeug-/Testdateien mit ${t.toolLines} Zeilen; ${t.legacyFiles} Legacy-Ausnahmen`,
+    `- Bestand: Event-Typen: ${v(k.events)}; Leitstand-Tabs: ${v(k.tabs)}; Rollen: ${v(k.roles)}; Skill-Dateien: ${v(k.skills)}; Anbieter: ${v(k.providers)}; Missionsstufen: ${v(k.stages)}; Store-Schema: v${v(k.schemaVersion)}; Fehlercodes: ${v(k.errorCodes)}; Migrationspfade: ${v(k.migrationPaths)}; Assets: ${v(k.png)} PNG, ${v(k.woff2)} WOFF2, ${v(k.wav)} WAV`,
+    `- Grenzen: LOC-Cap: ${v(k.locProduct)}/${v(k.locTooling)}; Workspaces max: ${v(k.maxWorkspaces)}; Delegationen max: ${v(k.delegationLimit)}; Effort-Generationen: ${v(k.effortCaps)}; Archiv-Tage: ${v(k.archiveDays)}; History-Tage: ${v(k.historyDays)}; Prompt-Budget-Messwerte: ${v(k.budgetRounds)}; CI-Mutationsshards: ${v(k.shards)}; Node-Pin: ${v(k.nodePin)}`,
     '- Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md',
     MARKER_END,
   ].join('\n')

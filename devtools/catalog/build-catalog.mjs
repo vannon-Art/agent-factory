@@ -3,6 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { collect as collectLoc } from '../gates/loc-cap.mjs'
+import { collectKennzahlen } from './kennzahlen.mjs'
 
 export const CATALOG_SCHEMA = 'factory.test-catalog.v1'
 const PRODUCT_EXT = new Set(['.mjs', '.js', '.jsx', '.css'])
@@ -236,6 +237,7 @@ export function buildCatalog({ root, list, tierInfo, exemptions, manifests }) {
       reachable: reachable.length,
       exempt: Object.keys(exemptions.entries).length,
     },
+    kennzahlen: collectKennzahlen(root),
     tests,
     manifests: sortedManifests,
     coverage: products.map((file) => ({

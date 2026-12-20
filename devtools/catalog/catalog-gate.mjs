@@ -14,8 +14,8 @@ import { formatFailure, sourceFailure } from '../gates/failure-format.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const SELF = 'devtools/catalog/catalog-gate.mjs'
-const OUTPUTS = ['docs/TESTKATALOG.md', 'docs/testkatalog.json', 'AGENTS.md', 'docs/TESTGATE.md', 'README.md']
-const MARKER_DOCS = ['AGENTS.md', 'docs/TESTGATE.md', 'README.md']
+const OUTPUTS = ['docs/TESTKATALOG.md', 'docs/testkatalog.json', 'AGENTS.md', 'docs/TESTGATE.md', 'README.md', 'docs/AUDIT_TESTLINIE.md']
+const MARKER_DOCS = ['AGENTS.md', 'docs/TESTGATE.md', 'README.md', 'docs/AUDIT_TESTLINIE.md']
 
 function collectList(root) {
   const run = spawnSync(process.execPath, ['tests/run.mjs', '--list', '--json'], {

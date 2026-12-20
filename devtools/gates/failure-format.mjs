@@ -36,6 +36,9 @@ export const FAILURE_CODES = Object.freeze({
   E_INDEX_USAGE: 'Ungueltiger Aufruf des Fehlerindex-Gates.',
   E_AFFECTED_USAGE: 'Ungueltiger Aufruf der betroffenen Testauswahl.',
   E_CACHE_MERGE: 'Cache-Teile der CI-Matrix sind unlesbar oder ungueltig.',
+  E_DOKU_ZAHL: 'Aktive Doku enthaelt eine handgepflegte Bestandszahl statt des erzeugten Markers.',
+  E_DOKU_REGEL: 'Aktive Doku verletzt eine Doku-Regel (Testvorgabe oder ueberholter Befehl).',
+  E_DOKU_USAGE: 'Ungueltiger Aufruf des Doku-Zahlen-Gates.',
 })
 
 export function formatFailure({ code, file, line = 1, message = '' }) {

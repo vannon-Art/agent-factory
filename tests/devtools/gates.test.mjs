@@ -9,6 +9,23 @@ import { secretStaged, secretHits } from '../../devtools/gates/commit-gate.mjs'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 
+function jobBlock(ci, name) {
+  const marker = `\n  ${name}:\n`
+  const start = ci.indexOf(marker)
+  if (start < 0) return ''
+  const rest = ci.slice(start + marker.length)
+  const next = rest.search(/\n  [a-z][a-z0-9_-]*:\n/)
+  return marker + (next === -1 ? rest : rest.slice(0, next))
+}
+
+function stepBlock(job, name) {
+  const at = job.indexOf(`- name: ${name}`)
+  if (at < 0) return ''
+  const rest = job.slice(at)
+  const next = rest.slice(1).search(/\n      - name:/)
+  return next === -1 ? rest : rest.slice(0, next + 1)
+}
+
 export const required = [
   'devtools.secret.env_blocked',
   'devtools.secret.env_local_blocked',
@@ -26,6 +43,10 @@ export const required = [
   'devtools.ci.watcher_issues',
   'devtools.ci.cache_after_full_green',
   'devtools.ci.cache_upload_guarded',
+  'devtools.testregel.local_line_isolated',
+  'devtools.testregel.documented',
+  'devtools.ci.red_gates_isolated',
+  'devtools.hooks.pre_push_no_tests',
   'devtools.hooks.devtools_paths',
   'devtools.hooks.no_legacy_paths',
   'devtools.loc.legacy_empty',
@@ -95,7 +116,7 @@ test('devtools.ci.full_steps', () => {
   for (const step of [
     'npm ci', 'npm run test:fast', 'node tests/run.mjs --tier hard',
     'npm run gate:migration', 'npm run gate:loc', 'npm run gate:errors',
-    'npm run gate:mutation', 'npm run build:ui',
+    'npm run gate:docs', 'npm run gate:mutation', 'npm run build:ui',
   ]) {
     includes(ci, step)
   }
@@ -117,10 +138,11 @@ test('devtools.ci.catalog_and_parity', () => {
   notOk(fs.existsSync(path.join(ROOT, 'devtools', 'e2e')), 'devtools/e2e darf nicht zurueckkehren')
   includes(pkg.scripts.gate, 'test:changed')
   notOk(pkg.scripts.gate.includes('mutation'), 'schnelles Gate enthaelt kein Mutations-Gate')
-  includes(pkg.scripts['gate:full'], 'npm test')
-  includes(pkg.scripts['gate:full'], 'gate:errors')
-  includes(pkg.scripts['gate:full'], 'build:ui')
-  notOk(pkg.scripts['gate:full'].includes('gate:mutation'), 'gate:full enthaelt kein Mutations-Gate')
+  ok(!('gate:full' in pkg.scripts), 'gate:full ist entfernt: lokal nur die isolierte Linie')
+  ok(!('gate:local' in pkg.scripts), 'gate:local ist entfernt')
+  includes(pkg.scripts.gate, 'gate:docs')
+  notOk(pkg.scripts.gate.includes('test:fast'), 'lokales Gate faehrt nicht den Fast-Tier')
+  notOk(pkg.scripts.gate.includes('npm test'), 'lokales Gate faehrt nicht die ganze Suite')
   includes(pkg.scripts['docs:write'], 'catalog-gate.mjs --write')
   includes(pkg.scripts['docs:write'], 'error-index.mjs --write')
   includes(ci, 'test-cache-${{ matrix.os }}')
@@ -139,12 +161,59 @@ test('devtools.ci.cache_after_full_green', () => {
   includes(ci, 'FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json')
   includes(ci, 'include-hidden-files: true')
   includes(ci, "github.event_name == 'push' && github.ref == 'refs/heads/sammel'")
-  ok(/\n  mutation:\n[\s\S]*?\n    needs: \[quick, hard\]\n/.test(ci), 'Mutation muss auf Tests warten')
+  const mutation = jobBlock(ci, 'mutation')
+  ok(mutation, 'mutation-Job fehlt')
+  notOk(mutation.includes('needs:'), 'Mutation haengt nicht an quick/hard (rote Gates bleiben isoliert)')
   const pkg = JSON.parse(read('package.json'))
   includes(pkg.scripts.gate, 'test:changed')
   notOk(pkg.scripts.gate.includes('gate:mutation'), 'lokales Gate enthaelt kein Mutations-Gate')
-  includes(pkg.scripts['gate:full'], 'npm test')
-  notOk(pkg.scripts['gate:full'].includes('gate:mutation'), 'gate:full enthaelt kein Mutations-Gate')
+  ok(!('gate:full' in pkg.scripts), 'gate:full ist entfernt')
+})
+
+test('devtools.testregel.local_line_isolated', () => {
+  const pkg = JSON.parse(read('package.json'))
+  includes(pkg.scripts.gate, 'npm run test:changed &&')
+  for (const gate of ['gate:migration', 'gate:loc', 'gate:catalog', 'gate:errors', 'gate:docs']) {
+    includes(pkg.scripts.gate, gate)
+  }
+  notOk(pkg.scripts.gate.includes('npm test'), 'lokale Linie faehrt nicht die volle Suite')
+  notOk(pkg.scripts.gate.includes('test:fast'), 'lokale Linie faehrt nicht den Fast-Tier')
+  notOk(pkg.scripts.gate.includes('gate:mutation'), 'lokale Linie faehrt kein Mutations-Gate')
+  ok(!('gate:full' in pkg.scripts), 'gate:full ist restlos entfernt')
+  ok(!('gate:local' in pkg.scripts), 'gate:local ist entfernt')
+  eq(pkg.scripts['gate:docs'], 'node devtools/gates/doku-zahlen.mjs')
+})
+
+test('devtools.testregel.documented', () => {
+  for (const doc of ['AGENTS.md', 'docs/TESTGATE.md']) {
+    const text = read(doc)
+    includes(text, 'nur das isolierte Problem', `${doc} nennt die Testvorgabe`)
+    includes(text, 'von der CI isoliert', `${doc} nennt die CI-Isolation roter Gates`)
+    notOk(text.includes('gate:full'), `${doc} nennt kein gate:full`)
+  }
+})
+
+test('devtools.ci.red_gates_isolated', () => {
+  const ci = read('.github/workflows/ci.yml')
+  const quick = jobBlock(ci, 'quick')
+  ok(quick, 'quick-Job fehlt')
+  for (const name of ['Tests mit Pflichtfaellen', 'Migrationsregister', 'LOC-Cap', 'Testkatalog', 'Fehlerindex', 'Doku-Zahlen', 'UI bauen']) {
+    const block = stepBlock(quick, name)
+    ok(block, `Schritt ${name} fehlt in quick`)
+    includes(block, 'if: ${{ !cancelled() }}', `${name} laeuft auch bei rotem Nachbarschritt`)
+  }
+  const aggregate = jobBlock(ci, 'aggregate')
+  includes(aggregate, 'needs: mutation')
+  includes(aggregate, 'if: always()')
+  const cache = jobBlock(ci, 'cache')
+  includes(cache, 'needs: [quick, hard, mutation, aggregate]')
+})
+
+test('devtools.hooks.pre_push_no_tests', () => {
+  const hook = read('.githooks/pre-push').split('\n').filter((line) => !line.trim().startsWith('#')).join('\n')
+  notOk(/\bnpm (?:run )?test\b/.test(hook), 'pre-push faehrt keine Tests')
+  notOk(hook.includes('tests/run.mjs'), 'pre-push startet den Runner nicht')
+  notOk(hook.includes('gate:full'), 'pre-push nutzt kein gate:full')
 })
 
 test('devtools.ci.cache_upload_guarded', () => {

@@ -1,11 +1,12 @@
 name: gate
 
-# Ein Lauf, eine Wahrheit: Tests mit Pflichtfaellen, LOC-Cap, Testkatalog,
-# Fehlerindex, Mutations-Gate und UI-Build. Kein stiller Skip und keine
-# Fortsetzung trotz Fehler. Ubuntu und Windows fahren dieselben schnellen
-# Schritte, die harten Tests laufen einmal auf Ubuntu; die Mutanten laufen
-# erst nach gruener Testlinie als Shard-Matrix. Der Cache-Job schreibt nur
-# nach komplett gruenem Gesamtlauf und nur auf sammel.
+# Ein Lauf, isolierte Gates: Jeder Block (quick je OS, hard, jeder
+# Mutations-Shard, Aggregat) steht als eigener Job da; in quick laufen alle
+# Gate-Schritte auch dann, wenn ein anderer rot ist (if: !cancelled()), und
+# die Mutation haengt nicht an quick/hard. So versteckt kein roter Gate-Block
+# einen anderen. Lokal prueft die Testlinie nur das isolierte Problem. Kein
+# stiller Skip und kein continue-on-error. Der Cache-Job schreibt nur nach
+# komplett gruenem Gesamtlauf und nur auf sammel.
 on:
   push:
     branches: [main, sammel]
@@ -39,6 +40,7 @@ jobs:
       - name: Abhaengigkeiten
         run: npm ci --prefer-offline --no-audit --no-fund
       - name: Tests mit Pflichtfaellen
+        if: ${{ !cancelled() }}
         env:
           FACTORY_TEST_CACHE_FILE: tests/.cache/test-cache.json
         run: npm run test:fast
@@ -51,14 +53,22 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
       - name: Migrationsregister
+        if: ${{ !cancelled() }}
         run: npm run gate:migration
       - name: LOC-Cap
+        if: ${{ !cancelled() }}
         run: npm run gate:loc
       - name: Testkatalog
+        if: ${{ !cancelled() }}
         run: npm run gate:catalog
       - name: Fehlerindex
+        if: ${{ !cancelled() }}
         run: npm run gate:errors
+      - name: Doku-Zahlen
+        if: ${{ !cancelled() }}
+        run: npm run gate:docs
       - name: UI bauen
+        if: ${{ !cancelled() }}
         run: npm run build:ui
 
   hard:
@@ -90,7 +100,6 @@ jobs:
 
   mutation:
     name: Mutation Shard ${{ matrix.shard }}/8
-    needs: [quick, hard]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:

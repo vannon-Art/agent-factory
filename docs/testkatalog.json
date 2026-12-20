@@ -1,19 +1,43 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 143,
-    "cases": 1226,
-    "required": 1198,
+    "testFiles": 144,
+    "cases": 1239,
+    "required": 1211,
     "manifests": 62,
-    "mutants": 944,
-    "scopes": 116,
+    "mutants": 956,
+    "scopes": 117,
     "productFiles": 194,
     "productLines": 25126,
-    "toolFiles": 188,
-    "toolLines": 32995,
+    "toolFiles": 191,
+    "toolLines": 33490,
     "legacyFiles": 0,
     "reachable": 130,
     "exempt": 64
+  },
+  "kennzahlen": {
+    "events": 23,
+    "tabs": 8,
+    "roles": 35,
+    "skills": 22,
+    "providers": 6,
+    "stages": 7,
+    "schemaVersion": 4,
+    "errorCodes": 31,
+    "migrationPaths": 1035,
+    "shards": 8,
+    "nodePin": "24.15.0",
+    "locProduct": 300,
+    "locTooling": 400,
+    "maxWorkspaces": 24,
+    "archiveDays": 30,
+    "historyDays": 30,
+    "budgetRounds": 3,
+    "delegationLimit": 8,
+    "effortCaps": "1/3/5",
+    "png": 90,
+    "woff2": 3,
+    "wav": 9
   },
   "tests": [
     {
@@ -971,6 +995,34 @@
       "meta": null
     },
     {
+      "file": "devtools/doku-zahlen.test.mjs",
+      "scope": "devtools/doku-zahlen.test.mjs",
+      "tier": "fast",
+      "required": [
+        "devtools.doku.dated_eval_exempt",
+        "devtools.doku.empty_sources_no_fake_zero",
+        "devtools.doku.gate_current_green",
+        "devtools.doku.hand_numbers_rejected",
+        "devtools.doku.kennzahlen_from_source",
+        "devtools.doku.marker_exempt",
+        "devtools.doku.scope_covers_active_md",
+        "devtools.doku.stale_rule_rejected",
+        "devtools.doku.table_and_bound_forms_rejected"
+      ],
+      "cases": [
+        "devtools.doku.dated_eval_exempt",
+        "devtools.doku.empty_sources_no_fake_zero",
+        "devtools.doku.gate_current_green",
+        "devtools.doku.hand_numbers_rejected",
+        "devtools.doku.kennzahlen_from_source",
+        "devtools.doku.marker_exempt",
+        "devtools.doku.scope_covers_active_md",
+        "devtools.doku.stale_rule_rejected",
+        "devtools.doku.table_and_bound_forms_rejected"
+      ],
+      "meta": null
+    },
+    {
       "file": "devtools/failure-index.test.mjs",
       "scope": "devtools/failure-index.test.mjs",
       "tier": "fast",
@@ -1001,10 +1053,12 @@
         "devtools.ci.catalog_and_parity",
         "devtools.ci.full_steps",
         "devtools.ci.no_bypass",
+        "devtools.ci.red_gates_isolated",
         "devtools.ci.stale_branch_absent",
         "devtools.ci.watcher_issues",
         "devtools.hooks.devtools_paths",
         "devtools.hooks.no_legacy_paths",
+        "devtools.hooks.pre_push_no_tests",
         "devtools.legacy.removed",
         "devtools.loc.legacy_empty",
         "devtools.secret.env_blocked",
@@ -1014,7 +1068,9 @@
         "devtools.secret.hits_listed",
         "devtools.secret.keys_blocked",
         "devtools.secret.normal_allowed",
-        "devtools.secret.secrets_dir_blocked"
+        "devtools.secret.secrets_dir_blocked",
+        "devtools.testregel.documented",
+        "devtools.testregel.local_line_isolated"
       ],
       "cases": [
         "devtools.ci.branch_present",
@@ -1023,10 +1079,12 @@
         "devtools.ci.catalog_and_parity",
         "devtools.ci.full_steps",
         "devtools.ci.no_bypass",
+        "devtools.ci.red_gates_isolated",
         "devtools.ci.stale_branch_absent",
         "devtools.ci.watcher_issues",
         "devtools.hooks.devtools_paths",
         "devtools.hooks.no_legacy_paths",
+        "devtools.hooks.pre_push_no_tests",
         "devtools.legacy.removed",
         "devtools.loc.legacy_empty",
         "devtools.secret.env_blocked",
@@ -1036,7 +1094,9 @@
         "devtools.secret.hits_listed",
         "devtools.secret.keys_blocked",
         "devtools.secret.normal_allowed",
-        "devtools.secret.secrets_dir_blocked"
+        "devtools.secret.secrets_dir_blocked",
+        "devtools.testregel.documented",
+        "devtools.testregel.local_line_isolated"
       ],
       "meta": null
     },
@@ -4356,17 +4416,21 @@
     },
     {
       "manifest": "testline.json",
-      "mutants": 42,
+      "mutants": 54,
       "scopes": [
         "devtools/affected-tests.test.mjs",
+        "devtools/doku-zahlen.test.mjs",
         "devtools/failure-index.test.mjs",
         "devtools/gates.test.mjs",
         "devtools/test-cache.test.mjs",
         "devtools/test-catalog.test.mjs"
       ],
       "targets": [
+        ".githooks/pre-push",
         ".github/workflows/ci.yml",
         "devtools/catalog/catalog-gate.mjs",
+        "devtools/catalog/kennzahlen.mjs",
+        "devtools/gates/doku-zahlen.mjs",
         "devtools/gates/error-index.mjs",
         "devtools/gates/failure-format.mjs",
         "devtools/tools/affected-tests.mjs",

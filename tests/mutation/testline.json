@@ -120,11 +120,95 @@
       "scope": "devtools/gates.test.mjs"
     },
     {
-      "id": "testline.ci.mutation_ignores_hard",
+      "id": "testline.ci.mutation_waits_for_quick",
       "file": ".github/workflows/ci.yml",
-      "find": "    needs: [quick, hard]\n    runs-on: ubuntu-latest\n    timeout-minutes: 25",
-      "replace": "    needs: quick\n    runs-on: ubuntu-latest\n    timeout-minutes: 25",
+      "find": "  mutation:\n    name: Mutation Shard",
+      "replace": "  mutation:\n    needs: [quick, hard]\n    name: Mutation Shard",
       "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.gate_step_blocks_after_failure",
+      "file": ".github/workflows/ci.yml",
+      "find": "      - name: LOC-Cap\n        if: ${{ !cancelled() }}\n        run: npm run gate:loc",
+      "replace": "      - name: LOC-Cap\n        run: npm run gate:loc",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.ci.gate_docs_step_blocks",
+      "file": ".github/workflows/ci.yml",
+      "find": "      - name: Doku-Zahlen\n        if: ${{ !cancelled() }}\n        run: npm run gate:docs",
+      "replace": "      - name: Doku-Zahlen\n        run: npm run gate:docs",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.hook.pre_push_runs_tests",
+      "file": ".githooks/pre-push",
+      "find": "set -e\nnode devtools/gates/commit-gate.mjs",
+      "replace": "set -e\nnpm test\nnode devtools/gates/commit-gate.mjs",
+      "scope": "devtools/gates.test.mjs"
+    },
+    {
+      "id": "testline.doku.hand_numbers_silent",
+      "file": "devtools/gates/doku-zahlen.mjs",
+      "find": "        violations.push({\n          file: rel, line: index + 1, code: rule.code,\n          message: `${rule.text}: \"${match[0].trim()}\"`,\n        })",
+      "replace": "        if (false) violations.push({\n          file: rel, line: index + 1, code: rule.code,\n          message: `${rule.text}: \"${match[0].trim()}\"`,\n        })",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.doku.marker_not_exempt",
+      "file": "devtools/gates/doku-zahlen.mjs",
+      "find": "  return String(text).replace(new RegExp(`${MARKER_START}[\\\\s\\\\S]*?${MARKER_END}`, 'g'), (match) => match.replace(/[^\\n]/g, ' '))",
+      "replace": "  return String(text)",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.doku.dated_not_exempt",
+      "file": "devtools/gates/doku-zahlen.mjs",
+      "find": "  return DATED_EVALUATION.test(rel)",
+      "replace": "  return false",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.doku.stale_rule_silent",
+      "file": "devtools/gates/doku-zahlen.mjs",
+      "find": "  { code: 'E_DOKU_REGEL', re: /\\bgate:(?:full|local)\\b/g, text: 'ueberholter Befehl der Testlinie' },",
+      "replace": "  { code: 'E_DOKU_REGEL', re: /$^/g, text: 'ueberholter Befehl der Testlinie' },",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.kennzahlen.events_off",
+      "file": "devtools/catalog/kennzahlen.mjs",
+      "find": "    events: countMatches(eventsBlock, /^\\s*'[^']+':\\s*\\{/gm),",
+      "replace": "    events: 0,",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.kennzahlen.effort_off",
+      "file": "devtools/catalog/kennzahlen.mjs",
+      "find": "    effortCaps: effortCapsFrom(effort),",
+      "replace": "    effortCaps: null,",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.doku.scope_gap_silent",
+      "file": "devtools/gates/doku-zahlen.mjs",
+      "find": "const SKIP_DIRS = new Set(['node_modules', '.git', '.freebuff',",
+      "replace": "const SKIP_DIRS = new Set(['node_modules', '.git', 'factory', '.freebuff',",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.doku.extra_nouns_silent",
+      "file": "devtools/gates/doku-zahlen.mjs",
+      "find": "const EXTRA_NOUNS = ['Eintr(?:ä|ae)ge', 'Bausteine', 'Schriften', 'Overlays', 'Zustandsbilder', 'Rollenportr(?:ä|ae)ts', 'Raumfassungen', 'Requisiten', 'FX-Dateien', 'Klangbausteine', 'St(?:ü|ue)ck', 'Tage', 'Generationen']",
+      "replace": "const EXTRA_NOUNS = []",
+      "scope": "devtools/doku-zahlen.test.mjs"
+    },
+    {
+      "id": "testline.doku.table_rule_silent",
+      "file": "devtools/gates/doku-zahlen.mjs",
+      "find": "  { code: 'E_DOKU_ZAHL', re: tableRe(), text: 'handgepflegte Bestandszahl (Tabelle)' },",
+      "replace": "  { code: 'E_DOKU_ZAHL', re: /$^/g, text: 'handgepflegte Bestandszahl (Tabelle)' },",
+      "scope": "devtools/doku-zahlen.test.mjs"
     },
     {
       "id": "testline.ci.cache_message_gate_missing",
@@ -148,10 +232,10 @@
       "scope": "devtools/gates.test.mjs"
     },
     {
-      "id": "testline.gate.full_runs_mutation",
+      "id": "testline.local.gate_full_revived",
       "file": "package.json",
-      "find": "npm run gate:catalog && npm run gate:errors && npm run build:ui\"",
-      "replace": "npm run gate:catalog && npm run gate:errors && npm run gate:mutation && npm run build:ui\"",
+      "find": "    \"gate\": \"npm run test:changed && npm run gate:migration",
+      "replace": "    \"gate:full\": \"npm test && npm run build:ui\",\n    \"gate\": \"npm run test:changed && npm run gate:migration",
       "scope": "devtools/gates.test.mjs"
     },
     {

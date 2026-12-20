@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 143
-- Faelle: 1226
-- Pflichtfaelle: 1198
+- Testdateien: 144
+- Faelle: 1239
+- Pflichtfaelle: 1211
 - Mutationsmanifeste: 62
-- Mutanten: 944
-- Mutations-Scopes: 116
+- Mutanten: 956
+- Mutations-Scopes: 117
 - Produktdateien: 194 (erreichbar: 130, ausgenommen: 64)
-- Produktzeilen: 25126; Werkzeug-/Testdateien: 188 mit 32995 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 25126; Werkzeug-/Testdateien: 191 mit 33490 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -55,8 +55,9 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | delivery/report.test.mjs | fast | 16 | 11 |
 | delivery/udiff.test.mjs | fast | 12 | 6 |
 | devtools/affected-tests.test.mjs | fast | 7 | 7 |
+| devtools/doku-zahlen.test.mjs | fast | 9 | 9 |
 | devtools/failure-index.test.mjs | fast | 5 | 5 |
-| devtools/gates.test.mjs | fast | 20 | 20 |
+| devtools/gates.test.mjs | fast | 24 | 24 |
 | devtools/message-gate.test.mjs | fast | 18 | 18 |
 | devtools/migration-register.test.mjs | hard | 22 | 22 |
 | devtools/mutation-gate.test.mjs | hard | 21 | 21 |
@@ -198,7 +199,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime.json | 117 | api/apply-target.test.mjs, runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat-prior.test.mjs, runtime/chat.test.mjs, runtime/contract-snapshots.test.mjs, runtime/delegation-scope.test.mjs, runtime/heartbeat.test.mjs, runtime/key-failover.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-review.test.mjs, runtime/reports.test.mjs, runtime/service-workspaces.test.mjs, runtime/service.test.mjs, runtime/store-schema.test.mjs, runtime/store.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/contract-extract.mjs, factory/runtime/contract-snapshots.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/orchestrator.mjs, factory/runtime/providers.mjs, factory/runtime/reports.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
 | skills.json | 25 | skills, skills/progression.test.mjs, skills/run.test.mjs | factory/skill/adversarial-review.md, factory/skill/output-contract.md, factory/skill/unified-diff.md, factory/skills/builtins.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/model.mjs, factory/skills/progression.mjs, factory/skills/run.mjs, factory/skills/select.mjs |
 | test-catalog.json | 3 | devtools/test-catalog.test.mjs | devtools/catalog/build-catalog.mjs, devtools/catalog/render.mjs |
-| testline.json | 42 | devtools/affected-tests.test.mjs, devtools/failure-index.test.mjs, devtools/gates.test.mjs, devtools/test-cache.test.mjs, devtools/test-catalog.test.mjs | .github/workflows/ci.yml, devtools/catalog/catalog-gate.mjs, devtools/gates/error-index.mjs, devtools/gates/failure-format.mjs, devtools/tools/affected-tests.mjs, devtools/tools/merge-test-cache.mjs, package.json, tests/helpers/test-cache.mjs, tests/run.mjs |
+| testline.json | 54 | devtools/affected-tests.test.mjs, devtools/doku-zahlen.test.mjs, devtools/failure-index.test.mjs, devtools/gates.test.mjs, devtools/test-cache.test.mjs, devtools/test-catalog.test.mjs | .githooks/pre-push, .github/workflows/ci.yml, devtools/catalog/catalog-gate.mjs, devtools/catalog/kennzahlen.mjs, devtools/gates/doku-zahlen.mjs, devtools/gates/error-index.mjs, devtools/gates/failure-format.mjs, devtools/tools/affected-tests.mjs, devtools/tools/merge-test-cache.mjs, package.json, tests/helpers/test-cache.mjs, tests/run.mjs |
 | threads.json | 22 | api/threads-archive.test.mjs, api/threads.test.mjs | factory/api/routes.mjs, factory/api/threads.mjs |
 | ui-assets.json | 24 | ui/assets.test.mjs | factory/app/assetMap.mjs |
 | ui-battle.json | 9 | ui/battle.test.mjs | factory/app/EvolutionView.jsx, factory/app/GameStage.jsx, factory/app/SkillFxBadge.jsx, factory/app/client/battle.mjs, factory/app/client/fx-pool.mjs, factory/app/client/mob-pool.mjs, factory/app/deck.css |

@@ -36,6 +36,7 @@
       "delivery/report.test.mjs",
       "delivery/udiff.test.mjs",
       "devtools/affected-tests.test.mjs",
+      "devtools/doku-zahlen.test.mjs",
       "devtools/failure-index.test.mjs",
       "devtools/gates.test.mjs",
       "devtools/message-gate.test.mjs",
