@@ -104,6 +104,7 @@
       "ui/honest-data.test.mjs",
       "ui/hub.test.mjs",
       "ui/inspector.test.mjs",
+      "ui/lage.test.mjs",
       "ui/layout-density.test.mjs",
       "ui/leitstand.test.mjs",
       "ui/live-deltas.test.mjs",

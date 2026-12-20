@@ -147,11 +147,11 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus Tests, Mutationsmanifesten und Schema. Nicht von Hand aendern.
 
-- Testdateien: 136 (fast: 116, hard: 20)
-- Faelle: 1202, Pflichtfaelle: 1178
-- Mutation: 62 Manifeste, 905 Mutanten, 105 Scopes
-- Produktdateien: 187, erreichbar: 127, begruendet ausgenommen: 60
-- Umfang: 187 Produktdateien mit 24508 Zeilen; 182 Werkzeug-/Testdateien mit 32267 Zeilen; 0 Legacy-Ausnahmen
+- Testdateien: 137 (fast: 117, hard: 20)
+- Faelle: 1203, Pflichtfaelle: 1179
+- Mutation: 62 Manifeste, 909 Mutanten, 106 Scopes
+- Produktdateien: 190, erreichbar: 128, begruendet ausgenommen: 62
+- Umfang: 190 Produktdateien mit 24715 Zeilen; 183 Werkzeug-/Testdateien mit 32341 Zeilen; 0 Legacy-Ausnahmen
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
 

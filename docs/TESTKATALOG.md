@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 136
-- Faelle: 1202
-- Pflichtfaelle: 1178
+- Testdateien: 137
+- Faelle: 1203
+- Pflichtfaelle: 1179
 - Mutationsmanifeste: 62
-- Mutanten: 905
-- Mutations-Scopes: 105
-- Produktdateien: 187 (erreichbar: 127, ausgenommen: 60)
-- Produktzeilen: 24508; Werkzeug-/Testdateien: 182 mit 32267 Zeilen; Legacy-Ausnahmen: 0
+- Mutanten: 909
+- Mutations-Scopes: 106
+- Produktdateien: 190 (erreichbar: 128, ausgenommen: 62)
+- Produktzeilen: 24715; Werkzeug-/Testdateien: 183 mit 32341 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -136,6 +136,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/honest-data.test.mjs | fast | 8 | 8 |
 | ui/hub.test.mjs | fast | 5 | 5 |
 | ui/inspector.test.mjs | fast | 3 | 3 |
+| ui/lage.test.mjs | fast | 1 | 1 |
 | ui/layout-density.test.mjs | fast | 1 | 1 |
 | ui/leitstand.test.mjs | fast | 11 | 11 |
 | ui/live-deltas.test.mjs | fast | 1 | 1 |
@@ -178,7 +179,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
 | keys.json | 28 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
-| layout.json | 12 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/throughput.test.mjs | factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/client/chat-followups.mjs, factory/app/client/live-deltas.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
+| layout.json | 16 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/throughput.test.mjs | factory/app/LageBar.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 6 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
 | migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
@@ -242,6 +243,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/GitHubPanel.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/HubView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/InspectorDrawer.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/LageBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/MissionHistory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/MissionsView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/NoticeBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
@@ -272,6 +274,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/history.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/hub.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/inspector.css | Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser. | ui |
+| factory/app/lage.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser, Zusicherungen in tests/ui/lage.test.mjs. | ui |
 | factory/app/main.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/mobile.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/stage-deck.css | Stylesheet fuer Buehnen-Untermenues, Tooltip und Subpanels; visuelle Abnahme im Browser. | ui |

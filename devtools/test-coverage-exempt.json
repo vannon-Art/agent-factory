@@ -240,6 +240,14 @@
     "factory/app/StageDetailSections.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
+    },
+    "factory/app/LageBar.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
+    "factory/app/lage.css": {
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser, Zusicherungen in tests/ui/lage.test.mjs.",
+      "owner": "ui"
     }
   }
 }

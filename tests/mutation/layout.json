@@ -83,6 +83,34 @@
       "find": "<details className=\"detail-more\">",
       "replace": "<div className=\"detail-more\">",
       "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "lage.connection_hint_dropped",
+      "file": "factory/app/client/lage.mjs",
+      "find": "  if (connected === false) {",
+      "replace": "  if (false) {",
+      "scope": "ui/lage.test.mjs"
+    },
+    {
+      "id": "lage.running_headline_ignored",
+      "file": "factory/app/client/lage.mjs",
+      "find": "  if (running.length > 0) {",
+      "replace": "  if (false) {",
+      "scope": "ui/lage.test.mjs"
+    },
+    {
+      "id": "lage.blocked_not_attention",
+      "file": "factory/app/client/lage.mjs",
+      "find": "  else if (counts.blocked > 0 || issues.length > 0) tone = 'attention'",
+      "replace": "  else if (false) tone = 'attention'",
+      "scope": "ui/lage.test.mjs"
+    },
+    {
+      "id": "lage.bar_testid_wrong",
+      "file": "factory/app/LageBar.jsx",
+      "find": "data-testid=\"lage-bar\"",
+      "replace": "data-testid=\"lage-leiste\"",
+      "scope": "ui/lage.test.mjs"
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createUiState, applySnapshot, applyEvent, setConnected, listJobs, listLoot, listMissions, listThreads, needsSnapshotRefresh, seedEvents } from './client/store.mjs'
-import { kpiCounts } from './client/leitstand.mjs'; import { latestThroughput } from './client/throughput.mjs'
+import { kpiCounts } from './client/leitstand.mjs'; import { latestThroughput } from './client/throughput.mjs'; import { buildLage } from './client/lage.mjs'
 import { createApiClient } from './client/api.mjs'
 import { createSseParser, createRefreshCoalescer } from './client/sse.mjs'
 import { startMission } from './client/missions.mjs'
@@ -14,6 +14,7 @@ import { QuestsView, FiguresView, LootView, HubView } from './views.jsx'
 import { MissionsView } from './MissionsView.jsx'
 import { ChatView } from './ChatView.jsx'
 import { TopBar } from './TopBar.jsx'
+import { LageBar } from './LageBar.jsx'
 import { SideRail } from './SideRail.jsx'
 import { StageColumn } from './StageColumn.jsx'
 import { EvolutionView } from './EvolutionView.jsx'
@@ -37,15 +38,12 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
   const [applying, setApplying] = useState(''); const [feedback, setFeedback] = useState({})
-  const [missionBusy, setMissionBusy] = useState(false)
-  const [missionFeedback, setMissionFeedback] = useState(null)
+  const [missionBusy, setMissionBusy] = useState(false); const [missionFeedback, setMissionFeedback] = useState(null)
   const [chatBusy, setChatBusy] = useState(false)
   const [chatFeedback, setChatFeedback] = useState(null)
-  const [effortBusy, setEffortBusy] = useState(false)
-  const [effortFeedback, setEffortFeedback] = useState(null)
+  const [effortBusy, setEffortBusy] = useState(false); const [effortFeedback, setEffortFeedback] = useState(null)
   const [activeThreadId, setActiveThreadId] = useState('')
-  const [selectedRole, setSelectedRole] = useState('')
-  const [selectedJobId, setSelectedJobId] = useState('')
+  const [selectedRole, setSelectedRole] = useState(''); const [selectedJobId, setSelectedJobId] = useState('')
   const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }
   const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
   const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }
@@ -242,6 +240,7 @@ export default function App() {
   const missions = listMissions(state)
   const threads = listThreads(state)
   const counts = kpiCounts(jobs, missions, threads)
+  const lage = buildLage({ jobs, missions, threads, workspaceId, workspaceLabel: (workspaces.find((entry) => entry.id === workspaceId) || {}).label || '', connected: state.connected, applyReady: state.applyReady, lastEventAt: Number.isInteger(state.lastEvent?.at) ? state.lastEvent.at : null })
   // Ohne explizite Wahl gilt derselbe erste Thread wie links im Chat.
   const currentThreadId = activeThreadId || (splitThreads(threads).active[0]?.id || '')
   const importBusy = busy || missionBusy || chatBusy
@@ -255,6 +254,7 @@ export default function App() {
         chatCollapsed={chatCollapsed} onToggleChat={toggleChat} throughput={latestThroughput(jobs)}
         busy={importBusy} />
       <NoticeBar notice={notice || workspaceAdmin.error} onRetry={refreshSnapshot} />
+      <LageBar lage={lage} onOpenTab={selectTab} onOpenRole={(role) => selectRole(role)} />
       <div className="leitstand-grid">
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
         <main className={`workbench${chatCollapsed ? ' is-chat-collapsed' : ''}`} id="leitstand-pane">

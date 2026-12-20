@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 136,
-    "cases": 1202,
-    "required": 1178,
+    "testFiles": 137,
+    "cases": 1203,
+    "required": 1179,
     "manifests": 62,
-    "mutants": 905,
-    "scopes": 105,
-    "productFiles": 187,
-    "productLines": 24508,
-    "toolFiles": 182,
-    "toolLines": 32267,
+    "mutants": 909,
+    "scopes": 106,
+    "productFiles": 190,
+    "productLines": 24715,
+    "toolFiles": 183,
+    "toolLines": 32341,
     "legacyFiles": 0,
-    "reachable": 127,
-    "exempt": 60
+    "reachable": 128,
+    "exempt": 62
   },
   "tests": [
     {
@@ -3291,6 +3291,18 @@
       "meta": null
     },
     {
+      "file": "ui/lage.test.mjs",
+      "scope": "ui/lage.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.lage.work_broken_and_next_steps"
+      ],
+      "cases": [
+        "ui.lage.work_broken_and_next_steps"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/layout-density.test.mjs",
       "scope": "ui/layout-density.test.mjs",
       "tier": "fast",
@@ -4011,18 +4023,21 @@
     },
     {
       "manifest": "layout.json",
-      "mutants": 12,
+      "mutants": 16,
       "scopes": [
         "runtime/llm-client.test.mjs",
         "ui/chat-followups.test.mjs",
+        "ui/lage.test.mjs",
         "ui/layout-density.test.mjs",
         "ui/live-deltas.test.mjs",
         "ui/throughput.test.mjs"
       ],
       "targets": [
+        "factory/app/LageBar.jsx",
         "factory/app/StageDetail.jsx",
         "factory/app/StageGraph.jsx",
         "factory/app/client/chat-followups.mjs",
+        "factory/app/client/lage.mjs",
         "factory/app/client/live-deltas.mjs",
         "factory/app/client/status-text.mjs",
         "factory/app/client/throughput.mjs",
@@ -4812,6 +4827,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/LageBar.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/MissionHistory.jsx",
       "reachable": false,
       "exempt": true,
@@ -5085,6 +5107,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/lage.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/leitstand.mjs",
       "reachable": true,
       "exempt": false,
@@ -5341,6 +5370,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/lage.css",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser, Zusicherungen in tests/ui/lage.test.mjs.",
       "owner": "ui"
     },
     {
