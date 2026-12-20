@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 139
-- Faelle: 1206
+- Faelle: 1207
 - Pflichtfaelle: 1182
 - Mutationsmanifeste: 62
 - Mutanten: 920
 - Mutations-Scopes: 108
 - Produktdateien: 193 (erreichbar: 130, ausgenommen: 63)
-- Produktzeilen: 24865; Werkzeug-/Testdateien: 184 mit 32330 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 24865; Werkzeug-/Testdateien: 184 mit 32332 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -103,7 +103,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/store.test.mjs | hard | 15 | 15 |
 | runtime/threads.test.mjs | fast | 7 | 7 |
 | runtime/tools.test.mjs | fast | 14 | 14 |
-| runtime/turn.test.mjs | fast | 21 | 21 |
+| runtime/turn.test.mjs | fast | 22 | 21 |
 | runtime/workspaces-hardening.test.mjs | hard | 4 | 4 |
 | runtime/workspaces-managed.test.mjs | hard | 5 | 5 |
 | runtime/workspaces.test.mjs | hard | 15 | 15 |
@@ -181,7 +181,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
 | keys.json | 28 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
-| layout.json | 20 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/stage-states.test.mjs, ui/throughput.test.mjs | factory/app/LageBar.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/StageStateChips.jsx, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/stage-states.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
+| layout.json | 20 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/stage-states.test.mjs, ui/throughput.test.mjs | factory/app/LageBar.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/StageStateChips.jsx, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/stage-detail-parts.mjs, factory/app/client/stage-states.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/stage-detail.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 7 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
 | migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |

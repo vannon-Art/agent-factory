@@ -65,9 +65,9 @@
     },
     {
       "id": "inspector.empty_parts_drop_provider",
-      "file": "factory/app/StageDetail.jsx",
-      "find": "  if (!provider) emptyParts.push('Provider')",
-      "replace": "  if (false) emptyParts.push('Provider')",
+      "file": "factory/app/client/stage-detail-parts.mjs",
+      "find": "  if (!has(provider)) parts.push('Provider')",
+      "replace": "  if (false) parts.push('Provider')",
       "scope": "ui/layout-density.test.mjs"
     },
     {

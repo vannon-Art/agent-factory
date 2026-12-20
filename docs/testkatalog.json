@@ -2,7 +2,7 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 139,
-    "cases": 1206,
+    "cases": 1207,
     "required": 1182,
     "manifests": 62,
     "mutants": 920,
@@ -10,7 +10,7 @@
     "productFiles": 193,
     "productLines": 24865,
     "toolFiles": 184,
-    "toolLines": 32330,
+    "toolLines": 32332,
     "legacyFiles": 0,
     "reachable": 130,
     "exempt": 63
@@ -2434,6 +2434,7 @@
         "runtime.turn.provider_error_exit_90",
         "runtime.turn.skill_findings_downgrade",
         "runtime.turn.tool_error_goes_to_model",
+        "runtime.turn.tool_rules_name_write_and_check",
         "runtime.turn.unknown_role_exit_97",
         "runtime.turn.write_only_editor",
         "runtime.turn.xp_level_up_events"
@@ -4069,6 +4070,7 @@
         "factory/app/client/chat-followups.mjs",
         "factory/app/client/lage.mjs",
         "factory/app/client/live-deltas.mjs",
+        "factory/app/client/stage-detail-parts.mjs",
         "factory/app/client/stage-states.mjs",
         "factory/app/client/status-text.mjs",
         "factory/app/client/throughput.mjs",

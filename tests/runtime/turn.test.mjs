@@ -11,7 +11,7 @@ import { createWorkspace } from '../../factory/runtime/workspace.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
 import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { RuntimeError } from '../../factory/runtime/errors.mjs'
-import { runTurn } from '../../factory/runtime/turn.mjs'
+import { CONTRACT_RULES, buildMessages, runTurn } from '../../factory/runtime/turn.mjs'
 import { TEST_PROVIDER, contract, scriptedLlm, testKeys, toolCall } from './fake.mjs'
 
 export const required = [
@@ -201,8 +201,7 @@ test('runtime.turn.contract_invalid_95', async () => {
 
 test('runtime.turn.blocked_exit_96', async () => {
   const reply = contract({ status: 'blocked', blockedReason: 'Werkstatt verschlossen.', tests: [], changeReasons: {} })
-  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
-  const outcome = await h.run()
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] }); const outcome = await h.run()
   eq(outcome.state, 'blocked')
   eq(outcome.exit, 96)
   eq(typesOf(h).at(-1), 'job.blocked')
@@ -212,8 +211,7 @@ test('runtime.turn.blocked_exit_96', async () => {
 
 test('runtime.turn.partial_exit_96', async () => {
   const reply = contract({ status: 'partial', missingInput: 'Mehr Kontext noetig.', tests: [], changeReasons: {} })
-  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
-  const outcome = await h.run()
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] }); const outcome = await h.run()
   eq(outcome.state, 'partial')
   eq(outcome.exit, 96)
   eq(typesOf(h).at(-1), 'job.waiting')
@@ -317,8 +315,7 @@ test('runtime.turn.write_only_editor', async () => {
 
 test('runtime.turn.contract_role_case_normalized', async () => {
   const reply = contract({ role: ' Editor ', tests: [], changeReasons: {} })
-  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
-  const outcome = await h.run()
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] }); const outcome = await h.run()
   eq(outcome.state, 'complete')
   eq(outcome.exit, 0)
   eq(h.store.getJob('j1').result.contract.role, 'editor')
@@ -327,8 +324,7 @@ test('runtime.turn.contract_role_case_normalized', async () => {
 test('runtime.turn.contract_null_handoff_normalized', async () => {
   const reply = contract({ tests: [], changeReasons: {} })
   reply.board.handoff = null
-  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
-  const outcome = await h.run()
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] }); const outcome = await h.run()
   eq(outcome.state, 'complete')
   eq(outcome.exit, 0)
   eq(h.store.getJob('j1').result.contract.board.handoff, '')
@@ -337,8 +333,7 @@ test('runtime.turn.contract_null_handoff_normalized', async () => {
 test('runtime.turn.contract_boolean_checked_normalized', async () => {
   const reply = contract({ tests: [], changeReasons: {} })
   reply.board.checked = true
-  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
-  const outcome = await h.run()
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] }); const outcome = await h.run()
   eq(outcome.state, 'complete')
   eq(outcome.exit, 0)
   eq(h.store.getJob('j1').result.contract.board.checked, ['checked'])
@@ -347,8 +342,7 @@ test('runtime.turn.contract_boolean_checked_normalized', async () => {
 test('runtime.turn.contract_string_checked_normalized', async () => {
   const reply = contract({ tests: [], changeReasons: {} })
   reply.board.checked = '  Datei gelesen.  '
-  const h = setup({ replies: [{ content: JSON.stringify(reply) }] })
-  const outcome = await h.run()
+  const h = setup({ replies: [{ content: JSON.stringify(reply) }] }); const outcome = await h.run()
   eq(outcome.state, 'complete')
   eq(outcome.exit, 0)
   eq(h.store.getJob('j1').result.contract.board.checked, ['Datei gelesen.'])
@@ -395,4 +389,12 @@ test('runtime.turn.xp_level_up_events', async () => {
   const roleUp = h.eventLog.list().find((event) => event.type === 'progression.level_up')
   eq(roleUp.payload, { role: 'editor', level: 2 })
   h.cleanup()
+})
+
+test('runtime.turn.tool_rules_name_write_and_check', () => {
+  // Schreibrecht und run_check-Ziel bleiben ehrlich benannt; Weglassen waere ein stilles Privileg.
+  ok(CONTRACT_RULES.includes('write_file (nur editor)'), 'write_file bleibt an editor gebunden')
+  ok(CONTRACT_RULES.includes('run_check (gate und test-agent'), 'run_check nennt gate und test-agent')
+  ok(CONTRACT_RULES.includes('freigegebene Testdatei'), 'run_check bleibt auf die Pruefliste beschraenkt')
+  ok(buildMessages({ rolePrompt: 'Prompt', goal: 'Ziel', selected: [] })[0].content.includes('run_check'), 'Regeln landen in der Nachricht')
 })
