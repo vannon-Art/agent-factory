@@ -136,7 +136,7 @@ test('runtime.chat.error_reply_is_honest', async () => {
   const result = await h.runtime.postMessage({ threadId: thread.id, text: 'Bitte antworten.' })
   eq(result.job.state, 'failed')
   eq(result.assistantMessage.status, 'error')
-  includes(result.assistantMessage.text, 'Fehler')
+  includes(result.assistantMessage.text, 'Das hat nicht geklappt')
   includes(result.assistantMessage.text, 'LLM kaputt')
   includes(h.eventLog.list().map((event) => event.type), 'job.failed')
   const last = h.eventLog.list()[h.eventLog.list().length - 1]
@@ -205,9 +205,9 @@ test('runtime.chat.assistant_reply_for_states', () => {
   eq(assistantReplyFor({ state: 'complete', result: { contract: { summary: 'Fertig.' } } }), { text: 'Fertig.', status: 'ok' })
   eq(assistantReplyFor({ state: 'complete_with_warnings', result: { contract: { summary: 'Fast fertig.' } } }), { text: 'Fast fertig.', status: 'ok' })
   eq(assistantReplyFor({ state: 'partial', result: { contract: { summary: 'Teilweise.' } } }), { text: 'Teilweise.', status: 'error' })
-  eq(assistantReplyFor({ state: 'failed', result: { error: 'Kaputt', code: 'runtime_error' } }), { text: 'Fehler (runtime_error): Kaputt', status: 'error' })
-  eq(assistantReplyFor({ state: 'failed', result: { error: 'Ohne Code' } }), { text: 'Fehler: Ohne Code', status: 'error' })
-  eq(assistantReplyFor({ state: 'blocked', result: null }), { text: 'Kein Ergebnis (blocked)', status: 'error' })
+  eq(assistantReplyFor({ state: 'failed', result: { error: 'Kaputt', code: 'runtime_error' } }), { text: 'Das hat nicht geklappt: Kaputt', status: 'error' })
+  eq(assistantReplyFor({ state: 'failed', result: { error: 'Ohne Code' } }), { text: 'Das hat nicht geklappt: Ohne Code', status: 'error' })
+  eq(assistantReplyFor({ state: 'blocked', result: null }), { text: 'Der Lauf kommt nicht weiter.', status: 'error' })
   notOk(assistantReplyFor(null).status === 'ok')
 })
 

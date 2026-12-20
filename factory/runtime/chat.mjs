@@ -3,6 +3,7 @@
 // eine Assistentenantwort ist entweder der Vertragsbericht oder ein benannter
 // Fehler aus dem Job-Ergebnis.
 import { RuntimeError } from './errors.mjs'
+import { finalReportFor } from './reports.mjs'
 
 export const THREAD_TITLE_MAX = 120
 export const MESSAGE_TEXT_MAX = 4000
@@ -71,18 +72,8 @@ export function historyForThread(store, threadId, { limit = HISTORY_LIMIT } = {}
     }))
 }
 
+// Die Antwort im Chat ist der lesbare Abschlussbericht (reports.mjs): Prosa
+// ohne Code-Zitat, ehrlicher Fehlertext, Status ok nur bei Erfolg.
 export function assistantReplyFor(job) {
-  const result = job?.result && typeof job.result === 'object' && !Array.isArray(job.result) ? job.result : {}
-  const contract = result.contract && typeof result.contract === 'object' && !Array.isArray(result.contract)
-    ? result.contract
-    : {}
-  const summary = isText(contract.summary) ? contract.summary.trim() : ''
-  const error = isText(result.error) ? result.error.trim() : ''
-  const code = isText(result.code) ? result.code.trim() : ''
-  const state = isText(job?.state) ? job.state : 'unbekannt'
-  const ok = state === 'complete' || state === 'complete_with_warnings'
-  let text = summary
-  if (!text && error) text = code ? `Fehler (${code}): ${error}` : `Fehler: ${error}`
-  if (!text) text = `Kein Ergebnis (${state})`
-  return { text, status: ok ? 'ok' : 'error' }
+  return finalReportFor(job)
 }

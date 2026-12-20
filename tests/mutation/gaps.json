@@ -27,6 +27,27 @@
       "find": "          fs.mkdirSync(path.join(layout.targetsDir, 'workspaces', name), { recursive: true })",
       "replace": "          void name",
       "scope": "runtime/workspaces-managed.test.mjs"
+    },
+    {
+      "id": "gaps.report_author_compact_ignored",
+      "file": "factory/runtime/reports.mjs",
+      "find": "  if (moment === 'compact') return 'compress'",
+      "replace": "  if (false) return 'compress'",
+      "scope": "runtime/reports.test.mjs"
+    },
+    {
+      "id": "gaps.report_error_quotes_code",
+      "file": "factory/runtime/reports.mjs",
+      "find": "  return raw ? `Das hat nicht geklappt: ${raw}` : 'Das hat nicht geklappt.'",
+      "replace": "  return raw ? `Fehler: ${raw}` : 'Fehler.'",
+      "scope": "runtime/reports.test.mjs"
+    },
+    {
+      "id": "gaps.compact_due_threshold_ignored",
+      "file": "factory/runtime/reports.mjs",
+      "find": "  return chars > COMPACT_CONTEXT_CHARS",
+      "replace": "  return false",
+      "scope": "runtime/reports.test.mjs"
     }
   ]
 }
