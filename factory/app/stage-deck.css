@@ -242,3 +242,22 @@
 .battle-copy { display: grid; gap: 1px; min-width: 0; }
 .battle-copy strong { font-size: 12px; }
 .battle-copy small { color: var(--muted); font-size: 10px; overflow-wrap: break-word; }
+
+/* Fokus-Spur: wer gerade spricht, bekommt einen ruhigen Rahmenpuls, wer
+   blockiert einen stillen Warnsaum - kein Flackern, keine erfundenen Daten. */
+.stage-graph-role.is-speaking .avatar-ring { animation: stage-focus-pulse 2.2s ease-in-out infinite; }
+.stage-graph-role[data-runtime-state="blocked"] .avatar-ring { box-shadow: 0 0 0 2px rgba(255, 190, 85, 0.35); }
+@keyframes stage-focus-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(220, 255, 74, 0.35), 0 0 18px rgba(220, 255, 74, 0.25); }
+  50% { box-shadow: 0 0 0 4px rgba(220, 255, 74, 0.6), 0 0 26px rgba(220, 255, 74, 0.4); }
+}
+@media (prefers-reduced-motion: reduce) { .stage-graph-role.is-speaking .avatar-ring { animation: none; } }
+/* Der Buehnen-Dock in Tab-Ansichten: klare Kante und Griff statt eines
+   abgeschnittenen Streifens, der am unteren Rand klebt. */
+.game-stage.is-docked { position: relative; border-top: 2px solid var(--hair-strong); }
+.game-stage.is-docked::before {
+  content: "Buehne"; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+  padding: 1px 10px; border-radius: 999px; border: 1px solid var(--hair);
+  background: rgba(13, 8, 5, 0.85); color: var(--dim); font: 600 9px/1.4 var(--mono);
+  letter-spacing: 0.12em; text-transform: uppercase; z-index: 6;
+}

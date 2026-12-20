@@ -6,15 +6,15 @@ import { chatJobOutcome, findJobForMessage, threadOutcomeBadge } from './client/
 import { messageJobReference } from './client/leitstand.mjs'
 import { splitThreads, threadActivity } from './client/chat-projects.mjs'
 import { ChatArchive, ChatProjectSelect } from './ChatArchive.jsx'
+import { ChatStartHint } from './ChatStartHint.jsx'
 import { ChatEffort } from './ChatEffort.jsx'
 import { ChatFollowUps } from './ChatFollowUps.jsx'
 import { storyStateLabel } from './client/game-story.mjs'
 import './chat-rail.css'
 
 // Chat-Spalte rechts: neue Threads starten bei der Orchestratorin (Shinon),
-// die Figurenauswahl ist raus. Laufdauer sitzt kompakt hier, Threads und
-// Nachrichten kommen aus dem echten Snapshot/SSE. Beendete Jobs werden mit
-// Status und Follow-up-Vorschlaegen signalisiert; Fehler bleiben sichtbar.
+// die Figurenauswahl ist raus. Laufdauer kompakt, Threads/Nachrichten aus dem
+// echten Snapshot/SSE; beendete Jobs mit Status und Follow-ups, Fehler sichtbar.
 const NEW_THREAD_ROLE = 'orchestrator'
 
 const avatarFor = (role) => portraitForRole(role) || figureImageFor(role, 'idle')
@@ -139,7 +139,7 @@ export function ChatView({
         <span className="count">{list.length}</span>
       </div>
       {list.length === 0 ? (
-        <p className="empty">Noch kein Chat. Eroeffne einen Thread und sprich mit einer Figur.</p>
+        <ChatStartHint busy={isBusy} onCreate={() => onCreateThread({ role: NEW_THREAD_ROLE, title: '' })} />
       ) : openThreads.length === 0 ? (
         <p className="empty small">Alle Chats dieses Projekts liegen im Archiv.</p>
       ) : (

@@ -1,4 +1,5 @@
 import { battleFromJobs, spawnsFromEvents } from './client/battle.mjs'
+import { humanStatusText } from './client/status-text.mjs'
 
 // Kampf-HUD: echte Gegner aus Jobs (aktiv/besiegt ueber die replacesJobId-Kette)
 // und Spawns aus echten Fehler-Ereignissen; jede Zeile traegt Grund und Treffer.
@@ -29,7 +30,7 @@ export default function BattleHud({ jobs = [], events = [] } = {}) {
                 <small>
                   {entry.status === 'defeated'
                     ? `besiegt nach ${entry.blows} ${entry.blows === 1 ? 'Treffer' : 'Treffern'} durch ${entry.winner?.role || 'Job'}`
-                    : `aktiv · ${entry.mob.reason}`}
+                    : `aktiv · ${humanStatusText(entry.mob.reason)}`}
                 </small>
               </span>
             </li>

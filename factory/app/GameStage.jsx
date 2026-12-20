@@ -50,6 +50,7 @@ export function GameStage({
   lastSeq = 0,
   workspaceId = 'default',
   selectedNodeId = '',
+  dock = false,
   onSelectNode,
   wide = false,
   onToggleWide,
@@ -168,8 +169,9 @@ export function GameStage({
 
   return (
     <section
-      className="game-stage"
+      className={`game-stage${dock ? ' is-docked' : ''}`}
       data-stage="game"
+      data-dock={dock ? 'true' : 'false'}
       data-room={roomState}
       data-story-kind={idleStory?.kind || ''}
       data-fx-animation={fx?.animation || ''}

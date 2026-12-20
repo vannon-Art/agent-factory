@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { CAST, ROLE_OPTIONS, figureForRole, roleName } from './cast.mjs'
 import { figureImageFor, portraitForRole, propSrc } from './assetMap.mjs'
 import { extraProgressRoles, figureProgressView, HONEST_PROGRESS_NOTE, questGoalLabel } from './client/honest.mjs'
+import { jobSignature } from './client/live-deltas.mjs'
+import { useLiveDelta } from './client/use-live-delta.mjs'
 import './deck.css'
 export { HubView } from './HubView.jsx'
 
@@ -59,6 +61,7 @@ export function QuestsView({ jobs, onCreate, busy }) {
   const [goal, setGoal] = useState('')
   const canSubmit = !busy && goal.trim().length > 0
   const preview = figureImage(role, 'active')
+  const flash = useLiveDelta(jobs, jobSignature)
 
   function submit(event) {
     event.preventDefault()
@@ -109,7 +112,7 @@ export function QuestsView({ jobs, onCreate, busy }) {
             const figure = figureForRole(job.role)
             const accent = figure ? figure.accent : '#8b93a7'
             return (
-              <article key={job.id} className="quest-tile" data-quest-id={job.id} data-state={job.state} style={{ '--accent': accent }}>
+              <article key={job.id} className={`quest-tile${flash.has(job.id) ? ' is-changed' : ''}`} data-quest-id={job.id} data-state={job.state} data-changed={flash.has(job.id) ? 'true' : 'false'} style={{ '--accent': accent }}>
                 <div className="quest-art">
                   <Art role={job.role} state={job.state} className="quest-art-img" />
                 </div>

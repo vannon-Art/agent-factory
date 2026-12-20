@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 135
-- Faelle: 1201
-- Pflichtfaelle: 1177
+- Testdateien: 136
+- Faelle: 1202
+- Pflichtfaelle: 1178
 - Mutationsmanifeste: 62
-- Mutanten: 897
-- Mutations-Scopes: 103
-- Produktdateien: 182 (erreichbar: 125, ausgenommen: 57)
-- Produktzeilen: 24308; Werkzeug-/Testdateien: 181 mit 32185 Zeilen; Legacy-Ausnahmen: 0
+- Mutanten: 901
+- Mutations-Scopes: 105
+- Produktdateien: 186 (erreichbar: 127, ausgenommen: 59)
+- Produktzeilen: 24446; Werkzeug-/Testdateien: 182 mit 32247 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -138,6 +138,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/inspector.test.mjs | fast | 3 | 3 |
 | ui/layout-density.test.mjs | fast | 1 | 1 |
 | ui/leitstand.test.mjs | fast | 11 | 11 |
+| ui/live-deltas.test.mjs | fast | 1 | 1 |
 | ui/missions.test.mjs | fast | 13 | 13 |
 | ui/mobile.test.mjs | fast | 7 | 7 |
 | ui/sound-pool.test.mjs | fast | 4 | 4 |
@@ -177,7 +178,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
 | keys.json | 28 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
-| layout.json | 4 | runtime/llm-client.test.mjs, ui/layout-density.test.mjs, ui/throughput.test.mjs | factory/app/StageGraph.jsx, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/runtime/llm-client.mjs |
+| layout.json | 8 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/throughput.test.mjs | factory/app/StageGraph.jsx, factory/app/client/chat-followups.mjs, factory/app/client/live-deltas.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 6 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
 | migration-register.json | 13 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/register.mjs |
@@ -231,6 +232,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/ChatArchive.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/ChatEffort.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatFollowUps.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/ChatStartHint.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/ChatView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChronicleFeed.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/EventStream.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
@@ -261,6 +263,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/chat-rail.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/chat.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |
 | factory/app/client/use-chat-drawer.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
+| factory/app/client/use-live-delta.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/client/use-thread-archive.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/client/use-workspace-admin.mjs | Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert. | ui |
 | factory/app/deck.css | Stylesheet ohne Node-Import; visuelle Abnahme im Browser. | ui |

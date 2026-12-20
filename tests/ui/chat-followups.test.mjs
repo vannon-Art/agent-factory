@@ -44,8 +44,8 @@ test('ui.followups.outcome_states_and_honesty', () => {
   const failed = chatJobOutcome({ state: 'failed', result: { error: 'LLM weg', code: 'provider_error' } })
   eq(failed.label, 'Gescheitert')
   eq(failed.terminal, true)
-  includes(failed.detail, 'provider_error')
   includes(failed.detail, 'LLM weg')
+  notOk(failed.detail.includes('provider_error'), 'kein Code-Zitat in der Karte')
   eq(chatJobOutcome(null), null)
   const unknown = chatJobOutcome({ state: 'irgendwas' })
   eq(unknown.terminal, false)
@@ -127,7 +127,7 @@ test('ui.followups.followups_partial_and_failed', () => {
   eq(failed.map((entry) => entry.id), ['retry', 'context', 'replan'])
   includes(failed[0].text, 'Netzwerk weg')
   includes(failed[0].text, 'Starte den Build.')
-  includes(failed[0].text, 'provider_error')
+  notOk(failed[0].text.includes('provider_error'), 'Follow-up nennt keinen Code')
 })
 
 test('ui.followups.no_followups_for_running_or_missing', () => {

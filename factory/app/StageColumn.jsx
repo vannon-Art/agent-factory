@@ -43,7 +43,7 @@ export function StageColumn({
         jobs={jobs} threads={threads} graph={stageGraph} activeThreadId={activeThreadId}
         lastEvent={lastEvent} events={events} lastSeq={lastSeq} workspaceId={workspaceId}
         selectedNodeId={selectedNodeId} onSelectNode={(node) => setSelectedNodeId(node?.id || '')}
-        wide={wide} onToggleWide={() => setWide((prev) => !prev)}
+        wide={wide} onToggleWide={() => setWide((prev) => !prev)} dock={hasPane}
         onSelectRole={handleSelectRole} showWork={showWork} sound={sound}
       />
       <GameHud missions={missions} jobs={jobs} threads={threads} onSelectRole={handleSelectRole} />

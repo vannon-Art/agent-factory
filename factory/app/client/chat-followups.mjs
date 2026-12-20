@@ -2,6 +2,7 @@
 // blockiert, auch teilweise/gescheitert ) wird im Chat klar benannt und bekommt
 // Vorschlaege, die ausschliesslich aus echten Job-Daten stammen. Keine
 // erfundenen Ergebnisse, keine erfundenen Aufgaben.
+import { humanStatusText } from './status-text.mjs'
 const cleanText = (value) => (typeof value === 'string' ? value.trim() : '')
 const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 const clip = (value, max) => (value.length > max ? `${value.slice(0, max - 1)}…` : value)
@@ -82,7 +83,7 @@ export function chatJobOutcome(job) {
       state,
       terminal: true,
       label: 'Gescheitert',
-      detail: clip(code && error ? `${code}: ${error}` : (error || code || 'Job gescheitert.'), 190),
+      detail: clip(humanStatusText([code, error].filter(Boolean).join(' · '), 'Job gescheitert.'), 190),
       tone: 'failed',
     }
   }

@@ -106,6 +106,7 @@
       "ui/inspector.test.mjs",
       "ui/layout-density.test.mjs",
       "ui/leitstand.test.mjs",
+      "ui/live-deltas.test.mjs",
       "ui/missions.test.mjs",
       "ui/mobile.test.mjs",
       "ui/sound-pool.test.mjs",

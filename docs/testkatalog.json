@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 135,
-    "cases": 1201,
-    "required": 1177,
+    "testFiles": 136,
+    "cases": 1202,
+    "required": 1178,
     "manifests": 62,
-    "mutants": 897,
-    "scopes": 103,
-    "productFiles": 182,
-    "productLines": 24308,
-    "toolFiles": 181,
-    "toolLines": 32185,
+    "mutants": 901,
+    "scopes": 105,
+    "productFiles": 186,
+    "productLines": 24446,
+    "toolFiles": 182,
+    "toolLines": 32247,
     "legacyFiles": 0,
-    "reachable": 125,
-    "exempt": 57
+    "reachable": 127,
+    "exempt": 59
   },
   "tests": [
     {
@@ -3335,6 +3335,18 @@
       "meta": null
     },
     {
+      "file": "ui/live-deltas.test.mjs",
+      "scope": "ui/live-deltas.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.live_deltas.signatures_changes_and_status_text"
+      ],
+      "cases": [
+        "ui.live_deltas.signatures_changes_and_status_text"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/missions.test.mjs",
       "scope": "ui/missions.test.mjs",
       "tier": "fast",
@@ -3999,14 +4011,19 @@
     },
     {
       "manifest": "layout.json",
-      "mutants": 4,
+      "mutants": 8,
       "scopes": [
         "runtime/llm-client.test.mjs",
+        "ui/chat-followups.test.mjs",
         "ui/layout-density.test.mjs",
+        "ui/live-deltas.test.mjs",
         "ui/throughput.test.mjs"
       ],
       "targets": [
         "factory/app/StageGraph.jsx",
+        "factory/app/client/chat-followups.mjs",
+        "factory/app/client/live-deltas.mjs",
+        "factory/app/client/status-text.mjs",
         "factory/app/client/throughput.mjs",
         "factory/app/evolution.css",
         "factory/runtime/llm-client.mjs"
@@ -4723,6 +4740,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/ChatStartHint.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/ChatView.jsx",
       "reachable": false,
       "exempt": true,
@@ -5059,6 +5083,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/live-deltas.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/missions.mjs",
       "reachable": true,
       "exempt": false,
@@ -5178,6 +5209,13 @@
       "owner": ""
     },
     {
+      "file": "factory/app/client/status-text.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/app/client/store.mjs",
       "reachable": true,
       "exempt": false,
@@ -5221,6 +5259,13 @@
     },
     {
       "file": "factory/app/client/use-chat-drawer.mjs",
+      "reachable": false,
+      "exempt": true,
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/client/use-live-delta.mjs",
       "reachable": false,
       "exempt": true,
       "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",

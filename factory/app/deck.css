@@ -193,3 +193,12 @@
 .figure-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 .loot-grid { grid-auto-rows: 1fr; }
 .loot-card { align-content: start; }
+
+/* Mikro-Delta: geaenderte Quest-/Missionskarten pulsieren kurz, gleiche
+   Folge-Zustaende bleiben still (use-live-delta). */
+.quest-tile.is-changed, .mission-board.is-changed { animation: live-delta-pulse 1400ms ease-out 1 both; }
+@keyframes live-delta-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 255, 74, 0.45); }
+  100% { box-shadow: 0 0 0 10px rgba(220, 255, 74, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .quest-tile.is-changed, .mission-board.is-changed { animation: none; } }

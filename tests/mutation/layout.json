@@ -27,6 +27,34 @@
       "find": "  position: sticky; top: 0; z-index: 2; padding: 4px 0 6px;",
       "replace": "  position: static; top: 0; z-index: 2; padding: 4px 0 6px;",
       "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "live.delta_new_job_counts_as_change",
+      "file": "factory/app/client/live-deltas.mjs",
+      "find": "    if (!prev.has(id)) continue",
+      "replace": "    if (false) continue",
+      "scope": "ui/live-deltas.test.mjs"
+    },
+    {
+      "id": "live.delta_equal_state_marks_changed",
+      "file": "factory/app/client/live-deltas.mjs",
+      "find": "    if (prev.get(id) !== signatureOf(item)) changed.push(id)",
+      "replace": "    changed.push(id)",
+      "scope": "ui/live-deltas.test.mjs"
+    },
+    {
+      "id": "live.status_text_keeps_code_token",
+      "file": "factory/app/client/status-text.mjs",
+      "find": "  const kept = parts.filter((part) => !CODE_TOKEN.test(part))",
+      "replace": "  const kept = parts",
+      "scope": "ui/live-deltas.test.mjs"
+    },
+    {
+      "id": "live.followup_reintroduces_code",
+      "file": "factory/app/client/chat-followups.mjs",
+      "find": "      detail: clip(humanStatusText([code, error].filter(Boolean).join(' · '), 'Job gescheitert.'), 190),",
+      "replace": "      detail: clip([code, error].filter(Boolean).join(': ') || 'Job gescheitert.', 190),",
+      "scope": "ui/chat-followups.test.mjs"
     }
   ]
 }

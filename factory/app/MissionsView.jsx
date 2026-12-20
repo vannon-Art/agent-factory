@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { missionSignature } from './client/live-deltas.mjs'
+import { useLiveDelta } from './client/use-live-delta.mjs'
 import {
   MISSION_GOAL_MAX,
   MISSION_STAGES,
@@ -51,6 +53,7 @@ function MissionTrack({ stageIndex, state }) {
 
 export function MissionsView({ missions = [], jobs = [], onStart, busy = false, feedback = null }) {
   const [goal, setGoal] = useState('')
+  const flash = useLiveDelta(missions, missionSignature)
   const [sending, setSending] = useState(false)
   const [localError, setLocalError] = useState('')
   const isBusy = Boolean(busy) || sending
@@ -123,7 +126,7 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
             const refs = missionJobRefs(mission, jobs)
             const room = MISSION_ROOM_BY_STATE[stateValue] || 'morning'
             return (
-              <article key={mission.id} className="mission-board" data-mission-id={mission.id}>
+              <article key={mission.id} className={`mission-board${flash.has(mission.id) ? ' is-changed' : ''}`} data-mission-id={mission.id} data-changed={flash.has(mission.id) ? 'true' : 'false'}>
                 <img className="mission-room" src={roomSrc(room)} alt="" aria-hidden="true" width="1060" height="560" loading="lazy" />
                 <div className="mission-board-head">
                   <p className="mission-goal" title={mission.goal || 'Ohne Ziel'}>{mission.goal || 'Ohne Ziel'}</p>
