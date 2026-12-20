@@ -55,4 +55,7 @@ test('ui.layout_density.drawer_lod_and_werkstatt_clamps', () => {
   const deckCss = read('factory/app/stage-deck.css')
   includes(deckCss, '.stage-graph-role.is-speaking .avatar-ring')
   includes(deckCss, '.game-stage.is-docked')
+  includes(read('factory/app/MissionsView.jsx'), '<summary>Neue Mission</summary>')
+  includes(read('factory/app/hub.css'), '-webkit-line-clamp: 2')
+  includes(read('factory/app/style.css'), '.mission-form summary')
 })

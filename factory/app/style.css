@@ -119,3 +119,8 @@ pre {
 @media (prefers-reduced-motion: reduce) {
   .tab, button.primary, .mission-progress-fill { transition: none !important; }
 }
+
+/* "Neue Mission" startet eingeklappt: der Verlauf rueckt nach oben, ein Klick
+   auf die Zeile oeffnet das Formular. */
+.mission-form summary { cursor: pointer; font-family: var(--display); font-size: 15px; letter-spacing: 0.02em; }
+.mission-form[open] summary { margin-bottom: 10px; }

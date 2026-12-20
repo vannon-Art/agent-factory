@@ -78,8 +78,9 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
 
   return (
     <section className="missions deck">
-      <form className="mission-form card" onSubmit={submit}>
-        <h2>Neue Mission</h2>
+      <details className="mission-form card" data-testid="mission-form-details">
+        <summary>Neue Mission</summary>
+        <form onSubmit={submit}>
         <div className="form-row">
           <label className="grow">
             <span>Missionsziel</span>
@@ -98,7 +99,8 @@ export function MissionsView({ missions = [], jobs = [], onStart, busy = false, 
         <div className={`char-count${overLimit ? ' is-over' : ''}`}>
           {trimmedLength}/{MISSION_GOAL_MAX}
         </div>
-      </form>
+        </form>
+      </details>
 
       {shownFeedback?.kind === 'error' ? (
         <p className="mission-feedback is-error" role="alert">{shownFeedback.text}</p>
