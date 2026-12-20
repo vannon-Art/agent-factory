@@ -122,9 +122,33 @@
   ],
   "plan": {
     "required": [
-      "steps"
+      "steps",
+      "tests",
+      "chain"
     ],
     "stepNote": "Jeder Schluessel unter `step` ist Pflicht; validateContract (factory/core/contract.mjs) prueft plan.steps, statt eine eigene Liste zu fuehren.",
+    "testsNote": "plan.tests ist eine nicht-leere Liste pruefbarer Testfaelle (Text oder Objekt mit name/description/expect/expected); validateContract (factory/core/contract.mjs) prueft das.",
+    "chainNote": "plan.chain ist die Planungskette aus mindestens zwei verschiedenen Perspektiven, je {role, perspective, contribution}; der Ergebnisvertrag ist ihr letzter Schritt. Die kreative Vorarbeit vor dem Vertrag plant factory/runtime/planning-chain.mjs, geprueft in factory/core/contract.mjs.",
+    "chain": {
+      "fields": [
+        "role",
+        "perspective",
+        "contribution"
+      ],
+      "minRoles": 2,
+      "example": [
+        {
+          "role": "thinker",
+          "perspective": "Struktur",
+          "contribution": "Kernschleife und Progression in Etappen"
+        },
+        {
+          "role": "art-director",
+          "perspective": "Wirkung",
+          "contribution": "klare Rueckmeldung bei jedem Fortschritt"
+        }
+      ]
+    },
     "step": {
       "id": "string mit optionalem Stufen-Praefix (implement:api)",
       "title": "string",

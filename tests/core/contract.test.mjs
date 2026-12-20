@@ -224,14 +224,32 @@ test('core.contract.plan_valid', () => {
       { id: 'b', title: 'B', purpose: 'Zweck', depends_on: ['a'], expected_result: 'fertig', acceptance: 'gruen' },
     ],
     tests: ['Regression: Plan bleibt pruefbar'],
-    verdict: 'pass',
+    chain: [
+      { role: 'thinker', perspective: 'Struktur', contribution: 'Schritte in Abhaengigkeit gebracht' },
+      { role: 'art-director', perspective: 'Wirkung', contribution: 'Wirkung der Aenderung beschrieben' },
+    ],
   }
   const result = validateContract(contract)
   ok(result.ok, JSON.stringify(result.errors))
   contract.plan = { ...contract.plan, tests: [] }
   ok(codes(validateContract(contract)).includes('plan_tests_missing'))
-  contract.plan = { ...contract.plan, tests: ['x'], verdict: 'vielleicht' }
-  ok(codes(validateContract(contract)).includes('plan_verdict_invalid'))
+  contract.plan = { ...contract.plan, tests: ['x'], chain: [] }
+  ok(codes(validateContract(contract)).includes('plan_chain_missing'))
+  contract.plan = {
+    ...contract.plan,
+    chain: [{ role: 'thinker', perspective: 'Struktur', contribution: 'nur eine Perspektive' }],
+  }
+  ok(codes(validateContract(contract)).includes('plan_chain_single_perspective'))
+  contract.plan = {
+    ...contract.plan,
+    chain: [
+      { role: 'thinker', perspective: 'Struktur', contribution: 'Schritte geordnet' },
+      { role: 'art-director', perspective: '   ', contribution: 'Wirkung beschrieben' },
+    ],
+  }
+  const broken = validateContract(contract)
+  ok(codes(broken).includes('plan_chain_invalid'))
+  ok(broken.errors.some((entry) => entry.field === 'plan.chain[1].perspective'))
 })
 
 test('core.contract.change_reasons_valid', () => {

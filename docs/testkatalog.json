@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 152,
-    "cases": 1293,
-    "required": 1265,
-    "manifests": 67,
-    "mutants": 1033,
-    "scopes": 130,
-    "productFiles": 203,
-    "productLines": 26306,
-    "toolFiles": 199,
-    "toolLines": 35342,
+    "testFiles": 153,
+    "cases": 1300,
+    "required": 1271,
+    "manifests": 68,
+    "mutants": 1043,
+    "scopes": 131,
+    "productFiles": 204,
+    "productLines": 26473,
+    "toolFiles": 200,
+    "toolLines": 35622,
     "legacyFiles": 0,
-    "reachable": 139,
+    "reachable": 140,
     "exempt": 64
   },
   "kennzahlen": {
@@ -2199,6 +2199,27 @@
       "meta": null
     },
     {
+      "file": "runtime/planning-chain.test.mjs",
+      "scope": "runtime/planning-chain.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.planning_chain.failed_perspective_is_reported_honestly",
+        "runtime.planning_chain.focus_bias_needs_repeat_trouble",
+        "runtime.planning_chain.need_triggers_and_quiet",
+        "runtime.planning_chain.orchestrator_marker_prevents_rerun",
+        "runtime.planning_chain.queue_runs_perspectives_before_contract"
+      ],
+      "cases": [
+        "runtime.planning_chain.failed_perspective_is_reported_honestly",
+        "runtime.planning_chain.focus_bias_needs_repeat_trouble",
+        "runtime.planning_chain.need_triggers_and_quiet",
+        "runtime.planning_chain.normal_work_skips_chain",
+        "runtime.planning_chain.orchestrator_marker_prevents_rerun",
+        "runtime.planning_chain.queue_runs_perspectives_before_contract"
+      ],
+      "meta": null
+    },
+    {
       "file": "runtime/provider-models.test.mjs",
       "scope": "runtime/provider-models.test.mjs",
       "tier": "fast",
@@ -2816,6 +2837,7 @@
         "skills.consistency.evidence_and_acceptance_json",
         "skills.consistency.legacy_markers_gone",
         "skills.consistency.output_contract_json_only",
+        "skills.consistency.plan_fields_match_validator",
         "skills.consistency.specialized_skills_envelope",
         "skills.consistency.task_dossier_json_statuses",
         "skills.consistency.unified_diff_json_write_file"
@@ -2825,6 +2847,7 @@
         "skills.consistency.evidence_and_acceptance_json",
         "skills.consistency.legacy_markers_gone",
         "skills.consistency.output_contract_json_only",
+        "skills.consistency.plan_fields_match_validator",
         "skills.consistency.specialized_skills_envelope",
         "skills.consistency.task_dossier_json_statuses",
         "skills.consistency.unified_diff_json_write_file"
@@ -4515,6 +4538,16 @@
       ]
     },
     {
+      "manifest": "planning-chain.json",
+      "mutants": 8,
+      "scopes": [
+        "runtime/planning-chain.test.mjs"
+      ],
+      "targets": [
+        "factory/runtime/planning-chain.mjs"
+      ]
+    },
+    {
       "manifest": "projection.json",
       "mutants": 8,
       "scopes": [
@@ -4562,7 +4595,7 @@
     },
     {
       "manifest": "reproduction.json",
-      "mutants": 9,
+      "mutants": 11,
       "scopes": [
         "runtime/reproduction-proof.test.mjs"
       ],
@@ -6290,6 +6323,13 @@
     },
     {
       "file": "factory/runtime/orchestrator.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/runtime/planning-chain.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

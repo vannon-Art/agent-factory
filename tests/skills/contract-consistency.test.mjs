@@ -5,7 +5,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { test, ok, notOk, includes } from '../helpers/harness.mjs'
+import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
+import { CHAIN_FIELDS, PLAN_FIELDS, validateContract } from '../../factory/core/contract.mjs'
+import { CONTRACT_RULES } from '../../factory/runtime/turn.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const LIBRARY = path.join(ROOT, 'factory/skill')
@@ -18,6 +20,7 @@ export const required = [
   'skills.consistency.task_dossier_json_statuses',
   'skills.consistency.legacy_markers_gone',
   'skills.consistency.specialized_skills_envelope',
+  'skills.consistency.plan_fields_match_validator',
 ]
 
 const read = (name) => fs.readFileSync(path.join(LIBRARY, name), 'utf8')
@@ -119,6 +122,53 @@ test('skills.consistency.legacy_markers_gone', () => {
       notOk(text.includes(marker), `${path.basename(file)} enthaelt Legacy-Marker ${JSON.stringify(marker)}`)
     }
   }
+})
+
+// Drift-Waechter: Was der Validator im plan verlangt, muessen CONTRACT_RULES,
+// Orchestrator-Prompt, Skill und output.json ausdruecklich nennen.
+test('skills.consistency.plan_fields_match_validator', () => {
+  const step = { id: 'a', title: 'A', purpose: 'Z', expected_result: 'E', acceptance: 'A', depends_on: [] }
+  const base = {
+    role: 'orchestrator', status: 'complete', summary: 'Plan steht.', evidence: ['Lage gelesen'],
+    scope: 'Projekt planen', acceptance: 'Schritte und Tests stehen',
+    board: { state: 'working', summary: 'Plan', openTasks: [], knownIssues: [], checked: [], handoff: '' },
+  }
+  const errorsOf = (plan) => validateContract({ ...base, plan }, { role: 'orchestrator' }).errors
+  const missingPlan = errorsOf({ steps: [step] }).map((entry) => entry.field).filter((field) => field?.startsWith('plan.'))
+  const planFields = [...new Set(missingPlan.map((field) => field.replace(/^plan\./, '')))].sort()
+  const chainErrors = [
+    ...errorsOf({ steps: [step], tests: ['x'], chain: [{ role: 'thinker' }] }),
+    ...errorsOf({ steps: [step], tests: ['x'], chain: [{ perspective: 'Struktur', contribution: 'x' }] }),
+  ]
+  const chainFields = [...new Set(chainErrors
+    .map((entry) => entry.field)
+    .filter((field) => /^plan\.chain\[\d+\]\./.test(field || ''))
+    .map((field) => field.split('.').at(-1)))].sort()
+  eq(planFields, [...PLAN_FIELDS].filter((name) => name !== 'steps').sort(), 'Validator-Pflichtfelder ausser steps')
+  eq(chainFields, [...CHAIN_FIELDS].sort(), 'Validator-Pflichtfelder je Perspektive')
+  const sources = {
+    CONTRACT_RULES,
+    'orchestrator.txt': fs.readFileSync(path.join(ROOT, 'factory/roles/orchestrator.txt'), 'utf8'),
+    'output-contract.md': read('output-contract.md'),
+  }
+  for (const [name, text] of Object.entries(sources)) {
+    for (const field of [...planFields, ...chainFields]) {
+      ok(new RegExp(`\\b${field}\\b`).test(text), `${name} nennt Pflichtfeld ${field} nicht`)
+    }
+    includes(text, 'plan.chain', `${name}: plan.chain fehlt`)
+  }
+  const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'factory/contracts/output.json'), 'utf8'))
+  eq(catalog.plan.required, [...PLAN_FIELDS], 'output.json plan.required muss die Validator-Felder spiegeln')
+  eq(catalog.plan.chain.fields, [...CHAIN_FIELDS], 'output.json plan.chain.fields muss CHAIN_FIELDS spiegeln')
+  ok(Array.isArray(catalog.plan.chain.example) && catalog.plan.chain.example.length >= 2)
+  for (const entry of catalog.plan.chain.example) {
+    for (const field of CHAIN_FIELDS) ok(typeof entry[field] === 'string' && entry[field].trim(), `output.json Beispiel fehlt ${field}`)
+  }
+  const valid = {
+    steps: [step], tests: ['Testfall'],
+    chain: [{ role: 'thinker', perspective: 'Struktur', contribution: 'geordnet' }, { role: 'rat', perspective: 'Gegenprobe', contribution: 'geprueft' }],
+  }
+  ok(validateContract({ ...base, plan: valid }, { role: 'orchestrator' }).ok, 'Beispielplan muss den Validator bestehen')
 })
 
 test('skills.consistency.specialized_skills_envelope', () => {

@@ -81,6 +81,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     nextQueued: db.prepare("SELECT id FROM jobs WHERE state = 'queued' ORDER BY created_at ASC, rowid ASC LIMIT 1"),
     claimJob: db.prepare("UPDATE jobs SET state = 'running', updated_at = ? WHERE id = ? AND state = 'queued'"),
     finishJob: db.prepare('UPDATE jobs SET state = ?, exit = ?, result = ?, deliverable = ?, updated_at = ? WHERE id = ?'),
+    updateJobGoal: db.prepare('UPDATE jobs SET goal = ?, updated_at = ? WHERE id = ?'),
     updateDeliverable: db.prepare('UPDATE jobs SET deliverable = ?, updated_at = ? WHERE id = ?'),
     listJobs: db.prepare('SELECT * FROM jobs ORDER BY created_at ASC, rowid ASC'),
     getMission: db.prepare('SELECT * FROM missions WHERE id = ?'),
@@ -131,6 +132,14 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
     const resultText = result === null || result === undefined ? null : JSON.stringify(result)
     const deliverableText = deliverable === null || deliverable === undefined ? null : JSON.stringify(deliverable)
     sql.finishJob.run(state, exit ?? null, resultText, deliverableText, clock(at), String(id))
+    return getJob(id)
+  }
+
+  // Erweitert das Ziel eines wartenden Jobs (z. B. Planungskette vor dem Vertrag).
+  function updateJobGoal(id, goal, { now: at } = {}) {
+    if (!isText(goal)) throw new RuntimeError('bad_request', 'Job braucht ein Ziel')
+    if (!getJob(id)) throw new RuntimeError('job_missing', `Job fehlt: ${id}`)
+    sql.updateJobGoal.run(goal, clock(at), String(id))
     return getJob(id)
   }
 
@@ -195,7 +204,7 @@ export function createStore({ file = ':memory:', now = Date.now } = {}) {
   }
 
   return {
-    createJob, claimNextJob, claimJob, finishJob, getJob, listJobs, markDeliverableApplied,
+    createJob, claimNextJob, claimJob, finishJob, updateJobGoal, getJob, listJobs, markDeliverableApplied,
     createMission, getMission, listMissions, updateMission,
     setSkillProgress, listSkillProgress,
     ...threads,

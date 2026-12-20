@@ -57,10 +57,24 @@
       "scope": "runtime/reproduction-proof.test.mjs"
     },
     {
-      "id": "runtime.reproduction.plan_verdict_check_dropped",
+      "id": "runtime.reproduction.plan_chain_check_dropped",
       "file": "factory/core/contract.mjs",
-      "find": "  if (!verdicts.has(plan.verdict)) {",
-      "replace": "  if (false) {",
+      "find": "  checkPlanChain(plan.chain, errors)",
+      "replace": "  // checkPlanChain(plan.chain, errors)",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.plan_chain_single_perspective_allowed",
+      "file": "factory/core/contract.mjs",
+      "find": "  if (roles.size < 2) push(errors, 'plan_chain_single_perspective', 'plan.chain', 'plan.chain braucht mindestens zwei verschiedene Rollen')",
+      "replace": "  if (false) push(errors, 'plan_chain_single_perspective', 'plan.chain', 'plan.chain braucht mindestens zwei verschiedene Rollen')",
+      "scope": "runtime/reproduction-proof.test.mjs"
+    },
+    {
+      "id": "runtime.reproduction.plan_chain_entry_field_unchecked",
+      "file": "factory/core/contract.mjs",
+      "find": "      if (!isText(entry[field])) push(errors, 'plan_chain_invalid', `plan.chain[${index}].${field}`, `${field} fehlt`)",
+      "replace": "      if (false) push(errors, 'plan_chain_invalid', `plan.chain[${index}].${field}`, `${field} fehlt`)",
       "scope": "runtime/reproduction-proof.test.mjs"
     }
   ]

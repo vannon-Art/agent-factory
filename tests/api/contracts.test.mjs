@@ -68,6 +68,9 @@ async function call(url, route, { method = 'GET', body } = {}) {
 }
 
 async function seed(h) {
+  // Bestehendes Projekt mit Job-Historie: keine kreative Vor-Kette im Test.
+  h.store.createJob({ id: 'job-bestehend', role: 'editor', goal: 'Fruehere Aenderung.', now: 1 })
+  h.store.finishJob('job-bestehend', { state: 'complete', exit: 0, now: 2 })
   const thread = h.runtime.createThread({ role: 'orchestrator', title: 'Plan' })
   await h.runtime.postMessage({ threadId: thread.id, text: 'Plane die Aenderung.' })
   const snapshots = h.runtime.listContractSnapshots({})

@@ -24,7 +24,11 @@ const orchestrator = (over = {}) => ({
   },
   plan: {
     steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }],
-    tests: ['Delegation startet Kinder'], verdict: 'pass',
+    tests: ['Delegation startet Kinder'],
+    chain: [
+      { role: 'thinker', perspective: 'Struktur', contribution: 'Kinder in Reihenfolge gebracht' },
+      { role: 'art-director', perspective: 'Wirkung', contribution: 'Ergebnis fuer den Nutzer beschrieben' },
+    ],
   },
   ...over,
 })

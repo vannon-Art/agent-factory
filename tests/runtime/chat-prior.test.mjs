@@ -26,6 +26,9 @@ function makeChat({ replies = [] } = {}) {
   fs.mkdirSync(dir, { recursive: true })
   fs.mkdirSync(targetDir, { recursive: true })
   const store = createStore({ file: ':memory:' })
+  // Bestehendes Projekt mit Historie: kein neues Projekt, also keine Vor-Kette.
+  store.createJob({ id: 'job-frueher', role: 'editor', goal: 'Fruehere Arbeit am Projekt.', now: 1 })
+  store.finishJob('job-frueher', { state: 'complete', exit: 0, now: 2 })
   const eventLog = createEventLog({ now: () => 2000 })
   const workspace = createWorkspace({ root: dir })
   const llm = scriptedLlm(replies)
@@ -51,7 +54,7 @@ test('runtime.chat.prior_from_thread_messages', async () => {
       evidence: ['Lage gelesen'],
       scope: 'Umbau', acceptance: 'Gebaut und geprueft',
       tests: [], changeReasons: {},
-      plan: { steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }], tests: ['Delegation startet Kinder'], verdict: 'pass' },
+      plan: { steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }], tests: ['Delegation startet Kinder'], chain: [{ role: 'thinker', perspective: 'Struktur', contribution: 'Kinder geordnet' }, { role: 'art-director', perspective: 'Wirkung', contribution: 'Wirkung beschrieben' }] },
       ...over,
     })),
   })

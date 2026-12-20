@@ -50,7 +50,7 @@ const orchestrationContract = (over = {}) => contract({
   tests: [],
   changeReasons: {},
   board: board({ summary: 'Delegation vorbereitet', checked: ['Lage'] }),
-  plan: { steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }], tests: ['Delegation startet Kinder'], verdict: 'pass' },
+  plan: { steps: [{ id: 'delegate', title: 'Delegieren', purpose: 'Kinder starten', depends_on: [], expected_result: 'Ergebnisse', acceptance: 'Tests gruen' }], tests: ['Delegation startet Kinder'], chain: [{ role: 'thinker', perspective: 'Struktur', contribution: 'Kinder in Reihenfolge gebracht' }, { role: 'art-director', perspective: 'Wirkung', contribution: 'Wirkung fuer den Nutzer beschrieben' }] },
   ...over,
 })
 
@@ -87,20 +87,12 @@ function makeRuntime({ replies = [], files = { 'app.txt': 'alt\n' } } = {}) {
 }
 
 test('runtime.orchestrator.plan_editor_gets_context', () => {
-  const planned = planDelegation({
-    contract: { delegation: [{ role: 'editor', goal: 'Baue src/app.jsx.' }] },
-    workspaceEmpty: false,
-    knownRoles: ['editor', 'kontext', 'orchestrator'],
-  })
+  const planned = planDelegation({ contract: { delegation: [{ role: 'editor', goal: 'Baue src/app.jsx.' }] }, workspaceEmpty: false, knownRoles: ['editor', 'kontext', 'orchestrator'] })
   eq(planned.map((entry) => entry.role), ['kontext', 'editor'])
   eq(planned[0].origin, 'auto-context')
   includes(planned[0].goal, 'Baue src/app.jsx.')
   eq(planned[1].origin, 'orchestrator')
-  const already = planDelegation({
-    contract: { delegation: [{ role: 'kontext', goal: 'Sammle Kontext.' }, { role: 'editor', goal: 'Baue.' }] },
-    workspaceEmpty: false,
-    knownRoles: ['editor', 'kontext'],
-  })
+  const already = planDelegation({ contract: { delegation: [{ role: 'kontext', goal: 'Sammle Kontext.' }, { role: 'editor', goal: 'Baue.' }] }, workspaceEmpty: false, knownRoles: ['editor', 'kontext'] })
   eq(already.map((entry) => entry.role), ['kontext', 'editor'])
   eq(already.filter((entry) => entry.origin === 'auto-context').length, 0)
 })
@@ -116,19 +108,11 @@ test('runtime.orchestrator.plan_empty_space_direct_editor', () => {
 })
 
 test('runtime.orchestrator.plan_teamlead_gets_watch', () => {
-  const planned = planDelegation({
-    contract: { delegation: [{ role: 'team-lead', goal: 'Bereich src/ fuehren.' }] },
-    workspaceEmpty: false,
-    knownRoles: ['team-lead', 'crosscheck', 'evil-twin'],
-  })
+  const planned = planDelegation({ contract: { delegation: [{ role: 'team-lead', goal: 'Bereich src/ fuehren.' }] }, workspaceEmpty: false, knownRoles: ['team-lead', 'crosscheck', 'evil-twin'] })
   eq(planned.map((entry) => entry.role), ['team-lead', 'crosscheck'])
   eq(planned[1].origin, 'auto-watch')
   includes(planned[1].goal, 'Bereich src/ fuehren.')
-  const watched = planDelegation({
-    contract: { delegation: [{ role: 'team-lead', goal: 'Bereich src/ fuehren.' }, { role: 'evil-twin', goal: 'Pruefe Bereich.' }] },
-    workspaceEmpty: false,
-    knownRoles: ['team-lead', 'crosscheck', 'evil-twin'],
-  })
+  const watched = planDelegation({ contract: { delegation: [{ role: 'team-lead', goal: 'Bereich src/ fuehren.' }, { role: 'evil-twin', goal: 'Pruefe Bereich.' }] }, workspaceEmpty: false, knownRoles: ['team-lead', 'crosscheck', 'evil-twin'] })
   eq(watched.map((entry) => entry.role), ['team-lead', 'evil-twin'])
   eq(watched.filter((entry) => entry.origin === 'auto-watch').length, 0)
 })
@@ -351,12 +335,14 @@ test('runtime.orchestrator.plan_evidence_gets_gate', () => {
 })
 
 test('runtime.orchestrator.thread_delegates_children_in_order', async () => {
+  const perspectiveReply = (role, summary) => json(contract({ role, summary, tests: [], changeReasons: {}, board: board({ summary: 'Perspektive geliefert.' }), ...(role === 'thinker' ? { scope: 'Umbau planen', acceptance: 'Sichtbare Aenderung' } : {}) }))
   const h = makeRuntime({
     files: {},
     replies: [
-      json(orchestrationContract({
-        delegation: [{ role: 'editor', goal: 'Lege app.txt im leeren Space an.' }],
-      })),
+      perspectiveReply('thinker', 'Struktur der Idee steht.'),
+      perspectiveReply('art-director', 'Wirkung beschrieben.'),
+      perspectiveReply('reason', 'Gegenprobe gemacht.'),
+      json(orchestrationContract({ delegation: [{ role: 'editor', goal: 'Lege app.txt im leeren Space an.' }] })),
       json(contract({ role: 'editor', summary: 'Datei angelegt.', tests: [], changeReasons: {} })),
     ],
   })
@@ -371,6 +357,14 @@ test('runtime.orchestrator.thread_delegates_children_in_order', async () => {
     eq(child.state, 'complete')
     includes(child.goal, '.factory/contracts/contract-')
     includes(child.goal, 'Auftrag von orchestrator')
+    // Neues Projekt (leerer Workspace): erst die Perspektiven, dann der Vertrag.
+    const jobs = h.store.listJobs()
+    eq(jobs.map((job) => job.role), ['orchestrator', 'thinker', 'art-director', 'reason', 'editor'])
+    eq(jobs.slice(0, 4).every((job) => job.state === 'complete'), true)
+    includes(jobs[0].goal, '[planungskette]')
+    includes(jobs[0].goal, 'Struktur der Idee steht.')
+    includes(jobs[1].goal, 'Starte den Umbau.')
+    includes(h.llm.calls[3].messages.at(-1).content, 'Die kreative Planungskette ist abgeschlossen')
     const messages = h.store.listMessages(thread.id)
     eq(messages.map((entry) => entry.author), ['user', 'assistant', 'assistant'])
     eq(messages[1].jobId, result.job.id)
@@ -385,10 +379,11 @@ test('runtime.orchestrator.thread_delegates_children_in_order', async () => {
     eq(snapshots[0].source.threadId, thread.id)
     eq(fs.existsSync(path.join(h.dir, snapshots[0].path)), true)
     const events = h.eventLog.list().filter((event) => event.type === 'job.assigned')
-    eq(events.length, 2)
-    eq(events[1].payload.delegatedBy, result.job.id)
-    eq(h.llm.calls.length, 2)
-    const childUsers = h.llm.calls[1].messages.filter((message) => message.role === 'user')
+    eq(events.length, 5, 'Orchestrator, drei Perspektiven, ein Editor')
+    const delegated = events.find((event) => event.jobId === child.id)
+    eq(delegated.payload.delegatedBy, result.job.id)
+    eq(h.llm.calls.length, 5)
+    const childUsers = h.llm.calls[4].messages.filter((message) => message.role === 'user')
     eq(childUsers.length, 1, 'Kind startet ohne Thread-Historie')
     includes(childUsers[0].content, 'Kontrakt-Snapshot')
     includes(childUsers[0].content, 'Auftrag von orchestrator')

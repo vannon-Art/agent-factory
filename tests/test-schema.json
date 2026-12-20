@@ -72,6 +72,7 @@
       "runtime/missions.test.mjs",
       "runtime/orchestrator.test.mjs",
       "runtime/phase2-wiring.test.mjs",
+      "runtime/planning-chain.test.mjs",
       "runtime/provider-models.test.mjs",
       "runtime/provider-pool.test.mjs",
       "runtime/providers.test.mjs",

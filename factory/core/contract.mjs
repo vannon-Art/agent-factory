@@ -21,6 +21,8 @@ const ROLE_FIELDS = Object.freeze({
 })
 
 const PLAN_STEP_FIELDS = ['id', 'title', 'purpose', 'expected_result', 'acceptance']
+export const PLAN_FIELDS = Object.freeze(['steps', 'tests', 'chain'])
+export const CHAIN_FIELDS = Object.freeze(['role', 'perspective', 'contribution'])
 export const DELEGATION_LIMIT = 8
 const findingRoles = new Set(FINDING_ROLES)
 const allowedStatus = new Set(ALLOWED_STATUS)
@@ -150,6 +152,27 @@ function checkPlanTests(tests, errors) {
   })
 }
 
+// Planungskette statt Verdikt: kreative Vorarbeit aus verschiedenen
+// Perspektiven; der Ergebnisvertrag ist ihr letzter Schritt.
+function checkPlanChain(chain, errors) {
+  if (!Array.isArray(chain) || chain.length === 0) {
+    push(errors, 'plan_chain_missing', 'plan.chain', 'plan.chain braucht mindestens zwei Perspektiven')
+    return
+  }
+  const roles = new Set()
+  chain.forEach((entry, index) => {
+    if (!isObject(entry)) {
+      push(errors, 'plan_chain_invalid', `plan.chain[${index}]`, 'Perspektive ist kein Objekt')
+      return
+    }
+    for (const field of CHAIN_FIELDS) {
+      if (!isText(entry[field])) push(errors, 'plan_chain_invalid', `plan.chain[${index}].${field}`, `${field} fehlt`)
+    }
+    if (isText(entry.role)) roles.add(entry.role.trim().toLowerCase())
+  })
+  if (roles.size < 2) push(errors, 'plan_chain_single_perspective', 'plan.chain', 'plan.chain braucht mindestens zwei verschiedene Rollen')
+}
+
 function checkPlan(plan, errors) {
   if (!isObject(plan)) {
     push(errors, 'plan_invalid', 'plan', 'plan muss ein Objekt mit steps[] sein')
@@ -160,9 +183,7 @@ function checkPlan(plan, errors) {
     return
   }
   checkPlanTests(plan.tests, errors)
-  if (!verdicts.has(plan.verdict)) {
-    push(errors, 'plan_verdict_invalid', 'plan.verdict', `plan.verdict ungueltig: ${JSON.stringify(plan.verdict)}`)
-  }
+  checkPlanChain(plan.chain, errors)
   const ids = new Set()
   let validSteps = true
   plan.steps.forEach((step, index) => {
@@ -238,7 +259,7 @@ export function validateContract(contract, options = {}) {
   const delegates = Array.isArray(contract.delegation) && contract.delegation.length > 0
   const success = contract.status === 'complete' || contract.status === 'complete_with_warnings'
   if (contract.role === 'orchestrator' && delegates && success && contract.plan === undefined) {
-    push(errors, 'plan_required_for_delegation', 'plan', 'Orchestrator-Delegation braucht plan mit tests und verdict')
+    push(errors, 'plan_required_for_delegation', 'plan', 'Orchestrator-Delegation braucht plan mit steps, tests und chain')
   }
   return { ok: errors.length === 0, errors }
 }

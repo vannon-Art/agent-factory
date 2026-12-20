@@ -27,6 +27,7 @@ import { createKeyPool } from './key-pool.mjs'
 import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
 import { applyRepair } from './repair-plan.mjs'
+import { preparePlanningChain } from './planning-chain.mjs'
 import { normalizeCheckWhitelist, normalizeScriptAllowlist, resolveEvidenceDir } from './evidence.mjs'
 const DEFAULT_ROLES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'roles'); const CONTINUABLE_EXITS = new Set([96])
 export function createRuntime({
@@ -205,11 +206,9 @@ export function createRuntime({
     }
     if (!job) return null
     const effort = control.forJob({ store: ctx.store, job })
-    const outcome = await runTurn({
-      job, settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace,
-      skillEngine: skills, llm: client, rolesDir: roles, now: clock,
-      evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool, effort,
-    })
+    const turnArgs = { settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace, skillEngine: skills, llm: client, rolesDir: roles, now: clock, evolution: evolutionHub ? evolutionHub.get(ctx) : null, keyPool, effort }
+    job = await preparePlanningChain({ ctx, job, nextJobId, clock, runTurn: (entry) => runTurn({ ...turnArgs, job: entry }) })
+    const outcome = await runTurn({ ...turnArgs, job })
     enqueueDelegation(job, ctx)
     const repair = applyRepair({ ctx, job, newJobId: nextJobId, now: clock }); const mission = job.missionId ? ctx.store.getMission(job.missionId) : null
     const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result })

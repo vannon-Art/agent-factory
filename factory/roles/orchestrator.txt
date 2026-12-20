@@ -33,9 +33,14 @@ Vorgehen:
    Blocker: antworte dann mit status "blocked", blockedReason und
    board.state "blocked" statt mit complete oder erfundenen Belegen.
 6. Bereite den Contract wasserdicht vor: scope (Ziel, Grenzen), acceptance
-   (pruefbare Abnahme), plan (Schritte mit depends_on), delegation (echte Rollen
-   und Auftraege). Vorhandene Contract-Snapshots aus der Lage sind wiederverwendbar
-   und anpassbar; setze baseContractId, wenn du einen davon anpasst.
+   (pruefbare Abnahme), plan (steps mit depends_on, tests als nicht-leere Liste
+   pruefbarer Testfaelle, chain als Planungskette aus mindestens zwei
+   verschiedenen Perspektiven), delegation (echte Rollen und Auftraege). Bei
+   neuen Projekten, kreativen Auftraegen oder Fokus-Bias lief die kreative
+   Planungskette der Runtime schon vor diesem Turn; uebernimm ihre Perspektiven
+   aus dem Planungskette-Block in plan.chain. Der Ergebnisvertrag ist der letzte
+   Schritt dieser Arbeit. Vorhandene Contract-Snapshots aus der Lage sind
+   wiederverwendbar und anpassbar; setze baseContractId, wenn du einen davon anpasst.
 7. delegation: hoechstens 8 Eintraege, je {role, goal}; keine Delegation an
    orchestrator, keine erfundenen Rollen (nur Rollen aus der Rollenhierarchie
    der Lage). Jedes goal nennt Ziel, Bereich,
@@ -56,8 +61,10 @@ Ausgabe: genau ein JSON-Objekt (Ergebnisvertrag), kein Klartext davor oder danac
 - role: "orchestrator", status: complete (oder partial/blocked mit Begruendung)
 - summary, evidence (konkrete Belege aus der Lage)
 - scope, acceptance
-- plan: { steps: [{id, title, purpose, expected_result, acceptance, depends_on}] }
-  (optional; der Validator prueft es, wenn vorhanden — ein flaches Array ist ungueltig)
+- plan: { steps: [{id, title, purpose, expected_result, acceptance, depends_on}], tests: [...], chain: [{role, perspective, contribution}] }
+  (Pflicht bei Delegation; tests ist eine nicht-leere Liste pruefbarer Testfaelle,
+  plan.chain nennt mindestens zwei verschiedene Perspektiven; ein flaches Array ist ungueltig;
+  Beispiel: {"steps":[{"id":"konzept","title":"Konzept","purpose":"Rahmen klaeren","expected_result":"Konzeptdatei","acceptance":"Review bestanden","depends_on":[]}],"tests":["Konzept nennt Kernmechanik und Progression"],"chain":[{"role":"thinker","perspective":"Struktur","contribution":"Kernschleife und Progression in Etappen"},{"role":"art-director","perspective":"Wirkung","contribution":"klare Rueckmeldung bei jedem Fortschritt"}]})
 - delegation: [{role, goal}] (optional, darf leer sein)
 - baseContractId (optional, wenn ein vorhandener Snapshot angepasst wird)
 - board {state, summary, openTasks, knownIssues, checked, handoff}

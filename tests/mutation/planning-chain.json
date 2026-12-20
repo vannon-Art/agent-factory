@@ -1,0 +1,60 @@
+{
+  "mutants": [
+    {
+      "id": "runtime.planning_chain.new_project_dropped",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "  if (workspaceEmpty && !hasHistory) reasons.push('new_project')",
+      "replace": "  if (false) reasons.push('new_project')",
+      "scope": "runtime/planning-chain.test.mjs"
+    },
+    {
+      "id": "runtime.planning_chain.creative_task_dropped",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "  if (CREATIVE_TASK_PATTERN.test(String(goal ?? ''))) reasons.push('creative_task')",
+      "replace": "  if (false) reasons.push('creative_task')",
+      "scope": "runtime/planning-chain.test.mjs"
+    },
+    {
+      "id": "runtime.planning_chain.focus_bias_dropped",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "  if (focusBias(jobs)) reasons.push('focus_bias')",
+      "replace": "  if (false) reasons.push('focus_bias')",
+      "scope": "runtime/planning-chain.test.mjs"
+    },
+    {
+      "id": "runtime.planning_chain.loop_guard_ignored",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "  if (recent.some((job) => job?.result?.loopGuard?.stopped === true)) return true",
+      "replace": "  if (false) return true",
+      "scope": "runtime/planning-chain.test.mjs"
+    },
+    {
+      "id": "runtime.planning_chain.provider_errors_counted",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "    if (state === 'failed' && PROVIDER_EXITS.has(Number(job.exit))) continue",
+      "replace": "    if (false) continue",
+      "scope": "runtime/planning-chain.test.mjs"
+    },
+    {
+      "id": "runtime.planning_chain.repeat_rule_off",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "  return [...stuck.values()].some((count) => count >= 2)",
+      "replace": "  return [...stuck.values()].some((count) => count >= 99)",
+      "scope": "runtime/planning-chain.test.mjs"
+    },
+    {
+      "id": "runtime.planning_chain.marker_guard_off",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "  if (!job || job.role !== 'orchestrator' || job.missionId || String(job.goal || '').includes(PLAN_CHAIN_MARKER)) return job",
+      "replace": "  if (!job || job.role !== 'orchestrator') return job",
+      "scope": "runtime/planning-chain.test.mjs"
+    },
+    {
+      "id": "runtime.planning_chain.need_check_dropped",
+      "file": "factory/runtime/planning-chain.mjs",
+      "find": "  if (!need.needed) return job",
+      "replace": "  if (false) return job",
+      "scope": "runtime/planning-chain.test.mjs"
+    }
+  ]
+}

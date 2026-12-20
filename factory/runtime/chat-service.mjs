@@ -8,6 +8,7 @@ import { listRoles, loadRolePrompt, runTurn } from './turn.mjs'
 import { saveContractSnapshot } from './contract-snapshots.mjs'
 import { decorateDelegationGoal, delegationAllowed, jobDigest, planDelegation } from './orchestrator.mjs'
 import { applyRepair, nextRepairStep } from './repair-plan.mjs'
+import { preparePlanningChain } from './planning-chain.mjs'
 import {
   HISTORY_LIMIT,
   appendThreadMessage,
@@ -92,6 +93,9 @@ export function createChatService({
       now: clock(),
     })
     ctx.eventLog.append({ type: 'job.assigned', jobId: job.id, payload: { state: 'queued' } })
+    if (thread.role === 'orchestrator') {
+      await preparePlanningChain({ ctx, job, nextJobId, clock, runTurn: (entry, extra = {}) => turnFor(ctx, entry, extra) })
+    }
     const claimed = ctx.store.claimJob(job.id)
     if (!claimed) {
       failJob(ctx, job.id, `Chat-Job nicht beanspruchbar: ${job.id}`, clock)

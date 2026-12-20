@@ -74,7 +74,7 @@ function orchestration() {
     scope: 'Testabnahme mit Reparaturpfad', acceptance: 'Tests gruen mit echtem Protokoll',
     tests: [], changeReasons: {},
     board: board({ checked: ['Lage'] }),
-    plan: { steps: [{ id: 'gate', title: 'Gate', purpose: 'Tests pruefen', depends_on: [], expected_result: 'Protokoll', acceptance: 'Exit 0' }], tests: ['Gate laeuft mit Protokoll'], verdict: 'pass' },
+    plan: { steps: [{ id: 'gate', title: 'Gate', purpose: 'Tests pruefen', depends_on: [], expected_result: 'Protokoll', acceptance: 'Exit 0' }], tests: ['Gate laeuft mit Protokoll'], chain: [{ role: 'thinker', perspective: 'Struktur', contribution: 'Reparaturpfad geordnet' }, { role: 'art-director', perspective: 'Wirkung', contribution: 'klare Rueckmeldung im Thread' }] },
     delegation: [{ role: 'gate', goal: 'Fuehre tests/cli-test.mjs mit run_check aus.' }],
   }
 }

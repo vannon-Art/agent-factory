@@ -51,7 +51,13 @@ Leerzeichen und Zeilenumbrueche in Textwerten kosten nur Kontext.
   nicht-leere Strings; `crosscheck`, `evil-twin`, `red-team` brauchen `verdict`
   (`pass`, `pass_with_notes`, `block`) und `findings` als Array, wobei jedes
   Finding ein nicht-leeres `problem` hat.
-- Fuer `orchestrator` ist `plan` optional: wenn vorhanden, muss es ein Objekt `{ steps: [{id, title, purpose, expected_result, acceptance, depends_on}] }` sein; ein flaches Array ist ungueltig.
+- Fuer `orchestrator` ist `plan` optional: wenn vorhanden, braucht es `steps`, `tests` und `chain`; ein flaches Array ist ungueltig.
+  - `steps`: Liste aus `{ id, title, purpose, expected_result, acceptance, depends_on }` mit aufloesbaren Abhaengigkeiten ohne Zyklus.
+  - `tests`: nicht-leere Liste pruefbarer Testfaelle als Text oder `{ name, description, expect }`.
+  - `plan.chain`: Planungskette aus mindestens zwei verschiedenen Perspektiven, je `{ role, perspective, contribution }`. Der Ergebnisvertrag ist der letzte Schritt der Planung; bei neuen Projekten, kreativen Auftraegen oder Fokus-Bias laufen die Perspektiven vorher als eigene Jobs. Beispiel:
+    ```json
+    "plan": {"steps": [{"id": "konzept", "title": "Konzept", "purpose": "Rahmen klaeren", "expected_result": "Konzeptdatei", "acceptance": "Review bestanden", "depends_on": []}], "tests": ["Konzept nennt Kernmechanik und Progression"], "chain": [{"role": "thinker", "perspective": "Struktur", "contribution": "Kernschleife und Progression in Etappen"}, {"role": "art-director", "perspective": "Wirkung", "contribution": "klare Rueckmeldung bei jedem Fortschritt"}]}
+    ```
 - Der `orchestrator` darf optional `delegation` als Liste `{role, goal}`
   liefern (hoechstens bis zum Delegationslimit aus `factory/core/contract.mjs`, keine Delegation an `orchestrator`, nur
   bekannte Rollen, nicht-leere Ziele). `baseContractId` nennt einen vorhandenen
@@ -62,7 +68,8 @@ Leerzeichen und Zeilenumbrueche in Textwerten kosten nur Kontext.
   `{ "<pfad>": "<begruendung>" }` fuer jede geaenderte Datei. Ohne mindestens
   einen bestandenen Test setzt die Runtime den Job auf `partial` (Exit 96),
   reduziert die XP und haelt die Mission an.
-- Ein ungueltiger Vertrag ist Exit 95; die Runtime setzt offene oder
-  vertragsgescheiterte Laeufe bis zum Generations-Cap des Aufwandsprofils fort
-  (Werte in `factory/runtime/effort.mjs`, Bestand im erzeugten Marker).
+- Ein ungueltiger Vertrag ist Exit 95 und beendet den Job terminal; offene
+  Laeufe (Exit 96) setzt die Runtime bis zum Generations-Cap des
+  Aufwandsprofils fort (Werte in `factory/runtime/effort.mjs`, Bestand im
+  erzeugten Marker).
 - `blocked` ist ein gueltiger Vertrag, aber kein Erfolg und haelt die Mission an.

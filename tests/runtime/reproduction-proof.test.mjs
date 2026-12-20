@@ -148,12 +148,25 @@ test('runtime.reproduction.orchestrator_plan_required_for_delegation', async () 
   }
   const missingPlan = validateContract(base, { role: 'orchestrator' })
   ok(missingPlan.errors.some((entry) => entry.code === 'plan_required_for_delegation'))
+  const steps = [{ id: 'a', title: 'A', purpose: 'Z', depends_on: [], expected_result: 'E', acceptance: 'A' }]
+  const chain = [
+    { role: 'thinker', perspective: 'Struktur', contribution: 'Schritte geordnet' },
+    { role: 'art-director', perspective: 'Wirkung', contribution: 'Wirkung beschrieben' },
+  ]
   const badPlan = validateContract({
-    ...base, plan: { steps: [{ id: 'a', title: 'A', purpose: 'Z', depends_on: [], expected_result: 'E', acceptance: 'A' }], tests: [], verdict: 'vielleicht' },
+    ...base, plan: { steps, tests: [] },
   }, { role: 'orchestrator' })
   ok(badPlan.errors.some((entry) => entry.code === 'plan_tests_missing'))
-  ok(badPlan.errors.some((entry) => entry.code === 'plan_verdict_invalid'))
-  const goodPlan = { steps: [{ id: 'a', title: 'A', purpose: 'Z', depends_on: [], expected_result: 'E', acceptance: 'A' }], tests: ['Gate liefert Protokoll'], verdict: 'pass' }
+  ok(badPlan.errors.some((entry) => entry.code === 'plan_chain_missing'))
+  const singlePerspective = validateContract({
+    ...base, plan: { steps, tests: ['Gate liefert Protokoll'], chain: [chain[0]] },
+  }, { role: 'orchestrator' })
+  ok(singlePerspective.errors.some((entry) => entry.code === 'plan_chain_single_perspective'))
+  const brokenEntry = validateContract({
+    ...base, plan: { steps, tests: ['Gate liefert Protokoll'], chain: [chain[0], { ...chain[1], contribution: '  ' }] },
+  }, { role: 'orchestrator' })
+  ok(brokenEntry.errors.some((entry) => entry.code === 'plan_chain_invalid' && entry.field === 'plan.chain[1].contribution'))
+  const goodPlan = { steps, tests: ['Gate liefert Protokoll'], chain }
   ok(validateContract({ ...base, plan: goodPlan }, { role: 'orchestrator' }).ok)
 
   const h = makeEnv({ replies: [reply(base)] })
