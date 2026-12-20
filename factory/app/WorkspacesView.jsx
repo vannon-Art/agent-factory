@@ -2,6 +2,7 @@
 // im Explorer zeigen und entfernen laufen ueber die echte API; Fehler stehen
 // als Alert, nie als Erfolgstext. Der aktive Workspace ist markiert.
 import { useState } from 'react'
+import { GitHubPanel } from './GitHubPanel.jsx'
 import './workspace-manager.css'
 
 function stateLabel(entry) {
@@ -12,7 +13,7 @@ function stateLabel(entry) {
   return parts.join(' · ')
 }
 
-export function WorkspacesView({ workspaces = [], workspaceId = 'default', admin, onSelect, busy = false }) {
+export function WorkspacesView({ workspaces = [], workspaceId = 'default', admin, onSelect, busy = false, api = null }) {
   const [name, setName] = useState('')
   const [pending, setPending] = useState('')
   const [message, setMessage] = useState('')
@@ -106,6 +107,8 @@ export function WorkspacesView({ workspaces = [], workspaceId = 'default', admin
           })}
         </div>
       )}
+
+      <GitHubPanel api={api} workspaceId={workspaceId} />
     </section>
   )
 }

@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 129
-- Faelle: 1188
-- Pflichtfaelle: 1164
-- Mutationsmanifeste: 59
-- Mutanten: 882
-- Mutations-Scopes: 97
-- Produktdateien: 176 (erreichbar: 121, ausgenommen: 55)
-- Produktzeilen: 23525; Werkzeug-/Testdateien: 175 mit 31681 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 131
+- Faelle: 1195
+- Pflichtfaelle: 1171
+- Mutationsmanifeste: 60
+- Mutanten: 886
+- Mutations-Scopes: 99
+- Produktdateien: 179 (erreichbar: 123, ausgenommen: 56)
+- Produktzeilen: 24056; Werkzeug-/Testdateien: 177 mit 31974 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -25,6 +25,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/effort.test.mjs | fast | 5 | 5 |
 | api/evolution.test.mjs | fast | 7 | 7 |
 | api/explorer.test.mjs | fast | 3 | 3 |
+| api/github.test.mjs | fast | 6 | 6 |
 | api/graph.test.mjs | fast | 5 | 5 |
 | api/hub.test.mjs | fast | 4 | 4 |
 | api/integration.test.mjs | hard | 7 | 7 |
@@ -127,6 +128,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/fx-pool.test.mjs | fast | 6 | 6 |
 | ui/game-feel.test.mjs | fast | 8 | 8 |
 | ui/game-story.test.mjs | fast | 8 | 8 |
+| ui/github.test.mjs | fast | 1 | 1 |
 | ui/graph.test.mjs | fast | 8 | 8 |
 | ui/history.test.mjs | fast | 6 | 6 |
 | ui/honest-data.test.mjs | fast | 8 | 8 |
@@ -165,6 +167,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | evolution-prompts.json | 15 | evolution/prompts.test.mjs, skills/learned-blocks.test.mjs | factory/evolution/blocks.mjs, factory/evolution/prompts.mjs, factory/skills/blocks.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/select.mjs |
 | evolution-routine.json | 11 | api/evolution.test.mjs, core/events.test.mjs, runtime/evolution.test.mjs | factory/api/evolution.mjs, factory/core/events.mjs, factory/evolution/evidence.mjs, factory/evolution/routine.mjs, factory/evolution/service.mjs, factory/runtime/service.mjs, factory/runtime/turn.mjs |
 | evolution-store.json | 10 | runtime/evolution-store.test.mjs | factory/runtime/evolution-store.mjs |
+| github.json | 4 | api/github.test.mjs, ui/github.test.mjs | factory/api/github.mjs, factory/app/client/github.mjs |
 | graph.json | 10 | core/graph.test.mjs | factory/core/graph.mjs |
 | hub.json | 16 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/runtime/key-pool.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
@@ -228,6 +231,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/EvolutionView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/GameHud.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/GameStage.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/GitHubPanel.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/HubView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/InspectorDrawer.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/MissionHistory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |

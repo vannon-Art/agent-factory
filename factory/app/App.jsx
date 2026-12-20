@@ -288,7 +288,7 @@ export default function App() {
                 {tab === 'hub' ? <HubView api={api} workspaceId={workspaceId} figures={state.figures} loot={listLoot(state)} onOpenTab={selectTab} /> : null}
                 {tab === 'workspaces' ? (
                   <WorkspacesView workspaces={workspaces} workspaceId={workspaceId} admin={workspaceAdmin}
-                    onSelect={handleWorkspaceChange} busy={importBusy} />
+                    onSelect={handleWorkspaceChange} busy={importBusy} api={api} />
                 ) : null}
               </section>
             ) : null}

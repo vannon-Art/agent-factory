@@ -19,3 +19,25 @@
 .workspace-card-actions button:disabled { opacity: 0.5; cursor: default; }
 .workspace-card-actions button.danger { color: var(--bad); }
 .workspace-admin-confirm { display: inline-flex; gap: 4px; }
+
+/* Git- und GitHub-Panel im Projekte-Tab */
+.github-panel { display: grid; gap: 8px; padding: 12px; }
+.github-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.github-head h2 { margin: 0; font-family: var(--display); font-size: 15px; letter-spacing: 0.02em; }
+.github-project { margin: 2px 0 0; font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+.github-state { margin: 0; font-size: 12px; color: var(--paper); }
+.github-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; margin: 6px 0 0; }
+.github-facts div { display: grid; gap: 1px; }
+.github-facts dt { font-size: 10px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
+.github-facts dd { margin: 0; font-size: 11.5px; color: var(--paper); overflow-wrap: anywhere; }
+.github-pipeline { display: grid; gap: 6px; }
+.github-pipeline h3 { margin: 0; font-size: 12px; }
+.github-hint { margin: 0; font-size: 11px; color: var(--muted); }
+.github-pipeline label { display: grid; gap: 2px; font-size: 11px; color: var(--muted); }
+.github-pipeline input { padding: 6px 8px; background: var(--input-bg); color: var(--paper); border: 1px solid var(--hair); border-radius: var(--r-input); }
+.github-steps { display: grid; gap: 4px; }
+.github-step-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.github-step { display: grid; gap: 1px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--hair); font-size: 11px; }
+.github-step.is-ok { border-color: rgba(220, 255, 74, 0.4); }
+.github-step.is-bad { border-color: rgba(255, 105, 97, 0.5); }
+.github-step span { color: var(--muted); overflow-wrap: anywhere; }

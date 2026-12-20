@@ -13,7 +13,7 @@ import { handleEffort } from './effort.mjs'
 import { handleContracts } from './contracts.mjs'
 import { buildGraph } from '../core/graph.mjs'
 
-export function createRoutes({ runtime, autoTick = true, now = Date.now, openFolder } = {}) {
+export function createRoutes({ runtime, autoTick = true, now = Date.now, openFolder, github } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
     throw new Error('createRoutes: runtime mit store, eventLog und skillEngine fehlt')
   }
@@ -136,6 +136,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
         id: parts.length >= 3 ? decodeSegment(id) : undefined,
         sub: parts.length === 4 ? sub : undefined,
         ...(openFolder ? { openFolder } : {}),
+        ...(github ? { github } : {}),
       })
       return
     }

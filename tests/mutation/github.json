@@ -1,0 +1,32 @@
+{
+  "mutants": [
+    {
+      "id": "api.github.branch_dotdot_allowed",
+      "file": "factory/api/github.mjs",
+      "find": "  if (!BRANCH_RE.test(clean) || clean.includes('..') || clean.includes('//')) {",
+      "replace": "  if (!BRANCH_RE.test(clean)) {",
+      "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "api.github.pipeline_switch_without_c",
+      "file": "factory/api/github.mjs",
+      "find": "    : run({ command: 'git', args: ['switch', '-c', wanted], cwd: root })",
+      "replace": "    : run({ command: 'git', args: ['switch', wanted], cwd: root })",
+      "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "api.github.pipeline_message_not_argument",
+      "file": "factory/api/github.mjs",
+      "find": "    const committed = run({ command: 'git', args: ['commit', '-m', String(message).trim()], cwd: root })",
+      "replace": "    const committed = run({ command: 'git', args: ['commit', '-m', 'x'], cwd: root })",
+      "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "ui.github.connected_label_wrong",
+      "file": "factory/app/client/github.mjs",
+      "find": "  return `Mit GitHub verbunden: ${state.slug || 'Repo unbekannt'}.`",
+      "replace": "  return 'Verbunden.'",
+      "scope": "ui/github.test.mjs"
+    }
+  ]
+}

@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 129,
-    "cases": 1188,
-    "required": 1164,
-    "manifests": 59,
-    "mutants": 882,
-    "scopes": 97,
-    "productFiles": 176,
-    "productLines": 23525,
-    "toolFiles": 175,
-    "toolLines": 31681,
+    "testFiles": 131,
+    "cases": 1195,
+    "required": 1171,
+    "manifests": 60,
+    "mutants": 886,
+    "scopes": 99,
+    "productFiles": 179,
+    "productLines": 24056,
+    "toolFiles": 177,
+    "toolLines": 31974,
     "legacyFiles": 0,
-    "reachable": 121,
-    "exempt": 55
+    "reachable": 123,
+    "exempt": 56
   },
   "tests": [
     {
@@ -177,6 +177,28 @@
         "api.explorer.guard_rejects_missing_and_relative",
         "api.explorer.platform_command_is_fixed",
         "api.explorer.spawn_detached_and_errors_safe"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/github.test.mjs",
+      "scope": "api/github.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.github.branch_and_message_validation",
+        "api.github.pipeline_route_guards",
+        "api.github.pipeline_steps_with_fake_runner",
+        "api.github.pipeline_stops_at_failed_preflight",
+        "api.github.remote_url_and_auth_parsing",
+        "api.github.routes_status_connect_pipeline"
+      ],
+      "cases": [
+        "api.github.branch_and_message_validation",
+        "api.github.pipeline_route_guards",
+        "api.github.pipeline_steps_with_fake_runner",
+        "api.github.pipeline_stops_at_failed_preflight",
+        "api.github.remote_url_and_auth_parsing",
+        "api.github.routes_status_connect_pipeline"
       ],
       "meta": null
     },
@@ -3119,6 +3141,18 @@
       "meta": null
     },
     {
+      "file": "ui/github.test.mjs",
+      "scope": "ui/github.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.github.view_labels_and_pipeline_summary"
+      ],
+      "cases": [
+        "ui.github.view_labels_and_pipeline_summary"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/graph.test.mjs",
       "scope": "ui/graph.test.mjs",
       "tier": "fast",
@@ -3832,6 +3866,18 @@
       ]
     },
     {
+      "manifest": "github.json",
+      "mutants": 4,
+      "scopes": [
+        "api/github.test.mjs",
+        "ui/github.test.mjs"
+      ],
+      "targets": [
+        "factory/api/github.mjs",
+        "factory/app/client/github.mjs"
+      ]
+    },
+    {
       "manifest": "graph.json",
       "mutants": 10,
       "scopes": [
@@ -4473,6 +4519,13 @@
       "owner": ""
     },
     {
+      "file": "factory/api/github.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/api/http.mjs",
       "reachable": true,
       "exempt": false,
@@ -4624,6 +4677,13 @@
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/GitHubPanel.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     {
@@ -4859,6 +4919,13 @@
     },
     {
       "file": "factory/app/client/game-story.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/github.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

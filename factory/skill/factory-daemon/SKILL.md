@@ -54,6 +54,8 @@ Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefu
 | `GET /api/snapshot` | `lastSeq`, Jobs, Deliverables, Fortschritt, `missions`, `threads`, `graph`, `apply` |
 | `GET/POST /api/workspaces`, `DELETE /api/workspaces/:id` | Workspaces registrieren, verwalten, entfernen (readOnly/unavailable, Pfadschutz) |
 | `POST /api/workspaces/:id/open` | Workspace-Ordner im Dateimanager oeffnen (Pfad nur aus der Registry; 404 `workspace_missing`, 409 `workspace_unavailable`) |
+| `GET/POST /api/workspaces/:id/github` | Git-/GitHub-Zustand lesen (Branch, Remote, `gh auth status`) oder OAuth-Anmeldung ueber `gh auth login --web` starten (409 `gh_missing`) |
+| `POST /api/workspaces/:id/branch-pipeline` | Preflight, Branch anlegen/wechseln, committen, pushen (`{branch, message}`; 409 `workspace_read_only`, 400 bei ungueltigem Body) |
 | `GET/POST /api/threads`, `GET /api/threads/:id`, `GET/POST /api/threads/:id/messages` | Threads und Chat-Nachrichten (Titel 1–120, Text 1–4000) |
 | `POST /api/threads/:id/archive` | Thread archivieren (`{archived:true}`) oder wiederherstellen (`{archived:false}`); archivierte Threads lehnen Nachrichten mit 409 `thread_archived` ab |
 | `GET/PUT /api/contracts`, `GET /api/contracts/:id` | Contract-Snapshots lesen und anpassen |

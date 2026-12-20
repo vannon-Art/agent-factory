@@ -2,6 +2,7 @@
 // Keine Host-Pfade in Antworten; jede Route arbeitet mit echtem Store/Log.
 import { HttpError, readJsonBody, requireMethod, sendJson } from './http.mjs'
 import { openInExplorer } from './explorer.mjs'
+import { defaultRun, defaultSpawn, gitStatus, startGithubConnect, runBranchPipeline } from './github.mjs'
 
 const ERROR_STATUS = Object.freeze({
   bad_request: 400,
@@ -116,8 +117,51 @@ export function parseWorkspaceInput(body) {
   return input
 }
 
-export async function handleWorkspaces(req, res, { runtime, id, sub, openFolder = openInExplorer } = {}) {
+export async function handleWorkspaces(req, res, { runtime, id, sub, openFolder = openInExplorer, github = null } = {}) {
   const router = routerOf(runtime)
+  const githubApi = {
+    status: github?.status || ((input) => gitStatus(input)),
+    connect: github?.connect || ((input) => startGithubConnect(input)),
+    pipeline: github?.pipeline || ((input) => runBranchPipeline(input)),
+    run: github?.run || defaultRun,
+    spawnFn: github?.spawnFn || defaultSpawn,
+  }
+  if (sub === 'github' || sub === 'branch-pipeline') {
+    const registry = router && router.registry
+    if (!registry || typeof registry.get !== 'function') {
+      throw new HttpError(400, 'Workspaces nicht verfuegbar', 'workspaces_unavailable')
+    }
+    const entry = registry.get(id)
+    if (!entry) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')
+    if (sub === 'github') {
+      const method = requireMethod(req, ['GET', 'POST'])
+      if (method === 'GET') {
+        sendJson(res, 200, githubApi.status({ root: entry.root, workspaceId: entry.id, run: githubApi.run }))
+        return
+      }
+      const result = githubApi.connect({ root: entry.root, run: githubApi.run, spawnFn: githubApi.spawnFn })
+      if (!result?.ok) throw new HttpError(409, 'GitHub-Verbindung nicht moeglich', String(result?.code || 'gh_missing'))
+      sendJson(res, 200, result)
+      return
+    }
+    requireMethod(req, ['POST'])
+    if (entry.readOnly) throw new HttpError(409, 'Workspace ist schreibgeschuetzt', 'workspace_read_only')
+    const rawBody = await readJsonBody(req)
+    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+      throw new HttpError(400, 'JSON-Objekt erwartet', 'bad_request')
+    }
+    for (const key of Object.keys(rawBody)) {
+      if (key !== 'branch' && key !== 'message') throw new HttpError(400, `unbekanntes Feld: ${key}`, 'bad_request')
+    }
+    if (typeof rawBody.branch !== 'string' || typeof rawBody.message !== 'string') {
+      throw new HttpError(400, 'branch und message muessen Texte sein', 'bad_request')
+    }
+    const result = githubApi.pipeline({
+      root: entry.root, branch: rawBody.branch, message: rawBody.message, run: githubApi.run,
+    })
+    sendJson(res, 200, { workspace: entry.id, ...result })
+    return
+  }
   if (sub !== undefined) {
     if (sub !== 'open') throw new HttpError(404, 'nicht gefunden', 'not_found')
     requireMethod(req, ['POST'])
