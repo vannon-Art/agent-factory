@@ -653,16 +653,16 @@
     },
     {
       "id": "f2.backend.chat.assistant_warnings_not_ok",
-      "file": "factory/runtime/chat.mjs",
-      "find": "const ok = state === 'complete' || state === 'complete_with_warnings'",
-      "replace": "const ok = state === 'complete'",
+      "file": "factory/runtime/reports.mjs",
+      "find": "  const ok = state === 'complete' || state === 'complete_with_warnings'",
+      "replace": "  const ok = state === 'complete'",
       "scope": "runtime/chat.test.mjs"
     },
     {
       "id": "f2.backend.chat.assistant_error_text_dropped",
-      "file": "factory/runtime/chat.mjs",
-      "find": "if (!text && error) text = code ? `Fehler (${code}): ${error}` : `Fehler: ${error}`",
-      "replace": "if (false && error) text = code ? `Fehler (${code}): ${error}` : `Fehler: ${error}`",
+      "file": "factory/runtime/reports.mjs",
+      "find": "  if (!text && state === 'blocked') text = clean(contract.blockedReason) || 'Der Lauf kommt nicht weiter.'",
+      "replace": "  if (!text && state === 'blocked') text = 'Der Lauf kommt nicht weiter.'",
       "scope": "runtime/chat.test.mjs"
     },
     {
@@ -675,8 +675,8 @@
     {
       "id": "f2.backend.chat_service.threadid_validation_skipped",
       "file": "factory/runtime/chat-service.mjs",
-      "find": "if (typeof threadId !== 'string' || !threadId.trim()) {",
-      "replace": "if (false) {",
+      "find": "  async function postMessage({ threadId, text, workspace } = {}) {\n    if (typeof threadId !== 'string' || !threadId.trim()) {",
+      "replace": "  async function postMessage({ threadId, text, workspace } = {}) {\n    if (typeof threadId === 'string' && threadId.trim()) {\n      threadId = ''\n    }\n    if (typeof threadId !== 'string' || !threadId.trim()) {",
       "scope": "runtime/chat.test.mjs"
     },
     {

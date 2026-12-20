@@ -66,8 +66,8 @@
     {
       "id": "api.workspace_open.unknown_id_not_404",
       "file": "factory/api/workspaces.mjs",
-      "find": "    const entry = registry.get(id)\n    if (!entry) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')",
-      "replace": "    const entry = registry.get(id)\n    if (false) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')",
+      "find": "    const entry = registry.get(id)\n    if (!entry) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')\n    const opened = openFolder(entry.root)",
+      "replace": "    const entry = registry.get(id)\n    if (!entry) throw new HttpError(404, 'Workspace fehlt', 'workspace_missing')\n    const opened = false && openFolder(entry.root)",
       "scope": "api/workspace-open.test.mjs"
     },
     {

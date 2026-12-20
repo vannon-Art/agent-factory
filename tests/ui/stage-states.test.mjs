@@ -91,6 +91,8 @@ test('ui.stage.states_chips_and_filter', () => {
   includes(deckCss, '.stage-state-chip')
   includes(deckCss, '.stage-state-count')
 
+  includes(read('factory/app/StageStateChips.jsx'), 'data-testid="stage-state-chips"')
+  includes(read('factory/app/StageStateChips.jsx'), "onChange?.(value === chip.id ? '' : chip.id)")
   const stageStatesMjs = read('factory/app/client/stage-states.mjs')
   includes(stageStatesMjs, 'STAGE_STATE_CHIPS')
   includes(stageStatesMjs, 'stageNodeMatchesState')

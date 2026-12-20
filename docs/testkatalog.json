@@ -10,7 +10,7 @@
     "productFiles": 192,
     "productLines": 24856,
     "toolFiles": 184,
-    "toolLines": 32315,
+    "toolLines": 32317,
     "legacyFiles": 0,
     "reachable": 129,
     "exempt": 63
@@ -4224,6 +4224,7 @@
         "factory/runtime/missions.mjs",
         "factory/runtime/orchestrator.mjs",
         "factory/runtime/providers.mjs",
+        "factory/runtime/reports.mjs",
         "factory/runtime/routing.mjs",
         "factory/runtime/service-apply.mjs",
         "factory/runtime/service.mjs",
