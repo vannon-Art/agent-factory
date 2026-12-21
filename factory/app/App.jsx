@@ -24,6 +24,8 @@ import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
 import { useSound } from './client/use-sound.mjs'
 import { readToken } from './client/token.mjs'
+import { readSavedWorkspaceId, saveWorkspaceId, resolveWorkspaceId } from './client/workspace-restore.mjs'
+import { useWorkspaceRestore } from './client/use-workspace-restore.mjs'
 import './chat.css'; import './story.css'
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 export default function App() {
@@ -38,13 +40,10 @@ export default function App() {
   const [effortBusy, setEffortBusy] = useState(false); const [effortFeedback, setEffortFeedback] = useState(null)
   const [activeThreadId, setActiveThreadId] = useState('')
   const [selectedRole, setSelectedRole] = useState(''); const [selectedJobId, setSelectedJobId] = useState('')
-  const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }
-  const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
-  const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }
-  function toggleWork() { setShowWork((prev) => !prev) }
-  const [workspaceId, setWorkspaceId] = useState('default'); const stateRef = useRef(state)
-  const snapshotGuard = useRef(null)
-  if (!snapshotGuard.current) snapshotGuard.current = createLatestGuard()
+  const selectRole = (role, jobId = '') => { setSelectedRole(role); setSelectedJobId(jobId || '') }; const selectTab = (nextTab) => { setTab(nextTab); scheduleMobileScroll('tab', nextTab) }
+  const selectThread = (threadId) => { setActiveThreadId(threadId); setTab('chat'); scheduleMobileScroll('thread', 'chat') }; function toggleWork() { setShowWork((prev) => !prev) }
+  const [workspaceId, setWorkspaceId] = useState(() => resolveWorkspaceId({ savedId: readSavedWorkspaceId(), workspaces: [] })); const stateRef = useRef(state)
+  const snapshotGuard = useRef(null); if (!snapshotGuard.current) snapshotGuard.current = createLatestGuard()
   const commit = useCallback((next) => { stateRef.current = next; setState(next) }, [])
   const refreshSnapshot = useCallback(async () => {
     const requestId = snapshotGuard.current.begin()
@@ -133,7 +132,7 @@ export default function App() {
     setNotice(''); setFeedback({}); setMissionFeedback(null); setChatFeedback(null); setEffortFeedback(null)
     setActiveThreadId(''); setSelectedRole('')
     commit(createUiState())
-    setWorkspaceId(nextId)
+    saveWorkspaceId(nextId); setWorkspaceId(nextId)
   }
   async function handleCreate({ role, goal }) {
     setBusy(true); setNotice('')
@@ -229,6 +228,7 @@ export default function App() {
     onRemoved: (id) => { if (id === workspaceId) handleWorkspaceChange('default') },
   })
   const workspaces = workspaceAdmin.workspaces
+  useWorkspaceRestore({ workspaces, workspaceId, onResolve: handleWorkspaceChange })
   const jobs = listJobs(state); const missions = listMissions(state); const threads = listThreads(state)
   const projected = projectGraph(state.graph || { nodes: [], edges: [] }, { jobs, events: state.events }); const counts = projected.projection.header
   const lage = buildLage({ jobs, missions, threads, workspaceId, workspaceLabel: (workspaces.find((entry) => entry.id === workspaceId) || {}).label || '', connected: state.connected, applyReady: state.applyReady, lastEventAt: Number.isInteger(state.lastEvent?.at) ? state.lastEvent.at : null })

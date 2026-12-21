@@ -24,7 +24,8 @@ export function RootCauseCard({ jobs = [], missions = [] }) {
       </div>
       <dl className="root-cause-facts">
         <div><dt>Wo</dt><dd>{cause.where}{cause.steps ? ` · ${cause.steps} Schritte` : ''}</dd></div>
-        <div><dt>Figur</dt><dd>{cause.roleLabel} · {cause.stateLabel}</dd></div>
+        <div><dt>Figur</dt><dd>{cause.roleLabel} · {cause.stateLabel}{cause.isRetry ? ` · Wiederholung${cause.attempt ? ` Nr. ${cause.attempt}` : ''}` : ''}</dd></div>
+        {cause.when ? <div><dt>Wann</dt><dd>{cause.when}</dd></div> : null}
         <div><dt>Naechster Schritt</dt><dd>{cause.action}</dd></div>
       </dl>
       <code className="root-cause-id" title="Job-ID">{cause.jobId}</code>

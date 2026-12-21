@@ -35,7 +35,10 @@ function rankBlocker(job) {
 
 export function rootCauseFor({ jobs = [], missions = [] } = {}) {
   const list = Array.isArray(jobs) ? jobs.filter(isRecord) : []
-  const blockers = list.filter((job) => clean(job.state) === 'failed' || clean(job.state) === 'blocked')
+  // Ein abgelöster Lauf (neuere Wiederholung existiert) ist keine aktuelle
+  // Stoerung mehr: alte Fehler duerfen neue Laeufe nicht als blockiert zeigen.
+  const replacedIds = new Set(list.map((j) => clean(j.replacesJobId)).filter(Boolean))
+  const blockers = list.filter((job) => (clean(job.state) === 'failed' || clean(job.state) === 'blocked') && !replacedIds.has(clean(job.id)))
   if (blockers.length === 0) return null
   const sorted = blockers.slice().sort((a, b) => {
     const time = (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0)
@@ -71,6 +74,9 @@ export function rootCauseFor({ jobs = [], missions = [] } = {}) {
     code,
     reason,
     steps,
+    when: Number.isFinite(job.updatedAt) && job.updatedAt > 0 ? new Date(job.updatedAt).toISOString() : null,
+    isRetry: Boolean(clean(job.replacesJobId)) || result.retry === true || (Number.isInteger(result.attempt) && result.attempt > 1),
+    attempt: Number.isInteger(result.attempt) && result.attempt > 0 ? result.attempt : null,
     where,
     missionId: mission ? clean(mission.id) : null,
     action: rootCauseAction(code),

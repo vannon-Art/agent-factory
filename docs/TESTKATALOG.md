@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 156
-- Faelle: 1322
-- Pflichtfaelle: 1293
+- Testdateien: 158
+- Faelle: 1328
+- Pflichtfaelle: 1299
 - Mutationsmanifeste: 69
 - Mutanten: 1053
 - Mutations-Scopes: 133
-- Produktdateien: 206 (erreichbar: 142, ausgenommen: 64)
-- Produktzeilen: 26868; Werkzeug-/Testdateien: 203 mit 36010 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 208 (erreichbar: 144, ausgenommen: 64)
+- Produktzeilen: 26920; Werkzeug-/Testdateien: 205 mit 36089 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -142,6 +142,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/chat.test.mjs | fast | 16 | 16 |
 | ui/cleanup.test.mjs | fast | 2 | 2 |
 | ui/deck.test.mjs | fast | 5 | 5 |
+| ui/diagnosis.test.mjs | fast | 3 | 3 |
 | ui/effort.test.mjs | fast | 10 | 10 |
 | ui/evolution.test.mjs | fast | 12 | 12 |
 | ui/fx-pool.test.mjs | fast | 6 | 6 |
@@ -173,6 +174,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/throughput.test.mjs | fast | 1 | 1 |
 | ui/trace-polish.test.mjs | fast | 9 | 9 |
 | ui/training.test.mjs | fast | 1 | 1 |
+| ui/workspace-restore.test.mjs | fast | 3 | 3 |
 | ui/workspaces.test.mjs | fast | 14 | 14 |
 
 ## Mutationsmanifeste

@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 156,
-    "cases": 1322,
-    "required": 1293,
+    "testFiles": 158,
+    "cases": 1328,
+    "required": 1299,
     "manifests": 69,
     "mutants": 1053,
     "scopes": 133,
-    "productFiles": 206,
-    "productLines": 26868,
-    "toolFiles": 203,
-    "toolLines": 36010,
+    "productFiles": 208,
+    "productLines": 26920,
+    "toolFiles": 205,
+    "toolLines": 36089,
     "legacyFiles": 0,
-    "reachable": 142,
+    "reachable": 144,
     "exempt": 64
   },
   "kennzahlen": {
@@ -3447,6 +3447,22 @@
       "meta": null
     },
     {
+      "file": "ui/diagnosis.test.mjs",
+      "scope": "ui/diagnosis.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.diagnosis.real_blocker_still_shown",
+        "ui.diagnosis.replaced_job_is_not_current_blocker",
+        "ui.diagnosis.when_and_retry_from_job_data"
+      ],
+      "cases": [
+        "ui.diagnosis.real_blocker_still_shown",
+        "ui.diagnosis.replaced_job_is_not_current_blocker",
+        "ui.diagnosis.when_and_retry_from_job_data"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/effort.test.mjs",
       "scope": "ui/effort.test.mjs",
       "tier": "fast",
@@ -4174,6 +4190,22 @@
       ],
       "cases": [
         "ui.training.summary_filters_history_only"
+      ],
+      "meta": null
+    },
+    {
+      "file": "ui/workspace-restore.test.mjs",
+      "scope": "ui/workspace-restore.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.workspace_restore.resolve_validates_against_list",
+        "ui.workspace_restore.saves_and_reads",
+        "ui.workspace_restore.storage_failure_is_empty"
+      ],
+      "cases": [
+        "ui.workspace_restore.resolve_validates_against_list",
+        "ui.workspace_restore.saves_and_reads",
+        "ui.workspace_restore.storage_failure_is_empty"
       ],
       "meta": null
     },
@@ -5959,6 +5991,20 @@
       "exempt": true,
       "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
       "owner": "ui"
+    },
+    {
+      "file": "factory/app/client/use-workspace-restore.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/workspace-restore.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
     },
     {
       "file": "factory/app/client/workspaces.mjs",

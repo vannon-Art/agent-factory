@@ -110,6 +110,7 @@
       "ui/chat.test.mjs",
       "ui/cleanup.test.mjs",
       "ui/deck.test.mjs",
+      "ui/diagnosis.test.mjs",
       "ui/effort.test.mjs",
       "ui/evolution.test.mjs",
       "ui/fx-pool.test.mjs",
@@ -141,6 +142,7 @@
       "ui/throughput.test.mjs",
       "ui/trace-polish.test.mjs",
       "ui/training.test.mjs",
+      "ui/workspace-restore.test.mjs",
       "ui/workspaces.test.mjs"
     ],
     "hard": [
