@@ -24,11 +24,32 @@ function reasonOf(job) {
   return humanStatusText(joined, 'ohne naeheren Grund')
 }
 
+// Alte Fehlschlaege sind Geschichte, keine Gegenwart: ein Lauf, den eine
+// neuere Wiederholung abloest (replacesJobId) oder fuer dessen Rolle/Mission
+// danach ein Lauf bestanden hat, zaehlt nicht mehr als aktuelle Stoerung.
+export function currentBlockers(jobs = []) {
+  const jobList = list(jobs)
+  const replaced = new Set(jobList.map((job) => clean(job.replacesJobId)).filter(Boolean))
+  const succeededAfter = (job) => {
+    const at = Number.isFinite(job.updatedAt) ? job.updatedAt : 0
+    return jobList.some((other) => other !== job
+      && clean(other.role) === clean(job.role) && clean(other.missionId) === clean(job.missionId)
+      && (clean(other.state) === 'complete' || clean(other.state) === 'complete_with_warnings')
+      && Number(other.updatedAt) > at)
+  }
+  return jobList.filter((job) => {
+    const state = clean(job.state)
+    if (state !== 'failed' && state !== 'blocked' && state !== 'partial') return false
+    return !replaced.has(clean(job.id)) && !succeededAfter(job)
+  })
+}
+
 // Ein konkreter naechster Schritt je Befund; der Bauer soll nicht raten muessen.
 export function buildTodos({ jobs = [], missions = [], threads = [], connected = null, applyReady = null } = {}) {
   const jobList = list(jobs)
   const todos = []
-  const latest = (predicate) => jobList.slice().reverse().find(predicate) || null
+  const active = currentBlockers(jobList)
+  const latest = (predicate) => active.slice().reverse().find(predicate) || null
   if (connected === false) {
     todos.push({ id: 'connection', text: 'Der Strom ist getrennt: Verbindung pruefen und den Snapshot neu laden.', tab: 'chat' })
   }
@@ -72,8 +93,11 @@ export function buildLage({
     const state = clean(job.state)
     if (state === 'running') counts.running += 1
     else if (state === 'queued') counts.queued += 1
-    else if (state === 'blocked' || state === 'partial') counts.blocked += 1
-    else if (state === 'failed') counts.failed += 1
+  }
+  for (const job of currentBlockers(jobList)) {
+    const state = clean(job.state)
+    if (state === 'failed') counts.failed += 1
+    else counts.blocked += 1
   }
   for (const mission of missionList) {
     if (clean(mission.state) === 'active') counts.missionsActive += 1

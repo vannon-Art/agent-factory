@@ -34,6 +34,20 @@
       "find": ".inspector-panel { min-width: 0; max-height: min(340px, 38vh); overflow-y: auto; }",
       "replace": ".inspector-panel { min-width: 0; }",
       "scope": "ui/layout-buehne.test.mjs"
+    },
+    {
+      "id": "ui.layout.pane_replaces_stage",
+      "file": "factory/app/App.jsx",
+      "find": "        <PaneDrawer tab={tab} onClose={() => selectTab('chat')} state={state} jobs={jobs} missions={missions}",
+      "replace": "        <div data-drawer=\"weg\" tab={tab} state={state} jobs={jobs} missions={missions}",
+      "scope": "ui/layout-buehne.test.mjs"
+    },
+    {
+      "id": "ui.layout.subpanels_not_collapsed",
+      "file": "factory/app/StageColumn.jsx",
+      "find": "<details className=\"stage-spuren\" data-testid=\"stage-spuren\">",
+      "replace": "<details className=\"stage-liste\" data-testid=\"stage-spuren\">",
+      "scope": "ui/layout-buehne.test.mjs"
     }
   ]
 }

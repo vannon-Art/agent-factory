@@ -49,12 +49,15 @@ export function StageColumn({
       {hasPane ? null : <GameHud missions={missions} jobs={jobs} threads={threads} onSelectRole={handleSelectRole} />}
       {hasPane ? null : <RootCauseCard jobs={jobs} missions={missions} />}
       {hasPane ? null : (
-        <StageSubpanels
-          events={events} lastSeq={lastSeq} jobs={jobs} threads={threads} missions={missions}
-          graph={stageGraph} retryHistory={retryHistory} activeThreadId={activeThreadId}
-          selectedNodeId={selectedNodeId} selectedRole={selectedRole} onClearNode={clearFocus}
-          showWork={showWork} onSelectRole={handleSelectRole}
-        />
+        <details className="stage-spuren" data-testid="stage-spuren">
+          <summary>Spuren und Verlauf</summary>
+          <StageSubpanels
+            events={events} lastSeq={lastSeq} jobs={jobs} threads={threads} missions={missions}
+            graph={stageGraph} retryHistory={retryHistory} activeThreadId={activeThreadId}
+            selectedNodeId={selectedNodeId} selectedRole={selectedRole} onClearNode={clearFocus}
+            showWork={showWork} onSelectRole={handleSelectRole}
+          />
+        </details>
       )}
       <InspectorDrawer
         nodeId={drawerNodeId} graph={stageGraph} jobs={jobs} threads={threads} missions={missions}

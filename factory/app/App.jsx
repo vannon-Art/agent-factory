@@ -10,19 +10,16 @@ import { useThreadArchive } from './client/use-thread-archive.mjs'
 import { useChatDrawer } from './client/use-chat-drawer.mjs'
 import { withWorkspaceQuery, workspaceErrorMessage, createLatestGuard } from './client/workspaces.mjs'
 import { useWorkspaceAdmin } from './client/use-workspace-admin.mjs'
-import { QuestsView, FiguresView, LootView, HubView } from './views.jsx'
-import { MissionsView } from './MissionsView.jsx'
 import { ChatView } from './ChatView.jsx'
 import { TopBar } from './TopBar.jsx'
 import { LageBar } from './LageBar.jsx'
 import { SideRail } from './SideRail.jsx'
 import { StageColumn } from './StageColumn.jsx'
-import { EvolutionView } from './EvolutionView.jsx'
-import { WorkspacesView } from './WorkspacesView.jsx'
 import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
 import { HelpPanel } from './HelpPanel.jsx'
+import { PaneDrawer } from './PaneDrawer.jsx'
 import { useSound } from './client/use-sound.mjs'
 import { readToken } from './client/token.mjs'
 import { readSavedWorkspaceId, saveWorkspaceId, resolveWorkspaceId } from './client/workspace-restore.mjs'
@@ -271,30 +268,18 @@ export default function App() {
           <StageColumn jobs={jobs} threads={threads} missions={missions} graph={projected} activeThreadId={currentThreadId} showWork={showWork} sound={sound}
             lastEvent={state.lastEvent} events={state.events} lastSeq={state.lastSeq} workspaceId={workspaceId}
             figures={state.figures} selectedRole={selectedRole} selectedJobId={selectedJobId} retryHistory={state.retryHistory}
-            onSelectRole={selectRole} onCloseRole={() => { setSelectedRole(''); setSelectedJobId('') }}>
-            {tab !== 'chat' ? (
-              <section className="workspace-pane" data-pane={tab}>
-                {tab === 'quests' ? <QuestsView jobs={jobs} onCreate={handleCreate} busy={busy} /> : null}
-                {tab === 'missions' ? (
-                  <MissionsView missions={missions} jobs={jobs} onStart={handleStartMission}
-                    busy={missionBusy} feedback={missionFeedback} />
-                ) : null}
-                {tab === 'figures' ? <FiguresView figures={state.figures} jobs={jobs} /> : null}
-                {tab === 'beute' ? (
-                  <LootView loot={listLoot(state)} onApply={handleApply} applying={applying} feedback={feedback}
-                    applyReady={state.applyReady} />
-                ) : null}
-                {tab === 'evolution' ? <EvolutionView api={api} workspaceId={workspaceId} /> : null}
-                {tab === 'hub' ? <HubView api={api} workspaceId={workspaceId} figures={state.figures} loot={listLoot(state)} onOpenTab={selectTab} /> : null}
-                {tab === 'workspaces' ? (
-                  <WorkspacesView workspaces={workspaces} workspaceId={workspaceId} admin={workspaceAdmin}
-                    onSelect={handleWorkspaceChange} busy={importBusy} api={api} />
-                ) : null}
-              </section>
-            ) : null}
-          </StageColumn>
+            onSelectRole={selectRole} onCloseRole={() => { setSelectedRole(''); setSelectedJobId('') }} />
         </main>
       </div>
+      {tab !== 'chat' ? (
+        <PaneDrawer tab={tab} onClose={() => selectTab('chat')} state={state} jobs={jobs} missions={missions}
+          workspaces={workspaces} workspaceId={workspaceId} api={api} admin={workspaceAdmin}
+          actions={{
+            onCreate: handleCreate, busy, onStartMission: handleStartMission, missionBusy, missionFeedback,
+            loot: listLoot(state), onApply: handleApply, applying, feedback, onOpenTab: selectTab,
+            onSelectWorkspace: handleWorkspaceChange, importBusy,
+          }} />
+      ) : null}
     </div>
   )
 }

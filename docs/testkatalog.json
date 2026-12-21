@@ -2,18 +2,18 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 161,
-    "cases": 1344,
-    "required": 1315,
+    "cases": 1346,
+    "required": 1317,
     "manifests": 71,
-    "mutants": 1075,
+    "mutants": 1079,
     "scopes": 138,
-    "productFiles": 214,
-    "productLines": 27302,
+    "productFiles": 215,
+    "productLines": 27399,
     "toolFiles": 208,
-    "toolLines": 36468,
+    "toolLines": 36535,
     "legacyFiles": 0,
     "reachable": 147,
-    "exempt": 67
+    "exempt": 68
   },
   "kennzahlen": {
     "events": 24,
@@ -3755,9 +3755,11 @@
       "scope": "ui/lage.test.mjs",
       "tier": "fast",
       "required": [
+        "ui.lage.stale_failure_not_current",
         "ui.lage.work_broken_and_next_steps"
       ],
       "cases": [
+        "ui.lage.stale_failure_not_current",
         "ui.lage.work_broken_and_next_steps"
       ],
       "meta": null
@@ -3768,12 +3770,14 @@
       "tier": "fast",
       "required": [
         "ui.layout.help_sections_explain_factory",
+        "ui.layout.main_screen_chat_and_graph",
         "ui.layout.sticky_offsets_follow_topbar",
         "ui.layout.subpanels_bounded",
         "ui.layout.title_and_favicon"
       ],
       "cases": [
         "ui.layout.help_sections_explain_factory",
+        "ui.layout.main_screen_chat_and_graph",
         "ui.layout.sticky_offsets_follow_topbar",
         "ui.layout.subpanels_bounded",
         "ui.layout.title_and_favicon"
@@ -4610,7 +4614,7 @@
     },
     {
       "manifest": "layout.json",
-      "mutants": 29,
+      "mutants": 31,
       "scopes": [
         "runtime/llm-client.test.mjs",
         "ui/chat-followups.test.mjs",
@@ -5083,11 +5087,13 @@
     },
     {
       "manifest": "ui-layout-buehne.json",
-      "mutants": 5,
+      "mutants": 7,
       "scopes": [
         "ui/layout-buehne.test.mjs"
       ],
       "targets": [
+        "factory/app/App.jsx",
+        "factory/app/StageColumn.jsx",
         "factory/app/client/help.mjs",
         "factory/app/index.html",
         "factory/app/stage-deck.css",
@@ -5589,6 +5595,13 @@
     },
     {
       "file": "factory/app/NoticeBar.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/PaneDrawer.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",

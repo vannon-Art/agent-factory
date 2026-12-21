@@ -13,12 +13,20 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/ChatArchive.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
     "factory/app/ChatEffort.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
     "factory/app/ChatFollowUps.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/ChatStartHint.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     "factory/app/ChatView.jsx": {
@@ -33,19 +41,11 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
-    "factory/app/HelpPanel.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
     "factory/app/EvolutionRunCard.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
     "factory/app/EvolutionView.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
-      "owner": "ui"
-    },
-    "factory/app/PoolPanel.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
@@ -57,12 +57,24 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/GitHubPanel.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
+    "factory/app/HelpPanel.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/HubView.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
     "factory/app/InspectorDrawer.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/LageBar.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     "factory/app/MissionHistory.jsx": {
@@ -74,6 +86,14 @@
       "owner": "ui"
     },
     "factory/app/NoticeBar.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/PaneDrawer.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/PoolPanel.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
@@ -89,12 +109,20 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
+    "factory/app/StageClusters.jsx": {
+      "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/layout-density.test.mjs.",
+      "owner": "ui"
+    },
     "factory/app/StageColumn.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
     "factory/app/StageDetail.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/StageDetailSections.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     "factory/app/StageDetailSpuren.jsx": {
@@ -113,6 +141,10 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/StageStateChips.jsx": {
+      "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/stage-states.test.mjs.",
+      "owner": "ui"
+    },
     "factory/app/StageSubpanels.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
@@ -125,8 +157,16 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/TrainingView.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
+      "owner": "ui"
+    },
     "factory/app/WorkspaceSelect.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    "factory/app/WorkspacesView.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
       "owner": "ui"
     },
     "factory/app/chat-rail.css": {
@@ -135,6 +175,18 @@
     },
     "factory/app/chat.css": {
       "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/client/use-chat-drawer.mjs": {
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
+    "factory/app/client/use-live-delta.mjs": {
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
+      "owner": "ui"
+    },
+    "factory/app/client/use-thread-archive.mjs": {
+      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
       "owner": "ui"
     },
     "factory/app/client/use-workspace-admin.mjs": {
@@ -159,6 +211,10 @@
     },
     "factory/app/inspector.css": {
       "reason": "Stylesheet fuer Root-Cause-Karte und Inspector-Drawer; visuelle Abnahme im Browser.",
+      "owner": "ui"
+    },
+    "factory/app/lage.css": {
+      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser, Zusicherungen in tests/ui/lage.test.mjs.",
       "owner": "ui"
     },
     "factory/app/main.jsx": {
@@ -216,58 +272,6 @@
     "factory/runtime/index.mjs": {
       "reason": "Barrel-Export; Tests importieren die Module direkt.",
       "owner": "runtime"
-    },
-    "factory/app/WorkspacesView.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
-      "owner": "ui"
-    },
-    "factory/app/ChatArchive.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
-      "owner": "ui"
-    },
-    "factory/app/client/use-thread-archive.mjs": {
-      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
-      "owner": "ui"
-    },
-    "factory/app/TrainingView.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
-      "owner": "ui"
-    },
-    "factory/app/GitHubPanel.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
-      "owner": "ui"
-    },
-    "factory/app/client/use-chat-drawer.mjs": {
-      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
-      "owner": "ui"
-    },
-    "factory/app/ChatStartHint.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
-      "owner": "ui"
-    },
-    "factory/app/client/use-live-delta.mjs": {
-      "reason": "Wird nur aus JSX/App-Baum geladen, nicht von Node-Tests importiert.",
-      "owner": "ui"
-    },
-    "factory/app/StageDetailSections.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
-      "owner": "ui"
-    },
-    "factory/app/LageBar.jsx": {
-      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung.",
-      "owner": "ui"
-    },
-    "factory/app/lage.css": {
-      "reason": "Stylesheet ohne Node-Import; visuelle Abnahme im Browser, Zusicherungen in tests/ui/lage.test.mjs.",
-      "owner": "ui"
-    },
-    "factory/app/StageStateChips.jsx": {
-      "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/stage-states.test.mjs.",
-      "owner": "ui"
-    },
-    "factory/app/StageClusters.jsx": {
-      "reason": "UI-Komponente ohne Node-Import; Verdrahtung und testid in tests/ui/layout-density.test.mjs.",
-      "owner": "ui"
     }
   }
 }

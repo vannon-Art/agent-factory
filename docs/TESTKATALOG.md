@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 161
-- Faelle: 1344
-- Pflichtfaelle: 1315
+- Faelle: 1346
+- Pflichtfaelle: 1317
 - Mutationsmanifeste: 71
-- Mutanten: 1075
+- Mutanten: 1079
 - Mutations-Scopes: 138
-- Produktdateien: 214 (erreichbar: 147, ausgenommen: 67)
-- Produktzeilen: 27302; Werkzeug-/Testdateien: 208 mit 36468 Zeilen; Legacy-Ausnahmen: 0
+- Produktdateien: 215 (erreichbar: 147, ausgenommen: 68)
+- Produktzeilen: 27399; Werkzeug-/Testdateien: 208 mit 36535 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -155,8 +155,8 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/honest-data.test.mjs | fast | 8 | 8 |
 | ui/hub.test.mjs | fast | 5 | 5 |
 | ui/inspector.test.mjs | fast | 3 | 3 |
-| ui/lage.test.mjs | fast | 1 | 1 |
-| ui/layout-buehne.test.mjs | fast | 4 | 4 |
+| ui/lage.test.mjs | fast | 2 | 2 |
+| ui/layout-buehne.test.mjs | fast | 5 | 5 |
 | ui/layout-density.test.mjs | fast | 4 | 1 |
 | ui/leitstand.test.mjs | fast | 12 | 12 |
 | ui/live-deltas.test.mjs | fast | 1 | 1 |
@@ -204,7 +204,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | hub.json | 17 | api/hub.test.mjs, runtime/hub.test.mjs, ui/hub.test.mjs | factory/api/hub.mjs, factory/app/client/hub.mjs, factory/evolution/hub.mjs, factory/evolution/service.mjs |
 | key-pool.json | 11 | runtime/key-failover.test.mjs, runtime/key-pool.test.mjs | factory/evolution/routine.mjs, factory/routing/router.mjs, factory/runtime/routing.mjs, factory/runtime/service.mjs |
 | keys.json | 25 | core/config.test.mjs, core/keys.test.mjs | factory/core/config.mjs, factory/core/keys.mjs |
-| layout.json | 29 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/stage-states.test.mjs, ui/throughput.test.mjs | factory/app/GameStage.jsx, factory/app/LageBar.jsx, factory/app/StageClusters.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/StageStateChips.jsx, factory/app/chat-rail.css, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/stage-detail-parts.mjs, factory/app/client/stage-states.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/mobile.css, factory/app/stage-deck.css, factory/app/stage-detail.css, factory/app/theme.css, factory/runtime/llm-client.mjs |
+| layout.json | 31 | runtime/llm-client.test.mjs, ui/chat-followups.test.mjs, ui/lage.test.mjs, ui/layout-density.test.mjs, ui/live-deltas.test.mjs, ui/stage-states.test.mjs, ui/throughput.test.mjs | factory/app/GameStage.jsx, factory/app/LageBar.jsx, factory/app/StageClusters.jsx, factory/app/StageDetail.jsx, factory/app/StageGraph.jsx, factory/app/StageStateChips.jsx, factory/app/chat-rail.css, factory/app/client/chat-followups.mjs, factory/app/client/lage.mjs, factory/app/client/live-deltas.mjs, factory/app/client/stage-detail-parts.mjs, factory/app/client/stage-states.mjs, factory/app/client/status-text.mjs, factory/app/client/throughput.mjs, factory/app/evolution.css, factory/app/mobile.css, factory/app/stage-deck.css, factory/app/stage-detail.css, factory/app/theme.css, factory/runtime/llm-client.mjs |
 | llm.json | 5 | runtime/llm-client.test.mjs | factory/runtime/llm-client.mjs |
 | loops.json | 7 | runtime/loops.test.mjs | factory/runtime/loop-guard.mjs, factory/runtime/service.mjs |
 | migration-register.json | 15 | devtools/migration-register.test.mjs | devtools/gates/migration-register-gate.mjs, devtools/migration/build-register.mjs, devtools/migration/register.mjs |
@@ -237,7 +237,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-history.json | 9 | api/snapshot-retry.test.mjs, ui/history.test.mjs | factory/api/routes.mjs, factory/app/client/history.mjs, factory/app/client/store.mjs |
 | ui-honest.json | 10 | ui/honest-data.test.mjs | factory/app/client/honest.mjs |
 | ui-inspector.json | 4 | ui/inspector.test.mjs | factory/app/client/root-cause.mjs |
-| ui-layout-buehne.json | 5 | ui/layout-buehne.test.mjs | factory/app/client/help.mjs, factory/app/index.html, factory/app/stage-deck.css, factory/app/theme.css |
+| ui-layout-buehne.json | 7 | ui/layout-buehne.test.mjs | factory/app/App.jsx, factory/app/StageColumn.jsx, factory/app/client/help.mjs, factory/app/index.html, factory/app/stage-deck.css, factory/app/theme.css |
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
 | ui-pool.json | 7 | api/pool.test.mjs, ui/pool.test.mjs | factory/api/pool.mjs, factory/app/client/pool.mjs |
@@ -282,6 +282,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/MissionHistory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/MissionsView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/NoticeBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/PaneDrawer.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/PoolPanel.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/RootCauseCard.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/SideRail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |

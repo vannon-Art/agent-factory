@@ -4,7 +4,7 @@
 **Art:** Live-Befunde (Nutzerbeobachtung im laufenden Leitstand, gesichtet und gegen den Baum geprüft)
 **Bezug:** Branch `sammel`, Stand `e286598` (Daemon `npm start` auf `http://127.0.0.1:7717`); Codeanker in `factory/app/*.jsx`, `factory/app/client/*.mjs`, `factory/api/routes.mjs`, `factory/evolution/service.mjs`, `factory/providers/index.json`, `factory/keys.example`.
 **Belege:** Codeanker je Befund unten; keine erfundenen Messwerte, keine Provider-Nachbefragung.
-**Status:** in Arbeit — Slice 1 „Arbeit sichtbar machen“ baut Pool-/Verbrauchssicht und Routine-Klarstellung (2.4.3, 2.5.5, 2.5.6); Slice 2 „Layout und Bühne“ bringt Titel/Favicon, Sticky-Abstände, Erklaerkarte und begrenzte Subpanels (2.3.1, 2.3.2, 2.3.4, 2.3.5). Offen: 2.1, 2.2, 2.3.3 (doppelte Figuren), 2.4.1/2.4.2/2.4.4, 2.5.1–2.5.4, 2.6, 2.7.
+**Status:** in Arbeit — Slice 1 „Arbeit sichtbar machen“ baut Pool-/Verbrauchssicht und Routine-Klarstellung (2.4.3, 2.5.5, 2.5.6); Slice 2 „Layout und Bühne“ bringt Titel/Favicon, Sticky-Abstände, Erklaerkarte und begrenzte Subpanels (2.3.1, 2.3.2, 2.3.4, 2.3.5); Slice 3 „Hauptbildschirm“ macht Chat und Graph zur festen Fläche, Fachansichten zur Schublade (2.3.6) und beendet den Dauer-Status „gescheitert“ durch abgelöste Fehlschläge (2.1.1). Offen: 2.1.2–2.1.4, 2.2, 2.3.3 (doppelte Figuren), 2.4.1/2.4.2/2.4.4, 2.5.1–2.5.4, 2.6, 2.7.
 
 ## 1. Was der Nutzer im laufenden Leitstand gesehen hat
 
@@ -14,7 +14,7 @@ Ein Nutzerlauf im geöffneten Leitstand (Workspace `AutoCheese`, Missionen vom 2
 
 ### 2.1 Status- und Fehlerwahrheit (P0)
 
-- **2.1.1 Alte Fehler wirken wie Gegenwart.** `client/lage.mjs` wählt `latest(job => state === 'failed')` über alle Jobs; ein alter Fehlschlag bleibt als aktuelle Lage stehen, auch wenn danach neue Läufe starten. Die `RootCauseCard` daneben zeigt weiter den alten Lauf. Befund des Nutzers: „Fehlermeldungen sind persistent, neue Läufe zeigen alten Status". Belegstelle: `factory/app/client/lage.mjs:42-50` (`const failed = latest((job) => clean(job.state) === 'failed')`).
+- **2.1.1 Alte Fehler wirken wie Gegenwart.** `client/lage.mjs` wählte `latest(job => state === 'failed')` über alle Jobs; ein alter Fehlschlag blieb als aktuelle Lage stehen, auch wenn danach neue Läufe starten. Befund des Nutzers: „Fehlermeldungen sind persistent, neue Läufe zeigen alten Status". **Teilweise erledigt:** `currentBlockers` in `client/lage.mjs` zählt nur nicht abgelöste Blocker (kein `replacesJobId` zeigt darauf, keine spätere bestandene Runde derselben Rolle/Mission); Zähler, Ton und Todos der Lage kommen daraus. Die `RootCauseCard` war bereits abgelöst- und erfolgsbewusst (`root-cause.mjs`). Offen: TopBar-KPI zählt weiter alle historischen Jobzustände, und alte Chat-Fehlermeldungen bleiben als Verlauf im Thread stehen.
 - **2.1.2 „ÜBERALL GESCHEITERT", nirgends wo/wann/warum.** Fehlschläge stehen als Wort in Karten, Chips, Bannern; der Grund steht im Rohergebnis (`result.error`, `result.code`, `provider.attempts`), aber nicht in der Ansicht. Es fehlt eine ruhige, dauerhafte Diagnosefläche je Vorfall (Rolle, Zeitpunkt, Code, Providerwechsel, Wiederholung). Befund: „warum was gescheitert ist ist ein Suchspiel".
 - **2.1.3 Retry sieht aus wie ein echter Block.** Ein Lauf, der nur wiederholt wird (Retry-Generation, Routine-Retry), trägt denselben Zustand und dieselbe Darstellung wie ein harter Block; der Nutzer kann dem Status nicht mehr trauen. Befund: „Block der nur ein Retry startet sieht genauso aus wie ein echter Block".
 - **2.1.4 Graph ist über Tabs inkonsistent.** Der Graph wird in `App.jsx` pro Render aus `state.graph` plus `jobs/events` projiziert und an `StageColumn` gereicht; Tab-Ansichten zeigen unterschiedliche Knoten/Kanten zum selben Zeitpunkt (Threads/Missionen nur in einigen Tabs, Filter je Ansicht). Befund: „Graph ist inkonsistent über tabs hinweg".
@@ -53,6 +53,8 @@ Ein Nutzerlauf im geöffneten Leitstand (Workspace `AutoCheese`, Missionen vom 2
 
 - **2.6.1 Prozesse nicht sichtbar/beendbar.** Es gibt keine API zum Auflisten/Beenden der Factory-Prozesse; in der UI nicht steuerbar. Der `node`-Kindprozess ist generisch (`node`), nicht namentlich erkennbar. Befund: „wieso kann ich nicht alle Prozesse sicher beenden über die Weboberfläche, wieso hat der Prozess nur ein node child statt namentlich erkennbar zu sein".
 - **2.6.2 Keine Lastanzeige.** Keine Anzeige, wie viel Hardware/CPU die Factory belegt.
+
+- **2.3.6 Hauptbildschirm statt Tab-Verschachtelung (Slice 3).** Befund: „GRAPH UND CHAT ZUM MAIN BILDSCHIRM MACHEN, KEINE 100 TABS PANEL-VERSCHACHTELUNGEN". **Erledigt:** Fachansichten (`Auftraege`, `Missionen`, `Gilde`, `Gefaehrten`, `Beute`, `Werkstatt`, `Projekte`) liegen in `PaneDrawer.jsx` und legen sich als Schublade mit Hintergrund und Knopf „Zur Buehne“ ueber die Buehne, statt sie zu ersetzen; `App.jsx` reicht der `StageColumn` keine Fachansicht mehr als Kind, Chat und Graph bleiben immer gemountet. Die Spuren unter der Buehne (Chronik/Kontext/Ereignisse/Verlauf) starten eingeklappt in `<details class="stage-spuren">`. Offen: manueller Klick-Durchlauf im Browser (Headless war an diesem Tag nicht arbeitsfaehig: `capture_screenshot` lieferte kein PNG, agent-browser-Daemon antwortete nicht).
 
 ### 2.7 Doku- und UX-Wahrheit (P2)
 

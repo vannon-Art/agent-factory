@@ -32,7 +32,9 @@ test('ui.side_rail.eight_tabs_with_labels', () => {
   const app = read('factory/app/App.jsx')
   includes(app, '<SideRail tab={tab} onTab={selectTab}')
   includes(app, "tab !== 'chat'")
+  includes(app, '<PaneDrawer')
+  const drawer = read('factory/app/PaneDrawer.jsx')
   for (const [id] of EXPECTED_TABS.filter(([entryId]) => entryId !== 'chat')) {
-    includes(app, `tab === '${id}'`, `Ansicht fuer Tab ${id}`)
+    includes(drawer, `    ${id}:`, `Ansicht fuer Tab ${id}`)
   }
 })

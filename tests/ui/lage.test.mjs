@@ -5,12 +5,49 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
-import { buildLage, buildTodos } from '../../factory/app/client/lage.mjs'
+import { buildLage, buildTodos, currentBlockers } from '../../factory/app/client/lage.mjs'
 
-export const required = ['ui.lage.work_broken_and_next_steps']
+export const required = ['ui.lage.work_broken_and_next_steps', 'ui.lage.stale_failure_not_current']
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
+
+// Alte Fehlschlaege sind Geschichte: sobald eine Wiederholung den Lauf
+// abloest oder dieselbe Rolle in derselben Mission danach besteht, ist die
+// Lage nicht mehr dauerhaft "gescheitert".
+test('ui.lage.stale_failure_not_current', () => {
+  const replaced = buildLage({
+    jobs: [
+      { id: 'j1', role: 'editor', missionId: 'm1', state: 'failed', updatedAt: 100, result: { code: 'contract_invalid' } },
+      { id: 'j2', role: 'editor', missionId: 'm1', state: 'complete', replacesJobId: 'j1', updatedAt: 200 },
+    ],
+  })
+  eq(replaced.counts.failed, 0, 'abgeloester Fehlschlag zaehlt nicht mehr als aktuell gescheitert')
+  notOk(replaced.tone === 'broken', 'Lage bleibt nicht dauerhaft kaputt')
+  notOk(replaced.todos.some((todo) => todo.id === 'failed'), 'kein alter Fehler als naechster Schritt')
+
+  const succeededAfter = buildLage({
+    jobs: [
+      { id: 'j3', role: 'thinker', missionId: 'm2', state: 'failed', updatedAt: 100 },
+      { id: 'j4', role: 'thinker', missionId: 'm2', state: 'complete_with_warnings', updatedAt: 300 },
+    ],
+  })
+  eq(succeededAfter.counts.failed, 0)
+  eq(succeededAfter.tone, 'quiet')
+
+  const current = buildLage({
+    jobs: [
+      { id: 'j5', role: 'editor', missionId: 'm3', state: 'failed', updatedAt: 500, result: { code: 'provider_unavailable' } },
+    ],
+  })
+  eq(current.counts.failed, 1, 'echter aktueller Fehlschlag bleibt sichtbar')
+  eq(current.tone, 'broken')
+  eq(current.todos.find((todo) => todo.id === 'failed')?.role, 'editor')
+  eq(currentBlockers([
+    { id: 'a', role: 'x', state: 'failed' },
+    { id: 'b', role: 'x', state: 'complete', replacesJobId: 'a' },
+  ]).map((job) => job.id), [])
+})
 
 test('ui.lage.work_broken_and_next_steps', () => {
   const empty = buildLage({})

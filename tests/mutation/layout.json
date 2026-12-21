@@ -202,6 +202,20 @@
       "find": "      <div className=\"stage-body\">",
       "replace": "      <div>",
       "scope": "ui/layout-density.test.mjs"
+    },
+    {
+      "id": "lage.stale_failure_counted_again",
+      "file": "factory/app/client/lage.mjs",
+      "find": "    return !replaced.has(clean(job.id)) && !succeededAfter(job)",
+      "replace": "    return true",
+      "scope": "ui/lage.test.mjs"
+    },
+    {
+      "id": "lage.later_success_ignored",
+      "file": "factory/app/client/lage.mjs",
+      "find": "      && (clean(other.state) === 'complete' || clean(other.state) === 'complete_with_warnings')",
+      "replace": "      && false",
+      "scope": "ui/lage.test.mjs"
     }
   ]
 }

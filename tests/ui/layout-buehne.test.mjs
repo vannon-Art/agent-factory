@@ -12,6 +12,7 @@ export const required = [
   'ui.layout.sticky_offsets_follow_topbar',
   'ui.layout.help_sections_explain_factory',
   'ui.layout.subpanels_bounded',
+  'ui.layout.main_screen_chat_and_graph',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -63,4 +64,31 @@ test('ui.layout.help_sections_explain_factory', () => {
 test('ui.layout.subpanels_bounded', () => {
   const css = read('factory/app/stage-deck.css')
   includes(css, '.inspector-panel { min-width: 0; max-height: min(340px, 38vh); overflow-y: auto; }')
+})
+
+// Hauptbildschirm bleibt Chat und Graph: Fachansichten legen sich als
+// Schublade darueber, statt die Buehne zu ersetzen; Spuren starten eingeklappt.
+test('ui.layout.main_screen_chat_and_graph', () => {
+  const app = read('factory/app/App.jsx')
+  const column = read('factory/app/StageColumn.jsx')
+  const drawer = read('factory/app/PaneDrawer.jsx')
+  const css = read('factory/app/theme.css')
+  const stageAt = app.indexOf('<StageColumn')
+  const drawerAt = app.indexOf('<PaneDrawer')
+  ok(stageAt > 0 && drawerAt > stageAt, 'die Buehne steht im Hauptbildschirm, die Schublade danach')
+  ok(app.indexOf('</StageColumn>') < 0, 'die Buehne traegt keine Fachansicht mehr als Kind')
+  includes(app, 'onCloseRole={() => { setSelectedRole(\'\'); setSelectedJobId(\'\') }} />')
+  includes(app, "{tab !== 'chat' ? (") 
+  includes(drawer, 'className="pane-drawer"')
+  includes(drawer, 'data-testid="pane-backdrop"')
+  includes(drawer, 'onClick={onClose}')
+  includes(drawer, 'Zur Buehne')
+  for (const view of ['QuestsView', 'MissionsView', 'FiguresView', 'LootView', 'EvolutionView', 'HubView', 'WorkspacesView']) {
+    includes(drawer, view, `Ansicht ${view} liegt in der Schublade`)
+  }
+  includes(css, '.pane-drawer {')
+  includes(css, '.pane-backdrop {')
+  includes(css, '.stage-spuren > summary')
+  includes(column, '<details className="stage-spuren"')
+  includes(column, '<StageSubpanels')
 })
