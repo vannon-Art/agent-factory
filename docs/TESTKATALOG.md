@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 161
-- Faelle: 1346
-- Pflichtfaelle: 1317
-- Mutationsmanifeste: 71
-- Mutanten: 1079
-- Mutations-Scopes: 138
-- Produktdateien: 215 (erreichbar: 147, ausgenommen: 68)
-- Produktzeilen: 27399; Werkzeug-/Testdateien: 208 mit 36535 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 162
+- Faelle: 1349
+- Pflichtfaelle: 1320
+- Mutationsmanifeste: 72
+- Mutanten: 1082
+- Mutations-Scopes: 139
+- Produktdateien: 216 (erreichbar: 147, ausgenommen: 69)
+- Produktzeilen: 27463; Werkzeug-/Testdateien: 209 mit 36594 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -139,6 +139,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/cast.test.mjs | fast | 4 | 4 |
 | ui/chat-followups.test.mjs | fast | 7 | 7 |
 | ui/chat-projects.test.mjs | fast | 4 | 4 |
+| ui/chat-surface.test.mjs | fast | 3 | 3 |
 | ui/chat-trace.test.mjs | fast | 9 | 9 |
 | ui/chat.test.mjs | fast | 16 | 16 |
 | ui/cleanup.test.mjs | fast | 2 | 2 |
@@ -227,6 +228,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | threads.json | 22 | api/threads-archive.test.mjs, api/threads.test.mjs | factory/api/routes.mjs, factory/api/threads.mjs |
 | ui-assets.json | 24 | ui/assets.test.mjs | factory/app/assetMap.mjs |
 | ui-battle.json | 9 | ui/battle.test.mjs | factory/app/EvolutionView.jsx, factory/app/GameStage.jsx, factory/app/SkillFxBadge.jsx, factory/app/client/battle.mjs, factory/app/client/fx-pool.mjs, factory/app/client/mob-pool.mjs, factory/app/deck.css |
+| ui-chat-surface.json | 3 | ui/chat-surface.test.mjs | factory/app/client/chat.mjs, factory/runtime/reports.mjs |
 | ui-chat-trace.json | 10 | ui/chat-trace.test.mjs | factory/app/client/leitstand.mjs |
 | ui-effort.json | 12 | ui/effort.test.mjs | factory/app/client/api.mjs, factory/app/client/effort.mjs, factory/app/client/leitstand.mjs, factory/app/client/store.mjs |
 | ui-evolution.json | 13 | ui/evolution.test.mjs | factory/app/client/evolution.mjs |
@@ -266,6 +268,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/ChatArchive.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/ChatEffort.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatFollowUps.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/ChatMessage.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChatStartHint.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
 | factory/app/ChatView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChronicleFeed.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |

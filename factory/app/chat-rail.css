@@ -221,3 +221,12 @@
   .chat-rail.is-collapsed .chat-rail-mini { flex-direction: row; }
   .chat-rail.is-collapsed .chat-rail-expand { margin-left: auto; }
 }
+
+/* Verstanden-Zeile und ueberholte Fehlschlaege: alte Fehler sind Geschichte,
+   die Verstanden-Zeile zeigt aus echten Daten, was die Rolle aufnahm. */
+.message-understood {
+  margin: 2px 0 0; padding: 3px 7px; border-left: 2px solid var(--hair-strong);
+  color: var(--dim); font-size: 11px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.message-superseded { color: var(--faint); border-color: var(--hair); }
+.message.is-assistant.is-error:has(.message-superseded) { border-color: var(--hair); background: rgba(246, 232, 210, 0.03); }

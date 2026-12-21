@@ -1,15 +1,13 @@
 import { useRef, useState } from 'react'
 import { roleName } from './cast.mjs'
 import { figureImageFor, portraitForRole } from './assetMap.mjs'
-import { MESSAGE_TEXT_MAX, THREAD_TITLE_MAX, messageAuthorLabel, threadPreview } from './client/chat.mjs'
+import { MESSAGE_TEXT_MAX, THREAD_TITLE_MAX, threadPreview } from './client/chat.mjs'
 import { chatJobOutcome, findJobForMessage, threadOutcomeBadge } from './client/chat-followups.mjs'
-import { messageJobReference } from './client/leitstand.mjs'
 import { splitThreads, threadActivity } from './client/chat-projects.mjs'
 import { ChatArchive, ChatProjectSelect } from './ChatArchive.jsx'
 import { ChatStartHint } from './ChatStartHint.jsx'
 import { ChatEffort } from './ChatEffort.jsx'
-import { ChatFollowUps } from './ChatFollowUps.jsx'
-import { storyStateLabel } from './client/game-story.mjs'
+import { ChatMessage } from './ChatMessage.jsx'
 import './chat-rail.css'
 
 // Chat-Spalte links: neue Threads starten bei der Orchestratorin (Shinon),
@@ -210,52 +208,25 @@ export function ChatView({
               {messages.length === 0 ? (
                 <p className="empty small">Noch keine Nachricht. Schreib die erste.</p>
               ) : (
-                messages.map((message) => {
-                  const jobRef = messageJobReference(message, jobs)
+                messages.map((message, messageIndex) => {
                   const job = findJobForMessage(message, jobs)
                   const outcome = chatJobOutcome(job)
                   const messageRole = message.role || activeThread.role
                   const messageAvatar = avatarFor(messageRole)
+                  const roleLabel = roleName(messageRole)
                   return (
                     <article
                       key={message.id}
                       className={`message is-${message.author} is-${message.status || 'ok'}${outcome?.terminal ? ` has-outcome is-${outcome.key}` : ''}`}
                       data-message-id={message.id}
-                      data-job-id={jobRef.jobId || undefined}
+                      data-job-id={message.jobId || undefined}
                       data-job-outcome={outcome?.terminal ? outcome.key : undefined}
                     >
                       <span className="message-avatar" aria-hidden="true">
                         {messageAvatar ? <img src={messageAvatar} alt="" width="28" height="28" loading="lazy" /> : initialFor(messageRole)}
                       </span>
-                      <div className="message-body">
-                        <header className="message-head">
-                          <strong>{messageAuthorLabel(message, roleName(messageRole))}</strong>
-                          {showWork ? <span className="message-role">{messageRole}</span> : null}
-                          {message.status === 'error' ? <span className="badge state-failed">Fehler</span> : null}
-                        </header>
-                        <p className="message-text">{message.text}</p>
-                        {jobRef.linked ? (
-                          <div className="message-job" data-testid="message-job">
-                            {jobRef.role && typeof onSelectRole === 'function' ? (
-                              <button
-                                type="button"
-                                className="message-job-link"
-                                data-testid="message-job-open"
-                                onClick={() => onSelectRole(jobRef.role, jobRef.jobId)}
-                              >
-                                {showWork ? jobRef.label : (jobRef.goal ? `Auftrag: ${jobRef.goal}` : 'Auftrag ansehen')}
-                              </button>
-                            ) : (
-                              <span>{showWork ? jobRef.label : (jobRef.goal ? `Auftrag: ${jobRef.goal}` : 'Auftrag ansehen')}</span>
-                            )}
-                            {showWork && jobRef.role ? <span className="message-job-meta">Rolle {jobRef.role}</span> : null}
-                            {jobRef.status ? <span className={`badge state-${jobRef.status}`}>{storyStateLabel(jobRef.status)}</span> : null}
-                          </div>
-                        ) : (
-                          <p className="message-job is-empty" data-testid="message-job-none">{jobRef.label}</p>
-                        )}
-                        <ChatFollowUps job={job} messageStatus={message.status || 'ok'} onUseFollowUp={useFollowUp} />
-                      </div>
+                      <ChatMessage message={message} messages={messages} index={messageIndex} jobs={jobs} showWork={showWork}
+                        messageRole={messageRole} roleLabel={roleLabel} onSelectRole={onSelectRole} useFollowUp={useFollowUp} />
                     </article>
                   )
                 })

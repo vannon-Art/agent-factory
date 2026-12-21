@@ -24,8 +24,8 @@
     {
       "id": "runtime.service_ws.run_turn_default_context",
       "file": "factory/runtime/service.mjs",
-      "find": "job, settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace,",
-      "replace": "job, settings, store: st, eventLog: events, workspace: ws,",
+      "find": "    const turnArgs = { settings, store: ctx.store, eventLog: ctx.eventLog, workspace: ctx.workspace,",
+      "replace": "    const turnArgs = { settings, store: st, eventLog: events, workspace: ws,",
       "scope": "runtime/service-workspaces.test.mjs"
     },
     {

@@ -183,10 +183,10 @@
       "scope": "runtime/providers.test.mjs"
     },
     {
-      "id": "gaps.keys_home_dotenv_ignored",
+      "id": "gaps.keys_root_env_ignored",
       "file": "factory/core/keys.mjs",
-      "find": "  const homeEnv = path.join(layout.home, '.env')\n  if (fs.existsSync(homeEnv)) return homeEnv",
-      "replace": "  const homeEnv = path.join(layout.home, '.env')\n  if (false) return homeEnv",
+      "find": "  return path.join(path.resolve(root), DEFAULT_KEYS_FILE)",
+      "replace": "  return path.join(path.resolve(root), 'factory/keys.env')",
       "scope": "core/factory-home.test.mjs"
     }
   ]

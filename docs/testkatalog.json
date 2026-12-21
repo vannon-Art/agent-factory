@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 161,
-    "cases": 1346,
-    "required": 1317,
-    "manifests": 71,
-    "mutants": 1079,
-    "scopes": 138,
-    "productFiles": 215,
-    "productLines": 27399,
-    "toolFiles": 208,
-    "toolLines": 36535,
+    "testFiles": 162,
+    "cases": 1349,
+    "required": 1320,
+    "manifests": 72,
+    "mutants": 1082,
+    "scopes": 139,
+    "productFiles": 216,
+    "productLines": 27463,
+    "toolFiles": 209,
+    "toolLines": 36594,
     "legacyFiles": 0,
     "reachable": 147,
-    "exempt": 68
+    "exempt": 69
   },
   "kennzahlen": {
     "events": 24,
@@ -3371,6 +3371,22 @@
       "meta": null
     },
     {
+      "file": "ui/chat-surface.test.mjs",
+      "scope": "ui/chat-surface.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.chat.error_text_plain",
+        "ui.chat.superseded_error_marked",
+        "ui.chat.understanding_line"
+      ],
+      "cases": [
+        "ui.chat.error_text_plain",
+        "ui.chat.superseded_error_marked",
+        "ui.chat.understanding_line"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/chat-trace.test.mjs",
       "scope": "ui/chat-trace.test.mjs",
       "tier": "fast",
@@ -4978,6 +4994,17 @@
       ]
     },
     {
+      "manifest": "ui-chat-surface.json",
+      "mutants": 3,
+      "scopes": [
+        "ui/chat-surface.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/chat.mjs",
+        "factory/runtime/reports.mjs"
+      ]
+    },
+    {
       "manifest": "ui-chat-trace.json",
       "mutants": 10,
       "scopes": [
@@ -5483,6 +5510,13 @@
     },
     {
       "file": "factory/app/ChatFollowUps.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/ChatMessage.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",

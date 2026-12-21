@@ -2,6 +2,7 @@
 // Thread-Start und Nachricht abwickeln, Buehnen-Zustaende aus echten Jobs
 // ableiten. Kein DOM, kein React, keine erfundenen Zustaende.
 import { workspaceErrorMessage } from './workspaces.mjs'
+import { roleName } from '../cast.mjs'
 
 export const MESSAGE_TEXT_MAX = 4000
 export const THREAD_TITLE_MAX = 120
@@ -163,6 +164,33 @@ export function figureStateForRole(jobs, role) {
   if (!latest) return 'idle'
   const state = cleanText(latest.state)
   return Object.prototype.hasOwnProperty.call(FIGURE_STATE_BY_JOB, state) ? FIGURE_STATE_BY_JOB[state] : 'idle'
+}
+
+// Was die Rolle aus einer Nutzernachricht verstanden hat, sobald eine
+// Antwort desselben Threads vorliegt: echte Daten, gekuerzter Wortlaut.
+export function understandingFor(messages = [], index = -1, roleLabel = '') {
+  const list = Array.isArray(messages) ? messages : []
+  const message = list[index]
+  if (!message || cleanText(message.author) !== 'user') return null
+  const next = list.slice(index + 1).find((entry) => entry && cleanText(entry.author) === 'assistant')
+  if (!next) return null
+  const goal = cleanText(message.text)
+  if (!goal) return null
+  const nextRole = cleanText(next.role)
+  const who = cleanText(roleLabel) || (nextRole ? roleName(nextRole) : '') || 'Die Werkstatt'
+  return { who, goal: goal.length > 90 ? `${goal.slice(0, 89)}…` : goal }
+}
+
+// Ein Fehlschlag, nach dem der Thread weitergelaufen ist (spaetere Nachricht),
+// ist Geschichte und keine aktuelle Stoerung mehr.
+export function supersededErrorIds(messages = []) {
+  const list = Array.isArray(messages) ? messages : []
+  const out = new Set()
+  list.forEach((message, index) => {
+    if (cleanText(message?.status) !== 'error') return
+    if (list.slice(index + 1).some((entry) => entry && cleanText(entry.id) !== cleanText(message.id))) out.add(message.id)
+  })
+  return out
 }
 
 export function messageAuthorLabel(message, roleName) {

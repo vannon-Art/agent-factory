@@ -1,0 +1,25 @@
+{
+  "mutants": [
+    {
+      "id": "ui.chat.understanding_dropped",
+      "file": "factory/app/client/chat.mjs",
+      "find": "  return { who, goal: goal.length > 90 ? `${goal.slice(0, 89)}…` : goal }",
+      "replace": "  return null",
+      "scope": "ui/chat-surface.test.mjs"
+    },
+    {
+      "id": "ui.chat.superseded_error_unmarked",
+      "file": "factory/app/client/chat.mjs",
+      "find": "    if (list.slice(index + 1).some((entry) => entry && cleanText(entry.id) !== cleanText(message.id))) out.add(message.id)",
+      "replace": "    if (false) out.add(message.id)",
+      "scope": "ui/chat-surface.test.mjs"
+    },
+    {
+      "id": "ui.chat.error_code_leaks",
+      "file": "factory/runtime/reports.mjs",
+      "find": "  contract_invalid: 'Die Antwort des Modells war kein gueltiger Ergebnisvertrag.',",
+      "replace": "  contract_invalid: 'contract_invalid',",
+      "scope": "ui/chat-surface.test.mjs"
+    }
+  ]
+}

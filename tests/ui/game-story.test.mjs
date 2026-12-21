@@ -206,5 +206,6 @@ test('ui.game_story.ui_progressive_disclosure_wiring', () => {
   includes(stage, 'tickerText(lastEvent, showWork)')
   const chat = read('factory/app/ChatView.jsx')
   includes(chat, 'showWork = false')
-  includes(chat, 'storyStateLabel(jobRef.status)')
+  includes(chat, '<ChatMessage')
+  includes(read('factory/app/ChatMessage.jsx'), 'storyStateLabel(jobRef.status)')
 })

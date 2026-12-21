@@ -107,6 +107,7 @@
       "ui/cast.test.mjs",
       "ui/chat-followups.test.mjs",
       "ui/chat-projects.test.mjs",
+      "ui/chat-surface.test.mjs",
       "ui/chat-trace.test.mjs",
       "ui/chat.test.mjs",
       "ui/cleanup.test.mjs",
