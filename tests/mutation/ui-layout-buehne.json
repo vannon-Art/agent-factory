@@ -48,6 +48,13 @@
       "find": "<details className=\"stage-spuren\" data-testid=\"stage-spuren\">",
       "replace": "<details className=\"stage-liste\" data-testid=\"stage-spuren\">",
       "scope": "ui/layout-buehne.test.mjs"
+    },
+    {
+      "id": "ui.layout.undefined_jsx_component",
+      "file": "factory/app/EvolutionView.jsx",
+      "find": "import { Badge, Empty, RunCard } from './EvolutionRunCard.jsx'",
+      "replace": "import { Badge, RunCard } from './EvolutionRunCard.jsx'",
+      "scope": "ui/layout-buehne.test.mjs"
     }
   ]
 }

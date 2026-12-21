@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 162,
-    "cases": 1349,
-    "required": 1320,
+    "cases": 1350,
+    "required": 1321,
     "manifests": 72,
-    "mutants": 1082,
+    "mutants": 1083,
     "scopes": 139,
     "productFiles": 216,
-    "productLines": 27463,
+    "productLines": 27464,
     "toolFiles": 209,
-    "toolLines": 36594,
+    "toolLines": 36620,
     "legacyFiles": 0,
     "reachable": 147,
     "exempt": 69
@@ -3786,6 +3786,7 @@
       "tier": "fast",
       "required": [
         "ui.layout.help_sections_explain_factory",
+        "ui.layout.jsx_components_resolve",
         "ui.layout.main_screen_chat_and_graph",
         "ui.layout.sticky_offsets_follow_topbar",
         "ui.layout.subpanels_bounded",
@@ -3793,6 +3794,7 @@
       ],
       "cases": [
         "ui.layout.help_sections_explain_factory",
+        "ui.layout.jsx_components_resolve",
         "ui.layout.main_screen_chat_and_graph",
         "ui.layout.sticky_offsets_follow_topbar",
         "ui.layout.subpanels_bounded",
@@ -5114,12 +5116,13 @@
     },
     {
       "manifest": "ui-layout-buehne.json",
-      "mutants": 7,
+      "mutants": 8,
       "scopes": [
         "ui/layout-buehne.test.mjs"
       ],
       "targets": [
         "factory/app/App.jsx",
+        "factory/app/EvolutionView.jsx",
         "factory/app/StageColumn.jsx",
         "factory/app/client/help.mjs",
         "factory/app/index.html",

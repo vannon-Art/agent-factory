@@ -13,6 +13,7 @@ export const required = [
   'ui.layout.help_sections_explain_factory',
   'ui.layout.subpanels_bounded',
   'ui.layout.main_screen_chat_and_graph',
+  'ui.layout.jsx_components_resolve',
 ]
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -68,6 +69,31 @@ test('ui.layout.subpanels_bounded', () => {
 
 // Hauptbildschirm bleibt Chat und Graph: Fachansichten legen sich als
 // Schublade darueber, statt die Buehne zu ersetzen; Spuren starten eingeklappt.
+// Jede im JSX benutzte Komponente muss im selben File definiert oder importiert
+// sein; sonst crasht der Tab erst zur Laufzeit (Werkstatt-Klick ReferenceError).
+test('ui.layout.jsx_components_resolve', () => {
+  const dir = path.join(ROOT, 'factory', 'app')
+  const files = fs.readdirSync(dir).filter((name) => name.endsWith('.jsx'))
+  ok(files.length > 10)
+  for (const file of files) {
+    const src = fs.readFileSync(path.join(dir, file), 'utf8')
+    const imported = new Set()
+    for (const match of src.matchAll(/import\s+(?:([A-Za-z0-9_$]+)\s*,?\s*)?(?:\{([^}]*)\})?\s*from/g)) {
+      if (match[1]) imported.add(match[1])
+      if (match[2]) {
+        for (const part of match[2].split(',')) {
+          const name = part.trim().split(/\s+as\s+/).pop().trim()
+          if (name) imported.add(name)
+        }
+      }
+    }
+    const defined = new Set([...src.matchAll(/(?:function|const|let|class)\s+([A-Z][A-Za-z0-9_$]*)/g)].map((m) => m[1]))
+    const used = new Set([...src.matchAll(/<([A-Z][A-Za-z0-9_$]*)\b/g)].map((m) => m[1]))
+    const missing = [...used].filter((name) => !imported.has(name) && !defined.has(name))
+    eq(missing, [], `${file} nutzt unbekannte JSX-Komponenten`)
+  }
+})
+
 test('ui.layout.main_screen_chat_and_graph', () => {
   const app = read('factory/app/App.jsx')
   const column = read('factory/app/StageColumn.jsx')

@@ -4,6 +4,7 @@ import { formatTimestamp, phaseSummary, statusLabel } from './client/evolution.m
 import { modelLabel } from './client/pool.mjs'
 
 export function Badge({ tone = 'neutral', children }) { return <span className={`evo-badge evo-badge-${tone}`}>{children}</span> }
+export function Empty({ children }) { return <p className="evo-empty">{children}</p> }
 
 export function RunCard({ run }) {
   const summary = phaseSummary(run)

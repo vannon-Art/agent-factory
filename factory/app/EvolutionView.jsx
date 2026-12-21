@@ -6,7 +6,7 @@ import {
 } from './client/evolution.mjs'
 import { modelLabel, normalizePool } from './client/pool.mjs'
 import './evolution.css'
-import { Badge, RunCard } from './EvolutionRunCard.jsx'
+import { Badge, Empty, RunCard } from './EvolutionRunCard.jsx'
 import { PoolPanel } from './PoolPanel.jsx'
 import SkillFxBadge from './SkillFxBadge.jsx'
 import { TrainingView } from './TrainingView.jsx'

@@ -6,13 +6,13 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 ## Summen
 
 - Testdateien: 162
-- Faelle: 1349
-- Pflichtfaelle: 1320
+- Faelle: 1350
+- Pflichtfaelle: 1321
 - Mutationsmanifeste: 72
-- Mutanten: 1082
+- Mutanten: 1083
 - Mutations-Scopes: 139
 - Produktdateien: 216 (erreichbar: 147, ausgenommen: 69)
-- Produktzeilen: 27463; Werkzeug-/Testdateien: 209 mit 36594 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 27464; Werkzeug-/Testdateien: 209 mit 36620 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -157,7 +157,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/hub.test.mjs | fast | 5 | 5 |
 | ui/inspector.test.mjs | fast | 3 | 3 |
 | ui/lage.test.mjs | fast | 2 | 2 |
-| ui/layout-buehne.test.mjs | fast | 5 | 5 |
+| ui/layout-buehne.test.mjs | fast | 6 | 6 |
 | ui/layout-density.test.mjs | fast | 4 | 1 |
 | ui/leitstand.test.mjs | fast | 12 | 12 |
 | ui/live-deltas.test.mjs | fast | 1 | 1 |
@@ -239,7 +239,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-history.json | 9 | api/snapshot-retry.test.mjs, ui/history.test.mjs | factory/api/routes.mjs, factory/app/client/history.mjs, factory/app/client/store.mjs |
 | ui-honest.json | 10 | ui/honest-data.test.mjs | factory/app/client/honest.mjs |
 | ui-inspector.json | 4 | ui/inspector.test.mjs | factory/app/client/root-cause.mjs |
-| ui-layout-buehne.json | 7 | ui/layout-buehne.test.mjs | factory/app/App.jsx, factory/app/StageColumn.jsx, factory/app/client/help.mjs, factory/app/index.html, factory/app/stage-deck.css, factory/app/theme.css |
+| ui-layout-buehne.json | 8 | ui/layout-buehne.test.mjs | factory/app/App.jsx, factory/app/EvolutionView.jsx, factory/app/StageColumn.jsx, factory/app/client/help.mjs, factory/app/index.html, factory/app/stage-deck.css, factory/app/theme.css |
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
 | ui-pool.json | 7 | api/pool.test.mjs, ui/pool.test.mjs | factory/api/pool.mjs, factory/app/client/pool.mjs |

@@ -122,10 +122,10 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
 - Testdateien: 162 (fast: 142, hard: 20)
-- Faelle: 1349, Pflichtfaelle: 1320
-- Mutation: 72 Manifeste, 1082 Mutanten, 139 Scopes
+- Faelle: 1350, Pflichtfaelle: 1321
+- Mutation: 72 Manifeste, 1083 Mutanten, 139 Scopes
 - Produktdateien: 216, erreichbar: 147, begruendet ausgenommen: 69
-- Umfang: 216 Produktdateien mit 27463 Zeilen; 209 Werkzeug-/Testdateien mit 36594 Zeilen; 0 Legacy-Ausnahmen
+- Umfang: 216 Produktdateien mit 27464 Zeilen; 209 Werkzeug-/Testdateien mit 36620 Zeilen; 0 Legacy-Ausnahmen
 - Bestand: Event-Typen: 24; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 23; Anbieter: 12; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
