@@ -1,11 +1,24 @@
+import fs from 'node:fs'
 // Pflichtfall fuer die GitHub-Panel-Helfer: ehrliche Statusbeschriftung,
 // gleiche Eingaberegeln wie der Server und lesbare Pipeline-Schritte.
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 import {
-  branchNameError, commitMessageError, githubStateLabel, githubView, pipelineSummary,
+  branchNameError, commitMessageError, factoryBranchError, githubStateLabel, githubView, pipelineSummary,
 } from '../../factory/app/client/github.mjs'
 
-export const required = ['ui.github.view_labels_and_pipeline_summary']
+export const required = ['ui.github.view_labels_and_pipeline_summary', 'ui.github.pipeline_only_factory_branch']
+
+// Die UI prueft dieselbe Regel wie der Server: nur factory/...-Branches.
+test('ui.github.pipeline_only_factory_branch', () => {
+  eq(factoryBranchError('factory/bericht'), '')
+  includes(factoryBranchError('sammel'), 'factory/')
+  includes(factoryBranchError('feature/x'), 'factory/')
+  includes(factoryBranchError('main'), 'factory/')
+  const panel = fs.readFileSync(new URL('../../factory/app/GitHubPanel.jsx', import.meta.url), 'utf8')
+  includes(panel, 'factoryBranchError(branch)')
+  includes(panel, 'Arbeitsbranch')
+  includes(panel, 'factory/bericht')
+})
 
 test('ui.github.view_labels_and_pipeline_summary', () => {
   eq(branchNameError(''), 'Branch-Name fehlt.')

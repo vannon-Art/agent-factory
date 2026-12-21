@@ -55,6 +55,20 @@
       "find": "  return redactCredentials(raw)",
       "replace": "  return raw",
       "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "api.github.pipeline_any_branch_allowed",
+      "file": "factory/api/github.mjs",
+      "find": "  if (clean.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) return ''",
+      "replace": "  if (true) return ''",
+      "scope": "api/github.test.mjs"
+    },
+    {
+      "id": "ui.github.pipeline_any_branch_allowed",
+      "file": "factory/app/client/github.mjs",
+      "find": "  if (!text.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) {",
+      "replace": "  if (false) {",
+      "scope": "ui/github.test.mjs"
     }
   ]
 }

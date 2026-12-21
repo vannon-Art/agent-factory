@@ -15,7 +15,7 @@ import { createApiServer } from '../../factory/api/server.mjs'
 import { ensureFactoryHome } from '../../factory/core/factory-home.mjs'
 import {
   branchNameError, commitMessageError, gitStatus, isGithubHost, parseGhAuthStatus, parseRemoteUrl, redactCredentials,
-  runBranchPipeline, sanitizeRemoteUrl,
+  runBranchPipeline, factoryBranchError, sanitizeRemoteUrl,
 } from '../../factory/api/github.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -27,6 +27,7 @@ export const required = [
   'api.github.pipeline_stops_at_failed_preflight',
   'api.github.routes_status_connect_pipeline',
   'api.github.pipeline_route_guards',
+  'api.github.pipeline_only_factory_branch',
   'api.github.remote_credentials_never_exposed',
 ]
 
@@ -88,7 +89,7 @@ test('api.github.remote_credentials_never_exposed', () => {
   ok(!JSON.stringify(status).includes('secret-token'), 'Status darf keine Zugangsdaten tragen')
   ok(!JSON.stringify(status).includes('geheim'), 'Status darf keine Query-Geheimnisse tragen')
   const broken = fakeGit({ push: { status: 1, stdout: '', stderr: "fatal: unable to access 'https://user:ghp_ABCDEFGHIJKLMNOPQRSTUVWX1234@github.com/o/r.git/': 403" } })
-  const pipeline = runBranchPipeline({ root: '/tmp/ws', branch: 'feature/x', message: 'Neu', run: broken.run })
+  const pipeline = runBranchPipeline({ root: '/tmp/ws', branch: 'factory/x', message: 'Neu', run: broken.run })
   eq(pipeline.ok, false)
   const pushStep = pipeline.steps.find((entry) => entry.id === 'push')
   ok(!JSON.stringify(pushStep).includes('ghp_'), 'Pipeline-Fehler darf keinen Token tragen')
@@ -119,24 +120,40 @@ function fakeGit(overrides = {}) {
   return { run, calls }
 }
 
+// Die Pipeline darf nie auf dem Arbeitsbranch des Nutzers committen oder pushen.
+test('api.github.pipeline_only_factory_branch', () => {
+  for (const branch of ['sammel', 'main', 'feature/x', 'develop', 'factory']) {
+    const { run, calls } = fakeGit()
+    const result = runBranchPipeline({ root: '/tmp/ws', branch, message: 'Neu', run })
+    eq(result.ok, false, branch)
+    eq(result.branch, null)
+    const branchStep = result.steps.find((entry) => entry.id === 'branch')
+    includes(branchStep.detail, 'factory/')
+    notOk(calls.some((entry) => ['switch', 'add', 'commit', 'push'].includes(entry.args[0])), `kein schreibendes Git fuer ${branch}`)
+  }
+  eq(factoryBranchError('factory/bericht'), '')
+  eq(factoryBranchError('Factory/Test'), '')
+  includes(factoryBranchError('main'), 'factory/')
+})
+
 test('api.github.pipeline_steps_with_fake_runner', () => {
   const { run, calls } = fakeGit()
-  const result = runBranchPipeline({ root: '/tmp/ws', branch: 'feature/x', message: 'Neu', run })
+  const result = runBranchPipeline({ root: '/tmp/ws', branch: 'factory/x', message: 'Neu', run })
   eq(result.ok, true)
-  eq(result.branch, 'feature/x')
+  eq(result.branch, 'factory/x')
   eq(result.steps.map((entry) => entry.id), ['repo', 'remote', 'auth', 'branch', 'commit', 'push'])
   ok(result.steps.every((entry) => entry.ok))
   eq(result.steps[1].detail, 'github.com/owner/repo')
   eq(result.steps[4].detail, 'Neu')
   const switchCall = calls.find((entry) => entry.args[0] === 'switch')
-  eq(switchCall.args, ['switch', '-c', 'feature/x'], 'neuer Branch entsteht mit switch -c')
+  eq(switchCall.args, ['switch', '-c', 'factory/x'], 'neuer Branch entsteht mit switch -c')
   const commitCall = calls.find((entry) => entry.args[0] === 'commit')
   eq(commitCall.args, ['commit', '-m', 'Neu'], 'Nachricht ist ein Argument, kein Shell-Text')
   const pushCall = calls.find((entry) => entry.args[0] === 'push')
-  eq(pushCall.args, ['push', '-u', 'origin', 'feature/x'])
+  eq(pushCall.args, ['push', '-u', 'origin', 'factory/x'])
   for (const call of calls) ok(Array.isArray(call.args), 'jeder Aufruf nutzt eine feste Argumentliste')
   const clean = fakeGit({ 'status --porcelain': { status: 0, stdout: '' } })
-  const second = runBranchPipeline({ root: '/tmp/ws', branch: 'feature/x', message: 'Neu', run: clean.run })
+  const second = runBranchPipeline({ root: '/tmp/ws', branch: 'factory/x', message: 'Neu', run: clean.run })
   eq(second.ok, true)
   eq(second.steps[4].detail, 'keine Aenderungen im Workspace')
   notOk(clean.calls.some((entry) => entry.args[0] === 'commit'), 'ohne Aenderung kein Commit')
@@ -231,18 +248,18 @@ test('api.github.routes_status_connect_pipeline', async () => {
     eq(connect.status, 200)
     eq(connect.json.started, true)
     const pipeline = await call(url, '/api/workspaces/default/branch-pipeline', {
-      method: 'POST', body: { branch: 'feature/x', message: 'Neu' },
+      method: 'POST', body: { branch: 'factory/x', message: 'Neu' },
     })
     eq(pipeline.status, 200)
     eq(pipeline.json.workspace, 'default')
     eq(pipeline.json.ok, true)
-    eq(pipeline.json.branch, 'feature/x')
+    eq(pipeline.json.branch, 'factory/x')
     eq(pipeline.json.steps.length, 1)
     const escapedBase = base.replace(/\\/g, '\\\\')
     ok(!pipeline.text.includes(base) && !pipeline.text.includes(escapedBase), 'keine absoluten Host-Pfade in der Antwort')
     eq(seen[0], ['status', 'default'])
     eq(seen[1], ['connect', true, 'function'])
-    eq(seen[2], ['pipeline', 'feature/x', 'Neu', 'function'])
+    eq(seen[2], ['pipeline', 'factory/x', 'Neu', 'function'])
   }, { github })
   const refusing = { status: () => ({}), connect: () => ({ ok: false, code: 'gh_missing' }), pipeline: () => ({ ok: false, steps: [] }) }
   await withApi(async ({ url }) => {

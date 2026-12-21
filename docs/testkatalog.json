@@ -2,15 +2,15 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 162,
-    "cases": 1350,
-    "required": 1321,
+    "cases": 1352,
+    "required": 1323,
     "manifests": 72,
-    "mutants": 1083,
+    "mutants": 1085,
     "scopes": 139,
     "productFiles": 216,
-    "productLines": 27464,
+    "productLines": 27490,
     "toolFiles": 209,
-    "toolLines": 36620,
+    "toolLines": 36650,
     "legacyFiles": 0,
     "reachable": 147,
     "exempt": 69
@@ -216,6 +216,7 @@
       "tier": "fast",
       "required": [
         "api.github.branch_and_message_validation",
+        "api.github.pipeline_only_factory_branch",
         "api.github.pipeline_route_guards",
         "api.github.pipeline_steps_with_fake_runner",
         "api.github.pipeline_stops_at_failed_preflight",
@@ -225,6 +226,7 @@
       ],
       "cases": [
         "api.github.branch_and_message_validation",
+        "api.github.pipeline_only_factory_branch",
         "api.github.pipeline_route_guards",
         "api.github.pipeline_steps_with_fake_runner",
         "api.github.pipeline_stops_at_failed_preflight",
@@ -3649,9 +3651,11 @@
       "scope": "ui/github.test.mjs",
       "tier": "fast",
       "required": [
+        "ui.github.pipeline_only_factory_branch",
         "ui.github.view_labels_and_pipeline_summary"
       ],
       "cases": [
+        "ui.github.pipeline_only_factory_branch",
         "ui.github.view_labels_and_pipeline_summary"
       ],
       "meta": null
@@ -4569,7 +4573,7 @@
     },
     {
       "manifest": "github.json",
-      "mutants": 8,
+      "mutants": 10,
       "scopes": [
         "api/github.test.mjs",
         "ui/github.test.mjs"

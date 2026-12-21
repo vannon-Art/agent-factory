@@ -6,6 +6,7 @@ import { spawn, spawnSync } from 'node:child_process'
 
 export const BRANCH_NAME_MAX = 80
 export const COMMIT_MESSAGE_MAX = 200
+export const FACTORY_BRANCH_PREFIX = 'factory/'
 const DEFAULT_TIMEOUT_MS = 20000
 const BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,79}$/
 
@@ -41,6 +42,14 @@ export function branchNameError(name) {
     return 'Branch-Name ungueltig: erlaubt sind Buchstaben, Zahlen, ".", "_", "-" und "/" (nicht am Anfang).'
   }
   return ''
+}
+
+// Nur eigene Factory-Branches: der Arbeitsbranch des Nutzers bleibt unberuehrt.
+export function factoryBranchError(name) {
+  const clean = typeof name === 'string' ? name.trim() : ''
+  if (!clean) return 'Branch-Name fehlt.'
+  if (clean.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) return ''
+  return `Branch-Pipeline arbeitet nur auf ${FACTORY_BRANCH_PREFIX}…-Branches; der Arbeitsbranch bleibt unberuehrt.`
 }
 
 export function commitMessageError(message) {
@@ -246,6 +255,11 @@ export function runBranchPipeline({ root, branch, message, run = defaultRun } = 
   if (!authenticated && githubHost) return { ok: false, branch: null, steps }
   if (branchError) {
     steps.push(step('branch', 'Branch anlegen oder wechseln', false, branchError))
+    return { ok: false, branch: null, steps }
+  }
+  const factoryError = factoryBranchError(branch)
+  if (factoryError) {
+    steps.push(step('branch', 'Branch anlegen oder wechseln', false, factoryError))
     return { ok: false, branch: null, steps }
   }
   const wanted = String(branch).trim()

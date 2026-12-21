@@ -2,7 +2,7 @@
 // Workspace (Branch, Remote, gh-Anmeldung), startet die OAuth-Anmeldung ueber
 // gh und faehrt die Branch-Pipeline mit ehrlichen Schritten.
 import { useCallback, useEffect, useState } from 'react'
-import { branchNameError, commitMessageError, githubStateLabel, githubView, pipelineSummary } from './client/github.mjs'
+import { branchNameError, commitMessageError, factoryBranchError, githubStateLabel, githubView, pipelineSummary } from './client/github.mjs'
 import { workspaceErrorMessage } from './client/workspaces.mjs'
 
 export function GitHubPanel({ api, workspaceId = 'default' }) {
@@ -33,7 +33,7 @@ export function GitHubPanel({ api, workspaceId = 'default' }) {
 
   const view = githubView(status)
   const pipeline = result ? pipelineSummary(result) : null
-  const branchError = branch ? branchNameError(branch) : ''
+  const branchError = branch ? (branchNameError(branch) || factoryBranchError(branch)) : ''
   const messageError = message ? commitMessageError(message) : ''
 
   async function connect() {
@@ -102,11 +102,11 @@ export function GitHubPanel({ api, workspaceId = 'default' }) {
 
       <form className="github-pipeline" onSubmit={runPipeline}>
         <h3>Branch-Pipeline</h3>
-        <p className="github-hint">Preflight, Branch anlegen oder wechseln, Aenderungen committen, Branch pushen.</p>
+        <p className="github-hint">Preflight, eigenen Factory-Branch anlegen, Aenderungen committen und diesen Branch pushen. Der Arbeitsbranch des Projekts (main, sammel, feature/…) bleibt unberuehrt; nur factory/…-Branches sind erlaubt.</p>
         <label>
           <span>Branch</span>
           <input id="github-branch" name="github-branch" autoComplete="off" type="text" value={branch}
-            placeholder={view.branch || 'z. B. feature/bericht'} maxLength={80}
+            placeholder="factory/bericht" maxLength={80}
             onChange={(event) => setBranch(event.target.value)} />
         </label>
         <label>

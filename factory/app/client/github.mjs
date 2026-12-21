@@ -6,6 +6,7 @@ const isRecord = (value) => Boolean(value) && typeof value === 'object' && !Arra
 
 export const BRANCH_NAME_MAX = 80
 export const COMMIT_MESSAGE_MAX = 200
+export const FACTORY_BRANCH_PREFIX = 'factory/'
 
 export function branchNameError(name) {
   const text = clean(name)
@@ -13,6 +14,17 @@ export function branchNameError(name) {
   if (text.length > BRANCH_NAME_MAX) return `Branch-Name ist zu lang (max. ${BRANCH_NAME_MAX} Zeichen).`
   if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,79}$/.test(text) || text.includes('..') || text.includes('//')) {
     return 'Branch-Name ungueltig: erlaubt sind Buchstaben, Zahlen, ".", "_", "-" und "/".'
+  }
+  return ''
+}
+
+// Gleiche Regel wie der Server: die Pipeline arbeitet nur auf einem eigenen
+// factory/…-Branch, nie auf dem Arbeitsbranch des Nutzers.
+export function factoryBranchError(name) {
+  const text = clean(name)
+  if (!text) return 'Branch-Name fehlt.'
+  if (!text.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) {
+    return `Branch-Pipeline arbeitet nur auf ${FACTORY_BRANCH_PREFIX}…-Branches; der Arbeitsbranch bleibt unberuehrt.`
   }
   return ''
 }
