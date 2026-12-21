@@ -31,6 +31,31 @@ export function usageSummary(ctx, startedAt) {
   return { ...ctx.usage, durationMs, tokensPerSecond: Math.round((completion / (durationMs / 1000)) * 10) / 10 }
 }
 
+// Ein gescheiterter Lauf behaelt seine Arbeit: was auf der Platte liegt, wird
+// als Lieferung mit Status partial festgehalten, statt unsichtbar zu bleiben.
+// Den Bericht erfindet der Fehlerpfad nicht aus einem Vertrag, den es nicht gibt.
+function failureDeliverable(ctx, code) {
+  const { workspace, baseline } = ctx
+  if (!workspace || typeof workspace.readTree !== 'function' || !baseline) return null
+  const resultTree = workspace.readTree()
+  const files = changedFiles(baseline, resultTree)
+  if (files.length === 0) return null
+  const report = {
+    summary: `Der Lauf endete mit ${code}, nachdem Dateien geschrieben wurden; der Stand liegt auf der Platte.`,
+    changes: files.map((file) => ({ file, reason: `Im Lauf geschrieben, bevor er mit ${code} endete.` })),
+    tests: [],
+    risks: [`Kein gueltiger Ergebnisvertrag (${code}); Tests und Begruendungen des Modells fehlen.`],
+    nextActions: ['Lauf mit gueltigem Vertrag wiederholen oder die Dateien von Hand pruefen.'],
+  }
+  try {
+    const deliverable = createDeliverable({ baseline, result: resultTree, report, status: 'partial', now: new Date(ctx.now()).toISOString() })
+    ctx.eventLog.append({ type: 'delivery.created', jobId: ctx.job.id, payload: { deliveryId: deliverable.id, status: deliverable.status } })
+    return deliverable
+  } catch {
+    return null
+  }
+}
+
 export function fail(ctx, exit, code, message, responseKind = null, extra = {}) {
   const result = { error: message, code, steps: ctx.steps || 0, ...(responseKind ? { responseKind } : {}), ...extra }
   const usage = usageSummary(ctx, ctx.startedAt)
@@ -40,7 +65,12 @@ export function fail(ctx, exit, code, message, responseKind = null, extra = {}) 
     result.attempts = ctx.attempts || []
   }
   if (ctx.effort) result.effort = ctx.effort
-  return finish(ctx, { state: 'failed', exit, result })
+  // Diagnose wie im Erfolgspfad: der Prompt-Plan des Assemblers und die
+  // Skill-Befunde bleiben sichtbar, auch wenn der Lauf scheitert.
+  if (ctx.promptPlan) result.promptPlan = ctx.promptPlan
+  if (!Array.isArray(result.skillFindings)) result.skillFindings = []
+  const deliverable = failureDeliverable(ctx, code)
+  return finish(ctx, { state: 'failed', exit, result, deliverable })
 }
 
 function outcomeState(status) {

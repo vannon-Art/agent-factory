@@ -65,6 +65,7 @@
       "runtime/evidence.test.mjs",
       "runtime/evolution.test.mjs",
       "runtime/execution-gate.test.mjs",
+      "runtime/failure-delivery.test.mjs",
       "runtime/heartbeat.test.mjs",
       "runtime/hub.test.mjs",
       "runtime/key-failover.test.mjs",

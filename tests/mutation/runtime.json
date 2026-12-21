@@ -832,6 +832,34 @@
       "find": "    const earlier = (typeof ctx.store.listMessages === 'function' ? ctx.store.listMessages(thread.id) : [])",
       "replace": "    const earlier = []",
       "scope": "runtime/chat-prior.test.mjs"
+    },
+    {
+      "id": "runtime.turn.failure_delivery_dropped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "  if (files.length === 0) return null",
+      "replace": "  if (files.length >= 0) return null",
+      "scope": "runtime/failure-delivery.test.mjs"
+    },
+    {
+      "id": "runtime.turn.failure_delivery_claims_complete",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "report, status: 'partial', now: new Date(ctx.now()).toISOString()",
+      "replace": "report, status: 'complete', now: new Date(ctx.now()).toISOString()",
+      "scope": "runtime/failure-delivery.test.mjs"
+    },
+    {
+      "id": "runtime.turn.failure_prompt_plan_dropped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "  if (ctx.promptPlan) result.promptPlan = ctx.promptPlan",
+      "replace": "  if (false) result.promptPlan = ctx.promptPlan",
+      "scope": "runtime/failure-delivery.test.mjs"
+    },
+    {
+      "id": "runtime.turn.failure_skill_findings_dropped",
+      "file": "factory/runtime/turn-finish.mjs",
+      "find": "  if (!Array.isArray(result.skillFindings)) result.skillFindings = []",
+      "replace": "  if (false) result.skillFindings = []",
+      "scope": "runtime/failure-delivery.test.mjs"
     }
   ]
 }

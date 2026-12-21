@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 158
-- Faelle: 1328
-- Pflichtfaelle: 1299
+- Testdateien: 159
+- Faelle: 1330
+- Pflichtfaelle: 1301
 - Mutationsmanifeste: 69
-- Mutanten: 1053
-- Mutations-Scopes: 133
+- Mutanten: 1057
+- Mutations-Scopes: 134
 - Produktdateien: 208 (erreichbar: 144, ausgenommen: 64)
-- Produktzeilen: 26920; Werkzeug-/Testdateien: 205 mit 36089 Zeilen; Legacy-Ausnahmen: 0
+- Produktzeilen: 26953; Werkzeug-/Testdateien: 206 mit 36190 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -90,6 +90,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | runtime/evolution-store.test.mjs | hard | 13 | 13 |
 | runtime/evolution.test.mjs | fast | 12 | 12 |
 | runtime/execution-gate.test.mjs | fast | 8 | 8 |
+| runtime/failure-delivery.test.mjs | fast | 2 | 2 |
 | runtime/heartbeat.test.mjs | fast | 1 | 1 |
 | runtime/hub.test.mjs | fast | 6 | 6 |
 | runtime/key-failover.test.mjs | fast | 7 | 7 |
@@ -216,7 +217,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | role-guard.json | 8 | runtime/phase2-wiring.test.mjs | factory/core/roles.mjs, factory/evolution/blocks.mjs, factory/evolution/routine.mjs, factory/runtime/role-guard.mjs, factory/runtime/turn.mjs, factory/skills/blocks.mjs |
 | routing.json | 13 | routing/router.test.mjs, routing/window.test.mjs | factory/routing/router.mjs, factory/routing/window.mjs |
 | runner.json | 7 | meta | tests/helpers/runner-options.mjs, tests/helpers/runner-pool.mjs, tests/run.mjs |
-| runtime.json | 119 | api/apply-target.test.mjs, runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat-prior.test.mjs, runtime/chat.test.mjs, runtime/contract-snapshots.test.mjs, runtime/contract-truth.test.mjs, runtime/delegation-scope.test.mjs, runtime/heartbeat.test.mjs, runtime/key-failover.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-review.test.mjs, runtime/reports.test.mjs, runtime/service-workspaces.test.mjs, runtime/service.test.mjs, runtime/store-schema.test.mjs, runtime/store.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/contract-extract.mjs, factory/runtime/contract-snapshots.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/orchestrator.mjs, factory/runtime/providers.mjs, factory/runtime/reports.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn-finish.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
+| runtime.json | 123 | api/apply-target.test.mjs, runtime, runtime/apply-target.test.mjs, runtime/chat-hardening.test.mjs, runtime/chat-prior.test.mjs, runtime/chat.test.mjs, runtime/contract-snapshots.test.mjs, runtime/contract-truth.test.mjs, runtime/delegation-scope.test.mjs, runtime/failure-delivery.test.mjs, runtime/heartbeat.test.mjs, runtime/key-failover.test.mjs, runtime/provider-pool.test.mjs, runtime/repair-review.test.mjs, runtime/reports.test.mjs, runtime/service-workspaces.test.mjs, runtime/service.test.mjs, runtime/store-schema.test.mjs, runtime/store.test.mjs, runtime/threads.test.mjs | factory/providers/index.json, factory/runtime/apply-target.mjs, factory/runtime/chat-service.mjs, factory/runtime/chat.mjs, factory/runtime/contract-extract.mjs, factory/runtime/contract-snapshots.mjs, factory/runtime/llm-client.mjs, factory/runtime/missions.mjs, factory/runtime/orchestrator.mjs, factory/runtime/providers.mjs, factory/runtime/reports.mjs, factory/runtime/routing.mjs, factory/runtime/service-apply.mjs, factory/runtime/service.mjs, factory/runtime/store-schema.mjs, factory/runtime/store.mjs, factory/runtime/thread-store.mjs, factory/runtime/tools.mjs, factory/runtime/turn-finish.mjs, factory/runtime/turn.mjs, factory/runtime/workspace.mjs |
 | skills.json | 25 | skills, skills/progression.test.mjs, skills/run.test.mjs | factory/skill/adversarial-review.md, factory/skill/output-contract.md, factory/skill/unified-diff.md, factory/skills/builtins.mjs, factory/skills/index.mjs, factory/skills/loader.mjs, factory/skills/model.mjs, factory/skills/progression.mjs, factory/skills/run.mjs, factory/skills/select.mjs |
 | start-proof.json | 9 | runtime/start-proof.test.mjs | factory/runtime/start-proof.mjs, factory/runtime/turn-finish.mjs |
 | test-catalog.json | 3 | devtools/test-catalog.test.mjs | devtools/catalog/build-catalog.mjs, devtools/catalog/render.mjs |

@@ -172,6 +172,9 @@ export async function runTurn({ job, settings = {}, store, eventLog, workspace, 
     return fail(ctx, exitFor(error), error?.code || 'no_key', error?.message || 'Anbieter nicht verfuegbar')
   }
   const baseline = workspace.readTree()
+  // Der Fehlerpfad braucht denselben Baumvergleich wie der Erfolgspfad.
+  ctx.workspace = workspace
+  ctx.baseline = baseline
   const tools = createToolRunner({ workspace, role: job.role, jobId: job.id, checkWhitelist: settings.checkWhitelist, scriptAllowlist: settings.checkScripts, protocolDir: settings.evidenceDir, runTimeoutMs: settings.checkTimeoutMs })
   ctx.tools = tools
   const brief = job.role === 'orchestrator'

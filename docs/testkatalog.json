@@ -1,16 +1,16 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 158,
-    "cases": 1328,
-    "required": 1299,
+    "testFiles": 159,
+    "cases": 1330,
+    "required": 1301,
     "manifests": 69,
-    "mutants": 1053,
-    "scopes": 133,
+    "mutants": 1057,
+    "scopes": 134,
     "productFiles": 208,
-    "productLines": 26920,
-    "toolFiles": 205,
-    "toolLines": 36089,
+    "productLines": 26953,
+    "toolFiles": 206,
+    "toolLines": 36190,
     "legacyFiles": 0,
     "reachable": 144,
     "exempt": 64
@@ -1997,6 +1997,20 @@
         "runtime.execution.script_allowlist_defaults_and_aliases",
         "runtime.execution.script_claims_need_explicit_alias",
         "runtime.execution.script_not_whitelisted_escalates"
+      ],
+      "meta": null
+    },
+    {
+      "file": "runtime/failure-delivery.test.mjs",
+      "scope": "runtime/failure-delivery.test.mjs",
+      "tier": "fast",
+      "required": [
+        "runtime.turn.contract_invalid_keeps_delivery",
+        "runtime.turn.contract_invalid_keeps_prompt_plan"
+      ],
+      "cases": [
+        "runtime.turn.contract_invalid_keeps_delivery",
+        "runtime.turn.contract_invalid_keeps_prompt_plan"
       ],
       "meta": null
     },
@@ -4753,7 +4767,7 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 119,
+      "mutants": 123,
       "scopes": [
         "api/apply-target.test.mjs",
         "runtime",
@@ -4764,6 +4778,7 @@
         "runtime/contract-snapshots.test.mjs",
         "runtime/contract-truth.test.mjs",
         "runtime/delegation-scope.test.mjs",
+        "runtime/failure-delivery.test.mjs",
         "runtime/heartbeat.test.mjs",
         "runtime/key-failover.test.mjs",
         "runtime/provider-pool.test.mjs",
