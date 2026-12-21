@@ -44,12 +44,13 @@ export function branchNameError(name) {
   return ''
 }
 
-// Nur eigene Factory-Branches: der Arbeitsbranch des Nutzers bleibt unberuehrt.
-export function factoryBranchError(name) {
-  const clean = typeof name === 'string' ? name.trim() : ''
-  if (!clean) return 'Branch-Name fehlt.'
-  if (clean.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) return ''
-  return `Branch-Pipeline arbeitet nur auf ${FACTORY_BRANCH_PREFIX}…-Branches; der Arbeitsbranch bleibt unberuehrt.`
+// Wegwerf-Branch der Factory: eigener Name, damit ohne Eingabe niemals main
+// oder der Arbeitsbranch des Nutzers beschrieben wird. Frei waehlbar bleibt frei.
+export function factoryBranchName({ workspaceId = '', now = Date.now() } = {}) {
+  const slug = String(workspaceId || 'werkstatt').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'werkstatt'
+  const when = new Date(Number.isFinite(now) ? now : Date.now()).toISOString()
+  const stamp = `${when.slice(0, 10).replace(/-/g, '')}-${when.slice(11, 16).replace(':', '')}`
+  return `${FACTORY_BRANCH_PREFIX}${slug}-${stamp}`
 }
 
 export function commitMessageError(message) {
@@ -220,9 +221,9 @@ export function withoutHostPaths(value, root) {
   return value
 }
 
-export function runBranchPipeline({ root, branch, message, run = defaultRun } = {}) {
+export function runBranchPipeline({ root, branch, message, workspaceId = '', now = Date.now, run = defaultRun } = {}) {
   const steps = []
-  const branchError = branchNameError(branch)
+  const branchError = String(branch ?? '').trim() ? branchNameError(branch) : ''
   const messageError = commitMessageError(message)
   const inside = run({ command: 'git', args: ['rev-parse', '--is-inside-work-tree'], cwd: root })
   if (inside.missing) {
@@ -257,12 +258,8 @@ export function runBranchPipeline({ root, branch, message, run = defaultRun } = 
     steps.push(step('branch', 'Branch anlegen oder wechseln', false, branchError))
     return { ok: false, branch: null, steps }
   }
-  const factoryError = factoryBranchError(branch)
-  if (factoryError) {
-    steps.push(step('branch', 'Branch anlegen oder wechseln', false, factoryError))
-    return { ok: false, branch: null, steps }
-  }
-  const wanted = String(branch).trim()
+  // Leerer Name: Wegwerf-Branch der Factory statt main oder Arbeitsbranch.
+  const wanted = String(branch ?? '').trim() || factoryBranchName({ workspaceId, now })
   const exists = run({ command: 'git', args: ['rev-parse', '--verify', '--quiet', `refs/heads/${wanted}`], cwd: root })
   const switched = exists.status === 0
     ? run({ command: 'git', args: ['switch', wanted], cwd: root })

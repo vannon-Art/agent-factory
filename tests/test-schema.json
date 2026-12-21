@@ -10,6 +10,7 @@
       "api/apply-target.test.mjs",
       "api/auth.test.mjs",
       "api/contracts.test.mjs",
+      "api/daemon-ticker.test.mjs",
       "api/effort.test.mjs",
       "api/evolution.test.mjs",
       "api/explorer.test.mjs",

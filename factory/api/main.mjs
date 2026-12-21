@@ -13,6 +13,7 @@ import { createRuntime } from '../runtime/service.mjs'
 import { createSkillEngine } from '../skills/index.mjs'
 import { createAuthWall } from './auth.mjs'
 import { createApiServer } from './server.mjs'
+import { createDaemonTicker, tickIntervalFromEnv } from './daemon-ticker.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -60,8 +61,16 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
     allowedHosts: env.FACTORY_ALLOWED_HOSTS, allowedOrigins: env.FACTORY_ALLOWED_ORIGINS,
   })
   await api.start({ port: config.port, host: config.host })
+  // Der Wecker haelt die Warteschlange in Bewegung: sofort nach dem Start und
+  // danach regelmaessig, damit wartende Jobs nicht auf den naechsten Klick warten.
+  const ticker = createDaemonTicker({
+    tick: () => runtime.tick(),
+    intervalMs: tickIntervalFromEnv(env),
+    onError: (error) => console.error(`Hintergrund-Tick fehlgeschlagen: ${error?.message || error}`),
+  })
+  ticker.start()
   return {
-    api, runtime, store: runtime.store, eventLog: runtime.eventLog,
+    api, runtime, ticker, store: runtime.store, eventLog: runtime.eventLog,
     router, registry, config, workspaceRoot, applyDir,
   }
 }
@@ -69,12 +78,13 @@ export async function startDaemon({ root = ROOT, env = process.env } = {}) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   startDaemon()
-    .then(({ api, router, registry }) => {
+    .then(({ api, router, registry, ticker }) => {
       console.log(`Factory laeuft auf ${api.url}`)
       let stopping = false
       const stop = async () => {
         if (stopping) return
         stopping = true
+        ticker?.stop?.()
         await api.close()
         router?.close?.()
         registry?.close?.()

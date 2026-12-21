@@ -157,7 +157,7 @@ export async function handleWorkspaces(req, res, { runtime, id, sub, openFolder 
       throw new HttpError(400, 'branch und message muessen Texte sein', 'bad_request')
     }
     const result = githubApi.pipeline({
-      root: entry.root, branch: rawBody.branch, message: rawBody.message, run: githubApi.run,
+      root: entry.root, branch: rawBody.branch, message: rawBody.message, workspaceId: entry.id, run: githubApi.run,
     })
     sendJson(res, 200, { workspace: entry.id, ...withoutHostPaths(result, entry.root) })
     return

@@ -2,7 +2,7 @@
 // Workspace (Branch, Remote, gh-Anmeldung), startet die OAuth-Anmeldung ueber
 // gh und faehrt die Branch-Pipeline mit ehrlichen Schritten.
 import { useCallback, useEffect, useState } from 'react'
-import { branchNameError, commitMessageError, factoryBranchError, githubStateLabel, githubView, pipelineSummary } from './client/github.mjs'
+import { branchNameError, commitMessageError, factoryBranchName, githubStateLabel, githubView, pipelineSummary } from './client/github.mjs'
 import { workspaceErrorMessage } from './client/workspaces.mjs'
 
 export function GitHubPanel({ api, workspaceId = 'default' }) {
@@ -11,7 +11,7 @@ export function GitHubPanel({ api, workspaceId = 'default' }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
   const [hint, setHint] = useState('')
-  const [branch, setBranch] = useState('')
+  const [branch, setBranch] = useState(() => factoryBranchName({ workspaceId }))
   const [message, setMessage] = useState('')
   const [result, setResult] = useState(null)
 
@@ -33,7 +33,7 @@ export function GitHubPanel({ api, workspaceId = 'default' }) {
 
   const view = githubView(status)
   const pipeline = result ? pipelineSummary(result) : null
-  const branchError = branch ? (branchNameError(branch) || factoryBranchError(branch)) : ''
+  const branchError = branch.trim() ? branchNameError(branch) : ''
   const messageError = message ? commitMessageError(message) : ''
 
   async function connect() {
@@ -102,11 +102,11 @@ export function GitHubPanel({ api, workspaceId = 'default' }) {
 
       <form className="github-pipeline" onSubmit={runPipeline}>
         <h3>Branch-Pipeline</h3>
-        <p className="github-hint">Preflight, eigenen Factory-Branch anlegen, Aenderungen committen und diesen Branch pushen. Der Arbeitsbranch des Projekts (main, sammel, feature/…) bleibt unberuehrt; nur factory/…-Branches sind erlaubt.</p>
+        <p className="github-hint">Preflight, Branch anlegen oder wechseln, Aenderungen committen, Branch pushen. Ohne eigene Eingabe nimmt die Pipeline einen Wegwerf-Branch factory/…, damit main und dein Arbeitsbranch unberuehrt bleiben; du kannst den Namen jederzeit aendern.</p>
         <label>
-          <span>Branch</span>
+          <span>Branch (leer = Wegwerf-Branch der Factory)</span>
           <input id="github-branch" name="github-branch" autoComplete="off" type="text" value={branch}
-            placeholder="factory/bericht" maxLength={80}
+            placeholder={factoryBranchName({ workspaceId })} maxLength={80}
             onChange={(event) => setBranch(event.target.value)} />
         </label>
         <label>
@@ -115,7 +115,7 @@ export function GitHubPanel({ api, workspaceId = 'default' }) {
             placeholder="Was hat sich geaendert?" maxLength={200}
             onChange={(event) => setMessage(event.target.value)} />
         </label>
-        <button type="submit" className="primary" disabled={Boolean(busy) || !branch.trim() || !message.trim()}>
+        <button type="submit" className="primary" disabled={Boolean(busy) || !message.trim()}>
           {busy === 'pipeline' ? 'Laeuft …' : 'Branch-Pipeline starten'}
         </button>
       </form>

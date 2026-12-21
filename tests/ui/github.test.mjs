@@ -3,21 +3,21 @@ import fs from 'node:fs'
 // gleiche Eingaberegeln wie der Server und lesbare Pipeline-Schritte.
 import { test, eq, ok, notOk, includes } from '../helpers/harness.mjs'
 import {
-  branchNameError, commitMessageError, factoryBranchError, githubStateLabel, githubView, pipelineSummary,
+  branchNameError, commitMessageError, factoryBranchName, githubStateLabel, githubView, pipelineSummary,
 } from '../../factory/app/client/github.mjs'
 
-export const required = ['ui.github.view_labels_and_pipeline_summary', 'ui.github.pipeline_only_factory_branch']
+export const required = ['ui.github.view_labels_and_pipeline_summary', 'ui.github.default_factory_branch']
 
-// Die UI prueft dieselbe Regel wie der Server: nur factory/...-Branches.
-test('ui.github.pipeline_only_factory_branch', () => {
-  eq(factoryBranchError('factory/bericht'), '')
-  includes(factoryBranchError('sammel'), 'factory/')
-  includes(factoryBranchError('feature/x'), 'factory/')
-  includes(factoryBranchError('main'), 'factory/')
+// Die UI schlaegt denselben Wegwerf-Branch vor wie der Server und laesst
+// eigene Branch-Namen weiter zu; main bleibt der Standard nur, wenn nichts kam.
+test('ui.github.default_factory_branch', () => {
+  const stamp = Date.UTC(2026, 11, 21, 6, 15)
+  eq(factoryBranchName({ workspaceId: 'AutoCheese', now: stamp }), 'factory/autocheese-20261221-0615')
+  eq(factoryBranchName({ now: stamp }), 'factory/werkstatt-20261221-0615')
   const panel = fs.readFileSync(new URL('../../factory/app/GitHubPanel.jsx', import.meta.url), 'utf8')
-  includes(panel, 'factoryBranchError(branch)')
+  includes(panel, 'factoryBranchName({ workspaceId })')
+  includes(panel, 'Wegwerf-Branch')
   includes(panel, 'Arbeitsbranch')
-  includes(panel, 'factory/bericht')
 })
 
 test('ui.github.view_labels_and_pipeline_summary', () => {

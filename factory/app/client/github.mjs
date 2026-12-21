@@ -18,15 +18,13 @@ export function branchNameError(name) {
   return ''
 }
 
-// Gleiche Regel wie der Server: die Pipeline arbeitet nur auf einem eigenen
-// factory/…-Branch, nie auf dem Arbeitsbranch des Nutzers.
-export function factoryBranchError(name) {
-  const text = clean(name)
-  if (!text) return 'Branch-Name fehlt.'
-  if (!text.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) {
-    return `Branch-Pipeline arbeitet nur auf ${FACTORY_BRANCH_PREFIX}…-Branches; der Arbeitsbranch bleibt unberuehrt.`
-  }
-  return ''
+// Wegwerf-Branch der Factory (gleicher Name wie der Server): Standard, wenn
+// der Nutzer keinen eigenen Branch eintraegt, damit main unberuehrt bleibt.
+export function factoryBranchName({ workspaceId = '', now = Date.now() } = {}) {
+  const slug = clean(workspaceId).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'werkstatt'
+  const when = new Date(Number.isFinite(now) ? now : Date.now()).toISOString()
+  const stamp = `${when.slice(0, 10).replace(/-/g, '')}-${when.slice(11, 16).replace(':', '')}`
+  return `${FACTORY_BRANCH_PREFIX}${slug}-${stamp}`
 }
 
 export function commitMessageError(message) {

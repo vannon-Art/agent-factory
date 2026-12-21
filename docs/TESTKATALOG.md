@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 162
-- Faelle: 1352
-- Pflichtfaelle: 1323
-- Mutationsmanifeste: 72
-- Mutanten: 1085
-- Mutations-Scopes: 139
-- Produktdateien: 216 (erreichbar: 147, ausgenommen: 69)
-- Produktzeilen: 27490; Werkzeug-/Testdateien: 209 mit 36650 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 163
+- Faelle: 1355
+- Pflichtfaelle: 1326
+- Mutationsmanifeste: 73
+- Mutanten: 1088
+- Mutations-Scopes: 140
+- Produktdateien: 217 (erreichbar: 148, ausgenommen: 69)
+- Produktzeilen: 27529; Werkzeug-/Testdateien: 210 mit 36719 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -22,6 +22,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/apply-target.test.mjs | fast | 6 | 6 |
 | api/auth.test.mjs | fast | 12 | 12 |
 | api/contracts.test.mjs | fast | 3 | 3 |
+| api/daemon-ticker.test.mjs | fast | 3 | 3 |
 | api/effort.test.mjs | fast | 5 | 5 |
 | api/evolution.test.mjs | fast | 7 | 7 |
 | api/explorer.test.mjs | fast | 3 | 3 |
@@ -189,6 +190,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | blocker-delegation.json | 6 | runtime/blocker-delegation.test.mjs | factory/runtime/blocker-delegation.mjs |
 | cli.json | 8 | cli, cli/apply-fresh-home.test.mjs | factory/cli/mission.mjs |
 | core.json | 27 | core, core/events.test.mjs, runtime/contract-compact.test.mjs | factory/contracts/output.json, factory/core/contract.mjs, factory/core/events.mjs, factory/core/paths.mjs, factory/core/status.mjs, factory/runtime/turn-finish.mjs |
+| daemon-ticker.json | 3 | api/daemon-ticker.test.mjs | factory/api/daemon-ticker.mjs |
 | delivery.json | 15 | delivery | factory/delivery/apply.mjs, factory/delivery/deliverable.mjs, factory/delivery/fs-apply.mjs, factory/delivery/report.mjs, factory/delivery/udiff.mjs |
 | devtools.json | 17 | devtools, devtools/message-gate.test.mjs, devtools/mutation-gate.test.mjs | devtools/gates/commit-gate.mjs, devtools/gates/message-gate.mjs, devtools/gates/mutation-gate.mjs, devtools/gates/mutation-scope.mjs, devtools/gates/mutation-shard.mjs |
 | effort.json | 20 | api/effort.test.mjs, runtime/effort.test.mjs | factory/api/effort.mjs, factory/api/routes.mjs, factory/runtime/effort.mjs, factory/runtime/loop-guard.mjs, factory/runtime/run-control.mjs, factory/runtime/service.mjs |

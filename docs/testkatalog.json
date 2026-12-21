@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 162,
-    "cases": 1352,
-    "required": 1323,
-    "manifests": 72,
-    "mutants": 1085,
-    "scopes": 139,
-    "productFiles": 216,
-    "productLines": 27490,
-    "toolFiles": 209,
-    "toolLines": 36650,
+    "testFiles": 163,
+    "cases": 1355,
+    "required": 1326,
+    "manifests": 73,
+    "mutants": 1088,
+    "scopes": 140,
+    "productFiles": 217,
+    "productLines": 27529,
+    "toolFiles": 210,
+    "toolLines": 36719,
     "legacyFiles": 0,
-    "reachable": 147,
+    "reachable": 148,
     "exempt": 69
   },
   "kennzahlen": {
@@ -151,6 +151,22 @@
       "meta": null
     },
     {
+      "file": "api/daemon-ticker.test.mjs",
+      "scope": "api/daemon-ticker.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.daemon_ticker.env_interval",
+        "api.daemon_ticker.kick_and_interval",
+        "api.daemon_ticker.no_overlap_and_error"
+      ],
+      "cases": [
+        "api.daemon_ticker.env_interval",
+        "api.daemon_ticker.kick_and_interval",
+        "api.daemon_ticker.no_overlap_and_error"
+      ],
+      "meta": null
+    },
+    {
       "file": "api/effort.test.mjs",
       "scope": "api/effort.test.mjs",
       "tier": "fast",
@@ -216,7 +232,7 @@
       "tier": "fast",
       "required": [
         "api.github.branch_and_message_validation",
-        "api.github.pipeline_only_factory_branch",
+        "api.github.pipeline_default_factory_branch",
         "api.github.pipeline_route_guards",
         "api.github.pipeline_steps_with_fake_runner",
         "api.github.pipeline_stops_at_failed_preflight",
@@ -226,7 +242,7 @@
       ],
       "cases": [
         "api.github.branch_and_message_validation",
-        "api.github.pipeline_only_factory_branch",
+        "api.github.pipeline_default_factory_branch",
         "api.github.pipeline_route_guards",
         "api.github.pipeline_steps_with_fake_runner",
         "api.github.pipeline_stops_at_failed_preflight",
@@ -3651,11 +3667,11 @@
       "scope": "ui/github.test.mjs",
       "tier": "fast",
       "required": [
-        "ui.github.pipeline_only_factory_branch",
+        "ui.github.default_factory_branch",
         "ui.github.view_labels_and_pipeline_summary"
       ],
       "cases": [
-        "ui.github.pipeline_only_factory_branch",
+        "ui.github.default_factory_branch",
         "ui.github.view_labels_and_pipeline_summary"
       ],
       "meta": null
@@ -4393,6 +4409,16 @@
         "factory/core/paths.mjs",
         "factory/core/status.mjs",
         "factory/runtime/turn-finish.mjs"
+      ]
+    },
+    {
+      "manifest": "daemon-ticker.json",
+      "mutants": 3,
+      "scopes": [
+        "api/daemon-ticker.test.mjs"
+      ],
+      "targets": [
+        "factory/api/daemon-ticker.mjs"
       ]
     },
     {
@@ -5363,6 +5389,13 @@
     },
     {
       "file": "factory/api/contracts.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/daemon-ticker.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

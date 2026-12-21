@@ -15,7 +15,7 @@ import { createApiServer } from '../../factory/api/server.mjs'
 import { ensureFactoryHome } from '../../factory/core/factory-home.mjs'
 import {
   branchNameError, commitMessageError, gitStatus, isGithubHost, parseGhAuthStatus, parseRemoteUrl, redactCredentials,
-  runBranchPipeline, factoryBranchError, sanitizeRemoteUrl,
+  runBranchPipeline, factoryBranchName, sanitizeRemoteUrl,
 } from '../../factory/api/github.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -27,7 +27,7 @@ export const required = [
   'api.github.pipeline_stops_at_failed_preflight',
   'api.github.routes_status_connect_pipeline',
   'api.github.pipeline_route_guards',
-  'api.github.pipeline_only_factory_branch',
+  'api.github.pipeline_default_factory_branch',
   'api.github.remote_credentials_never_exposed',
 ]
 
@@ -120,20 +120,23 @@ function fakeGit(overrides = {}) {
   return { run, calls }
 }
 
-// Die Pipeline darf nie auf dem Arbeitsbranch des Nutzers committen oder pushen.
-test('api.github.pipeline_only_factory_branch', () => {
-  for (const branch of ['sammel', 'main', 'feature/x', 'develop', 'factory']) {
-    const { run, calls } = fakeGit()
-    const result = runBranchPipeline({ root: '/tmp/ws', branch, message: 'Neu', run })
-    eq(result.ok, false, branch)
-    eq(result.branch, null)
-    const branchStep = result.steps.find((entry) => entry.id === 'branch')
-    includes(branchStep.detail, 'factory/')
-    notOk(calls.some((entry) => ['switch', 'add', 'commit', 'push'].includes(entry.args[0])), `kein schreibendes Git fuer ${branch}`)
-  }
-  eq(factoryBranchError('factory/bericht'), '')
-  eq(factoryBranchError('Factory/Test'), '')
-  includes(factoryBranchError('main'), 'factory/')
+// Ohne eigene Eingabe nimmt die Pipeline einen Wegwerf-Branch der Factory,
+// damit main und der Arbeitsbranch unberuehrt bleiben; ein eigener Name bleibt frei.
+test('api.github.pipeline_default_factory_branch', () => {
+  const { run, calls } = fakeGit()
+  const stamp = Date.UTC(2026, 11, 21, 6, 15)
+  const result = runBranchPipeline({ root: '/tmp/ws', branch: '', message: 'Neu', workspaceId: 'AutoCheese', now: stamp, run })
+  eq(result.ok, true)
+  eq(result.branch, 'factory/autocheese-20261221-0615')
+  const switchCall = calls.find((entry) => entry.args[0] === 'switch')
+  eq(switchCall.args, ['switch', '-c', 'factory/autocheese-20261221-0615'])
+  const pushCall = calls.find((entry) => entry.args[0] === 'push')
+  eq(pushCall.args, ['push', '-u', 'origin', 'factory/autocheese-20261221-0615'])
+  eq(factoryBranchName({ workspaceId: 'Mein Projekt!', now: stamp }), 'factory/mein-projekt-20261221-0615')
+  eq(factoryBranchName({ now: Date.UTC(2026, 0, 2, 3, 4) }), 'factory/werkstatt-20260102-0304')
+  const explicit = runBranchPipeline({ root: '/tmp/ws', branch: 'feature/x', message: 'Neu', run })
+  eq(explicit.ok, true, 'frei gewaehlter Branch bleibt erlaubt')
+  eq(explicit.branch, 'feature/x')
 })
 
 test('api.github.pipeline_steps_with_fake_runner', () => {

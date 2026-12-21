@@ -57,17 +57,17 @@
       "scope": "api/github.test.mjs"
     },
     {
-      "id": "api.github.pipeline_any_branch_allowed",
+      "id": "api.github.default_branch_main",
       "file": "factory/api/github.mjs",
-      "find": "  if (clean.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) return ''",
-      "replace": "  if (true) return ''",
+      "find": "  const wanted = String(branch ?? '').trim() || factoryBranchName({ workspaceId, now })",
+      "replace": "  const wanted = String(branch ?? '').trim() || 'main'",
       "scope": "api/github.test.mjs"
     },
     {
-      "id": "ui.github.pipeline_any_branch_allowed",
+      "id": "ui.github.default_branch_main",
       "file": "factory/app/client/github.mjs",
-      "find": "  if (!text.toLowerCase().startsWith(FACTORY_BRANCH_PREFIX)) {",
-      "replace": "  if (false) {",
+      "find": "  return `${FACTORY_BRANCH_PREFIX}${slug}-${stamp}`",
+      "replace": "  return 'main'",
       "scope": "ui/github.test.mjs"
     }
   ]

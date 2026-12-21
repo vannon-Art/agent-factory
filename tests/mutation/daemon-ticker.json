@@ -1,0 +1,25 @@
+{
+  "mutants": [
+    {
+      "id": "api.daemon_ticker.no_immediate_kick",
+      "file": "factory/api/daemon-ticker.mjs",
+      "find": "    kick()\n    timer = setInterval(kick, every)",
+      "replace": "    timer = setInterval(kick, every)",
+      "scope": "api/daemon-ticker.test.mjs"
+    },
+    {
+      "id": "api.daemon_ticker.overlap_allowed",
+      "file": "factory/api/daemon-ticker.mjs",
+      "find": "    if (running) return Promise.resolve(false)",
+      "replace": "    if (false) return Promise.resolve(false)",
+      "scope": "api/daemon-ticker.test.mjs"
+    },
+    {
+      "id": "api.daemon_ticker.env_floor_ignored",
+      "file": "factory/api/daemon-ticker.mjs",
+      "find": "  return Number.isFinite(raw) && raw >= 250 ? Math.round(raw) : 4000",
+      "replace": "  return Number.isFinite(raw) ? Math.round(raw) : 4000",
+      "scope": "api/daemon-ticker.test.mjs"
+    }
+  ]
+}
