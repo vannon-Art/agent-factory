@@ -33,6 +33,10 @@
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"
     },
+    "factory/app/HelpPanel.jsx": {
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
     "factory/app/EvolutionRunCard.jsx": {
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
       "owner": "ui"

@@ -1,6 +1,7 @@
 /* Mobile Leitstand (<=760px): feste Tab-Leiste unten, KPI-Raster ohne Clipping,
    kompakte Kopfzeile. Desktop bleibt unveraendert; Reduced Motion respektiert. */
 @media (max-width: 760px) {
+  :root { --top-h: 0px; }
   .app { padding: 0 10px calc(84px + env(safe-area-inset-bottom, 0px)); }
   .top { position: static; margin: 0 -10px 12px; padding: 0 10px; grid-template-columns: 1fr; }
   .brand { border-right: 0; border-bottom: 1px solid var(--hair2); padding: 9px 0 8px; }

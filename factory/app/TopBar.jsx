@@ -42,7 +42,7 @@ export function TopBar({
         <span className="brand-mark" aria-hidden="true">▸</span>
         <div>
           <h1>Factory</h1>
-          <p>Werkstatt · Live-Abenteuer</p>
+          <p>Leitstand · echte Laeufe</p>
         </div>
       </div>
       <div className="kpi-strip" aria-label="Lage">

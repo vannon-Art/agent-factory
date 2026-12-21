@@ -4,7 +4,7 @@
 **Art:** Live-Befunde (Nutzerbeobachtung im laufenden Leitstand, gesichtet und gegen den Baum geprüft)
 **Bezug:** Branch `sammel`, Stand `e286598` (Daemon `npm start` auf `http://127.0.0.1:7717`); Codeanker in `factory/app/*.jsx`, `factory/app/client/*.mjs`, `factory/api/routes.mjs`, `factory/evolution/service.mjs`, `factory/providers/index.json`, `factory/keys.example`.
 **Belege:** Codeanker je Befund unten; keine erfundenen Messwerte, keine Provider-Nachbefragung.
-**Status:** in Arbeit — Slice 1 „Arbeit sichtbar machen“ baut Pool-/Verbrauchssicht und Routine-Klarstellung (2.4.3, 2.5.5, 2.5.6); 2.1–2.3, 2.4.1/2.4.2/2.4.4, 2.5.1–2.5.4, 2.6, 2.7 offen.
+**Status:** in Arbeit — Slice 1 „Arbeit sichtbar machen“ baut Pool-/Verbrauchssicht und Routine-Klarstellung (2.4.3, 2.5.5, 2.5.6); Slice 2 „Layout und Bühne“ bringt Titel/Favicon, Sticky-Abstände, Erklaerkarte und begrenzte Subpanels (2.3.1, 2.3.2, 2.3.4, 2.3.5). Offen: 2.1, 2.2, 2.3.3 (doppelte Figuren), 2.4.1/2.4.2/2.4.4, 2.5.1–2.5.4, 2.6, 2.7.
 
 ## 1. Was der Nutzer im laufenden Leitstand gesehen hat
 
@@ -27,11 +27,11 @@ Ein Nutzerlauf im geöffneten Leitstand (Workspace `AutoCheese`, Missionen vom 2
 
 ### 2.3 Layout, Viewport und Bühne (P1)
 
-- **2.3.1 Viewport-Skalierung quetscht und überschreibt.** Befund: „der viewport ist buggy, Skalierungen funktionieren nicht richtig, eine Bildschirmanpassung quetscht/überschreibt und skaliert in Formate die nicht menschlich und nicht logisch sind".
-- **2.3.2 Meldungen stapeln und verdrängen den Graphen.** Befund: „warum stapeln sich alle Meldungen statt ausgeblendet zu werden und den Platz im Graph für die Gamification-Visualisierung zu nutzen".
+- **2.3.1 Viewport-Skalierung quetscht und überschreibt.** Befund: „der viewport ist buggy, Skalierungen funktionieren nicht richtig, eine Bildschirmanpassung quetscht/überschreibt und skaliert in Formate die nicht menschlich und nicht logisch sind". **Teilweise erledigt:** Sticky-Abstände kommen aus `--top-h` (`theme.css`: 56 px, unter 1480 px 86 px, unter 760 px 0), `.side-rail` und `.chat-rail` folgen der Kopfzeile statt fester Pixelwerte, die Chat-Höhe nutzt `100dvh` mit `100vh`-Rückfall. Ein visueller Browser-Gegencheck (Screenshots) war an diesem Tag nicht möglich (Headless fehlgeschlagen); offen bleibt die Prüfung bei starkem Zoom und auf realen Mobilgeräten.
+- **2.3.2 Meldungen stapeln und verdrängen den Graphen.** Befund: „warum stapeln sich alle Meldungen statt ausgeblendet zu werden und den Platz im Graph für die Gamification-Visualisierung zu nutzen". **Teilweise erledigt:** die Subpanel-Inhalte scrollen begrenzt (`stage-deck.css`, `.inspector-panel` max-height `min(340px, 38vh)`), die neue Erklaerkarte startet eingeklappt (`<details>`), sodass sie keine Zeile dauerhaft belegt.
 - **2.3.3 Figuren erscheinen doppelt**; der Nutzer weiß nicht, welche Figur welche Rolle/Identität hat (Darstellung vs. interner Chat-Agent). Befund: „warum erscheinen manche Charaktere doppelt".
-- **2.3.4 Namen/Favicon.** Kein Browser-Icon, Name „Factory-Live-RPG" statt eines erklärenden Namens. Befund: „warum Factory-Live-RPG? warum kein Browser-Icon?".
-- **2.3.5 Erklärbarkeit der Mechanik.** Nirgends steht, wie die Factory funktioniert und welchen Einfluss eine Aktion hat; „Wahrheit" als Etikett in der UI ist keine Antwort, wenn die UI danach wieder etwas anderes behauptet. Befund: „woher weiß der Nutzer wie die Factory funktioniert".
+- **2.3.4 Namen/Favicon.** Kein Browser-Icon, Name „Factory-Live-RPG" statt eines erklärenden Namens. Befund: „warum Factory-Live-RPG? warum kein Browser-Icon?". **Erledigt:** `index.html` trägt Titel „Agent Factory · Leitstand", ein Inline-SVG-Favicon und `theme-color`; die Kopfzeile heisst „Leitstand · echte Laeufe" statt „Live-Abenteuer".
+- **2.3.5 Erklärbarkeit der Mechanik.** Nirgends steht, wie die Factory funktioniert und welchen Einfluss eine Aktion hat; „Wahrheit" als Etikett in der UI ist keine Antwort, wenn die UI danach wieder etwas anderes behauptet. Befund: „woher weiß der Nutzer wie die Factory funktioniert". **Teilweise erledigt:** die Erklaerkarte „So arbeitet die Factory" (`HelpPanel.jsx`, `client/help.mjs`) erklärt Chat, Auftraege, Missionen, Lieferung/Anwenden, Zustaende und Werkstatt/Pool in einem Ort; sie ist eingeklappt und belegt keinen dauerhaften Platz.
 
 ### 2.4 Wer arbeitet, womit, wohin (P1)
 

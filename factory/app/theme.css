@@ -35,6 +35,9 @@
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --display: "Cinzel", Georgia, serif;
   --r-panel: 18px; --r-card: 14px; --r-input: 10px;
+  /* Gemessene Hoehe der Kopfzeile; Sticky-Elemente richten sich danach, statt
+     bei Umbruch oder Zoom unter die Kopfzeile zu rutschen. */
+  --top-h: 56px;
   --shadow-panel: 0 26px 52px -32px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(246, 232, 210, 0.07);
   /* Alte Namen auf die neue Palette abgebildet, damit Bestandsansichten tragen. */
   --bg: var(--void); --bg-2: var(--wall); --card: var(--card-bg); --line: var(--hair);
@@ -102,7 +105,7 @@ code { font-size: 11.5px; color: var(--muted); }
 .stage-column { display: grid; gap: 14px; min-width: 0; }
 .monitor-rail { display: grid; gap: 14px; align-content: start; min-width: 0; position: static; }
 .side-rail {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 56px; z-index: 24;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: calc(var(--top-h) + 6px); z-index: 24;
   padding: 7px 12px; border: 1px solid var(--hair); border-radius: 14px;
   background: rgba(16, 10, 7, 0.94); backdrop-filter: blur(12px); box-shadow: 0 12px 26px -20px #000;
 }
@@ -132,6 +135,7 @@ code { font-size: 11.5px; color: var(--muted); }
    Zeile. Darunter bekommt die Statusleiste die volle zweite Zeile, damit die
    KPI-Leiste nicht in den Scrollbereich gedrueckt und abgeschnitten wird. */
 @media (max-width: 1480px) {
+  :root { --top-h: 86px; }
   .top { grid-template-columns: auto minmax(0, 1fr); }
   .top-status { grid-column: 1 / -1; padding: 6px 0; border-top: 1px solid var(--hair2); justify-content: flex-start; }
 }
@@ -199,3 +203,21 @@ code { font-size: 11.5px; color: var(--muted); }
 /* Letztes echtes Ereignis: macht Stillstand sichtbar (kein erfundener Puls). */
 .last-event { color: var(--faint); font: 500 10px/1.2 var(--mono); white-space: nowrap; }
 .last-event.is-quiet { color: var(--dim); }
+
+/* ---------- Erklaerkarte: eingeklappt, damit die Buehne den Platz behaelt ---------- */
+.help-panel {
+  margin: 0 0 12px; padding: 7px 12px; border: 1px solid var(--hair);
+  border-radius: 12px; background: rgba(16, 10, 7, 0.72);
+}
+.help-panel > summary {
+  cursor: pointer; color: var(--dim);
+  font: 600 10.5px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.help-panel[open] > summary { color: var(--signal); margin-bottom: 8px; }
+.help-list { display: grid; gap: 8px; margin: 0; }
+.help-row { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); gap: 10px; }
+.help-row dt { color: var(--paper); font: 600 12px/1.35 var(--sans); }
+.help-row dd { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .help-row { grid-template-columns: 1fr; gap: 2px; }
+}

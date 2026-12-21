@@ -7,7 +7,8 @@
   gap: 14px; align-items: start; min-width: 0;
 }
 .chat-rail {
-  position: sticky; top: 138px; min-width: 0; height: calc(100vh - 154px); min-height: 380px;
+  position: sticky; top: calc(var(--top-h) + 82px); min-width: 0;
+  height: calc(100vh - var(--top-h) - 98px); height: calc(100dvh - var(--top-h) - 98px); min-height: 380px;
   display: flex; flex-direction: column; overflow: hidden;
 }
 .stage-column .monitor-rail { position: static; }

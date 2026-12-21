@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 160,
-    "cases": 1340,
-    "required": 1311,
-    "manifests": 70,
-    "mutants": 1070,
-    "scopes": 137,
-    "productFiles": 212,
-    "productLines": 27225,
-    "toolFiles": 207,
-    "toolLines": 36402,
+    "testFiles": 161,
+    "cases": 1344,
+    "required": 1315,
+    "manifests": 71,
+    "mutants": 1075,
+    "scopes": 138,
+    "productFiles": 214,
+    "productLines": 27302,
+    "toolFiles": 208,
+    "toolLines": 36468,
     "legacyFiles": 0,
-    "reachable": 146,
-    "exempt": 66
+    "reachable": 147,
+    "exempt": 67
   },
   "kennzahlen": {
     "events": 24,
@@ -3763,6 +3763,24 @@
       "meta": null
     },
     {
+      "file": "ui/layout-buehne.test.mjs",
+      "scope": "ui/layout-buehne.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.layout.help_sections_explain_factory",
+        "ui.layout.sticky_offsets_follow_topbar",
+        "ui.layout.subpanels_bounded",
+        "ui.layout.title_and_favicon"
+      ],
+      "cases": [
+        "ui.layout.help_sections_explain_factory",
+        "ui.layout.sticky_offsets_follow_topbar",
+        "ui.layout.subpanels_bounded",
+        "ui.layout.title_and_favicon"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/layout-density.test.mjs",
       "scope": "ui/layout-density.test.mjs",
       "tier": "fast",
@@ -5064,6 +5082,19 @@
       ]
     },
     {
+      "manifest": "ui-layout-buehne.json",
+      "mutants": 5,
+      "scopes": [
+        "ui/layout-buehne.test.mjs"
+      ],
+      "targets": [
+        "factory/app/client/help.mjs",
+        "factory/app/index.html",
+        "factory/app/stage-deck.css",
+        "factory/app/theme.css"
+      ]
+    },
+    {
       "manifest": "ui-missions.json",
       "mutants": 27,
       "scopes": [
@@ -5515,6 +5546,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/HelpPanel.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/HubView.jsx",
       "reachable": false,
       "exempt": true,
@@ -5796,6 +5834,13 @@
     },
     {
       "file": "factory/app/client/graph.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/help.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

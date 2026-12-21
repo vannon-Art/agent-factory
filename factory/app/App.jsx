@@ -22,6 +22,7 @@ import { WorkspacesView } from './WorkspacesView.jsx'
 import { saveEffort } from './client/effort.mjs'
 import { scheduleMobileScroll } from './client/mobile.mjs'
 import { NoticeBar } from './NoticeBar.jsx'
+import { HelpPanel } from './HelpPanel.jsx'
 import { useSound } from './client/use-sound.mjs'
 import { readToken } from './client/token.mjs'
 import { readSavedWorkspaceId, saveWorkspaceId, resolveWorkspaceId } from './client/workspace-restore.mjs'
@@ -218,9 +219,7 @@ export default function App() {
       const target = typeof out?.target === 'string' && out.target ? ` -> ${out.target}` : ''
       setFeedback((prev) => ({ ...prev, [id]: `Angewendet: ${applied}${target}` }))
       await refreshSnapshot()
-    } catch (error) {
-      setFeedback((prev) => ({ ...prev, [id]: `Nicht angewendet: ${error.message}` }))
-    } finally { setApplying('') }
+    } catch (error) { setFeedback((prev) => ({ ...prev, [id]: `Nicht angewendet: ${error.message}` })) } finally { setApplying('') }
   }
 
   const workspaceAdmin = useWorkspaceAdmin({
@@ -246,6 +245,7 @@ export default function App() {
         busy={importBusy} />
       <NoticeBar notice={notice || workspaceAdmin.error || (projected.projection.invariant.ok ? '' : `Zaehlfehler: ${projected.projection.invariant.errors.join('; ')}`)} onRetry={refreshSnapshot} />
       <LageBar lage={lage} onOpenTab={selectTab} onOpenRole={(role) => selectRole(role)} />
+      <HelpPanel />
       <div className="leitstand-grid">
         <SideRail tab={tab} onTab={selectTab} threads={threads} missions={missions} jobs={jobs} showWork={showWork} />
         <main className={`workbench${chatCollapsed ? ' is-chat-collapsed' : ''}`} id="leitstand-pane">

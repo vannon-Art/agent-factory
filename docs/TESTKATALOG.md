@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 160
-- Faelle: 1340
-- Pflichtfaelle: 1311
-- Mutationsmanifeste: 70
-- Mutanten: 1070
-- Mutations-Scopes: 137
-- Produktdateien: 212 (erreichbar: 146, ausgenommen: 66)
-- Produktzeilen: 27225; Werkzeug-/Testdateien: 207 mit 36402 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 161
+- Faelle: 1344
+- Pflichtfaelle: 1315
+- Mutationsmanifeste: 71
+- Mutanten: 1075
+- Mutations-Scopes: 138
+- Produktdateien: 214 (erreichbar: 147, ausgenommen: 67)
+- Produktzeilen: 27302; Werkzeug-/Testdateien: 208 mit 36468 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -156,6 +156,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/hub.test.mjs | fast | 5 | 5 |
 | ui/inspector.test.mjs | fast | 3 | 3 |
 | ui/lage.test.mjs | fast | 1 | 1 |
+| ui/layout-buehne.test.mjs | fast | 4 | 4 |
 | ui/layout-density.test.mjs | fast | 4 | 1 |
 | ui/leitstand.test.mjs | fast | 12 | 12 |
 | ui/live-deltas.test.mjs | fast | 1 | 1 |
@@ -236,6 +237,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-history.json | 9 | api/snapshot-retry.test.mjs, ui/history.test.mjs | factory/api/routes.mjs, factory/app/client/history.mjs, factory/app/client/store.mjs |
 | ui-honest.json | 10 | ui/honest-data.test.mjs | factory/app/client/honest.mjs |
 | ui-inspector.json | 4 | ui/inspector.test.mjs | factory/app/client/root-cause.mjs |
+| ui-layout-buehne.json | 5 | ui/layout-buehne.test.mjs | factory/app/client/help.mjs, factory/app/index.html, factory/app/stage-deck.css, factory/app/theme.css |
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
 | ui-pool.json | 7 | api/pool.test.mjs, ui/pool.test.mjs | factory/api/pool.mjs, factory/app/client/pool.mjs |
@@ -273,6 +275,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/GameHud.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/GameStage.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/GitHubPanel.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
+| factory/app/HelpPanel.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/HubView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/InspectorDrawer.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/LageBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |
