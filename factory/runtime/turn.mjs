@@ -93,6 +93,16 @@ function normalizeContractRole(contract, { role, knownRoles = [] } = {}) {
   if (!match || match === contract.role) return contract
   return { ...contract, role: match }
 }
+// Belege liefern Modelle auch als einzelnen String oder Objekt statt als
+// Liste. Die Runtime formt das verlustfrei um; fehlende Belege werden zu [],
+// damit der Guard-Pfad (Befund/Warnung) statt Exit 95 greift und nichts erfunden
+// wird.
+function normalizeEvidenceValue(value) {
+  if (Array.isArray(value)) return value
+  if (typeof value === 'string') return value.trim() ? [value] : []
+  if (value && typeof value === 'object' && Object.keys(value).length > 0) return [value]
+  return []
+}
 // Manche Modelle setzen board.handoff auf null, wenn es nichts zu uebergeben
 // gibt. Die Runtime macht daraus den leeren String; ein fehlendes Feld bleibt
 // ein echter Vertragsfehler.
@@ -108,7 +118,13 @@ function normalizeContract(contract, options) {
     if (typeof board.checked === 'boolean') patch.checked = board.checked ? ['checked'] : []
     if (typeof board.checked === 'string') patch.checked = board.checked.trim() ? [board.checked.trim()] : []
   }
-  const merged = hasBoard && Object.keys(patch).length > 0 ? { ...normalized, board: { ...board, ...patch } } : normalized
+  const boardPatch = hasBoard && Object.keys(patch).length > 0
+  const evidenceMissing = !Array.isArray(normalized.evidence)
+  const merged = {
+    ...normalized,
+    ...(evidenceMissing ? { evidence: normalizeEvidenceValue(normalized.evidence) } : {}),
+    ...(boardPatch ? { board: { ...board, ...patch } } : {}),
+  }
   return compactContractValue(merged)
 }
 function exitFor(error) {

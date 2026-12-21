@@ -3,7 +3,8 @@
 // Erst nach vollstaendiger Validierung wird geschrieben; Fehler sind sichtbar.
 import { collectDossier, detectAnomalies } from './evidence.mjs'
 import { runHistoryPipeline } from './history.mjs'
-import { normalizeIntentDraft, normalizePromptBlockDraft, normalizeSkillBlockDraft } from './blocks.mjs'
+import { parsePhase1, parsePhase2, routineError } from './parse.mjs'
+export { clampTask, extractJson, MAX_TASK_CHARS, parsePhase1, parsePhase2 } from './parse.mjs'
 import {
   dedupeEvolutionBlocks, promptBlockKey, promptVersionKey, skillBlockKey, skillVersionKey, uniqueByKey,
 } from './duplicates.mjs'
@@ -20,139 +21,13 @@ export const PHASE2_SYSTEM = [
   'Du bist die Gestaltungs-Phase der Factory-Evolution. Du siehst nur den Auftrag aus Phase 1 und das Inventar, nicht das Dossier.',
   'Du korrigierst und erweiterst ausschliesslich Prompts und Skills der Runtime. Erfinde keine Fakten, keine Keys, keine Rollen.',
   'Antworte mit genau einem JSON-Objekt und sonst nichts:',
-  '{"promptBlocks":[{"role":"editor|*|...","part":"guidance","title":"...","body":"...","weight":1,"rationale":"..."}],"skillBlocks":[{"skillId":"learned-...","title":"...","body":"...","roles":["editor"],"stages":["implement"],"weight":1,"rationale":"..."}],"intents":[{"id":"intent-...","title":"...","role":"","stage":"","skillId":"","part":"guidance","weight":1,"rationale":"..."}]}',
+  '{"promptBlocks":[{"role":"editor","part":"guidance","title":"...","body":"...","weight":1,"rationale":"..."}],"skillBlocks":[{"skillId":"learned-...","title":"...","body":"...","roles":["editor"],"stages":["implement"],"weight":1,"rationale":"..."}],"intents":[{"id":"intent-...","title":"...","role":"","stage":"","skillId":"","part":"guidance","weight":1,"rationale":"..."}]}',
+  'role ist ein einzelner Rollenname in kebab-case oder "*" fuer alle Rollen; keine Listen, keine Platzhalter.',
   'Leere Listen sind erlaubt, wenn es nichts zu lernen gibt; jede Liste muss aber vorhanden sein. skillId muss neu sein (nicht in der Skill-Bibliothek), kebab-case, und wird in der einen Skill-Engine mit anderen Bausteinen kombiniert.',
   'intents wirken nur ueber strukturierte Felder (role, stage, skillId, part, weight), nie ueber Wortlisten oder Regex.',
   'Bestehende Bausteine werden weiterentwickelt statt versioniert: gleicher Titel-Stamm ohne Versionssuffix (kein "v2", "v3") und gleicher skillId ersetzen den alten Stand. Keine Dubletten, keine Versionsreihen im Inventar anlegen.',
 ].join('\n')
 
-function routineError(code, message) {
-  const error = new Error(message)
-  error.code = code
-  return error
-}
-
-// Liest das erste vollstaendige JSON-Objekt aus einer Modellantwort. Prosa mit
-// Klammern oder mehrere Codebloecke brechen die Extraktion nicht; Objekte mit
-// den erwarteten Schluesseln haben Vorrang vor beliebigen Nebenobjekten.
-function balancedObjectAt(text, start) {
-  let depth = 0
-  let inString = false
-  let escape = false
-  for (let index = start; index < text.length; index += 1) {
-    const ch = text[index]
-    if (inString) {
-      if (escape) escape = false
-      else if (ch === '\\') escape = true
-      else if (ch === '"') inString = false
-      continue
-    }
-    if (ch === '"') inString = true
-    else if (ch === '{') depth += 1
-    else if (ch === '}' && --depth === 0) {
-      try {
-        const parsed = JSON.parse(text.slice(start, index + 1))
-        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { parsed, end: index } : null
-      } catch {
-        return null
-      }
-    }
-  }
-  return null
-}
-
-export function extractJson(text, keys = [], complete = null) {
-  const raw = String(text ?? '').trim()
-  const fences = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1])
-  const candidates = [...fences, raw].filter((entry) => typeof entry === 'string' && entry.trim())
-  let fallback = null
-  let partial = null
-  let best = null
-  for (const candidate of candidates) {
-    for (let start = candidate.indexOf('{'); start >= 0; start = candidate.indexOf('{', start + 1)) {
-      const found = balancedObjectAt(candidate, start)
-      if (!found) continue
-      // Ein Schema-Echo vor der echten Antwort darf nicht gewinnen: bei
-      // mehreren vollstaendigen Kandidaten gilt der letzte (die Antwort).
-      if (complete && complete(found.parsed)) best = found.parsed
-      if (!partial && keys.some((key) => Object.prototype.hasOwnProperty.call(found.parsed, key))) partial = found.parsed
-      if (!fallback) fallback = found.parsed
-      start = found.end
-    }
-  }
-  return best || partial || fallback
-}
-
-function stringList(value) {
-  if (!Array.isArray(value)) return []
-  return value
-    .filter((entry) => typeof entry === 'string' && entry.trim())
-    .map((entry) => entry.trim().slice(0, 500))
-}
-
-export const MAX_TASK_CHARS = 2000
-
-// Ueberlanger Phase-1-Auftrag wird nicht verworfen, sondern auf das Budget
-// gekuerzt (Kopf + Ende bleiben lesbar); die Routine laeuft weiter.
-export function clampTask(value, max = MAX_TASK_CHARS) {
-  const text = typeof value === 'string' ? value.trim() : ''
-  if (text.length <= max) return text
-  const tail = Math.floor((max - 3) / 3)
-  const head = max - 3 - tail
-  return `${text.slice(0, head).trim()} … ${text.slice(-tail).trim()}`
-}
-
-export function parsePhase1(text) {
-  const parsed = extractJson(text, ['task', 'summary'],
-    (block) => typeof block.task === 'string' && block.task.trim().length > 0
-      && typeof block.summary === 'string' && block.summary.trim().length > 0)
-  if (!parsed) throw routineError('routine_invalid_phase1', 'Phase 1 lieferte kein gueltiges JSON-Objekt.')
-  const summary = typeof parsed.summary === 'string' ? parsed.summary.trim() : ''
-  const rawTask = typeof parsed.task === 'string' ? parsed.task.trim() : ''
-  if (!summary) throw routineError('routine_invalid_phase1', 'Phase 1: summary fehlt.')
-  if (!rawTask) throw routineError('routine_invalid_phase1', 'Phase 1: task fehlt.')
-  const task = clampTask(rawTask)
-  return {
-    summary: summary.slice(0, 4000),
-    patterns: stringList(parsed.patterns),
-    anomalies: stringList(parsed.anomalies),
-    priorities: stringList(parsed.priorities),
-    task,
-  }
-}
-
-export function parsePhase2(text, { skillEngine } = {}) {
-  const parsed = extractJson(text, ['promptBlocks', 'skillBlocks', 'intents'],
-    (block) => Array.isArray(block.promptBlocks) && Array.isArray(block.skillBlocks))
-  if (!parsed || !Array.isArray(parsed.promptBlocks) || !Array.isArray(parsed.skillBlocks)) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')
-  const rawPrompt = Array.isArray(parsed.promptBlocks) ? parsed.promptBlocks : []
-  const rawSkill = Array.isArray(parsed.skillBlocks) ? parsed.skillBlocks : []
-  const rawIntents = Array.isArray(parsed.intents) ? parsed.intents : []
-  // Entscheidung: leere Listen sind erlaubt; ein Lauf muss nichts erfinden.
-  let promptBlocks
-  let skillBlocks
-  let intents
-  try {
-    promptBlocks = rawPrompt.map((draft) => ({
-      ...normalizePromptBlockDraft(draft),
-      rationale: typeof draft?.rationale === 'string' ? draft.rationale.trim().slice(0, 500) : '',
-    }))
-    skillBlocks = rawSkill.map((draft) => ({
-      ...normalizeSkillBlockDraft(draft),
-      rationale: typeof draft?.rationale === 'string' ? draft.rationale.trim().slice(0, 500) : '',
-    }))
-    intents = rawIntents.map((draft) => normalizeIntentDraft(draft))
-  } catch (error) {
-    throw routineError(error?.code === 'role_invalid' ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')
-  }
-  const libraryIds = new Set((skillEngine?.list?.() || []).map((skill) => skill.id))
-  for (const block of skillBlocks) {
-    if (libraryIds.has(block.skillId)) {
-      throw routineError('routine_invalid_phase2', `Phase 2: skillId ${block.skillId} ueberschreibt einen Bibliotheks-Skill.`)
-    }
-  }
-  return { promptBlocks, skillBlocks, intents }
-}
 
 function inventoryOf(store, evolution) {
   return {
@@ -277,6 +152,7 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
         promptBlocks: resolvedPrompt.map((block) => ({ id: block.id, title: block.title })),
         skillBlocks: resolvedSkill.map((block) => ({ id: block.id, skillId: block.skillId, title: block.title })),
         intents: createdIntents.map((intent) => intent.id),
+        rejected: drafts.rejected,
       }),
     })
     const phase2 = {

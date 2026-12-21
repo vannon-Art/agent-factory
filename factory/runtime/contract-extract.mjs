@@ -1,12 +1,16 @@
-// Ergebnisvertrag aus einer Modellantwort schaelen: Codebloecke zuerst, dann
-// der letzte JSON-Block mit role oder status. Findet keinen Vertrag, gibt die
-// Funktion null zurueck; die Runtime wertet das als Anbieterfehler.
+// Ergebnisvertrag aus einer Modellantwort schaelen: alle Codebloecke und der
+// Rohtext werden gescannt. Ein vertragsförmiges Objekt (role oder status als
+// Text) hat Vorrang vor Nebenobjekten wie einem Beispiel im ersten Codeblock;
+// unter mehreren Vertraegen gilt der letzte. Ohne Vertrag bleibt das letzte
+// JSON-Objekt als ehrlicher Prueffall uebrig, sonst null.
 export function extractContract(text) {
   const raw = String(text ?? '').trim()
-  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i)
-  const candidates = [fenced?.[1], raw].filter((entry) => typeof entry === 'string' && entry.trim())
+  if (!raw) return null
+  const fences = [...raw.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1])
+  const candidates = [...fences, raw].filter((entry) => typeof entry === 'string' && entry.trim())
+  let contract = null
+  let fallback = null
   for (const candidate of candidates) {
-    const found = []
     for (let i = candidate.indexOf('{'); i >= 0; i = candidate.indexOf('{', i + 1)) {
       let depth = 0, inString = false, escape = false
       for (let j = i; j < candidate.length; j += 1) {
@@ -23,7 +27,8 @@ export function extractContract(text) {
           try {
             const parsed = JSON.parse(candidate.slice(i, j + 1))
             if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-              found.push(parsed)
+              if (typeof parsed.role === 'string' || typeof parsed.status === 'string') contract = parsed
+              else fallback = parsed
               i = j
             }
           } catch (error) { /* naechste Klammer */ }
@@ -31,11 +36,8 @@ export function extractContract(text) {
         }
       }
     }
-    const contract = found.filter((entry) => typeof entry.role === 'string' || typeof entry.status === 'string').at(-1)
-    if (contract) return contract
-    if (found.length > 0) return found.at(-1)
   }
-  return null
+  return contract || fallback
 }
 
 

@@ -6,20 +6,21 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { test, eq, includes } from '../helpers/harness.mjs'
+import { test, eq, ok, includes } from '../helpers/harness.mjs'
 import { createStore } from '../../factory/runtime/store.mjs'
 import { createWorkspace } from '../../factory/runtime/workspace.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
 import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { createRuntime } from '../../factory/runtime/service.mjs'
 import {
-  REVIEW_LIMIT, REVIEW_REPAIR_MARKER, REVIEW_RECHECK_MARKER, repairDecision,
+  REVIEW_LIMIT, REVIEW_REPAIR_MARKER, REVIEW_RECHECK_MARKER, repairDecision, reviewRecheckGoalText,
 } from '../../factory/runtime/repair-plan.mjs'
 import { TEST_PROVIDER, contract, scriptedLlm, testKeys } from './fake.mjs'
 
 export const required = [
   'runtime.repair.review_block_queues_repair',
   'runtime.repair.review_repair_rechecks_and_continues',
+  'runtime.repair.recheck_goal_keeps_findings',
   'runtime.repair.review_budget_stops',
   'runtime.repair.review_without_findings_does_not_repair',
 ]
@@ -113,6 +114,15 @@ test('runtime.repair.review_repair_rechecks_and_continues', async () => {
     eq(mission.stageIndex, 2, 'Mission ist nach bestandener Nachpruefung weitergerueckt')
     eq(mission.state, 'active')
   } finally { h.cleanup() }
+})
+
+test('runtime.repair.recheck_goal_keeps_findings', () => {
+  const finding = 'Befund am Ende: Der Delegationstext nennt einen leeren Workspace, obwohl acht Dateien vorhanden sind.'
+  const longGoal = `Urspruenglicher Auftrag ${'x'.repeat(1500)} ${finding}`
+  const text = reviewRecheckGoalText({ reviewJob: { id: 'r1', goal: longGoal }, repairJob: { id: 'p1' } })
+  includes(text, REVIEW_RECHECK_MARKER)
+  includes(text, finding, 'Befunde am Ende des Pruefauftrags bleiben vollstaendig erhalten')
+  ok(text.length > 1200, 'der Nachpruefauftrag wird nicht bei 1200 Zeichen abgeschnitten')
 })
 
 test('runtime.repair.review_budget_stops', async () => {

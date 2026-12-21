@@ -29,6 +29,7 @@ export const required = [
   'skills.learned.engine_learned_duplicate_rejected',
   'skills.learned.engine_reload_uses_provider',
   'skills.learned.draft_normalizers',
+  'skills.learned.draft_role_repaired',
 ]
 
 const rawBlock = (over = {}) => ({
@@ -161,4 +162,15 @@ test('skills.learned.draft_normalizers', () => {
   ]) {
     eq(throws(() => normalizeIntentDraft(bad)).code, 'intent_invalid')
   }
+})
+
+test('skills.learned.draft_role_repaired', () => {
+  const repaired = normalizePromptBlockDraft({ role: 'editor|*|...', part: 'guidance', title: 'T', body: 'B' })
+  eq(repaired.role, 'editor', 'Auswahlliste wird auf die erste gueltige Rolle repariert')
+  const listed = normalizePromptBlockDraft({ role: 'Editor, red-team', part: 'guidance', title: 'T', body: 'B' })
+  eq(listed.role, 'editor')
+  const missing = normalizePromptBlockDraft({ part: 'guidance', title: 'T', body: 'B' })
+  eq(missing.role, '*', 'fehlende Rolle gilt fuer alle')
+  const skill = normalizeSkillBlockDraft({ skillId: 'learned-x', title: 'T', body: 'B', roles: ['Editor', 'editor|*|...', 'Bad Role!'] })
+  eq(skill.roles, ['editor'], 'ungueltige Rollen in Skill-Bloecken werden verworfen')
 })

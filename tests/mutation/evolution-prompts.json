@@ -43,6 +43,13 @@
       "scope": "evolution/prompts.test.mjs"
     },
     {
+      "id": "evolution-prompts.draft_role_repair_dropped",
+      "file": "factory/evolution/blocks.mjs",
+      "find": "  return raw.split(ROLE_SPLIT).map((part) => part.trim()).filter(Boolean).find((part) => ROLE.test(part)) || ''",
+      "replace": "  return ''",
+      "scope": "skills/learned-blocks.test.mjs"
+    },
+    {
       "id": "evolution-prompts.draft_weight_range_ignored",
       "file": "factory/evolution/blocks.mjs",
       "find": "  if (!Number.isInteger(weight) || weight < 1 || weight > 10) {",

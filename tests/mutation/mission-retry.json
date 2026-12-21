@@ -31,15 +31,22 @@
     {
       "id": "mission_retry.limit_off_by_one",
       "file": "factory/runtime/mission-retry.mjs",
-      "find": "  if (generation >= MISSION_RETRY_LIMIT) return null",
-      "replace": "  if (generation > MISSION_RETRY_LIMIT) return null",
+      "find": "  if (attempts >= MISSION_RETRY_LIMIT) return null",
+      "replace": "  if (attempts > MISSION_RETRY_LIMIT) return null",
       "scope": "runtime/mission-retry.test.mjs"
     },
     {
       "id": "mission_retry.quick_effort_blocks",
       "file": "factory/runtime/mission-retry.mjs",
-      "find": "  if (generation >= MISSION_RETRY_LIMIT) return null",
-      "replace": "  if (generation >= MISSION_RETRY_LIMIT || result?.effort?.maxGenerations === 1) return null",
+      "find": "  if (attempts >= MISSION_RETRY_LIMIT) return null",
+      "replace": "  if (attempts >= MISSION_RETRY_LIMIT || result?.effort?.maxGenerations === 1) return null",
+      "scope": "runtime/mission-retry.test.mjs"
+    },
+    {
+      "id": "mission_retry.chain_generation_blocks_recheck",
+      "file": "factory/runtime/mission-retry.mjs",
+      "find": "  const attempts = attemptCount(job, jobs)",
+      "replace": "  const attempts = Number.isInteger(job.generation) && job.generation > 0 ? job.generation : 1",
       "scope": "runtime/mission-retry.test.mjs"
     },
     {

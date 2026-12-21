@@ -14,6 +14,7 @@ import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { createRuntime } from '../../factory/runtime/service.mjs'
 import { RuntimeError } from '../../factory/runtime/errors.mjs'
 import { createLlmClient } from '../../factory/runtime/llm-client.mjs'
+import { MISSION_RETRY_LIMIT, missionRetryDecision } from '../../factory/runtime/mission-retry.mjs'
 import { TEST_PROVIDER, contract, scriptedLlm, testKeys, toolCall } from './fake.mjs'
 
 export const required = [
@@ -23,6 +24,7 @@ export const required = [
   'runtime.mission_retry.retry_attempts_bounded_and_noted',
   'runtime.mission_retry.quick_effort_still_retries',
   'runtime.mission_retry.exhausted_no_orphan',
+  'runtime.mission_retry.recheck_chain_keeps_retry_budget',
   'runtime.mission_retry.success_continues_to_done',
 ]
 
@@ -235,6 +237,28 @@ test('runtime.mission_retry.exhausted_no_orphan', async () => {
   eq(h.store.listJobs().length, 3)
   eq(h.llm.calls.length, 3)
   h.cleanup()
+})
+
+test('runtime.mission_retry.recheck_chain_keeps_retry_budget', () => {
+  // Reparatur (gen 2) und Nachpruefung (gen 3) duerfen das Vertrags-Retry-Budget
+  // der Nachpruefung nicht aufbrauchen; gezaehlt werden Versuche desselben Auftrags.
+  const mission = { state: 'active', stageIndex: 3 }
+  const outcome = { state: 'failed', exit: 90 }
+  const result = { code: 'provider_unavailable', responseKind: 'empty' }
+  const jobs = [
+    { id: 'j1', role: 'evil-twin', stage: 'adversarial-review', missionId: 'm1', goal: 'Erstpruefung.', generation: 1 },
+    { id: 'j2', role: 'editor', goal: 'Reparatur.', replacesJobId: 'j1', generation: 2 },
+    { id: 'j3', role: 'evil-twin', stage: 'adversarial-review', missionId: 'm1', goal: 'Nachpruefung.', replacesJobId: 'j2', generation: 3 },
+  ]
+  eq(missionRetryDecision({ job: jobs[2], outcome, mission, result, jobs }), {
+    retry: true, reason: 'empty_response', attempt: 2, maxAttempts: MISSION_RETRY_LIMIT,
+  })
+  const j4 = { ...jobs[2], id: 'j4', replacesJobId: 'j3', generation: 4 }
+  jobs.push(j4)
+  eq(missionRetryDecision({ job: j4, outcome, mission, result, jobs }).attempt, 3)
+  const j5 = { ...jobs[2], id: 'j5', replacesJobId: 'j4', generation: 5 }
+  jobs.push(j5)
+  eq(missionRetryDecision({ job: j5, outcome, mission, result, jobs }), null)
 })
 
 test('runtime.mission_retry.success_continues_to_done', async () => {

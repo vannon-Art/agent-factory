@@ -2,17 +2,17 @@
   "schema": "factory.test-catalog.v1",
   "totals": {
     "testFiles": 159,
-    "cases": 1330,
-    "required": 1301,
+    "cases": 1336,
+    "required": 1307,
     "manifests": 69,
-    "mutants": 1057,
-    "scopes": 134,
-    "productFiles": 208,
-    "productLines": 26953,
+    "mutants": 1063,
+    "scopes": 135,
+    "productFiles": 209,
+    "productLines": 27043,
     "toolFiles": 206,
-    "toolLines": 36190,
+    "toolLines": 36294,
     "legacyFiles": 0,
-    "reachable": 144,
+    "reachable": 145,
     "exempt": 64
   },
   "kennzahlen": {
@@ -1510,6 +1510,7 @@
         "evolution.versions.dedupe_collapses_version_series",
         "evolution.versions.keys_strip_version_suffix",
         "evolution.versions.phase1_json_with_leading_braces",
+        "evolution.versions.phase2_invalid_role_skipped_and_schema",
         "evolution.versions.phase2_json_with_prose_and_fences",
         "evolution.versions.routine_supersedes_old_version",
         "evolution.versions.schema_echo_before_answer_skipped"
@@ -1518,6 +1519,7 @@
         "evolution.versions.dedupe_collapses_version_series",
         "evolution.versions.keys_strip_version_suffix",
         "evolution.versions.phase1_json_with_leading_braces",
+        "evolution.versions.phase2_invalid_role_skipped_and_schema",
         "evolution.versions.phase2_json_with_prose_and_fences",
         "evolution.versions.routine_supersedes_old_version",
         "evolution.versions.schema_echo_before_answer_skipped"
@@ -1753,11 +1755,15 @@
       "scope": "runtime/contract-compact.test.mjs",
       "tier": "fast",
       "required": [
+        "runtime.contract_compact.evidence_normalized",
+        "runtime.contract_compact.extract_prefers_contract",
         "runtime.contract_compact.normalization_and_rule",
         "runtime.turn.change_reasons_missing_95",
         "runtime.turn.diff_guard_accepts_change_reasons"
       ],
       "cases": [
+        "runtime.contract_compact.evidence_normalized",
+        "runtime.contract_compact.extract_prefers_contract",
         "runtime.contract_compact.normalization_and_rule",
         "runtime.turn.change_reasons_missing_95",
         "runtime.turn.diff_guard_accepts_change_reasons"
@@ -2181,6 +2187,7 @@
         "runtime.mission_retry.exhausted_no_orphan",
         "runtime.mission_retry.invalid_provider_json_retries",
         "runtime.mission_retry.quick_effort_still_retries",
+        "runtime.mission_retry.recheck_chain_keeps_retry_budget",
         "runtime.mission_retry.retry_attempts_bounded_and_noted",
         "runtime.mission_retry.success_continues_to_done",
         "runtime.mission_retry.unparseable_retries_with_stage_context"
@@ -2190,6 +2197,7 @@
         "runtime.mission_retry.exhausted_no_orphan",
         "runtime.mission_retry.invalid_provider_json_retries",
         "runtime.mission_retry.quick_effort_still_retries",
+        "runtime.mission_retry.recheck_chain_keeps_retry_budget",
         "runtime.mission_retry.retry_attempts_bounded_and_noted",
         "runtime.mission_retry.success_continues_to_done",
         "runtime.mission_retry.unparseable_retries_with_stage_context"
@@ -2470,12 +2478,14 @@
       "scope": "runtime/repair-review.test.mjs",
       "tier": "fast",
       "required": [
+        "runtime.repair.recheck_goal_keeps_findings",
         "runtime.repair.review_block_queues_repair",
         "runtime.repair.review_budget_stops",
         "runtime.repair.review_repair_rechecks_and_continues",
         "runtime.repair.review_without_findings_does_not_repair"
       ],
       "cases": [
+        "runtime.repair.recheck_goal_keeps_findings",
         "runtime.repair.review_block_queues_repair",
         "runtime.repair.review_budget_stops",
         "runtime.repair.review_repair_rechecks_and_continues",
@@ -2971,6 +2981,7 @@
         "skills.learned.compose_groups_and_orders",
         "skills.learned.compose_invalid_throws",
         "skills.learned.draft_normalizers",
+        "skills.learned.draft_role_repaired",
         "skills.learned.engine_learned_duplicate_rejected",
         "skills.learned.engine_reload_uses_provider",
         "skills.learned.engine_select_learned_by_role_stage",
@@ -2981,6 +2992,7 @@
         "skills.learned.compose_groups_and_orders",
         "skills.learned.compose_invalid_throws",
         "skills.learned.draft_normalizers",
+        "skills.learned.draft_role_repaired",
         "skills.learned.engine_learned_duplicate_rejected",
         "skills.learned.engine_reload_uses_provider",
         "skills.learned.engine_select_learned_by_role_stage",
@@ -4397,6 +4409,7 @@
       ],
       "targets": [
         "factory/evolution/duplicates.mjs",
+        "factory/evolution/parse.mjs",
         "factory/evolution/routine.mjs",
         "factory/runtime/evolution-delete.mjs"
       ]
@@ -4413,7 +4426,7 @@
     },
     {
       "manifest": "evolution-prompts.json",
-      "mutants": 15,
+      "mutants": 16,
       "scopes": [
         "evolution/prompts.test.mjs",
         "skills/learned-blocks.test.mjs"
@@ -4429,16 +4442,18 @@
     },
     {
       "manifest": "evolution-routine.json",
-      "mutants": 11,
+      "mutants": 12,
       "scopes": [
         "api/evolution.test.mjs",
         "core/events.test.mjs",
+        "evolution/versions.test.mjs",
         "runtime/evolution.test.mjs"
       ],
       "targets": [
         "factory/api/evolution.mjs",
         "factory/core/events.mjs",
         "factory/evolution/evidence.mjs",
+        "factory/evolution/parse.mjs",
         "factory/evolution/routine.mjs",
         "factory/evolution/service.mjs",
         "factory/runtime/service.mjs",
@@ -4627,7 +4642,7 @@
     },
     {
       "manifest": "mission-retry.json",
-      "mutants": 14,
+      "mutants": 15,
       "scopes": [
         "core/graph.test.mjs",
         "runtime/mission-retry.test.mjs",
@@ -4700,7 +4715,7 @@
     },
     {
       "manifest": "repair-loop.json",
-      "mutants": 15,
+      "mutants": 16,
       "scopes": [
         "runtime/delegation-hardening.test.mjs",
         "runtime/repair-chat.test.mjs",
@@ -4735,7 +4750,7 @@
       "targets": [
         "factory/core/roles.mjs",
         "factory/evolution/blocks.mjs",
-        "factory/evolution/routine.mjs",
+        "factory/evolution/parse.mjs",
         "factory/runtime/role-guard.mjs",
         "factory/runtime/turn.mjs",
         "factory/skills/blocks.mjs"
@@ -4767,7 +4782,7 @@
     },
     {
       "manifest": "runtime.json",
-      "mutants": 123,
+      "mutants": 125,
       "scopes": [
         "api/apply-target.test.mjs",
         "runtime",
@@ -4775,6 +4790,7 @@
         "runtime/chat-hardening.test.mjs",
         "runtime/chat-prior.test.mjs",
         "runtime/chat.test.mjs",
+        "runtime/contract-compact.test.mjs",
         "runtime/contract-snapshots.test.mjs",
         "runtime/contract-truth.test.mjs",
         "runtime/delegation-scope.test.mjs",
@@ -6317,6 +6333,13 @@
     },
     {
       "file": "factory/evolution/hub.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/evolution/parse.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

@@ -7,7 +7,7 @@ import { test, eq, ok, includes, throws } from '../helpers/harness.mjs'
 import { createStore } from '../../factory/runtime/store.mjs'
 import { createEventLog } from '../../factory/events/log.mjs'
 import { createSkillEngine } from '../../factory/skills/index.mjs'
-import { runRoutine, parsePhase1, parsePhase2 } from '../../factory/evolution/routine.mjs'
+import { PHASE2_SYSTEM, runRoutine, parsePhase1, parsePhase2 } from '../../factory/evolution/routine.mjs'
 import {
   dedupeEvolutionBlocks, promptVersionKey, skillVersionKey,
 } from '../../factory/evolution/duplicates.mjs'
@@ -25,6 +25,7 @@ export const required = [
   'evolution.versions.phase2_json_with_prose_and_fences',
   'evolution.versions.phase1_json_with_leading_braces',
   'evolution.versions.schema_echo_before_answer_skipped',
+  'evolution.versions.phase2_invalid_role_skipped_and_schema',
 ]
 
 const promptDraft = (title, body, weight = 2) => ({
@@ -173,6 +174,26 @@ test('evolution.versions.phase1_json_with_leading_braces', () => {
   eq(parsed.task, 'Fassung aktualisieren.')
   const error = throws(() => parsePhase2('Kein JSON hier, nur {Text} ohne Objekt.'), /gueltiges JSON/)
   eq(error.code, 'routine_invalid_phase2')
+})
+
+test('evolution.versions.phase2_invalid_role_skipped_and_schema', () => {
+  const engine = createSkillEngine({ libraryDir, rolesDir })
+  ok(!PHASE2_SYSTEM.includes('editor|*|...'), 'Schema-Beispiel nennt keine ungueltige Rollenliste')
+  ok(PHASE2_SYSTEM.includes('"role":"editor"'), 'Schema-Beispiel zeigt eine gueltige Rolle')
+  const payload = {
+    promptBlocks: [
+      { role: 'editor|*|...', part: 'guidance', title: 'Repariert', body: 'B', weight: 1 },
+      { role: 'Editor!', part: 'guidance', title: 'Unrettbar', body: 'B', weight: 1 },
+      { ...promptDraft('Bleibt', 'Gueltiger Block.'), role: 'crosscheck' },
+    ],
+    skillBlocks: [],
+    intents: [],
+  }
+  const parsed = parsePhase2(JSON.stringify(payload), { skillEngine: engine })
+  eq(parsed.promptBlocks.map((block) => block.title), ['Repariert', 'Bleibt'])
+  eq(parsed.promptBlocks.map((block) => block.role), ['editor', 'crosscheck'])
+  eq(parsed.rejected.length, 1)
+  eq(parsed.rejected[0].title, 'Unrettbar')
 })
 
 test('evolution.versions.schema_echo_before_answer_skipped', () => {

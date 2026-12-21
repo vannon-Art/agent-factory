@@ -2,10 +2,17 @@
   "mutants": [
     {
       "id": "evolution-routine.empty_lists_rejected",
-      "file": "factory/evolution/routine.mjs",
+      "file": "factory/evolution/parse.mjs",
       "find": "  if (!parsed || !Array.isArray(parsed.promptBlocks) || !Array.isArray(parsed.skillBlocks)) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')",
       "replace": "  if (!parsed || !Array.isArray(parsed.promptBlocks) || !Array.isArray(parsed.skillBlocks) || parsed.promptBlocks.length === 0 || parsed.skillBlocks.length === 0) throw routineError('routine_invalid_phase2', 'Phase 2 lieferte kein gueltiges JSON-Objekt.')",
       "scope": "runtime/evolution.test.mjs"
+    },
+    {
+      "id": "evolution-routine.invalid_role_block_aborts_run",
+      "file": "factory/evolution/parse.mjs",
+      "find": "      if (error?.message === 'role ist ungueltig') {",
+      "replace": "      if (false && error?.message === 'role ist ungueltig') {",
+      "scope": "evolution/versions.test.mjs"
     },
     {
       "id": "evolution-routine.phase2_leaks_dossier",

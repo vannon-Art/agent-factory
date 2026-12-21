@@ -309,6 +309,20 @@
       "replace": "  if (false) patch.checked = []"
     },
     {
+      "id": "runtime.turn.contract_evidence_not_normalized",
+      "scope": "runtime/contract-compact.test.mjs",
+      "file": "factory/runtime/turn.mjs",
+      "find": "  const evidenceMissing = !Array.isArray(normalized.evidence)",
+      "replace": "  const evidenceMissing = false"
+    },
+    {
+      "id": "runtime.turn.contract_extract_prefers_fallback",
+      "scope": "runtime/contract-compact.test.mjs",
+      "file": "factory/runtime/contract-extract.mjs",
+      "find": "  return contract || fallback",
+      "replace": "  return fallback || contract"
+    },
+    {
       "id": "runtime.turn.contract_stage_role_not_normalized",
       "scope": "runtime",
       "file": "factory/runtime/turn.mjs",

@@ -17,6 +17,8 @@ import { TEST_PROVIDER, contract, scriptedLlm, testKeys, toolCall } from './fake
 
 export const required = [
   'runtime.contract_compact.normalization_and_rule',
+  'runtime.contract_compact.evidence_normalized',
+  'runtime.contract_compact.extract_prefers_contract',
   'runtime.turn.change_reasons_missing_95',
   'runtime.turn.diff_guard_accepts_change_reasons',
 ]
@@ -109,4 +111,39 @@ test('runtime.contract_compact.normalization_and_rule', () => {
   ok(compact.summary.length < raw.summary.length + 8, 'Normalisierung verkleinert den Text')
   const parsed = extractContract('{"role":"editor","status":"complete","summary":"Kurz und   knapp.","board":{"state":"done","summary":"Fertig.","openTasks":[],"knownIssues":[],"checked":[],"handoff":""}}')
   eq(compactContractValue(parsed).summary, 'Kurz und knapp.')
+})
+
+test('runtime.contract_compact.evidence_normalized', async () => {
+  const base = contract({ tests: [], changeReasons: {} })
+  const cases = [
+    { value: 'tests/run.mjs:1 — gruen', expected: ['tests/run.mjs:1 — gruen'], state: 'complete' },
+    { value: { path: 'app.txt', line: 1, note: 'gelesen' }, expected: [{ path: 'app.txt', line: 1, note: 'gelesen' }], state: 'complete' },
+    { value: undefined, expected: [], state: 'complete_with_warnings' },
+    { value: null, expected: [], state: 'complete_with_warnings' },
+  ]
+  for (const item of cases) {
+    const raw = { ...base }
+    if (item.value === undefined) delete raw.evidence
+    else raw.evidence = item.value
+    const h = setup({ replies: [{ content: JSON.stringify(raw) }] })
+    const outcome = await h.run()
+    eq(outcome.state, item.state, `evidence ${JSON.stringify(item.value)}`)
+    const stored = h.store.getJob('j1').result
+    eq(stored.contract.evidence, item.expected, 'Belege werden verlustfrei zur Liste')
+    if (item.expected.length === 0) {
+      ok(stored.skillFindings.length > 0, 'fehlende Belege landen im Guard-Pfad statt in Exit 95')
+    }
+    h.cleanup()
+  }
+})
+
+test('runtime.contract_compact.extract_prefers_contract', () => {
+  const real = JSON.stringify(contract({ tests: [], changeReasons: {}, summary: 'Echter Vertrag am Ende.' }))
+  const noisy = `Analyse:\n\`\`\`json\n{"beispiel":{"status":"x"}}\n\`\`\`\n${real}`
+  eq(extractContract(noisy).summary, 'Echter Vertrag am Ende.', 'Beispiel-Fence verdraengt den echten Vertrag nicht')
+  const first = JSON.stringify(contract({ summary: 'Erster Vertrag.' }))
+  const last = JSON.stringify(contract({ summary: 'Letzter Vertrag.' }))
+  eq(extractContract(`\`\`\`json\n${first}\n\`\`\`\n${last}`).summary, 'Letzter Vertrag.')
+  eq(extractContract('{"nur":"nebenobjekt"}'), { nur: 'nebenobjekt' })
+  eq(extractContract('   '), null)
 })

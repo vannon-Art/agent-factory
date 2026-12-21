@@ -211,7 +211,7 @@ export function createRuntime({
     const outcome = await runTurn({ ...turnArgs, job })
     enqueueDelegation(job, ctx)
     const repair = applyRepair({ ctx, job, newJobId: nextJobId, now: clock }); const mission = job.missionId ? ctx.store.getMission(job.missionId) : null
-    const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result })
+    const retry = missionRetryDecision({ job, outcome, mission, result: ctx.store.getJob(job.id)?.result, jobs: ctx.store.listJobs() })
     const continuable = !repair.handled && CONTINUABLE_EXITS.has(outcome.exit) && job.generation < effort.maxGenerations
     const loopStopped = continuable && !retry && control.stopLoop({ store: ctx.store, job, effort })
     if (!retry && (!repair.handled || repair.stopped)) advanceForMission(job, outcome, ctx)

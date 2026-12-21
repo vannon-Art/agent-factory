@@ -23,9 +23,9 @@
     },
     {
       "id": "runtime.role_guard.phase2_role_error_code_lost",
-      "file": "factory/evolution/routine.mjs",
-      "find": "    throw routineError(error?.code === 'role_invalid' ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')",
-      "replace": "    throw routineError(false ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')",
+      "file": "factory/evolution/parse.mjs",
+      "find": "  return routineError(error?.code === 'role_invalid' ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')",
+      "replace": "  return routineError(false ? 'role_invalid' : 'routine_invalid_phase2', error?.message || 'Phase 2: Entwurf ungueltig.')",
       "scope": "runtime/phase2-wiring.test.mjs"
     },
     {

@@ -85,6 +85,13 @@
       "scope": "runtime/repair-loop.test.mjs"
     },
     {
+      "id": "runtime.repair.recheck_goal_clipped",
+      "file": "factory/runtime/repair-plan.mjs",
+      "find": "    clean(reviewJob?.goal),",
+      "replace": "    clip(clean(reviewJob?.goal), 1200),",
+      "scope": "runtime/repair-review.test.mjs"
+    },
+    {
       "id": "runtime.repair.review_repair_off",
       "file": "factory/runtime/repair-plan.mjs",
       "find": "    const block = reviewBlockOf(job)",

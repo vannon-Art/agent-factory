@@ -117,7 +117,7 @@ export function reviewRepairGoalText({ reviewJob, block, round = 1, limit = REVI
 export function reviewRecheckGoalText({ reviewJob, repairJob } = {}) {
   return [
     `${REVIEW_RECHECK_MARKER} Nach der Reparatur (Job ${clean(repairJob?.id) || 'unbekannt'}) die Pruefung wiederholen und die Befunde gegen den Stand pruefen.`,
-    clip(clean(reviewJob?.goal), 1200),
+    clean(reviewJob?.goal),
   ].join('\n')
 }
 
