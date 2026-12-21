@@ -13,6 +13,7 @@ import { handleEffort } from './effort.mjs'
 import { handleContracts } from './contracts.mjs'
 import { buildGraph } from '../core/graph.mjs'
 import { projectGraph } from '../core/projection.mjs'
+import { handlePool } from './pool.mjs'
 
 export function createRoutes({ runtime, autoTick = true, now = Date.now, openFolder, github, guard } = {}) {
   if (!runtime || !runtime.store || !runtime.eventLog || !runtime.skillEngine) {
@@ -255,6 +256,10 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
     }
     if (resource === 'contracts' && parts.length >= 2 && parts.length <= 3) {
       await handleContracts({ req, res, url, runtime, ctxFor, rawId: parts.length === 3 ? id : undefined })
+      return
+    }
+    if (resource === 'pool' && parts.length === 2) {
+      handlePool({ req, res, runtime })
       return
     }
     if (extra !== undefined && resource !== undefined) throw new HttpError(404, 'nicht gefunden', 'not_found')

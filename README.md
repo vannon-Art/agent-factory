@@ -121,12 +121,12 @@ Aus diesem Text gar nicht — Prosa ist kein Beleg. Der Beleg sind die Läufe un
 <!-- testkatalog:start -->
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
-- Testdateien: 153 (fast: 133, hard: 20)
-- Faelle: 1300, Pflichtfaelle: 1271
-- Mutation: 68 Manifeste, 1043 Mutanten, 131 Scopes
-- Produktdateien: 204, erreichbar: 140, begruendet ausgenommen: 64
-- Umfang: 204 Produktdateien mit 26473 Zeilen; 200 Werkzeug-/Testdateien mit 35622 Zeilen; 0 Legacy-Ausnahmen
-- Bestand: Event-Typen: 24; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 23; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
+- Testdateien: 156 (fast: 136, hard: 20)
+- Faelle: 1322, Pflichtfaelle: 1293
+- Mutation: 69 Manifeste, 1053 Mutanten, 133 Scopes
+- Produktdateien: 206, erreichbar: 142, begruendet ausgenommen: 64
+- Umfang: 206 Produktdateien mit 26868 Zeilen; 203 Werkzeug-/Testdateien mit 36010 Zeilen; 0 Legacy-Ausnahmen
+- Bestand: Event-Typen: 24; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 23; Anbieter: 12; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
@@ -164,7 +164,7 @@ npm run dev:ui -- --port 3000   # Vite auf http://127.0.0.1:3000, proxyt /api an
 
 Ohne `--port 3000` startet Vite auf seinem Standardport 5173; der Daemon bleibt unter 7717. Browser-POSTs über den Vite-Proxy tragen die Vite-Origin; damit die D10-Guards sie durchlassen, startet der Daemon mit passender Allowlist, zum Beispiel `FACTORY_ALLOWED_ORIGINS=http://127.0.0.1:5173,http://localhost:5173 npm start` (bei `--port 3000` entsprechend mit `:3000`).
 
-Die API schützt alles außer `/api/health` mit `FACTORY_AUTH_TOKEN` (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht). Davor prüfen D10-Guards `Host`, `Origin` und `Content-Type`; für exponierte Hosts und Origins müssen `FACTORY_ALLOWED_HOSTS` und `FACTORY_ALLOWED_ORIGINS` die erlaubten Werte ausdrücklich nennen, ungültige Einträge verweigern den Start. Provider-Keys gehören in `.env` (einfach `cp factory/keys.example .env`), `.factory/.env`, `.factory/keys.env`, `factory/keys.env` oder `<FACTORY_HOME>/keys.env` — nie in Git; `factory/keys.example` selbst wird nie gelesen und bleibt leer. Die Vorlage hat ein Key-Feld je Anbieter, Endpunkt-Overrides (`<ID>_BASE_URL`) und optionale Websuche-Felder. Alle Test- und Gate-Kommandos stehen im [Testgate](docs/TESTGATE.md).
+Die API schützt alles außer `/api/health` mit `FACTORY_AUTH_TOKEN` (Bearer oder `x-factory-token`; exponierter Host ohne Token startet nicht). Davor prüfen D10-Guards `Host`, `Origin` und `Content-Type`; für exponierte Hosts und Origins müssen `FACTORY_ALLOWED_HOSTS` und `FACTORY_ALLOWED_ORIGINS` die erlaubten Werte ausdrücklich nennen, ungültige Einträge verweigern den Start. Provider-Keys gehören in die eine `.env` im Projektroot (einfach `cp factory/keys.example .env`) — nie in Git; Umgebungsvariablen sind nur der Rückfall für Namen, die dort fehlen, `factory/keys.example` selbst wird nie gelesen und bleibt leer. Die Vorlage hat ein Key-Feld je Anbieter, Endpunkt-Overrides (`<ID>_BASE_URL`) und optionale Websuche-Felder. Alle Test- und Gate-Kommandos stehen im [Testgate](docs/TESTGATE.md).
 
 <p align="center"><img src="docs/banners/05-start.webp" alt="Kapitel 05: Start und Käfig — Vannon sitzt mit Kopfhörern neben der geöffneten Serverluke, warmes Amberlicht, Kabel, Pflanzen und ein schlafender Kater" width="100%"></p>
 
@@ -176,7 +176,7 @@ FACTORY macht Abläufe nachvollziehbar und erzwingt definierte Übergänge. Sie 
 - **Keine inhaltliche Wahrheit:** ein valider Contract bestätigt Struktur, nicht die Wahrheit jeder Aussage.
 - **Keine Provider-Garantie:** Keys, Quoten und Modellverfügbarkeit ändern sich außerhalb der Runtime; ein Live-Provider-Lauf mit echten Keys steht aus.
 - **Keine Crash-Atomizität:** lokales Apply rollt gewöhnliche Fehler zurück, nicht jeden Dateisystemzustand; Job und Event sind nicht atomar, und ein Absturz kann einen Job in `running` zurücklassen.
-- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Checkpoints/Cancel/Resume (den Herzschlag `job.tick` gibt es), Crash-Recovery, RPM/TPM/Health-Budgets, Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen. Das Kampf-HUD zeigt Gegnerwellen aus echten Fehlerereignissen (`tests/ui/battle.test.mjs`); ein ausgearbeitetes Battle-System mit eigenen Regeln bleibt Backlog. Die GitHub-Anbindung liest den Repo-Zustand und fährt eine Branch-Pipeline, die auf Knopfdruck offene Änderungen committet und den Branch pusht (jeden Branch, ohne `main`-Schutz); der Merge ins Ziel bleibt beim Menschen, ein Release-Service fehlt. Beschlossen ist, nur den eigenen Factory-Branch zu pushen, Merges nur mit Freigabe-Quorum über eine Warteschlange und persistente Locks zuzulassen und Releases nur nach bestätigtem Merge automatisch zu erstellen; die Festlegung steht in `docs/GITHUB-PIPELINE.md`. Umgesetzt ist davon S0 mit D10-Guards (Host, Origin, Content-Type) und Aufruferrollen (`operator`, `local-owner`, `approver-token` nur auf der Approval-Route); der Rest der Pipeline steht aus. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
+- **Noch nicht gebaut:** Delegations-Job-Baum, Leases/Checkpoints/Cancel/Resume (den Herzschlag `job.tick` gibt es), Crash-Recovery, Modell-Health und Gesamtbudget (RPM-/TPM-Fenster je Key gibt es), Grant-Persistenz, MCP, Release-Service, Gacha/Fusion/Beziehungen. Das Kampf-HUD zeigt Gegnerwellen aus echten Fehlerereignissen (`tests/ui/battle.test.mjs`); ein ausgearbeitetes Battle-System mit eigenen Regeln bleibt Backlog. Die GitHub-Anbindung liest den Repo-Zustand und fährt eine Branch-Pipeline, die auf Knopfdruck offene Änderungen committet und den Branch pusht (jeden Branch, ohne `main`-Schutz); der Merge ins Ziel bleibt beim Menschen, ein Release-Service fehlt. Beschlossen ist, nur den eigenen Factory-Branch zu pushen, Merges nur mit Freigabe-Quorum über eine Warteschlange und persistente Locks zuzulassen und Releases nur nach bestätigtem Merge automatisch zu erstellen; die Festlegung steht in `docs/GITHUB-PIPELINE.md`. Umgesetzt ist davon S0 mit D10-Guards (Host, Origin, Content-Type) und Aufruferrollen (`operator`, `local-owner`, `approver-token` nur auf der Approval-Route); der Rest der Pipeline steht aus. Evolution-Ansicht und Hub (Gildenbrett) sind gebaut; diese Punkte hier sind Backlog, keine Behauptungen.
 - **`push` ist kein Push:** Die Stufe `push` nutzt die Rolle `publish` mit Prompt; Git- und Netzbefehle sind dort ausdrücklich verboten.
 
 Die vollständige Liste mit Belegen und Status steht in den [Entscheidungen](docs/ENTSCHIEDUNGEN.md), der [Inventur](docs/auswertungen/2026-12-20-inventur.md) und den [Auswertungen](docs/auswertungen/README.md). Getroffene Entscheidungen und bewusste Lücken sind gebündelt in [ENTSCHIEDUNGEN.md](docs/ENTSCHIEDUNGEN.md).

@@ -27,8 +27,8 @@ npm start            # node factory/api/main.mjs, Adresse aus factory/config.jso
 `maxSteps`, `autonomy: 2` und Budgets. Geloggt wird nur die Adresse, nie ein
 Schluessel. Laufzeitdaten liegen in `.factory/` (oder `FACTORY_HOME`),
 verwaltete Workspaces unter `.factory/workspaces/<id>`, Apply-Ziele unter
-`<FACTORY_HOME>/targets/` (ohne `FACTORY_HOME`: `.factory/targets/`),
-optionale Keys unter `<FACTORY_HOME>/keys.env`.
+`<FACTORY_HOME>/targets/` (ohne `FACTORY_HOME`: `.factory/targets/`).
+Keys liegen nicht im Zuhause, sondern in der einen `.env` im Projektroot.
 
 Browser- und E2E-Tests werden manuell in eigenen Umgebungsmoeglichkeiten ausgefuehrt; dafuer gibt es keine vordefinierten Skripte, und der Scope richtet sich auf die aktuelle Arbeit.
 
@@ -117,12 +117,11 @@ Owner-/Mandantentrennung; Request-Guards (Origin/Host/Content-Type) stehen noch 
 
 ## Keys und Anbieter
 
-- Eine Lookup-Logik (`factory/core/keys.mjs`): `FACTORY_KEYS_FILE` →
-  `<FACTORY_HOME>/keys.env` → `<FACTORY_HOME>/.env` (ohne `FACTORY_HOME` also
-  `.factory/keys.env` und `.factory/.env`; bei gesetztem `FACTORY_HOME` wird
-  `<root>/.factory/*` nicht gelesen) → `factory/keys.env` → `factory/.env` →
-  Root-`.env` → Default `factory/keys.env`. Prozess-Umgebungsvariablen schlagen die Datei, jede
-  Abfrage liest frisch.
+- Eine Lookup-Logik (`factory/core/keys.mjs`): genau eine Datei, `.env` im
+  Projektroot; `FACTORY_KEYS_FILE` zeigt auf eine andere. Die Datei gewinnt,
+  Prozess-Umgebungsvariablen tragen nur Namen, die dort fehlen; jede Abfrage
+  liest frisch, Rotation wirkt ohne Neustart. Alte Fundorte
+  (`.factory/keys.env`, `factory/keys.env`, `factory/.env`) werden nicht gelesen.
 - Format: Kommentare (#), Leerzeilen, schlichte `NAME=wert`-Zeilen, `export
   NAME=wert`, Quotes, Komma-Listen, BOM/CRLF, Zeilenfortsetzung mit `\` und
   Inline-Kommentare (nur mit Leerzeichen vor #) werden gelesen; explizite

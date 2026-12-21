@@ -150,7 +150,7 @@ export function EvolutionView({ api, workspaceId }) {
                     onChange={(event) => chooseProvider(event.target.value)} disabled={saving}>
                     {providers.map((provider) => (
                       <option key={provider.id} value={provider.id}>
-                        {provider.name} ({provider.id}){provider.available ? '' : ' · kein Key'}
+                        {provider.name} ({provider.id}){provider.keyCount > 0 ? ` · ${provider.keyCount} ${provider.keyCount === 1 ? 'Key' : 'Keys'}` : ''}{provider.available ? '' : ' · kein Key'}
                       </option>
                     ))}
                   </select>

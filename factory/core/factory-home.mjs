@@ -1,5 +1,6 @@
 // Ein lokales Zuhause fuer alle Laufzeitdaten: `.factory/` liegt neben dem
-// Code und haelt Registry, Stores, Arbeitsbaeume, Ziele und optionale Keys.
+// Code und haelt Registry, Stores, Arbeitsbaeume und Ziele. Keys liegen bewusst
+// nicht hier, sondern in der einen .env im Projektroot (factory/core/keys.mjs).
 // Der Pfad ist per FACTORY_HOME ueberschreibbar; Code und Daten bleiben getrennt.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -25,7 +26,6 @@ export function resolveFactoryHome({ root = process.cwd(), env = process.env } =
     defaultWorkspaceDir: path.join(home, 'workspaces', 'default'),
     targetsDir: path.join(home, 'targets'),
     defaultTargetDir: path.join(home, 'targets', 'default'),
-    keysFile: path.join(home, 'keys.env'),
   }
 }
 

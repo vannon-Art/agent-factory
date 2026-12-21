@@ -1,19 +1,18 @@
-// Eine Keys-Datei fuer alle Anbieter. Kein Sonderweg je Provider, kein Cache:
-// jede Abfrage liest frisch, damit eine rotierte Datei ohne Neustart wirkt.
+// Eine Keys-Datei fuer alle Anbieter: `.env` im Projektroot, von Hand fuellbar.
+// Kein Cache, jede Abfrage liest frisch, damit eine rotierte Datei ohne Neustart
+// wirkt. Prozess-Umgebungsvariablen sind nur der Rueckfall, wenn ein Name in der
+// Datei fehlt; FACTORY_KEYS_FILE zeigt auf eine andere Datei (Tests, Sonderfall).
 // Nach aussen gehen nur Metadaten (Name, Quelle, Anzahl), niemals Werte.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { resolveFactoryHome } from './factory-home.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-export const DEFAULT_KEYS_FILE = 'factory/keys.env'
-// Weitere uebliche Fundorte: <FACTORY_HOME>/keys.env und <FACTORY_HOME>/.env
-// (ohne Override .factory/keys.env und .factory/.env), factory/keys.env,
-// factory/.env und .env im Projektroot.
-export const FACTORY_ENV_FILE = 'factory/.env'
-export const ROOT_ENV_FILE = '.env'
+// Der eine fuellbare Ort; die Vorlage ist .env.example im selben Verzeichnis.
+export const DEFAULT_KEYS_FILE = '.env'
 export const KEYS_FILE_ENV = 'FACTORY_KEYS_FILE'
+// Die Datei gewinnt, die Umgebung traegt nur fehlende Namen.
+export const KEY_PRECEDENCE = 'file-then-env'
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
 const ENV_KEY_LIKE = /(^|_)(API_KEY|API_KEYS|TOKEN|KEYS?)$/
 
@@ -33,20 +32,13 @@ export function resolveKeyName(name) {
   return name
 }
 
+// Eine Datei, ein Ort: <root>/.env. Alte Fundorte (.factory/keys.env,
+// factory/keys.env, factory/.env) werden bewusst nicht mehr gelesen, damit
+// niemand in eine Datei schreibt, die die Laufzeit still ignoriert.
 export function keysFilePath({ env = process.env, root = ROOT } = {}) {
   const configured = String(env[KEYS_FILE_ENV] ?? '').trim()
   if (configured) return path.isAbsolute(configured) ? path.normalize(configured) : path.resolve(root, configured)
-  const layout = resolveFactoryHome({ root, env })
-  if (fs.existsSync(layout.keysFile)) return layout.keysFile
-  const homeEnv = path.join(layout.home, '.env')
-  if (fs.existsSync(homeEnv)) return homeEnv
-  const primary = path.join(root, DEFAULT_KEYS_FILE)
-  if (fs.existsSync(primary)) return primary
-  const factoryEnv = path.join(root, FACTORY_ENV_FILE)
-  if (fs.existsSync(factoryEnv)) return factoryEnv
-  const rootEnv = path.join(root, ROOT_ENV_FILE)
-  if (fs.existsSync(rootEnv)) return rootEnv
-  return primary
+  return path.join(path.resolve(root), DEFAULT_KEYS_FILE)
 }
 
 // Unquoted Werte duerfen eine Komma-Liste sein (NVIDIA_API_KEYS=nv1,nv2).
@@ -180,14 +172,15 @@ function resolvePath({ file, env, root }) {
   return path.isAbsolute(file) ? path.normalize(file) : path.resolve(root, file)
 }
 
-// Prozess-Env schlaegt die Datei: ist der Name dort gesetzt, gilt nur der
-// Prozesswert. Sonst zaehlen alle Werte aus der Datei in Reihenfolge.
+// Die Datei gewinnt: hat der Name dort Werte, gelten genau diese in Reihenfolge
+// (wiederholte Zeilen sammeln sich). Erst wenn der Name fehlt, zaehlt die
+// Prozess-Umgebungsvariable als Rueckfall, damit ein Start ohne Datei laeuft.
 export function getKeyValues(name, { env = process.env, root = ROOT, file } = {}) {
   const key = resolveKeyName(name)
-  const fromEnv = splitList(env[key])
-  if (fromEnv.length > 0) return fromEnv
   const entries = readKeysFile(resolvePath({ file, env, root }))
-  return Object.prototype.hasOwnProperty.call(entries, key) ? entries[key].slice() : []
+  const fromFile = Object.prototype.hasOwnProperty.call(entries, key) ? entries[key].slice() : []
+  if (fromFile.length > 0) return fromFile
+  return splitList(env[key])
 }
 
 function collectNames(entries, env, requested) {
@@ -207,7 +200,7 @@ export function keyMeta({ env = process.env, root = ROOT, file, names } = {}) {
   const list = collectNames(entries, env, names).map((name) => {
     const fileCount = Object.prototype.hasOwnProperty.call(entries, name) ? entries[name].length : 0
     const envCount = splitList(env[name]).length
-    return { name, count: envCount > 0 ? envCount : fileCount, sources: { env: envCount, file: fileCount } }
+    return { name, count: fileCount > 0 ? fileCount : envCount, sources: { env: envCount, file: fileCount } }
   })
-  return { file: resolved, exists: fs.existsSync(resolved), names: list }
+  return { file: resolved, exists: fs.existsSync(resolved), precedence: KEY_PRECEDENCE, names: list }
 }

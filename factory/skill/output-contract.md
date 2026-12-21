@@ -53,8 +53,8 @@ Leerzeichen und Zeilenumbrueche in Textwerten kosten nur Kontext.
   Finding ein nicht-leeres `problem` hat.
 - Fuer `orchestrator` ist `plan` optional: wenn vorhanden, braucht es `steps`, `tests` und `chain`; ein flaches Array ist ungueltig.
   - `steps`: Liste aus `{ id, title, purpose, expected_result, acceptance, depends_on }` mit aufloesbaren Abhaengigkeiten ohne Zyklus.
-  - `tests`: nicht-leere Liste pruefbarer Testfaelle als Text oder `{ name, description, expect }`.
-  - `plan.chain`: Planungskette aus mindestens zwei verschiedenen Perspektiven, je `{ role, perspective, contribution }`. Der Ergebnisvertrag ist der letzte Schritt der Planung; bei neuen Projekten, kreativen Auftraegen oder Fokus-Bias laufen die Perspektiven vorher als eigene Jobs. Beispiel:
+  - `plan.tests`: nicht-leere Liste pruefbarer Testfaelle als Text oder `{ name, description, expect }`.
+  - `plan.chain`: Planungskette aus mindestens zwei verschiedenen Perspektiven, je `{ role, perspective, contribution }`. Der Ergebnisvertrag ist der letzte Schritt der Planung; bei neuen Projekten, kreativen Auftraegen oder Fokus-Bias laufen die Perspektiven vorher als eigene Jobs. Ohne ausgeloeste Kette fuellt der Orchestrator `plan.chain` aus eigener Sicht mit verschiedenen Perspektiven. Beispiel:
     ```json
     "plan": {"steps": [{"id": "konzept", "title": "Konzept", "purpose": "Rahmen klaeren", "expected_result": "Konzeptdatei", "acceptance": "Review bestanden", "depends_on": []}], "tests": ["Konzept nennt Kernmechanik und Progression"], "chain": [{"role": "thinker", "perspective": "Struktur", "contribution": "Kernschleife und Progression in Etappen"}, {"role": "art-director", "perspective": "Wirkung", "contribution": "klare Rueckmeldung bei jedem Fortschritt"}]}
     ```

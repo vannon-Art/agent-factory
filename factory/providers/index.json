@@ -24,6 +24,8 @@
     ],
     "contextWindow": 131072,
     "rpmLimit": 40,
+    "tpmLimit": null,
+    "inflightLimit": null,
     "keyEnv": [
       "NVIDIA_API_KEY",
       "NVIDIA_API_KEYS",
@@ -91,6 +93,8 @@
     ],
     "contextWindow": 524288,
     "rpmLimit": 20,
+    "tpmLimit": null,
+    "inflightLimit": null,
     "keyEnv": [
       "AGNES_API_KEY",
       "AGNES_API_KEY_2"
@@ -144,6 +148,8 @@
     ],
     "contextWindow": 1000000,
     "rpmLimit": 20,
+    "tpmLimit": null,
+    "inflightLimit": null,
     "keyEnv": [
       "OPENROUTER_API_KEY",
       "OPENROUTER_API_KEY_2"
@@ -200,6 +206,8 @@
     ],
     "contextWindow": 131072,
     "rpmLimit": 30,
+    "tpmLimit": 8000,
+    "inflightLimit": null,
     "keyEnv": [
       "GROQ_API_KEY"
     ],
@@ -252,6 +260,8 @@
     ],
     "contextWindow": 1048576,
     "rpmLimit": 20,
+    "tpmLimit": null,
+    "inflightLimit": null,
     "keyEnv": [
       "GEMINI_API_KEY",
       "GOOGLE_API_KEY"
@@ -289,6 +299,394 @@
     }
   },
   {
+    "id": "packet",
+    "name": "Packet Token Factory",
+    "baseUrl": "https://api.packet.ai/v1",
+    "defaultModel": "deepseek-ai-deepseek-v4-1-flash-1214",
+    "models": [
+      {
+        "id": "deepseek-ai-deepseek-v4-1-flash-1214",
+        "contextWindow": 131072
+      }
+    ],
+    "contextWindow": 131072,
+    "rpmLimit": null,
+    "tpmLimit": null,
+    "inflightLimit": null,
+    "keyEnv": [
+      "PACKET_API_KEY",
+      "TOKEN_FACTORY_API_KEY",
+      "PACKET_TOKEN_FACTORY_KEY"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 8192,
+    "free": false,
+    "allowAnyModel": true,
+    "docs": "https://dash.packet.ai/docs/token-factory-api",
+    "keyUrl": "https://dash.packet.ai",
+    "notes": "Token-Factory-Key beginnt mit hai_tf_; ein pk_live_-Key wird abgelehnt. Text-only, eine Antwort je Anfrage. Gratis bis 15.12.2026, seither Guthaben je Token; Modellliste ueber GET /models.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-21T00:00:00.000Z",
+      "expiresAt": "2027-01-20T00:00:00.000Z",
+      "source": "factory/providers/index.json",
+      "trust": "declared",
+      "maxOutputTokens": 8192,
+      "outputReservation": 8192,
+      "tokenizer": "bytes",
+      "tokenCountMethod": "bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": null,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": null,
+      "tpmLimit": null,
+      "inflightLimit": null,
+      "freeTier": {
+        "requestsPerDay": null,
+        "tokensPerDay": null,
+        "note": "Guthaben je Token; kein Freikontingent seit 16.12.2026."
+      }
+    }
+  },
+  {
+    "id": "zai",
+    "name": "Z.ai (Zhipu GLM)",
+    "baseUrl": "https://api.z.ai/api/paas/v4",
+    "defaultModel": "glm-4.7-flash",
+    "models": [
+      {
+        "id": "glm-4.7-flash",
+        "contextWindow": 203000
+      },
+      {
+        "id": "glm-4.5-flash",
+        "contextWindow": 203000
+      },
+      {
+        "id": "glm-4.6v-flash",
+        "contextWindow": 125000
+      },
+      {
+        "id": "glm-4.7",
+        "contextWindow": 203000
+      }
+    ],
+    "contextWindow": 203000,
+    "rpmLimit": null,
+    "tpmLimit": null,
+    "inflightLimit": null,
+    "keyEnv": [
+      "ZAI_API_KEY",
+      "ZAI_GLM_API_KEY",
+      "ZHIPU_API_KEY"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 8192,
+    "free": true,
+    "docs": "https://docs.z.ai/guides/overview/pricing",
+    "keyUrl": "https://z.ai/manage-apikey/apikey-list",
+    "notes": "Free-Flash-Modelle (glm-4.7-flash, glm-4.5-flash, glm-4.6v-flash) kostenlos ohne Karte; kein RPM/RPD veroeffentlicht, Last wird per 429 gedrosselt. Paid-Varianten laufen ueber dasselbe Guthaben.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-21T00:00:00.000Z",
+      "expiresAt": "2027-01-20T00:00:00.000Z",
+      "source": "factory/providers/index.json",
+      "trust": "declared",
+      "maxOutputTokens": 8192,
+      "outputReservation": 8192,
+      "tokenizer": "bytes",
+      "tokenCountMethod": "bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": true,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": null,
+      "tpmLimit": null,
+      "inflightLimit": null,
+      "freeTier": {
+        "requestsPerDay": null,
+        "tokensPerDay": null,
+        "note": "Flash-Modelle unbefristet kostenlos; Drosselung ueber dynamische Nebenlaeufigkeit (429)."
+      }
+    }
+  },
+  {
+    "id": "inpherio",
+    "name": "Inpherio",
+    "baseUrl": "https://inpherio.co.uk/v1",
+    "defaultModel": "qwen3.5:2b",
+    "models": [
+      {
+        "id": "qwen3.5:2b",
+        "contextWindow": 32768
+      },
+      {
+        "id": "qwen3.5:0.8b",
+        "contextWindow": 32768
+      },
+      {
+        "id": "qwen3.6-colibri",
+        "contextWindow": 32768
+      },
+      {
+        "id": "granite3.3:2b",
+        "contextWindow": 32768
+      },
+      {
+        "id": "gemma4:e4b",
+        "contextWindow": 32768
+      }
+    ],
+    "contextWindow": 32768,
+    "rpmLimit": null,
+    "tpmLimit": null,
+    "inflightLimit": 1,
+    "keyEnv": [
+      "INPHERIO_API_KEY"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 4096,
+    "free": true,
+    "allowAnyModel": true,
+    "docs": "https://inpherio.co.uk/free-models",
+    "keyUrl": "https://inpherio.co.uk",
+    "notes": "Kostenmodelle nur mit verifizierter E-Mail und 2FA. Je Modell ein eigenes Stundenlimit (bis ~20 Aufrufe), dazu 25 kostenlose Aufrufe und 20.000 Tokens je Tag, ein Aufruf gleichzeitig, Prompt bis ~4.000 Tokens. Header X-Inpherio-Free-Tier sagt free oder paid.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-21T00:00:00.000Z",
+      "expiresAt": "2027-01-20T00:00:00.000Z",
+      "source": "factory/providers/index.json",
+      "trust": "declared",
+      "maxOutputTokens": 4096,
+      "outputReservation": 4096,
+      "tokenizer": "bytes",
+      "tokenCountMethod": "bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": null,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": null,
+      "tpmLimit": null,
+      "inflightLimit": 1,
+      "freeTier": {
+        "requestsPerDay": 25,
+        "tokensPerDay": 20000,
+        "note": "Konto ohne Guthaben: 25 Aufrufe und 20.000 Tokens je Tag, ein Aufruf gleichzeitig; mit Guthaben dreifach. Konto laut Nutzer bis 100.000 Tokens je Tag."
+      }
+    }
+  },
+  {
+    "id": "hanzo",
+    "name": "Hanzo AI",
+    "baseUrl": "https://api.hanzo.ai/v1",
+    "defaultModel": "enso-auto",
+    "models": [
+      {
+        "id": "enso-auto",
+        "contextWindow": 131072
+      },
+      {
+        "id": "enso-flash",
+        "contextWindow": 131072
+      },
+      {
+        "id": "enso-pro",
+        "contextWindow": 131072
+      },
+      {
+        "id": "enso-max",
+        "contextWindow": 262144
+      },
+      {
+        "id": "enso-ultra",
+        "contextWindow": 262144
+      },
+      {
+        "id": "zen6",
+        "contextWindow": 1048576
+      },
+      {
+        "id": "zen6-coder",
+        "contextWindow": 1048576
+      },
+      {
+        "id": "zen-vl",
+        "contextWindow": 131072
+      },
+      {
+        "id": "zen-embedding",
+        "contextWindow": 8192
+      }
+    ],
+    "contextWindow": 131072,
+    "rpmLimit": 60,
+    "tpmLimit": 100000,
+    "inflightLimit": null,
+    "keyEnv": [
+      "HANZO_API_KEY",
+      "HANZO_AI_API_KEY"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 8192,
+    "free": true,
+    "allowAnyModel": true,
+    "docs": "https://docs.hanzo.ai/docs/guides/chat/",
+    "keyUrl": "https://console.hanzo.ai",
+    "notes": "Ein Key (sk-) fuer alle Modelle; enso-auto routet selbst und eskaliert nur bei Bedarf. Startguthaben 5 USD fuer 30 Tage, ab 1 USD Restguthaben nutzbar; Free-Tarif 60 RPM und 100K TPM. X-Max-Cost und X-Max-Latency-Ms begrenzen Kosten und Latenz je Anfrage.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-21T00:00:00.000Z",
+      "expiresAt": "2027-01-20T00:00:00.000Z",
+      "source": "factory/providers/index.json",
+      "trust": "declared",
+      "maxOutputTokens": 8192,
+      "outputReservation": 8192,
+      "tokenizer": "bytes",
+      "tokenCountMethod": "bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": true,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": 60,
+      "tpmLimit": 100000,
+      "inflightLimit": null,
+      "freeTier": {
+        "requestsPerDay": null,
+        "tokensPerDay": null,
+        "note": "5 USD Startguthaben (30 Tage); Free-Tarif 60 RPM und 100K TPM."
+      }
+    }
+  },
+  {
+    "id": "uncensored",
+    "name": "UncensoredLabs",
+    "baseUrl": "https://uncensoredlabs.dev/v1",
+    "defaultModel": "qwen4-35b-a3b-abliterated",
+    "models": [
+      {
+        "id": "qwen4-35b-a3b-abliterated",
+        "contextWindow": 262144
+      },
+      {
+        "id": "deepseek-v4.1-flash-1214-abliterated",
+        "contextWindow": 262144
+      },
+      {
+        "id": "glm-5.3-flash-abliterated",
+        "contextWindow": 262144
+      },
+      {
+        "id": "glm-5.3-abliterated",
+        "contextWindow": 262144
+      },
+      {
+        "id": "kimi-k3.1-pro-abliterated",
+        "contextWindow": 262144
+      }
+    ],
+    "contextWindow": 262144,
+    "rpmLimit": 10,
+    "tpmLimit": null,
+    "inflightLimit": 2,
+    "keyEnv": [
+      "UNCENSERD_API_KEY",
+      "UNCENSOREDLABS_API_KEY",
+      "UNCENSORED_API_KEY"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 32768,
+    "free": true,
+    "docs": "https://uncensoredlabs.dev/models/qwen4-35b-a3b-abliterated",
+    "keyUrl": "https://uncensoredlabs.dev",
+    "notes": "Abliterierte Modelle. Free-Tier fuer E-Mail-verifizierte Konten ohne Tagesdeckel: 10 RPM, 2 gleichzeitig, 256K Kontext, 32K Antwort. Guthaben schaltet 1M Kontext und hoehere RPM frei. Basis-URL nicht in jeder Doku bestaetigt; bei 404 per UNCENSORED_BASE_URL ueberschreiben.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-21T00:00:00.000Z",
+      "expiresAt": "2027-01-20T00:00:00.000Z",
+      "source": "factory/providers/index.json",
+      "trust": "declared",
+      "maxOutputTokens": 32768,
+      "outputReservation": 32768,
+      "tokenizer": "bytes",
+      "tokenCountMethod": "bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": null,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": 10,
+      "tpmLimit": null,
+      "inflightLimit": 2,
+      "freeTier": {
+        "requestsPerDay": null,
+        "tokensPerDay": null,
+        "note": "Kein Tagesdeckel; 10 RPM und zwei gleichzeitige Anfragen im Free-Tier."
+      }
+    }
+  },
+  {
+    "id": "zerolimit",
+    "name": "ZeroLimitAI",
+    "baseUrl": "https://www.zerolimitai.com/api/v1",
+    "defaultModel": "auto",
+    "models": [
+      {
+        "id": "auto",
+        "contextWindow": 16384
+      }
+    ],
+    "contextWindow": 16384,
+    "rpmLimit": 60,
+    "tpmLimit": null,
+    "inflightLimit": null,
+    "keyEnv": [
+      "ZEROLIMIT_API_KEY",
+      "ZEROLIMIT_API_KEY_2"
+    ],
+    "auth": "bearer",
+    "supportsTools": true,
+    "maxTokens": 8192,
+    "free": true,
+    "allowAnyModel": true,
+    "docs": "https://www.zerolimitai.com/docs/api",
+    "keyUrl": "https://www.zerolimitai.com/developer",
+    "notes": "model auto laesst den Router den besten freien Anbieter waehlen, mit Failover; das Antwortfeld model nennt den echten Anbieter. Gratis-Key: 7 Tage mit 25 Aufrufen je Tag, danach 402 upgrade_required. Keine Embeddings, keine Bilder; Eingabe im Free-Tarif bis ~16.000 Tokens. Immer den www-Host nutzen.",
+    "capabilities": {
+      "profileVersion": 1,
+      "updatedAt": "2026-12-21T00:00:00.000Z",
+      "expiresAt": "2027-01-20T00:00:00.000Z",
+      "source": "factory/providers/index.json",
+      "trust": "declared",
+      "maxOutputTokens": 8192,
+      "outputReservation": 8192,
+      "tokenizer": "bytes",
+      "tokenCountMethod": "bytes/3",
+      "bytesPerToken": 3,
+      "supportsThinking": null,
+      "embeddingDimensions": null,
+      "supportsRerank": null,
+      "maxBatchSize": null,
+      "rpmLimit": 60,
+      "tpmLimit": null,
+      "inflightLimit": null,
+      "freeTier": {
+        "requestsPerDay": 25,
+        "tokensPerDay": null,
+        "note": "7-Tage-Key mit 25 Aufrufen je Tag; danach Plan noetig (402 upgrade_required)."
+      }
+    }
+  },
+  {
     "id": "ollama",
     "name": "Ollama (lokal)",
     "baseUrl": "http://127.0.0.1:11434/v1",
@@ -301,6 +699,8 @@
     ],
     "contextWindow": 4096,
     "rpmLimit": 120,
+    "tpmLimit": null,
+    "inflightLimit": null,
     "keyEnv": [],
     "auth": "none",
     "supportsTools": true,

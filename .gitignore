@@ -13,7 +13,7 @@ artifacts/
 # Lokales Zuhause: Registry, Stores, Workspaces, Ziele und optionale Keys.
 .factory/
 
-# Geheimnisse: nie in den Index (eine Keys-Datei: .factory/keys.env, factory/keys.env oder .env im Root).
+# Geheimnisse: nie in den Index (eine Keys-Datei: .env im Projektroot; Vorlage factory/keys.example).
 .env
 .env.*
 !.env.example
@@ -30,3 +30,6 @@ factory/ui-dist/
 # Laufzeitdaten der Runtime: Agenten-Workspaces und getrennte Anwendungsziele.
 factory/workspaces/
 factory/targets/
+
+# IDE-Zwischenstand (Visual Studio), kein Projektinhalt.
+.vs/

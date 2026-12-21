@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test, eq, ok, notOk, includes, rejects } from '../helpers/harness.mjs'
-import { createKeyPool } from '../../factory/runtime/key-pool.mjs'
+import { createKeyRouter } from '../../factory/routing/router.mjs'
 import { createRuntime } from '../../factory/runtime/service.mjs'
 import { createStore } from '../../factory/runtime/store.mjs'
 import { createWorkspace } from '../../factory/runtime/workspace.mjs'
@@ -92,7 +92,7 @@ function makeRuntime({ keys = KEYS, workers = 3, llm } = {}) {
 }
 
 test('runtime.keypool.distinct_keys_for_parallel_leases', async () => {
-  const pool = createKeyPool()
+  const pool = createKeyRouter()
   const a = await pool.acquire({ providerId: 'par', keys: KEYS })
   const b = await pool.acquire({ providerId: 'par', keys: KEYS })
   ok(a.apiKey !== b.apiKey, 'zwei parallele Leases duerfen nicht denselben Key tragen')
@@ -104,7 +104,7 @@ test('runtime.keypool.distinct_keys_for_parallel_leases', async () => {
   eq(c.apiKey, KEYS[2].apiKey, 'Round-Robin nimmt den naechsten freien Slot')
   b.release(); c.release()
   eq(pool.stats('par').busy, 0)
-  const pair = createKeyPool()
+  const pair = createKeyRouter()
   const first = await pair.acquire({ providerId: 'par', keys: KEYS.slice(0, 2) })
   eq(first.apiKey, KEYS[0].apiKey)
   first.release()
@@ -115,7 +115,7 @@ test('runtime.keypool.distinct_keys_for_parallel_leases', async () => {
 })
 
 test('runtime.keypool.waits_until_release', async () => {
-  const pool = createKeyPool()
+  const pool = createKeyRouter()
   const a = await pool.acquire({ providerId: 'par', keys: KEYS.slice(0, 2) })
   const b = await pool.acquire({ providerId: 'par', keys: KEYS.slice(0, 2) })
   let third = null
@@ -132,7 +132,7 @@ test('runtime.keypool.waits_until_release', async () => {
 })
 
 test('runtime.keypool.exclude_and_keyless', async () => {
-  const pool = createKeyPool()
+  const pool = createKeyRouter()
   const a = await pool.acquire({ providerId: 'par', keys: KEYS.slice(0, 2) })
   const b = await pool.acquire({ providerId: 'par', keys: KEYS.slice(0, 2), exclude: [a.apiKey] })
   eq(b.apiKey, KEYS[1].apiKey)
@@ -219,7 +219,7 @@ test('runtime.keypool.routine_leases_and_releases', async () => {
   const store = createStore({ file: ':memory:' })
   const eventLog = createEventLog({ now: () => 9000 })
   const skillEngine = createSkillEngine({ libraryDir, rolesDir })
-  const pool = createKeyPool()
+  const pool = createKeyRouter()
   const calls = []
   let active = 0
   let maxActive = 0

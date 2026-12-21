@@ -364,7 +364,7 @@ test('runtime.orchestrator.thread_delegates_children_in_order', async () => {
     includes(jobs[0].goal, '[planungskette]')
     includes(jobs[0].goal, 'Struktur der Idee steht.')
     includes(jobs[1].goal, 'Starte den Umbau.')
-    includes(h.llm.calls[3].messages.at(-1).content, 'Die kreative Planungskette ist abgeschlossen')
+    includes(h.llm.calls[3].messages.at(-1).content, 'Die kreative Planungskette ist beendet')
     const messages = h.store.listMessages(thread.id)
     eq(messages.map((entry) => entry.author), ['user', 'assistant', 'assistant'])
     eq(messages[1].jobId, result.job.id)

@@ -22,7 +22,7 @@ export const CHAIN_PERSPECTIVES = Object.freeze([
 
 // Kreativauftraege: bewusst enge Stichworte, damit ein Reparatur- oder
 // Routineauftrag nicht blind eine Perspektivenkette ausloest.
-export const CREATIVE_TASK_PATTERN = /\b(kreativ\w*|konzept\w*|design\w*|story\w*|weltbau\w*|charakter\w*|progression\w*|roguelike\w*|roughlite\w*|prototyp\w*|prototype\w*|brainstorm\w*|ideation|kampagne\w*|erlebnis\w*|art[- ]?direction|vision\w*|neues spiel|neues projekt|von grund auf)\b/i
+export const CREATIVE_TASK_PATTERN = /\b(kreativ\w*|konzept\w*|design\w*|story\w*|weltbau\w*|charakter\w*|progression\w*|roguelike\w*|roughlite\w*|prototyp\w*|brainstorm\w*|ideation|kampagne\w*|erlebnis\w*|art[- ]?direction|vision\w*|neues spiel|neues projekt|von grund auf)\b/i
 const PROVIDER_EXITS = new Set([90, 91])
 const clean = (value) => (typeof value === 'string' ? value.trim() : '')
 const clip = (value, max) => (value.length > max ? `${value.slice(0, max - 1)}…` : value)
@@ -69,14 +69,9 @@ export function perspectiveGoalText({ goal = '', perspective = {} } = {}) {
 export function chainDigest(job) {
   const contract = job?.result?.contract
   if (contract && ['complete', 'complete_with_warnings'].includes(clean(job?.state))) {
-    const parts = [clean(contract.summary)]
     const scope = clean(contract.scope)
-    if (scope) parts.push(`Scope: ${scope}`)
-    const findings = Array.isArray(contract.findings)
-      ? contract.findings.map((entry) => clean(entry?.problem)).filter(Boolean)
-      : []
-    if (findings.length) parts.push(`Befunde: ${findings.join('; ')}`)
-    return clip(parts.filter(Boolean).join(' | ') || 'ohne Zusammenfassung', 600)
+    const text = [clean(contract.summary), scope ? `Scope: ${scope}` : ''].filter(Boolean).join(' | ')
+    return clip(text || 'ohne Zusammenfassung', 600)
   }
   const reason = clean(contract?.blockedReason) || clean(contract?.missingInput) || clean(job?.result?.error) || clean(job?.result?.code) || 'ohne Ergebnis'
   return clip(`nicht abgeschlossen (${clean(job?.state) || 'unbekannt'}): ${reason}`, 600)
@@ -84,7 +79,7 @@ export function chainDigest(job) {
 
 export function chainBriefText(results = [], reasons = []) {
   const lines = [
-    `${PLAN_CHAIN_MARKER} Die kreative Planungskette ist abgeschlossen (${reasons.join(', ')}). Der Ergebnisvertrag ist ihr letzter Schritt.`,
+    `${PLAN_CHAIN_MARKER} Die kreative Planungskette ist beendet (${reasons.join(', ')}). Der Ergebnisvertrag ist ihr letzter Schritt.`,
     'Uebernimm die Perspektiven in plan.chain: mindestens zwei verschiedene Rollen, je {role, perspective, contribution}; erfinde keine Beitraege.',
   ]
   for (const entry of results) lines.push(`- ${entry.role} (${entry.perspective}): ${chainDigest(entry.job)}`)

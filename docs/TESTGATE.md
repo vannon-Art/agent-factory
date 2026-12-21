@@ -3,12 +3,12 @@
 <!-- testkatalog:start -->
 Automatisch erzeugt aus dem Baum (Tests, Manifeste, Code, CI). Nicht von Hand aendern.
 
-- Testdateien: 153 (fast: 133, hard: 20)
-- Faelle: 1300, Pflichtfaelle: 1271
-- Mutation: 68 Manifeste, 1043 Mutanten, 131 Scopes
-- Produktdateien: 204, erreichbar: 140, begruendet ausgenommen: 64
-- Umfang: 204 Produktdateien mit 26473 Zeilen; 200 Werkzeug-/Testdateien mit 35622 Zeilen; 0 Legacy-Ausnahmen
-- Bestand: Event-Typen: 24; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 23; Anbieter: 6; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
+- Testdateien: 156 (fast: 136, hard: 20)
+- Faelle: 1322, Pflichtfaelle: 1293
+- Mutation: 69 Manifeste, 1053 Mutanten, 133 Scopes
+- Produktdateien: 206, erreichbar: 142, begruendet ausgenommen: 64
+- Umfang: 206 Produktdateien mit 26868 Zeilen; 203 Werkzeug-/Testdateien mit 36010 Zeilen; 0 Legacy-Ausnahmen
+- Bestand: Event-Typen: 24; Leitstand-Tabs: 8; Rollen: 35; Skill-Dateien: 23; Anbieter: 12; Missionsstufen: 7; Store-Schema: v4; Fehlercodes: 31; Migrationspfade: 1035; Assets: 90 PNG, 3 WOFF2, 9 WAV
 - Grenzen: LOC-Cap: 300/400; Workspaces max: 24; Delegationen max: 8; Effort-Generationen: 1/3/5; Archiv-Tage: 30; History-Tage: 30; Prompt-Budget-Messwerte: 3; CI-Mutationsshards: 8; Node-Pin: 24.15.0
 - Details: docs/TESTKATALOG.md und docs/FEHLERINDEX.md
 <!-- testkatalog:end -->
@@ -45,7 +45,7 @@ Der Runner ist `node tests/run.mjs` (Script `test`); `npm run test:fast` fährt 
 - `tests/devtools/test-catalog.test.mjs`: Sammellauf ohne Ausführung, Tier-Filter, Importgraph/Erreichbarkeit, Validierungsfehler, Ausnahmen mit Grund/Owner, Marker/Drift, Schema-Sync, aktueller Gate-Lauf.
 - `tests/devtools/doku-zahlen.test.mjs`: handgepflegte Bestandszahlen und Wortzahlen rot, Marker ausgenommen, datierte Auswertungen ausgenommen, überholte Testbefehle rot, Kennzahlen aus den Quellen (Events, Fehlercodes, Anbieter, Rollen, Skills, Assets, Grenzen), aktueller Gate-Lauf grün.
 - `tests/devtools/gates.test.mjs`: Geheimnis-Gate, CI-Trigger/Schritte/Cache-Reihenfolge, Upload-Schutz (`include-hidden-files: true`, `if-no-files-found: error`), Fast-/Hard-Aufteilung, Isolierung roter Gates (Quick-Schritte mit `!cancelled()`, Mutation ohne `needs`, Aggregat `if: always()`), lokale Linie ohne Volllauf, Dokumentation der Testvorgabe, Pre-Push ohne Testläufe, Watcher-Regeln, Hook-Pfade, leere Legacy-Liste.
-- `tests/mutation/testline.json` sichert Testauswahl, Cache, Overlay, Fehlerindex, CI-Isolation, lokale Linie, Doku-Zahlen, Kennzahlen und Schema-Sync mit Mutanten. Jede Regel braucht Pflichtfall und Mutant; Testläufe nutzen ausschließlich Temp-Dateien/injizierte Werte und lesen nie `.env`, `factory/.env` oder `factory/keys.env`.
+- `tests/mutation/testline.json` sichert Testauswahl, Cache, Overlay, Fehlerindex, CI-Isolation, lokale Linie, Doku-Zahlen, Kennzahlen und Schema-Sync mit Mutanten. Jede Regel braucht Pflichtfall und Mutant; Testläufe nutzen ausschließlich Temp-Dateien/injizierte Werte und lesen nie die echte `.env` im Projektroot.
 
 ## 3. Mutations-Gate
 

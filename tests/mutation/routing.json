@@ -1,0 +1,95 @@
+{
+  "mutants": [
+    {
+      "id": "routing.window.prune_cutoff",
+      "file": "factory/routing/window.mjs",
+      "find": "  const cutoff = now - windowMs\n  return list.filter((stamp) => stamp > cutoff)",
+      "replace": "  const cutoff = now - windowMs * 2\n  return list.filter((stamp) => stamp > cutoff)",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.window.test_mode_disabled",
+      "file": "factory/routing/window.mjs",
+      "find": "  const testMode = !production && (env.FACTORY_TEST_MODE === '1' || env.NODE_ENV === 'test')",
+      "replace": "  const testMode = false",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.window.floor_removed",
+      "file": "factory/routing/window.mjs",
+      "find": "  return Math.max(1000, raw)",
+      "replace": "  return raw",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.window.slot_off_by_one",
+      "file": "factory/routing/window.mjs",
+      "find": "  if (rpm.length < limit) return now",
+      "replace": "  if (rpm.length <= limit) return now",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.window.inflight_ignored",
+      "file": "factory/routing/window.mjs",
+      "find": "  if ((state.inflight || 0) > 0 && rpm.length < limit) {",
+      "replace": "  if (false) {",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.window.overflow_ignored",
+      "file": "factory/routing/window.mjs",
+      "find": "  const overflow = Math.max(1, rpm.length - limit + 1)",
+      "replace": "  const overflow = 1",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.window.wait_floor_removed",
+      "file": "factory/routing/window.mjs",
+      "find": "  return Math.max(MIN_WAIT_MS, Math.min(windowMs, freeAt - now))",
+      "replace": "  return Math.min(windowMs, freeAt - now)",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.window.giveup_disabled",
+      "file": "factory/routing/window.mjs",
+      "find": "    giveUp: limit > 0 && retryAfterMs > limit,",
+      "replace": "    giveUp: false,",
+      "scope": "routing/window.test.mjs"
+    },
+    {
+      "id": "routing.router.tpm_check_ignored",
+      "file": "factory/routing/router.mjs",
+      "find": "      if (tokenTotal(slot.tokens) >= limits.tpmLimit) return false",
+      "replace": "      if (false) return false",
+      "scope": "routing/router.test.mjs"
+    },
+    {
+      "id": "routing.router.record_tokens_unvalidated",
+      "file": "factory/routing/router.mjs",
+      "find": "    if (!apiKey || !Number.isFinite(value) || value <= 0) return false",
+      "replace": "    if (!apiKey) return false",
+      "scope": "routing/router.test.mjs"
+    },
+    {
+      "id": "routing.router.tokens_window_not_pruned",
+      "file": "factory/routing/router.mjs",
+      "find": "      slot.tokens = pruneTokens(slot.tokens, at, windowMs)",
+      "replace": "      slot.tokens = slot.tokens.slice()",
+      "scope": "routing/router.test.mjs"
+    },
+    {
+      "id": "routing.router.inflight_off_by_one",
+      "file": "factory/routing/router.mjs",
+      "find": "    if ((state.busy.get(apiKey) ?? 0) >= inflightCap) return false",
+      "replace": "    if ((state.busy.get(apiKey) ?? 0) > inflightCap) return false",
+      "scope": "routing/router.test.mjs"
+    },
+    {
+      "id": "routing.window.token_free_off_by_one",
+      "file": "factory/routing/window.mjs",
+      "find": "  while (index < entries.length && total >= limit) {",
+      "replace": "  while (index < entries.length && total > limit) {",
+      "scope": "routing/window.test.mjs"
+    }
+  ]
+}

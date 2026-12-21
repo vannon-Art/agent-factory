@@ -23,7 +23,7 @@ import { decorateDelegationGoal, delegationAllowed, planDelegation } from './orc
 import { createWorkspaceGateway } from './service-workspaces.mjs'
 import { createChatService } from './chat-service.mjs'
 import { createEvolutionHub, evolutionApi } from '../evolution/service.mjs'
-import { createKeyPool } from './key-pool.mjs'
+import { createKeyRouter } from '../routing/router.mjs'
 import { isReviewRole } from './routing.mjs'
 import { missionRetryDecision, retryEventPayload } from './mission-retry.mjs'
 import { applyRepair } from './repair-plan.mjs'
@@ -73,7 +73,7 @@ export function createRuntime({
     checkScripts: normalizeScriptAllowlist(checkScripts ?? config.checkScripts),
     checkTimeoutMs: budgets.checkTimeoutMs ?? 120000, evidenceDir: resolveEvidenceDir({ root: rootDir, env, configured: evidenceDir ?? config.evidenceDir }),
   }
-  const keyPool = createKeyPool(); const control = createRunControl({ config, env, clock, base: { maxSteps: settings.maxSteps, timeoutMs: settings.timeoutMs } })
+  const keyPool = createKeyRouter({ now: clock, env }); const control = createRunControl({ config, env, clock, base: { maxSteps: settings.maxSteps, timeoutMs: settings.timeoutMs } })
   const evolutionHub = evolution ? createEvolutionHub({
     config: evolution === true ? {} : evolution, skillEngine: skills, llm: client, settings,
     providers: providerList, env, root: rootDir, getValues, now: clock, readContext, writeContext, keyPool,
@@ -267,6 +267,7 @@ export function createRuntime({
     workspace: ws,
     workspaces: multi ? router : null,
     settings,
+    keyPool,
     submitJob,
     createMission,
     submitMission,

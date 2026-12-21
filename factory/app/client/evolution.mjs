@@ -10,8 +10,7 @@ const intOrNull = (value) => (Number.isInteger(value) && value >= 0 ? value : nu
 const textList = (value) => asArray(value).map((entry) => clean(entry)).filter(Boolean)
 
 function cleanProvider(raw) {
-  if (!isRecord(raw)) return null
-  const id = clean(raw.id)
+  const id = isRecord(raw) ? clean(raw.id) : ''
   if (!id) return null
   const models = []
   for (const entry of asArray(raw.models)) {
@@ -27,17 +26,16 @@ function cleanProvider(raw) {
     available: Boolean(raw.available),
     defaultModel: defaultModel || models[0] || '',
     models,
+    keyCount: intOrNull(raw.keyCount) ?? 0,
+    rpmLimit: intOrNull(raw.rpmLimit),
   }
 }
 
 function cleanConfig(raw) {
   const source = isRecord(raw) ? raw : {}
-  const providers = asArray(source.providers).map(cleanProvider).filter(Boolean)
   return {
-    providerId: clean(source.providerId) || null,
-    model: clean(source.model) || null,
-    source: clean(source.source) || 'auto',
-    providers,
+    providerId: clean(source.providerId) || null, model: clean(source.model) || null,
+    source: clean(source.source) || 'auto', providers: asArray(source.providers).map(cleanProvider).filter(Boolean),
   }
 }
 
@@ -249,6 +247,7 @@ export function providerBadges(provider) {
   if (!isRecord(provider)) return []
   const badges = [provider.free ? 'frei' : 'kostenpflichtig']
   badges.push(provider.available ? 'verfuegbar' : 'kein Key')
+  if (provider.keyCount > 0) badges.push(`${provider.keyCount} ${provider.keyCount === 1 ? 'Key' : 'Keys'}`)
   return badges
 }
 

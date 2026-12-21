@@ -1,18 +1,18 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 153,
-    "cases": 1300,
-    "required": 1271,
-    "manifests": 68,
-    "mutants": 1043,
-    "scopes": 131,
-    "productFiles": 204,
-    "productLines": 26473,
-    "toolFiles": 200,
-    "toolLines": 35622,
+    "testFiles": 156,
+    "cases": 1322,
+    "required": 1293,
+    "manifests": 69,
+    "mutants": 1053,
+    "scopes": 133,
+    "productFiles": 206,
+    "productLines": 26868,
+    "toolFiles": 203,
+    "toolLines": 36010,
     "legacyFiles": 0,
-    "reachable": 140,
+    "reachable": 142,
     "exempt": 64
   },
   "kennzahlen": {
@@ -20,7 +20,7 @@
     "tabs": 8,
     "roles": 35,
     "skills": 23,
-    "providers": 6,
+    "providers": 12,
     "stages": 7,
     "schemaVersion": 4,
     "errorCodes": 31,
@@ -321,6 +321,22 @@
         "api.missions.non_blocking_tick",
         "api.missions.real_runtime_flow",
         "api.missions.validation_bad_goal"
+      ],
+      "meta": null
+    },
+    {
+      "file": "api/pool.test.mjs",
+      "scope": "api/pool.test.mjs",
+      "tier": "fast",
+      "required": [
+        "api.pool.method_and_unknown_path",
+        "api.pool.no_key_values_in_response",
+        "api.pool.provider_key_counts"
+      ],
+      "cases": [
+        "api.pool.method_and_unknown_path",
+        "api.pool.no_key_values_in_response",
+        "api.pool.provider_key_counts"
       ],
       "meta": null
     },
@@ -700,19 +716,19 @@
         "core.factory_home.ensure_creates_layout",
         "core.factory_home.ensure_reuses_layout",
         "core.factory_home.env_override",
-        "core.factory_home.home_dotenv_fallback",
-        "core.factory_home.keys_lookup_order",
+        "core.factory_home.keys_outside_layout",
         "core.factory_home.legacy_copy_once",
-        "core.factory_home.resolve_default"
+        "core.factory_home.resolve_default",
+        "core.factory_home.root_env_only"
       ],
       "cases": [
         "core.factory_home.ensure_creates_layout",
         "core.factory_home.ensure_reuses_layout",
         "core.factory_home.env_override",
-        "core.factory_home.home_dotenv_fallback",
-        "core.factory_home.keys_lookup_order",
+        "core.factory_home.keys_outside_layout",
         "core.factory_home.legacy_copy_once",
-        "core.factory_home.resolve_default"
+        "core.factory_home.resolve_default",
+        "core.factory_home.root_env_only"
       ],
       "meta": null
     },
@@ -750,16 +766,16 @@
         "core.keys.dump_bounds_and_meta",
         "core.keys.dump_explicit_wins",
         "core.keys.dump_freetext_prefixes",
-        "core.keys.env_wins",
         "core.keys.factory_env_assignment_format",
-        "core.keys.factory_env_lookup",
         "core.keys.factory_format_pattern",
-        "core.keys.factory_home_override",
+        "core.keys.file_wins_env_fallback",
         "core.keys.hot_reload",
         "core.keys.invalid_name_rejected",
+        "core.keys.legacy_paths_ignored",
         "core.keys.meta_no_values",
         "core.keys.missing_file",
         "core.keys.override_path",
+        "core.keys.override_wins",
         "core.keys.parse_bad_name",
         "core.keys.parse_basic",
         "core.keys.parse_bom_and_crlf",
@@ -769,7 +785,7 @@
         "core.keys.parse_malformed_line",
         "core.keys.parse_quoted_comment",
         "core.keys.parse_unknown_names_kept",
-        "core.keys.root_env_fallback"
+        "core.keys.root_env_is_the_file"
       ],
       "cases": [
         "core.keys.default_path",
@@ -777,16 +793,16 @@
         "core.keys.dump_bounds_and_meta",
         "core.keys.dump_explicit_wins",
         "core.keys.dump_freetext_prefixes",
-        "core.keys.env_wins",
         "core.keys.factory_env_assignment_format",
-        "core.keys.factory_env_lookup",
         "core.keys.factory_format_pattern",
-        "core.keys.factory_home_override",
+        "core.keys.file_wins_env_fallback",
         "core.keys.hot_reload",
         "core.keys.invalid_name_rejected",
+        "core.keys.legacy_paths_ignored",
         "core.keys.meta_no_values",
         "core.keys.missing_file",
         "core.keys.override_path",
+        "core.keys.override_wins",
         "core.keys.parse_bad_name",
         "core.keys.parse_basic",
         "core.keys.parse_bom_and_crlf",
@@ -796,7 +812,7 @@
         "core.keys.parse_malformed_line",
         "core.keys.parse_quoted_comment",
         "core.keys.parse_unknown_names_kept",
-        "core.keys.root_env_fallback"
+        "core.keys.root_env_is_the_file"
       ],
       "meta": null
     },
@@ -1567,6 +1583,64 @@
         "meta.runner.timeout_equals_valid",
         "meta.runner.timeout_exit1",
         "meta.runner.zero_cases_exit1"
+      ],
+      "meta": null
+    },
+    {
+      "file": "routing/router.test.mjs",
+      "scope": "routing/router.test.mjs",
+      "tier": "fast",
+      "required": [
+        "routing.router.inflight_default_one",
+        "routing.router.inflight_limit_two",
+        "routing.router.record_tokens_validation",
+        "routing.router.rpm_limit_blocks",
+        "routing.router.snapshot_counts_without_keys",
+        "routing.router.tpm_limit_blocks"
+      ],
+      "cases": [
+        "routing.router.inflight_default_one",
+        "routing.router.inflight_limit_two",
+        "routing.router.record_tokens_validation",
+        "routing.router.rpm_limit_blocks",
+        "routing.router.snapshot_counts_without_keys",
+        "routing.router.tpm_limit_blocks"
+      ],
+      "meta": null
+    },
+    {
+      "file": "routing/window.test.mjs",
+      "scope": "routing/window.test.mjs",
+      "tier": "fast",
+      "required": [
+        "routing.window.default_width",
+        "routing.window.floor",
+        "routing.window.free_after_oldest",
+        "routing.window.free_now",
+        "routing.window.inflight_waits",
+        "routing.window.plan_cap",
+        "routing.window.plan_wait_clamped",
+        "routing.window.production_guard",
+        "routing.window.prune_window",
+        "routing.window.test_override",
+        "routing.window.tokens_free_at",
+        "routing.window.tokens_prune_total",
+        "routing.window.wait_bounds"
+      ],
+      "cases": [
+        "routing.window.default_width",
+        "routing.window.floor",
+        "routing.window.free_after_oldest",
+        "routing.window.free_now",
+        "routing.window.inflight_waits",
+        "routing.window.plan_cap",
+        "routing.window.plan_wait_clamped",
+        "routing.window.production_guard",
+        "routing.window.prune_window",
+        "routing.window.test_override",
+        "routing.window.tokens_free_at",
+        "routing.window.tokens_prune_total",
+        "routing.window.wait_bounds"
       ],
       "meta": null
     },
@@ -4415,18 +4489,19 @@
       "manifest": "key-pool.json",
       "mutants": 11,
       "scopes": [
+        "runtime/key-failover.test.mjs",
         "runtime/key-pool.test.mjs"
       ],
       "targets": [
         "factory/evolution/routine.mjs",
-        "factory/runtime/key-pool.mjs",
+        "factory/routing/router.mjs",
         "factory/runtime/routing.mjs",
         "factory/runtime/service.mjs"
       ]
     },
     {
       "manifest": "keys.json",
-      "mutants": 28,
+      "mutants": 25,
       "scopes": [
         "core/config.test.mjs",
         "core/keys.test.mjs"
@@ -4618,6 +4693,18 @@
         "factory/runtime/role-guard.mjs",
         "factory/runtime/turn.mjs",
         "factory/skills/blocks.mjs"
+      ]
+    },
+    {
+      "manifest": "routing.json",
+      "mutants": 13,
+      "scopes": [
+        "routing/router.test.mjs",
+        "routing/window.test.mjs"
+      ],
+      "targets": [
+        "factory/routing/router.mjs",
+        "factory/routing/window.mjs"
       ]
     },
     {
@@ -5168,6 +5255,13 @@
     },
     {
       "file": "factory/api/missions.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/api/pool.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",
@@ -6196,6 +6290,20 @@
       "owner": ""
     },
     {
+      "file": "factory/routing/router.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/routing/window.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
       "file": "factory/runtime/apply-target.mjs",
       "reachable": true,
       "exempt": false,
@@ -6285,13 +6393,6 @@
       "exempt": true,
       "reason": "Barrel-Export; Tests importieren die Module direkt.",
       "owner": "runtime"
-    },
-    {
-      "file": "factory/runtime/key-pool.mjs",
-      "reachable": true,
-      "exempt": false,
-      "reason": "",
-      "owner": ""
     },
     {
       "file": "factory/runtime/llm-client.mjs",

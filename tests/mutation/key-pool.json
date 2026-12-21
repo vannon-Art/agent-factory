@@ -2,35 +2,35 @@
   "mutants": [
     {
       "id": "key-pool.busy_check_disabled",
-      "file": "factory/runtime/key-pool.mjs",
-      "find": "          if (state.busy.has(candidate.apiKey)) continue",
-      "replace": "          if (false) continue",
+      "file": "factory/routing/router.mjs",
+      "find": "    if ((state.busy.get(apiKey) ?? 0) >= inflightCap) return false",
+      "replace": "    if (false) return false",
       "scope": "runtime/key-pool.test.mjs"
     },
     {
       "id": "key-pool.release_clears_all",
-      "file": "factory/runtime/key-pool.mjs",
-      "find": "              state.busy.delete(candidate.apiKey)",
-      "replace": "              state.busy.clear()",
+      "file": "factory/routing/router.mjs",
+      "find": "        if (count <= 1) state.busy.delete(apiKey)",
+      "replace": "        if (count <= 1) state.busy.clear()",
       "scope": "runtime/key-pool.test.mjs"
     },
     {
       "id": "key-pool.exclude_ignored",
-      "file": "factory/runtime/key-pool.mjs",
+      "file": "factory/routing/router.mjs",
       "find": "        const allowed = list.filter((entry) => !excluded.has(entry.apiKey) && !excluded.has(entry.keyName))",
       "replace": "        const allowed = list",
       "scope": "runtime/key-pool.test.mjs"
     },
     {
       "id": "key-pool.keyless_lease_dropped",
-      "file": "factory/runtime/key-pool.mjs",
+      "file": "factory/routing/router.mjs",
       "find": "    if (list.length === 0) return Promise.resolve(keylessLease(id))",
       "replace": "    if (list.length === 0) return Promise.resolve(null)",
       "scope": "runtime/key-pool.test.mjs"
     },
     {
       "id": "key-pool.round_robin_cursor_stuck",
-      "file": "factory/runtime/key-pool.mjs",
+      "file": "factory/routing/router.mjs",
       "find": "          state.cursor = (index + 1) % allowed.length",
       "replace": "          state.cursor = index",
       "scope": "runtime/key-pool.test.mjs"
@@ -38,16 +38,16 @@
     {
       "id": "routing.keypool_branch_disabled",
       "file": "factory/runtime/routing.mjs",
-      "find": "    if (keyPool) {",
-      "replace": "    if (false) {",
+      "find": "  if (keyPool && typeof keyPool.acquireRoute === 'function') {",
+      "replace": "  if (false) {",
       "scope": "runtime/key-pool.test.mjs"
     },
     {
       "id": "routing.last_attempt_error_swallowed",
       "file": "factory/runtime/routing.mjs",
-      "find": "          if (attemptIndex === candidates.length - 1 && routeIndex === routes.length - 1) throw error",
-      "replace": "          if (false) throw error",
-      "scope": "runtime/key-pool.test.mjs"
+      "find": "      if (routeIndex === routes.length - 1) throw error",
+      "replace": "      if (false) throw error",
+      "scope": "runtime/key-failover.test.mjs"
     },
     {
       "id": "service.workers_forced_sequential",
@@ -66,7 +66,7 @@
     {
       "id": "routine.keypool_lease_skipped",
       "file": "factory/evolution/routine.mjs",
-      "find": "      lease = await keyPool.acquire({ providerId: route.provider.id, keys: route.keys })",
+      "find": "      lease = await keyPool.acquire({ providerId: route.provider.id, keys: route.keys, limits: route.provider })",
       "replace": "      lease = null",
       "scope": "runtime/key-pool.test.mjs"
     },

@@ -47,8 +47,11 @@ test('runtime.providers.load_real', () => {
   ok(Array.isArray(list) && list.length >= 6, 'echte Providerliste hat mindestens 6 Eintraege')
   ok(list.some((entry) => entry.id === 'nvidia'), 'nvidia ist enthalten')
   ok(list.some((entry) => entry.id === 'ollama' && entry.keyEnv.length === 0), 'lokaler Anbieter ohne keyEnv enthalten')
-  for (const id of ['github', 'mistral', 'cerebras', 'together', 'zai', 'inpherio', 'custom', 'lmstudio']) {
+  for (const id of ['github', 'mistral', 'cerebras', 'together', 'custom', 'lmstudio']) {
     notOk(list.some((entry) => entry.id === id), `Bloat-Anbieter ${id} ist entfernt`)
+  }
+  for (const id of ['packet', 'zai', 'inpherio', 'hanzo', 'uncensored', 'zerolimit']) {
+    ok(list.some((entry) => entry.id === id), `Anbieter ${id} steht im Katalog`)
   }
   for (const entry of list) {
     ok(entry.models.length > 0 && entry.baseUrl && entry.defaultModel, `Anbieter ${entry.id} hat nutzbare Modelle`)
@@ -181,8 +184,7 @@ test('runtime.providers.real_index_fallback_slot', () => {
   const openrouter = list.find((entry) => entry.id === 'openrouter')
   ok(openrouter.keyEnv.includes('OPENROUTER_API_KEY_2'))
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'providers-env-'))
-  fs.mkdirSync(path.join(dir, 'factory'))
-  fs.writeFileSync(path.join(dir, 'factory', '.env'), [
+  fs.writeFileSync(path.join(dir, '.env'), [
     '# synthetische Fixture, keine echten Keys',
     'NVIDIA_API_KEY_2=nvapi-synthetisch-123456',
     'OPENROUTER_API_KEY_2=sk-or-synthetisch-123456',
@@ -249,13 +251,12 @@ test('runtime.providers.candidates_real_fixture_pattern', () => {
   ]
   const valueOf = (name) => `fixture-wert-${String(names.indexOf(name) + 1).padStart(2, '0')}`
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'providers-pattern-'))
-  fs.mkdirSync(path.join(dir, 'factory'))
   const lines = ['# synthetische Fixture im Format der echten Datei', '']
   names.forEach((name, index) => {
     if (index === 9) lines.push('', '# zweiter Block mit Kommentar', '')
     lines.push(`${name}=${valueOf(name)}`)
   })
-  fs.writeFileSync(path.join(dir, 'factory', '.env'), `${lines.join('\n')}\n`)
+  fs.writeFileSync(path.join(dir, '.env'), `${lines.join('\n')}\n`)
   const route = resolveProvider({ providers: loadProviders(), env: {}, root: dir, requestedProvider: 'nvidia' })
   eq(route.provider.id, 'nvidia')
   eq(route.apiKey, valueOf('NVIDIA_API_KEY'))
@@ -345,8 +346,7 @@ test('runtime.providers.base_url_override', () => {
   ).code, 'provider_config_invalid')
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'providers-env-url-'))
   try {
-    fs.mkdirSync(path.join(dir, 'factory'))
-    fs.writeFileSync(path.join(dir, '.env'), 'ALPHA_KEY=k-file\nALPHA_BASE_URL=https://file.test/v3\n')
+      fs.writeFileSync(path.join(dir, '.env'), 'ALPHA_KEY=k-file\nALPHA_BASE_URL=https://file.test/v3\n')
     const route = resolveProvider({ providers: [alpha], env: {}, root: dir })
     eq(route.apiKey, 'k-file')
     eq(route.provider.baseUrl, 'https://file.test/v3', 'Endpunkt kommt aus der einfachen .env')

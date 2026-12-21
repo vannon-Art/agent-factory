@@ -51,7 +51,7 @@ test('ui.lage.work_broken_and_next_steps', () => {
   })
   eq(broken.tone, 'broken')
   eq(broken.todos.map((todo) => todo.id), ['connection', 'failed'])
-  includes(broken.todos[1].text, 'keys.env')
+  includes(broken.todos[1].text, '.env')
   eq(broken.todos[1].tab, 'workspaces')
   const failed = buildLage({ jobs: [{ id: 'j5', role: 'crosscheck', state: 'failed', result: { code: 'provider_error', error: 'LLM weg' } }] })
   eq(failed.tone, 'broken')

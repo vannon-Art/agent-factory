@@ -147,7 +147,7 @@ function checkPlanTests(tests, errors) {
   }
   tests.forEach((entry, index) => {
     const validText = isText(entry)
-    const validObject = isObject(entry) && ['name', 'description', 'expect', 'expected'].some((key) => isText(entry[key]))
+    const validObject = isObject(entry) && ['name', 'description', 'expect'].some((key) => isText(entry[key]))
     if (!validText && !validObject) push(errors, 'plan_tests_invalid', `plan.tests[${index}]`, 'Testfall braucht Text oder name/description/expect')
   })
 }

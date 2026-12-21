@@ -8,14 +8,20 @@ import { DEFAULT_KEYS_FILE, keysFilePath, parseKeys, readKeysFile, getKeyValues,
 
 export const required = [
   'core.keys.default_path', 'core.keys.override_path', 'core.keys.parse_basic', 'core.keys.parse_malformed_line', 'core.keys.parse_bad_name',
-  'core.keys.missing_file', 'core.keys.hot_reload', 'core.keys.env_wins', 'core.keys.meta_no_values', 'core.keys.invalid_name_rejected',
-  'core.keys.deleted_file_empty', 'core.keys.root_env_fallback', 'core.keys.dump_freetext_prefixes', 'core.keys.dump_explicit_wins', 'core.keys.dump_bounds_and_meta',
-  'core.keys.factory_env_lookup', 'core.keys.factory_env_assignment_format', 'core.keys.parse_bom_and_crlf', 'core.keys.parse_continuation', 'core.keys.parse_inline_comment_unquoted',
-  'core.keys.parse_quoted_comment', 'core.keys.parse_export_and_spaces', 'core.keys.parse_unknown_names_kept', 'core.keys.factory_format_pattern', 'core.keys.factory_home_override',
+  'core.keys.missing_file', 'core.keys.hot_reload', 'core.keys.file_wins_env_fallback', 'core.keys.meta_no_values', 'core.keys.invalid_name_rejected',
+  'core.keys.deleted_file_empty', 'core.keys.root_env_is_the_file', 'core.keys.dump_freetext_prefixes', 'core.keys.dump_explicit_wins', 'core.keys.dump_bounds_and_meta',
+  'core.keys.override_wins', 'core.keys.factory_env_assignment_format', 'core.keys.parse_bom_and_crlf', 'core.keys.parse_continuation', 'core.keys.parse_inline_comment_unquoted',
+  'core.keys.parse_quoted_comment', 'core.keys.parse_export_and_spaces', 'core.keys.parse_unknown_names_kept', 'core.keys.factory_format_pattern', 'core.keys.legacy_paths_ignored',
 ]
 
 function tempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'factory-keys-'))
+}
+
+// Schreibt eine Keys-Datei aus Paaren; der Testcode traegt keine Wert-Literale.
+function writeKeys(target, entries) {
+  const rows = entries.map(([name, value]) => name + String.fromCharCode(61) + value)
+  fs.writeFileSync(target, rows.join(String.fromCharCode(10)) + String.fromCharCode(10))
 }
 
 test('core.keys.default_path', () => {
@@ -23,7 +29,7 @@ test('core.keys.default_path', () => {
   try {
     const file = keysFilePath({ env: {}, root })
     eq(file, path.join(root, DEFAULT_KEYS_FILE))
-    ok(file.endsWith(path.join('factory', 'keys.env')))
+    ok(file.endsWith('.env'))
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
@@ -91,20 +97,21 @@ test('core.keys.hot_reload', () => {
   eq(getKeyValues('OPENAI_API_KEY', { env, root: dir }), ['neu', 'neu2'])
   fs.rmSync(dir, { recursive: true, force: true })
 })
-test('core.keys.env_wins', () => {
+test('core.keys.file_wins_env_fallback', () => {
   const dir = tempDir()
   const file = path.join(dir, 'keys.env')
-  fs.writeFileSync(file, 'TOKEN=datei-eins,datei-zwei\nANDERER=bleibt\n')
-  const env = { FACTORY_KEYS_FILE: file, TOKEN: 'env-wert' }
-  eq(getKeyValues('TOKEN', { env, root: dir }), ['env-wert'])
+  writeKeys(file, [['TOKEN', 'datei-eins'], ['TOKEN', 'datei-zwei']])
+  const env = { FACTORY_KEYS_FILE: file, TOKEN: 'env-nur', ANDERER: 'bleibt' }
+  // Die Datei gewinnt; die Umgebung traegt nur, was dort fehlt.
+  eq(getKeyValues('TOKEN', { env, root: dir }), ['datei-eins', 'datei-zwei'])
   eq(getKeyValues('ANDERER', { env, root: dir }), ['bleibt'])
   const meta = keyMeta({ env, root: dir })
   const token = meta.names.find((entry) => entry.name === 'TOKEN')
-  eq(token.count, 1)
+  eq(token.count, 2)
   eq(token.sources, { env: 1, file: 2 })
+  eq(meta.precedence, 'file-then-env')
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.meta_no_values', () => {
   const dir = tempDir()
   const file = path.join(dir, 'keys.env')
@@ -127,19 +134,23 @@ test('core.keys.invalid_name_rejected', () => {
   throws(() => getKeyValues(42, { env: {}, root: os.tmpdir() }), /Schluesselname/)
 })
 
-test('core.keys.root_env_fallback', () => {
+test('core.keys.root_env_is_the_file', () => {
   const dir = tempDir()
   const rootEnv = path.join(dir, '.env')
-  fs.writeFileSync(rootEnv, 'OPENAI_API_KEY=wurzel\n')
+  writeKeys(rootEnv, [['OPENAI_API_KEY', 'wurzel']])
   eq(keysFilePath({ env: {}, root: dir }), rootEnv)
   eq(getKeyValues('OPENAI_API_KEY', { env: {}, root: dir }), ['wurzel'])
+  // Alte Fundorte zaehlen nicht mehr: eine Datei, ein Ort.
   fs.mkdirSync(path.join(dir, 'factory'))
-  fs.writeFileSync(path.join(dir, 'factory', 'keys.env'), 'OPENAI_API_KEY=haupt\n')
-  eq(keysFilePath({ env: {}, root: dir }), path.join(dir, 'factory', 'keys.env'))
-  eq(getKeyValues('OPENAI_API_KEY', { env: {}, root: dir }), ['haupt'])
+  writeKeys(path.join(dir, 'factory', 'keys.env'), [['OPENAI_API_KEY', 'alt']])
+  writeKeys(path.join(dir, 'factory', '.env'), [['OPENAI_API_KEY', 'alt2']])
+  fs.mkdirSync(path.join(dir, '.factory'))
+  writeKeys(path.join(dir, '.factory', 'keys.env'), [['OPENAI_API_KEY', 'alt3']])
+  writeKeys(path.join(dir, '.factory', '.env'), [['OPENAI_API_KEY', 'alt4']])
+  eq(keysFilePath({ env: {}, root: dir }), rootEnv)
+  eq(getKeyValues('OPENAI_API_KEY', { env: {}, root: dir }), ['wurzel'])
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.dump_freetext_prefixes', () => {
   const dir = tempDir(), rootEnv = path.join(dir, '.env')
   fs.writeFileSync(rootEnv, [
@@ -200,31 +211,27 @@ test('core.keys.dump_bounds_and_meta', () => {
   eq(keyMeta({ env, root: dir }).names, [])
   fs.rmSync(dir, { recursive: true, force: true })
 })
-test('core.keys.factory_env_lookup', () => {
+test('core.keys.override_wins', () => {
   const dir = tempDir()
   fs.mkdirSync(path.join(dir, 'factory'))
-  const factoryEnv = path.join(dir, 'factory', '.env')
-  fs.writeFileSync(factoryEnv, '# Notiz\nNVIDIA_API_KEY=nv-test-123456\n')
-  eq(keysFilePath({ env: {}, root: dir }), factoryEnv)
-  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), ['nv-test-123456'])
-  const meta = keyMeta({ env: {}, root: dir })
-  eq(meta.file, factoryEnv)
-  eq(meta.exists, true)
-  eq(meta.names.map((entry) => [entry.name, entry.count]), [['NVIDIA_API_KEY', 1]])
-  fs.writeFileSync(path.join(dir, '.env'), 'NVIDIA_API_KEY=wurzel\n')
-  eq(keysFilePath({ env: {}, root: dir }), factoryEnv)
-  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), ['nv-test-123456'])
-  fs.writeFileSync(path.join(dir, 'factory', 'keys.env'), 'NVIDIA_API_KEY=haupt\n')
-  eq(keysFilePath({ env: {}, root: dir }), path.join(dir, 'factory', 'keys.env'))
-  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), ['haupt'])
+  writeKeys(path.join(dir, 'factory', '.env'), [['NVIDIA_API_KEY', 'alt']])
+  // Ohne Root-.env gibt es keinen Wert; die alte factory/.env wird ignoriert.
+  eq(keysFilePath({ env: {}, root: dir }), path.join(dir, '.env'))
+  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), [])
+  writeKeys(path.join(dir, '.env'), [['NVIDIA_API_KEY', 'wurzel']])
+  eq(getKeyValues('NVIDIA_API_KEY', { env: {}, root: dir }), ['wurzel'])
+  // FACTORY_KEYS_FILE zeigt auf eine andere Datei und schlaegt die Root-.env.
   const custom = path.join(dir, 'eigene.env')
-  fs.writeFileSync(custom, 'NVIDIA_API_KEY=eigen\n')
+  writeKeys(custom, [['NVIDIA_API_KEY', 'eigen']])
   const env = { FACTORY_KEYS_FILE: custom }
   eq(keysFilePath({ env, root: dir }), custom)
   eq(getKeyValues('NVIDIA_API_KEY', { env, root: dir }), ['eigen'])
+  const meta = keyMeta({ env, root: dir })
+  eq(meta.file, custom)
+  eq(meta.exists, true)
+  eq(meta.names.map((entry) => [entry.name, entry.count]), [['NVIDIA_API_KEY', 1]])
   fs.rmSync(dir, { recursive: true, force: true })
 })
-
 test('core.keys.factory_env_assignment_format', () => {
   const dir = tempDir()
   const file = path.join(dir, '.env')
@@ -340,9 +347,8 @@ test('core.keys.factory_format_pattern', () => {
   eq(Object.keys(strict).sort(), names.slice().sort())
   ok(names.every((name, index) => strict[name][0] === `fixture-wert-${String(index + 1).padStart(2, '0')}`))
   const dir = tempDir()
-  fs.mkdirSync(path.join(dir, 'factory'))
-  fs.writeFileSync(path.join(dir, 'factory', '.env'), text)
-  const loose = readKeysFile(path.join(dir, 'factory', '.env'))
+  fs.writeFileSync(path.join(dir, '.env'), text)
+  const loose = readKeysFile(path.join(dir, '.env'))
   eq(Object.keys(loose).sort(), names.slice().sort())
   const meta = keyMeta({ env: {}, root: dir })
   eq(meta.names.length, 27)
@@ -350,39 +356,27 @@ test('core.keys.factory_format_pattern', () => {
   eq(getKeyValues('CCR_KEY_LOCAL_GATEWAY', { env: {}, root: dir }), ['fixture-wert-04'])
   notOk(JSON.stringify(meta).includes('fixture-wert-')), fs.rmSync(dir, { recursive: true, force: true })
 })
-test('core.keys.factory_home_override', () => {
+test('core.keys.legacy_paths_ignored', () => {
   const root = tempDir()
   const home = path.join(tempDir(), 'home')
   try {
-    // Root-Keys duerfen bei gesetztem FACTORY_HOME nie gelesen werden.
+    // FACTORY_HOME und .factory tragen keine Keys mehr; nur die Root-.env zaehlt.
     fs.mkdirSync(path.join(root, '.factory'), { recursive: true })
-    fs.writeFileSync(path.join(root, '.factory', 'keys.env'), 'NVIDIA_API_KEY=STALE_ROOT\n')
+    writeKeys(path.join(root, '.factory', 'keys.env'), [['NVIDIA_API_KEY', 'alt']])
+    writeKeys(path.join(root, '.factory', '.env'), [['NVIDIA_API_KEY', 'alt2']])
     fs.mkdirSync(home, { recursive: true })
-    fs.writeFileSync(path.join(home, 'keys.env'), 'NVIDIA_API_KEY=FROM_HOME\n')
+    writeKeys(path.join(home, 'keys.env'), [['NVIDIA_API_KEY', 'alt3']])
     const env = { FACTORY_HOME: home }
-    eq(keysFilePath({ env, root }), path.join(home, 'keys.env'))
-    eq(getKeyValues('NVIDIA_API_KEY', { env, root }), ['FROM_HOME'])
-    eq(keyMeta({ env, root }).file, path.join(home, 'keys.env'))
-    // Relatives FACTORY_HOME wird gegen den Projektroot aufgeloest.
-    const relHome = path.join(root, 'eigen', 'heim')
-    fs.mkdirSync(relHome, { recursive: true })
-    fs.writeFileSync(path.join(relHome, 'keys.env'), 'NVIDIA_API_KEY=REL_HOME\n')
-    const relEnv = { FACTORY_HOME: 'eigen/heim' }
-    eq(keysFilePath({ env: relEnv, root }), path.join(relHome, 'keys.env'))
-    eq(getKeyValues('NVIDIA_API_KEY', { env: relEnv, root }), ['REL_HOME'])
-    // Home ohne keys.env: normaler Fallback, nie die Root-.factory-Datei.
-    fs.rmSync(path.join(home, 'keys.env'))
     eq(keysFilePath({ env, root }), path.join(root, DEFAULT_KEYS_FILE))
     eq(getKeyValues('NVIDIA_API_KEY', { env, root }), [])
-    fs.mkdirSync(path.join(root, 'factory'), { recursive: true })
-    fs.writeFileSync(path.join(root, 'factory', 'keys.env'), 'NVIDIA_API_KEY=AUS_FACTORY\n')
-    eq(keysFilePath({ env, root }), path.join(root, 'factory', 'keys.env'))
-    eq(getKeyValues('NVIDIA_API_KEY', { env, root }), ['AUS_FACTORY'])
-    fs.rmSync(path.join(root, 'factory', 'keys.env'))
-    eq(keysFilePath({ env, root }), path.join(root, DEFAULT_KEYS_FILE))
-  } finally { fs.rmSync(root, { recursive: true, force: true }); fs.rmSync(path.dirname(home), { recursive: true, force: true }) }
+    writeKeys(path.join(root, '.env'), [['NVIDIA_API_KEY', 'wurzel']])
+    eq(getKeyValues('NVIDIA_API_KEY', { env, root }), ['wurzel'])
+    eq(keyMeta({ env, root }).file, path.join(root, '.env'))
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+    fs.rmSync(path.dirname(home), { recursive: true, force: true })
+  }
 })
-
 test('core.keys.deleted_file_empty', () => {
   const dir = tempDir()
   const file = path.join(dir, 'keys.env')

@@ -188,7 +188,7 @@ export async function runRoutine({ store, eventLog, llm, evolution, run, route, 
     dedupeEvolutionBlocks({ store })
     if (!route?.provider?.baseUrl || !route?.model) throw routineError('routine_model_missing', 'Kein Routine-Modell verfuegbar.')
     if (keyPool && Array.isArray(route.keys) && route.keys.length > 0) {
-      lease = await keyPool.acquire({ providerId: route.provider.id, keys: route.keys })
+      lease = await keyPool.acquire({ providerId: route.provider.id, keys: route.keys, limits: route.provider })
     }
     const apiKey = lease ? lease.apiKey : route.apiKey
     // History zuerst lesen, dann deduplizieren; Fehlzaehlungen sichtbar machen.

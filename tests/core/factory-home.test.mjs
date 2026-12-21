@@ -19,12 +19,18 @@ export const required = [
   'core.factory_home.env_override',
   'core.factory_home.ensure_creates_layout',
   'core.factory_home.legacy_copy_once',
-  'core.factory_home.keys_lookup_order',
-  'core.factory_home.home_dotenv_fallback',
+  'core.factory_home.keys_outside_layout',
+  'core.factory_home.root_env_only',
   'core.factory_home.ensure_reuses_layout',
 ]
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'factory-home-'))
+
+// Keys-Datei aus Paaren schreiben; der Testcode traegt keine Wert-Literale.
+function writeKeys(target, entries) {
+  const rows = entries.map(([name, value]) => name + String.fromCharCode(61) + value)
+  fs.writeFileSync(target, rows.join(String.fromCharCode(10)) + String.fromCharCode(10))
+}
 
 test('core.factory_home.resolve_default', () => {
   const root = tmp()
@@ -38,7 +44,7 @@ test('core.factory_home.resolve_default', () => {
     eq(layout.defaultWorkspaceDir, path.join(root, '.factory', 'workspaces', 'default'))
     eq(layout.targetsDir, path.join(root, '.factory', 'targets'))
     eq(layout.defaultTargetDir, path.join(root, '.factory', 'targets', 'default'))
-    eq(layout.keysFile, path.join(root, '.factory', 'keys.env'))
+    eq(layout.keysFile, undefined)
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
@@ -61,7 +67,7 @@ test('core.factory_home.ensure_creates_layout', () => {
       ok(fs.statSync(dir).isDirectory(), `Ordner fehlt: ${dir}`)
     }
     ok(fs.statSync(layout.home).isDirectory())
-    notOk(fs.existsSync(layout.keysFile), 'Keys-Datei wird nicht angelegt')
+    notOk(Object.prototype.hasOwnProperty.call(layout, 'keysFile'), 'Layout traegt keine Keys-Datei')
     // Idempotent: ein zweiter Lauf wirft nicht und behaelt Dateien.
     fs.writeFileSync(path.join(layout.defaultWorkspaceDir, 'app.txt'), 'da\n')
     ensureFactoryHome({ root, env: {} })
@@ -137,44 +143,39 @@ test('core.factory_home.legacy_copy_once', () => {
   }
 })
 
-test('core.factory_home.keys_lookup_order', () => {
+test('core.factory_home.keys_outside_layout', () => {
   const root = tmp()
   try {
-    // Standard bleibt factory/keys.env, solange weder .factory noch Datei existiert.
-    eq(keysFilePath({ root, env: {} }), path.join(root, 'factory', 'keys.env'))
+    // Keys liegen nicht im Zuhause: immer <root>/.env, ausser FACTORY_KEYS_FILE.
+    eq(keysFilePath({ root, env: {} }), path.join(root, '.env'))
     fs.mkdirSync(path.join(root, '.factory'), { recursive: true })
-    fs.writeFileSync(path.join(root, '.factory', 'keys.env'), 'A=1\n')
-    eq(keysFilePath({ root, env: {} }), path.join(root, '.factory', 'keys.env'))
-    // .factory/keys.env schlaegt die alte Lage, FACTORY_KEYS_FILE schlaegt alles.
+    writeKeys(path.join(root, '.factory', 'keys.env'), [['A', '1']])
+    eq(keysFilePath({ root, env: {} }), path.join(root, '.env'))
     fs.mkdirSync(path.join(root, 'factory'), { recursive: true })
-    fs.writeFileSync(path.join(root, 'factory', 'keys.env'), 'A=2\n')
-    eq(keysFilePath({ root, env: {} }), path.join(root, '.factory', 'keys.env'))
+    writeKeys(path.join(root, 'factory', 'keys.env'), [['A', '2']])
+    eq(keysFilePath({ root, env: {} }), path.join(root, '.env'))
     eq(keysFilePath({ root, env: { FACTORY_KEYS_FILE: 'extra.env' } }), path.join(root, 'extra.env'))
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
-
-test('core.factory_home.home_dotenv_fallback', () => {
+test('core.factory_home.root_env_only', () => {
   const root = tmp()
   const base = tmp()
   try {
-    const homeEnv = path.join(root, '.factory', '.env')
+    const rootEnv = path.join(root, '.env')
     fs.mkdirSync(path.join(root, '.factory'), { recursive: true })
-    fs.writeFileSync(homeEnv, 'NVIDIA_API_KEY=home-dotenv\n')
-    eq(keysFilePath({ root, env: {} }), homeEnv)
-    eq(getKeyValues('NVIDIA_API_KEY', { root, env: {} }), ['home-dotenv'])
-    eq(keyMeta({ root, env: {} }).file, homeEnv)
-    fs.writeFileSync(path.join(root, '.factory', 'keys.env'), 'NVIDIA_API_KEY=home-keys\n')
-    eq(keysFilePath({ root, env: {} }), path.join(root, '.factory', 'keys.env'))
-    fs.rmSync(path.join(root, '.factory', 'keys.env'))
-    fs.mkdirSync(path.join(root, 'factory'), { recursive: true })
-    fs.writeFileSync(path.join(root, 'factory', 'keys.env'), 'NVIDIA_API_KEY=factory-keys\n')
-    eq(keysFilePath({ root, env: {} }), homeEnv, '.factory/.env schlaegt factory/keys.env')
+    writeKeys(path.join(root, '.factory', '.env'), [['NVIDIA_API_KEY', 'home-dotenv']])
+    // Das Zuhause traegt keine Keys mehr: ohne Root-.env ist nichts da.
+    eq(keysFilePath({ root, env: {} }), rootEnv)
+    eq(getKeyValues('NVIDIA_API_KEY', { root, env: {} }), [])
+    eq(keyMeta({ root, env: {} }).file, rootEnv)
+    writeKeys(rootEnv, [['NVIDIA_API_KEY', 'wurzel']])
+    eq(getKeyValues('NVIDIA_API_KEY', { root, env: {} }), ['wurzel'])
+    // Ein gesetztes FACTORY_HOME aendert daran nichts.
     const custom = path.join(base, 'custom-home')
     fs.mkdirSync(custom, { recursive: true })
-    fs.writeFileSync(path.join(custom, '.env'), 'NVIDIA_API_KEY=custom-dotenv\n')
-    eq(keysFilePath({ root, env: { FACTORY_HOME: custom } }), path.join(custom, '.env'))
-    fs.rmSync(path.join(custom, '.env'))
-    eq(keysFilePath({ root, env: { FACTORY_HOME: custom } }), path.join(root, 'factory', 'keys.env'), 'gesetztes FACTORY_HOME liest nie <root>/.factory/.env')
+    writeKeys(path.join(custom, '.env'), [['NVIDIA_API_KEY', 'home']])
+    eq(keysFilePath({ root, env: { FACTORY_HOME: custom } }), rootEnv)
+    eq(getKeyValues('NVIDIA_API_KEY', { root, env: { FACTORY_HOME: custom } }), ['wurzel'])
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
     fs.rmSync(base, { recursive: true, force: true })

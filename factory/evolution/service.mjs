@@ -72,15 +72,20 @@ export function createEvolutionService({
     const model = sModel || eModel || auto?.model || null
     const providers = providerList.filter(isUsable).map((provider) => {
       let available = false
+      let keyCount = 0
       try {
-        resolveProvider({ providers: [provider], env: baseEnv, root, getValues, requestedProvider: provider.id })
+        // resolveProvider traegt die Gesamtzahl der Keys (totalKeys): jeder
+        // Key ist eine eigene Budget-Einheit im Router-Pool.
+        const route = resolveProvider({ providers: [provider], env: baseEnv, root, getValues, requestedProvider: provider.id })
         available = true
+        keyCount = Number.isInteger(route?.totalKeys) ? route.totalKeys : 0
       } catch {
         available = false
       }
       return {
         id: provider.id, name: provider.name || provider.id, free: Boolean(provider.free),
         defaultModel: provider.defaultModel, models: modelIds(provider), available,
+        keyCount, rpmLimit: Number.isInteger(provider.rpmLimit) ? provider.rpmLimit : null,
       }
     })
     return { providerId, model, source, providers }

@@ -155,7 +155,10 @@ test('skills.consistency.plan_fields_match_validator', () => {
     for (const field of [...planFields, ...chainFields]) {
       ok(new RegExp(`\\b${field}\\b`).test(text), `${name} nennt Pflichtfeld ${field} nicht`)
     }
-    includes(text, 'plan.chain', `${name}: plan.chain fehlt`)
+    const flatText = text.replace(/\s+/g, ' ')
+    includes(flatText, 'plan.tests', `${name}: plan.tests fehlt`)
+    includes(flatText, 'plan.chain', `${name}: plan.chain fehlt`)
+    ok(/role\s*,\s*perspective\s*,\s*contribution/.test(flatText), `${name}: {role, perspective, contribution} fehlt`)
   }
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'factory/contracts/output.json'), 'utf8'))
   eq(catalog.plan.required, [...PLAN_FIELDS], 'output.json plan.required muss die Validator-Felder spiegeln')
@@ -164,11 +167,8 @@ test('skills.consistency.plan_fields_match_validator', () => {
   for (const entry of catalog.plan.chain.example) {
     for (const field of CHAIN_FIELDS) ok(typeof entry[field] === 'string' && entry[field].trim(), `output.json Beispiel fehlt ${field}`)
   }
-  const valid = {
-    steps: [step], tests: ['Testfall'],
-    chain: [{ role: 'thinker', perspective: 'Struktur', contribution: 'geordnet' }, { role: 'rat', perspective: 'Gegenprobe', contribution: 'geprueft' }],
-  }
-  ok(validateContract({ ...base, plan: valid }, { role: 'orchestrator' }).ok, 'Beispielplan muss den Validator bestehen')
+  const planFromCatalog = { steps: [step], tests: ['Testfall'], chain: catalog.plan.chain.example }
+  ok(validateContract({ ...base, plan: planFromCatalog }, { role: 'orchestrator' }).ok, 'Katalog-Beispiel muss den Validator bestehen')
 })
 
 test('skills.consistency.specialized_skills_envelope', () => {

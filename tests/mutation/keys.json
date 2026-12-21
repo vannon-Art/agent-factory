@@ -1,24 +1,38 @@
 {
   "mutants": [
     {
-      "id": "core.keys.root_env_fallback",
+      "id": "core.keys.file_wins_env_fallback",
       "file": "factory/core/keys.mjs",
-      "find": "  if (fs.existsSync(rootEnv)) return rootEnv",
-      "replace": "  if (false && fs.existsSync(rootEnv)) return rootEnv",
+      "find": "  if (fromFile.length > 0) return fromFile",
+      "replace": "  if (false) return fromFile",
       "scope": "core/keys.test.mjs"
     },
     {
-      "id": "core.keys.primary_preferred",
+      "id": "core.keys.env_fallback_removed",
       "file": "factory/core/keys.mjs",
-      "find": "  if (fs.existsSync(primary)) return primary",
-      "replace": "  if (false && fs.existsSync(primary)) return primary",
+      "find": "  return splitList(env[key])",
+      "replace": "  return []",
       "scope": "core/keys.test.mjs"
     },
     {
-      "id": "core.keys.env_precedence",
+      "id": "core.keys.default_root_env",
       "file": "factory/core/keys.mjs",
-      "find": "  if (fromEnv.length > 0) return fromEnv",
-      "replace": "  if (fromEnv.length > 0 && false) return fromEnv",
+      "find": "  return path.join(path.resolve(root), DEFAULT_KEYS_FILE)",
+      "replace": "  return path.join(path.resolve(root), 'factory', 'keys.env')",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.meta_file_first",
+      "file": "factory/core/keys.mjs",
+      "find": "    return { name, count: fileCount > 0 ? fileCount : envCount, sources: { env: envCount, file: fileCount } }",
+      "replace": "    return { name, count: envCount > 0 ? envCount : fileCount, sources: { env: envCount, file: fileCount } }",
+      "scope": "core/keys.test.mjs"
+    },
+    {
+      "id": "core.keys.precedence_label",
+      "file": "factory/core/keys.mjs",
+      "find": "precedence: KEY_PRECEDENCE,",
+      "replace": "precedence: 'env-only',",
       "scope": "core/keys.test.mjs"
     },
     {
@@ -85,13 +99,6 @@
       "scope": "core/keys.test.mjs"
     },
     {
-      "id": "core.keys.meta_count_env",
-      "file": "factory/core/keys.mjs",
-      "find": "    return { name, count: envCount > 0 ? envCount : fileCount, sources: { env: envCount, file: fileCount } }",
-      "replace": "    return { name, count: fileCount, sources: { env: envCount, file: fileCount } }",
-      "scope": "core/keys.test.mjs"
-    },
-    {
       "id": "core.keys.dump_disabled",
       "file": "factory/core/keys.mjs",
       "find": "  return parseKeys(text, { file, loose: true })",
@@ -117,34 +124,6 @@
       "file": "factory/core/keys.mjs",
       "find": "    if (token.length < DUMP_MIN_LENGTH) continue",
       "replace": "    if (false && token.length < DUMP_MIN_LENGTH) continue",
-      "scope": "core/keys.test.mjs"
-    },
-    {
-      "id": "core.keys.factory_env_lookup_disabled",
-      "file": "factory/core/keys.mjs",
-      "find": "  if (fs.existsSync(factoryEnv)) return factoryEnv",
-      "replace": "  if (false && fs.existsSync(factoryEnv)) return factoryEnv",
-      "scope": "core/keys.test.mjs"
-    },
-    {
-      "id": "core.keys.factory_env_after_root",
-      "file": "factory/core/keys.mjs",
-      "find": "  const factoryEnv = path.join(root, FACTORY_ENV_FILE)\n  if (fs.existsSync(factoryEnv)) return factoryEnv\n  const rootEnv = path.join(root, ROOT_ENV_FILE)\n  if (fs.existsSync(rootEnv)) return rootEnv",
-      "replace": "  const rootEnv = path.join(root, ROOT_ENV_FILE)\n  if (fs.existsSync(rootEnv)) return rootEnv\n  const factoryEnv = path.join(root, FACTORY_ENV_FILE)\n  if (fs.existsSync(factoryEnv)) return factoryEnv",
-      "scope": "core/keys.test.mjs"
-    },
-    {
-      "id": "core.keys.home_override_ignored",
-      "file": "factory/core/keys.mjs",
-      "find": "  if (fs.existsSync(layout.keysFile)) return layout.keysFile",
-      "replace": "  if (false) return layout.keysFile",
-      "scope": "core/keys.test.mjs"
-    },
-    {
-      "id": "core.keys.home_env_ignored",
-      "file": "factory/core/keys.mjs",
-      "find": "  const layout = resolveFactoryHome({ root, env })\n  if (fs.existsSync(layout.keysFile)) return layout.keysFile",
-      "replace": "  const layout = resolveFactoryHome({ root, env: {} })\n  if (fs.existsSync(layout.keysFile)) return layout.keysFile",
       "scope": "core/keys.test.mjs"
     },
     {

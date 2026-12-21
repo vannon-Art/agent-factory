@@ -51,16 +51,15 @@ const SECRETS = ['NVIDIA_API_KEY', 'NVIDIA_API_KEY_2', 'CCR_NVIDIA_API_KEY'].map
 
 function makeFixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-keyfail-'))
-  fs.mkdirSync(path.join(dir, 'factory'))
   fs.mkdirSync(path.join(dir, 'work'))
   const lines = [
-    '# synthetische Fixture im Format der echten factory/.env',
+    '# synthetische Fixture im Format der echten .env',
     '# nur Fantasiewerte, keine echten Schluessel',
     '',
   ]
   for (const name of KEY_NAMES) lines.push(`${name}=${fixtureValue(name)}`)
   lines.push('', '# Ende der Fixture', '')
-  fs.writeFileSync(path.join(dir, 'factory', '.env'), lines.join('\n'))
+  fs.writeFileSync(path.join(dir, '.env'), lines.join('\n'))
   return {
     dir,
     workspaceRoot: path.join(dir, 'work'),

@@ -46,7 +46,7 @@ export function buildTodos({ jobs = [], missions = [], threads = [], connected =
     todos.push({
       id: 'failed', role: clean(failed.role) || null,
       text: keyProblem
-        ? `${roleName(failed.role)} kam nicht durch: kein gueltiger Schluessel. keys.env pruefen und neu starten.`
+        ? `${roleName(failed.role)} kam nicht durch: kein gueltiger Schluessel. .env im Projektordner fuellen und neu starten.`
         : `${roleName(failed.role)} ist gescheitert: ${reasonOf(failed)}. Mit klarerem Auftrag neu starten.`,
       tab: keyProblem ? 'workspaces' : undefined,
     })

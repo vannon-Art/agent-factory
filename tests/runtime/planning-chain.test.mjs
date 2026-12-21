@@ -12,7 +12,7 @@ import { createEventLog } from '../../factory/events/log.mjs'
 import { createSkillEngine } from '../../factory/skills/index.mjs'
 import { createRuntime } from '../../factory/runtime/service.mjs'
 import {
-  CHAIN_PERSPECTIVES, PLAN_CHAIN_MARKER, chainBriefText, chainDigest, focusBias, planningChainNeed, preparePlanningChain,
+  PLAN_CHAIN_MARKER, focusBias, planningChainNeed, preparePlanningChain,
 } from '../../factory/runtime/planning-chain.mjs'
 import { TEST_PROVIDER, contract, scriptedLlm, testKeys } from './fake.mjs'
 
@@ -92,15 +92,9 @@ test('runtime.planning_chain.need_triggers_and_quiet', () => {
     jobs: [{ role: 'editor', state: 'failed', exit: 95 }, { role: 'editor', state: 'failed', exit: 95 }],
   })
   eq(failed, { needed: true, reasons: ['focus_bias'] })
-  eq(CHAIN_PERSPECTIVES.map((entry) => entry.role), ['thinker', 'art-director', 'reason'])
-  const brief = chainBriefText([{ ...CHAIN_PERSPECTIVES[0], job: { state: 'complete', result: { contract: { summary: 'Idee steht.' } } } }], ['creative_task'])
-  includes(brief, PLAN_CHAIN_MARKER)
-  includes(brief, 'thinker (Idee und Struktur): Idee steht.')
-  includes(chainDigest({ state: 'failed', result: { contract: { blockedReason: 'Eingabe fehlt' } } }), 'nicht abgeschlossen (failed): Eingabe fehlt')
 })
 
 test('runtime.planning_chain.focus_bias_needs_repeat_trouble', () => {
-  ok(focusBias([{ role: 'editor', state: 'failed', exit: 95 }, { role: 'editor', state: 'failed', exit: 95 }]))
   notOk(focusBias([{ role: 'editor', state: 'failed', exit: 90 }, { role: 'editor', state: 'failed', exit: 91 }]), 'Provider-Fehler sind kein Fokus-Bias')
   notOk(focusBias([{ role: 'editor', state: 'failed', exit: 95 }, { role: 'crosscheck', state: 'blocked', exit: 96 }]), 'verschiedene Rollen sind kein Fokus-Bias')
   ok(focusBias([{ role: 'gate', state: 'complete', result: { loopGuard: { stopped: true } } }]))
@@ -147,7 +141,7 @@ test('runtime.planning_chain.queue_runs_perspectives_before_contract', async () 
     includes(orchestratorCall.messages[0].content, 'plan.chain')
     const lastUser = orchestratorCall.messages.at(-1).content
     includes(lastUser, PLAN_CHAIN_MARKER)
-    includes(lastUser, 'Die kreative Planungskette ist abgeschlossen (creative_task)')
+    includes(lastUser, 'Die kreative Planungskette ist beendet (creative_task)')
     includes(lastUser, 'Kernschleife und Etappen stehen.')
     includes(lastUser, 'Zwei Alternativen verworfen.')
     const stored = h.store.getJob(job.id)

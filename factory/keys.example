@@ -1,28 +1,37 @@
-# Agent Factory – einfache .env-Vorlage (keine echten Keys hier eintragen)
+# Agent Factory - einfache .env-Vorlage (keine echten Keys hier eintragen)
 #
 # So nutzt du sie:
 #   cp factory/keys.example .env
 # Danach nur die eigenen Keys in .env eintragen; .env ist gitignored.
-# Alternativ liest die Runtime auch .factory/keys.env, .factory/.env,
-# factory/keys.env, factory/.env oder .env im Projektroot.
-# Reihenfolge (erste gefundene Datei):
-#   FACTORY_KEYS_FILE -> <FACTORY_HOME>/keys.env -> <FACTORY_HOME>/.env
-#   -> factory/keys.env -> factory/.env -> .env im Projektroot
-#   -> Default factory/keys.env (ohne FACTORY_HOME ist <FACTORY_HOME> .factory).
-# Prozess-Umgebungsvariablen schlagen die Datei; jede Abfrage liest frisch.
 #
-# Ein einfaches Format genuegt: NAME=wert, Kommentare mit #, Leerzeilen.
-# Ein Feld pro Anbieter; mehrere Keys fuer Rotation kommagetrennt in EINEM Feld:
-#   NVIDIA_API_KEY=wert-eins,wert-zwei
-# Alte Alias-Slots wie *_API_KEY_2 oder CCR_* werden weiter gelesen, stehen
-# aber absichtlich nicht mehr in dieser einfachen Vorlage.
-
+# Es gibt genau eine Keys-Datei: <Projektroot>/.env. Alte Fundorte
+# (.factory/keys.env, factory/keys.env, factory/.env) werden nicht mehr gelesen,
+# damit niemand in eine Datei schreibt, die die Laufzeit still ignoriert.
+# FACTORY_KEYS_FILE zeigt fuer Tests und Sonderfaelle auf eine andere Datei.
+# Die Datei gewinnt; Umgebungsvariablen sind nur der Rueckfall fuer Namen, die
+# in der Datei fehlen. Jede Abfrage liest frisch, Rotation wirkt ohne Neustart.
+#
+# Format: NAME=wert, Kommentare mit #, Leerzeilen. Mehrere Keys je Anbieter
+# sammeln sich - entweder als Komma-Liste in EINEM Feld (ohne Anfuehrungszeichen)
+#   # NVIDIA_API_KEY=<key-eins>,<key-zwei>,<key-drei>
+# oder als mehrfach wiederholte Zeile:
+#   # NVIDIA_API_KEY=<key-eins>
+#   # NVIDIA_API_KEY=<key-zwei>
+# Alias-Slots (NVIDIA_API_KEY_2, NVIDIA_NIM_API_KEY, AGNES_API_KEY_2, CCR_*)
+# werden ebenfalls gelesen; alle Werte eines Anbieters rotieren nacheinander.
 # --- Modellanbieter: ein Key-Feld je Anbieter ---
 NVIDIA_API_KEY=
 AGNES_API_KEY=
 OPENROUTER_API_KEY=
 GROQ_API_KEY=
 GEMINI_API_KEY=
+# Free-Tier-Anbieter (Stand Dezember 2026); Endpunkte stehen unten.
+PACKET_API_KEY=
+ZAI_API_KEY=
+INPHERIO_API_KEY=
+HANZO_API_KEY=
+UNCENSERD_API_KEY=
+ZEROLIMIT_API_KEY=
 
 # --- Provider-Endpunkte (OpenAI-kompatibel) ---
 # Defaults aus factory/providers/index.json; per <ID>_BASE_URL ueberschreibbar.
@@ -32,6 +41,12 @@ OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 GROQ_BASE_URL=https://api.groq.com/openai/v1
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 OLLAMA_BASE_URL=http://127.0.0.1:11434/v1
+PACKET_BASE_URL=https://api.packet.ai/v1
+ZAI_BASE_URL=https://api.z.ai/api/paas/v4
+INPHERIO_BASE_URL=https://inpherio.co.uk/v1
+HANZO_BASE_URL=https://api.hanzo.ai/v1
+UNCENSORED_BASE_URL=https://uncensoredlabs.dev/v1
+ZEROLIMIT_BASE_URL=https://www.zerolimitai.com/api/v1
 
 # --- Websuche (optional) ---
 # Felder fuer externe Suchintegrationen; die Runtime fuehrt sie als

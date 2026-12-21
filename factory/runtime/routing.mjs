@@ -1,7 +1,8 @@
-// Routing im Turn: Missionsstufen wechseln zwischen den Anbietern des Pools.
+// Routing im Turn: jede Route hat exakt einen Provider und exakt einen Key.
+// Bei einem Fehler probiert der Router die naechste Route aus dem Pool
+// (naechster Provider oder naechster Key desselben Providers).
 // Pruefrollen laufen nur auf unabhaengigen Routen (anderer Anbieter UND andere
-// Modellfamilie als jeder Einreicher, D4); scheitert eine, folgt die naechste
-// unabhaengige Route, nie still das Ersteller-Modell.
+// Modellfamilie als jeder Einreicher, D4).
 import { EXIT } from '../core/status.mjs'
 import {
   REVIEW_ROLES, isReviewRole, isIndependentRoute, independenceProofFor, normalizeSubmissions,
@@ -55,18 +56,6 @@ export function planRoutes(pool, { role, history = [] } = {}) {
   return { routes: ordered, independence: { submissions, diverse: false, note } }
 }
 
-function candidatesOf(route) {
-  if (Array.isArray(route.keys) && route.keys.length > 0) return route.keys
-  if (route.apiKey) return [{ apiKey: route.apiKey, keyName: route.keyName }]
-  return [{ apiKey: null, keyName: null }]
-}
-
-const keyLabel = (candidate) => candidate?.keyName || 'keyless'
-
-function providerMeta(route, candidate) {
-  return { providerId: route.provider.id, model: route.model, keyName: keyLabel(candidate) }
-}
-
 function isRetryableProviderError(error) {
   if (error?.code === 'key_rejected') return true
   if (error?.code !== 'provider_unavailable') return false
@@ -78,7 +67,7 @@ function isRetryableProviderError(error) {
   return error.status === 429 || error.status >= 500
 }
 
-async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx = null, jobId = '', eventLog = null }) {
+async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx = null, jobId = '', eventLog = null, onUsage = null }) {
   const working = messages.slice()
   for (let step = 0; step < maxSteps; step += 1) {
     if (ctx) ctx.steps = (ctx.steps || 0) + 1
@@ -103,6 +92,8 @@ async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, t
         total: (ctx.usage?.total || 0) + (reply.usage.totalTokens || 0),
       }
     }
+    // Echte usage-Zahlen an den Key-Router melden (TPM-Fenster des Keys).
+    if (typeof onUsage === 'function' && reply.usage) onUsage(reply.usage)
     if (!reply.toolCalls || reply.toolCalls.length === 0) return reply.content
     working.push({
       role: 'assistant',
@@ -124,74 +115,89 @@ async function runToolLoop({ llm, route, candidate, tools, messages, maxSteps, t
   throw new RuntimeError('contract_invalid', `Kein Ergebnisvertrag nach ${maxSteps} Schritten`, { exit: EXIT.contractInvalid })
 }
 
-// Fuehrt die Werkzeugschleife ueber Route, Keys und Pool-Failover. Jede
-// versuchte Route erzeugt genau ein provider.resolved mit ihren Key-Slots;
-// attempts sammelt nur Slot-Name, Code und Status, niemals Key-Werte.
+// Fuehrt die Werkzeugschleife ueber Routen im Pool. Jede Route hat exakt
+// einen Key; bei einem Fehler folgt naechste Route aus dem Pool (naechster
+// Provider oder naechster Key desselben Providers).
+// `keyPool` ist der Key-Router (factory/routing/router.mjs): er fuehrt je Key
+// ein RPM-Fenster und vergibt Leases ueber die geordnete Routenliste hinweg.
+function keyNamesFor(routes, providerId) {
+  return routes
+    .filter((route) => route?.provider?.id === providerId)
+    .map((route) => route.keys?.[0]?.keyName ?? route.keyName ?? 'keyless')
+}
+
 export async function runWithRoutes({ llm, routes, tools, messages, maxSteps, timeoutMs, jobId, eventLog, ctx, keyPool = null }) {
-  for (let routeIndex = 0; routeIndex < routes.length; routeIndex += 1) {
-    const route = routes[routeIndex]
-    const candidates = candidatesOf(route)
+  const resolveOnce = async (route, candidateKey, candidateName, onUsage = null) => {
+    ctx.provider = { providerId: route.provider.id, model: route.model, keyName: candidateName }
     eventLog.append({
       type: 'provider.resolved', jobId,
       payload: {
-        providerId: route.provider.id, model: route.model,
-        keyName: keyLabel(candidates[0]), keyNames: candidates.map(keyLabel),
+        providerId: route.provider.id, model: route.model, keyName: candidateName,
+        keyNames: keyNamesFor(routes, route.provider.id),
       },
     })
-    if (keyPool) {
-      const keyed = Array.isArray(route.keys) && route.keys.length > 0
-      if (!keyed) {
-        const candidate = candidates[0]
-        ctx.provider = providerMeta(route, candidate)
-        try {
-          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx, jobId, eventLog })
-        } catch (error) {
-          ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
-          if (!isRetryableProviderError(error)) { throw error }
-          if (routeIndex === routes.length - 1) throw error
-          continue
-        }
-      }
-      const tried = []
-      for (let attemptIndex = 0; attemptIndex < candidates.length; attemptIndex += 1) {
-        let lease
-        try {
-          lease = await keyPool.acquire({ providerId: route.provider.id, keys: candidates, exclude: tried })
-        } catch (error) {
-          if (error?.code === 'no_key') break
-          throw error
-        }
-        const candidate = { apiKey: lease.apiKey, keyName: lease.keyName }
-        ctx.provider = providerMeta(route, candidate)
-        try {
-          return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx, jobId, eventLog })
-        } catch (error) {
-          ctx.attempts.push({ keyName: keyLabel(candidate), code: error?.code || 'runtime_error', status: Number.isInteger(error?.status) ? error.status : null })
-          if (!isRetryableProviderError(error)) { throw error }
-          tried.push(candidate.apiKey)
-          if (attemptIndex === candidates.length - 1 && routeIndex === routes.length - 1) throw error
-        } finally {
-          lease.release()
-        }
-      }
-      continue
-    }
-    for (let keyIndex = 0; keyIndex < candidates.length; keyIndex += 1) {
-      const candidate = candidates[keyIndex]
-      ctx.provider = providerMeta(route, candidate)
+    return runToolLoop({ llm, route, candidate: { apiKey: candidateKey, keyName: candidateName }, tools, messages, maxSteps, timeoutMs, ctx, jobId, eventLog, onUsage })
+  }
+  if (keyPool && typeof keyPool.acquireRoute === 'function') {
+    const tried = []
+    let lastError = null
+    for (;;) {
+      let found
       try {
-        return await runToolLoop({ llm, route, candidate, tools, messages, maxSteps, timeoutMs, ctx, jobId, eventLog })
+        found = await keyPool.acquireRoute({ routes, exclude: tried })
+      } catch (error) {
+        if (error?.code === 'no_key') break
+        throw error
+      }
+      const route = found.route
+      const lease = found.lease
+      const [candidate] = route.keys ?? []
+      const candidateKey = lease.apiKey ?? candidate?.apiKey ?? route.apiKey ?? null
+      const candidateName = lease.keyName ?? candidate?.keyName ?? route.keyName ?? 'keyless'
+      // Echte usage-Zahlen buchen ins TPM-Fenster genau dieses Keys.
+      const onUsage = (usage) => {
+        if (!candidateKey || typeof keyPool.recordTokens !== 'function') return
+        const tokens = Number(usage?.totalTokens ?? ((usage?.promptTokens || 0) + (usage?.completionTokens || 0)))
+        if (tokens > 0) keyPool.recordTokens({ providerId: route.provider.id, apiKey: candidateKey, tokens })
+      }
+      try {
+        return await resolveOnce(route, candidateKey, candidateName, onUsage)
       } catch (error) {
         ctx.attempts.push({
-          keyName: keyLabel(candidate),
+          keyName: candidateName,
           code: error?.code || 'runtime_error',
           status: Number.isInteger(error?.status) ? error.status : null,
         })
         if (!isRetryableProviderError(error)) throw error
-        const lastKey = keyIndex === candidates.length - 1
-        const lastRoute = routeIndex === routes.length - 1
-        if (lastKey && lastRoute) throw error
+        lastError = error
+        // Diesen Key nicht noch einmal im selben Lauf versuchen.
+        tried.push(lease.apiKey ?? candidateKey ?? candidateName)
+      } finally {
+        lease.release()
       }
+    }
+    // Alle Keys des Pools erschoepft: den letzten echten Fehler zeigen,
+    // nicht einen generischen Vertragsfehler daneben.
+    if (lastError) throw lastError
+    throw new RuntimeError('contract_invalid', 'Kein Anbieter lieferte eine Antwort', { exit: EXIT.contractInvalid })
+  }
+  for (let routeIndex = 0; routeIndex < routes.length; routeIndex += 1) {
+    const route = routes[routeIndex]
+    // Jede Route liefert genau einen Key (oder keinen bei lokalen Providern).
+    const [candidate] = route.keys ?? []
+    const candidateKey = candidate?.apiKey ?? route.apiKey ?? null
+    const candidateName = candidate?.keyName ?? route.keyName ?? 'keyless'
+    try {
+      return await resolveOnce(route, candidateKey, candidateName)
+    } catch (error) {
+      ctx.attempts.push({
+        keyName: candidateName,
+        code: error?.code || 'runtime_error',
+        status: Number.isInteger(error?.status) ? error.status : null,
+      })
+      if (!isRetryableProviderError(error)) throw error
+      // Naechste Route probieren — es sei denn, wir waren auf der letzten.
+      if (routeIndex === routes.length - 1) throw error
     }
   }
   throw new RuntimeError('contract_invalid', 'Kein Anbieter lieferte eine Antwort', { exit: EXIT.contractInvalid })
