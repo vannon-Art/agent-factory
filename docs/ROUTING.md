@@ -183,7 +183,10 @@ zurückgegeben (`exit 90` für `provider_unavailable`, `exit 91` für
   Route.
 - `GET /api/pool`: Pool-Sicht für die UI — je Anbieter `totalKeys`, `rpmLimit`,
   `free`, `supportsTools` plus `live`-Zähler aus dem Router (`busy`, `waiting`,
-  `windowMs`); keine Key-Werte.
+  `windowMs`) und `usage` aus echten Job-Ergebnissen (je Anbieter/Modell
+  `jobs`, `ok`, `failed`, `tokens`, `durationMs`, sortiert nach Tokens);
+  keine Key-Werte. Die Werkstatt zeigt daraus die Karten „Pool und Verbrauch“
+  (`factory/app/PoolPanel.jsx`, `factory/app/client/pool.mjs`).
 - `result.contract.independence`: Pflichtnachweis der Prüfrollen (von der
   Runtime geschrieben, siehe Abschnitt 3).
 - `result.provider`: `{ providerId, model, keyName }` des erfolgreichen Aufrufs.

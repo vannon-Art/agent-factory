@@ -24,6 +24,7 @@ export const required = [
   'api.pool.provider_key_counts',
   'api.pool.method_and_unknown_path',
   'api.pool.no_key_values_in_response',
+  'api.pool.usage_by_model',
 ]
 
 const alpha = Object.freeze({
@@ -110,6 +111,39 @@ test('api.pool.method_and_unknown_path', async () => {
     eq(post.status, 405)
     const deeper = await call(url, '/api/pool/extra')
     eq(deeper.status, 404)
+  })
+})
+
+// Verbrauch kommt aus echten Job-Ergebnissen: je Anbieter/Modell Jobs,
+// bestanden/gescheitert, Tokens und Laufzeit - ohne Job kein Eintrag.
+test('api.pool.usage_by_model', async () => {
+  await withApi(async ({ url, runtime }) => {
+    const store = runtime.store
+    const seed = (id, state, result, now) => {
+      store.createJob({ id, role: 'editor', goal: `Job ${id} fuer die Verbrauchsmessung.`, now })
+      store.claimNextJob({ now: now + 1 })
+      store.finishJob(id, { state, exit: state === 'complete' ? 0 : 90, result, now: now + 2 })
+    }
+    seed('u1', 'complete', { provider: { providerId: 'alpha', model: 'alpha-model' }, usage: { total: 1200, durationMs: 4000 } }, 100)
+    seed('u2', 'complete', { provider: { providerId: 'alpha', model: 'alpha-model' }, usage: { total: 300, durationMs: 1000 } }, 200)
+    seed('u3', 'failed', { provider: { providerId: 'beta', model: 'beta-model' }, usage: { total: 500, durationMs: 2500 }, code: 'provider_unavailable' }, 300)
+    { store.createJob({ id: 'u4', role: 'editor', goal: 'Job ohne Provider im Ergebnis.', now: 400 }); store.claimNextJob({ now: 401 }); store.finishJob('u4', { state: 'failed', exit: 3, result: { code: 'no_key' }, now: 402 }) }
+    const res = await call(url, '/api/pool')
+    eq(res.status, 200)
+    const usage = res.data?.usage ?? []
+    eq(usage.length, 2, 'nur Jobs mit Provider landen in der Verbrauchssicht')
+    const alphaRow = usage.find((row) => row.providerId === 'alpha' && row.model === 'alpha-model')
+    ok(alphaRow, 'alpha-Zeile fehlt')
+    eq(alphaRow.jobs, 2)
+    eq(alphaRow.ok, 2)
+    eq(alphaRow.failed, 0)
+    eq(alphaRow.tokens, 1500)
+    eq(alphaRow.durationMs, 5000)
+    const betaRow = usage.find((row) => row.providerId === 'beta')
+    eq(betaRow.failed, 1)
+    eq(betaRow.tokens, 500)
+    eq(usage[0].providerId, 'alpha', 'groesster Verbrauch steht oben')
+    for (const value of ['wert-alpha-1', 'wert-beta-1']) notOk(res.text.includes(value), 'kein Key-Wert in der Verbrauchssicht')
   })
 })
 

@@ -1,0 +1,53 @@
+{
+  "mutants": [
+    {
+      "id": "ui.pool.model_label_prefix_duplicated",
+      "file": "factory/app/client/pool.mjs",
+      "find": "  return name.toLowerCase().startsWith(`${provider.toLowerCase()}/`) ? name : `${provider}/${name}`",
+      "replace": "  return `${provider}/${name}`",
+      "scope": "ui/pool.test.mjs"
+    },
+    {
+      "id": "ui.pool.live_counters_dropped",
+      "file": "factory/app/client/pool.mjs",
+      "find": "      busy: count(counters.busy),",
+      "replace": "      busy: 0,",
+      "scope": "ui/pool.test.mjs"
+    },
+    {
+      "id": "ui.pool.usage_tokens_dropped",
+      "file": "factory/app/client/pool.mjs",
+      "find": "    tokens: count(entry.tokens),",
+      "replace": "    tokens: 0,",
+      "scope": "ui/pool.test.mjs"
+    },
+    {
+      "id": "ui.pool.format_kilo_broken",
+      "file": "factory/app/client/pool.mjs",
+      "find": "  if (tokens < 1000000) return `${(tokens / 1000).toFixed(1).replace(/\\.0$/, '')}k`",
+      "replace": "  if (tokens < 1000000) return '0'",
+      "scope": "ui/pool.test.mjs"
+    },
+    {
+      "id": "api.pool.usage_dropped",
+      "file": "factory/api/pool.mjs",
+      "find": "  sendJson(res, 200, { pool: pools, live, usage: usageOf(jobs) })",
+      "replace": "  sendJson(res, 200, { pool: pools, live, usage: [] })",
+      "scope": "api/pool.test.mjs"
+    },
+    {
+      "id": "api.pool.usage_tokens_zero",
+      "file": "factory/api/pool.mjs",
+      "find": "      row.tokens += positive(usage.total)",
+      "replace": "      row.tokens += 0",
+      "scope": "api/pool.test.mjs"
+    },
+    {
+      "id": "api.pool.usage_failed_counted_ok",
+      "file": "factory/api/pool.mjs",
+      "find": "    if (job.state === 'failed' || job.state === 'blocked') row.failed += 1",
+      "replace": "    if (false) row.failed += 1",
+      "scope": "api/pool.test.mjs"
+    }
+  ]
+}

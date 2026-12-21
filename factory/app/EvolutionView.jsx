@@ -1,46 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   errorMessage, evolutionCounts, formatTimestamp, initialSelection, modelOptions,
-  normalizeEvolution, noteSummary, phaseSummary, providerBadges, providerOptions, sourceLabel,
-  statusLabel, validateSelection,
+  normalizeEvolution, noteSummary, providerBadges, providerOptions, sourceLabel,
+  validateSelection,
 } from './client/evolution.mjs'
+import { modelLabel, normalizePool } from './client/pool.mjs'
 import './evolution.css'
+import { Badge, RunCard } from './EvolutionRunCard.jsx'
+import { PoolPanel } from './PoolPanel.jsx'
 import SkillFxBadge from './SkillFxBadge.jsx'
 import { TrainingView } from './TrainingView.jsx'
 // Evolution-Routine: sichtbar getrennt von der Projektarbeit. Alle Werte
 // kommen aus GET /api/evolution; die Modellwahl schreibt per PUT und zeigt
 // Erfolg erst nach bestaetigter Antwort. Keine Keys, keine erfundenen Daten.
-function Badge({ tone = 'neutral', children }) { return <span className={`evo-badge evo-badge-${tone}`}>{children}</span> }
-function Empty({ children }) { return <p className="evo-empty">{children}</p> }
-
-function RunCard({ run }) {
-  const summary = phaseSummary(run)
-  const created = formatTimestamp(run.createdAt), updated = formatTimestamp(run.updatedAt)
-  const tone = run.status === 'failed' ? 'bad' : (run.status === 'complete' ? 'good' : 'warn')
-  return (
-    <li className={`evo-run evo-run-${run.status}`} data-run-id={run.id}>
-      <div className="evo-run-head">
-        <Badge tone={tone}>{statusLabel(run.status)}</Badge>
-        <code className="evo-id">{run.id}</code>
-        {created ? <time className="evo-time">{created}</time> : null}
-      </div>
-      <p className="evo-run-task">{run.task || 'Noch kein Auftrag formuliert.'}</p>
-      {run.error ? <p className="evo-run-error" role="alert">{run.error}</p> : null}
-      <div className="evo-run-meta">
-        <span>{run.providerId || run.model ? `${run.providerId || 'unbekannt'}/${run.model || 'unbekannt'}` : 'kein Modell vermerkt'}</span>
-        {run.triggerJobId ? <span>Job <code>{run.triggerJobId}</code></span> : null}
-        {updated && updated !== created ? <span>aktualisiert {updated}</span> : null}
-      </div>
-      {summary ? (
-        <details className="evo-details">
-          <summary>Phasen ansehen</summary>
-          <p>{summary}</p>
-        </details>
-      ) : null}
-    </li>
-  )
-}
-
 export function EvolutionView({ api, workspaceId }) {
   const [view, setView] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -48,6 +20,7 @@ export function EvolutionView({ api, workspaceId }) {
   const [selection, setSelection] = useState({ providerId: '', model: '' })
   const [saving, setSaving] = useState(false)
   const [feedback, setFeedback] = useState(null)
+  const [pool, setPool] = useState({ providers: [], models: [] })
   const guard = useRef(0)
 
   const load = useCallback(async () => {
@@ -63,6 +36,17 @@ export function EvolutionView({ api, workspaceId }) {
       const normalized = normalizeEvolution(out)
       setView(normalized)
       setSelection(initialSelection(normalized.config))
+      // Der globale Pool ist eine eigene Sicht; ein Fehler dort kippt nicht die
+      // Routine-Ansicht, sondern bleibt sichtbar leer.
+      if (typeof api.getPool === 'function') {
+        try {
+          const poolOut = await api.getPool(workspaceId)
+          if (guard.current !== requestId) return
+          setPool(normalizePool(poolOut))
+        } catch {
+          if (guard.current === requestId) setPool({ providers: [], models: [] })
+        }
+      }
       setLoading(false)
     } catch (err) {
       if (guard.current !== requestId) return
@@ -136,8 +120,8 @@ export function EvolutionView({ api, workspaceId }) {
               <div>
                 <h3>Routine-Modell</h3>
                 <p className="evo-hint">
-                  Aktuell: <strong>{view.config.providerId || 'kein Anbieter'}/{view.config.model || 'kein Modell'}</strong>
-                  {' '}· Quelle: {sourceLabel(view.config.source)}
+                  Aktuell: <strong>{view.config.providerId || view.config.model ? modelLabel(view.config.providerId || 'unbekannt', view.config.model || 'unbekannt') : 'kein Modell'}</strong>
+                  {' '}· Quelle: {sourceLabel(view.config.source)} · gilt nur fuer die Evolution-Routine, nicht fuer den globalen Projekt-Pool.
                 </p>
               </div>
               <span className="evo-count">{providers.length} Anbieter</span>
@@ -190,6 +174,8 @@ export function EvolutionView({ api, workspaceId }) {
             <div><strong>{counts.intents}</strong><span>Intents</span></div>
             <div><strong>{counts.notes}</strong><span>Notizen</span></div>
           </div>
+
+          <PoolPanel pool={pool} />
 
           <TrainingView view={view} />
 

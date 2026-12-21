@@ -66,6 +66,7 @@ export function createApiClient({ fetchImpl, baseUrl = '', token = '' } = {}) {
     applyDeliverable: (id, workspace) => request(withWorkspaceQuery(`/api/deliverables/${encodeURIComponent(id)}/apply`, workspace), { method: 'POST' }),
     getEvents: (after = 0, workspace) => request(withWorkspaceQuery(`/api/events?after=${encodeURIComponent(after)}`, workspace)),
     getEvolution: (workspace) => request(withWorkspaceQuery('/api/evolution', workspace)),
+    getPool: (workspace) => request(withWorkspaceQuery('/api/pool', workspace)),
     getHub: (workspace) => request(withWorkspaceQuery('/api/hub', workspace)),
     unlockHubUpgrade: ({ upgradeId, workspace } = {}) => {
       const body = { upgradeId }

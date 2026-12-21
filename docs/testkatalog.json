@@ -1,19 +1,19 @@
 {
   "schema": "factory.test-catalog.v1",
   "totals": {
-    "testFiles": 159,
-    "cases": 1336,
-    "required": 1307,
-    "manifests": 69,
-    "mutants": 1063,
-    "scopes": 135,
-    "productFiles": 209,
-    "productLines": 27043,
-    "toolFiles": 206,
-    "toolLines": 36294,
+    "testFiles": 160,
+    "cases": 1340,
+    "required": 1311,
+    "manifests": 70,
+    "mutants": 1070,
+    "scopes": 137,
+    "productFiles": 212,
+    "productLines": 27225,
+    "toolFiles": 207,
+    "toolLines": 36402,
     "legacyFiles": 0,
-    "reachable": 145,
-    "exempt": 64
+    "reachable": 146,
+    "exempt": 66
   },
   "kennzahlen": {
     "events": 24,
@@ -331,12 +331,14 @@
       "required": [
         "api.pool.method_and_unknown_path",
         "api.pool.no_key_values_in_response",
-        "api.pool.provider_key_counts"
+        "api.pool.provider_key_counts",
+        "api.pool.usage_by_model"
       ],
       "cases": [
         "api.pool.method_and_unknown_path",
         "api.pool.no_key_values_in_response",
-        "api.pool.provider_key_counts"
+        "api.pool.provider_key_counts",
+        "api.pool.usage_by_model"
       ],
       "meta": null
     },
@@ -3882,6 +3884,22 @@
       "meta": null
     },
     {
+      "file": "ui/pool.test.mjs",
+      "scope": "ui/pool.test.mjs",
+      "tier": "fast",
+      "required": [
+        "ui.pool.format_tokens_and_duration",
+        "ui.pool.model_label_no_double_prefix",
+        "ui.pool.normalize_pool_rows"
+      ],
+      "cases": [
+        "ui.pool.format_tokens_and_duration",
+        "ui.pool.model_label_no_double_prefix",
+        "ui.pool.normalize_pool_rows"
+      ],
+      "meta": null
+    },
+    {
       "file": "ui/side-rail.test.mjs",
       "scope": "ui/side-rail.test.mjs",
       "tier": "fast",
@@ -5068,6 +5086,18 @@
       ]
     },
     {
+      "manifest": "ui-pool.json",
+      "mutants": 7,
+      "scopes": [
+        "api/pool.test.mjs",
+        "ui/pool.test.mjs"
+      ],
+      "targets": [
+        "factory/api/pool.mjs",
+        "factory/app/client/pool.mjs"
+      ]
+    },
+    {
       "manifest": "ui-sound-pool.json",
       "mutants": 4,
       "scopes": [
@@ -5450,6 +5480,13 @@
       "owner": "ui"
     },
     {
+      "file": "factory/app/EvolutionRunCard.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
       "file": "factory/app/EvolutionView.jsx",
       "reachable": false,
       "exempt": true,
@@ -5514,6 +5551,13 @@
     },
     {
       "file": "factory/app/NoticeBar.jsx",
+      "reachable": false,
+      "exempt": true,
+      "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
+      "owner": "ui"
+    },
+    {
+      "file": "factory/app/PoolPanel.jsx",
       "reachable": false,
       "exempt": true,
       "reason": "UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module.",
@@ -5829,6 +5873,13 @@
     },
     {
       "file": "factory/app/client/overlay.mjs",
+      "reachable": true,
+      "exempt": false,
+      "reason": "",
+      "owner": ""
+    },
+    {
+      "file": "factory/app/client/pool.mjs",
       "reachable": true,
       "exempt": false,
       "reason": "",

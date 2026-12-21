@@ -129,6 +129,7 @@
       "ui/live-deltas.test.mjs",
       "ui/missions.test.mjs",
       "ui/mobile.test.mjs",
+      "ui/pool.test.mjs",
       "ui/side-rail.test.mjs",
       "ui/sound-pool.test.mjs",
       "ui/sse.test.mjs",

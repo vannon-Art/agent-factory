@@ -5,14 +5,14 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 
 ## Summen
 
-- Testdateien: 159
-- Faelle: 1336
-- Pflichtfaelle: 1307
-- Mutationsmanifeste: 69
-- Mutanten: 1063
-- Mutations-Scopes: 135
-- Produktdateien: 209 (erreichbar: 145, ausgenommen: 64)
-- Produktzeilen: 27043; Werkzeug-/Testdateien: 206 mit 36294 Zeilen; Legacy-Ausnahmen: 0
+- Testdateien: 160
+- Faelle: 1340
+- Pflichtfaelle: 1311
+- Mutationsmanifeste: 70
+- Mutanten: 1070
+- Mutations-Scopes: 137
+- Produktdateien: 212 (erreichbar: 146, ausgenommen: 66)
+- Produktzeilen: 27225; Werkzeug-/Testdateien: 207 mit 36402 Zeilen; Legacy-Ausnahmen: 0
 
 ## Testdateien
 
@@ -30,7 +30,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | api/hub.test.mjs | fast | 4 | 4 |
 | api/integration.test.mjs | hard | 7 | 7 |
 | api/missions.test.mjs | hard | 9 | 9 |
-| api/pool.test.mjs | fast | 3 | 3 |
+| api/pool.test.mjs | fast | 4 | 4 |
 | api/request-guard.test.mjs | fast | 6 | 6 |
 | api/snapshot-retry.test.mjs | fast | 1 | 1 |
 | api/sse.test.mjs | fast | 7 | 7 |
@@ -161,6 +161,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui/live-deltas.test.mjs | fast | 1 | 1 |
 | ui/missions.test.mjs | fast | 13 | 13 |
 | ui/mobile.test.mjs | fast | 7 | 7 |
+| ui/pool.test.mjs | fast | 3 | 3 |
 | ui/side-rail.test.mjs | fast | 1 | 1 |
 | ui/sound-pool.test.mjs | fast | 4 | 4 |
 | ui/sse.test.mjs | fast | 7 | 7 |
@@ -237,6 +238,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | ui-inspector.json | 4 | ui/inspector.test.mjs | factory/app/client/root-cause.mjs |
 | ui-missions.json | 27 | ui/missions.test.mjs | factory/app/client/api.mjs, factory/app/client/missions.mjs, factory/app/client/store.mjs |
 | ui-mobile.json | 8 | ui/mobile.test.mjs | factory/app/client/mobile.mjs |
+| ui-pool.json | 7 | api/pool.test.mjs, ui/pool.test.mjs | factory/api/pool.mjs, factory/app/client/pool.mjs |
 | ui-sound-pool.json | 4 | ui/sound-pool.test.mjs | factory/app/client/sound-player.mjs, factory/app/client/sound-pool.mjs |
 | ui-stage-context.json | 7 | ui/stage-context.test.mjs | factory/app/client/stage-context.mjs |
 | ui-stage-detail.json | 7 | ui/stage-detail.test.mjs | factory/app/client/overlay.mjs |
@@ -266,6 +268,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/ChatView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/ChronicleFeed.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/EventStream.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/EvolutionRunCard.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/EvolutionView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/GameHud.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/GameStage.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
@@ -276,6 +279,7 @@ Nicht von Hand bearbeiten; das Gate prueft Bytegleichheit.
 | factory/app/MissionHistory.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/MissionsView.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/NoticeBar.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
+| factory/app/PoolPanel.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/RootCauseCard.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/SideRail.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module. | ui |
 | factory/app/SkillFxBadge.jsx | UI-Komponente, wird nur im Browser-Bundle gerendert; Node-Tests pruefen Client-Module und Verdrahtung. | ui |

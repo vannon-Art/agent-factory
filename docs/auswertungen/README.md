@@ -20,6 +20,7 @@ Hier liegen die **datierten Arbeitsauswertungen** der Factory: Inventur, Bau-Sli
 
 | Datum | Auswertung | Art | Status |
 |---|---|---|---|
+| 21.12.2026 | [Live-Findings aus dem Leitstand](2026-12-21-live-findings.md) — persistente alte Fehler, Retry wie Block, Graph über Tabs inkonsistent, Chat als Trace statt Arbeitsfläche, keine Einstellungen/Keys/Kosten/Prozesse in der App | Live-Befunde | offen — Triage, kein Fix-Slice beschlossen |
 | 21.12.2026 | [E2E-Lauf „Schach-Roguelite"](2026-12-21-e2e-lauf.md) — Planungskette hielt, Editor endet mit `contract_invalid` und hinterlässt unprotokollierte Dateien, Wandzeit zur Hälfte in fehlgeschlagenen Routine-Läufen | Lauf-Auswertung | offen — blockierende Befunde in der Auswertung benannt, Fixes noch nicht beschlossen |
 | 20.12.2026 | [Laufzeit-Lücken geschlossen](2026-12-20-runtime-luecken.md) — typisierte Delegation, Phase-2-Wächter, Wirkungsbeleg, eine Zählquelle, Startbeweis | Bau-Slice | erledigt für die Mechanik; Live-Start `UNVERIFIED` |
 | 20.12.2026 | [Leitstand-UI: visuelle Prüfung und Layout-Fixes](2026-12-20-leitstand-ui-pruefung.md) — eingeklappte Kommando-Leiste, mobiler Überlauf, KPI-Abschnitt über 1180 px, Pausenlager im Dock | UI-Audit | erledigt — Fix in `chat-rail.css`, `mobile.css`, `theme.css`, `stage-deck.css`, `GameStage.jsx`; Tests/Mutanten |

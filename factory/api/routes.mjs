@@ -259,7 +259,7 @@ export function createRoutes({ runtime, autoTick = true, now = Date.now, openFol
       return
     }
     if (resource === 'pool' && parts.length === 2) {
-      handlePool({ req, res, runtime })
+      handlePool({ req, res, runtime, store: ctxFor(workspaceParam(url)).store })
       return
     }
     if (extra !== undefined && resource !== undefined) throw new HttpError(404, 'nicht gefunden', 'not_found')
